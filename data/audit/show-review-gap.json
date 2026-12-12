@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-12T00:13:53.407Z",
+  "generatedAt": "2026-12-12T01:36:11.902Z",
   "windowDays": 1095,
-  "targets": 159,
-  "auditedThisRun": 26,
-  "carriedForward": 3141,
+  "targets": 142,
+  "auditedThisRun": 21,
+  "carriedForward": 3147,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 701,
-    "missingCurrentRun": 1795,
+    "missingCurrentRun": 1792,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 864,
+    "totalFlaggedMisses": 865,
     "totalRecoverable": 44,
-    "totalRecovered": 118,
+    "totalRecovered": 117,
     "humanExcluded": 62,
-    "automatedExcluded": 919,
-    "automatedExcludedListed": 688,
-    "priorProductionCitations": 10010
+    "automatedExcluded": 920,
+    "automatedExcludedListed": 689,
+    "priorProductionCitations": 10033
   },
   "results": [
     {
@@ -12800,7 +12800,6 @@
         "https://www.timeout.com/london/theatre/a-christmas-carol-review-old-vic-review",
         "https://www.london-unattached.com/a-christmas-carol-the-old-vic-theatre/",
         "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-the-old-vic-2026",
-        "https://www.strandmagazine.co.uk/single-post/old-vic-review-this-mince-pies-and-snow-filled-a-christmas-carol-is-a-feast-for-the-soul",
         "https://theatreandtonic.co.uk/blog/a-christmas-carol-the-old-vic-london-review-2026",
         "https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6",
         "https://www.londontheatre.co.uk/reviews/a-christmas-carol-review-old-vic-2026",
@@ -13711,67 +13710,19 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Christmas Carol\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Christmas Carol\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Christmas Carol The Old Vic review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Christmas Carol The Old Vic review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Christmas Carol The Old Vic review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 314,
+        "count": 307,
         "byReason": {
-          "non-review-host": 33,
-          "aggregator-internal-nav": 194,
-          "roundup-page": 2,
-          "write-path-blocked": 2,
           "not-http-url": 72,
+          "non-review-host": 29,
+          "aggregator-internal-nav": 194,
           "aggregator-section-root": 4,
+          "roundup-page": 2,
           "podcast-episode": 1,
-          "stored-date-before-production": 6
+          "stored-date-before-production": 5
         }
       },
       "dedupedVariants": [
@@ -13794,16 +13745,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
           "publishDate": "2025-12-04"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.strandmagazine.co.uk/single-post/old-vic-review-this-mince-pies-and-snow-filled-a-christmas-carol-is-a-feast-for-the-soul",
-          "host": "strandmagazine.co.uk",
-          "knownOutletId": "strandmagazine",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-11-28"
         }
       ],
       "automatedExcludedListed": 1,
@@ -14229,17 +14170,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.strandmagazine.co.uk/single-post/old-vic-review-this-mince-pies-and-snow-filled-a-christmas-carol-is-a-feast-for-the-soul",
-            "host": "strandmagazine.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 18,
         "candidateCount": 23
       },
-      "computedAt": "2026-12-11T08:10:10.766Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "a-christmas-for-the-birds-regional-2026",
@@ -29408,7 +29343,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-10T15:01:38.558Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "a-view-from-the-bridge-regional-2026",
@@ -55221,7 +55156,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "anthropology-regional-2026",
@@ -68230,7 +68165,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "ballad-lines-off-west-end-2026",
@@ -83533,8 +83468,15 @@
       "openingDate": "2026-12-06",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109"
+      ],
       "aggregatorListedUrls": [
+        "http://www.telegraph.co.uk/theatre/what-to-see/evening-battered-schmaltz-big-fish-palace-review/",
+        "https://www.thestage.co.uk/reviews/2017/big-fish-starring-kelsey-grammer-review-palace-london/",
+        "https://www.thetimes.co.uk/article/theatre-review-big-fish-at-the-other-palace-sw1-8b80gpzdn",
+        "https://www.standard.co.uk/goingout/theatre/big-fish-theatre-review-kelsey-grammer-makes-a-splash-in-this-strange-and-sentimental-show-a3686061.html",
+        "http://www.whatsonstage.com/london-theatre/reviews/big-fish-the-other-palace-kelsey-grammer_45093.html",
         "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206",
         "https://stageraw.com/stage-raw-review-big-fish/",
         "https://stageraw.com/stage-raw-review-big-fish",
@@ -83551,6 +83493,71 @@
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
+        {
+          "url": "http://www.telegraph.co.uk/theatre/what-to-see/evening-battered-schmaltz-big-fish-palace-review/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/big-fish-starring-kelsey-grammer-review-palace-london/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/theatre-review-big-fish-at-the-other-palace-sw1-8b80gpzdn",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.standard.co.uk/goingout/theatre/big-fish-theatre-review-kelsey-grammer-makes-a-splash-in-this-strange-and-sentimental-show-a3686061.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.whatsonstage.com/london-theatre/reviews/big-fish-the-other-palace-kelsey-grammer_45093.html",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.thebarefootreview.com.au/menu/theatre/1404-big-fish",
           "host": "thebarefootreview.com.au",
@@ -83709,13 +83716,60 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 292,
+        "byReason": {
+          "not-http-url": 57,
+          "non-review-host": 27,
+          "aggregator-internal-nav": 202,
+          "aggregator-section-root": 4,
+          "roundup-page": 2
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109",
+          "publishDate": "2017-11-09"
+        }
+      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "http://www.telegraph.co.uk/theatre/what-to-see/evening-battered-schmaltz-big-fish-palace-review/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/big-fish-starring-kelsey-grammer-review-palace-london/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/theatre-review-big-fish-at-the-other-palace-sw1-8b80gpzdn",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/goingout/theatre/big-fish-theatre-review-kelsey-grammer-makes-a-splash-in-this-strange-and-sentimental-show-a3686061.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.whatsonstage.com/london-theatre/reviews/big-fish-the-other-palace-kelsey-grammer_45093.html",
+          "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.thebarefootreview.com.au/menu/theatre/1404-big-fish",
           "host": "thebarefootreview.com.au",
@@ -83896,7 +83950,7 @@
         "liveCount": 2,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "big-man-little-man-off-west-end-2026",
@@ -97708,22 +97762,22 @@
         "http://www.nytimes.com/2017/01/09/arts/music/review-the-adventures-of-candide-and-of-city-opera.html",
         "http://newyorkclassicalreview.com/2017/01/ny-city-opera-makes-the-best-of-all-possible-cases-for-candide/",
         "https://observer.com/2017/01/old-lady-linda-lavin-animates-nycos-stale-candide/",
-        "https://www.broadwayworld.com/los-angeles/article/Review-CANDIDE-at-LA-Opera-20261122",
         "https://www.artsbeatla.com/2026/11/la-opera-candide",
         "https://stageraw.com/stage-raw-review-candide-3",
-        "https://parterre.com/2026/11/27/candide-yams",
-        "https://laist.com/kpcc-archive/review-in-candide-la-opera-livens-up-bernstein-s-t",
-        "https://bachtrack.com/review-candide-barbican",
-        "https://www.theguardian.com/music/jun/candide-review",
-        "https://parterre.com/2026/11/27/candide-yams/",
+        "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
         "https://stageraw.com/stage-raw-review-candide-3/",
+        "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
+        "https://www.hollywoodreporter.com/lifestyle-news/candide-opera-1079900",
+        "https://www.broadwayworld.com/los-angeles/article/Review-CANDIDE-at-LA-Opera-20261122",
+        "https://parterre.com/2026/11/27/candide-yams",
+        "https://parterre.com/2026/11/27/candide-yams/",
         "https://stageandcinema.com/2026/11/22/candide-la-opera-review",
         "https://www.artsbeatla.com/2026/11/la-opera-candide/",
         "https://weliveentertainment.com/we-live-entertainment/theatre-review-candide-dazzles-senses-struggles-stir-heart/",
         "https://bachtrack.com/review-candide-zambello-kim-picerno-bakula-lupone-la-opera-los-angeles-november-2026",
-        "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
+        "https://laist.com/kpcc-archive/review-in-candide-la-opera-livens-up-bernstein-s-t",
+        "https://www.theguardian.com/music/jun/candide-review",
         "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide",
-        "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
         "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
         "https://www.kansan.com/arts_and_culture/review-candide-opera-sarcastic-positively-delightful/article_fe53f804-ffb8-11e7-96cf-9719127ad912.html"
       ],
@@ -97771,6 +97825,30 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
+          "host": "los-angeles-theatre.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
+          "host": "los-angeles-theatre.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://laist.com/kpcc-archive/review-in-candide-la-opera-livens-up-bernstein-s-t",
           "host": "laist.com",
           "knownOutletId": "laist",
@@ -97795,31 +97873,7 @@
           ]
         },
         {
-          "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
-          "host": "los-angeles-theatre.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide",
-          "host": "los-angeles-theatre.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
           "host": "los-angeles-theatre.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -97880,7 +97934,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -97889,7 +97943,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -97909,8 +97963,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 7,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -97920,25 +97974,24 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 1,
+            "accepted": 2,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 7,
+        "resultCount": 6,
         "error": null
       },
       "candidatesRejected": {
         "count": 276,
         "byReason": {
           "not-http-url": 43,
-          "aggregator-internal-nav": 190,
-          "aggregator-section-root": 4,
           "non-review-host": 36,
-          "tag-index-page": 1,
+          "aggregator-internal-nav": 191,
+          "aggregator-section-root": 4,
           "podcast-episode": 1,
-          "no-review-evidence": 1
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -97950,12 +98003,12 @@
       ],
       "nonReviewCandidates": [
         {
-          "url": "https://bachtrack.com/review-candide-barbican",
-          "host": "bachtrack.com",
-          "knownOutletId": "bachtrack",
+          "url": "https://www.hollywoodreporter.com/lifestyle-news/candide-opera-1079900",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2011-06-07"
+          "nonReviewDetail": "2018-01-29"
         }
       ],
       "automatedExcludedListed": 0,
@@ -97990,14 +98043,14 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide",
+          "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
           "host": "los-angeles-theatre.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
+          "url": "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide",
           "host": "los-angeles-theatre.com",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -98025,7 +98078,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=laist.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=laist.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/music/jun/candide-review",
@@ -98063,6 +98116,20 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "los-angeles-theatre.com",
+            "outlet": "los-angeles-theatre.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide"
+          },
+          {
+            "outletId": "los-angeles-theatre.com",
+            "outlet": "los-angeles-theatre.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide"
+          },
+          {
             "outletId": "laist",
             "outlet": "laist",
             "critic": "Unknown",
@@ -98081,21 +98148,7 @@
             "outlet": "los-angeles-theatre.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide"
-          },
-          {
-            "outletId": "los-angeles-theatre.com",
-            "outlet": "los-angeles-theatre.com",
-            "critic": "Unknown",
-            "stars": null,
             "url": "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide"
-          },
-          {
-            "outletId": "los-angeles-theatre.com",
-            "outlet": "los-angeles-theatre.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide"
           },
           {
             "outletId": "latimes",
@@ -98115,12 +98168,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/los-angeles/article/Review-CANDIDE-at-LA-Opera-20261122",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-24T01:33:40.628Z"
-          },
-          {
             "url": "https://www.artsbeatla.com/2026/11/la-opera-candide",
             "outletId": "artsbeatla.com",
             "state": "live",
@@ -98133,6 +98180,18 @@
             "firstSeenAt": "2026-11-24T10:39:26.560Z"
           },
           {
+            "url": "https://stageraw.com/stage-raw-review-candide-3/",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-26T03:23:15.508Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/los-angeles/article/Review-CANDIDE-at-LA-Opera-20261122",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-24T01:33:40.628Z"
+          },
+          {
             "url": "https://parterre.com/2026/11/27/candide-yams",
             "outletId": "parterre.com",
             "state": "live",
@@ -98143,12 +98202,6 @@
             "outletId": "parterre.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T08:50:35.853Z"
-          },
-          {
-            "url": "https://stageraw.com/stage-raw-review-candide-3/",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-26T03:23:15.508Z"
           },
           {
             "url": "https://stageandcinema.com/2026/11/22/candide-la-opera-review",
@@ -98175,6 +98228,20 @@
             "firstSeenAt": "2026-11-26T13:11:08.849Z"
           },
           {
+            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
+            "outletId": "los-angeles-theatre.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-24T01:33:40.628Z"
+          },
+          {
+            "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
+            "outletId": "los-angeles-theatre.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-06T04:36:28.524Z"
+          },
+          {
             "url": "https://laist.com/kpcc-archive/review-in-candide-la-opera-livens-up-bernstein-s-t",
             "outletId": "laist",
             "state": "GAP",
@@ -98189,25 +98256,11 @@
             "firstSeenAt": "2026-11-24T18:15:09.569Z"
           },
           {
-            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
-            "outletId": "los-angeles-theatre.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-24T01:33:40.628Z"
-          },
-          {
             "url": "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide",
             "outletId": "los-angeles-theatre.com",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-25T10:31:59.079Z"
-          },
-          {
-            "url": "https://www.los-angeles-theatre.com/shows/dorothy-chandler-pavillion/los-angeles-opera-candide",
-            "outletId": "los-angeles-theatre.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-06T04:36:28.524Z"
           },
           {
             "url": "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
@@ -98227,15 +98280,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://bachtrack.com/review-candide-barbican",
-            "host": "bachtrack.com",
+            "url": "https://www.hollywoodreporter.com/lifestyle-news/candide-opera-1079900",
+            "host": "hollywoodreporter.com",
             "reason": "page-date-before-run"
           }
         ],
         "liveCount": 7,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "cant-pay-wont-pay-regional-2023",
@@ -151150,6 +151203,45 @@
       "computedAt": "2026-12-11T13:30:41.403Z"
     },
     {
+      "showId": "dickens-christmas-off-west-end-2026",
+      "title": "Dickens' Christmas",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-west-end",
+      "previewsStartDate": "2026-12-15",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-12T01:36:11.902Z"
+    },
+    {
       "showId": "dilaria-off-broadway-2025",
       "title": "Dilaria",
       "openingDate": "2025-06-18",
@@ -177416,12 +177508,11 @@
       "aggregatorListedUrls": [
         "https://www.talkinbroadway.com/page/ob/11_22_26.html",
         "https://culturesauce.com/fantasma-off-broadway-review/",
-        "https://www.theatermania.com/news/review-chuchitos-politics-and-family-collide-in-fantasma-at-59e59-theaters_1860616/",
-        "https://stephenkearley.substack.com/stephen-kearley-reviews-fantasma",
         "https://1minutecritic.com/fantasma-off-broadway-review",
-        "https://thefrontrowcenter.com/2026/11/fantasma/",
-        "http://www.lightingandsoundamerica.com/news/story.asp?ID=CWY91",
+        "https://www.theatermania.com/news/review-chuchitos-politics-and-family-collide-in-fantasma-at-59e59-theaters_1860616/",
         "https://culturesauce.com/fantasma-off-broadway-review",
+        "https://stephenkearley.substack.com/stephen-kearley-reviews-fantasma",
+        "https://thefrontrowcenter.com/2026/11/fantasma/",
         "https://1minutecritic.com/fantasma-off-broadway-review/",
         "https://synthesizer-accordion-e2w3.squarespace.com/fantasma-at-59e59-theaters"
       ],
@@ -177446,6 +177537,10 @@
         {
           "host": "gotham-playgoer.blogspot.com",
           "count": 1
+        },
+        {
+          "host": "lightingandsoundamerica.com",
+          "count": 1
         }
       ],
       "flaggedMisses": [],
@@ -177462,8 +177557,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -177472,8 +177567,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 4,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -177482,8 +177577,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -177493,7 +177588,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -177503,7 +177598,7 @@
             "geo": "us",
             "ok": true,
             "results": 5,
-            "accepted": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -177512,8 +177607,8 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 2,
+            "accepted": 1,
             "error": null
           }
         ],
@@ -177523,12 +177618,11 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 5,
         "byReason": {
-          "non-review-host": 4,
-          "aggregator-internal-nav": 1,
-          "production-database-listing": 2,
-          "show-hub": 1
+          "non-review-host": 2,
+          "show-listing-page": 1,
+          "tag-index-page": 2
         }
       },
       "dedupedVariants": [],
@@ -177578,34 +177672,28 @@
             "firstSeenAt": "2026-11-24T18:15:09.569Z"
           },
           {
-            "url": "https://www.theatermania.com/news/review-chuchitos-politics-and-family-collide-in-fantasma-at-59e59-theaters_1860616/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-23T23:35:03.822Z"
-          },
-          {
             "url": "https://1minutecritic.com/fantasma-off-broadway-review",
             "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-11-24T10:39:26.560Z"
           },
           {
-            "url": "https://thefrontrowcenter.com/2026/11/fantasma/",
-            "outletId": "thefrontrowcenter.com",
+            "url": "https://www.theatermania.com/news/review-chuchitos-politics-and-family-collide-in-fantasma-at-59e59-theaters_1860616/",
+            "outletId": "theatermania.com",
             "state": "live",
-            "firstSeenAt": "2026-12-11T08:10:10.766Z"
-          },
-          {
-            "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=CWY91",
-            "outletId": "lightingandsoundamerica.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T08:10:10.766Z"
+            "firstSeenAt": "2026-11-23T23:35:03.822Z"
           },
           {
             "url": "https://culturesauce.com/fantasma-off-broadway-review",
             "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-11-23T05:39:36.074Z"
+          },
+          {
+            "url": "https://thefrontrowcenter.com/2026/11/fantasma/",
+            "outletId": "thefrontrowcenter.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T08:10:10.766Z"
           },
           {
             "url": "https://1minutecritic.com/fantasma-off-broadway-review/",
@@ -177629,10 +177717,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 7,
-        "candidateCount": 8
+        "liveCount": 6,
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-11T08:10:10.766Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "farewell-mister-haffmann-off-west-end-2025",
@@ -238720,75 +238808,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Henchmen\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Henchmen\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Henchmen\" review bramble",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "production-database-listing": 1,
-          "non-review-host": 5,
-          "bare-host": 1,
-          "census-junk-host": 2,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -238816,7 +238841,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "henry-iv-off-broadway-2025",
@@ -255888,16 +255913,16 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 434,
+        "count": 432,
         "byReason": {
-          "aggregator-internal-nav": 245,
           "not-http-url": 111,
-          "production-database-listing": 9,
-          "aggregator-section-root": 9,
           "non-review-host": 52,
-          "non-stage-review": 1,
+          "aggregator-internal-nav": 243,
+          "aggregator-section-root": 9,
           "roundup-page": 5,
-          "podcast-episode": 2
+          "podcast-episode": 2,
+          "production-database-listing": 9,
+          "non-stage-review": 1
         }
       },
       "dedupedVariants": [],
@@ -255931,8 +255956,8 @@
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": true,
-          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.newyorker.com/goings-on-about-town/movies/imitation-of-life",
@@ -256107,7 +256132,7 @@
         "liveCount": 10,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "imitations-off-west-end-2026",
@@ -294293,12 +294318,71 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review apollinaire",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 3,
+        "byReason": {
+          "non-review-host": 3
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -294312,7 +294396,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -345250,7 +345334,7 @@
         "https://www.broadwayworld.com/westend/article/Review-MONUMENT-Royal-Court-Theatre-20261210",
         "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review"
       ],
-      "dirFiles": 15,
+      "dirFiles": 16,
       "dirClean": 13,
       "inReviewsJson": 13,
       "missing": [],
@@ -345412,7 +345496,7 @@
         "liveCount": 10,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -403019,7 +403103,7 @@
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -404652,17 +404736,19 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre",
-        "https://thespyinthestalls.com/2026/12/potted-panto-7",
-        "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2/",
         "https://southlondon.co.uk/lifestyle/review-potted-panto-at-the-apollo-theatre/",
+        "https://thespyinthestalls.com/2026/12/potted-panto-7",
         "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2",
         "https://www.thereviewshub.com/26-potted-panto-apollo-theatre-london-2/",
+        "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets",
+        "https://www.thereviewshub.com/24-potted-panto-wiltons-music-hall-london/",
+        "https://www.britishtheatreguide.info/reviews/potted-panto-garrick-theatre-13834",
+        "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2/",
         "https://thespyinthestalls.com/2026/12/potted-panto-7/",
         "https://www.thereviewshub.com/potted-panto-apollo-theatre-london-2/",
         "https://www.standard.co.uk/culture/theatre/potted-panto-review-b1308202.html",
         "https://berkshire.muddystilettos.co.uk/things-to-do/arts-culture/review-potted-panto-at-reading-rep-theatre/",
-        "https://www.theguardian.com/stage/dec/potted-panto-review",
-        "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets"
+        "https://www.theguardian.com/stage/dec/potted-panto-review"
       ],
       "dirFiles": 11,
       "dirClean": 6,
@@ -404776,8 +404862,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -404812,14 +404897,103 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Potted Panto\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Potted Panto\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 7,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Potted Panto\" review apollo",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Potted Panto\" Clarkson review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "non-review-host": 7,
+          "write-path-blocked": 3,
+          "non-review-path": 3
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.thereviewshub.com/24-potted-panto-wiltons-music-hall-london/",
+          "host": "thereviewshub.com",
+          "knownOutletId": "thereviewshub",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2024-12-09"
+        },
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/potted-panto-garrick-theatre-13834",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2016-12-12"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
@@ -404883,20 +405057,14 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://thespyinthestalls.com/2026/12/potted-panto-7",
-            "outletId": "thespyinthestalls.com",
+            "url": "https://southlondon.co.uk/lifestyle/review-potted-panto-at-the-apollo-theatre/",
+            "outletId": "southlondon.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-08T12:16:09.432Z"
           },
           {
-            "url": "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2/",
-            "outletId": "ayoungishperspective.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-10T05:46:37.272Z"
-          },
-          {
-            "url": "https://southlondon.co.uk/lifestyle/review-potted-panto-at-the-apollo-theatre/",
-            "outletId": "southlondon.co.uk",
+            "url": "https://thespyinthestalls.com/2026/12/potted-panto-7",
+            "outletId": "thespyinthestalls.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T12:16:09.432Z"
           },
@@ -404911,6 +405079,12 @@
             "outletId": "thereviewshub.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T12:16:09.432Z"
+          },
+          {
+            "url": "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2/",
+            "outletId": "ayoungishperspective.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T05:46:37.272Z"
           },
           {
             "url": "https://thespyinthestalls.com/2026/12/potted-panto-7/",
@@ -404953,11 +405127,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.thereviewshub.com/24-potted-panto-wiltons-music-hall-london/",
+            "host": "thereviewshub.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/potted-panto-garrick-theatre-13834",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -479652,6 +479837,7 @@
       "previewsStartDate": "2026-11-28",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://t2conline.com/that-tap-dance-show-a-legacy-explained/",
         "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464"
       ],
       "dirFiles": 2,
@@ -479675,22 +479861,71 @@
         {
           "host": "offoffonline.com",
           "count": 1
-        },
-        {
-          "host": "t2conline.com",
-          "count": 1
         }
       ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 15,
+        "byReason": {
+          "non-review-host": 7,
+          "aggregator-internal-nav": 5,
+          "show-listing-page": 1,
+          "tag-index-page": 1,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -479709,7 +479944,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -479727,6 +479962,12 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://t2conline.com/that-tap-dance-show-a-legacy-explained/",
+            "outletId": "t2conline.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T01:36:11.902Z"
+          },
+          {
             "url": "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464",
             "outletId": "theatermania",
             "state": "GAP",
@@ -479736,10 +479977,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 1
+        "liveCount": 1,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -496750,14 +496991,14 @@
       "candidatesRejected": {
         "count": 407,
         "byReason": {
-          "aggregator-internal-nav": 263,
           "not-http-url": 76,
-          "production-database-listing": 8,
-          "aggregator-section-root": 9,
           "non-review-host": 44,
-          "non-stage-review": 1,
+          "aggregator-internal-nav": 263,
+          "aggregator-section-root": 9,
           "roundup-page": 3,
           "podcast-episode": 2,
+          "production-database-listing": 8,
+          "non-stage-review": 1,
           "bare-host": 1
         }
       },
@@ -496894,7 +497135,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -531658,8 +531899,28 @@
       "category": "tour",
       "venue": "North American Tour",
       "market": "tour",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+      ],
       "aggregatorListedUrls": [
+        "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+        "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+        "http://collider.com/the-lion-king-review/",
+        "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+        "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+        "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+        "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+        "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+        "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+        "https://mashable.com/article/lion-king-review/",
+        "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+        "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+        "https://screenrant.com/lion-king-2019-movie-reviews/",
+        "https://time.com/5624607/the-lion-king-live-action-review/",
+        "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+        "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+        "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+        "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
         "https://www.beaconjournal.com/story/entertainment/arts/2021/10/07/joy-of-lion-king-brings-just-the-needed-jolt-to-theatergoers-at-playhouse-square/6020993001/",
         "https://www.onstagecolorado.com/lion-king-returns-to-denver/",
         "https://www.theoaklandpress.com/2022/01/29/the-lion-king-offers-timeless-escape-at-detroit-opera-house/",
@@ -531681,6 +531942,10 @@
         "https://chicago.suntimes.com/2022/11/20/23469505/lion-king-review-chicago-cadillac-palace-disney-musical-gugwana-dlamini-peter-hargrave",
         "https://www.courant.com/2024/11/19/theater-review-the-lion-king-as-bright-and-bold-as-ever-at-the-bushnell/",
         "https://www.providenceonline.com/stories/theater-review-disneys-the-lion-king-is-a-roaring-success-playing-through-sunday-june-7,109029",
+        "https://socalthrills.com/lion-king-returns/",
+        "https://www.indexjournal.com/news/a-review-the-lion-king-a-roaring-good-show-you-should-not-miss/article_f0709810-7201-11ef-8cf4-b3b410b66e17.html",
+        "https://apt613.ca/review-the-lion-king-at-the-nac-until-november-10/",
+        "https://patch.com/connecticut/hartford/theater-review-disneys-lion-king-tour-bushnell",
         "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
         "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
         "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
@@ -531689,22 +531954,252 @@
         "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
         "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
         "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
-        "https://socalthrills.com/lion-king-returns/",
         "https://www.thetexastasty.com/around-town/review-the-lion-king-roars-to-life-in-houston/",
         "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/",
-        "https://www.indexjournal.com/news/a-review-the-lion-king-a-roaring-good-show-you-should-not-miss/article_f0709810-7201-11ef-8cf4-b3b410b66e17.html",
-        "https://apt613.ca/review-the-lion-king-at-the-nac-until-november-10/",
-        "https://patch.com/connecticut/hartford/theater-review-disneys-lion-king-tour-bushnell",
         "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
         "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
         "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
         "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
         "https://www.sun-sentinel.com/2025/03/08/review-the-lion-king-still-deserves-its-roars/"
       ],
-      "dirFiles": 102,
-      "dirClean": 79,
-      "inReviewsJson": 78,
+      "dirFiles": 105,
+      "dirClean": 82,
+      "inReviewsJson": 81,
       "missing": [
+        {
+          "url": "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+          "host": "cinemablend.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://collider.com/the-lion-king-review/",
+          "host": "collider.com",
+          "knownOutletId": "collider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+          "host": "forbes.com",
+          "knownOutletId": "forbes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+          "host": "ign.com",
+          "knownOutletId": "ign",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/lion-king-review/",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+          "host": "polygon.com",
+          "knownOutletId": "polygon",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://screenrant.com/lion-king-2019-movie-reviews/",
+          "host": "screenrant.com",
+          "knownOutletId": "screen-rant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://time.com/5624607/the-lion-king-live-action-review/",
+          "host": "time.com",
+          "knownOutletId": "time",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+          "host": "usmagazine.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+          "host": "vox.com",
+          "knownOutletId": "vox",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
           "host": "news-herald.com",
@@ -531817,42 +532312,6 @@
           "url": "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/",
           "host": "qcitymetro.com",
           "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
-          "host": "berkshireonstage.blog",
-          "knownOutletId": "berkshire-on-stage",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
-          "host": "buffalorising.com",
-          "knownOutletId": "buffalorising",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
-          "host": "calgaryherald.com",
-          "knownOutletId": "calgary-herald",
           "serpCensus": true,
           "sources": [
             {
@@ -532079,8 +532538,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 95,
+        "byReason": {
+          "not-http-url": 5,
+          "non-review-host": 24,
+          "aggregator-internal-nav": 50,
+          "aggregator-section-root": 4,
+          "production-database-listing": 11,
+          "non-stage-review": 1
+        }
       },
       "dedupedVariants": [
         {
@@ -532091,9 +532557,141 @@
           "reason": "sister-site-same-path"
         }
       ],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake",
+          "publishDate": "2019-07-11"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+          "host": "cinemablend.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://collider.com/the-lion-king-review/",
+          "host": "collider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+          "host": "forbes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+          "host": "ign.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/lion-king-review/",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+          "host": "polygon.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://screenrant.com/lion-king-2019-movie-reviews/",
+          "host": "screenrant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://time.com/5624607/the-lion-king-live-action-review/",
+          "host": "time.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+          "host": "usmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+          "host": "vox.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.thetexastasty.com/around-town/review-the-lion-king-roars-to-life-in-houston/",
           "host": "thetexastasty.com",
@@ -532111,111 +532709,96 @@
       ],
       "ingestResults": [
         {
-          "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
-          "host": "berkshireonstage.blog",
-          "outletId": "berkshire-on-stage",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
-          "host": "buffalorising.com",
-          "outletId": "buffalorising",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
-          "host": "calgaryherald.com",
-          "outletId": "calgary-herald",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
-          "host": "chroniclet.com",
-          "outletId": "chronicle-telegram",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-        },
-        {
-          "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
-          "host": "news-herald.com",
-          "outletId": "the-news-herald",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-lion-king-tour-2021/the-news-herald--mark-meszoros.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
           "host": "theoaklandpress.com",
-          "outletId": "the-oakland-press"
+          "outletId": "the-oakland-press",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with the-oakland-press--gary-graff.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2022-01-29\",\n  \"incomingPublishDate\": \"2026-03-14\",\n  \"diffDays\": 1505,\n  \"existingUrl\": \"https://www.theoaklandpress.com/2022/01/29/the-lion-king-offers-timeless-escape-at-detroit-opera-house/\",\n  \"incomingUrl\": \"https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/\"\n}\n\nManual remediation required: rename or clear the existing file."
         },
         {
           "url": "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
           "host": "pilotonline.com",
-          "outletId": "virginian-pilot"
+          "outletId": "virginian-pilot",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
         },
         {
           "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
           "host": "dailyherald.com",
-          "outletId": "daily-herald"
+          "outletId": "daily-herald",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
         },
         {
           "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
           "host": "captimes.com",
-          "outletId": "the-cap-times"
+          "outletId": "the-cap-times",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
         },
         {
           "url": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
           "host": "arizona.edu",
-          "outletId": "arizona"
-        },
+          "outletId": "arizona",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=wildcat.arizona.edu): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=wildcat.arizona.edu): Scrapingdog request timeout"
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
           "host": "abqjournal.com",
           "outletId": "albuquerque-journal"
+        },
+        {
+          "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
+          "host": "news-herald.com",
+          "outletId": "the-news-herald"
+        },
+        {
+          "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
+          "host": "chroniclet.com",
+          "outletId": "chronicle-telegram"
         }
       ],
       "censusVerdict": {
@@ -532290,27 +532873,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/"
-          },
-          {
-            "outletId": "berkshire-on-stage",
-            "outlet": "berkshire-on-stage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/"
-          },
-          {
-            "outletId": "buffalorising",
-            "outlet": "buffalorising",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/"
-          },
-          {
-            "outletId": "calgary-herald",
-            "outlet": "calgary-herald",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us"
           },
           {
             "outletId": "salt-lake-city-weekly",
@@ -532480,6 +533042,24 @@
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
           },
           {
+            "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
+            "outletId": "berkshireonstage.blog",
+            "state": "live",
+            "firstSeenAt": "2026-10-10T16:31:40.157Z"
+          },
+          {
+            "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
+            "outletId": "buffalorising.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-10T16:31:40.157Z"
+          },
+          {
+            "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
+            "outletId": "calgaryherald.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-10T16:31:40.157Z"
+          },
+          {
             "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
             "outletId": "the-news-herald",
             "state": "GAP",
@@ -532550,27 +533130,6 @@
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
           },
           {
-            "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
-            "outletId": "berkshire-on-stage",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-10T16:31:40.157Z"
-          },
-          {
-            "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
-            "outletId": "buffalorising",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-10T16:31:40.157Z"
-          },
-          {
-            "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
-            "outletId": "calgary-herald",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-10T16:31:40.157Z"
-          },
-          {
             "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
             "outletId": "salt-lake-city-weekly",
             "state": "GAP",
@@ -532587,10 +533146,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 25,
+        "liveCount": 28,
         "candidateCount": 40
       },
-      "computedAt": "2026-11-26T10:27:57.190Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "the-lion-king-west-end-2021",
@@ -539434,7 +539993,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "the-meeting-the-interpreter-off-broadway-2024",
@@ -546889,6 +547448,7 @@
       "previewsStartDate": "2026-12-06",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/",
         "https://www.timeout.com/newyork/theater/the-parlour-of-deceptions",
         "https://www.mapquest.com/us/new-york/nyc-magic-show-the-parlour-of-deceptions-525211505"
       ],
@@ -546922,19 +547482,110 @@
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "yahoo--unknown.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongShow"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Parlour of Deceptions\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Parlour of Deceptions\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Parlour of Deceptions\" review salmagundi",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Parlour of Deceptions The Salmagundi Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Parlour of Deceptions The Salmagundi Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Parlour of Deceptions The Salmagundi Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 5,
+          "no-review-evidence": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -546979,6 +547630,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.mapquest.com/us/new-york/nyc-magic-show-the-parlour-of-deceptions-525211505"
+          },
+          {
+            "outletId": "yahoo",
+            "outlet": "yahoo",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/"
           }
         ],
         "suppressedMissing": [],
@@ -546996,14 +547654,21 @@
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-07T01:09:51.165Z"
+          },
+          {
+            "url": "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/",
+            "outletId": "yahoo",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-12T01:36:11.902Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 2
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "the-pass-off-broadway-2026",
@@ -560374,6 +561039,11 @@
       "aggregatorListedUrls": [
         "https://www.londontheatre.co.uk/reviews/the-rise-and-fall-of-little-voice-review-national-theatre",
         "https://liamodell.com/2026/12/11/the-rise-and-fall-of-little-voice-review-dorfman-theatre-national-theatre-uk-tour-francesca-mills-paul-chuckle-jill-halfpenny-jim-cartwright/",
+        "https://playsinternational.org.uk/the-rise-and-fall-of-little-voice-dorfman-national-theatre/",
+        "https://www.thestage.co.uk/reviews/the-rise-and-fall-of-little-voice-review-at-brunton-musselburgh",
+        "https://theatresoutheast.com/the-rise-and-fall-of-little-voice-tour-review/",
+        "https://www.thereviewshub.com/the-rise-and-fall-of-little-voice-national-theatre-london/",
+        "https://www.timeout.com/london/theatre/the-rise-and-fall-of-little-voice-8",
         "https://www.whatsonstage.com/news/the-rise-and-fall-of-little-voice-at-the-national-theatre-and-on-tour-review_1739532/",
         "https://www.standard.co.uk/culture/theatre/the-rise-and-fall-of-little-voice-review-b1308664.html",
         "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
@@ -560383,8 +561053,8 @@
         "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/"
       ],
       "dirFiles": 19,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirClean": 13,
+      "inReviewsJson": 13,
       "missing": [
         {
           "url": "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
@@ -560429,19 +561099,7 @@
           "count": 1
         },
         {
-          "host": "playsinternational.org.uk",
-          "count": 1
-        },
-        {
-          "host": "thereviewshub.com",
-          "count": 1
-        },
-        {
-          "host": "thestage.co.uk",
-          "count": 1
-        },
-        {
-          "host": "timeout.com",
+          "host": "telegraph.co.uk",
           "count": 1
         }
       ],
@@ -560454,7 +561112,7 @@
           "recoverableFile": "sunday-times--clive-davis.json",
           "recoverableOutletId": "sunday-times",
           "recoverableCritic": "Clive Davis",
-          "recoverableCount": 1,
+          "recoverableCount": 2,
           "dirFlags": [
             {
               "file": "sunday-times--clive-davis.json",
@@ -560556,7 +561214,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -560591,16 +561250,104 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 6,
         "byReason": {
-          "write-path-blocked": 1
+          "non-review-host": 3,
+          "roundup-page": 1,
+          "write-path-blocked": 1,
+          "non-review-path": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.thestage.co.uk/reviews/the-rise-and-fall-of-little-voice-review-at-brunton-musselburgh",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2007-02-23"
+        },
+        {
+          "url": "https://theatresoutheast.com/the-rise-and-fall-of-little-voice-tour-review/",
+          "host": "theatresoutheast.com",
+          "knownOutletId": "theatre-south-east",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-04-27"
+        }
+      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
@@ -560626,7 +561373,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -560640,19 +561387,7 @@
           "provisional": false,
           "starFallback": false,
           "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern ma",
-          "recoveryCount": 2
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/the-rise-and-fall-of-little-voice-national-theatre-review/",
-          "host": "telegraph.co.uk",
-          "file": "telegraph--unknown.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
+          "recoveryCount": 3
         },
         {
           "url": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p",
@@ -560721,6 +561456,24 @@
             "firstSeenAt": "2026-12-11T17:58:20.269Z"
           },
           {
+            "url": "https://playsinternational.org.uk/the-rise-and-fall-of-little-voice-dorfman-national-theatre/",
+            "outletId": "playsinternational.org.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T01:36:11.902Z"
+          },
+          {
+            "url": "https://www.thereviewshub.com/the-rise-and-fall-of-little-voice-national-theatre-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T01:36:11.902Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/the-rise-and-fall-of-little-voice-8",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T01:36:11.902Z"
+          },
+          {
             "url": "https://www.whatsonstage.com/news/the-rise-and-fall-of-little-voice-at-the-national-theatre-and-on-tour-review_1739532/",
             "outletId": "whatsonstage.com",
             "state": "live",
@@ -560769,11 +561522,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 4,
-        "candidateCount": 9
+        "excluded": [
+          {
+            "url": "https://www.thestage.co.uk/reviews/the-rise-and-fall-of-little-voice-review-at-brunton-musselburgh",
+            "host": "thestage.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatresoutheast.com/the-rise-and-fall-of-little-voice-tour-review/",
+            "host": "theatresoutheast.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 7,
+        "candidateCount": 12
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -566860,7 +567624,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-11T22:12:11.035Z"
+      "computedAt": "2026-12-12T01:36:11.902Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -632958,30 +633722,28 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-12T00:13:53.407Z",
+    "at": "2026-12-12T01:36:11.901Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "santas-first-christmas-off-west-end-2026",
-      "the-silence-and-the-noise-off-west-end-2026",
-      "club-nvrlnd-off-west-end-2026",
-      "fly-you-fools-off-west-end-2026",
-      "attention-off-west-end-2026"
+      "a-christmas-carol-west-end-2026",
+      "fantasma-off-broadway-2026",
+      "candide-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "charles-dickens-a-christmas-carol-regional-2026",
-      "destiny-of-desire-regional-2026"
+      "dickens-christmas-off-west-end-2026",
+      "the-lion-king-tour-2021"
     ],
-    "neverAuditedDueAtStart": 1,
+    "neverAuditedDueAtStart": 2,
     "oldestDueRowAtStart": {
-      "showId": "nero-off-west-end-2026",
-      "computedAt": "2026-11-26T20:16:06.785Z",
-      "ageHours": 363.6
+      "showId": "the-lion-king-tour-2021",
+      "computedAt": "2026-11-26T10:27:57.190Z",
+      "ageHours": 374.7
     },
     "oldestDueRowAfterRun": {
       "showId": "nero-off-west-end-2026",
       "computedAt": "2026-11-26T20:16:06.785Z",
-      "ageHours": 364
+      "ageHours": 365.3
     }
   }
 }
