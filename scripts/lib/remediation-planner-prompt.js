@@ -59,6 +59,7 @@ const NOT_OFFERED_TO_PLANNER = {
   'drop-orphan-key': 'maintenance action from the data-health digest',
   'outlet-registry-flag': 'maintenance action from the data-health digest',
   'outlet-registry-alias': 'maintenance action from the data-health digest',
+  'outlet-registry-add': 'owner-approved one-off outlet registration (BRO-9223); hand-written pending-fix plans only',
   'coverage-expectation-redecide': 'maintenance action from the data-health digest',
   'batch-transform': 'bulk transform, hand-written plans only',
   'ingest-html-handoff': 'needs an encrypted page capture made by a cloud session',
