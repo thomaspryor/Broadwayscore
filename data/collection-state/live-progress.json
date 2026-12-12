@@ -1,19 +1,71 @@
 {
-  "updatedAt": "2026-12-12T07:53:53.893Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-12T08:42:07.024Z",
+  "processed": 65,
+  "failed": 36,
+  "successRate": "64.4%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 48,
+    "amp": 1,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 7,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 4,
+    "archive": 10
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 6,
+  "recentActivity": [
+    {
+      "t": "2026-12-12T08:11:11.977Z",
+      "event": "bb-session",
+      "session": "1208e022",
+      "url": "https://www.nytimes.com/2026/12/10/theater/theater-venues-rent-space-revenue-la-"
+    },
+    {
+      "t": "2026-12-12T08:11:12.945Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-12T08:15:58.370Z",
+      "event": "bb-session",
+      "session": "16f360fb",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-12T08:17:57.283Z",
+      "event": "bb-session",
+      "session": "16b4655b",
+      "url": "https://www.talkinbroadway.com/page/regional/chicago/ch963.html"
+    },
+    {
+      "t": "2026-12-12T08:17:58.223Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-12T08:31:07.365Z",
+      "event": "bb-session",
+      "session": "43de55ac",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656262"
+    },
+    {
+      "t": "2026-12-12T08:31:08.172Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-12T08:34:54.181Z",
+      "event": "bb-session",
+      "session": "b477a6f1",
+      "url": "https://www.chicagotribune.com/2026/11/23"
+    },
+    {
+      "t": "2026-12-12T08:35:09.085Z",
+      "event": "bb-session",
+      "session": "bfade595",
+      "url": "https://www.chicagotribune.com/2026/11/23"
+    }
+  ]
 }
