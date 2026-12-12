@@ -1,25 +1,36 @@
 {
-  "updatedAt": "2026-12-12T20:05:01.918Z",
-  "processed": 1,
-  "failed": 2,
-  "successRate": "33.3%",
+  "updatedAt": "2026-12-12T20:29:32.159Z",
+  "processed": 73,
+  "failed": 39,
+  "successRate": "65.2%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 59,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 3,
+    "archive": 8
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-12T19:59:26.590Z",
+      "t": "2026-12-12T19:59:11.331Z",
       "event": "bb-session",
-      "session": "ceb0664b",
+      "session": "1388b3d0",
+      "url": "http://www.bloomberg.com/apps/news?pid=20601088&sid=aNekI98AswaA"
+    },
+    {
+      "t": "2026-12-12T19:59:12.310Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-12T20:03:10.849Z",
+      "event": "bb-session",
+      "session": "c709961d",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
