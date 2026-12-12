@@ -1,0 +1,58 @@
+{
+ "items": {
+  "show:begin-again-regional-2026:opening-date": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "show:begin-again-regional-2026:opening-date",
+   "reason": "The theatre page prints the run first performance (2026-09-06) as opening; our openingDate 2026-09-17 is the press opening (first reviews dated the same week) and previews start 2026-09-06. One fact seen two ways, not a wrong date. BRO-7319."
+  },
+  "show:seussical-regional-2026:venue": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "show:seussical-regional-2026:venue",
+   "reason": "SDMT Stage is the stage name inside San Diego Musical Theatre (our venue). Same building. BRO-7319."
+  },
+  "show:the-family-album-regional-2026:opening-date": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "show:the-family-album-regional-2026:opening-date",
+   "reason": "Page date 2026-07-17 is the first performance/preview; our openingDate 2026-07-24 is the press opening (first reviews 2026-07-27). One fact seen two ways, same as begin-again (BRO-7319). BRO-7320."
+  },
+  "show:a-room-in-the-castle-regional-2026:opening-date": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "show:a-room-in-the-castle-regional-2026:opening-date",
+   "reason": "Page date 2026-05-10 is the first performance/preview; our openingDate 2026-05-16 is the press opening (first reviews 2026-05-16). One fact seen two ways, same as begin-again (BRO-7319). BRO-7320."
+  },
+  "show:purpose-lajolla-regional-2026:opening-date": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "show:purpose-lajolla-regional-2026:opening-date",
+   "reason": "Page date 2026-05-12 is the first performance/preview; our openingDate 2026-05-18 is the press opening (first review (Union-Tribune) 2026-05-18). One fact seen two ways, same as begin-again (BRO-7319). BRO-7320."
+  },
+  "show:hairspray-regional-2026:opening-date": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "show:hairspray-regional-2026:opening-date",
+   "reason": "Page date 2026-06-13 is the first performance/preview; our openingDate 2026-06-16 is the press opening (earliest review, Union-Tribune, dated 2026-06-16; openingDateSource census-earliest-review-date). One fact seen two ways, same as begin-again (BRO-7319). BRO-7681."
+  },
+  "show:arcadia-regional-2026:closing-date": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "show:arcadia-regional-2026:closing-date",
+   "reason": "cygnettheatre.org/arcadia prints July 15 - August 16; davidcoddon.com and fromanother0.com (2026-07-25) say through Aug 16; earlier reviews printed the pre-extension Aug 9. closingDate 2026-08-09 -> 2026-08-16 via data/pending-fixes/bro-8643.json. BRO-8643."
+  },
+  "review:a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois:wrong-production": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois:wrong-production",
+   "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Cygnet Theatre San Diego. Flagged wrongProduction (wrong_city_hub) by the rebuild's scripts/lib/bww-hub-city.js guard once its missing /new-hampshire/ hub row was added; regional different-state CV signal (hasDifferentStateProductionSignal) added for the opening-week net. BRO-8643."
+  },
+  "review:mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois:wrong-production": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois:wrong-production",
+   "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Moonlight Stage Productions (Vista, CA). Flagged wrongProduction (wrong_city_hub) by the rebuild's scripts/lib/bww-hub-city.js guard once its missing /new-hampshire/ hub row was added; regional different-state CV signal (hasDifferentStateProductionSignal) added for the opening-week net. BRO-8643."
+  }
+ }
+}

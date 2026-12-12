@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-12T17:13:57.488Z",
+  "bannerText": "122/148 Done(14d) verified on main · 10 FAILED · 1 vacuous · 16 stuck-but-done · 8 mis-armed, needs re-arming (BRO-7946, BRO-5813, BRO-3569, +5 more)",
+  "items": [
+    {
+      "title": "FAILED BRO-7758 — Root cause: \"Quality: outlet-heartbeat red flags\" keeps coming back (4 cards in 30 days)",
+      "detail": "FAIL: last case 0d ago, needs 21",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7758/root-cause-quality-outlet-heartbeat-red-flags-keeps-coming-back-4"
+    },
+    {
+      "title": "FAILED BRO-7207 — Same-critic outlet pairs: 51 show/critic pairs counted at two outlets",
+      "detail": "[check-alert-condition-absent] FAIL: \"syndicated-critic-pairs:unexplained\" still firing — open, last fired 2026-12-12T17:04:09.528Z (0.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7207/same-critic-outlet-pairs-51-showcritic-pairs-counted-at-two-outlets"
+    },
+    {
+      "title": "FAILED BRO-9123 — Slow-market last-year FAIL rows left after BRO-8524: drunk-christmas-carol-nyc (1 cited not live) and lear-off-west-end-2026 (1 cited not live)",
+      "detail": "FAIL one-day-the-musical-west-end-2026: 16 live, 3 cited not live (2 behind the ingest cap); info: 8 census candidat | FAIL a-christmas-carol-regional-2026: 1 live, 1 cited not li…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9123/slow-market-last-year-fail-rows-left-after-bro-8524-drunk-christmas"
+    },
+    {
+      "title": "FAILED BRO-9094 — CV.wrongProduction audit: kris-hallett hit needs a code change (left over from BRO-9038..9042)",
+      "detail": "<checkout>/scripts/lib/list-show-dirs.js:46 throw e; ^ Error: ENOENT: no such file or directory, scandir '<checkout>/data/review-texts' at Object.readdirSync (node:fs:1590:26) at …",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9094/cvwrongproduction-audit-kris-hallett-hit-needs-a-code-change-left-over"
+    },
+    {
+      "title": "FAILED BRO-9055 — Orphan productions: research the 7 Broadway/Off-Broadway pending clusters",
+      "detail": "FAIL: 1/1 cluster(s) not yet researched: ...",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9055/orphan-productions-research-the-7-broadwayoff-broadway-pending"
+    },
+    {
+      "title": "FAILED BRO-8991 — BSC Daily: Commercial model: stored vs fresh run",
+      "detail": "[check-health-row-absent] FAIL: \"Commercial model: stored vs fresh run\" still listed in the 2026-12-12T17:00:33.282Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8991/bsc-daily-commercial-model-stored-vs-fresh-run"
+    },
+    {
+      "title": "FAILED BRO-8984 — BSC Daily: Data quality: revival-unverified lifetime sweep",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-12T17:00:33.282Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8984/bsc-daily-data-quality-revival-unverified-lifetime-sweep"
+    },
+    {
+      "title": "FAILED BRO-8706 — BSC Daily: Quality: expected critics missing",
+      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-12T17:00:33.282Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8706/bsc-daily-quality-expected-critics-missing"
+    }
+  ],
+  "moreCount": 19
+}

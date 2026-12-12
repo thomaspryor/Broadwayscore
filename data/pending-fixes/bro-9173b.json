@@ -1,0 +1,64 @@
+{
+  "issueNumber": "bro-9173b",
+  "planId": "38771eec-7b5e-459f-8663-30c9186f6d34",
+  "status": "applied",
+  "createdAt": "2026-12-11T04:30:27.655Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct two TheaterMania publish dates (Cold War Choir Practice, Dirty Books) and relabel Moth Days date source; dates come from the review page's own archive capture and neighbouring TheaterMania article ids",
+    "steps": [
+      "cold-war-choir-practice-off-broadway-2026/theatermania--linda-buchwald.json: publishDate",
+      "dirty-books-off-broadway-2025/theatermania--zachary-stewart.json: publishDate",
+      "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json: dateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cold-war-choir-practice-off-broadway-2026/theatermania--linda-buchwald.json",
+        "field": "publishDate",
+        "oldValue": "November 9, 2025",
+        "newValue": "2026-03-11",
+        "description": "cold-war-choir-practice-off-broadway-2026/theatermania--linda-buchwald.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dirty-books-off-broadway-2025/theatermania--zachary-stewart.json",
+        "field": "publishDate",
+        "oldValue": "February 10, 2026",
+        "newValue": "2025-11-14",
+        "description": "dirty-books-off-broadway-2025/theatermania--zachary-stewart.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json",
+        "field": "dateSource",
+        "oldValue": "extracted-from-archive-timestamp",
+        "newValue": "show-score-listing",
+        "description": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json: dateSource"
+      }
+    ]
+  },
+  "executedAt": "2026-12-11T06:13:53.048Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cold-war-choir-practice-off-broadway-2026/theatermania--linda-buchwald.json publishDate: \"November 9, 2025\" -> \"2026-03-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dirty-books-off-broadway-2025/theatermania--zachary-stewart.json publishDate: \"February 10, 2026\" -> \"2025-11-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json dateSource: \"extracted-from-archive-timestamp\" -> \"show-score-listing\""
+    }
+  ],
+  "executedIn": "ci"
+}

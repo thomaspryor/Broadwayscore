@@ -1,0 +1,781 @@
+{
+  "generatedAt": "2026-11-29T17:50:46.050Z",
+  "card": "BRO-7385",
+  "job": "comparative within-band rescore (comparative-batch.js COMPARATIVE_PARAMS.geminiModel)",
+  "leg": "gemini",
+  "control": "gemini-2.5-flash",
+  "candidate": "gemini-3.5-flash-lite",
+  "seed": "20261120",
+  "method": "Seeded settled 3-4 review band groups, stratified by band. openai called once per group and shared; production rescoreGroup combine + bucket clamp; gemini leg on control, candidate and control again (noise floor). Claude leg omitted in every arm.",
+  "groups": 12,
+  "skippedGroups": 0,
+  "reviews": 41,
+  "gates": {
+    "meanDriftPts": 5,
+    "bucketShiftPp": 5
+  },
+  "candidateVsControl": {
+    "n": 41,
+    "meanDrift": {
+      "value": -0.32,
+      "limit": 5,
+      "pass": true
+    },
+    "meanAbsDrift": 1.24,
+    "maxAbsDrift": 6,
+    "bucketShiftPp": {
+      "value": {
+        "Rave": 0,
+        "Positive": 0,
+        "Mixed": 0,
+        "Negative": 0,
+        "Pan": 0
+      },
+      "limit": 5,
+      "pass": true
+    },
+    "legMeanAbsDiff": {
+      "value": 2.85,
+      "n": 40
+    }
+  },
+  "noiseFloor": {
+    "n": 41,
+    "meanDrift": {
+      "value": 0.07,
+      "limit": 5,
+      "pass": true
+    },
+    "meanAbsDrift": 0.61,
+    "maxAbsDrift": 6,
+    "bucketShiftPp": {
+      "value": {
+        "Rave": 0,
+        "Positive": 0,
+        "Mixed": 0,
+        "Negative": 0,
+        "Pan": 0
+      },
+      "limit": 5,
+      "pass": true
+    },
+    "legMeanAbsDiff": {
+      "value": 1.25,
+      "n": 40
+    }
+  },
+  "allPass": true,
+  "usage": {
+    "gemini-2.5-flash": {
+      "input": 70010,
+      "output": 6959
+    },
+    "gemini-3.5-flash-lite": {
+      "input": 35005,
+      "output": 2793
+    }
+  },
+  "costUsd": {
+    "gemini-2.5-flash": 0.9785,
+    "gemini-3.5-flash-lite": 0.4618
+  },
+  "rows": [
+    {
+      "showId": "the-prince-of-egypt-west-end-2020",
+      "band": "31-50",
+      "file": "guardian--arifa-akbar.json",
+      "isolated": 42,
+      "published": 42,
+      "final": {
+        "control": 42,
+        "candidate": 36,
+        "controlRerun": 41
+      },
+      "geminiLeg": {
+        "control": 45,
+        "candidate": 36,
+        "controlRerun": 45
+      }
+    },
+    {
+      "showId": "the-prince-of-egypt-west-end-2020",
+      "band": "31-50",
+      "file": "london-theatre--mark-shenton.json",
+      "isolated": 34,
+      "published": 34,
+      "final": {
+        "control": 34,
+        "candidate": 32,
+        "controlRerun": 33
+      },
+      "geminiLeg": {
+        "control": 35,
+        "candidate": 32,
+        "controlRerun": 35
+      }
+    },
+    {
+      "showId": "the-prince-of-egypt-west-end-2020",
+      "band": "31-50",
+      "file": "times-uk--clive-davis.json",
+      "isolated": 35,
+      "published": 35,
+      "final": {
+        "control": 35,
+        "candidate": 41,
+        "controlRerun": 41
+      },
+      "geminiLeg": {
+        "control": 31,
+        "candidate": 40,
+        "controlRerun": 40
+      }
+    },
+    {
+      "showId": "dancing-at-lughnasa-west-end-2023",
+      "band": "51-70",
+      "file": "broadwayworld--gary-naylor.json",
+      "isolated": 59,
+      "published": 59,
+      "final": {
+        "control": 61,
+        "candidate": 59,
+        "controlRerun": 61
+      },
+      "geminiLeg": {
+        "control": 60,
+        "candidate": 60,
+        "controlRerun": 60
+      }
+    },
+    {
+      "showId": "dancing-at-lughnasa-west-end-2023",
+      "band": "51-70",
+      "file": "daily-mail--patrick-marmion.json",
+      "isolated": 58,
+      "published": 58,
+      "final": {
+        "control": 56,
+        "candidate": 58,
+        "controlRerun": 56
+      },
+      "geminiLeg": {
+        "control": 55,
+        "candidate": 58,
+        "controlRerun": 55
+      }
+    },
+    {
+      "showId": "dancing-at-lughnasa-west-end-2023",
+      "band": "51-70",
+      "file": "mail-on-sunday--robert-gore-langton.json",
+      "isolated": 59,
+      "published": 59,
+      "final": {
+        "control": 59,
+        "candidate": 59,
+        "controlRerun": 59
+      },
+      "geminiLeg": {
+        "control": null,
+        "candidate": 62,
+        "controlRerun": null
+      }
+    },
+    {
+      "showId": "dancing-at-lughnasa-west-end-2023",
+      "band": "51-70",
+      "file": "times-uk--clive-davis.json",
+      "isolated": 55,
+      "published": 55,
+      "final": {
+        "control": 56,
+        "candidate": 55,
+        "controlRerun": 56
+      },
+      "geminiLeg": {
+        "control": 51,
+        "candidate": 56,
+        "controlRerun": 51
+      }
+    },
+    {
+      "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
+      "band": "71-90",
+      "file": "london-box-office--stuart-king.json",
+      "isolated": 79,
+      "published": 79,
+      "final": {
+        "control": 79,
+        "candidate": 79,
+        "controlRerun": 80
+      },
+      "geminiLeg": {
+        "control": 75,
+        "candidate": 75,
+        "controlRerun": 78
+      }
+    },
+    {
+      "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
+      "band": "71-90",
+      "file": "london-theatre--marianka-swain.json",
+      "isolated": 88,
+      "published": 88,
+      "final": {
+        "control": 87,
+        "candidate": 87,
+        "controlRerun": 87
+      },
+      "geminiLeg": {
+        "control": 85,
+        "candidate": 86,
+        "controlRerun": 85
+      }
+    },
+    {
+      "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
+      "band": "71-90",
+      "file": "timeout-london--caroline-mcginn.json",
+      "isolated": 80,
+      "published": 80,
+      "final": {
+        "control": 80,
+        "candidate": 79,
+        "controlRerun": 81
+      },
+      "geminiLeg": {
+        "control": 80,
+        "candidate": 79,
+        "controlRerun": 82
+      }
+    },
+    {
+      "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
+      "band": "71-90",
+      "file": "whatsonstage--alex-wood.json",
+      "isolated": 88,
+      "published": 88,
+      "final": {
+        "control": 89,
+        "candidate": 87,
+        "controlRerun": 89
+      },
+      "geminiLeg": {
+        "control": 88,
+        "candidate": 84,
+        "controlRerun": 88
+      }
+    },
+    {
+      "showId": "liberation-2025",
+      "band": "91-100",
+      "file": "culturesauce--thom-geier.json",
+      "isolated": 93,
+      "published": 93,
+      "final": {
+        "control": 95,
+        "candidate": 95,
+        "controlRerun": 96
+      },
+      "geminiLeg": {
+        "control": 93,
+        "candidate": 93,
+        "controlRerun": 95
+      }
+    },
+    {
+      "showId": "liberation-2025",
+      "band": "91-100",
+      "file": "nysr--melissa-rose-bernardo.json",
+      "isolated": 99,
+      "published": 99,
+      "final": {
+        "control": 100,
+        "candidate": 99,
+        "controlRerun": 100
+      },
+      "geminiLeg": {
+        "control": 100,
+        "candidate": 97,
+        "controlRerun": 100
+      }
+    },
+    {
+      "showId": "liberation-2025",
+      "band": "91-100",
+      "file": "timeout--adam-feldman.json",
+      "isolated": 95,
+      "published": 95,
+      "final": {
+        "control": 95,
+        "candidate": 95,
+        "controlRerun": 93
+      },
+      "geminiLeg": {
+        "control": 96,
+        "candidate": 95,
+        "controlRerun": 91
+      }
+    },
+    {
+      "showId": "romeo-and-juliet-west-end-2024",
+      "band": "31-50",
+      "file": "bbc-news--hugh-montgomery.json",
+      "isolated": 35,
+      "published": 35,
+      "final": {
+        "control": 35,
+        "candidate": 37,
+        "controlRerun": 35
+      },
+      "geminiLeg": {
+        "control": 35,
+        "candidate": 38,
+        "controlRerun": 35
+      }
+    },
+    {
+      "showId": "romeo-and-juliet-west-end-2024",
+      "band": "31-50",
+      "file": "independent--tim-bano.json",
+      "isolated": 36,
+      "published": 36,
+      "final": {
+        "control": 41,
+        "candidate": 42,
+        "controlRerun": 41
+      },
+      "geminiLeg": {
+        "control": 40,
+        "candidate": 42,
+        "controlRerun": 40
+      }
+    },
+    {
+      "showId": "romeo-and-juliet-west-end-2024",
+      "band": "31-50",
+      "file": "londonpubtheatres--anna-clart.json",
+      "isolated": 35,
+      "published": 35,
+      "final": {
+        "control": 35,
+        "candidate": 35,
+        "controlRerun": 35
+      },
+      "geminiLeg": {
+        "control": 31,
+        "candidate": 34,
+        "controlRerun": 31
+      }
+    },
+    {
+      "showId": "jeeves-takes-charge-off-west-end-2026",
+      "band": "51-70",
+      "file": "daily-mail--patrick-marmion.json",
+      "isolated": 55,
+      "published": 55,
+      "final": {
+        "control": 55,
+        "candidate": 55,
+        "controlRerun": 55
+      },
+      "geminiLeg": {
+        "control": 55,
+        "candidate": 53,
+        "controlRerun": 53
+      }
+    },
+    {
+      "showId": "jeeves-takes-charge-off-west-end-2026",
+      "band": "51-70",
+      "file": "pinkprincetheatre--neill-kovacic-clarke.json",
+      "isolated": 66,
+      "published": 66,
+      "final": {
+        "control": 66,
+        "candidate": 64,
+        "controlRerun": 65
+      },
+      "geminiLeg": {
+        "control": 68,
+        "candidate": 63,
+        "controlRerun": 65
+      }
+    },
+    {
+      "showId": "jeeves-takes-charge-off-west-end-2026",
+      "band": "51-70",
+      "file": "unmissabletheatre--megan-oneill.json",
+      "isolated": 60,
+      "published": 60,
+      "final": {
+        "control": 60,
+        "candidate": 58,
+        "controlRerun": 58
+      },
+      "geminiLeg": {
+        "control": 62,
+        "candidate": 58,
+        "controlRerun": 58
+      }
+    },
+    {
+      "showId": "private-lives-west-end-2023",
+      "band": "71-90",
+      "file": "london-box-office--stuart-king.json",
+      "isolated": 78,
+      "published": 78,
+      "final": {
+        "control": 74,
+        "candidate": 77,
+        "controlRerun": 77
+      },
+      "geminiLeg": {
+        "control": 71,
+        "candidate": 77,
+        "controlRerun": 78
+      }
+    },
+    {
+      "showId": "private-lives-west-end-2023",
+      "band": "71-90",
+      "file": "standard--nick-curtis.json",
+      "isolated": 82,
+      "published": 82,
+      "final": {
+        "control": 82,
+        "candidate": 82,
+        "controlRerun": 82
+      },
+      "geminiLeg": {
+        "control": 85,
+        "candidate": 82,
+        "controlRerun": 85
+      }
+    },
+    {
+      "showId": "private-lives-west-end-2023",
+      "band": "71-90",
+      "file": "sunday-times--victoria-segal.json",
+      "isolated": 76,
+      "published": 76,
+      "final": {
+        "control": 76,
+        "candidate": 73,
+        "controlRerun": 73
+      },
+      "geminiLeg": {
+        "control": 78,
+        "candidate": 73,
+        "controlRerun": 73
+      }
+    },
+    {
+      "showId": "private-lives-west-end-2023",
+      "band": "71-90",
+      "file": "telegraph--marianka-swain.json",
+      "isolated": 82,
+      "published": 82,
+      "final": {
+        "control": 82,
+        "candidate": 82,
+        "controlRerun": 82
+      },
+      "geminiLeg": {
+        "control": 90,
+        "candidate": 86,
+        "controlRerun": 90
+      }
+    },
+    {
+      "showId": "cruise-west-end-2022",
+      "band": "91-100",
+      "file": "all-that-dazzles-uk--all-that-dazzles.json",
+      "isolated": 98,
+      "published": 98,
+      "final": {
+        "control": 100,
+        "candidate": 99,
+        "controlRerun": 100
+      },
+      "geminiLeg": {
+        "control": 100,
+        "candidate": 98,
+        "controlRerun": 100
+      }
+    },
+    {
+      "showId": "cruise-west-end-2022",
+      "band": "91-100",
+      "file": "everything-theatre--gabriel-wilding.json",
+      "isolated": 98,
+      "published": 98,
+      "final": {
+        "control": 98,
+        "candidate": 97,
+        "controlRerun": 98
+      },
+      "geminiLeg": {
+        "control": 98,
+        "candidate": 96,
+        "controlRerun": 98
+      }
+    },
+    {
+      "showId": "cruise-west-end-2022",
+      "band": "91-100",
+      "file": "micablackwell--unknown.json",
+      "isolated": 96,
+      "published": 96,
+      "final": {
+        "control": 95,
+        "candidate": 93,
+        "controlRerun": 94
+      },
+      "geminiLeg": {
+        "control": 95,
+        "candidate": 91,
+        "controlRerun": 93
+      }
+    },
+    {
+      "showId": "cruise-west-end-2022",
+      "band": "91-100",
+      "file": "shy-strange-manic--kariss-ainsworth.json",
+      "isolated": 95,
+      "published": 95,
+      "final": {
+        "control": 95,
+        "candidate": 96,
+        "controlRerun": 96
+      },
+      "geminiLeg": {
+        "control": 93,
+        "candidate": 94,
+        "controlRerun": 95
+      }
+    },
+    {
+      "showId": "the-unbelievers-west-end-2025",
+      "band": "31-50",
+      "file": "guardian--arifa-akbar.json",
+      "isolated": 35,
+      "published": 35,
+      "final": {
+        "control": 35,
+        "candidate": 37,
+        "controlRerun": 35
+      },
+      "geminiLeg": {
+        "control": 35,
+        "candidate": 38,
+        "controlRerun": 35
+      }
+    },
+    {
+      "showId": "the-unbelievers-west-end-2025",
+      "band": "31-50",
+      "file": "times-uk--clive-davis.json",
+      "isolated": 36,
+      "published": 36,
+      "final": {
+        "control": 38,
+        "candidate": 36,
+        "controlRerun": 38
+      },
+      "geminiLeg": {
+        "control": 38,
+        "candidate": 34,
+        "controlRerun": 38
+      }
+    },
+    {
+      "showId": "the-unbelievers-west-end-2025",
+      "band": "31-50",
+      "file": "times-uk--dominic-maxwell.json",
+      "isolated": 43,
+      "published": 43,
+      "final": {
+        "control": 48,
+        "candidate": 48,
+        "controlRerun": 48
+      },
+      "geminiLeg": {
+        "control": 45,
+        "candidate": 45,
+        "controlRerun": 45
+      }
+    },
+    {
+      "showId": "cuckoo-west-end-2023",
+      "band": "51-70",
+      "file": "guardian--arifa-akbar.json",
+      "isolated": 62,
+      "published": 62,
+      "final": {
+        "control": 62,
+        "candidate": 62,
+        "controlRerun": 62
+      },
+      "geminiLeg": {
+        "control": 62,
+        "candidate": 62,
+        "controlRerun": 62
+      }
+    },
+    {
+      "showId": "cuckoo-west-end-2023",
+      "band": "51-70",
+      "file": "london-box-office--stuart-king.json",
+      "isolated": 59,
+      "published": 59,
+      "final": {
+        "control": 58,
+        "candidate": 58,
+        "controlRerun": 58
+      },
+      "geminiLeg": {
+        "control": 58,
+        "candidate": 58,
+        "controlRerun": 58
+      }
+    },
+    {
+      "showId": "cuckoo-west-end-2023",
+      "band": "51-70",
+      "file": "times-uk--clive-davis.json",
+      "isolated": 55,
+      "published": 55,
+      "final": {
+        "control": 55,
+        "candidate": 55,
+        "controlRerun": 55
+      },
+      "geminiLeg": {
+        "control": 55,
+        "candidate": 56,
+        "controlRerun": 55
+      }
+    },
+    {
+      "showId": "cuckoo-west-end-2023",
+      "band": "51-70",
+      "file": "whatsonstage--alun-hood.json",
+      "isolated": 67,
+      "published": 67,
+      "final": {
+        "control": 68,
+        "candidate": 66,
+        "controlRerun": 68
+      },
+      "geminiLeg": {
+        "control": 68,
+        "candidate": 64,
+        "controlRerun": 68
+      }
+    },
+    {
+      "showId": "beautiful-the-carole-king-musical-west-end-2015",
+      "band": "71-90",
+      "file": "london-box-office--daniel-perks.json",
+      "isolated": 82,
+      "published": 82,
+      "final": {
+        "control": 82,
+        "candidate": 82,
+        "controlRerun": 82
+      },
+      "geminiLeg": {
+        "control": 90,
+        "candidate": 83,
+        "controlRerun": 88
+      }
+    },
+    {
+      "showId": "beautiful-the-carole-king-musical-west-end-2015",
+      "band": "71-90",
+      "file": "london-box-office--phil-willmott.json",
+      "isolated": 79,
+      "published": 79,
+      "final": {
+        "control": 81,
+        "candidate": 81,
+        "controlRerun": 81
+      },
+      "geminiLeg": {
+        "control": 80,
+        "candidate": 79,
+        "controlRerun": 80
+      }
+    },
+    {
+      "showId": "beautiful-the-carole-king-musical-west-end-2015",
+      "band": "71-90",
+      "file": "observer--alex-clark.json",
+      "isolated": 77,
+      "published": 77,
+      "final": {
+        "control": 77,
+        "candidate": 77,
+        "controlRerun": 77
+      },
+      "geminiLeg": {
+        "control": 75,
+        "candidate": 75,
+        "controlRerun": 75
+      }
+    },
+    {
+      "showId": "abigails-party-west-end-2026",
+      "band": "91-100",
+      "file": "all-that-dazzles-uk--daz-gale.json",
+      "isolated": 97,
+      "published": 97,
+      "final": {
+        "control": 97,
+        "candidate": 98,
+        "controlRerun": 98
+      },
+      "geminiLeg": {
+        "control": 96,
+        "candidate": 98,
+        "controlRerun": 98
+      }
+    },
+    {
+      "showId": "abigails-party-west-end-2026",
+      "band": "91-100",
+      "file": "i-paper--fiona-mountford.json",
+      "isolated": 94,
+      "published": 94,
+      "final": {
+        "control": 93,
+        "candidate": 94,
+        "controlRerun": 93
+      },
+      "geminiLeg": {
+        "control": 91,
+        "candidate": 93,
+        "controlRerun": 91
+      }
+    },
+    {
+      "showId": "abigails-party-west-end-2026",
+      "band": "91-100",
+      "file": "london-unattached--dr-adrian-york.json",
+      "isolated": 96,
+      "published": 96,
+      "final": {
+        "control": 98,
+        "candidate": 96,
+        "controlRerun": 98
+      },
+      "geminiLeg": {
+        "control": 100,
+        "candidate": 95,
+        "controlRerun": 100
+      }
+    }
+  ]
+}

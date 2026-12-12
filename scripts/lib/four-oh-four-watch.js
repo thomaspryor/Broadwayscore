@@ -1,0 +1,121 @@
+// scripts/lib/four-oh-four-watch.js (BRO-7236)
+//
+// Pure analysis of Vercel 404 request-log rows for the daily 404 watch
+// (scripts/check-404-watch.js). No I/O here so the test requires the real function.
+//
+// Two signals:
+//   nullSlug   a path with a slug segment that is literally null / undefined / NaN / [object Object].
+//              That is a dead internal link built from a missing value (seen live: /show/null,
+//              /critics/outlets/null). High signal, so it is the alert.
+//   routeFlood a route (Vercel's own route pattern) with many distinct 404 paths in the window.
+//              Crawlers can produce this too, so it is reported in the summary and only alerts at
+//              ROUTE_FLOOD_ALERT, a threshold set from a full-day dry run.
+'use strict';
+
+const BAD_SEGMENT_RE = /^(null|undefined|nan|\[object object\])$/i;
+
+// Paths nobody can fix with a link change: browser and bot probes, PostHog's proxy, test fixtures.
+const NOISE_RES = [
+  /^\/favicon\.ico$/i,
+  /^\/apple-touch-icon/i,
+  /^\/(ingest|array)\//i,
+  /^\/data\/shows\/fixture-.*\.json$/i,
+  /^\/(wp-|wordpress|xmlrpc)/i,
+  /\.php$/i,
+  /(^|\/)\.(env|git|aws|ssh)(\/|$|\.)/i,
+];
+
+// Crawlers that run JS and build URLs from tokens in the page's RSC payload ("show", null). BRO-9026:
+// all 84 daily /show/null hits were meta-externalagent / meta-webindexer; the served HTML has no such link
+// and no human ever requested it. Their hits are counted but are not a dead link we emit.
+const CRAWLER_UA_RE = /meta-(externalagent|webindexer)|facebookexternalhit|\b(googlebot|bingbot|applebot|gptbot|claudebot|perplexitybot|ahrefsbot|semrushbot|bytespider)\b/i;
+
+function isCrawlerUa(ua) {
+  return CRAWLER_UA_RE.test(String(ua || ''));
+}
+
+const ROUTE_FLOOD_REPORT = 20;
+const ROUTE_FLOOD_ALERT = 60;
+
+function cleanPath(p) {
+  return String(p || '').split(/[?#]/)[0];
+}
+
+function isNoise(path) {
+  return NOISE_RES.some((re) => re.test(path));
+}
+
+function badSlugSegment(path) {
+  return cleanPath(path).split('/').some((seg) => {
+    let s = seg;
+    try { s = decodeURIComponent(seg); } catch { /* keep raw */ }
+    return BAD_SEGMENT_RE.test(s);
+  });
+}
+
+// Keep only printable path characters so a hostile request path cannot inject markdown or mentions.
+function safe(p) {
+  return cleanPath(p).replace(/[^A-Za-z0-9\-._~/%[\]]/g, '?').slice(0, 120);
+}
+
+// rows: Vercel request-log rows ({requestPath, route, statusCode, requestId}).
+function analyze(rows, opts = {}) {
+  const floodAlert = opts.routeFloodAlert || ROUTE_FLOOD_ALERT;
+  const seen = new Set();
+  const byRoute = new Map();
+  const nullSlug = new Map();
+  const crawlerNull = new Map();
+  let total = 0; let noise = 0; let kept = 0;
+  for (const r of rows || []) {
+    if (!r || Number(r.statusCode) !== 404) continue;
+    const key = r.requestId || `${r.timestamp}|${r.requestPath}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    total += 1;
+    const path = cleanPath(r.requestPath);
+    if (!path || isNoise(path)) { noise += 1; continue; }
+    kept += 1;
+    const route = r.route || '(unknown route)';
+    const e = byRoute.get(route) || { route, hits: 0, paths: new Set() };
+    e.hits += 1; e.paths.add(path); byRoute.set(route, e);
+    if (badSlugSegment(path) && isCrawlerUa(r.clientUserAgent)) {
+      const n = crawlerNull.get(path) || { path, hits: 0, route };
+      n.hits += 1; crawlerNull.set(path, n);
+    } else if (badSlugSegment(path)) {
+      const n = nullSlug.get(path) || { path, hits: 0, route };
+      n.hits += 1; nullSlug.set(path, n);
+    }
+  }
+  const routes = [...byRoute.values()]
+    .map((e) => ({ route: e.route, hits: e.hits, distinct: e.paths.size, samples: [...e.paths].slice(0, 5).map(safe) }))
+    .sort((a, b) => b.distinct - a.distinct || b.hits - a.hits);
+  const nullPaths = [...nullSlug.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
+  const crawlerNullPaths = [...crawlerNull.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
+  const floods = routes.filter((r) => r.distinct >= Math.min(ROUTE_FLOOD_REPORT, floodAlert));
+  const alerts = [];
+  if (nullPaths.length) alerts.push({ kind: 'null-slug', routes: [...new Set(nullPaths.map((n) => n.route))].sort(), paths: nullPaths });
+  for (const f of floods.filter((r) => r.distinct >= floodAlert)) alerts.push({ kind: 'route-flood', route: f.route, distinct: f.distinct, samples: f.samples });
+  return { total, noise, kept, routes, nullPaths, crawlerNullPaths, floods, alerts };
+}
+
+// Markdown for GITHUB_STEP_SUMMARY and the alert body. Paths are already sanitized by analyze().
+function renderSummary(result, meta = {}) {
+  const lines = ['### 404 watch', ''];
+  lines.push(`Window: ${meta.windowLabel || 'last 24h'}. ${result.total} 404s, ${result.noise} ignored as noise, ${result.kept} counted.`);
+  if (meta.truncated) lines.push('', '**Incomplete:** the page cap was hit, so the counts below are a lower bound.');
+  if (result.nullPaths.length) {
+    lines.push('', '**Dead links built from a missing value (null/undefined in the slug):**');
+    for (const n of result.nullPaths.slice(0, 15)) lines.push(`- \`${n.path}\` (${n.hits} hits, route \`${n.route}\`)`);
+  }
+  if ((result.crawlerNullPaths || []).length) {
+    lines.push('', '**Null-slug requests from crawlers (not a link we emit, not alerted):**');
+    for (const n of result.crawlerNullPaths.slice(0, 5)) lines.push(`- \`${n.path}\` (${n.hits} hits, route \`${n.route}\`)`);
+  }
+  if (result.routes.length) {
+    lines.push('', '| Route | Distinct paths | Hits | Examples |', '| --- | ---: | ---: | --- |');
+    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct} | ${r.hits} | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+module.exports = { analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT };

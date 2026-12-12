@@ -1,0 +1,86 @@
+{
+  "issueNumber": "bro-9016",
+  "planId": "29b6dc27-02b6-40ad-9d54-a7b7e364013e",
+  "status": "applied",
+  "createdAt": "2026-12-08T17:49:33.409Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore Gatsby producer-confirmed weekly operating cost. Public source: The Korea Times, Kwon Mee-yoo, April 30, 2024; producer Shin Chun-soo reported weekly operational costs near $900,000. Waltz estimates remain attributed in costHistory.",
+    "steps": [
+      "commercial.json: the-great-gatsby.weeklyRunningCost",
+      "commercial.json: the-great-gatsby.costMethodology",
+      "commercial.json: the-great-gatsby.weeklyRunningCostSource",
+      "commercial.json: the-great-gatsby.isEstimate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-great-gatsby",
+        "field": "weeklyRunningCost",
+        "oldValue": 900000,
+        "newValue": 900000,
+        "description": "commercial.json: the-great-gatsby.weeklyRunningCost"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-great-gatsby",
+        "field": "costMethodology",
+        "oldValue": "reddit-standard",
+        "newValue": "producer-confirmed",
+        "description": "commercial.json: the-great-gatsby.costMethodology"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-great-gatsby",
+        "field": "weeklyRunningCostSource",
+        "oldValue": "Estimate by u/Boring_Waltz_9545 on r/Broadway, \"GROSSES ANALYSIS- Week Ending November 15\" (2026-11-17) https://www.reddit.com/r/Broadway/comments/1xyyq7x/grosses_analysis_week_ending_november_15/",
+        "newValue": "Producer Shin Chun-soo, reported by Kwon Mee-yoo in The Korea Times (Apr 30, 2024): weekly operational costs nearing $900,000. https://www.koreatimes.co.kr/lifestyle/arts-theater/20240430/shin-chun-soo-brings-fresh-vision-of-the-great-gatsby-to-broadway",
+        "description": "commercial.json: the-great-gatsby.weeklyRunningCostSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-great-gatsby",
+        "field": "isEstimate",
+        "oldValue": {
+          "weeklyRunningCost": true
+        },
+        "newValue": {
+          "weeklyRunningCost": false
+        },
+        "description": "commercial.json: the-great-gatsby.isEstimate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T20:46:47.022Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCost updated for the-great-gatsby"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: costMethodology updated for the-great-gatsby"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostSource updated for the-great-gatsby"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: isEstimate updated for the-great-gatsby"
+    }
+  ],
+  "executedIn": "ci"
+}

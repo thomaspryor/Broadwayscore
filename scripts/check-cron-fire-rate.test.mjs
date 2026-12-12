@@ -1,0 +1,143 @@
+// BRO-8547: GitHub throttles this repo's hourly-or-denser schedules to a few runs a day. Judging a
+// CRITICAL_CRONS workflow against its literal cron filed "send-welcome-emails.yml is running 3% of
+// the time it should" daily (BRO-8361, BRO-8431, BRO-8514). A listed hourly-or-denser workflow is
+// judged against one scheduled run per declared band; everything sparser keeps the literal cron.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND } = require('./check-cron-fire-rate.js');
+const { fireRateVerdict, expectedFireTimes } = require('./lib/cron-fire-rate.js');
+const { extractCrons } = require('./lib/cron-coverage');
+const WF = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.github', 'workflows');
+const DAYS = 14;
+const yml = (f) => fs.readFileSync(path.join(WF, f), 'utf8');
+const entry = (f) => criticalEntries().find((e) => e.workflow === f);
+const realCronExpected = (f) => expectedFireTimes(extractCrons(yml(f)), Date.UTC(2026, 10, 16), Date.UTC(2026, 10, 30)).length;
+
+function verdictFor(wf, actual) {
+  const b = judgeBasis({ cronExpected: realCronExpected(wf), days: DAYS, entry: entry(wf), yml: yml(wf), minRatio: 0.75 });
+  return { b, v: fireRateVerdict({ workflow: wf, expected: b.expected, actual, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }) };
+}
+
+test('send-welcome-emails: 44 throttled runs in 14 days (the BRO-8514 measurement) is not a shortfall', () => {
+  assert.ok(entry('send-welcome-emails.yml'), 'still listed in CRITICAL_CRONS');
+  const { b, v } = verdictFor('send-welcome-emails.yml', 44);
+  assert.equal(realCronExpected('send-welcome-emails.yml'), 1344);
+  assert.equal(b.expected, Math.floor((DAYS * 24) / 13));
+  assert.equal(b.anyEvent, false, 'not opted into redispatch: scheduled runs only');
+  assert.equal(v.shortfall, false);
+});
+
+test('send-welcome-emails: a dead or near-dead schedule still alerts', () => {
+  assert.equal(verdictFor('send-welcome-emails.yml', 0).v.shortfall, true);
+  assert.equal(verdictFor('send-welcome-emails.yml', 10).v.shortfall, true);
+});
+
+test('cousin: process-feedback */10 (44 of 2,016) is judged on its 12h band', () => {
+  assert.equal(verdictFor('process-feedback.yml', 44).v.shortfall, false);
+});
+
+test('unlisted workflow firing 3+/day is judged on one run a day (BRO-8364)', () => {
+  const b = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.deepEqual(b, { expected: DAYS, anyEvent: false, minRatio: 0.75, basis: 'daily-floor' });
+});
+
+test('class guard: throttled unlisted crons (evidence-review-catchup 32/168, audit-reverse-discovery 26/56, enrich-reviews 28/58) do not alert, a dead one still does', () => {
+  for (const [expected, actual] of [[168, 32], [56, 26], [58, 28]]) {
+    const b = judgeBasis({ cronExpected: expected, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+    assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: b.expected, actual, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, false, `${actual}/${expected} should pass`);
+  }
+  const dead = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: dead.expected, actual: 3, cancelled: 0, minRatio: dead.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, true, '3 runs in 14 days must still alert');
+});
+
+test('daily-floor boundary: 10 of 14 runs alerts, 11 passes (0.75 x 14 = 10.5)', () => {
+  const b = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: b.expected, actual: 10, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, true);
+  assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: b.expected, actual: 11, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, false);
+});
+
+test('unlisted workflow sparser than 3/day keeps the literal cron', () => {
+  const b = judgeBasis({ cronExpected: 28, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.equal(b.basis, 'cron');
+  assert.equal(b.expected, 28);
+});
+
+test('sparser than hourly keeps the literal cron: twice-daily losing 70% still alerts', () => {
+  const e = { workflow: 'x.yml', maxHours: 36 };
+  const twiceDaily = judgeBasis({ cronExpected: 28, days: DAYS, entry: e, yml: '', minRatio: 0.75 });
+  assert.equal(twiceDaily.basis, 'cron');
+  assert.equal(fireRateVerdict({ workflow: 'x.yml', expected: twiceDaily.expected, actual: 8, cancelled: 0, minRatio: 0.75 }).shortfall, true);
+  assert.equal(judgeBasis({ cronExpected: 2, days: DAYS, entry: { workflow: 'w.yml', maxHours: 192 }, yml: '', minRatio: 0.75 }).basis, 'cron');
+});
+
+test('band floor never drops below the judge minimum', () => {
+  const b = judgeBasis({ cronExpected: 336, days: DAYS, entry: { workflow: 'x.yml', maxHours: 200 }, yml: '', minRatio: 0.75 });
+  assert.equal(b.expected, MIN_JUDGED_FIRES);
+  assert.equal(fireRateVerdict({ workflow: 'x.yml', expected: b.expected, actual: 0, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, true);
+});
+
+test('redispatch opt-in is unchanged: any-event runs, ratio <= 0.5, band floor', () => {
+  const opted = judgeBasis({ cronExpected: 1344, days: DAYS, entry: { workflow: 'y.yml', maxHours: 12 },
+    yml: 'on:\n  workflow_dispatch:\n    inputs:\n      redispatched:\n        type: boolean\n', minRatio: 0.75 });
+  assert.deepEqual(opted, { expected: 28, anyEvent: true, minRatio: 0.5, basis: 'redispatch-band:12h' });
+});
+
+test('real registry: band basis exactly for opted-in or 3+/day crons', () => {
+  let checked = 0;
+  for (const e of criticalEntries()) {
+    const f = path.join(WF, e.workflow);
+    if (!fs.existsSync(f)) continue;
+    const text = fs.readFileSync(f, 'utf8');
+    let cronExpected;
+    try { cronExpected = realCronExpected(e.workflow); } catch { continue; }
+    if (!cronExpected) continue;
+    const b = judgeBasis({ cronExpected, days: DAYS, entry: e, yml: text, minRatio: 0.75 });
+    const opted = /^\s+redispatched\s*:\s*$/m.test(text);
+    const wantBand = opted || cronExpected >= DAYS * MIN_FIRES_PER_DAY_FOR_BAND;
+    assert.equal(b.basis !== 'cron', wantBand, `${e.workflow} (${cronExpected} fires) basis ${b.basis}`);
+    checked++;
+  }
+  assert.ok(checked > 20, `registry parsed (${checked} entries)`);
+});
+
+test('CRITICAL_CRONS lists each workflow once (judgeBasis takes the first entry)', () => {
+  const seen = new Map();
+  for (const e of criticalEntries()) seen.set(e.workflow, (seen.get(e.workflow) || 0) + 1);
+  assert.deepEqual([...seen].filter(([, n]) => n > 1), []);
+});
+
+// BRO-8612: mirror-to-gitlab.yml (every 6h, 56 fires/14d) landed 59-66% under GitHub's throttling and
+// re-filed "running N% of the time it should" four times (BRO-8371, 8373, 8558, 8590).
+test('mirror-to-gitlab: 33 of 56 scheduled runs (59%, the BRO-8590 measurement) is not a shortfall', () => {
+  assert.ok(entry('mirror-to-gitlab.yml'), 'still listed in CRITICAL_CRONS');
+  assert.equal(realCronExpected('mirror-to-gitlab.yml'), 56);
+  const { b, v } = verdictFor('mirror-to-gitlab.yml', 33);
+  assert.equal(b.basis, 'critical-band:18h');
+  assert.equal(v.shortfall, false);
+});
+
+test('mirror-to-gitlab: a dead or near-dead schedule still alerts', () => {
+  assert.equal(verdictFor('mirror-to-gitlab.yml', 0).v.shortfall, true);
+  assert.equal(verdictFor('mirror-to-gitlab.yml', 6).v.shortfall, true);
+});
+
+// Class guard: every CRITICAL_CRONS workflow at 4+ fires/day that is not opted into redispatch must be
+// judged on its band, never the literal cron. Reverting the threshold to hourly-or-denser fails this.
+test('threshold constant stays at 3/day (BRO-8612)', () => assert.equal(MIN_FIRES_PER_DAY_FOR_BAND, 3));
+
+test('class guard: every listed 3+/day cron is judged on its band, not the literal cron', () => {
+  const bad = [];
+  for (const e of criticalEntries()) {
+    let n; try { n = realCronExpected(e.workflow); } catch { continue; }
+    if (n < DAYS * 3) continue; // hardcoded: the constant must not move with the guard
+    const b = judgeBasis({ cronExpected: n, days: DAYS, entry: e, yml: yml(e.workflow), minRatio: 0.75 });
+    if (b.basis === 'cron') bad.push(e.workflow);
+  }
+  assert.deepEqual(bad, []);
+});

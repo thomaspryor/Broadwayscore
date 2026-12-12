@@ -1,0 +1,129 @@
+{
+  "_doc": "BRO-8449: included reviews whose url names another place, judged by reading the text to be the SAME production (a transfer, the home run, or a roundup that covers it). Key: <show>/<file>. Value: {why, url} where url is the article url judged (a changed url voids the ack; a bare string is a legacy ack with no url). No review text.",
+  "judged": {
+    "hamnet-west-end-2023/thestage--sam-marlowe.json": {
+      "why": "RSC Swan Theatre production transferred directly to the Garrick with Madeleine Mantock and Tom Varey; see https://www.rsc.org.uk/press/releases/hamnet-to-transfer-to-the-west-end-s-garrick-theatre-this-autumn",
+      "url": "https://www.thestage.co.uk/reviews/hamnet-review-swan-theatre-stratford-upon-avon-maggie-ofarrell-lolita-chakrabarti-erica-whyman-william-shakespeare-rsc"
+    },
+    "dog-man-the-musical-off-west-end-2026/all-that-dazzles-uk--jack-casson.json": {
+      "why": "Southbank Centre run, the show itself",
+      "url": "https://www.allthatdazzles.co.uk/post/review-dog-man-the-musical-southbank-centre---uk-tour"
+    },
+    "henry-iv-off-broadway-2015/nytimes--ben-brantley.json": {
+      "why": "Donmar production at St Ann's Warehouse, the show itself",
+      "url": "http://www.nytimes.com/2015/11/12/theater/review-henry-iv-donmar-warehouses-all-female-version.html"
+    },
+    "much-ado-about-nothing-west-end-2022/observer--susannah-clapp.json": {
+      "why": "roundup whose first show is this production at the NT",
+      "url": "https://www.theguardian.com/stage/2022/jul/24/much-ado-about-nothing-national-theatre-review-katherine-parkinson-jack-absolute-flies-again-crazy-for-you-chichester-festival-theatre"
+    },
+    "oliver-west-end-2024/guardian--arifa-akbar.json": {
+      "why": "Gielgud cast and run",
+      "url": "https://www.theguardian.com/stage/article/2024/jul/25/oliver-review-chichester-festival-theatre-matthew-bourne"
+    },
+    "the-great-british-bake-off-musical-west-end-2023/observer--kate-kellaway.json": {
+      "why": "roundup covering the West End incarnation",
+      "url": "https://www.theguardian.com/stage/2023/mar/12/top-girls-everyman-liverpool-review-the-great-british-bake-off-musical-noel-coward-theatre-sleepova-bush-bukky-bakray-oklahoma-wyndhams"
+    },
+    "the-last-laugh-west-end-2025/guardian--brian-logan.json": {
+      "why": "body places it at the Noel Coward theatre, London",
+      "url": "https://www.theguardian.com/stage/2025/feb/27/the-last-laugh-review-theatre-royal-brighton"
+    },
+    "the-seagull-west-end-2025/guardian--susannah-clapp.json": {
+      "why": "roundup, Barbican production",
+      "url": "https://www.theguardian.com/stage/2025/mar/16/the-week-in-theatre-the-seagull-chekhov-thomas-ostermeier-barbican-cate-blanchett-emma-corrin-tom-burke-james-graham-young-vic-adam-penfold-nottingham-playhouse-review"
+    },
+    "the-shark-is-broken-2023/newyorker--helen-shaw.json": {
+      "why": "Golden Theatre, Broadway",
+      "url": "https://www.newyorker.com/magazine/2023/08/21/the-shark-is-broken-theatre-review-west-end"
+    },
+    "angels-bone-west-end-2026/telegraph--nicholas-kenyon.json": {
+      "why": "ENO production reviewed at its Manchester run, same production",
+      "url": "https://www.telegraph.co.uk/opera/angels-bone-opera-review-manchester-eno/"
+    },
+    "gerry-and-sewell-west-end-2026/times-uk--clive-davis.json": {
+      "why": "review of the West End transfer; the url names the subject (Newcastle United), not a venue",
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/gerry-and-sewell-theatre-reviews-newcastle-united-dlcsjq6cw"
+    },
+    "the-car-man-off-west-end-2026/harry-theatre-life--harry-brogan.json": {
+      "why": "same Bourne production on its UK tour (Lowry)",
+      "url": "https://www.harrytheatrelife.co.uk/post/review-matthew-bourne-s-the-car-man-uk-ireland-tour-the-lowry-salford"
+    },
+    "the-car-man-off-west-end-2026/the-bucks-herald--shahnaz-shiny-hussain.json": {
+      "why": "same Bourne production on its UK tour (Milton Keynes)",
+      "url": "https://www.bucksherald.co.uk/your-world/review-a-mesmerising-masterpiece-of-pure-magic-matthew-bournes-the-car-man-dances-into-milton-keynes-theatre-8784956"
+    },
+    "the-car-man-off-west-end-2026/thereviewshub--the-reviews-hub-london.json": {
+      "why": "same Bourne production on its UK tour (Sheffield)",
+      "url": "https://www.thereviewshub.com/the-car-man-lyceum-theatre-sheffield/"
+    },
+    "the-car-man-off-west-end-2026/thereviewshub--the-reviews-hub.json": {
+      "why": "same Bourne production on its UK tour (Sheffield)",
+      "url": "https://www.thereviewshub.com/the-car-man-lyceum-theatre-sheffield/"
+    },
+    "the-prisoner-west-end-2018/thestage--thom-dibdin.json": {
+      "why": "Brook production at Edinburgh festival before its London run, same production",
+      "url": "https://www.thestage.co.uk/reviews/the-prisoner-review-at-royal-lyceum-theatre-edinburgh--intriguing-but-impenetrable"
+    },
+    "the-prisoner-west-end-2018/times-uk--ann-treneman.json": {
+      "why": "Brook production at Edinburgh festival before its London run, same production",
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/edinburgh-theatre-review-the-prisoner-at-the-lyceum-theatre-7fhzzz9pb"
+    },
+    "airline-highway-2015/nytimes--charles-isherwood.json": {
+      "why": "Broadway review; the url names the setting (New Orleans), not a venue",
+      "url": "http://www.nytimes.com/2015/04/24/theater/review-airline-highway-is-a-portrait-of-the-underclass-of-new-orleans.html"
+    },
+    "bull-off-west-end-2026/northernartsreview--shannaz.json": {
+      "why": "same production at Home Manchester before the London run",
+      "url": "https://northernartsreview.co.uk/central-north/review-bull-at-home-manchester/"
+    },
+    "cyrano-de-bergerac-west-end-2026/guardian--arifa-akbar.json": {
+      "why": "RSC Swan run of the same Adrian Lester production that transferred",
+      "url": "https://www.theguardian.com/global/2025/oct/08/cyrano-de-bergerac-review-swan-theatre-stratford-upon-avon"
+    },
+    "dirty-dancing-the-classic-story-on-stage-off-west-end-2026/thereviewshub--the-reviews-hub-scotland.json": {
+      "why": "same production on its UK tour (Glasgow)",
+      "url": "https://www.thereviewshub.com/dirty-dancing-kings-theatre-glasgow/"
+    },
+    "home-im-darling-west-end-2018/times-uk--dominic-maxwell.json": {
+      "why": "Theatr Clwyd run of the same production that transferred to the Dorfman",
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-home-im-darling-at-theatr-clwyd-mold-0d090hqcr"
+    },
+    "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/everything-theatre--grace-ward.json": {
+      "why": "same touring show at Chichester",
+      "url": "https://everything-theatre.co.uk/2026/10/review-pulman-stilgoe-hooray-for-hollywood-chichester-festival-theatre/"
+    },
+    "rosencrantz-and-guildenstern-are-dead-west-end-2011/independent--michael-coveney.json": {
+      "why": "Chichester revival that moved to the Haymarket, same production",
+      "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rosencrantz-and-guildenstern-are-dead-chichester-festival-theatre-2292355.html"
+    },
+    "rosencrantz-and-guildenstern-are-dead-west-end-2011/times-uk--libby-purves.json": {
+      "why": "Chichester revival that moved to the Haymarket, same production",
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/rosencrantz-and-guildenstern-are-dead-at-the-chichester-festival-theatre-399qwmpjtfp"
+    },
+    "the-car-man-off-west-end-2026/on-magazine--clare-jenkins.json": {
+      "why": "same Bourne production on its UK tour (Sheffield)",
+      "url": "https://www.on-magazine.co.uk/arts/yorkshire-theatre/matthew-bourne-car-man-review-sheffield/"
+    },
+    "the-car-man-off-west-end-2026/pinkprincetheatre--neill-kovacic-clarke.json": {
+      "why": "same Bourne production on its UK tour (Plymouth)",
+      "url": "https://www.pinkprincetheatre.com/post/review-the-car-man-theatre-royal-plymouth"
+    },
+    "fences-off-west-end-2026/myviewfromthestalls--unknown.json": {
+      "why": "Oxford Playhouse stop of the same Headlong/Lyric Hammersmith production (tourLegs declared on the show, cast Ray Fearon, dir. Daniel Bailey)",
+      "url": "https://www.myviewfromthestalls.co.uk/post/review-fences-oxford-playhouse"
+    },
+    "fences-off-west-end-2026/oxfordshire-guardian--samantha-mcgregor.json": {
+      "why": "Oxford Playhouse stop of the same Headlong/Lyric Hammersmith production (tourLegs declared on the show, cast Ray Fearon, dir. Daniel Bailey)",
+      "url": "https://oxfordshireguardian.co.uk/review-fences-delivered-a-powerful-night-of-theatre-at-oxford-playhouse/"
+    },
+    "the-seagull-off-west-end-2025/guardian--susannah-clapp.json": {
+      "why": "Guardian week-in-theatre roundup; it reviews the Barbican Seagull (Ostermeier, Blanchett) first and the Nottingham show only in the url slug and last paragraph",
+      "url": "https://www.theguardian.com/stage/2025/mar/16/the-week-in-theatre-the-seagull-chekhov-thomas-ostermeier-barbican-cate-blanchett-emma-corrin-tom-burke-james-graham-young-vic-adam-penfold-nottingham-playhouse-review"
+    },
+    "the-silence-and-the-noise-off-west-end-2026/theatre-south-east--ethan-taylor.json": {
+      "why": "Minerva Chichester stop of the same Papatango/Pentabus production that ends at Park Theatre (tourLegs declared, dir. George Turvey, same cast)",
+      "url": "https://theatresoutheast.com/the-silence-and-the-noise-minerva-theatre-chichester-review/"
+    }
+  }
+}

@@ -1,0 +1,1951 @@
+{
+  "schemaVersion": 1,
+  "showId": "jack-and-the-beanstalk-off-west-end-2026",
+  "night": "2026-12-03",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-03T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-03T20:30:05.317Z",
+    "endedAt": "2026-12-04T03:00:53.846Z",
+    "intervalMin": 5,
+    "samples": 77,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-04T02:55:08.565Z",
+    "lastOkSampleAt": "2026-12-04T02:55:08.565Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": 0,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-03T22:00:21.117Z",
+    "2h": "2026-12-03T23:04:18.942Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-03T23:00:28.142Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-04T03:00:41.783Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-03T23:00:28.199Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      },
+      {
+        "at": "2026-12-04T03:00:41.857Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-04T03:00:42.460Z",
+    "files": [
+      {
+        "file": "beyondthecurtain--unknown.json",
+        "outletId": "beyondthecurtain",
+        "outlet": "Beyond the Curtain",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-01T00:02:33.880Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-29",
+        "url": "beyondthecurtain.co.uk/2026/11/jack-and-beanstalk-theatre-royal.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "british-theatre--anna-ambelez.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Anna Ambelez",
+        "firstSeenAt": "2026-11-27T17:16:55.543Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "britishtheatreguide.info/reviews/jack-and-the-be-theatre-royal-n-26236",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "british-theatre--unknown.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-27T17:16:55.543Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "britishtheatreguide.info/reviews/jack-and-the-be-theatre-royal-n-26236",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "east-midlands-theatre--philiplowe.json",
+        "outletId": "east-midlands-theatre",
+        "outlet": "East Midlands Theatre",
+        "critic": "philiplowe",
+        "firstSeenAt": "2026-12-04T02:19:55.466Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "eastmidlandstheatre.com/2026/11/30/review-jack-and-the-beanstalk-theatre-royal-nottingham",
+        "includable": false,
+        "reason": "noTextOrScoreSignal",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "elementaltheatre--unknown.json",
+        "outletId": "elementaltheatre",
+        "outlet": "Elemental Theatre",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-03T07:41:06.838Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "elementaltheatre.com/post/jack-and-the-beanstalk-nottingham-theatre-royal-review-2026",
+        "includable": false,
+        "reason": "noTextOrScoreSignal",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "everything-theatre--rebecca-foster.json",
+        "outletId": "everything-theatre",
+        "outlet": "Everything Theatre",
+        "critic": "Rebecca Foster",
+        "firstSeenAt": "2026-12-03T07:41:07.256Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-28",
+        "url": "everything-theatre.co.uk/2026/11/review-jack-and-the-beanstalk-carriageworks-theatre-leeds",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "fairypoweredproductions--fairypoweredproductions.json",
+        "outletId": "fairypoweredproductions",
+        "outlet": "Fairy Powered Productions",
+        "critic": "FairyPoweredProductions",
+        "firstSeenAt": "2026-11-29T19:11:13.400Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-29",
+        "url": "fairypoweredproductions.com/jack-and-the-beanstalk-review-19",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "fairypoweredproductions--louise-ford.json",
+        "outletId": "fairypoweredproductions",
+        "outlet": "Fairy Powered Productions",
+        "critic": "Louise Ford",
+        "firstSeenAt": "2026-11-30T23:58:41.998Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "fairypoweredproductions.com/jack-and-the-beanstalk-review-20",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "fairypoweredproductions--unknown.json",
+        "outletId": "fairypoweredproductions",
+        "outlet": "Fairy Powered Productions",
+        "critic": "Louise Ford",
+        "firstSeenAt": "2026-12-03T03:20:20.998Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "fairypoweredproductions.com/jack-and-the-beanstalk-review-20",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "guardian--brian-logan.json",
+        "outletId": "guardian",
+        "outlet": "The Guardian",
+        "critic": "Brian Logan",
+        "firstSeenAt": null,
+        "scoredAt": "2026-07-12T18:29:18.874Z",
+        "publishDate": "2022-11-28",
+        "url": "theguardian.com/stage/2022/nov/28/jack-and-the-beanstalk-review-lyric-hammersmith",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "harry-theatre-life--harry-brogan.json",
+        "outletId": "harry-theatre-life",
+        "outlet": "Harry Theatre Life",
+        "critic": "Harry Brogan",
+        "firstSeenAt": "2026-11-25T18:09:05.672Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-25",
+        "url": "harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-star-marina-lawrence-mahrra-hackney",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "harry-theatre-life--unknown.json",
+        "outletId": "harry-theatre-life",
+        "outlet": "Harry Theatre Life",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-25T18:09:05.672Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-25",
+        "url": "harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-star-marina-lawrence-mahrra-hackney",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "london-box-office--phil-willmott.json",
+        "outletId": "london-box-office",
+        "outlet": "London Box Office",
+        "critic": "Phil Willmott",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "londonboxoffice.co.uk/news/post/jack-beanstalk-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "london-box-office--shehrazade-zafar-arif.json",
+        "outletId": "london-box-office",
+        "outlet": "London Box Office",
+        "critic": "Shehrazade Zafar-Arif",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "londonboxoffice.co.uk/news/post/review-jack-and-the-beanstalk-kings-head-theatre",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "london-theatre--sophie-thomas.json",
+        "outletId": "london-theatre",
+        "outlet": "London Theatre",
+        "critic": "Sophie Thomas",
+        "firstSeenAt": "2026-12-02T08:24:12.910Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-01",
+        "url": "londontheatre.co.uk/reviews/jack-and-the-beanstalk-review-london-palladium-dawn-french",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "londontheatre1--unknown.json",
+        "outletId": "londontheatre1",
+        "outlet": "LondonTheatre1",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-28T02:07:07.930Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "londontheatre1.com/news/andy-collins-to-return-as-silly-simon-in-jack-the-beanstalk",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "loureviews--louise-penn.json",
+        "outletId": "loureviews",
+        "outlet": "LouReviews",
+        "critic": "Louise Penn",
+        "firstSeenAt": "2026-11-25T12:14:42.844Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-18",
+        "url": "loureviews.blog/2026/11/18/yshee-black-on-the-all-drag-panto-jack-and-the-beanstalk-at-emerald-theatre",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "northernartsreview--unknown.json",
+        "outletId": "northernartsreview",
+        "outlet": "Northern Arts Review",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-29T19:14:12.202Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-28",
+        "url": "northernartsreview.co.uk/north-east/review-jack-and-the-beanstalk-at-newcastle-theatre-royal",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "rhombus-rota--max.json",
+        "outletId": "rhombus-rota",
+        "outlet": "Rhombus Rota",
+        "critic": "Max",
+        "firstSeenAt": "2026-12-02T08:40:29.375Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-01",
+        "url": "rhombusrota.co.uk/2026/12/01/jack-and-the-beanstalk-at-the-arts-theatre-cambridge-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "telegraph--claire-allfree.json",
+        "outletId": "telegraph",
+        "outlet": "The Telegraph",
+        "critic": "Claire Allfree",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2015-11-29",
+        "url": "telegraph.co.uk/theatre/what-to-see/jack-and-the-beanstalk-hackney-empire-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "the-spy-in-the-stalls--jonathan-evans.json",
+        "outletId": "the-spy-in-the-stalls",
+        "outlet": "The Spy in the Stalls",
+        "critic": "Jonathan Evans",
+        "firstSeenAt": "2026-11-27T11:10:14.860Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "thespyinthestalls.com/2026/11/jack-and-the-beanstalk-2",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "the-spy-in-the-stalls--unknown.json",
+        "outletId": "the-spy-in-the-stalls",
+        "outlet": "The Spy in the Stalls",
+        "critic": "Jonathan Evans",
+        "firstSeenAt": "2026-11-27T21:58:58.062Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "thespyinthestalls.com/2026/11/jack-and-the-beanstalk-2",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatre-weekly--greg-stewart.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Greg Stewart",
+        "firstSeenAt": "2026-11-23T21:43:48.857Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-20",
+        "url": "theatreweekly.com/interview-kate-butch-on-jack-and-the-beanstalk-at-emerald-theatre",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatreandtonic--eleanor-bywater.json",
+        "outletId": "theatreandtonic",
+        "outlet": "Theatre and Tonic",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-03T10:13:28.696Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-29",
+        "url": "theatreandtonic.co.uk/blog/jack-and-the-beanstalk-mercury-theatre-colchester-review",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "wrong_production",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatreandtonic--unknown.json",
+        "outletId": "theatreandtonic",
+        "outlet": "Theatre and Tonic",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-03T17:23:36.102Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-theatre-royal-nottingham-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thereviewshub--mark-clegg.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Mark Clegg",
+        "firstSeenAt": "2026-11-27T19:30:33.113Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "thereviewshub.com/jack-and-the-beanstalk-newcastle-theatre-royal",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thereviewshub--unknown.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-27T19:30:33.113Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "thereviewshub.com/jack-and-the-beanstalk-newcastle-theatre-royal",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--paul-vale.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Paul Vale",
+        "firstSeenAt": "2026-11-27T20:06:59.179Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "thestage.co.uk/reviews/jack-and-the-beanstalk-review-theatre-royal-windsor",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--tracey-sinclair.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Tracey Sinclair",
+        "firstSeenAt": "2026-11-27T12:23:55.874Z",
+        "scoredAt": "2026-11-27T12:38:03.166Z",
+        "publishDate": "2026-11-27",
+        "url": "thestage.co.uk/reviews/jack-and-the-beanstalk-review-newcastle-theatre-royal-newcastle-upon-tyne",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--unknown.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Paul Vale",
+        "firstSeenAt": "2026-11-28T10:45:43.876Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "thestage.co.uk/reviews/jack-and-the-beanstalk-review-theatre-royal-windsor",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "times-uk--rachel-halliburton.json",
+        "outletId": "times-uk",
+        "outlet": "The Times (UK)",
+        "critic": "Rachel Halliburton",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-11-27",
+        "url": "thetimes.com/uk/article/jack-and-the-beanstalk-review-not-enough-sparkle-in-this-london-panto-ktqjmgzf0?eafs_enabled=false",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "west-end-best-friend--nick-wayne.json",
+        "outletId": "west-end-best-friend",
+        "outlet": "West End Best Friend",
+        "critic": "Nick Wayne",
+        "firstSeenAt": "2026-11-27T17:16:41.675Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-theatre-royal-windsor",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "west-end-best-friend--unknown.json",
+        "outletId": "west-end-best-friend",
+        "outlet": "West End Best Friend",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-27T17:16:41.675Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-theatre-royal-windsor",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "whatsonstage--alex-wood.json",
+        "outletId": "whatsonstage",
+        "outlet": "WhatsOnStage",
+        "critic": "Alex Wood",
+        "firstSeenAt": "2026-11-27T19:14:51.405Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-19",
+        "url": "whatsonstage.com/news/hackney-empire-announces-special-guests-for-2026-pantomime_1737863",
+        "includable": false,
+        "reason": "noTextOrScoreSignal",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-04T03:00:53.797Z",
+    "window": {
+      "from": "2026-12-03T19:00:00Z",
+      "to": "2026-12-04T00:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted jack-and-the-beanstalk-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-03T16:30:10Z",
+        "updatedAt": "2026-12-03T19:07:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T18:25:00Z",
+        "updatedAt": "2026-12-03T19:07:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T18:49:47Z",
+        "updatedAt": "2026-12-03T19:23:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-and-his-cat-off-west-end-2026",
+        "startedAt": "2026-12-03T18:58:21Z",
+        "updatedAt": "2026-12-03T19:06:57Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted jack-and-the-beanstalk-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-03T19:00:06Z",
+        "updatedAt": "2026-12-03T23:16:56Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T19:01:26Z",
+        "updatedAt": "2026-12-03T19:21:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:06:01Z",
+        "updatedAt": "2026-12-03T19:15:39Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T19:06:53Z",
+        "updatedAt": "2026-12-03T19:16:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:07:13Z",
+        "updatedAt": "2026-12-03T19:26:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47181372038)",
+        "startedAt": "2026-12-03T19:07:49Z",
+        "updatedAt": "2026-12-03T19:27:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:19:47Z",
+        "updatedAt": "2026-12-03T19:21:57Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-03T19:19:55Z",
+        "updatedAt": "2026-12-03T19:23:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:21:00Z",
+        "updatedAt": "2026-12-03T20:04:05Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-03T19:21:06Z",
+        "updatedAt": "2026-12-03T23:32:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-03T19:22:26Z",
+        "updatedAt": "2026-12-03T20:49:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:23:52Z",
+        "updatedAt": "2026-12-03T19:28:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:27:36Z",
+        "updatedAt": "2026-12-03T19:40:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T19:36:54Z",
+        "updatedAt": "2026-12-03T19:59:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:39:21Z",
+        "updatedAt": "2026-12-03T19:48:01Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T19:46:24Z",
+        "updatedAt": "2026-12-03T20:03:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:46:59Z",
+        "updatedAt": "2026-12-03T20:01:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47188674953)",
+        "startedAt": "2026-12-03T19:47:39Z",
+        "updatedAt": "2026-12-03T20:03:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T19:59:35Z",
+        "updatedAt": "2026-12-03T20:13:49Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-03T20:00:07Z",
+        "updatedAt": "2026-12-03T20:01:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:03:38Z",
+        "updatedAt": "2026-12-03T20:04:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:04:01Z",
+        "updatedAt": "2026-12-03T20:19:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:11:25Z",
+        "updatedAt": "2026-12-03T20:24:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-03T20:13:22Z",
+        "updatedAt": "2026-12-03T20:16:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:13:47Z",
+        "updatedAt": "2026-12-03T20:24:06Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T20:15:07Z",
+        "updatedAt": "2026-12-03T20:32:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:19:51Z",
+        "updatedAt": "2026-12-03T20:27:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:23:30Z",
+        "updatedAt": "2026-12-03T21:06:21Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-03T20:25:09Z",
+        "updatedAt": "2026-12-03T20:26:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:27:06Z",
+        "updatedAt": "2026-12-03T20:29:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:28:40Z",
+        "updatedAt": "2026-12-03T20:33:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-03T20:28:46Z",
+        "updatedAt": "2026-12-03T20:42:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:32:33Z",
+        "updatedAt": "2026-12-03T20:46:19Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-03T20:34:58Z",
+        "updatedAt": "2026-12-03T20:44:12Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T20:44:09Z",
+        "updatedAt": "2026-12-03T20:56:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47199097082)",
+        "startedAt": "2026-12-03T20:45:02Z",
+        "updatedAt": "2026-12-03T20:57:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:45:21Z",
+        "updatedAt": "2026-12-03T20:46:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:45:28Z",
+        "updatedAt": "2026-12-03T20:48:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:47:42Z",
+        "updatedAt": "2026-12-03T20:57:55Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T20:49:05Z",
+        "updatedAt": "2026-12-03T21:10:20Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "startedAt": "2026-12-03T20:50:24Z",
+        "updatedAt": "2026-12-03T21:00:57Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-03T20:50:26Z",
+        "updatedAt": "2026-12-03T20:55:31Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — inter-alia-2026",
+        "startedAt": "2026-12-03T20:50:28Z",
+        "updatedAt": "2026-12-03T20:55:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T20:50:29Z",
+        "updatedAt": "2026-12-03T20:58:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "startedAt": "2026-12-03T20:50:30Z",
+        "updatedAt": "2026-12-03T21:05:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-03T20:51:42Z",
+        "updatedAt": "2026-12-03T21:28:19Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-03T20:52:05Z",
+        "updatedAt": "2026-12-03T20:53:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:56:44Z",
+        "updatedAt": "2026-12-03T20:58:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T20:57:07Z",
+        "updatedAt": "2026-12-03T21:01:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:00:33Z",
+        "updatedAt": "2026-12-03T21:11:15Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T21:00:54Z",
+        "updatedAt": "2026-12-03T21:14:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47202074859)",
+        "startedAt": "2026-12-03T21:02:02Z",
+        "updatedAt": "2026-12-03T21:23:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:06:18Z",
+        "updatedAt": "2026-12-03T21:20:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:09:50Z",
+        "updatedAt": "2026-12-03T21:20:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:11:11Z",
+        "updatedAt": "2026-12-03T21:19:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:13:53Z",
+        "updatedAt": "2026-12-03T21:22:11Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-03T21:14:01Z",
+        "updatedAt": "2026-12-03T21:18:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:18:53Z",
+        "updatedAt": "2026-12-03T21:27:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:19:27Z",
+        "updatedAt": "2026-12-03T22:03:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:21:41Z",
+        "updatedAt": "2026-12-03T21:22:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:21:59Z",
+        "updatedAt": "2026-12-03T21:27:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T21:25:54Z",
+        "updatedAt": "2026-12-03T21:48:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:26:45Z",
+        "updatedAt": "2026-12-03T21:28:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:27:03Z",
+        "updatedAt": "2026-12-03T21:44:37Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-03T21:40:17Z",
+        "updatedAt": "2026-12-03T22:14:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:43:47Z",
+        "updatedAt": "2026-12-03T21:48:49Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-03T21:44:18Z",
+        "updatedAt": "2026-12-03T22:18:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:47:48Z",
+        "updatedAt": "2026-12-03T21:51:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:50:21Z",
+        "updatedAt": "2026-12-03T22:00:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — frozen-marriott-regional-2026",
+        "startedAt": "2026-12-03T21:54:19Z",
+        "updatedAt": "2026-12-03T22:03:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — wilderness-generation-regional-2026",
+        "startedAt": "2026-12-03T21:54:20Z",
+        "updatedAt": "2026-12-03T22:04:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — frozen-marriott-regional-2026",
+        "startedAt": "2026-12-03T21:56:00Z",
+        "updatedAt": "2026-12-03T22:07:53Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — wilderness-generation-regional-2026",
+        "startedAt": "2026-12-03T21:56:02Z",
+        "updatedAt": "2026-12-03T22:09:31Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-03T21:56:59Z",
+        "updatedAt": "2026-12-04T01:33:31Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-03T21:58:20Z",
+        "updatedAt": "2026-12-03T23:41:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T21:59:48Z",
+        "updatedAt": "2026-12-03T22:01:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:00:11Z",
+        "updatedAt": "2026-12-03T22:02:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:01:24Z",
+        "updatedAt": "2026-12-03T22:06:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:03:09Z",
+        "updatedAt": "2026-12-03T22:09:05Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T22:03:50Z",
+        "updatedAt": "2026-12-03T22:19:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T22:04:11Z",
+        "updatedAt": "2026-12-03T22:25:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47213361869)",
+        "startedAt": "2026-12-03T22:04:45Z",
+        "updatedAt": "2026-12-03T22:20:03Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T22:04:54Z",
+        "updatedAt": "2026-12-03T22:08:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:06:54Z",
+        "updatedAt": "2026-12-03T22:20:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:07:49Z",
+        "updatedAt": "2026-12-03T22:17:09Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T22:08:02Z",
+        "updatedAt": "2026-12-03T22:33:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:09:03Z",
+        "updatedAt": "2026-12-03T22:19:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:11:23Z",
+        "updatedAt": "2026-12-03T22:22:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:11:41Z",
+        "updatedAt": "2026-12-03T22:24:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:14:19Z",
+        "updatedAt": "2026-12-03T22:27:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:15:22Z",
+        "updatedAt": "2026-12-03T22:20:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:15:29Z",
+        "updatedAt": "2026-12-03T22:26:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:16:35Z",
+        "updatedAt": "2026-12-03T23:03:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:19:07Z",
+        "updatedAt": "2026-12-03T22:20:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:19:45Z",
+        "updatedAt": "2026-12-03T22:21:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:20:13Z",
+        "updatedAt": "2026-12-03T22:23:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47214118376)",
+        "startedAt": "2026-12-03T22:20:59Z",
+        "updatedAt": "2026-12-03T22:33:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:22:13Z",
+        "updatedAt": "2026-12-03T22:23:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:22:46Z",
+        "updatedAt": "2026-12-03T22:24:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:23:57Z",
+        "updatedAt": "2026-12-03T22:26:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:25:24Z",
+        "updatedAt": "2026-12-03T22:27:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:26:04Z",
+        "updatedAt": "2026-12-03T22:28:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:26:48Z",
+        "updatedAt": "2026-12-03T22:29:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:28:34Z",
+        "updatedAt": "2026-12-03T22:30:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:29:44Z",
+        "updatedAt": "2026-12-03T22:34:16Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted imitation-of-life-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-03T22:30:07Z",
+        "updatedAt": "2026-12-04T01:03:31Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted kilgallen-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-03T22:30:14Z",
+        "updatedAt": "2026-12-04T01:27:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — imitation-of-life-off-broadway-2026",
+        "startedAt": "2026-12-03T22:31:13Z",
+        "updatedAt": "2026-12-03T22:43:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — kilgallen-off-broadway-2026",
+        "startedAt": "2026-12-03T22:31:20Z",
+        "updatedAt": "2026-12-03T22:49:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:33:07Z",
+        "updatedAt": "2026-12-03T22:40:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-03T22:33:51Z",
+        "updatedAt": "2026-12-03T23:17:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:39:47Z",
+        "updatedAt": "2026-12-03T22:50:33Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T22:41:10Z",
+        "updatedAt": "2026-12-03T23:00:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-and-his-cat-off-west-end-2026",
+        "startedAt": "2026-12-03T22:48:48Z",
+        "updatedAt": "2026-12-03T23:01:49Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — frozen-marriott-regional-2026",
+        "startedAt": "2026-12-03T22:48:50Z",
+        "updatedAt": "2026-12-03T22:59:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "failure",
+        "displayTitle": "LLM Ensemble Score Reviews — inter-alia-2026",
+        "startedAt": "2026-12-03T22:48:51Z",
+        "updatedAt": "2026-12-03T23:02:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-03T22:48:53Z",
+        "updatedAt": "2026-12-03T22:59:13Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-afronauts-west-end-2026",
+        "startedAt": "2026-12-03T22:48:54Z",
+        "updatedAt": "2026-12-03T23:02:43Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-and-his-cat-off-west-end-2026",
+        "startedAt": "2026-12-03T22:48:56Z",
+        "updatedAt": "2026-12-03T23:13:52Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — frozen-marriott-regional-2026",
+        "startedAt": "2026-12-03T22:48:57Z",
+        "updatedAt": "2026-12-03T23:07:28Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-03T22:48:59Z",
+        "updatedAt": "2026-12-03T23:05:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-afronauts-west-end-2026",
+        "startedAt": "2026-12-03T22:49:00Z",
+        "updatedAt": "2026-12-03T23:07:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:49:11Z",
+        "updatedAt": "2026-12-03T22:52:25Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted jack-and-the-beanstalk-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-03T22:50:06Z",
+        "updatedAt": "2026-12-03T22:50:11Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T22:51:16Z",
+        "updatedAt": "2026-12-03T23:22:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:51:27Z",
+        "updatedAt": "2026-12-03T22:57:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:56:23Z",
+        "updatedAt": "2026-12-03T23:02:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — imitation-of-life-off-broadway-2026",
+        "startedAt": "2026-12-03T22:58:42Z",
+        "updatedAt": "2026-12-03T23:06:19Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T22:59:09Z",
+        "updatedAt": "2026-12-03T23:13:32Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T22:59:43Z",
+        "updatedAt": "2026-12-03T23:01:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T22:59:53Z",
+        "updatedAt": "2026-12-03T23:04:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:00:20Z",
+        "updatedAt": "2026-12-03T23:12:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47222975659)",
+        "startedAt": "2026-12-03T23:00:46Z",
+        "updatedAt": "2026-12-03T23:24:35Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T23:01:44Z",
+        "updatedAt": "2026-12-03T23:02:42Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T23:02:39Z",
+        "updatedAt": "2026-12-03T23:27:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:03:39Z",
+        "updatedAt": "2026-12-03T23:16:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:04:46Z",
+        "updatedAt": "2026-12-03T23:14:31Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — kilgallen-off-broadway-2026",
+        "startedAt": "2026-12-03T23:04:48Z",
+        "updatedAt": "2026-12-03T23:24:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:08:49Z",
+        "updatedAt": "2026-12-03T23:18:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:10:24Z",
+        "updatedAt": "2026-12-03T23:22:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:13:56Z",
+        "updatedAt": "2026-12-03T23:59:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 47223570356)",
+        "startedAt": "2026-12-03T23:14:50Z",
+        "updatedAt": "2026-12-03T23:27:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:15:40Z",
+        "updatedAt": "2026-12-03T23:19:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:18:10Z",
+        "updatedAt": "2026-12-03T23:19:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:18:50Z",
+        "updatedAt": "2026-12-03T23:22:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:21:48Z",
+        "updatedAt": "2026-12-03T23:23:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:22:08Z",
+        "updatedAt": "2026-12-03T23:24:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — imitation-of-life-off-broadway-2026",
+        "startedAt": "2026-12-03T23:22:18Z",
+        "updatedAt": "2026-12-03T23:33:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:23:58Z",
+        "updatedAt": "2026-12-03T23:27:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:26:05Z",
+        "updatedAt": "2026-12-03T23:28:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:27:15Z",
+        "updatedAt": "2026-12-03T23:28:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:27:56Z",
+        "updatedAt": "2026-12-03T23:32:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:30:00Z",
+        "updatedAt": "2026-12-03T23:35:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:31:32Z",
+        "updatedAt": "2026-12-03T23:44:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:34:29Z",
+        "updatedAt": "2026-12-03T23:37:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:35:57Z",
+        "updatedAt": "2026-12-03T23:51:01Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — jack-and-the-beanstalk-off-west-end-2026",
+        "startedAt": "2026-12-03T23:37:59Z",
+        "updatedAt": "2026-12-04T00:01:51Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — kilgallen-off-broadway-2026",
+        "startedAt": "2026-12-03T23:39:50Z",
+        "updatedAt": "2026-12-03T23:57:27Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — imitation-of-life-off-broadway-2026",
+        "startedAt": "2026-12-03T23:48:39Z",
+        "updatedAt": "2026-12-03T23:58:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:50:05Z",
+        "updatedAt": "2026-12-03T23:54:53Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-lion-king-regional-2026",
+        "startedAt": "2026-12-03T23:50:16Z",
+        "updatedAt": "2026-12-04T00:00:28Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-lion-king-regional-2026",
+        "startedAt": "2026-12-03T23:50:18Z",
+        "updatedAt": "2026-12-04T00:05:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:53:54Z",
+        "updatedAt": "2026-12-03T23:58:06Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-03T23:56:22Z",
+        "updatedAt": "2026-12-04T01:00:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:57:08Z",
+        "updatedAt": "2026-12-04T00:28:26Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T23:59:17Z",
+        "updatedAt": "2026-12-04T00:14:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-03T23:59:27Z",
+        "updatedAt": "2026-12-04T00:02:34Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-03T23:59:34Z",
+        "updatedAt": "2026-12-04T00:00:27Z"
+      }
+    ]
+  }
+}
