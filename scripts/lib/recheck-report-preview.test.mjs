@@ -104,4 +104,7 @@ test('BRO-8803: an L2 stamp naming no workflow is told to name one', () => {
   assert.match(bare.message, /name it next to the stamp/);
   const named = previewRecheckCommand({ issue: plain, reportBody: `Fixed; data-health-check.yml picks it up.\nRECHECK-AFTER: 2099-01-01 LEVEL: L2\n\nVERIFY: ${cmd}` });
   assert.doesNotMatch(named.message, /name it next to the stamp/);
+  // A job-output check closes on its own once the fix is 48h old: no false warning.
+  const job = previewRecheckCommand({ issue: plain, reportBody: `Fixed.\nRECHECK-AFTER: 2099-01-01 LEVEL: L2\n\nVERIFY: node scripts/check-health-row-absent.js --row-b64 eA` });
+  if (job) assert.doesNotMatch(job.message, /name it next to the stamp/);
 });

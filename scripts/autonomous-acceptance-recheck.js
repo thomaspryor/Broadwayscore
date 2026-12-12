@@ -64,7 +64,7 @@ const { selectRecheckTargets, summarize, decideAutoClose, describeResult, should
 // the frozen Notion mirror's leg (mirror froze 2026-08-20, CLAUDE.md §6).
 const { closeCardAfterPass } = require('./lib/recheck-autoclose.js');
 const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
-const { decideLevelRule, levelRulesMode, explicitL3StillWaiting } = require('./lib/recheck-level-rules.js');
+const { decideLevelRule, levelRulesMode } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
 const { pickFoldTarget, appendRouteBatch, foldExistingBatches, classifyBatchCards } = require('./lib/recheck-route-fold.js');
@@ -720,7 +720,7 @@ async function main(argv = process.argv.slice(2)) {
       // job-output parts (recheck-level-rules.js levelCloseBlock); guessed levels stay logged only.
       // Never throws: a lookup failure is an 'unknown' verdict, a thrown classify is lv=null.
       let lv = null;
-      if (!t.rewatch && deadline - Date.now() >= MIN_REMAINING_MS_TO_START) {
+      if (levelMode !== 'off' && !t.rewatch && deadline - Date.now() >= MIN_REMAINING_MS_TO_START) {
         try {
           lv = await levelShadowFor({ card: cardsById.get(t.cardId), cmd: r.ranCmd || t.verifyCmd || null, result: r });
           if (lv) ledger.appendEntry({ event: 'recheck-level-shadow', runId, cardId: t.cardId, level: lv.level, verdict: lv.verdict, reason: lv.reason, ...(lv.route ? { route: lv.route } : {}), ...(lv.workflow ? { workflow: lv.workflow } : {}), mode: levelMode, shadow: levelMode !== 'on' }, RECHECK_LEDGER_PATH);
@@ -798,8 +798,7 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
-  // BRO-8803: a LEVEL: L3 card failing in its first 7 days past the date is waiting for its event, not broken.
-  const held = [...heldForOwner(results, cardsById), ...results.filter((x) => x && !x.skip && x.status === 'fail' && explicitL3StillWaiting(cardsById.get(x.cardId) || {})).map((x) => x.cardId)];
+  const held = heldForOwner(results, cardsById);
   await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue, markDuplicate: markBatchDuplicate }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });

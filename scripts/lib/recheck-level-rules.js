@@ -28,11 +28,13 @@ const L3_ROUTE_AFTER_DAYS = 7;
 const EVENT_AWARE_CMD_RE = /^node scripts\/recurrence-detector\.js\b.*--check-class[= ]\S*missed-at-first-pass/;
 // Checks that read a scheduled job's output and exit 3 ("cannot verify") when that output is
 // stale or missing, or that check a workflow run directly. Their pass already is the fresh run.
+// check-workflow-run-status.js is NOT here (BRO-8803 ship-check, Codex): it reads the newest finished run
+// whatever its age, so a green run from before the fix passes. It names its workflow (--workflow), so it
+// takes the run-after-the-fix path below instead.
 const RUN_EVIDENCE_CMD_RES = Object.freeze([
   /^node scripts\/recurrence-detector\.js\b/,
   /^node scripts\/check-alert-condition-absent\.js\b/,
   /^node scripts\/check-health-row-absent\.js\b/,
-  /^node scripts\/check-workflow-run-status\.js\b/,
 ]);
 // Those checks refuse output older than 48h (recurrence-detector STALE_MS, earliest-pass
 // LEDGER_MAX_AGE_H, check-health-row-absent MAX_AGE_H). A pass 48h+ after the stamp therefore read
@@ -135,7 +137,9 @@ const LEVEL_BLOCK_PREFIX = 'level rule:';
 function levelCloseBlock({ card, cmd = null, lv = null, now = Date.now() } = {}) {
   const c = String(cmd || '').trim();
   if (RUN_EVIDENCE_CMD_RES.some((re) => re.test(c))) {
-    const written = stampWrittenMs(card);
+    // A stamp only in the description has no comment time: its RECHECK-AFTER date (never before the fix)
+    // stands in. Conservative, and bounded: it delays the close at most 48h past the date (ship-check).
+    const written = stampWrittenMs(card) ?? parseRecheckAfterFromCard(card);
     if (written != null && now - written < RUN_EVIDENCE_MAX_AGE_MS) {
       return `${LEVEL_BLOCK_PREFIX} its check reads a scheduled job's output and the fix is under 48h old, so tonight's pass may have read a run from before the fix`;
     }
@@ -156,9 +160,18 @@ const NO_EVIDENCE_REASON_RE = /^(?:no workflow named on the card|cannot tell whe
  * workflow (or whose fix time is unknown), and a written L3 seven days past its date with no
  * qualifying event. A failed run lookup is not one of them (it blocks tonight only).
  */
-function levelHandoff({ card, lv } = {}) {
+function levelHandoff({ card, lv, now = Date.now() } = {}) {
   if (!card || !lv) return null;
   const explicit = parseRecheckLevel(recheckStampBlockFromCard(card));
+  // A written L2 still not closable 7 days past its date (no run since the fix, only skipped runs, or its
+  // workflow failing) goes to a worker instead of being blocked every night (ship-check: starvation).
+  // A failed run listing is never a reason: that is this machine, not the card.
+  if (explicit === 'L2' && lv.verdict !== 'would-close' && !lv.needsRuns && !/could not list runs/.test(String(lv.reason || ''))) {
+    const due = parseRecheckAfterFromCard(card);
+    if (due != null && now - due >= L3_ROUTE_AFTER_DAYS * DAY && !NO_EVIDENCE_REASON_RE.test(String(lv.reason || ''))) {
+      return { reason: 'level-no-run', why: `It is stamped LEVEL: L2 and ${Math.floor((now - due) / DAY)} days past its date it still cannot close: ${lv.reason}. Check that the named workflow runs on main and ran green on the fix, then close it with that run as evidence, or fix why it does not run.` };
+    }
+  }
   if (explicit === 'L2' && lv.verdict === 'unknown' && NO_EVIDENCE_REASON_RE.test(String(lv.reason || ''))) {
     return { reason: 'level-no-evidence', why: `It is stamped LEVEL: L2 (closes only after a green run of its scheduled workflow on the fix) but ${lv.reason}, so the nightly run can never close it. Name the workflow next to the stamp (a .yml file name, or --workflow X on its check), or write LEVEL: L1 if its test alone proves the work.` };
   }
@@ -169,14 +182,7 @@ function levelHandoff({ card, lv } = {}) {
   return null;
 }
 
-/** True while a written L3 card is under 7 days past its date: a failing check there is the event not having happened yet. */
-function explicitL3StillWaiting(card, now = Date.now()) {
-  if (parseRecheckLevel(recheckStampBlockFromCard(card)) !== 'L3') return false;
-  const due = parseRecheckAfterFromCard(card);
-  return due != null && now - due < L3_ROUTE_AFTER_DAYS * DAY;
-}
-
 module.exports = {
   decideLevelRule, decideL2, decideL3, namedWorkflow, stampWrittenMs, L3_ROUTE_AFTER_DAYS,
-  levelRulesMode, levelCloseBlock, levelHandoff, explicitL3StillWaiting, LEVEL_BLOCK_PREFIX,
+  levelRulesMode, levelCloseBlock, levelHandoff, LEVEL_BLOCK_PREFIX, RUN_EVIDENCE_CMD_RES,
 };

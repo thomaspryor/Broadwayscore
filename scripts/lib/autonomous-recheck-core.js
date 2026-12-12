@@ -738,7 +738,7 @@ function decideAutoClose({ card, target, result, now = new Date(), botReceipts =
     const block = levelCloseBlock({ card, cmd: target.verifyCmd, lv: levelRule.lv || null, now: now.getTime() });
     if (block) {
       const v = no(block);
-      const h = levelHandoff({ card, lv: levelRule.lv || null });
+      const h = levelHandoff({ card, lv: levelRule.lv || null, now: now.getTime() });
       if (h) v.levelHandoff = h;
       return v;
     }

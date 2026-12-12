@@ -57,8 +57,9 @@ function levelLine({ issue, reportBody, now = new Date().toISOString() }) {
     const tail = early ? ' It may close before its date once its check passes.'
       : lv.explicit ? '' : ' Write the level on the stamp line (RECHECK-AFTER: <date> LEVEL: L1|L2|L3); only a written L1 closes before its date.';
     // BRO-8803: an L2 card closes only on a green run of its named workflow after the fix; with none named it never closes.
-    const { namedWorkflow } = require('./recheck-level-rules.js');
-    const wf = lv.level === 'L2' && !namedWorkflow(card, lv.cmd)
+    const { namedWorkflow, RUN_EVIDENCE_CMD_RES } = require('./recheck-level-rules.js');
+    const jobOutputCheck = RUN_EVIDENCE_CMD_RES.some((re) => re.test(String(lv.cmd || '').trim()));
+    const wf = lv.level === 'L2' && !jobOutputCheck && !namedWorkflow(card, lv.cmd)
       ? ' L2 closes only after a green run of its scheduled workflow on the fix: name it next to the stamp (a .yml file name, or --workflow X on the check), or nothing can close it.' : '';
     return `${head}${tail}${wf}`;
   } catch (err) {

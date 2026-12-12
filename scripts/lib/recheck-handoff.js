@@ -70,9 +70,6 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   if (closeRefused) return { handoff: true, reason: 'close-refused', why: `Its test passed (\`${target.verifyCmd}\`) but the automatic close was refused (${closeRefused}).` };
   if (!target.verifyCmd) return { handoff: true, reason: 'no-runnable-test', why: `The RECHECK-AFTER date has passed and the card has no runnable test (${target.reason || 'no safe-form VERIFY command'}).` };
   const status = result && result.status;
-  // BRO-8803: a card stamped LEVEL: L3 fails until its live event happens; under 7 days past its date
-  // that is waiting, not a broken fix. Only the written level counts (the wording guess never holds a card).
-  if (status === 'fail' && require('./recheck-level-rules.js').explicitL3StillWaiting(card, nowMs)) return no('LEVEL: L3 card still waiting for its live event (under 7 days past its date)');
   if (status === 'fail') return { handoff: true, reason: 'test-failed', why: `The RECHECK-AFTER date has passed and its test failed on fresh main: \`${target.verifyCmd}\`.` };
   // BRO-7138: the test cannot run on the recheck machine (a withheld token, the
   // private review texts). It will never pass here, so the card would sit
