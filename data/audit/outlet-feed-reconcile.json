@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T20:22:33.654Z",
+  "generatedAt": "2026-12-12T21:37:05.165Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -191,10 +191,6 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -209,10 +205,14 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1168,
-  "matchedGaps": 18,
+  "itemsScanned": 1157,
+  "matchedGaps": 15,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -264,15 +264,6 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
-      "headline": null,
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -303,24 +294,6 @@
       "outletId": "times-square-chronicles",
       "url": "https://t2conline.com/galileo-a-musical-searching-for-its-center-of-gravity/",
       "headline": "Galileo: A Musical Searching for Its Center of Gravity",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/galileo-at-the-shubert-theatre",
-      "headline": null,
-      "publishDate": "2026-12-07"
-    },
-    {
-      "showId": "potted-panto-west-end-2026",
-      "title": "Potted Panto",
-      "level": "matched",
-      "outletId": "standard",
-      "url": "https://www.standard.co.uk/culture/theatre/potted-panto-review-christmas-2026-pantomime-apollo-theatre-b1308202.html",
-      "headline": null,
       "publishDate": "2026-12-12"
     },
     {

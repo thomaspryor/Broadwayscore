@@ -1,13 +1,77 @@
 {
-  "generatedAt": "2026-12-12T20:22:14.890Z",
+  "generatedAt": "2026-12-12T21:36:52.722Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 404,
-  "clean": 404,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 401,
+  "defective": 3,
+  "byType": {
+    "missing-from-prod": 2,
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.09 vs local 84.31 (Δ0.78)"
+        }
+      ],
+      "missingFromProd": [
+        "british-theatre"
+      ],
+      "localCount": 18,
+      "deployedCount": 17,
+      "firstDefectAt": "2026-12-12T21:36:46.858Z"
+    },
+    {
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet Christmas At Pemberley",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: viewfromthegods"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.13 vs local 80.33 (Δ0.2)"
+        }
+      ],
+      "missingFromProd": [
+        "viewfromthegods"
+      ],
+      "localCount": 21,
+      "deployedCount": 20,
+      "firstDefectAt": "2026-12-12T21:36:46.858Z"
+    },
+    {
+      "showId": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.78 vs local 79.42 (Δ0.36)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-12T21:36:46.858Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
