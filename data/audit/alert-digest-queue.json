@@ -664,5 +664,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-12T08:45:16.579Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site",
+    "description": "/show/[slug]: 85 different missing addresses (e.g. /show/be-like-blippi-off-west-end, /show/the-devil-wears-prada-2-off-west-end, /show/blue-mistschedules-off-west-end)\n/critics/[slug]: 65 different missing addresses (e.g. /critics/jesse-dorris, /critics/anthony-venutolo, /critics/charles)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48964694587",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T10:46:39.315Z"
   }
 ]
