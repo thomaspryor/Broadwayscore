@@ -1,0 +1,130 @@
+{
+  "updatedAt": "2026-12-12T17:26:07.930Z",
+  "scanned": 5173,
+  "showsWithViolations": 8,
+  "totalViolations": 8,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "the-christmas-schooner-regional-2026"
+  ],
+  "actionableViolations": 2,
+  "newActionableSinceLastRun": 0,
+  "newActionableKeys": [],
+  "openActionableCount": 2,
+  "actionableOpen": {
+    "a-christmas-carol-regional-2026-goodman-theatre": "2026-12-11T18:33:37.992Z",
+    "its-a-wonderful-life-live-in-chicago-regional-2026": "2026-12-11T18:33:37.992Z"
+  },
+  "actionableKeys": [
+    "a-christmas-carol-regional-2026-goodman-theatre",
+    "its-a-wonderful-life-live-in-chicago-regional-2026"
+  ],
+  "violationKeys": [
+    "galileo-2026",
+    "matthew-bournes-cinderella-off-west-end-2026",
+    "annie-regional-2026-drury-lane-oakbrook",
+    "a-midsummer-nights-dream-jentes-regional-2026",
+    "its-a-wonderful-life-off-west-end-2026",
+    "a-christmas-carol-regional-2026-goodman-theatre",
+    "its-a-wonderful-life-live-in-chicago-regional-2026",
+    "the-christmas-schooner-regional-2026"
+  ],
+  "hits": [
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "message": "galileo-2026 review text mentions \"revival\" 5x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 5
+        }
+      ]
+    },
+    {
+      "showId": "matthew-bournes-cinderella-off-west-end-2026",
+      "title": "Matthew Bourne's Cinderella",
+      "openingDate": "2026-12-01",
+      "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "annie-regional-2026-drury-lane-oakbrook",
+      "title": "Annie",
+      "openingDate": "2026-11-13",
+      "message": "annie-regional-2026-drury-lane-oakbrook review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "a-midsummer-nights-dream-jentes-regional-2026",
+      "title": "A Midsummer Night's Dream",
+      "openingDate": "2026-11-17",
+      "message": "a-midsummer-nights-dream-jentes-regional-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "openingDate": "2026-11-24",
+      "message": "its-a-wonderful-life-off-west-end-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-11-23",
+      "message": "a-christmas-carol-regional-2026-goodman-theatre shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": true,
+          "mentionCount": 0
+        }
+      ]
+    },
+    {
+      "showId": "its-a-wonderful-life-live-in-chicago-regional-2026",
+      "title": "It's A Wonderful Life Live in Chicago",
+      "openingDate": "2026-12-02",
+      "message": "its-a-wonderful-life-live-in-chicago-regional-2026 shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": true,
+          "mentionCount": 0
+        }
+      ]
+    },
+    {
+      "showId": "the-christmas-schooner-regional-2026",
+      "title": "The Christmas Schooner",
+      "openingDate": "2026-11-30",
+      "message": "the-christmas-schooner-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    }
+  ]
+}

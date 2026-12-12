@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-y",
+  "planId": "1d7473dd-886f-4c7f-9f47-f1c6b44f4e5e",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 25 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 50329, date 2026-06-22T13:45:57; matching link https://aroundthetownchicago.com/theatre-reviews/uncle-vanya-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 42170, date 2024-10-29T20:52:29; matching link https://aroundthetownchicago.com/theatre-reviews/until-the-flood-reviewed-by-julia-w-rath-2/",
+      "BRO-8710: WordPress post 50202, date 2026-06-14T05:01:38; matching link https://aroundthetownchicago.com/theatre-reviews/untitled-vampire-play/",
+      "BRO-8710: WordPress post 30789, date 2022-03-14T22:46:04; matching link https://aroundthetownchicago.com/theatre-reviews/upon-this-shore-a-tale-of-pericles-and-the-daughters-of-tyre-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 47108, date 2025-11-16T05:17:22; matching link https://aroundthetownchicago.com/theatre-reviews/urinetown/",
+      "BRO-8710: WordPress post 46436, date 2025-10-05T04:14:06; matching link https://aroundthetownchicago.com/theatre-reviews/veal/",
+      "BRO-8710: WordPress post 35024, date 2023-02-24T05:18:02; matching link https://aroundthetownchicago.com/theatre-reviews/villette/",
+      "BRO-8710: WordPress post 40301, date 2024-05-19T04:15:48; matching link https://aroundthetownchicago.com/theatre-reviews/viva-la-mort-a-play-with-song-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 51724, date 2026-10-11T02:43:41; matching link https://aroundthetownchicago.com/theatre-reviews/vladimir-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 43543, date 2025-02-22T06:55:41; matching link https://aroundthetownchicago.com/theatre-reviews/waitress-2/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5784-get-it-while-it-s-hot-waitress-now-serving-at-paramount-theatre.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2025/02/as-sweet-as-pie/",
+      "BRO-8710: WordPress post 30175, date 2022-01-15T05:30:45; matching link https://aroundthetownchicago.com/theatre-reviews/wellesley-girl/",
+      "BRO-8710: WordPress post 40981, date 2024-07-23T20:54:24; matching link https://aroundthetownchicago.com/theatre-reviews/wells-and-welles-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 50934, date 2026-08-15T04:12:14; matching link https://aroundthetownchicago.com/theatre-reviews/west-side-story-7/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/10/the-more-things-change/",
+      "BRO-8710: WordPress post 39378, date 2024-03-18T13:28:29; matching link https://aroundthetownchicago.com/theatre-reviews/what-the-weird-sisters-saw-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5473-macbeth-gets-upended-in-what-the-weird-sisters-saw.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/03/by-the-pricking-of-my-thumbs/",
+      "BRO-8710: WordPress post 29952, date 2021-12-05T05:18:56; matching link https://aroundthetownchicago.com/theatre-reviews/when-harry-met-rehab/",
+      "BRO-8710: WordPress post 30512, date 2022-02-16T22:04:25; matching link https://aroundthetownchicago.com/theatre-reviews/30512/",
+      "BRO-8710: WordPress post 52298, date 2026-11-14T22:15:55; matching link https://aroundthetownchicago.com/theatre-reviews/when-we-were-young-and-unafraid-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 32237, date 2022-07-01T20:21:46; matching link https://aroundthetownchicago.com/theatre-reviews/where-we-belong-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 45243, date 2025-07-08T23:03:41; matching link https://aroundthetownchicago.com/theatre-reviews/white-rabbit-red-rabbit-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 30874, date 2022-03-20T12:31:44; matching link https://aroundthetownchicago.com/theatre-reviews/white-reviewed-by-julia-w-rath/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "uncle-vanya-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-22",
+        "description": "BRO-8710: WordPress post 50329, date 2026-06-22T13:45:57; matching link https://aroundthetownchicago.com/theatre-reviews/uncle-vanya-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "until-the-flood-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-29",
+        "description": "BRO-8710: WordPress post 42170, date 2024-10-29T20:52:29; matching link https://aroundthetownchicago.com/theatre-reviews/until-the-flood-reviewed-by-julia-w-rath-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "untitled-vampire-play-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-14",
+        "description": "BRO-8710: WordPress post 50202, date 2026-06-14T05:01:38; matching link https://aroundthetownchicago.com/theatre-reviews/untitled-vampire-play/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "upon-this-shore-a-tale-of-pericles-and-the-daughters-of-tyre-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-14",
+        "description": "BRO-8710: WordPress post 30789, date 2022-03-14T22:46:04; matching link https://aroundthetownchicago.com/theatre-reviews/upon-this-shore-a-tale-of-pericles-and-the-daughters-of-tyre-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "urinetown-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-16",
+        "description": "BRO-8710: WordPress post 47108, date 2025-11-16T05:17:22; matching link https://aroundthetownchicago.com/theatre-reviews/urinetown/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "veal-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-05",
+        "description": "BRO-8710: WordPress post 46436, date 2025-10-05T04:14:06; matching link https://aroundthetownchicago.com/theatre-reviews/veal/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "villette-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-24",
+        "description": "BRO-8710: WordPress post 35024, date 2023-02-24T05:18:02; matching link https://aroundthetownchicago.com/theatre-reviews/villette/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "viva-la-mort-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-19",
+        "description": "BRO-8710: WordPress post 40301, date 2024-05-19T04:15:48; matching link https://aroundthetownchicago.com/theatre-reviews/viva-la-mort-a-play-with-song-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "vladimir-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-11",
+        "description": "BRO-8710: WordPress post 51724, date 2026-10-11T02:43:41; matching link https://aroundthetownchicago.com/theatre-reviews/vladimir-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-22",
+        "description": "BRO-8710: WordPress post 43543, date 2025-02-22T06:55:41; matching link https://aroundthetownchicago.com/theatre-reviews/waitress-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-regional-2025/buzznews--kendall-royzen.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-22",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5784-get-it-while-it-s-hot-waitress-now-serving-at-paramount-theatre.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-regional-2025/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-23",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2025/02/as-sweet-as-pie/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wellesley-girl-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-15",
+        "description": "BRO-8710: WordPress post 30175, date 2022-01-15T05:30:45; matching link https://aroundthetownchicago.com/theatre-reviews/wellesley-girl/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wells-and-welles-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-23",
+        "description": "BRO-8710: WordPress post 40981, date 2024-07-23T20:54:24; matching link https://aroundthetownchicago.com/theatre-reviews/wells-and-welles-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "west-side-story-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-15",
+        "description": "BRO-8710: WordPress post 50934, date 2026-08-15T04:12:14; matching link https://aroundthetownchicago.com/theatre-reviews/west-side-story-7/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-the-constitution-means-to-me-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-13",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/10/the-more-things-change/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-the-weird-sisters-saw-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-18",
+        "description": "BRO-8710: WordPress post 39378, date 2024-03-18T13:28:29; matching link https://aroundthetownchicago.com/theatre-reviews/what-the-weird-sisters-saw-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-the-weird-sisters-saw-regional-2024/buzznews--sarz-maxwell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-20",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5473-macbeth-gets-upended-in-what-the-weird-sisters-saw.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-the-weird-sisters-saw-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-20",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/03/by-the-pricking-of-my-thumbs/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "when-harry-met-rehab-regional-2021/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-12-05",
+        "description": "BRO-8710: WordPress post 29952, date 2021-12-05T05:18:56; matching link https://aroundthetownchicago.com/theatre-reviews/when-harry-met-rehab/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "when-there-are-nine-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-16",
+        "description": "BRO-8710: WordPress post 30512, date 2022-02-16T22:04:25; matching link https://aroundthetownchicago.com/theatre-reviews/30512/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "when-we-were-young-and-unafraid-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-14",
+        "description": "BRO-8710: WordPress post 52298, date 2026-11-14T22:15:55; matching link https://aroundthetownchicago.com/theatre-reviews/when-we-were-young-and-unafraid-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "where-we-belong-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-01",
+        "description": "BRO-8710: WordPress post 32237, date 2022-07-01T20:21:46; matching link https://aroundthetownchicago.com/theatre-reviews/where-we-belong-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "white-rabbit-red-rabbit-regional-2025/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-08",
+        "description": "BRO-8710: WordPress post 45243, date 2025-07-08T23:03:41; matching link https://aroundthetownchicago.com/theatre-reviews/white-rabbit-red-rabbit-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "white-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-20",
+        "description": "BRO-8710: WordPress post 30874, date 2022-03-20T12:31:44; matching link https://aroundthetownchicago.com/theatre-reviews/white-reviewed-by-julia-w-rath/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T08:29:48.727Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "uncle-vanya-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-06-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "until-the-flood-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-10-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "untitled-vampire-play-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-06-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "upon-this-shore-a-tale-of-pericles-and-the-daughters-of-tyre-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-03-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "urinetown-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-11-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "veal-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-10-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "villette-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-02-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "viva-la-mort-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-05-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "vladimir-regional-2026/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2026-10-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waitress-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-02-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waitress-regional-2025/buzznews--kendall-royzen.json publishDate: null -> \"2025-02-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waitress-regional-2025/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2025-02-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wellesley-girl-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-01-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wells-and-welles-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-07-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "west-side-story-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-08-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-the-constitution-means-to-me-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-10-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-the-weird-sisters-saw-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-03-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-the-weird-sisters-saw-regional-2024/buzznews--sarz-maxwell.json publishDate: null -> \"2024-03-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-the-weird-sisters-saw-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-03-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-harry-met-rehab-regional-2021/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2021-12-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-there-are-nine-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-02-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-were-young-and-unafraid-regional-2026/around-the-town-chicago--unknown.json publishDate: null -> \"2026-11-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "where-we-belong-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-07-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-rabbit-red-rabbit-regional-2025/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2025-07-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-03-20\""
+    }
+  ],
+  "executedIn": "ci"
+}

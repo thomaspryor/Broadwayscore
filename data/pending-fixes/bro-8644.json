@@ -1,0 +1,65 @@
+{
+  "issueNumber": "bro-8644",
+  "planId": "6b105662-bb81-4f47-b5d6-0468c6ebe32c",
+  "status": "applied",
+  "createdAt": "2026-12-02T06:37:29.072Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8644 boston-ma hub audit: Buyer and Cellar played Club Café (Hub Theatre Company is the producer; BWW, Stage and Cinema, NETheatreGeek, clubcafe.com). Rachel's Reviews Frozen is the Utah production at The Ruth, not The Company Theatre in Norwell.",
+    "steps": [
+      "shows.json: buyer-and-cellar-hub-regional-2026.venue",
+      "frozen-regional-2026/rachelsreviewstheatre--unknown.json: wrongProduction",
+      "frozen-regional-2026/rachelsreviewstheatre--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "buyer-and-cellar-hub-regional-2026",
+        "field": "venue",
+        "oldValue": "Hub Theatre Company of Boston, Boston, MA",
+        "newValue": "Club Café, Boston, MA",
+        "description": "shows.json: buyer-and-cellar-hub-regional-2026.venue"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-regional-2026/rachelsreviewstheatre--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-regional-2026/rachelsreviewstheatre--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-regional-2026/rachelsreviewstheatre--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8644: review of The Ruth and Nathan Hale Theater production of Frozen (Pleasant Grove, Utah; dir. Jennifer Hill-Barlow, Nov 23 2026-Jan 2027). Our frozen-regional-2026 is The Company Theatre, Norwell MA.",
+        "description": "frozen-regional-2026/rachelsreviewstheatre--unknown.json: wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T07:28:53.921Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for buyer-and-cellar-hub-regional-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-regional-2026/rachelsreviewstheatre--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-regional-2026/rachelsreviewstheatre--unknown.json wrongProductionReason: null -> \"BRO-8644: review of The Ruth and Nathan Hale Theater production of Frozen (Pleasant Grove, Utah; dir. Jennifer Hill-Barlow, Nov 23 2026-Jan 2027). Our frozen-regional-2026 is The Company Theatre, Norwell MA.\""
+    }
+  ],
+  "executedIn": "ci"
+}

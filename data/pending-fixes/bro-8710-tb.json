@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-tb",
+  "planId": "f558150c-19c4-4110-918a-56cdaa959fe9",
+  "status": "partial",
+  "createdAt": "2026-12-07T15:09:43.374Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from Talkin' Broadway page titles (Wayback), Around the Town Chicago WordPress posts and BuzzNews article metadata (BRO-8710) (part 1 of 2)",
+    "steps": [
+      "BRO-8710: WordPress post 11265, date 2015-11-30T04:40:02; matching link https://aroundthetownchicago.com/theatre-reviews/a-christmas-story-the-musical/ (predates this 2026 tour: likely an earlier production)",
+      "BRO-8710: WordPress post 51950, date 2026-10-24T04:40:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-book-of-mormon-2/",
+      "BRO-8710: WordPress post 47308, date 2025-11-26T21:06:08; matching link https://aroundthetownchicago.com/theatre-reviews/dr-seuss-how-the-grinch-stole-christmas-the-musical-reviewed-by-amy-menzel-milwaukee/",
+      "BRO-8710: WordPress post 47367, date 2025-11-30T14:26:28; matching link https://aroundthetownchicago.com/theatre-reviews/its-a-wonderful-life-live-in-chicago-reviewed-by-julia-w-rath-3/",
+      "BRO-8710: WordPress post 6672, date 2014-01-27T01:11:58; matching link https://aroundthetownchicago.com/theatre-reviews/the-snow-queen/ (predates this 2026 run: likely an earlier production)",
+      "BRO-8710: WordPress post 26898, date 2020-10-18T00:55:16; matching link https://aroundthetownchicago.com/theatre-reviews/a-war-of-the-worlds-reviewed-by-julia-w-rath/ (predates this 2026 run: likely an earlier production)",
+      "BRO-8710: WordPress post 48982, date 2026-03-26T03:07:57; matching link https://aroundthetownchicago.com/theatre-reviews/the-wiz-touring-milwaukee-reviewed-by-amy-menzel/",
+      "BRO-8710: WordPress post 49018, date 2026-03-27T03:40:25; matching link https://aroundthetownchicago.com/theatre-reviews/theater-of-the-mind-reviewed-by-paul-lisnek/",
+      "BRO-8710: WordPress post 45434, date 2025-07-27T05:45:35; matching link https://aroundthetownchicago.com/theatre-reviews/twihard-a-twilight-musical-parody/",
+      "BRO-8710: publication metadata (datePublished 2021-11-16 17:42:22) from Wayback snapshot 20211226003955 of https://www.buzznews.net/theatre/theatre-reviews/item/4933-dark-humor-brings-big-laughs-in-yasmina-resa-s-god-of-carnage.html",
+      "BRO-8710: review page <title> \"Chicago - \"1619: The Journey of a People\" - 6/17/24\" (Wayback snapshot 20250529) of https://www.talkinbroadway.com/page/regional/chicago/ch755.html",
+      "BRO-8710: review page <title> \"Chicago - \"A Raisin in the Sun\" - 2/10/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch794.html",
+      "BRO-8710: review page <title> \"Chicago - \"Amadeus\" - 11/18/25\" (Wayback snapshot 20260306) of https://www.talkinbroadway.com/page/regional/chicago/ch843.html",
+      "BRO-8710: review page <title> \"Chicago - \"Angels in America: Part One and Part Two\" - 8/6/25\" (Wayback snapshot 20250823) of https://www.talkinbroadway.com/page/regional/chicago/ch821.html",
+      "BRO-8710: review page <title> \"Chicago - \"Antigone\" - 2/13/24\" (Wayback snapshot 20250601) of https://www.talkinbroadway.com/page/regional/chicago/ch726.html",
+      "BRO-8710: review page <title> \"Chicago - \"Beneath The Willow Tree\" - 9/10/24\" (Wayback snapshot 20250527) of https://www.talkinbroadway.com/page/regional/chicago/ch771.html",
+      "BRO-8710: review page <title> \"Chicago - \"Berlin\" - 4/28/25\" (Wayback snapshot 20250523) of https://www.talkinbroadway.com/page/regional/chicago/ch803.html",
+      "BRO-8710: review page <title> \"Chicago - \"Betrayal\" - 2/18/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch796.html",
+      "BRO-8710: review page <title> \"Chicago - \"Who's Afraid of Virginia Woolf?\" - 5/18/22\" (Wayback snapshot 20250625) of https://www.talkinbroadway.com/page/regional/chicago/ch620.html",
+      "BRO-8710: review page <title> \"Chicago - \"Elvis Presley Was a Black Man Named Joe\" - 3/11/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch798.html",
+      "BRO-8710: review page <title> \"Chicago - \"Falsettos\" - 11/17/24\" (Wayback snapshot 20250526) of https://www.talkinbroadway.com/page/regional/chicago/ch792.html",
+      "BRO-8710: review page <title> \"Chicago - \"Female, Ashkenazi with a Sewing Machine\" - 8/11/25\" (Wayback snapshot 20250823) of https://www.talkinbroadway.com/page/regional/chicago/ch823.html",
+      "BRO-8710: review page <title> \"Chicago - \"Fool for Love\" - 2/14/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch795.html",
+      "BRO-8710: review page <title> \"Chicago - \"Frida&nbsp;... A Self Portrait\" - 2/3/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch793.html",
+      "BRO-8710: review page <title> \"Chicago - \"Gary: A Sequel to Titus Andronicus\" - 5/5/25\" (Wayback snapshot 20250523) of https://www.talkinbroadway.com/page/regional/chicago/ch805.html"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-story-the-musical-tour-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-11-30",
+        "description": "BRO-8710: WordPress post 11265, date 2015-11-30T04:40:02; matching link https://aroundthetownchicago.com/theatre-reviews/a-christmas-story-the-musical/ (predates this 2026 tour: likely an earlier production)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-tour-2022/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-24",
+        "description": "BRO-8710: WordPress post 51950, date 2026-10-24T04:40:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-book-of-mormon-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dr-seuss-how-the-grinch-stole-christmas-tour-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-26",
+        "description": "BRO-8710: WordPress post 47308, date 2025-11-26T21:06:08; matching link https://aroundthetownchicago.com/theatre-reviews/dr-seuss-how-the-grinch-stole-christmas-the-musical-reviewed-by-amy-menzel-milwaukee/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-live-in-chicago-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-30",
+        "description": "BRO-8710: WordPress post 47367, date 2025-11-30T14:26:28; matching link https://aroundthetownchicago.com/theatre-reviews/its-a-wonderful-life-live-in-chicago-reviewed-by-julia-w-rath-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-snow-queen-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-01-27",
+        "description": "BRO-8710: WordPress post 6672, date 2014-01-27T01:11:58; matching link https://aroundthetownchicago.com/theatre-reviews/the-snow-queen/ (predates this 2026 run: likely an earlier production)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-war-of-the-worlds-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2020-10-18",
+        "description": "BRO-8710: WordPress post 26898, date 2020-10-18T00:55:16; matching link https://aroundthetownchicago.com/theatre-reviews/a-war-of-the-worlds-reviewed-by-julia-w-rath/ (predates this 2026 run: likely an earlier production)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-26",
+        "description": "BRO-8710: WordPress post 48982, date 2026-03-26T03:07:57; matching link https://aroundthetownchicago.com/theatre-reviews/the-wiz-touring-milwaukee-reviewed-by-amy-menzel/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "theater-of-the-mind-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-27",
+        "description": "BRO-8710: WordPress post 49018, date 2026-03-27T03:40:25; matching link https://aroundthetownchicago.com/theatre-reviews/theater-of-the-mind-reviewed-by-paul-lisnek/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twihard-a-twilight-musical-parody-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-27",
+        "description": "BRO-8710: WordPress post 45434, date 2025-07-27T05:45:35; matching link https://aroundthetownchicago.com/theatre-reviews/twihard-a-twilight-musical-parody/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "god-of-carnage-regional-2021/buzznews--bill-esler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-11-16",
+        "description": "BRO-8710: publication metadata (datePublished 2021-11-16 17:42:22) from Wayback snapshot 20211226003955 of https://www.buzznews.net/theatre/theatre-reviews/item/4933-dark-humor-brings-big-laughs-in-yasmina-resa-s-god-of-carnage.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1619-the-journey-of-a-people-regional-2024/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-17",
+        "description": "BRO-8710: review page <title> \"Chicago - \"1619: The Journey of a People\" - 6/17/24\" (Wayback snapshot 20250529) of https://www.talkinbroadway.com/page/regional/chicago/ch755.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-raisin-in-the-sun-regional-2025/talkinbroadway--christine-m-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-10",
+        "description": "BRO-8710: review page <title> \"Chicago - \"A Raisin in the Sun\" - 2/10/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch794.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amadeus-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-18",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Amadeus\" - 11/18/25\" (Wayback snapshot 20260306) of https://www.talkinbroadway.com/page/regional/chicago/ch843.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "angels-in-america-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-06",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Angels in America: Part One and Part Two\" - 8/6/25\" (Wayback snapshot 20250823) of https://www.talkinbroadway.com/page/regional/chicago/ch821.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "antigone-regional-2024/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-13",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Antigone\" - 2/13/24\" (Wayback snapshot 20250601) of https://www.talkinbroadway.com/page/regional/chicago/ch726.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beneath-the-willow-tree-regional-2024/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-10",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Beneath The Willow Tree\" - 9/10/24\" (Wayback snapshot 20250527) of https://www.talkinbroadway.com/page/regional/chicago/ch771.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "berlin-regional-2025/talkinbroadway--christine-m-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-28",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Berlin\" - 4/28/25\" (Wayback snapshot 20250523) of https://www.talkinbroadway.com/page/regional/chicago/ch803.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "betrayal-regional-2025/talkinbroadway--christine-m-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-18",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Betrayal\" - 2/18/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch796.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "edward-albees-whos-afraid-of-virginia-woolf-regional-2022/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-18",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Who's Afraid of Virginia Woolf?\" - 5/18/22\" (Wayback snapshot 20250625) of https://www.talkinbroadway.com/page/regional/chicago/ch620.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "elvis-presley-was-a-black-man-named-joe-regional-2025/talkinbroadway--christine-m-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-11",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Elvis Presley Was a Black Man Named Joe\" - 3/11/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch798.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "falsettos-regional-2024/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-17",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Falsettos\" - 11/17/24\" (Wayback snapshot 20250526) of https://www.talkinbroadway.com/page/regional/chicago/ch792.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "female-ashkenazi-with-a-sewing-machine-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-11",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Female, Ashkenazi with a Sewing Machine\" - 8/11/25\" (Wayback snapshot 20250823) of https://www.talkinbroadway.com/page/regional/chicago/ch823.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fool-for-love-regional-2025/talkinbroadway--christine-m-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-14",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Fool for Love\" - 2/14/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch795.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frida-a-self-portrait-regional-2025/talkinbroadway--richard-t-green.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-03",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Frida&nbsp;... A Self Portrait\" - 2/3/25\" (Wayback snapshot 20250524) of https://www.talkinbroadway.com/page/regional/chicago/ch793.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gary-a-sequel-to-titus-andronicus-regional-2025/talkinbroadway--richard-t-green.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-05",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Gary: A Sequel to Titus Andronicus\" - 5/5/25\" (Wayback snapshot 20250523) of https://www.talkinbroadway.com/page/regional/chicago/ch805.html"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T16:12:36.763Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "a-christmas-story-the-musical-tour-2026/around-the-town-chicago--unknown.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-tour-2022/around-the-town-chicago--unknown.json publishDate: null -> \"2026-10-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "dr-seuss-how-the-grinch-stole-christmas-tour-2026/around-the-town-chicago--julia-w-rath.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "its-a-wonderful-life-live-in-chicago-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-11-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "the-snow-queen-regional-2026/around-the-town-chicago--unknown.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "the-war-of-the-worlds-regional-2026/around-the-town-chicago--unknown.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "the-wiz-tour-2026/around-the-town-chicago--julia-w-rath.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "theater-of-the-mind-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "twihard-a-twilight-musical-parody-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-07-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "god-of-carnage-regional-2021/buzznews--bill-esler.json publishDate: null -> \"2021-11-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1619-the-journey-of-a-people-regional-2024/talkinbroadway--christine-malcom.json publishDate: null -> \"2024-06-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-raisin-in-the-sun-regional-2025/talkinbroadway--christine-m-malcom.json publishDate: null -> \"2025-02-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "amadeus-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-11-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "angels-in-america-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-08-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "antigone-regional-2024/talkinbroadway--christine-malcom.json publishDate: null -> \"2024-02-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beneath-the-willow-tree-regional-2024/talkinbroadway--christine-malcom.json publishDate: null -> \"2024-09-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "berlin-regional-2025/talkinbroadway--christine-m-malcom.json publishDate: null -> \"2025-04-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "betrayal-regional-2025/talkinbroadway--christine-m-malcom.json publishDate: null -> \"2025-02-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "edward-albees-whos-afraid-of-virginia-woolf-regional-2022/talkinbroadway--christine-malcom.json publishDate: null -> \"2022-05-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "elvis-presley-was-a-black-man-named-joe-regional-2025/talkinbroadway--christine-m-malcom.json publishDate: null -> \"2025-03-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-regional-2024/talkinbroadway--christine-malcom.json publishDate: null -> \"2024-11-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "female-ashkenazi-with-a-sewing-machine-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-08-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fool-for-love-regional-2025/talkinbroadway--christine-m-malcom.json publishDate: null -> \"2025-02-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frida-a-self-portrait-regional-2025/talkinbroadway--richard-t-green.json publishDate: null -> \"2025-02-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "gary-a-sequel-to-titus-andronicus-regional-2025/talkinbroadway--richard-t-green.json publishDate: null -> \"2025-05-05\""
+    }
+  ],
+  "executedIn": "ci"
+}

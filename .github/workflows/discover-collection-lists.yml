@@ -1,0 +1,135 @@
+name: Discover Collection Lists
+
+# BRO-9163: once a day, look for new critics' year-end lists for the /collections
+# pages (data/collections.json) and add the ones that pass every check.
+# Outside every collection's autoDiscover window it stops after the window check.
+
+on:
+  schedule:
+    - cron: '23 14 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (no writes)'
+        required: false
+        type: boolean
+        default: false
+      no_search:
+        description: 'Roundup pages only (no web search)'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: discover-collection-lists
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 300
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      # Plain JSON read (no npm ci yet): is any collection in its discovery window today?
+      - name: Check discovery window
+        id: window
+        run: |
+          node -e '
+            const c = require("./data/collections.json").collections;
+            const today = new Date().toISOString().slice(0, 10);
+            const on = Object.values(c).some(x => x.kind === "critic-lists" && x.autoDiscover
+              && (!x.autoDiscover.activeFrom || today >= x.autoDiscover.activeFrom)
+              && (!x.autoDiscover.activeUntil || today <= x.autoDiscover.activeUntil));
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `active=${on}\n`);
+            console.log(on ? "a collection is in its window" : "no collection in its window today");
+          '
+
+      - name: Install dependencies
+        if: steps.window.outputs.active == 'true'
+        run: npm ci || npm install
+
+      - name: Setup Playwright
+        if: steps.window.outputs.active == 'true'
+        uses: ./.github/actions/setup-playwright
+
+      - name: Checkout core data (shows.json)
+        if: steps.window.outputs.active == 'true'
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          sparse: 'true'
+
+      - name: Find new lists
+        if: steps.window.outputs.active == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          BROWSERBASE_KILL_SWITCH: 'true'
+        run: |
+          set -o pipefail
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ inputs.no_search }}" = "true" ]; then ARGS="$ARGS --no-search"; fi
+          node scripts/discover-collection-lists.js --time-budget-min=15 $ARGS 2>&1 | tee /tmp/discover.log
+
+      - name: Summary
+        if: always() && steps.window.outputs.active == 'true'
+        run: |
+          [ -f /tmp/discover.log ] || exit 0
+          {
+            echo "### Collection lists"
+            echo '```'
+            grep -E "NEW|skipped|lists found|unchanged|new list|failed" /tmp/discover.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push changes
+        if: always() && steps.window.outputs.active == 'true' && inputs.dry_run != true
+        env:
+          PUSH_RECONCILE_MERGED_JSON: '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/collections.json data/audit/collection-discovery-state.json 2>/dev/null || true
+          git add data/audit/scraper-spend-ledger.jsonl 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "data: collections, critics' lists check (BRO-9163)"
+          bash scripts/lib/push-with-retry.sh
+
+      - name: Commit scraper-spend ledger
+        if: always() && steps.window.outputs.active == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: discover-collection-lists
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Discover Collection Lists Failed'
+          description: 'The daily search for new critics year-end lists failed. The site is unaffected; no list was added.'
+          severity: 'warning'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}
+          owner_email: ${{ secrets.OWNER_EMAIL }}

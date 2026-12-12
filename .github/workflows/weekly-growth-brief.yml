@@ -1,0 +1,261 @@
+name: Weekly Growth Brief
+
+# BRO-8688: one explained Monday email to the owner (last full week vs the
+# four weeks before it: biggest movements, possible causes, up to 3 charts).
+# Sent beside the traffic and affiliate owner emails, which keep arriving until the owner says otherwise.
+# Transactional send to OWNER_EMAIL only, never a broadcast. A run is green only
+# when Resend accepted the email (the script exits 1 otherwise), so this
+# workflow's conclusion can be watched by check-cron-health.
+# 15:30 UTC: after the Monday 09:30 traffic run has refreshed its history and
+# clear of the 14:00 UTC pile-up, so PostHog query capacity is not contended.
+on:
+  schedule:
+    - cron: '30 15 * * 1'
+    # Backup: GitHub dropped the first 15:30 fire (2026-12-07, BRO-8712). The gate job skips this
+    # one when a run already succeeded in the last 5 days, so it never double-sends.
+    - cron: '30 18 * * 1'
+  workflow_dispatch:
+    inputs:
+      send:
+        description: 'Send the email (false = dry run, prints the body and chart paths)'
+        required: false
+        default: 'true'
+      to:
+        description: 'Override the recipient (one address). Empty = the owner.'
+        required: false
+        default: ''
+      force_resend:
+        description: 'true = send again even if this week was already sent (Resend dedupes the same payload for 24h)'
+        required: false
+        default: 'false'
+
+concurrency:
+  group: weekly-growth-brief
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.g.outputs.skip }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            since=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/weekly-growth-brief.yml/runs?event=schedule&status=success&created=>=${since}&per_page=5" --jq '.total_count' || echo 0)
+            [ "${n:-0}" -gt 0 ] && skip=true
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "skip=$skip"
+  # BRO-9031: the weekly competitor watch, its own job so it can never delay or fail the send.
+  # Its report reaches the brief as a short-lived artifact; its snapshots are next week's baseline.
+  competitors:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    permissions:
+      contents: write # the LLM + scraper spend ledger commit
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 300 # push-with-retry.sh needs a shallow boundary that stays an ancestor of main (BRO-2388)
+      - uses: ./.github/actions/setup-node
+      - name: Checkout core data (show titles filter daily churn)
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Fetch last week's competitor snapshots
+        id: prev
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Same lookup as land.yml, limited to main: artifacts are not branch-scoped, and only the brief job of a
+        # main run that really sent the owner's email uploads this name, so the newest one is last week's baseline.
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=competitor-watch-snapshots&per_page=20" \
+            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main")] | sort_by(.created_at) | reverse | .[0].id // empty') || ID=""
+          mkdir -p "$RUNNER_TEMP/cw-prev"
+          if [ -n "$ID" ] && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/cw-prev.zip" \
+             && unzip -oq "$RUNNER_TEMP/cw-prev.zip" -d "$RUNNER_TEMP/cw-prev/snapshots" \
+             && ls "$RUNNER_TEMP/cw-prev/snapshots"/*.json >/dev/null 2>&1; then
+            echo "baseline=$RUNNER_TEMP/cw-prev" >> "$GITHUB_OUTPUT"
+            echo "restored snapshots from artifact $ID"
+          else
+            echo "baseline=wayback:$(date -u -d '7 days ago' +%Y%m%d)" >> "$GITHUB_OUTPUT"
+            echo "no usable snapshot artifact; comparing with the Wayback copy from 7 days ago"
+          fi
+      - name: Run the competitor watch
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
+          BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
+          BROWSERBASE_KILL_SWITCH: ${{ vars.BROWSERBASE_KILL_SWITCH }}
+        run: node scripts/competitor-watch.js --baseline="${{ steps.prev.outputs.baseline }}" --out="$RUNNER_TEMP/cw" --time-budget-min=11
+      # Parked for the brief job, which promotes them to next week's baseline only after the owner's email went out.
+      - name: Park this week's snapshots
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-snapshots-pending-${{ github.run_id }}
+          path: ${{ runner.temp }}/cw/snapshots/*.json
+          retention-days: 2
+          if-no-files-found: warn
+          overwrite: true
+      - name: Hand the report to the brief
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/cw/report.json
+          retention-days: 1
+          if-no-files-found: warn
+          overwrite: true
+      - name: Commit LLM + scraper spend ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: weekly-growth-brief-competitors
+
+  brief:
+    needs: [gate, competitors]
+    # always(): a failed or skipped competitor job must never stop the send.
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+      # A full-history checkout hung past 18 min on this repo; the cause lines need only the last 10 days of commits.
+      - name: Fetch recent history
+        run: |
+          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
+          git_net 240 fetch --no-tags --shallow-since="10 days ago" origin main || echo "::warning::recent history unavailable, cause lines will say cause unknown"
+      - uses: ./.github/actions/setup-node
+      # shows.json gives real show names and opening/closing dates. Optional:
+      # the brief falls back to slug-built names and "cause unknown".
+      - name: Checkout core data (show names and dates)
+        continue-on-error: true
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Build the social report
+        continue-on-error: true
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: mkdir -p growth-brief && node scripts/build-social-report.js --out=growth-brief/social-report.json
+
+      - name: Get the competitor report
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: competitor-report-${{ github.run_id }}
+          path: growth-brief/competitor
+
+      - name: Build and send the brief
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+          PARTNERIZE_APP_KEY: ${{ secrets.PARTNERIZE_APP_KEY }}
+          PARTNERIZE_API_KEY: ${{ secrets.PARTNERIZE_API_KEY }}
+          PARTNERIZE_PUBLISHER_ID: ${{ secrets.PARTNERIZE_PUBLISHER_ID }}
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          SEND: ${{ inputs.send }}
+          TO: ${{ inputs.to }}
+          FORCE: ${{ inputs.force_resend }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          args=(--out=growth-brief --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=growth-brief/social-report.json --competitors=growth-brief/competitor/report.json)
+          [ "$SEND" != "false" ] && args+=(--send)
+          [ -n "$TO" ] && args+=("--to=$TO")
+          [ "$FORCE" = "true" ] && args+=(--force-resend)
+          set +e
+          node scripts/weekly-growth-brief.js "${args[@]}" | tee growth-brief/run.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          { echo '### Weekly growth brief'; echo '```'; sed -n '1,60p' growth-brief/run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
+      # The baseline moves only when the owner's email really went out with a readable competitor section,
+      # so a failed send, a dry run, a test recipient or a broken summary never swallows a week of changes.
+      - name: Decide whether the competitor baseline moves
+        id: promote
+        if: success() && !inputs.to
+        run: |
+          if grep -q '^SENT: Resend id' growth-brief/run.log \
+             && [ -f growth-brief/competitor/report.json ] \
+             && jq -e '(.analysis.failed // false) | not' growth-brief/competitor/report.json >/dev/null; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "competitor baseline stays where it was (no send this run, or no usable competitor report)"
+          fi
+      - name: Get this week's competitor snapshots
+        if: steps.promote.outputs.go == 'true'
+        id: pending
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: competitor-snapshots-pending-${{ github.run_id }}
+          path: growth-brief/competitor-snapshots
+      - name: Keep them as next week's competitor baseline
+        if: steps.promote.outputs.go == 'true' && steps.pending.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-watch-snapshots
+          path: growth-brief/competitor-snapshots/*.json
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Upload brief + charts
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: growth-brief-${{ github.run_id }}
+          path: |
+            growth-brief/*.png
+            growth-brief/growth-brief.md
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Weekly Growth Brief Failed'
+          severity: 'warning'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
