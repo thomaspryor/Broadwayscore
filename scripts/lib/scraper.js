@@ -2313,7 +2313,9 @@ const TRAILING_ID_EXTRACTORS = {
 // production (a revival, a transfer) could collide. Exact match gives up the
 // small number of suspects where show-score also appends a suffix (e.g.
 // "-offline-productions") but eliminates that false-accept class entirely.
-const CATEGORY_DRIFT_HOSTS = new Set(['show-score.com']);
+// BRO-9259: chicagoreader.com (WordPress, slugs unique per post) re-files the
+// same post across /arts-culture/... and /performing-arts/theater/... sections.
+const CATEGORY_DRIFT_HOSTS = new Set(['show-score.com', 'chicagoreader.com']);
 
 // BRO-3501: nypost.com's pre-2013 CMS URLs (/p/entertainment/theater/<slug>_<22-char
 // opaque id>) are 301-redirected BY NYPOST ITSELF to a dated article
@@ -2328,6 +2330,15 @@ const CATEGORY_DRIFT_HOSTS = new Set(['show-score.com']);
 const LEGACY_ID_REDIRECTS = {
   'nypost.com': {
     expected: /^\/p\/(?:entertainment\/)?(?:theater\/)?(?:reviews\/)?[a-z0-9_]+_[A-Za-z0-9]{22}\/?$/,
+    actual: /^\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/,
+  },
+  // BRO-9259: nydailynews.com legacy `...-article-1.NNNNNNN` urls 301 to a dated
+  // /YYYY/MM/DD/<new-slug>/ article. Same id-keyed safety as nypost: checked
+  // 2026-12-12, a made-up id (article-1.9999999, or a real slug with a wrong
+  // id) returns 404, never a dated article. 32 gap-recovery refetches failed on
+  // this in one batch.
+  'nydailynews.com': {
+    expected: /^\/[a-z0-9/-]*-article-1\.\d{5,}\/?$/,
     actual: /^\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/,
   },
 };

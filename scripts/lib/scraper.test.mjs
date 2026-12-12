@@ -130,3 +130,26 @@ test('verifyFetchedUrl: standard/independent same article id passes, different i
   ];
   for (const [req, canon] of diff) assert.equal(s.verifyFetchedUrl(page(canon), req).verified, false, `${req} -> ${canon}`);
 });
+
+// BRO-9259: real redirect pairs seen live in the gap-recovery big batch.
+test('verifyFetchedUrl: nydailynews legacy id, chicagoreader section drift; theatermania stays strict', () => {
+  const ok = [
+    ['http://www.nydailynews.com/entertainment/theater-arts/tristan-yseult-shines-brooklyn-article-1.2022234', 'https://www.nydailynews.com/2014/11/24/tristan-yseult-theater-review/', 'legacy_id_redirect'],
+    ['https://chicagoreader.com/arts-culture/theater-review/west-virginia-woes/', 'https://chicagoreader.com/performing-arts/theater/theater-review/west-virginia-woes/', 'category_redirect'],
+  ];
+  for (const [req, canon, reason] of ok) {
+    const r = s.verifyFetchedUrl(page(canon), req);
+    assert.equal(r.verified, true, `${req} -> ${canon}`);
+    assert.equal(r.reason, reason);
+  }
+  const bad = [
+    ['https://www.nydailynews.com/2026/11/08', 'https://www.nydailynews.com/2026/11/08/daily-horoscope-for-november-09-2026/'],
+    ['https://www.nydailynews.com/entertainment/theater-arts/some-review-article-1.2022234', 'https://www.nydailynews.com/entertainment/'],
+    ['https://www.theatermania.com/content/news.cfm/story/7052', 'https://www.theatermania.com/'],
+    // theatermania /reviews/ -> /news/ same id is NOT trusted: the live /news/ page
+    // can carry a different story's body (the-play-that-goes-wrong_79466, 2026-12-12).
+    ['https://www.theatermania.com/broadway/reviews/the-play-that-goes-wrong_79466.html', 'https://www.theatermania.com/broadway/news/the-play-that-goes-wrong_79466.html/'],
+    ['https://chicagoreader.com/arts-culture/theater-review/west-virginia-woes/', 'https://chicagoreader.com/arts-culture/west-virginia-woes-2/'],
+  ];
+  for (const [req, canon] of bad) assert.equal(s.verifyFetchedUrl(page(canon), req).verified, false, `${req} -> ${canon}`);
+});
