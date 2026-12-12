@@ -36,14 +36,15 @@ const MDY = new RegExp(`\\b(${MONTH_RE})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d
 const DMY = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTH_RE}),?\\s+(\\d{4})\\b`, 'i');
 const MDY_WITH_TIME = new RegExp(`\\b(${MONTH_RE})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?:\\s+at)?\\s+\\d{1,2}:\\d{2}\\s*[AP]\\.?M\\.?`, 'i');
 
-/** Pure (BRO-7565): the permalink day when `d` (a dateline with clock time) is that day + 1 and the clock is before 05:00. */
+/** Pure (BRO-7565): the permalink day when `d` (a dateline with clock time) is that day + 1 and the clock is before 04:00. */
 function utcShiftedDatelineDay(d, stamp, pageUrl) {
   const t = String(stamp || '').match(/(\d{1,2}):\d{2}\s*([AP])/i);
   const u = String(pageUrl || '').match(/\/(20\d{2})\/(\d{2})\/(\d{2})\//);
   if (!t || !u) return null;
   const hour = (+t[1] % 12) + (/p/i.test(t[2]) ? 12 : 0);
-  if (hour >= 5) return null;
+  if (hour >= 4) return null; // UTC 00-03 is the previous evening in both EST and EDT
   const p = Date.UTC(+u[1], +u[2] - 1, +u[3]);
+  if (new Date(p).toISOString().slice(0, 10) !== `${u[1]}-${u[2]}-${u[3]}`) return null;
   const dd = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!dd || Number.isNaN(p) || Date.UTC(+dd[1], +dd[2] - 1, +dd[3]) - p !== 86400000) return null;
   return `${u[1]}-${u[2]}-${u[3]}`;
@@ -288,7 +289,9 @@ function fromVisibleDateline(html, pageUrl) {
     // BRO-7565: Arc/Next sites print the UTC clock ("December 10, 2026 at 2:16 AM") while the permalink
     // carries the publisher's local day. An early-morning stamp whose date is exactly one day after the
     // permalink date is that UTC rendering: keep the permalink day. Corroboration only, never the sole source.
-    if (d) return { date: utcShiftedDatelineDay(d, timed[0], pageUrl) || d, method: 'html-dateline-timestamp' };
+    const shifted = d ? utcShiftedDatelineDay(d, timed[0], pageUrl) : null;
+    if (shifted) return { date: shifted, method: 'html-dateline-utc-shift' };
+    if (d) return { date: d, method: 'html-dateline-timestamp' };
   }
 
   // 5c. "By <Name> [on|,|•|-|\|] October 19, 2026" (first byline in the article).

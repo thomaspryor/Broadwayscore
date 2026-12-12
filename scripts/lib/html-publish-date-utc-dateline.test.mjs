@@ -8,10 +8,12 @@ test('early-morning UTC dateline one day after the permalink keeps the permalink
 });
 test('evening or same-day datelines are untouched', () => {
   assert.equal(utcShiftedDatelineDay('2026-12-10', 'December 10, 2026 at 9:16 PM', URL1), null);
+  assert.equal(utcShiftedDatelineDay('2026-12-10', 'December 10, 2026 at 4:16 AM', URL1), null);
+  assert.equal(utcShiftedDatelineDay('2026-12-10', 'December 10, 2026 at 2:16 AM', 'https://x.com/2026/02/31/a/'), null);
   assert.equal(utcShiftedDatelineDay('2026-12-09', 'December 9, 2026 at 2:16 AM', URL1), null);
   assert.equal(utcShiftedDatelineDay('2026-12-10', 'December 10, 2026 at 2:16 AM', 'https://x.com/no-date/'), null);
 });
 test('extractor returns the permalink day for the Arc dateline page', () => {
   const html = '<html><body><h1>Review</h1><p>' + 'x'.repeat(200) + '</p><div>December 10, 2026 at 2:16 AM</div></body></html>';
-  assert.equal(extractPublishDateDetailed(html, URL1).date, '2026-12-09');
+  assert.deepEqual(extractPublishDateDetailed(html, URL1), { date: '2026-12-09', method: 'html-dateline-utc-shift' });
 });
