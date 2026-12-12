@@ -20,6 +20,8 @@
 const fs = require('fs');
 const path = require('path');
 const { snapshotFilename } = require('./lib/award-score-movers');
+const { withGrammy, grammyContribution } = require('./lib/grammy-awards');
+const { grammyNodeFor } = require('./lib/grammy-source');
 
 const ROOT = path.resolve(__dirname, '..');
 const AWARDS_PATH = path.join(ROOT, 'data', 'awards.json');
@@ -188,7 +190,8 @@ function unknownNoms(totalCount, enumeratedWins, enumeratedNoms) {
 }
 
 function computeSiteAwardScore(showId, awardsShows, market = 'broadway', today = new Date()) {
-  const entry = awardsShows[showId];
+  // Grammy cast albums (BRO-9260) merge in here, mirroring awards-site-score.ts.
+  const entry = withGrammy(awardsShows[showId], grammyNodeFor(showId));
   if (!entry) {
     return { rawPoints: 0, displayScore: 0, badge: 'eligible', inProgress: false, tonyWins: 0, tonyNoms: 0, tonySeason: undefined };
   }
@@ -252,6 +255,8 @@ function computeSiteAwardScore(showId, awardsShows, market = 'broadway', today =
     const noms = entry.whatsOnStage.nominatedFor || [];
     breakdown.push(scoreCeremony('WhatsOnStage Awards', 'whatsOnStage', wins, noms));
   }
+  const grammy = grammyContribution(entry.grammy);
+  if (grammy) breakdown.push(grammy);
   const rawPoints = breakdown.reduce((s, b) => s + b.subtotal, 0);
   const displayScore = Math.max(0, Math.min(100, Math.round(40 * Math.log10(1 + rawPoints / 4))));
   const totalWins = breakdown.reduce((s, b) => s + b.items.filter((i) => i.result === 'win').length, 0);

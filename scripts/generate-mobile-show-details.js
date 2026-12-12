@@ -387,6 +387,12 @@ try {
 // built by scripts/lib/mobile-feed-fields.js (unit-tested there).
 const { mobileShowtimes, mobileLotteryRush, mobileOtherAwards } = require('./lib/mobile-feed-fields');
 
+// Grammy Best Musical Theater Album, merged per show at read time like the
+// web's getShowAwards (BRO-9260). computeSiteAwardScore merges it too.
+// Lives in the public repo, not the core-data dir.
+const { withGrammy } = require('./lib/grammy-awards');
+const { grammyNodeFor } = require('./lib/grammy-source');
+
 // Marquee-first sublabel, e.g. "Won Best Musical + 10 more".
 function awardSublabel(entry) {
   const wins = entry?.tony?.wins ?? [];
@@ -839,7 +845,7 @@ for (const show of visibleShows) {
   }
 
   // Awards Scorecard parity: award score + tier + Pulitzer + other ceremonies.
-  const awardsEntry = awardsShows[show.id];
+  const awardsEntry = withGrammy(awardsShows[show.id], grammyNodeFor(show.id));
   if (awardsEntry) {
     // Market picks the Olivier weight table (BRO-573) — must match
     // AwardScoreCard.tsx's categoryToMarket(show.category) so the mobile

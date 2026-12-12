@@ -3,10 +3,12 @@
 // client component. For client filtering, see getAwardWinnerSets() which
 // returns small ID arrays meant to be passed as props.
 
-import type { ShowAwards, AwardsDesignation } from './data-types';
+import type { ShowAwards, AwardsDesignation, GrammyAwards } from './data-types';
 import awardsData from '../../data/awards.json';
 import { categoryToMarket, type ScoreResult } from './awards-scoring';
 import { computeSiteAwardScore } from './awards-site-score';
+import { withGrammy } from '../../scripts/lib/grammy-awards';
+import { grammyNodeFor } from '../../scripts/lib/grammy-source';
 
 interface AwardsFile {
   _meta: {
@@ -23,7 +25,8 @@ const awards = awardsData as unknown as AwardsFile;
  * Get awards data for a specific show by ID
  */
 export function getShowAwards(showId: string): ShowAwards | undefined {
-  return awards.shows[showId];
+  // Grammy Best Musical Theater Album is merged at read time (BRO-9260).
+  return withGrammy(awards.shows[showId], grammyNodeFor(showId) as GrammyAwards | undefined) as ShowAwards | undefined;
 }
 
 /**
