@@ -499095,47 +499095,41 @@
     "logKeepsSince": "2026-12-11T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-12T18:07:47.618Z",
-    "completedAt": "2026-12-12T18:07:48.162Z",
-    "totalReviews": 5,
-    "processed": 0,
-    "skipped": 4,
-    "errors": 1,
+    "startedAt": "2026-12-12T18:07:48.518Z",
+    "completedAt": "2026-12-12T18:08:05.399Z",
+    "totalReviews": 26,
+    "processed": 3,
+    "skipped": 23,
+    "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
+      "input": 18092,
+      "output": 1085,
+      "cacheRead": 3807,
+      "cacheWrite": 7569,
+      "total": 45331
     },
-    "costUsd": 0,
-    "runId": "49007676871",
+    "costUsd": 0.06086065,
+    "runId": "49007675288",
     "source": "index",
-    "errorDetails": [
-      {
-        "showId": "rent-san-regional-2026",
-        "outletId": "arizona",
-        "error": "input_validation_failed:nav_chrome_majority"
-      }
-    ],
+    "errorDetails": [],
     "logKeepsSince": "2026-12-11T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-12T18:07:49.641Z",
-    "completedAt": "2026-12-12T18:07:49.642Z",
-    "totalReviews": 0,
-    "processed": 0,
+    "startedAt": "2026-12-12T18:13:01.761Z",
+    "completedAt": "2026-12-12T18:13:07.363Z",
+    "totalReviews": 2,
+    "processed": 2,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 6689,
+      "output": 483,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0
+      "total": 7172
     },
-    "costUsd": 0,
-    "runId": "49007676871",
+    "costUsd": 0.0121941,
+    "runId": "49007675288",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-11T00:00:00.000Z"
