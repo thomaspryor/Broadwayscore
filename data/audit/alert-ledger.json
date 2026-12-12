@@ -19530,13 +19530,13 @@
     "roundup-gap:all": {
       "status": "open",
       "disposition": "auto",
-      "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
+      "title": "Roundup gaps: 2 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-11T22:12:11.803Z",
-      "lastNotifiedAt": "2026-12-11T19:24:11.790Z",
+      "lastSeen": "2026-12-12T18:04:11.677Z",
+      "lastNotifiedAt": "2026-12-12T18:04:11.677Z",
       "lastSurfacedAt": null,
-      "notifyCount": 100,
+      "notifyCount": 101,
       "cardId": null,
       "linearIdentifier": "BRO-7756",
       "rollupMembers": [
@@ -19564,9 +19564,9 @@
         "a-christmas-carol-the-musical-off-broadway-2026",
         "the-conversation-off-broadway-2026",
         "fourteen-again-off-west-end-2026",
-        "cinderella-lyric-hammersmith-off-west-end-2026"
-      ],
-      "silentRefires": 2
+        "cinderella-lyric-hammersmith-off-west-end-2026",
+        "matthew-bournes-cinderella-off-west-end-2026"
+      ]
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -55514,12 +55514,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-05T01:47:46.924Z",
       "incidentOpenedAt": "2026-12-05T01:47:46.924Z",
-      "lastSeen": "2026-12-12T16:53:59.212Z",
+      "lastSeen": "2026-12-12T18:04:11.558Z",
       "lastNotifiedAt": "2026-12-12T16:53:59.212Z",
       "lastSurfacedAt": "2026-12-12T16:53:59.212Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-9245"
+      "linearIdentifier": "BRO-9245",
+      "silentRefires": 1
     },
     "press-night:preflight:kevin-off-broadway-2026:2026-12-05:pf24": {
       "status": "resolved",
@@ -59324,13 +59325,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-12T12:27:53.216Z",
       "incidentOpenedAt": "2026-12-12T12:27:53.216Z",
-      "lastSeen": "2026-12-12T16:54:01.109Z",
+      "lastSeen": "2026-12-12T18:04:11.579Z",
       "lastNotifiedAt": "2026-12-12T12:27:53.216Z",
       "lastSurfacedAt": "2026-12-12T12:27:53.216Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:the-rise-and-fall-of-little-voice-west-end-2026": {
       "status": "open",
@@ -59396,6 +59397,19 @@
       "lastSeen": "2026-12-12T17:26:48.346Z",
       "lastNotifiedAt": "2026-12-12T17:26:48.346Z",
       "lastSurfacedAt": "2026-12-12T17:26:48.346Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:matthew-bournes-cinderella-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"Matthew Bourne's Cinderella\" missing 2 cited review(s)",
+      "firstSeen": "2026-12-12T18:04:11.603Z",
+      "incidentOpenedAt": "2026-12-12T18:04:11.603Z",
+      "lastSeen": "2026-12-12T18:04:11.603Z",
+      "lastNotifiedAt": "2026-12-12T18:04:11.603Z",
+      "lastSurfacedAt": "2026-12-12T18:04:11.603Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

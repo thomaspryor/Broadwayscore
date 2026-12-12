@@ -206,5 +206,33 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-12T17:27:46.652Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:matthew-bournes-cinderella-off-west-end-2026",
+    "title": "Review gap — \"Matthew Bourne's Cinderella\" missing 2 cited review(s)",
+    "description": "Matthew Bourne's Cinderella (matthew-bournes-cinderella-off-west-end-2026): 2 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=matthew-bournes-cinderella-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T18:04:11.604Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-12.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T18:05:06.836Z"
   }
 ]

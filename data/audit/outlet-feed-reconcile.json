@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T16:56:40.273Z",
+  "generatedAt": "2026-12-12T18:06:09.294Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -189,33 +189,49 @@
   "feedsChecked": 101,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     },
     {
       "outletId": "stagebuddy",
       "error": "Timeout fetching https://stagebuddy.com/feed"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1163,
-  "matchedGaps": 16,
-  "possibleGaps": 8,
+  "itemsScanned": 1027,
+  "matchedGaps": 14,
+  "possibleGaps": 7,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -224,15 +240,6 @@
       "outletId": "everything-theatre",
       "url": "https://everything-theatre.co.uk/2026/12/review-a-christmas-carol-jack-studio-theatre/",
       "headline": "Review: A Christmas Carol, Jack Studio Theatre",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "south-london",
-      "url": "https://southlondon.co.uk/area/lewisham/review-a-christmas-carol-at-jack-studio/",
-      "headline": "Review: A Christmas Carol at  Jack Studio",
       "publishDate": "2026-12-12"
     },
     {
@@ -263,30 +270,21 @@
       "publishDate": "2026-12-11"
     },
     {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
-      "headline": "A Christmas Carol – Albany Theatre, Coventry",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
-      "headline": "A Christmas Carol – Jack Studio, London",
-      "publishDate": "2026-12-11"
-    },
-    {
       "showId": "galileo-2026",
       "title": "Galileo",
       "level": "matched",
       "outletId": "times-square-chronicles",
       "url": "https://t2conline.com/galileo-a-musical-searching-for-its-center-of-gravity/",
       "headline": "Galileo: A Musical Searching for Its Center of Gravity",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "level": "matched",
+      "outletId": "theater-scene",
+      "url": "https://theaterscene.com/reviews/galileo/",
+      "headline": "Galileo",
       "publishDate": "2026-12-12"
     },
     {
@@ -347,9 +345,9 @@
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
       "title": "The Rise and Fall of Little Voice",
       "level": "matched",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/the-rise-and-fall-of-little-voice-national-theatre/",
-      "headline": "The Rise and Fall of Little Voice – National Theatre ★★★★",
+      "outletId": "british-theatre",
+      "url": "https://www.britishtheatreguide.info/reviews/the-rise-and-fa-national-theatr-26312",
+      "headline": "The Rise and Fall of Little Voice",
       "publishDate": "2026-12-12"
     },
     {
@@ -423,15 +421,6 @@
       "url": "https://fairypoweredproductions.com/nominations-announced-for-the-27th-annual-whatsonstage-awards/",
       "headline": "NOMINATIONS ANNOUNCED FOR THE 27TH ANNUAL WHATSONSTAGE AWARDS",
       "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "level": "possible",
-      "outletId": "london-theatre-reviews",
-      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
-      "headline": "Miss Saigon: the cast - News",
-      "publishDate": null
     }
   ]
 }
