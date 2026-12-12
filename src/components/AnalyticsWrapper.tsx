@@ -3,11 +3,11 @@
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { hasPrivateQueryToken, isAuthCallbackPath, isPrivateSharePath, posthogBeforeSend, sentryScrub, vercelBeforeSend } from '@/lib/analytics/redact-url';
 import { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST } from '@/lib/posthog-proxy';
 import { gaInitScript } from '@/lib/analytics/ga-init-script';
-import { onFirstInteraction } from '@/lib/analytics/first-interaction';
+import GaLibraryOnInteraction from './GaLibraryOnInteraction';
 import { applyAnalyticsUser, flushUgcOutbox, reportStaleDeployReload } from '@/lib/ugc-analytics';
 import { installStaleDeployReload } from '@/lib/stale-deploy-reload';
 import { sampledForReplay } from '@/lib/analytics/replay-sample';
@@ -42,10 +42,6 @@ export default function AnalyticsWrapper() {
   // navigation made GA send the plans URL as page_referrer, and it also means
   // Back re-enters plans as a document, never through the router.
   const pathname = usePathname();
-  // gtag.js waits for the first tap/click/key/scroll (BRO-9255); the inline
-  // gtag() stub below still runs at load so early events queue until then.
-  const [gaLibWanted, setGaLibWanted] = useState(false);
-  useEffect(() => (GA_MEASUREMENT_ID ? onFirstInteraction(() => setGaLibWanted(true)) : undefined), []);
   // Stale tab after a deploy: reload once instead of dead clicks (BRO-5565).
   useEffect(() => installStaleDeployReload(() => reportStaleDeployReload('listener')), []);
 
@@ -280,16 +276,12 @@ export default function AnalyticsWrapper() {
       <SpeedInsights beforeSend={vercelBeforeSend} />
       {GA_MEASUREMENT_ID && (
         <>
+          {/* gtag.js waits for the first tap/click/key/scroll (BRO-9255). */}
+          <GaLibraryOnInteraction measurementId={GA_MEASUREMENT_ID} />
           {/* Owner tagging + Shared Plans privacy live in gaInitScript (tested). */}
           <Script id="gtag-init" strategy="lazyOnload">
             {gaInitScript(GA_MEASUREMENT_ID)}
           </Script>
-          {gaLibWanted && (
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-              strategy="afterInteractive"
-            />
-          )}
         </>
       )}
     </>
