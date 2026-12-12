@@ -499335,34 +499335,28 @@
     "logKeepsSince": "2026-12-11T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-12T21:43:01.154Z",
-    "completedAt": "2026-12-12T21:43:01.484Z",
-    "totalReviews": 34,
+    "startedAt": "2026-12-12T21:38:39.647Z",
+    "completedAt": "2026-12-12T21:38:42.902Z",
+    "totalReviews": 6,
     "processed": 0,
-    "skipped": 33,
-    "errors": 1,
+    "skipped": 5,
+    "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 5753,
+      "output": 143,
       "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
+      "cacheWrite": 3807,
+      "total": 14536
     },
-    "costUsd": 0,
-    "runId": "49029699686",
+    "costUsd": 0.02197475,
+    "runId": "49029264304",
     "source": "index",
-    "errorDetails": [
-      {
-        "showId": "the-conversation-off-broadway-2026",
-        "outletId": "theconversation",
-        "error": "input_validation_failed:body_too_short"
-      }
-    ],
+    "errorDetails": [],
     "logKeepsSince": "2026-12-11T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-12T21:43:03.014Z",
-    "completedAt": "2026-12-12T21:43:03.049Z",
+    "startedAt": "2026-12-12T21:43:41.750Z",
+    "completedAt": "2026-12-12T21:43:41.755Z",
     "totalReviews": 0,
     "processed": 0,
     "skipped": 0,
@@ -499375,7 +499369,7 @@
       "total": 0
     },
     "costUsd": 0,
-    "runId": "49029699686",
+    "runId": "49029264304",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-11T00:00:00.000Z"
