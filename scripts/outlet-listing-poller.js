@@ -155,6 +155,8 @@ const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
 //   gh workflow run outlet-listing-poller.yml -f lookback_days=365
 // Theater Scene review paths: .net /plays|musicals/..., .com /reviews/<slug>/ (BRO-7435). Exported for the class guard.
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
+// BRO-9246: the100wordreview.com review slugs end "-at-<venue>" or carry "-presented-by-". Exported for the class guard.
+const THE_100_WORD_REVIEW_URL_FILTER = /the100wordreview\.com\/[a-z0-9-]*(-at-|-presented-by-)[a-z0-9-]+$/;
 // BRO-9179: LBO individual review URLs, never round-ups (exported for the class guard).
 const LBO_INDIVIDUAL_REVIEW_URL_FILTER = /londonboxoffice\.co\.uk\/news\/post\/(?!review-round-?up)(?:review-[^/?#]+|[^/?#]+-review)\/?$/i;
 
@@ -232,6 +234,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // current production, 2026-12-11), a bulk re-touch is already caught by bulkTouchedLastmod, and the page check
   // does not confirm LBO's Royal Court pages (dry run: Monument and The Afronauts both dropped).
   'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER, slugNamesVenue: true },
+  // BRO-9246: Squarespace site with no feed (probe-outlet-feeds tried 21 URLs). Its sitemap lists every post with a
+  // lastmod, and a review slug is "<show>-at-<venue>" (or "...-presented-by-<company>"). The index, commentary and
+  // essay posts do not match. The First pass missed The Good Thief, Fantasma and The Conversation (all found later
+  // by audit-aggregator-gap) because the outlet was SERP-only and opening-window runs skip SERP-only outlets.
+  'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: /theater-review|-reviewed\.|broadway[^/]*review/i },
 
   // Listing-page HTML strategies (known-good review index URLs)
@@ -1822,7 +1829,7 @@ if (require.main === module) {
 module.exports = {
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
