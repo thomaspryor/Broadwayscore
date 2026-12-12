@@ -8,7 +8,7 @@ import { hasLocalCommitDiff, readLocalGit } from '../helpers/local-git-history.m
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'local-git-history-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
   const git = (...args) => execFileSync('git', args, { cwd: dir, env: { ...env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 5000 }).trim();
   git('init', '-q');
