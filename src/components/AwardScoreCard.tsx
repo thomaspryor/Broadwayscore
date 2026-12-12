@@ -331,6 +331,7 @@ function nodeFor(awards: ShowAwards, key: OtherAwardKey) {
   if (key === 'criticsCircle') return awards.criticsCircle;
   if (key === 'eveningStandard') return awards.eveningStandard;
   if (key === 'whatsOnStage') return awards.whatsOnStage;
+  if (key === 'grammy') return awards.grammy;
   return undefined;
 }
 
@@ -461,7 +462,10 @@ function OtherAwardsPanel({
 
 export default function AwardScoreCard({ showId, awards, result, openingDate, category, tonyNamesByCategory }: AwardScoreCardProps) {
 
-  if (result.displayScore === 0 && !result.inProgress) {
+  // Keep the card for any show with a Grammy row, even one whose score
+  // rounds to zero (BRO-9260).
+  const hasGrammy = (awards?.grammy?.nominatedFor?.length ?? 0) > 0;
+  if (result.displayScore === 0 && !result.inProgress && !hasGrammy) {
     const openingMs = openingDate ? new Date(openingDate).getTime() : 0;
     const monthsSinceOpening = openingMs ? (Date.now() - openingMs) / (30 * 24 * 60 * 60 * 1000) : Infinity;
     if (monthsSinceOpening > 14) return null;
@@ -537,7 +541,7 @@ export default function AwardScoreCard({ showId, awards, result, openingDate, ca
         // nothing for Obie/Lortel/etc. (OB-specific ceremonies not yet given
         // their own panel).
         const hasStandardContent = awards?.tony || awards?.olivier || awards?.dramadesk || awards?.outerCriticsCircle
-          || awards?.dramaLeague || awards?.nyDramaCritics;
+          || awards?.dramaLeague || awards?.nyDramaCritics || awards?.grammy;
         if (hasStandardContent || result.breakdown.length === 0) return null;
         return (
           <div className="mt-4 pt-4 border-t border-white/5">

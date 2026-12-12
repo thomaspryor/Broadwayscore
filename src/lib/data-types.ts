@@ -324,6 +324,18 @@ export interface NyDramaCriticsAwards {
 /** Pulitzer Prize for Drama. Single category ("Drama"), so `wins` and
  *  `finalist` arrays will at most contain `["Drama"]`. `year` is the calendar
  *  year of the prize (matches Wikipedia ceremony year). */
+/** Grammy Award for Best Musical Theater Album (BRO-9260). Merged in at read
+ *  time from data/precursors/grammy-musical-theater-album.json by
+ *  scripts/lib/grammy-source.js; never stored in awards.json. Scored lightly
+ *  by scripts/lib/grammy-awards.js grammyContribution().
+ *  Labels carry the ceremony year: "Best Musical Theater Album (2016)". */
+export interface GrammyAwards {
+  wins: string[];
+  nominatedFor: string[];
+  nominations: number;
+  years: number[];
+}
+
 export interface PulitzerPrize {
   wins?: string[];
   finalist?: string[];
@@ -413,6 +425,7 @@ export interface ShowAwards {
   eveningStandard?: EveningStandardAwards;
   whatsOnStage?: WhatsOnStageAwards;
   pulitzer?: PulitzerPrize;
+  grammy?: GrammyAwards;
   /** Legacy shape — newer entries fold finalists into pulitzer.finalist. Some
    *  pre-migration entries (e.g. Stereophonic 2024) still use this. */
   pulitzerFinalist?: { year?: number; note?: string };

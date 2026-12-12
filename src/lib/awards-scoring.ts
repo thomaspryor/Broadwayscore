@@ -9,6 +9,7 @@
 
 import { tonyCeremonyIsFuture } from './tony-cutoffs';
 import { categoryToAwardsMarket } from '../../scripts/lib/olivier-award-market';
+import { grammyContribution } from '../../scripts/lib/grammy-awards';
 
 export type CategoryTier = 'S' | 'A+' | 'A' | 'B' | 'C';
 
@@ -318,6 +319,10 @@ export function computeAwardScoreForEntry(entry: AwardsShowEntry | undefined, ma
     const noms = entry.whatsOnStage.nominatedFor ?? [];
     breakdown.push(scoreCeremony('WhatsOnStage Awards', 'whatsOnStage', wins, noms));
   }
+  // Grammy Best Musical Theater Album (BRO-9260): points live in
+  // scripts/lib/grammy-awards.js, shared with the JS port.
+  const grammy = grammyContribution(entry.grammy) as CeremonyContribution | null;
+  if (grammy) breakdown.push(grammy);
   const rawPoints = breakdown.reduce((s, b) => s + b.subtotal, 0);
   // Hard-cap display at 100 — UX call: scores >100 read as bugs.
   const displayScore = Math.max(0, Math.min(100, Math.round(40 * Math.log10(1 + rawPoints / 4))));
@@ -357,4 +362,6 @@ export interface AwardsShowEntry {
   pulitzer?: { wins?: string[]; finalist?: string[]; year?: number };
   pulitzerFinalist?: { year?: number; note?: string };
   olivier?: PrecursorNode & { season?: string };
+  /** Merged in at read time by scripts/lib/grammy-awards.js, never stored. */
+  grammy?: { wins?: string[]; nominatedFor?: string[] };
 }
