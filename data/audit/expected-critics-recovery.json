@@ -1455,8 +1455,16 @@
         {
           "at": "2026-12-07T23:11:33.712Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-12T02:46:09.372Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-12T02:46:09.372Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for samson-et-dalila-off-broadway-2026 found no review (2026-12-06, 2026-12-07, 2026-12-12)"
+      }
     },
     "the-dead-1904-off-broadway-2026::theatermania": {
       "showId": "the-dead-1904-off-broadway-2026",
@@ -1487,22 +1495,121 @@
       "outletId": "theater-scene",
       "openingDate": "2026-12-06",
       "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
-      "attempts": []
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:01.039Z",
+          "outcome": "no_evidence"
+        }
+      ]
     },
     "galileo-2026::timeout": {
       "showId": "galileo-2026",
       "outletId": "timeout",
       "openingDate": "2026-12-06",
       "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
-      "attempts": []
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:01.039Z",
+          "outcome": "no_evidence"
+        }
+      ]
     },
     "maria-stuarda-off-broadway-2026::theatermania": {
       "showId": "maria-stuarda-off-broadway-2026",
       "outletId": "theatermania",
       "openingDate": "2026-12-06",
       "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
-      "attempts": []
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:05.335Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "hole-off-broadway-2026::theatermania": {
+      "showId": "hole-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:13.599Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "potted-panto-west-end-2026::broadwayworld": {
+      "showId": "potted-panto-west-end-2026",
+      "outletId": "broadwayworld",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "potted-panto-west-end-2026::london-theatre": {
+      "showId": "potted-panto-west-end-2026",
+      "outletId": "london-theatre",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "potted-panto-west-end-2026::thestage": {
+      "showId": "potted-panto-west-end-2026",
+      "outletId": "thestage",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "potted-panto-west-end-2026::timeout-london": {
+      "showId": "potted-panto-west-end-2026",
+      "outletId": "timeout-london",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "potted-panto-west-end-2026::times-uk": {
+      "showId": "potted-panto-west-end-2026",
+      "outletId": "times-uk",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "potted-panto-west-end-2026::whatsonstage": {
+      "showId": "potted-panto-west-end-2026",
+      "outletId": "whatsonstage",
+      "openingDate": "2026-12-08",
+      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
+      "attempts": [
+        {
+          "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        }
+      ]
     }
   },
-  "lastSyncAt": "2026-12-11T12:48:09.838Z"
+  "lastSyncAt": "2026-12-12T02:45:47.494Z"
 }
