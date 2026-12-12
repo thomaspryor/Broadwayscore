@@ -182,6 +182,15 @@ test('cloud mode with only the non-withheld Tier 1 keys exits 0 and does not cla
   }
 });
 
+test('cloud mode with every Tier 1 key except ANTHROPIC_API_KEY exits 1 and names it MISSING', () => {
+  const env = { PATH: process.env.PATH, CLAUDE_CODE_REMOTE: 'true' };
+  for (const k of TIER_1.filter((n) => n !== 'ANTHROPIC_API_KEY')) env[k] = 'x'.repeat(20);
+  const r = spawnSync(process.execPath, ['scripts/check-cloud-secrets.js'], { env, encoding: 'utf8' });
+  assert.equal(r.status, 1, `expected exit 1, got ${r.status}:\n${r.stdout}\n${r.stderr}`);
+  assert.match(r.stdout, /ANTHROPIC_API_KEY\s+MISSING/);
+  assert.doesNotMatch(r.stdout, /withheld by design/);
+});
+
 test('ANTHROPIC_API_KEY is Tier 1 and counts as missing in cloud when absent (owner added it 2026-11-23)', () => {
   assert.ok(TIER_1.includes('ANTHROPIC_API_KEY'));
   assert.equal(isWithheldInCloud('ANTHROPIC_API_KEY', { CLAUDE_CODE_REMOTE: 'true' }), false);
