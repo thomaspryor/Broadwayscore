@@ -303,7 +303,7 @@ function snapshotProxyApplies(url, { env = process.env } = {}) {
 // so a long detached sweep can no longer drain the budget the nightly needs (Dec 12: snapshot lane 1500/1500 by 03:37Z,
 // nightly ARCHIVE 93/94 rate_limited). Lowercase, keep [a-z0-9-], max 24; empty = the shared untagged counter. Pure.
 function proxyLaneTag(env = process.env) {
-  return String((env && env.ARCHIVE_PROXY_LANE_TAG) || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+  return (String((env && env.ARCHIVE_PROXY_LANE_TAG) || '').toLowerCase().match(/[a-z0-9-]+/g) || []).join('').slice(0, 24);
 }
 /** The state key of a lane's daily counter for this caller. Pure. */
 function proxyBudgetKey(host, env = process.env) {
