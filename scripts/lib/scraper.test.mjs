@@ -102,3 +102,31 @@ test('BRO-7158: compressed binary decoded as text is garbage (zstd and gzip fram
   assert.equal(s.isChallengeOrGarbage('\x1f\uFFFD\b\u0000' + 'x'.repeat(12000)), true);
   assert.equal(s.isChallengeOrGarbage('<html><body>' + 'Real article text. '.repeat(900) + '</body></html>'), false);
 });
+
+// BRO-9259: Standard / Independent re-slug and re-section articles but keep the
+// CMS id; real pairs from data/audit/url-mismatch-suspects.json.
+test('verifyFetchedUrl: standard/independent same article id passes, different id fails', () => {
+  const same = [
+    ['https://www.standard.co.uk/goingout/theatre/doctor-faustus-theatre-review-kit-harington-sex-blood-and-rocknroll-a3233866.html',
+      'https://www.standard.co.uk/culture/theatre/doctor-faustus-theatre-review-kit-harington-sex-blood-and-rock-n-roll-a3233866.html'],
+    ['http://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/fatal-attraction-theatre-review-9216290.html',
+      'https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/fatal-attraction-theatre-royal-review-9216290.html'],
+    ['https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/clybourne-park-wyndhams-theatre-london-2209682.html',
+      'https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/clybourne-park-wyndham-s-theatre-london-2209682.html'],
+  ];
+  for (const [req, canon] of same) {
+    const r = s.verifyFetchedUrl(page(canon), req);
+    assert.equal(r.verified, true, `${req} -> ${canon}`);
+    assert.equal(r.reason, 'post_id_match');
+  }
+  const diff = [
+    ['https://www.independent.co.uk/arts-entertainment/films/news/tom-skerritt-dead-top-gun-picket-fences-b3071792.html',
+      'https://www.independent.co.uk/arts-entertainment/films/news/actor-tom-skerritt-top-gun-picket-fences-b3071965.html'],
+    ['https://www.standard.co.uk/culture/theatre/the-lives-of-others-keira-knightley-review-b1303233.html',
+      'https://www.standard.co.uk/culture/theatre/the-lives-of-others-adelphi-theatre-review-keira-knightley-b1302949.html'],
+    ['https://www.standard.co.uk/culture/theatre/x-review-a3233866.html', 'https://www.standard.co.uk/culture/theatre/x-review-a32338661.html'],
+    ['https://www.standard.co.uk/culture/theatre/x-review-a3233866.html', 'https://www.standard.co.uk/culture/theatre/x-review-b3233866.html'],
+    ['https://www.standard.co.uk/culture/theatre/some-review.html', 'https://www.standard.co.uk/culture/other-review.html'],
+  ];
+  for (const [req, canon] of diff) assert.equal(s.verifyFetchedUrl(page(canon), req).verified, false, `${req} -> ${canon}`);
+});

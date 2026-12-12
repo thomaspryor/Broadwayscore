@@ -2271,6 +2271,10 @@ const HOMEPAGE_TITLE_RE = /^BroadwayWorld:|^The Wall Street Journal\s*$|^The New
 // matching on a shared ID prefix (adversarial review finding, BRO-151).
 // Variety's end-anchored digit ID is a suffix of a full slug on both sides,
 // so it must stay exempt from this constraint.
+const UK_ARTICLE_ID = Object.freeze({
+  extract: (s) => { const m = s && s.replace(/\.html?$/i, '').match(/-([ab]?\d{6,})$/i); return m && m[1].toLowerCase(); },
+  exactActual: false,
+});
 const TRAILING_ID_EXTRACTORS = {
   'variety.com': {
     extract: (s) => { const m = s && s.match(/(\d{6,})$/); return m && m[1]; },
@@ -2283,6 +2287,16 @@ const TRAILING_ID_EXTRACTORS = {
     },
     exactActual: true,
   },
+  // BRO-9259: Evening Standard and Independent article URLs end in a CMS-unique
+  // id (`-a3233866.html`, `-b1303233.html`, legacy `-10089433.html`). The site
+  // moves articles between sections and re-slugs them (/goingout/theatre/...
+  // rocknroll-a3233866.html -> /culture/theatre/...rock-n-roll-a3233866.html),
+  // which failed url_mismatch on every free and paid fetch. Audit of
+  // url-mismatch-suspects.json: the same-id pairs were all the same article;
+  // the two different-id pairs (a different story) stay rejected.
+  'standard.co.uk': UK_ARTICLE_ID,
+  'independent.co.uk': UK_ARTICLE_ID,
+  'the-independent.com': UK_ARTICLE_ID,
 };
 
 // BRO-151: show-score.com re-categorizes shows across market/venue-type
