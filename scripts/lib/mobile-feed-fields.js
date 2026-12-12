@@ -78,6 +78,8 @@ const OTHER_CEREMONY_LABELS = [
   ['criticsCircle', 'Critics Circle'],
   ['eveningStandard', 'Evening Standard'],
   ['whatsOnStage', 'WhatsOnStage'],
+  // Display-only, merged in by scripts/lib/grammy-awards.js (BRO-9260).
+  ['grammy', 'Grammy'],
 ];
 
 /** `aw.oth` rows ({n, w, nm}), most wins first, or [] when none. */

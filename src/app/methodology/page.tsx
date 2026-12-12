@@ -582,7 +582,7 @@ export default function MethodologyPage() {
 
           <h3 className="text-base font-semibold text-white mt-6 mb-3">Which awards count</h3>
           <p className="text-gray-300 text-sm mb-3">
-            For Broadway: the <strong className="text-white">Tony Awards, the Pulitzer Prize for Drama, the Drama Desk, Outer Critics Circle and Drama League awards, the New York Drama Critics&apos; Circle</strong>, and the Olivier Awards when a show transfers from London. For the West End, the Oliviers are the main event and count for more.
+            For Broadway: the <strong className="text-white">Tony Awards, the Pulitzer Prize for Drama, the Drama Desk, Outer Critics Circle and Drama League awards, the New York Drama Critics&apos; Circle, the Grammy for Best Musical Theater Album</strong>, and the Olivier Awards when a show transfers from London. For the West End, the Oliviers are the main event and count for more.
           </p>
 
           <h3 className="text-base font-semibold text-white mt-6 mb-3">Bigger awards count for more</h3>
@@ -628,7 +628,7 @@ export default function MethodologyPage() {
             </table>
           </div>
           <p className="text-gray-400 text-xs mt-3">
-            Other awards use the same groups at a smaller scale (a Drama Desk for Best Musical is worth +28, not +200). Revivals get 85% of the points a new show would. When one show sweeps several design awards in the same night, each one after the first counts for a little less.
+            Other awards use the same groups at a smaller scale (a Drama Desk for Best Musical is worth +28, not +200). A Grammy for Best Musical Theater Album is worth +35 (+5 for a nomination), about the same as a Drama League award. Revivals get 85% of the points a new show would. When one show sweeps several design awards in the same night, each one after the first counts for a little less.
           </p>
 
           <h3 className="text-base font-semibold text-white mt-6 mb-3">From points to a score out of 100</h3>
