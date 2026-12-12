@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T13:34:30.677Z",
+  "generatedAt": "2026-12-12T15:43:21.406Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -189,6 +189,14 @@
   "feedsChecked": 101,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 503 for https://theaterpizzazz.com/feed/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -205,8 +213,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1169,
-  "matchedGaps": 13,
+  "itemsScanned": 1154,
+  "matchedGaps": 14,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -216,6 +224,15 @@
       "outletId": "everything-theatre",
       "url": "https://everything-theatre.co.uk/2026/12/review-a-christmas-carol-jack-studio-theatre/",
       "headline": "Review: A Christmas Carol, Jack Studio Theatre",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "south-london",
+      "url": "https://southlondon.co.uk/area/lewisham/review-a-christmas-carol-at-jack-studio/",
+      "headline": "Review: A Christmas Carol at  Jack Studio",
       "publishDate": "2026-12-12"
     },
     {
