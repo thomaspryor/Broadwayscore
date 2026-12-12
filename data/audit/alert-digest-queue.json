@@ -389,5 +389,32 @@
       }
     ],
     "queuedAt": "2026-12-11T23:45:09.457Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-12T00:15:33.327162+00:00",
+    "title": "Feedback: 1 submission(s), all handled automatically",
+    "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nA message with no show named — Not a problem report — a thank-you went back to the person who sent it.\n  They wrote: \"Consider adding the Grammy Award for Best Musical Theater Album as part of the Awards Scorecard.\"",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48904386901",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-12T00:18:31.517Z"
   }
 ]
