@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T02:56:02.307Z",
+  "generatedAt": "2026-12-12T05:26:08.527Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -156,8 +156,8 @@
   "feedsChecked": 101,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -176,19 +176,10 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1167,
-  "matchedGaps": 12,
+  "itemsScanned": 1163,
+  "matchedGaps": 7,
   "possibleGaps": 6,
   "gaps": [
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "plays-to-see",
-      "url": "https://playstosee.com/reviews/a-christmas-carol-11/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=a-christmas-carol-11",
-      "headline": "A Christmas Carol",
-      "publishDate": "2026-12-05"
-    },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
@@ -196,15 +187,6 @@
       "outletId": "stageandcinema",
       "url": "https://stageandcinema.com/2026/12/09/a-christmas-carol-a-noise-within-pasadena-2026/",
       "headline": "Theater Review: A CHRISTMAS CAROL (A Noise Within / Pasadena)",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-albany-thea-26301",
-      "headline": "A Christmas Carol",
       "publishDate": "2026-12-09"
     },
     {
@@ -235,40 +217,13 @@
       "publishDate": "2026-12-11"
     },
     {
-      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
-      "title": "Divine Beyond The Flamingos",
-      "level": "matched",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/12/09/divine-beyond-the-flamingos-off-broadway-review/",
-      "headline": "Off-Broadway Review: DIVINE: BEYOND THE FLAMINGOS! (Marjorie S. Deane Little Theater)",
-      "publishDate": "2026-12-09"
-    },
-    {
       "showId": "galileo-2026",
       "title": "Galileo",
       "level": "matched",
-      "outletId": "theater-scene",
-      "url": "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/",
-      "headline": "Galileo",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "level": "matched",
-      "outletId": "off-off-online",
-      "url": "https://www.offoffonline.com/offoffonline/2026/12/5/saigon",
-      "headline": "Saigon",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "souvenir-regional-2026",
-      "title": "Souvenir",
-      "level": "matched",
-      "outletId": "chicagotribune",
-      "url": "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
-      "headline": "Review: Florence Foster Jenkins’ story is perfectly pitched in ‘Souvenir’ at Theo Ubique",
-      "publishDate": "2026-12-08"
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/galileo-a-musical-searching-for-its-center-of-gravity/",
+      "headline": "Galileo: A Musical Searching for Its Center of Gravity",
+      "publishDate": "2026-12-12"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
