@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9223",
   "planId": "7b544e3c-6cc4-48ad-bceb-f276e797d41e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-12T15:37:55.420Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,20 @@
         "description": "Write the 4/5 review file (score 80, no text)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-12T17:36:08.553Z",
+  "results": [
+    {
+      "action": "outlet-registry-add",
+      "ok": true,
+      "changed": true,
+      "msg": "the-mo-must-go-on: registered as tier 4, no domain"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-manual-review.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
