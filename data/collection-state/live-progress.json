@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-12T20:46:06.788Z",
-  "processed": 76,
-  "failed": 2,
-  "successRate": "97.4%",
+  "updatedAt": "2026-12-12T21:01:35.856Z",
+  "processed": 130,
+  "failed": 62,
+  "successRate": "67.7%",
   "tierBreakdown": {
-    "playwright": 62,
+    "playwright": 99,
     "amp": 0,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 13,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 3,
-    "archive": 8
+    "archiveToday": 7,
+    "archive": 20
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
       "t": "2026-12-12T19:59:11.331Z",
@@ -32,6 +32,17 @@
       "event": "bb-session",
       "session": "c709961d",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-12T20:57:46.830Z",
+      "event": "bb-session",
+      "session": "caa19746",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+    },
+    {
+      "t": "2026-12-12T20:57:47.665Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
     }
   ]
 }
