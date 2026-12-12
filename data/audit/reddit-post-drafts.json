@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-12T00:32:26.774Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-12T03:25:08.508Z"
+    "lastRun": "2026-12-12T05:19:24.055Z"
   },
   "drafts": {
     "fish-off-broadway-2026": {
@@ -4036,36 +4036,32 @@
       "market": "off-broadway",
       "subreddit": "offbroadwayNYC",
       "score": 85,
-      "reviewCount": 6,
+      "reviewCount": 7,
       "url": "https://broadwayscorecard.com/show/saigon-off-broadway",
-      "notability": 36,
+      "notability": 37,
       "createdAt": "2026-12-08T21:54:11.150Z",
       "status": "ready",
-      "source": "template",
-      "lintProblems": [
-        "body has number 3 that is not in the fact sheet"
-      ],
-      "title": "6 reviews are in for Saigon. 85/100",
-      "body": "It opened at St. Ann's Warehouse, and I found 6 reviews: 5 raves, 1 mixed. That works out to an 85/100.\n\nSaigon earns near-universal praise for its gorgeous, cinematic portrayal of memory and migration across 1950s Vietnam and 1990s France, though one dissenter finds its epic length a burden. Nguyen's ambitious vision mostly captivates.\n\nAudiences are at a B- (across Show Score and Mezzanine).\n\nTheaterMania is the lone holdout.\n\nI haven't seen it yet. Anyone been?\n\nhttps://broadwayscorecard.com/show/saigon-off-broadway",
-      "why": "Template fallback: plain roundup with the score, breakdown and critic consensus.",
-      "expectedPushback": "Someone may say numbers can't capture theater.",
-      "suggestedReply": "Totally fair, the number is just a quick way to see where critics landed. Which review do you think got it most right?",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "Reviews are in for Saigon at St. Ann's Warehouse. 85/100 from 7 critics, with audiences a notch cooler at B-",
+      "body": "I found 7 reviews: 6 raves and 1 mixed. Audiences are at a B- (across Show Score and Mezzanine), so a little cooler than the critics.\n\nhttps://broadwayscorecard.com/show/saigon-off-broadway\n\nHelen Shaw at the NYT wrote that Nguyen \"has a knack for making fascinatingly human characters\". Meanwhile Sara Holdren at Vulture said its \"persistent, echoing grace provides the lift that keeps it from drooping beneath its own weight.\" Zachary Stewart at TheaterMania was the one mixed review, calling it the kind of show \"I suspect would be vigorously recommended to you\" that not everyone would stick with.\n\nSo it sounds like a long, slow sit, but the kind most critics seem glad they sat through. Anyone seen it?\n\nI haven't seen this one yet, and am leaning toward desperate to.",
+      "why": "Leads with the show, the score and the critic count, then uses the small gap between 6 raves and a cooler B- audience grade as the hook, with the lone mixed review as the interesting dissent.",
+      "expectedPushback": "It's only 7 reviews, so an 85 doesn't really mean much yet.",
+      "suggestedReply": "Fair, 7 is a small pile, so I'd take it as a first read. The Critic Score is a weighted average of the published critic reviews, so it'll move if more come in.",
       "personalLines": [
-        "I haven't seen it yet, and now I really want to.",
-        "Still undecided on going to this one."
+        "I haven't seen this one yet, and am leaning toward desperate to.",
+        "Still undecided on this one, since the slow-sit reviews make me nervous.",
+        "I haven't seen it yet, but the raves have me curious."
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=6+reviews+are+in+for+Saigon.+85%2F100&text=It+opened+at+St.+Ann%27s+Warehouse%2C+and+I+found+6+reviews%3A+5+raves%2C+1+mixed.+That+works+out+to+an+85%2F100.%0A%0ASaigon+earns+near-universal+praise+for+its+gorgeous%2C+cinematic+portrayal+of+memory+and+migration+across+1950s+Vietnam+and+1990s+France%2C+though+one+dissenter+finds+its+epic+length+a+burden.+Nguyen%27s+ambitious+vision+mostly+captivates.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score+and+Mezzanine%29.%0A%0ATheaterMania+is+the+lone+holdout.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fsaigon-off-broadway",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=6+reviews+are+in+for+Saigon.+85%2F100&text=It+opened+at+St.+Ann%27s+Warehouse%2C+and+I+found+6+reviews%3A+5+raves%2C+1+mixed.+That+works+out+to+an+85%2F100.%0A%0ASaigon+earns+near-universal+praise+for+its+gorgeous%2C+cinematic+portrayal+of+memory+and+migration+across+1950s+Vietnam+and+1990s+France%2C+though+one+dissenter+finds+its+epic+length+a+burden.+Nguyen%27s+ambitious+vision+mostly+captivates.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score+and+Mezzanine%29.%0A%0ATheaterMania+is+the+lone+holdout.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fsaigon-off-broadway",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Saigon+at+St.+Ann%27s+Warehouse.+85%2F100+from+7+critics%2C+with+audiences+a+notch+cooler+at+B-&text=I+found+7+reviews%3A+6+raves+and+1+mixed.+Audiences+are+at+a+B-+%28across+Show+Score+and+Mezzanine%29%2C+so+a+little+cooler+than+the+critics.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fsaigon-off-broadway%0A%0AHelen+Shaw+at+the+NYT+wrote+that+Nguyen+%22has+a+knack+for+making+fascinatingly+human+characters%22.+Meanwhile+Sara+Holdren+at+Vulture+said+its+%22persistent%2C+echoing+grace+provides+the+lift+that+keeps+it+from+drooping+beneath+its+own+weight.%22+Zachary+Stewart+at+TheaterMania+was+the+one+mixed+review%2C+calling+it+the+kind+of+show+%22I+suspect+would+be+vigorously+recommended+to+you%22+that+not+everyone+would+stick+with.%0A%0ASo+it+sounds+like+a+long%2C+slow+sit%2C+but+the+kind+most+critics+seem+glad+they+sat+through.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+leaning+toward+desperate+to.",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Saigon+at+St.+Ann%27s+Warehouse.+85%2F100+from+7+critics%2C+with+audiences+a+notch+cooler+at+B-&text=I+found+7+reviews%3A+6+raves+and+1+mixed.+Audiences+are+at+a+B-+%28across+Show+Score+and+Mezzanine%29%2C+so+a+little+cooler+than+the+critics.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fsaigon-off-broadway%0A%0AHelen+Shaw+at+the+NYT+wrote+that+Nguyen+%22has+a+knack+for+making+fascinatingly+human+characters%22.+Meanwhile+Sara+Holdren+at+Vulture+said+its+%22persistent%2C+echoing+grace+provides+the+lift+that+keeps+it+from+drooping+beneath+its+own+weight.%22+Zachary+Stewart+at+TheaterMania+was+the+one+mixed+review%2C+calling+it+the+kind+of+show+%22I+suspect+would+be+vigorously+recommended+to+you%22+that+not+everyone+would+stick+with.%0A%0ASo+it+sounds+like+a+long%2C+slow+sit%2C+but+the+kind+most+critics+seem+glad+they+sat+through.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+leaning+toward+desperate+to.",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=6+reviews+are+in+for+Saigon.+85%2F100&text=It+opened+at+St.+Ann%27s+Warehouse%2C+and+I+found+6+reviews%3A+5+raves%2C+1+mixed.+That+works+out+to+an+85%2F100.%0A%0ASaigon+earns+near-universal+praise+for+its+gorgeous%2C+cinematic+portrayal+of+memory+and+migration+across+1950s+Vietnam+and+1990s+France%2C+though+one+dissenter+finds+its+epic+length+a+burden.+Nguyen%27s+ambitious+vision+mostly+captivates.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score+and+Mezzanine%29.%0A%0ATheaterMania+is+the+lone+holdout.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fsaigon-off-broadway",
-      "emailedAt": "2026-12-11T06:27:40.328Z",
-      "reminderAt": "2026-12-11T06:27:40.328Z",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Saigon+at+St.+Ann%27s+Warehouse.+85%2F100+from+7+critics%2C+with+audiences+a+notch+cooler+at+B-&text=I+found+7+reviews%3A+6+raves+and+1+mixed.+Audiences+are+at+a+B-+%28across+Show+Score+and+Mezzanine%29%2C+so+a+little+cooler+than+the+critics.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fsaigon-off-broadway%0A%0AHelen+Shaw+at+the+NYT+wrote+that+Nguyen+%22has+a+knack+for+making+fascinatingly+human+characters%22.+Meanwhile+Sara+Holdren+at+Vulture+said+its+%22persistent%2C+echoing+grace+provides+the+lift+that+keeps+it+from+drooping+beneath+its+own+weight.%22+Zachary+Stewart+at+TheaterMania+was+the+one+mixed+review%2C+calling+it+the+kind+of+show+%22I+suspect+would+be+vigorously+recommended+to+you%22+that+not+everyone+would+stick+with.%0A%0ASo+it+sounds+like+a+long%2C+slow+sit%2C+but+the+kind+most+critics+seem+glad+they+sat+through.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+leaning+toward+desperate+to.",
+      "emailedAt": "2026-12-12T05:23:29.925Z",
+      "reminderAt": "2026-12-12T05:23:29.925Z",
       "emailedScore": 85,
-      "emailedReviewCount": 6,
-      "updateCount": 2,
-      "refreshedAt": "2026-12-11T12:45:54.325Z",
-      "previousScore": 85,
-      "previousReviewCount": 6
+      "emailedReviewCount": 7,
+      "updateCount": 3
     },
     "hole-off-broadway-2026": {
       "showId": "hole-off-broadway-2026",
@@ -4094,14 +4090,11 @@
       "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Hole%21+82%2F100+from+11+critics%2C+for+a+two-person+musical+about+a+butt+plug&text=It+opened+at+Playwrights+Horizons+on+December+8+with+Jake+Brasch+and+Nadja+Leonhard-Hooper%2C+and+I+found+11+reviews%3A+8+raves%2C+2+positive%2C+1+negative.+Audiences+are+at+an+A%2B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fhole-off-broadway%0A%0ASara+Holdren+at+Vulture+called+it+a+%22merrily+raunchy%2C+highly+enjoyable+new+play+Hole%21%22+Meanwhile+Tony+Marinelli+at+Theater+Scene+wrote+that+it%27s+a+%22bracing+reminder+that+the+most+exciting+thing+a+musical+can+do+is+take+an+absurd+idea+seriously+enough+to+make+something+extraordinary+out+of+it.%22%0A%0AThe+one+pan+is+David+Finkle+at+New+York+Stage+Review%2C+who+wasn%27t+taken+with+the+%22unmitigated+athletic+vulgarity.%22+Which+I+GET%2C+given+the+premise.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+caught+it%3F",
       "crosspostSubreddit": "Broadway",
       "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Hole%21+82%2F100+from+11+critics%2C+for+a+two-person+musical+about+a+butt+plug&text=It+opened+at+Playwrights+Horizons+on+December+8+with+Jake+Brasch+and+Nadja+Leonhard-Hooper%2C+and+I+found+11+reviews%3A+8+raves%2C+2+positive%2C+1+negative.+Audiences+are+at+an+A%2B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fhole-off-broadway%0A%0ASara+Holdren+at+Vulture+called+it+a+%22merrily+raunchy%2C+highly+enjoyable+new+play+Hole%21%22+Meanwhile+Tony+Marinelli+at+Theater+Scene+wrote+that+it%27s+a+%22bracing+reminder+that+the+most+exciting+thing+a+musical+can+do+is+take+an+absurd+idea+seriously+enough+to+make+something+extraordinary+out+of+it.%22%0A%0AThe+one+pan+is+David+Finkle+at+New+York+Stage+Review%2C+who+wasn%27t+taken+with+the+%22unmitigated+athletic+vulgarity.%22+Which+I+GET%2C+given+the+premise.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+caught+it%3F",
-      "emailedAt": "2026-12-11T05:10:03.967Z",
-      "reminderAt": "2026-12-11T05:10:03.967Z",
+      "emailedAt": "2026-12-12T05:23:33.815Z",
+      "reminderAt": "2026-12-12T05:23:33.815Z",
       "emailedScore": 82,
-      "emailedReviewCount": 10,
-      "updateCount": 4,
-      "refreshedAt": "2026-12-12T00:32:41.964Z",
-      "previousScore": 82,
-      "previousReviewCount": 10
+      "emailedReviewCount": 11,
+      "updateCount": 5
     },
     "imitation-of-life-off-broadway-2026": {
       "showId": "imitation-of-life-off-broadway-2026",
@@ -4163,46 +4156,44 @@
       "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Monument+at+the+Royal+Court.+83%2F100+from+13+critics%2C+with+7+raves+and+one+lone+mixed&text=I+found+13+reviews%3A+7+raves%2C+5+positive%2C+1+mixed%2C+zero+negative.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fmonument-west-end%0A%0AAnya+Ryan+at+London+Theatre+called+it+%22a+nimble%2C+thrilling+night+at+the+theatre%22.+Arifa+Akbar+at+The+Guardian+wrote+%22a+captivating+piece+of+writing+with+scintillating+performances.%22+The+one+mixed+review+is+Sam+Marlowe+at+The+Stage%2C+who+wrote+%22Dramatically%2C+the+piece%27s+concept+doesn%27t+quite+come+off.%22%0A%0AA+lot+of+the+praise+is+for+the+village+hall+staging+and+the+way+the+audience+gets+pulled+into+it%2C+so+it+sounds+like+a+show+you+really+have+to+be+in+the+room+for.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-11T18:12:23.828Z",
-      "reminderAt": "2026-12-11T18:12:23.828Z",
+      "emailedAt": "2026-12-12T05:21:59.446Z",
+      "reminderAt": "2026-12-12T05:21:59.446Z",
       "emailedScore": 83,
-      "emailedReviewCount": 12,
-      "updateCount": 2,
-      "refreshedAt": "2026-12-11T18:53:14.155Z",
-      "previousScore": 83,
-      "previousReviewCount": 12
+      "emailedReviewCount": 13,
+      "updateCount": 3
     },
     "maria-stuarda-off-broadway-2026": {
       "showId": "maria-stuarda-off-broadway-2026",
       "showTitle": "Maria Stuarda",
       "market": "off-broadway",
       "subreddit": "offbroadwayNYC",
-      "score": 86,
-      "reviewCount": 5,
+      "score": 84,
+      "reviewCount": 7,
       "url": "https://broadwayscorecard.com/show/maria-stuarda-off-broadway",
-      "notability": 28,
+      "notability": 16,
       "createdAt": "2026-12-11T05:34:22.525Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Maria Stuarda at the Met. 86/100 from 5 critics, with Oropesa and Meade getting the shoutouts",
-      "body": "I found 5 reviews: 3 raves, 2 positive. It's a small pile so far, so the score could still move.\n\nhttps://broadwayscorecard.com/show/maria-stuarda-off-broadway\n\nSusan Stempleski at Bachtrack called opening night \"a rousing success.\" Rick Perdian at the New York Classical Review wrote \"In this riveting performance, Mazzola and the Met Orchestra matched Oropesa and Meade for dramatic impact.\" Meanwhile Richard Sasanow at BroadwayWorld said Oropesa's Mary \"is more rounded, more sympathetic than one might expect.\"\n\nParterre Box was a little more measured, but still said the performances \"bode well for the Met’s future bel canto forays.\"\n\nNo audience grade yet, since hardly any users have reviewed it on any of the sites.\n\nI haven't seen this one yet, and I'm tempted. Anyone been?",
-      "why": "Leads with the show, the score and the review count, then lets three short quotes about the Oropesa and Meade showdown carry the post, ending on an honest not-seen stance and a simple question.",
-      "expectedPushback": "Five reviews isn't enough for a score, and the Met isn't exactly Off-Broadway.",
-      "suggestedReply": "Fair on both counts, five is a small pile and the Met is a stretch for this sub. The Critic Score is just a weighted average of the published critic reviews, so it'll shift if more come in.",
+      "title": "Reviews are in for the Met's Maria Stuarda. 84/100 from 7 critics, with 3 raves and 4 positive",
+      "body": "I found 7 reviews: 3 raves and 4 positive. It's the Met's revival of Donizetti's Maria Stuarda, which opened December 6.\n\nhttps://broadwayscorecard.com/show/maria-stuarda-off-broadway\n\nSusan Stempleski at Bachtrack called the opening night \"a rousing success\". Rick Perdian at New York Classical Review wrote \"In this riveting performance, Mazzola and the Met Orchestra matched Oropesa and Meade for dramatic impact.\" And David Shengold at Classical Voice America said \"this revival richly merits a visit\", whether you're new to Donizetti's Tudor operas or already have opinions about who sang Maria best.\n\nLisette Oropesa and Angela Meade get most of the love in the reviews I read.\n\nNo audience grade yet, since hardly any users have reviewed it on any of the sites.\n\nI haven't seen this one yet, and I'm curious. Anyone been?",
+      "why": "Leads with the show and the number from 7 critics, then lets three real critic quotes carry the post, with a casual 'haven't seen it, curious' close and a real question for opera-going readers.",
+      "expectedPushback": "The Met is not Off-Broadway, and 7 reviews is hardly enough to hang a score on.",
+      "suggestedReply": "Fair, the Met is a funny fit for the Off-Broadway label, and I mostly wanted opera folks here to see what critics were saying. Seven is a small pile, so I'm just reporting what they wrote.",
       "personalLines": [
-        "I haven't seen this one yet, and I'm tempted.",
-        "I haven't seen this one yet, and the reviews have me looking at tickets.",
-        "I haven't seen this one yet, and I'm still undecided on going."
+        "I haven't seen this one yet, and I'm curious now.",
+        "Still undecided on this one, opera isn't my usual lane.",
+        "I haven't seen it yet, but these reviews have me tempted."
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Maria+Stuarda+at+the+Met.+86%2F100+from+5+critics%2C+with+Oropesa+and+Meade+getting+the+shoutouts&text=I+found+5+reviews%3A+3+raves%2C+2+positive.+It%27s+a+small+pile+so+far%2C+so+the+score+could+still+move.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fmaria-stuarda-off-broadway%0A%0ASusan+Stempleski+at+Bachtrack+called+opening+night+%22a+rousing+success.%22+Rick+Perdian+at+the+New+York+Classical+Review+wrote+%22In+this+riveting+performance%2C+Mazzola+and+the+Met+Orchestra+matched+Oropesa+and+Meade+for+dramatic+impact.%22+Meanwhile+Richard+Sasanow+at+BroadwayWorld+said+Oropesa%27s+Mary+%22is+more+rounded%2C+more+sympathetic+than+one+might+expect.%22%0A%0AParterre+Box+was+a+little+more+measured%2C+but+still+said+the+performances+%22bode+well+for+the+Met%E2%80%99s+future+bel+canto+forays.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+tempted.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Maria+Stuarda+at+the+Met.+86%2F100+from+5+critics%2C+with+Oropesa+and+Meade+getting+the+shoutouts&text=I+found+5+reviews%3A+3+raves%2C+2+positive.+It%27s+a+small+pile+so+far%2C+so+the+score+could+still+move.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fmaria-stuarda-off-broadway%0A%0ASusan+Stempleski+at+Bachtrack+called+opening+night+%22a+rousing+success.%22+Rick+Perdian+at+the+New+York+Classical+Review+wrote+%22In+this+riveting+performance%2C+Mazzola+and+the+Met+Orchestra+matched+Oropesa+and+Meade+for+dramatic+impact.%22+Meanwhile+Richard+Sasanow+at+BroadwayWorld+said+Oropesa%27s+Mary+%22is+more+rounded%2C+more+sympathetic+than+one+might+expect.%22%0A%0AParterre+Box+was+a+little+more+measured%2C+but+still+said+the+performances+%22bode+well+for+the+Met%E2%80%99s+future+bel+canto+forays.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+tempted.+Anyone+been%3F",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+the+Met%27s+Maria+Stuarda.+84%2F100+from+7+critics%2C+with+3+raves+and+4+positive&text=I+found+7+reviews%3A+3+raves+and+4+positive.+It%27s+the+Met%27s+revival+of+Donizetti%27s+Maria+Stuarda%2C+which+opened+December+6.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fmaria-stuarda-off-broadway%0A%0ASusan+Stempleski+at+Bachtrack+called+the+opening+night+%22a+rousing+success%22.+Rick+Perdian+at+New+York+Classical+Review+wrote+%22In+this+riveting+performance%2C+Mazzola+and+the+Met+Orchestra+matched+Oropesa+and+Meade+for+dramatic+impact.%22+And+David+Shengold+at+Classical+Voice+America+said+%22this+revival+richly+merits+a+visit%22%2C+whether+you%27re+new+to+Donizetti%27s+Tudor+operas+or+already+have+opinions+about+who+sang+Maria+best.%0A%0ALisette+Oropesa+and+Angela+Meade+get+most+of+the+love+in+the+reviews+I+read.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+curious.+Anyone+been%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+the+Met%27s+Maria+Stuarda.+84%2F100+from+7+critics%2C+with+3+raves+and+4+positive&text=I+found+7+reviews%3A+3+raves+and+4+positive.+It%27s+the+Met%27s+revival+of+Donizetti%27s+Maria+Stuarda%2C+which+opened+December+6.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fmaria-stuarda-off-broadway%0A%0ASusan+Stempleski+at+Bachtrack+called+the+opening+night+%22a+rousing+success%22.+Rick+Perdian+at+New+York+Classical+Review+wrote+%22In+this+riveting+performance%2C+Mazzola+and+the+Met+Orchestra+matched+Oropesa+and+Meade+for+dramatic+impact.%22+And+David+Shengold+at+Classical+Voice+America+said+%22this+revival+richly+merits+a+visit%22%2C+whether+you%27re+new+to+Donizetti%27s+Tudor+operas+or+already+have+opinions+about+who+sang+Maria+best.%0A%0ALisette+Oropesa+and+Angela+Meade+get+most+of+the+love+in+the+reviews+I+read.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+curious.+Anyone+been%3F",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Maria+Stuarda+at+the+Met.+86%2F100+from+5+critics%2C+with+Oropesa+and+Meade+getting+the+shoutouts&text=I+found+5+reviews%3A+3+raves%2C+2+positive.+It%27s+a+small+pile+so+far%2C+so+the+score+could+still+move.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fmaria-stuarda-off-broadway%0A%0ASusan+Stempleski+at+Bachtrack+called+opening+night+%22a+rousing+success.%22+Rick+Perdian+at+the+New+York+Classical+Review+wrote+%22In+this+riveting+performance%2C+Mazzola+and+the+Met+Orchestra+matched+Oropesa+and+Meade+for+dramatic+impact.%22+Meanwhile+Richard+Sasanow+at+BroadwayWorld+said+Oropesa%27s+Mary+%22is+more+rounded%2C+more+sympathetic+than+one+might+expect.%22%0A%0AParterre+Box+was+a+little+more+measured%2C+but+still+said+the+performances+%22bode+well+for+the+Met%E2%80%99s+future+bel+canto+forays.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+tempted.+Anyone+been%3F",
-      "emailedAt": "2026-12-11T05:35:46.877Z",
-      "emailedScore": 86,
-      "emailedReviewCount": 5,
-      "reminderAt": "2026-12-12T02:21:02.499Z"
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+the+Met%27s+Maria+Stuarda.+84%2F100+from+7+critics%2C+with+3+raves+and+4+positive&text=I+found+7+reviews%3A+3+raves+and+4+positive.+It%27s+the+Met%27s+revival+of+Donizetti%27s+Maria+Stuarda%2C+which+opened+December+6.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fmaria-stuarda-off-broadway%0A%0ASusan+Stempleski+at+Bachtrack+called+the+opening+night+%22a+rousing+success%22.+Rick+Perdian+at+New+York+Classical+Review+wrote+%22In+this+riveting+performance%2C+Mazzola+and+the+Met+Orchestra+matched+Oropesa+and+Meade+for+dramatic+impact.%22+And+David+Shengold+at+Classical+Voice+America+said+%22this+revival+richly+merits+a+visit%22%2C+whether+you%27re+new+to+Donizetti%27s+Tudor+operas+or+already+have+opinions+about+who+sang+Maria+best.%0A%0ALisette+Oropesa+and+Angela+Meade+get+most+of+the+love+in+the+reviews+I+read.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+curious.+Anyone+been%3F",
+      "emailedAt": "2026-12-12T05:25:04.277Z",
+      "reminderAt": "2026-12-12T05:25:04.277Z",
+      "emailedScore": 84,
+      "emailedReviewCount": 7,
+      "updateCount": 1
     },
     "the-rise-and-fall-of-little-voice-west-end-2026": {
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
@@ -4236,6 +4227,37 @@
       "emailedScore": 85,
       "emailedReviewCount": 13,
       "updateCount": 3
+    },
+    "divine-beyond-the-flamingos-off-broadway-2026": {
+      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
+      "showTitle": "Divine Beyond The Flamingos",
+      "market": "off-broadway",
+      "subreddit": "offbroadwayNYC",
+      "score": 70,
+      "reviewCount": 5,
+      "url": "https://broadwayscorecard.com/show/divine-beyond-the-flamingos-off-broadway",
+      "notability": 6,
+      "createdAt": "2026-12-12T05:18:39.512Z",
+      "status": "ready",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "5 reviews are in for Divine Beyond The Flamingos. 70/100, with raves for Eureka O'Hara and some Wikipedia jokes about the script",
+      "body": "It opened at the Marjorie S. Deane Little Theater at The West Side YMCA, and I found 5 reviews so far: 2 raves, 1 positive, 1 mixed, 1 negative. Audiences are at a B- (across Mezzanine and Show Score).\n\nhttps://broadwayscorecard.com/show/divine-beyond-the-flamingos-off-broadway\n\nThe raves are all about Eureka O'Hara. Joshua M. Hayes at Josh at the Movies called O'Hara \"a revelation as Divine.\" The pushback is about the writing. Zachary Stewart at TheaterMania said the script \"too often feels like a book report written with the help of Wikipedia and IMDB.\" Meanwhile Randall David Cook at The Recs wrote that it feels like \"a Wikipedia page that desperately needs updating.\" Which, ouch.\n\nSo it sounds like a great performance in a so-so structure. I haven't seen this one yet, and I'm curious mostly because of O'Hara. Anyone seen it?",
+      "why": "The hook is the split between raves for O'Hara and the repeated 'Wikipedia page' jab at the script, which gives the 70 some texture and is funny without bashing the show.",
+      "expectedPushback": "Five reviews is way too few for a score to mean anything.",
+      "suggestedReply": "Fair, that's why I put the count right in the title. The Critic Score is a weighted average of the published critic reviews, so it'll move as more come in.",
+      "personalLines": [
+        "I haven't seen this one yet, and I'm curious mostly because of O'Hara.",
+        "Still undecided on this one, honestly.",
+        "I haven't seen it yet, but a big central performance is usually enough to get me in the door."
+      ],
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=5+reviews+are+in+for+Divine+Beyond+The+Flamingos.+70%2F100%2C+with+raves+for+Eureka+O%27Hara+and+some+Wikipedia+jokes+about+the+script&text=It+opened+at+the+Marjorie+S.+Deane+Little+Theater+at+The+West+Side+YMCA%2C+and+I+found+5+reviews+so+far%3A+2+raves%2C+1+positive%2C+1+mixed%2C+1+negative.+Audiences+are+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fdivine-beyond-the-flamingos-off-broadway%0A%0AThe+raves+are+all+about+Eureka+O%27Hara.+Joshua+M.+Hayes+at+Josh+at+the+Movies+called+O%27Hara+%22a+revelation+as+Divine.%22+The+pushback+is+about+the+writing.+Zachary+Stewart+at+TheaterMania+said+the+script+%22too+often+feels+like+a+book+report+written+with+the+help+of+Wikipedia+and+IMDB.%22+Meanwhile+Randall+David+Cook+at+The+Recs+wrote+that+it+feels+like+%22a+Wikipedia+page+that+desperately+needs+updating.%22+Which%2C+ouch.%0A%0ASo+it+sounds+like+a+great+performance+in+a+so-so+structure.+I+haven%27t+seen+this+one+yet%2C+and+I%27m+curious+mostly+because+of+O%27Hara.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=5+reviews+are+in+for+Divine+Beyond+The+Flamingos.+70%2F100%2C+with+raves+for+Eureka+O%27Hara+and+some+Wikipedia+jokes+about+the+script&text=It+opened+at+the+Marjorie+S.+Deane+Little+Theater+at+The+West+Side+YMCA%2C+and+I+found+5+reviews+so+far%3A+2+raves%2C+1+positive%2C+1+mixed%2C+1+negative.+Audiences+are+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fdivine-beyond-the-flamingos-off-broadway%0A%0AThe+raves+are+all+about+Eureka+O%27Hara.+Joshua+M.+Hayes+at+Josh+at+the+Movies+called+O%27Hara+%22a+revelation+as+Divine.%22+The+pushback+is+about+the+writing.+Zachary+Stewart+at+TheaterMania+said+the+script+%22too+often+feels+like+a+book+report+written+with+the+help+of+Wikipedia+and+IMDB.%22+Meanwhile+Randall+David+Cook+at+The+Recs+wrote+that+it+feels+like+%22a+Wikipedia+page+that+desperately+needs+updating.%22+Which%2C+ouch.%0A%0ASo+it+sounds+like+a+great+performance+in+a+so-so+structure.+I+haven%27t+seen+this+one+yet%2C+and+I%27m+curious+mostly+because+of+O%27Hara.+Anyone+seen+it%3F",
+      "crosspostSubreddit": "Broadway",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=5+reviews+are+in+for+Divine+Beyond+The+Flamingos.+70%2F100%2C+with+raves+for+Eureka+O%27Hara+and+some+Wikipedia+jokes+about+the+script&text=It+opened+at+the+Marjorie+S.+Deane+Little+Theater+at+The+West+Side+YMCA%2C+and+I+found+5+reviews+so+far%3A+2+raves%2C+1+positive%2C+1+mixed%2C+1+negative.+Audiences+are+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fdivine-beyond-the-flamingos-off-broadway%0A%0AThe+raves+are+all+about+Eureka+O%27Hara.+Joshua+M.+Hayes+at+Josh+at+the+Movies+called+O%27Hara+%22a+revelation+as+Divine.%22+The+pushback+is+about+the+writing.+Zachary+Stewart+at+TheaterMania+said+the+script+%22too+often+feels+like+a+book+report+written+with+the+help+of+Wikipedia+and+IMDB.%22+Meanwhile+Randall+David+Cook+at+The+Recs+wrote+that+it+feels+like+%22a+Wikipedia+page+that+desperately+needs+updating.%22+Which%2C+ouch.%0A%0ASo+it+sounds+like+a+great+performance+in+a+so-so+structure.+I+haven%27t+seen+this+one+yet%2C+and+I%27m+curious+mostly+because+of+O%27Hara.+Anyone+seen+it%3F",
+      "emailedAt": "2026-12-12T05:26:34.668Z",
+      "emailedScore": 70,
+      "emailedReviewCount": 5
     }
   }
 }
