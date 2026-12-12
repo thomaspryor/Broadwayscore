@@ -1,0 +1,351 @@
+{
+  "issueNumber": "bro-7250-d261212-r35",
+  "planId": "7845505b-e5b8-4809-a209-f2ea1d4c4f32",
+  "status": "pending",
+  "createdAt": "2026-12-12T05:59:50.527Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 12 local productions from theatre season pages",
+    "steps": [
+      "add the-balusters-regional-2027",
+      "add jake-regional-2027",
+      "add titans-a-city-symphony-regional-2027",
+      "add king-james-regional-2027",
+      "add the-death-of-meyerhold-regional-2026",
+      "add looking-for-justice-in-all-the-wrong-places-regional-2026",
+      "add a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
+      "add a-very-scrumpy-holiday-carol-regional-2026",
+      "add rent-san-regional-2026",
+      "add the-obligation-with-victor-talmadge-regional-2027",
+      "add unhappily-married-in-valencia-regional-2027",
+      "add based-on-a-totally-true-story-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add the-balusters-regional-2027",
+        "show": {
+          "id": "the-balusters-regional-2027",
+          "title": "The Balusters",
+          "slug": "the-balusters-regional-2027",
+          "venue": "The Old Globe, San Diego, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-30",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-02-28",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/The-Balusters-4427468"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add jake-regional-2027",
+        "show": {
+          "id": "jake-regional-2027",
+          "title": "Jake",
+          "slug": "jake-regional-2027",
+          "venue": "The Old Globe, San Diego, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-20",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-03-14",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/Jake-4427469"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add titans-a-city-symphony-regional-2027",
+        "show": {
+          "id": "titans-a-city-symphony-regional-2027",
+          "title": "Titans: A City Symphony",
+          "slug": "titans-a-city-symphony-regional-2027",
+          "venue": "Company One Theatre, Boston, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-15",
+          "openingDateSource": "theatre-season-page",
+          "closingDate": "2027-02-27",
+          "closingDateSource": "theatre-season-page",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://events.ticketleap.com/tickets/company-one-theatre/titans"
+          ],
+          "images": {
+            "poster": "/images/shows/titans-a-city-symphony-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/titans-a-city-symphony-regional-2027/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add king-james-regional-2027",
+        "show": {
+          "id": "king-james-regional-2027",
+          "title": "King James",
+          "slug": "king-james-regional-2027",
+          "venue": "Lyric Stage Company of Boston, Boston, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-19",
+          "openingDateSource": "production page \"ip can be a full-court press. Mar 19 - Apr 11, 2027 Buy Ticke\" (https://www.lyricstage.com/production/king-james/)",
+          "closingDate": "2027-04-11",
+          "closingDateSource": "production page \"ip can be a full-court press. Mar 19 - Apr 11, 2027 Buy Ticke\" (https://www.lyricstage.com/production/king-james/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.lyricstage.com/production/king-james/",
+            "https://www.broadwayworld.com/boston/regional/King-James"
+          ],
+          "images": {
+            "poster": "/images/shows/king-james-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/king-james-regional-2027/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-death-of-meyerhold-regional-2026",
+        "show": {
+          "id": "the-death-of-meyerhold-regional-2026",
+          "title": "The Death of Meyerhold",
+          "slug": "the-death-of-meyerhold-regional-2026",
+          "venue": "Shotgun Players, Berkeley, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-28",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-01-01",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/The-Death-of-Meyerhold-4368756"
+          ],
+          "images": {
+            "poster": "/images/shows/the-death-of-meyerhold-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/the-death-of-meyerhold-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add looking-for-justice-in-all-the-wrong-places-regional-2026",
+        "show": {
+          "id": "looking-for-justice-in-all-the-wrong-places-regional-2026",
+          "title": "Looking for Justice (In All the Wrong Places)",
+          "slug": "looking-for-justice-in-all-the-wrong-places-regional-2026",
+          "venue": "The Marsh, San Francisco, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-29",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-13",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Looking-for-Justice--In-All-the-Wrong-Places-"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
+        "show": {
+          "id": "a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
+          "title": "A Kidman Carol: A Gay Dementia on Australian Dames",
+          "slug": "a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
+          "venue": "New Conservatory Theatre Center, San Francisco, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-05",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-12",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/A-Kidman-CarolA-Gay-Dementia-on-Australian-Dames"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add a-very-scrumpy-holiday-carol-regional-2026",
+        "show": {
+          "id": "a-very-scrumpy-holiday-carol-regional-2026",
+          "title": "A Very Scrumpy Holiday Carol",
+          "slug": "a-very-scrumpy-holiday-carol-regional-2026",
+          "venue": "The Marsh, San Francisco, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-09",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-19",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/A-Very-Scrumpy-Holiday-Carol"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add rent-san-regional-2026",
+        "show": {
+          "id": "rent-san-regional-2026",
+          "title": "Rent",
+          "slug": "rent-san-regional-2026",
+          "venue": "San Francisco Playhouse, San Francisco, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-11",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-02-06",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Rent-4392639"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-obligation-with-victor-talmadge-regional-2027",
+        "show": {
+          "id": "the-obligation-with-victor-talmadge-regional-2027",
+          "title": "THE OBLIGATION, with Victor Talmadge",
+          "slug": "the-obligation-with-victor-talmadge-regional-2027",
+          "venue": "Marin Shakespeare Company, San Rafael, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-07",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-01-17",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/THE-OBLIGATIONwith-Victor-Talmadge-4419820"
+          ],
+          "images": {
+            "poster": "/images/shows/the-obligation-with-victor-talmadge-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/the-obligation-with-victor-talmadge-regional-2027/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add unhappily-married-in-valencia-regional-2027",
+        "show": {
+          "id": "unhappily-married-in-valencia-regional-2027",
+          "title": "Unhappily Married in Valencia",
+          "slug": "unhappily-married-in-valencia-regional-2027",
+          "venue": "Magic Theatre, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-18",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-01-18",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Unhappily-Married-in-Valencia"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add based-on-a-totally-true-story-regional-2027",
+        "show": {
+          "id": "based-on-a-totally-true-story-regional-2027",
+          "title": "Based on a Totally True Story",
+          "slug": "based-on-a-totally-true-story-regional-2027",
+          "venue": "City Lights Theater Company, San Jose, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-21",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-02-14",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Based-on-a-Totally-True-Story-4374919"
+          ],
+          "images": {
+            "poster": "/images/shows/based-on-a-totally-true-story-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/based-on-a-totally-true-story-regional-2027/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  }
+}
