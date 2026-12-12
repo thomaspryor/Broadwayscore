@@ -76,7 +76,30 @@
     "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json",
     "witness-for-the-prosecution-off-west-end-2022/standard--henry-hitchings.json",
     "witness-for-the-prosecution-off-west-end-2022/west-end-wilma--westendwilma.json",
-    "matilda-the-musical-west-end-2021/guardian--lyn-gardner.json"
+    "matilda-the-musical-west-end-2021/guardian--lyn-gardner.json",
+    "wicked-west-end-2021/firstnightmagazine--guillermonazarareverter.json",
+    "wicked-west-end-2021/stagedtheatre--karen-jemison.json",
+    "wicked-west-end-2021/standard--jessie-thompson.json",
+    "wicked-west-end-2021/west-end-wilma--westendwilma.json",
+    "the-lion-king-west-end-2021/guardian--michael-billington.json",
+    "the-mousetrap-west-end-2021/standard--jessie-thompson.json",
+    "the-mousetrap-west-end-2021/theatre-weekly--unknown.json",
+    "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
+    "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+    "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+    "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json",
+    "girls-off-west-end-2026/londonlivinglarge--london-living-large.json",
+    "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+    "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
+    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+    "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
+    "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
+    "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "martin-guerre-west-end-2026/broadway-baby--unknown.json",
+    "martin-guerre-west-end-2026/soundsandstage--unknown.json",
+    "dog-mom-off-west-end-2026/notesfromrowh--helena6.json",
+    "cadel-lungs-on-legs-off-west-end-2026/reviewsgate--william-russell.json"
   ],
   "failed": [
     "back-to-the-future-west-end-2021/timeout--adam-feldman.json",
@@ -121,7 +144,14 @@
     "oliver-west-end-2024/telegraph--claire-allfree.json",
     "the-devil-wears-prada-west-end-2024/city-am--adam-bloodworth.json",
     "hadestown-west-end-2024/columbus-dispatch--unknown.json",
-    "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json"
+    "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json",
+    "wicked-west-end-2021/telegraph--robbie-collin.json",
+    "the-phantom-of-the-opera-west-end-1986/whatsonstage--sarah-crompton.json",
+    "billy-elliot-the-musical-west-end-2027/telegraph--holly-williams.json",
+    "the-seagull-globe-off-west-end-2026/thestage--sam-marlowe.json",
+    "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
+    "the-pianist-off-west-end-2026/soundsandstage--unknown.json",
+    "murder-cathedral-off-west-end-2026/plays-to-see--tim-hochstrasser.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -186,26 +216,43 @@
       "witness-for-the-prosecution-off-west-end-2022/london-box-office--phil-willmott.json",
       "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json",
       "witness-for-the-prosecution-off-west-end-2022/standard--henry-hitchings.json",
-      "witness-for-the-prosecution-off-west-end-2022/west-end-wilma--westendwilma.json"
+      "witness-for-the-prosecution-off-west-end-2022/west-end-wilma--westendwilma.json",
+      "wicked-west-end-2021/firstnightmagazine--guillermonazarareverter.json",
+      "wicked-west-end-2021/stagedtheatre--karen-jemison.json",
+      "wicked-west-end-2021/west-end-wilma--westendwilma.json",
+      "the-mousetrap-west-end-2021/standard--jessie-thompson.json",
+      "the-mousetrap-west-end-2021/theatre-weekly--unknown.json",
+      "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+      "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json",
+      "girls-off-west-end-2026/londonlivinglarge--london-living-large.json",
+      "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
+      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+      "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
+      "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "martin-guerre-west-end-2026/broadway-baby--unknown.json",
+      "martin-guerre-west-end-2026/soundsandstage--unknown.json",
+      "dog-mom-off-west-end-2026/notesfromrowh--helena6.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
-      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
-    ],
+    "browserbase": [],
     "directCookies": [],
     "scrapingdog": [
       "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
       "ceilidh-the-musical-off-west-end-2026/musical-theatre-review--angela-thomas.json",
       "hay-fever-west-end-2026/littlelondonwhispers--little-london-whispers.json",
-      "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json"
+      "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
+      "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
+      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json"
     ],
     "scrapingbee": [],
-    "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json"
+    "brightdata": [
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
     ],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json",
+      "data/review-texts/murder-cathedral-off-west-end-2026/plays-to-see--tim-hochstrasser.json"
+    ],
     "archive": [
       "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
       "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
@@ -217,10 +264,13 @@
       "oh-mary-west-end-2025/lbc--johnny-jenkins.json",
       "hadestown-west-end-2024/fairypoweredproductions--fairypoweredproductions.json",
       "cabaret-at-the-kit-kat-club-west-end-2021/buy-tickets-directly-from-the-theatre--unknown.json",
-      "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json"
+      "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
+      "wicked-west-end-2021/standard--jessie-thompson.json",
+      "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
+      "cadel-lungs-on-legs-off-west-end-2026/reviewsgate--william-russell.json"
     ]
   },
   "startTime": "2026-12-12T02:45:40.982Z",
-  "lastProcessed": "matilda-the-musical-west-end-2021/guardian--lyn-gardner.json",
+  "lastProcessed": "cadel-lungs-on-legs-off-west-end-2026/reviewsgate--william-russell.json",
   "log": []
 }
