@@ -1,0 +1,188 @@
+name: Lighthouse Post-Deploy Audit
+on:
+  # NOTE: workflow_run trigger on "Deploy to Vercel" removed 2026-04-01.
+  # It caused 100+ audits/day during cascade events. Daily cron + code-push
+  # triggers are sufficient for catching regressions.
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'next.config.*'
+      - 'tailwind.config.*'
+      - 'package.json'
+  schedule:
+    - cron: '0 12 * * *'  # Daily at noon UTC — catches overnight data changes
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    # BRO-9253: 25 (was 15) leaves room for the confirmation attempts below;
+    # a cancelled job skips the alert step, so it must never hit this limit.
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - name: Install Lighthouse
+        run: npm install -g lighthouse chrome-launcher
+      - name: Pick rotating show pages
+        # Show pages are ~2800 of ~2900 routes but this gate used to hardcode
+        # exactly one (/show/wicked) forever (card #1919). Reads the LIVE
+        # sitemap (scripts/lib/live-show-slugs.js) via a thin CLI wrapper —
+        # see scripts/print-sample-show-urls.js — so every picked slug is
+        # guaranteed to be an actually-deployed route, with no new private-
+        # repo/secret dependency for this job. The script itself always
+        # prints at least one URL (falling back to /show/wicked if the live
+        # sitemap fetch fails or returns nothing), so this step never needs
+        # to fail the job.
+        run: node scripts/print-sample-show-urls.js 2 > /tmp/sample-show-urls.txt
+      - name: Run Lighthouse audits
+        id: audit
+        run: |
+          URLS=(
+            "https://broadwayscorecard.com/"
+            "https://broadwayscorecard.com/guides/best-broadway-musicals"
+          )
+          if [ -s /tmp/sample-show-urls.txt ]; then
+            while IFS= read -r url; do
+              [ -n "$url" ] && URLS+=("$url")
+            done < /tmp/sample-show-urls.txt
+          fi
+          RESULTS=""
+          ALL_PASS=true
+          # Thresholds live here only (the alert-router text in
+          # scripts/route-workflow-alerts.js describes them separately).
+          T_PERF=70; T_A11Y=90; T_BP=80; T_SEO=90
+          # BRO-9253: a page that misses a threshold after 3 runs gets up to 3
+          # more before it alerts. Perf on a shared runner is noisy: the same
+          # page scored 75, 61, 71 in three runs one hour apart with no code
+          # change. A real regression stays low across all 6.
+          # Budget: a normal run takes ~12s (whole step ~140s). Past the 10-min
+          # deadline every URL still gets exactly one run, so the worst case on
+          # a hung site is ~600 + 100 + 3 x (60 preflight + 100) = ~1180s, well
+          # under timeout-minutes (a cancelled job skips the alert step).
+          STEP_DEADLINE=$((SECONDS + 600))
+          meets() { [ "$BEST_PERF" -ge "$T_PERF" ] && [ "$BEST_A11Y" -ge "$T_A11Y" ] && [ "$BEST_BP" -ge "$T_BP" ] && [ "$BEST_SEO" -ge "$T_SEO" ]; }
+
+          for url in "${URLS[@]}"; do
+            echo "Testing: $url"
+            # BRO-6665: an all-zero row means Lighthouse never saw a page (a cached
+            # 500 from an earlier deploy scored 0/0/0/0). Probe the URL first so the
+            # log and alert name the HTTP status, and give a transient 5xx time to clear.
+            HTTP_CODE=000
+            for attempt in 1 2 3; do
+              HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -L "$url" || true)
+              [ "$HTTP_CODE" = "200" ] && break
+              echo "  preflight attempt $attempt: HTTP $HTTP_CODE"
+              [ "$attempt" -lt 3 ] && sleep 15
+            done
+            # Run 3 times, take best scores; up to 3 more if still failing
+            # (only when the page answered 200 and the step has time left).
+            BEST_PERF=0; BEST_A11Y=0; BEST_BP=0; BEST_SEO=0
+            ATTEMPTS=0
+            for i in 1 2 3 4 5 6; do
+              if [ "$i" -gt 1 ] && [ "$SECONDS" -ge "$STEP_DEADLINE" ]; then
+                echo "  step time budget used: stopping after $((i - 1)) run(s)"
+                break
+              fi
+              if [ "$i" -gt 3 ]; then
+                if meets || [ "$HTTP_CODE" != "200" ]; then break; fi
+                echo "  below threshold after $((i - 1)) runs, confirmation run $i"
+              fi
+              ATTEMPTS=$i
+              # -k: SIGKILL if lighthouse ignores TERM. A failed or timed-out run
+              # scores 0/0/0/0; log why so an all-zero row is not read as a 500.
+              OUTPUT=$(timeout -k 10 90 lighthouse "$url" \
+                --chrome-flags="--headless --no-sandbox" \
+                --output=json --quiet 2>/dev/null) || {
+                LH_RC=$?
+                if [ "$LH_RC" = "124" ] || [ "$LH_RC" = "137" ]; then echo "  run $i: lighthouse timed out after 90s"; else echo "  run $i: lighthouse exited $LH_RC"; fi
+                OUTPUT='{}'
+              }
+              PERF=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.performance?.score||0)*100))}catch{console.log(0)}")
+              A11Y=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.accessibility?.score||0)*100))}catch{console.log(0)}")
+              BP=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.['best-practices']?.score||0)*100))}catch{console.log(0)}")
+              SEO=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.seo?.score||0)*100))}catch{console.log(0)}")
+              [ "$PERF" -gt "$BEST_PERF" ] && BEST_PERF=$PERF
+              [ "$A11Y" -gt "$BEST_A11Y" ] && BEST_A11Y=$A11Y
+              [ "$BP" -gt "$BEST_BP" ] && BEST_BP=$BP
+              [ "$SEO" -gt "$BEST_SEO" ] && BEST_SEO=$SEO
+            done
+
+            # Determine status emoji
+            perf_status=$( [ "$BEST_PERF" -ge "$T_PERF" ] && echo "🟢" || echo "🔴" )
+            a11y_status=$( [ "$BEST_A11Y" -ge "$T_A11Y" ] && echo "🟢" || echo "🔴" )
+            bp_status=$( [ "$BEST_BP" -ge "$T_BP" ] && echo "🟢" || echo "🔴" )
+            seo_status=$( [ "$BEST_SEO" -ge "$T_SEO" ] && echo "🟢" || echo "🔴" )
+
+            PAGE=$(echo "$url" | sed 's|https://broadwayscorecard.com||' | sed 's|^$|/|')
+            echo "  → ${PAGE} | Perf ${perf_status} ${BEST_PERF} | A11y ${a11y_status} ${BEST_A11Y} | BP ${bp_status} ${BEST_BP} | SEO ${seo_status} ${BEST_SEO} | best of ${ATTEMPTS}"
+            [ "$HTTP_CODE" != "200" ] && PAGE="${PAGE} (HTTP ${HTTP_CODE})"
+            RESULTS="${RESULTS}| ${PAGE} | ${perf_status} ${BEST_PERF} | ${a11y_status} ${BEST_A11Y} | ${bp_status} ${BEST_BP} | ${seo_status} ${BEST_SEO} |\n"
+
+            # Check thresholds
+            meets || ALL_PASS=false
+          done
+
+          # Build summary
+          BODY="## Lighthouse Post-Deploy Audit\n\n"
+          BODY="${BODY}| Page | Performance | Accessibility | Best Practices | SEO |\n"
+          BODY="${BODY}| --- | --- | --- | --- | --- |\n"
+          BODY="${BODY}${RESULTS}\n"
+          BODY="${BODY}Thresholds: Perf ≥${T_PERF}, A11y ≥${T_A11Y}, BP ≥${T_BP}, SEO ≥${T_SEO} (best of 3 runs, up to 6 when below)\n\n"
+          BODY="${BODY}---\n🤖 Auto-generated after Vercel deploy\n"
+
+          echo -e "$BODY" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$ALL_PASS" = false ]; then
+            echo "has_regression=true" >> "$GITHUB_OUTPUT"
+            echo -e "$BODY" > /tmp/lighthouse-body.md
+          fi
+
+      - name: Route alert on regression
+        if: steps.audit.outputs.has_regression == 'true'
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          LIGHTHOUSE_BODY_FILE: /tmp/lighthouse-body.md
+        run: node scripts/route-workflow-alerts.js route lighthouse-regression
+
+      - name: Resolve alert when clean
+        if: steps.audit.outcome == 'success' && steps.audit.outputs.has_regression != 'true'
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: node scripts/route-workflow-alerts.js resolve lighthouse-regression
+
+      # BRO-6397: the ledger remembers which card each condition filed so a
+      # repeat is silent and a clear run resolves it.
+      - name: Persist alert-router state
+        if: always()
+        continue-on-error: true
+        env:
+          PUSH_RECONCILE_MERGED_JSON: '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          bash scripts/lib/git-add-existing.sh data/audit/alert-ledger.json data/audit/alert-router-attempts.jsonl data/audit/alert-digest-queue.json
+          if git diff --cached --quiet; then
+            echo "No alert-router state changes to commit"
+          else
+            git commit -m "chore: persist lighthouse-post-deploy alert-router state [skip ci]"
+            bash scripts/lib/push-with-retry.sh 5 main
+          fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Lighthouse Post-Deploy Audit Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}

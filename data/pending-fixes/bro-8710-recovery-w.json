@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-w",
+  "planId": "88c93aeb-f362-41b2-9afc-3afd236f212f",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 23 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 40855, date 2024-07-13T12:00:55; matching link https://aroundthetownchicago.com/theatre-reviews/the-swan-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 37829, date 2023-11-11T22:46:19; matching link https://aroundthetownchicago.com/theatre-reviews/the-tale-of-the-allergists-wife-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5311-tale-of-the-allergist-s-wife-is-laugh-out-loud-funny.html",
+      "BRO-8710: WordPress post 49943, date 2026-05-23T04:59:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-targeted-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 28660, date 2021-07-19T22:30:19; matching link https://aroundthetownchicago.com/theatre-reviews/the-tempest-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 40047, date 2024-05-06T02:46:04; matching link https://aroundthetownchicago.com/theatre-reviews/the-thanksgiving-play/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5534-review-the-thanksgiving-play-at-steppenwolf-theatre.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/05/a-comedy-within-a-satire/",
+      "BRO-8710: WordPress post 28920, date 2021-08-27T12:58:14; matching link https://aroundthetownchicago.com/theatre-reviews/the-things-i-never-could-have-told-steven-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 49056, date 2026-03-29T20:27:39; matching link https://aroundthetownchicago.com/theatre-reviews/the-three-musketeers-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 35381, date 2023-03-21T04:54:56; matching link https://aroundthetownchicago.com/theatre-reviews/the-threepenny-opera/",
+      "BRO-8710: WordPress post 39165, date 2024-03-05T21:25:06; matching link https://aroundthetownchicago.com/theatre-reviews/the-time-machine-a-tribute-to-the-80s-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5459-black-ensemble-theatre-s-the-time-machine-a-tribute-to-the-80-s-celebrates-a-transformative-era-of-music.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/03/what-a-feeling/",
+      "BRO-8710: WordPress post 42830, date 2024-12-08T21:02:47; matching link https://aroundthetownchicago.com/theatre-reviews/the-totality-of-all-things-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 42331, date 2024-11-06T14:42:26; matching link https://aroundthetownchicago.com/theatre-reviews/the-tragedy-of-macbeth-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 47040, date 2025-11-10T05:38:53; matching link https://aroundthetownchicago.com/theatre-reviews/the-unseen-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 49586, date 2026-05-03T04:49:03; matching link https://aroundthetownchicago.com/theatre-reviews/the-wedding-singer-2/",
+      "BRO-8710: WordPress post 36340, date 2023-06-27T04:06:28; matching link https://aroundthetownchicago.com/theatre-reviews/the-whos-tommy-2/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5255-the-writer-attempts-to-flip-the-script.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/08/the-writer/",
+      "BRO-8710: WordPress post 31543, date 2022-05-09T23:08:29; matching link https://aroundthetownchicago.com/theatre-reviews/the-year-of-magical-thinking-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 46019, date 2025-09-06T03:49:32; matching link https://aroundthetownchicago.com/theatre-reviews/things-with-friends/",
+      "BRO-8710: WordPress post 37627, date 2023-10-31T03:18:28; matching link https://aroundthetownchicago.com/theatre-reviews/this-bitter-earth-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 30535, date 2022-02-17T22:48:52; matching link https://aroundthetownchicago.com/theatre-reviews/this-is-only-a-test-reviewed-by-julia-w-rath/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-swan-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-13",
+        "description": "BRO-8710: WordPress post 40855, date 2024-07-13T12:00:55; matching link https://aroundthetownchicago.com/theatre-reviews/the-swan-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-tale-of-the-allergists-wife-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-11",
+        "description": "BRO-8710: WordPress post 37829, date 2023-11-11T22:46:19; matching link https://aroundthetownchicago.com/theatre-reviews/the-tale-of-the-allergists-wife-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-tale-of-the-allergists-wife-regional-2023/buzznews--bill-esler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-30",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5311-tale-of-the-allergist-s-wife-is-laugh-out-loud-funny.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-targeted-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-23",
+        "description": "BRO-8710: WordPress post 49943, date 2026-05-23T04:59:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-targeted-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-tempest-regional-2021/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-07-19",
+        "description": "BRO-8710: WordPress post 28660, date 2021-07-19T22:30:19; matching link https://aroundthetownchicago.com/theatre-reviews/the-tempest-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-thanksgiving-play-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-06",
+        "description": "BRO-8710: WordPress post 40047, date 2024-05-06T02:46:04; matching link https://aroundthetownchicago.com/theatre-reviews/the-thanksgiving-play/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-thanksgiving-play-regional-2024/buzznews--john-accrocco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-10",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5534-review-the-thanksgiving-play-at-steppenwolf-theatre.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-thanksgiving-play-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-06",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/05/a-comedy-within-a-satire/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-things-i-could-never-tell-steven-regional-2021/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-08-27",
+        "description": "BRO-8710: WordPress post 28920, date 2021-08-27T12:58:14; matching link https://aroundthetownchicago.com/theatre-reviews/the-things-i-never-could-have-told-steven-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-three-musketeers-regional-2026/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-29",
+        "description": "BRO-8710: WordPress post 49056, date 2026-03-29T20:27:39; matching link https://aroundthetownchicago.com/theatre-reviews/the-three-musketeers-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-threepenny-opera-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-21",
+        "description": "BRO-8710: WordPress post 35381, date 2023-03-21T04:54:56; matching link https://aroundthetownchicago.com/theatre-reviews/the-threepenny-opera/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-time-machine-a-tribute-to-the-80s-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-05",
+        "description": "BRO-8710: WordPress post 39165, date 2024-03-05T21:25:06; matching link https://aroundthetownchicago.com/theatre-reviews/the-time-machine-a-tribute-to-the-80s-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-time-machine-a-tribute-to-the-80s-regional-2024/buzznews--wesley-david.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-05",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5459-black-ensemble-theatre-s-the-time-machine-a-tribute-to-the-80-s-celebrates-a-transformative-era-of-music.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-time-machine-a-tribute-to-the-80s-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-04",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/03/what-a-feeling/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-totality-of-all-things-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-08",
+        "description": "BRO-8710: WordPress post 42830, date 2024-12-08T21:02:47; matching link https://aroundthetownchicago.com/theatre-reviews/the-totality-of-all-things-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-tragedy-of-macbeth-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-06",
+        "description": "BRO-8710: WordPress post 42331, date 2024-11-06T14:42:26; matching link https://aroundthetownchicago.com/theatre-reviews/the-tragedy-of-macbeth-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-unseen-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-10",
+        "description": "BRO-8710: WordPress post 47040, date 2025-11-10T05:38:53; matching link https://aroundthetownchicago.com/theatre-reviews/the-unseen-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wedding-singer-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-03",
+        "description": "BRO-8710: WordPress post 49586, date 2026-05-03T04:49:03; matching link https://aroundthetownchicago.com/theatre-reviews/the-wedding-singer-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whos-tommy-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-27",
+        "description": "BRO-8710: WordPress post 36340, date 2023-06-27T04:06:28; matching link https://aroundthetownchicago.com/theatre-reviews/the-whos-tommy-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-writer-regional-2023/buzznews--kerstin-broockmann.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-14",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5255-the-writer-attempts-to-flip-the-script.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-writer-regional-2023/chicago-theatre-review--michael-antman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-13",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/08/the-writer/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-year-of-magical-thinking-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-09",
+        "description": "BRO-8710: WordPress post 31543, date 2022-05-09T23:08:29; matching link https://aroundthetownchicago.com/theatre-reviews/the-year-of-magical-thinking-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "things-with-friends-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-06",
+        "description": "BRO-8710: WordPress post 46019, date 2025-09-06T03:49:32; matching link https://aroundthetownchicago.com/theatre-reviews/things-with-friends/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-bitter-earth-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-31",
+        "description": "BRO-8710: WordPress post 37627, date 2023-10-31T03:18:28; matching link https://aroundthetownchicago.com/theatre-reviews/this-bitter-earth-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-is-only-a-test-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-17",
+        "description": "BRO-8710: WordPress post 30535, date 2022-02-17T22:48:52; matching link https://aroundthetownchicago.com/theatre-reviews/this-is-only-a-test-reviewed-by-julia-w-rath/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T08:19:06.157Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-swan-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-07-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tale-of-the-allergists-wife-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-11-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tale-of-the-allergists-wife-regional-2023/buzznews--bill-esler.json publishDate: null -> \"2023-10-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-targeted-regional-2026/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2026-05-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tempest-regional-2021/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2021-07-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-thanksgiving-play-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-05-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-thanksgiving-play-regional-2024/buzznews--john-accrocco.json publishDate: null -> \"2024-05-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-thanksgiving-play-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-05-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-things-i-could-never-tell-steven-regional-2021/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2021-08-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-three-musketeers-regional-2026/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2026-03-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-threepenny-opera-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-03-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-time-machine-a-tribute-to-the-80s-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-03-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-time-machine-a-tribute-to-the-80s-regional-2024/buzznews--wesley-david.json publishDate: null -> \"2024-03-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-time-machine-a-tribute-to-the-80s-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-03-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-totality-of-all-things-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-12-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tragedy-of-macbeth-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-11-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-unseen-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-11-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-wedding-singer-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-05-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-whos-tommy-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-06-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-writer-regional-2023/buzznews--kerstin-broockmann.json publishDate: null -> \"2023-08-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-writer-regional-2023/chicago-theatre-review--michael-antman.json publishDate: null -> \"2023-08-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-year-of-magical-thinking-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-05-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "things-with-friends-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-09-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-bitter-earth-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-10-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-is-only-a-test-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-02-17\""
+    }
+  ],
+  "executedIn": "ci"
+}

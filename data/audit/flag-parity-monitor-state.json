@@ -1,0 +1,29 @@
+{
+  "lastRunAt": "2026-12-08T02:57:30.937Z",
+  "lastSummary": {
+    "flagHealth": [
+      {
+        "key": "ticket-primary-platform",
+        "ok": true,
+        "problem": null
+      },
+      {
+        "key": "ads",
+        "ok": true,
+        "problem": null
+      },
+      {
+        "key": "mobile-gate-timing",
+        "ok": true,
+        "problem": null
+      }
+    ],
+    "unregistered": [],
+    "guardrailDrift": {
+      "key": "gate-cold-start",
+      "status": "skipped",
+      "reason": "Experiment is not a registered live split.",
+      "snapshots": []
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "system": "quality",
+  "status": "warn",
+  "lastChecked": "2026-12-12T17:00:19.399Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Quality: opening date vs review dates",
+      "status": "pass",
+      "message": "No opening date contradicts its reviews (1 acked); advisory, 53 stored date(s) look too early: motown-the-musical-2016 (stored 2016-07-12, first review 2016-07-21); the-other-place-off-broadway-2026 (stored 2026-01-30, first review 2026-02-11); heathers-the-musical-off-broadway-2025 (stored 2025-06-30, first review 2025-07-10)"
+    },
+    {
+      "name": "Quality: star-vs-score mismatch",
+      "status": "pass",
+      "message": "No new star/score contradictions (26 known/baselined)"
+    },
+    {
+      "name": "Quality: scored review ratio",
+      "status": "pass",
+      "message": "99.0% scored (55750/56293)"
+    },
+    {
+      "name": "Quality: corpus drift",
+      "status": "pass",
+      "message": "30 audit(s) drifting, each reported on its own card or the digest FYI line (15h ago)"
+    },
+    {
+      "name": "Quality: DMARC deliverability",
+      "status": "pass",
+      "message": "32312 messages, 8 auth failures (p=reject)"
+    },
+    {
+      "name": "Quality: missing contentTier",
+      "status": "pass",
+      "message": "No scored reviews missing contentTier"
+    },
+    {
+      "name": "Quality: outlet domain moves",
+      "status": "pass",
+      "message": "No probable domain moves in 537 unregistered host(s)"
+    },
+    {
+      "name": "Quality: Show Score gap",
+      "status": "pass",
+      "message": "Every opened Broadway/off-Broadway show with a cached Show Score URL has a Show Score audience score"
+    },
+    {
+      "name": "Quality: Show Score unmapped",
+      "status": "warn",
+      "message": "11 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, tina-2019, an-act-of-god-2016, cirque-du-soleil-paramour-2016, ...); 559 off-Broadway too, and 134 closed shows mapped but scoreless"
+    },
+    {
+      "name": "Quality: outlet stub rate",
+      "status": "pass",
+      "message": "No broken-extractor signature in 1959 outlet(s), 88224 review(s)"
+    },
+    {
+      "name": "Quality: outlet invalid-content rate",
+      "status": "pass",
+      "message": "No broken-extractor signature in 1959 outlet(s), 88224 review(s)"
+    },
+    {
+      "name": "Quality: standingCoverage drift",
+      "status": "pass",
+      "message": "No standingCoverage drift"
+    },
+    {
+      "name": "Quality: expected critics missing",
+      "status": "warn",
+      "message": "1 usual-critic review(s) the automatic search could not settle (17 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it."
+    },
+    {
+      "name": "Quality: coverageExpectation drift",
+      "status": "pass",
+      "message": "No coverageExpectation re-probes needed"
+    },
+    {
+      "name": "Quality: outlet-heartbeat red flags",
+      "status": "pass",
+      "message": "152 outlet×market rows checked, none NEW silent 2+ consecutive weeks (21 known/baselined, 30 dormant 1y+, 1d ago)"
+    },
+    {
+      "name": "Quality: outlet feed staleness",
+      "status": "pass",
+      "message": "99 feed(s) checked, none stale or failing"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "system": "progress watch",
+  "status": "warn",
+  "lastChecked": "2026-12-10T16:57:40.384Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "monitoring",
+  "details": [
+    {
+      "name": "Progress watch: needsRescore queue (unblocked) stalled",
+      "status": "warn",
+      "message": "needsRescore queue (unblocked) is at 11 and hasn't moved in 3 consecutive check(s). Context: {\"needsRescoreUnblocked\":11,\"needsRescoreRaw\":66,\"needsRescoreNotScoreable\":5,\"needsRescoreBlocked\":50}"
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "issueNumber": "bro-8666",
+  "planId": "77eafb60-0300-454d-88ca-31e9edee9256",
+  "status": "applied",
+  "createdAt": "2026-12-02T09:25:57.546Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Cinderella (London Palladium): drop English National Ballet TodayTix data, set Palladium panto facts",
+    "steps": [
+      "shows.json: cinderella-west-end-2026.todaytixRejectedIds",
+      "shows.json: cinderella-west-end-2026.todaytixId",
+      "shows.json: cinderella-west-end-2026.todaytixUrl",
+      "shows.json: cinderella-west-end-2026.ticketLinks",
+      "shows.json: cinderella-west-end-2026.runtime",
+      "shows.json: cinderella-west-end-2026.ageRecommendation",
+      "shows.json: cinderella-west-end-2026.synopsis",
+      "shows.json: cinderella-west-end-2026.cast"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "todaytixRejectedIds",
+        "oldValue": null,
+        "newValue": [
+          45788
+        ],
+        "description": "shows.json: cinderella-west-end-2026.todaytixRejectedIds"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "todaytixId",
+        "oldValue": 45788,
+        "newValue": null,
+        "description": "shows.json: cinderella-west-end-2026.todaytixId"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "todaytixUrl",
+        "oldValue": "https://www.todaytix.com/london/shows/45788-my-first-ballet-cinderella",
+        "newValue": null,
+        "description": "shows.json: cinderella-west-end-2026.todaytixUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "ticketLinks",
+        "oldValue": [
+          {
+            "platform": "TodayTix",
+            "url": "https://www.todaytix.com/london/shows/45788-my-first-ballet-cinderella",
+            "priceFrom": 30
+          }
+        ],
+        "newValue": [],
+        "description": "shows.json: cinderella-west-end-2026.ticketLinks"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "runtime",
+        "oldValue": "1h 20m",
+        "newValue": null,
+        "description": "shows.json: cinderella-west-end-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "ageRecommendation",
+        "oldValue": null,
+        "newValue": "Not tailored for young children; under 4s not admitted",
+        "description": "shows.json: cinderella-west-end-2026.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Meet the nature-loving Cinderella, who lives on the edge of an enchanted forest where she once gardened and sang with her mother. After loss and silence settle over her home, she’s left with a sharp-tongued stepmother, two noisy stepsisters, and a house full of chores and shadows. But when a letter arrives, inviting all to a Garden Ball, Cinderella’s journey to find her true self begins – guided by the spirit of her mother and the magic of the forest.",
+        "newValue": "The London Palladium's annual Christmas pantomime returns with a Cinderella starring Dawn French and Jennifer Saunders as the Ugly Sisters, Julian Clary as the Fairy Godfather, Hope Dawe as Cinderella and Dex Lee as Prince Charming. Previews from 5 December 2026, press night 17 December, to 10 January 2027.",
+        "description": "shows.json: cinderella-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Dawn French",
+            "role": "Ugly Sister"
+          },
+          {
+            "name": "Jennifer Saunders",
+            "role": "Ugly Sister"
+          },
+          {
+            "name": "Julian Clary",
+            "role": "Fairy Godfather"
+          },
+          {
+            "name": "Hope Dawe",
+            "role": "Cinderella"
+          },
+          {
+            "name": "Dex Lee",
+            "role": "Prince Charming"
+          },
+          {
+            "name": "Paul Zerdin",
+            "role": "Zerdini"
+          },
+          {
+            "name": "Nigel Havers",
+            "role": "King Charmer"
+          },
+          {
+            "name": "Rob Madge",
+            "role": "Sequins"
+          }
+        ],
+        "description": "shows.json: cinderella-west-end-2026.cast"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T10:00:02.116Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixRejectedIds updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixId updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixUrl updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ticketLinks updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for cinderella-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

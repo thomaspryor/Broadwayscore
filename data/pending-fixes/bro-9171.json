@@ -1,0 +1,504 @@
+{
+  "issueNumber": "bro-9171",
+  "planId": "6034a556-c6dd-4ef8-91de-336b54dbfa1c",
+  "status": "applied",
+  "createdAt": "2026-12-11T03:20:19.048Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9171 bake-off data fixes: Mincemeat 13th extension + sources, Lost Boys Form D, Maybe Happy Ending costs, Two Strangers transfer, Billy Crystal closing note",
+    "steps": [
+      "13th extension announced 2026-12-07 (https://omdkc.com/operation-mincemeat-extends-for-a-thirteeth-time-through-january-16-2028/)",
+      "provenance",
+      "append 13th extension",
+      "relabel: figure came from Broadway Journal, not Bloomberg",
+      "13th extension, budget, Tony campaign, recoup projection, mislabel",
+      "append sources",
+      "Form D",
+      "Form D shows the full offering sold",
+      "replace \"insufficient data\" note",
+      "append Form D",
+      "cited cost",
+      "NYT says weekly running costs",
+      "now cited to NYT",
+      "running cost, extra raise, loan",
+      "append NYT reprint",
+      "Off-Broadway transfer",
+      "append transfer source",
+      "closing is Feb 28"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "operation-mincemeat-2025",
+        "field": "closingDate",
+        "oldValue": "2027-07-04",
+        "newValue": "2028-01-16",
+        "description": "13th extension announced 2026-12-07 (https://omdkc.com/operation-mincemeat-extends-for-a-thirteeth-time-through-january-16-2028/)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "operation-mincemeat-2025",
+        "field": "closingDateSource",
+        "oldValue": "TicketNews extension announcement Nov 2026 (BRO-7251)",
+        "newValue": "DKC/O&M press release 2026-12-07, 13th extension through January 16, 2028 (https://omdkc.com/operation-mincemeat-extends-for-a-thirteeth-time-through-january-16-2028/)",
+        "description": "provenance"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "operation-mincemeat-2025",
+        "field": "closingExtensions",
+        "oldValue": [
+          {
+            "announcedAt": "2026-09-14",
+            "from": "2027-02-14",
+            "to": "2027-03-14",
+            "source": "BroadwayWorld 2026-09-14 (10th extension, through March 14, 2027)"
+          },
+          {
+            "announcedAt": "2026-10-05",
+            "from": "2027-03-14",
+            "to": "2027-04-25",
+            "source": "BroadwayWorld 2026-10-05 (11th extension, through April 25, 2027)"
+          },
+          {
+            "announcedAt": "2026-11-02",
+            "from": "2027-04-25",
+            "to": "2027-07-04",
+            "source": "BroadwayWorld 2026-11-02 (12th extension, through July 4, 2027)"
+          }
+        ],
+        "newValue": [
+          {
+            "announcedAt": "2026-09-14",
+            "from": "2027-02-14",
+            "to": "2027-03-14",
+            "source": "BroadwayWorld 2026-09-14 (10th extension, through March 14, 2027)"
+          },
+          {
+            "announcedAt": "2026-10-05",
+            "from": "2027-03-14",
+            "to": "2027-04-25",
+            "source": "BroadwayWorld 2026-10-05 (11th extension, through April 25, 2027)"
+          },
+          {
+            "announcedAt": "2026-11-02",
+            "from": "2027-04-25",
+            "to": "2027-07-04",
+            "source": "BroadwayWorld 2026-11-02 (12th extension, through July 4, 2027)"
+          },
+          {
+            "announcedAt": "2026-12-07",
+            "from": "2027-07-04",
+            "to": "2028-01-16",
+            "source": "DKC/O&M 2026-12-07 (13th extension, through January 16, 2028)"
+          }
+        ],
+        "description": "append 13th extension"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "operation-mincemeat",
+        "field": "capitalActualSource",
+        "oldValue": "Bloomberg",
+        "newValue": "Broadway Journal (Sep 25, 2024): producers raising at least $11.5 million (minimum capitalization; maximum $14.5 million). https://www.broadwayjournal.com/p/operation-mincemeat-targets-golden-theatre",
+        "description": "relabel: figure came from Broadway Journal, not Bloomberg"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "operation-mincemeat",
+        "field": "notes",
+        "oldValue": "West End hit transferred to Broadway (previews Feb 2025, opened Mar 20, 2025; 12 extensions, currently through Mar 14, 2027). $12M capitalization, roughly $700K weekly expenses. Lost $2M from weekly operations in its first year, with more losses in summer 2026. Part of the $3M NY State tax credit repaid a $600K producer priority loan; none was distributed. No money returned to investors as of Nov 23, 2026; the lead producer said he would decide later in Nov 2026 whether to make a first distribution (Broadway Journal). Oct 2026 grosses up 11% year over year; advance $3.5M.",
+        "newValue": "West End hit transferred to Broadway (previews Feb 2025, opened Mar 20, 2025; 13 extensions, now through Jan 16, 2028). $12M capitalization (Broadway Journal, Nov 2026); the Broadway budget was $12.2M and $2M went on the Tony campaign (Observer, Mar 2026). The 2024 raise ran from an $11.5M minimum to a $14.5M maximum (Broadway Journal, Sep 25, 2024). Roughly $700K weekly expenses. Lost $2M from weekly operations in its first year, with more losses in summer 2026. Part of the $3M NY State tax credit repaid a $600K producer priority loan; none was distributed. A producer told the Observer in Mar 2026 the show was set to recoup 35-40% of its funding by Christmas 2026. No money returned to investors as of Nov 23, 2026; the lead producer said he would decide later in Nov 2026 whether to make a first distribution (Broadway Journal). Oct 2026 grosses up 11% year over year; advance $3.5M.",
+        "description": "13th extension, budget, Tony campaign, recoup projection, mislabel"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "operation-mincemeat",
+        "field": "sources",
+        "oldValue": [
+          {
+            "type": "trade",
+            "url": "https://www.broadwayworld.com/article/The-30-Million-Musical-Trend-20250106",
+            "date": "2025-01-06"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.mrcarlwoodward.com/blog1/broadway-is-your-journey-necessary/",
+            "date": "2025-03-21"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayworld.com/article/Whats-Behind-the-Rising-Costs-of-a-Broadway-Show-20250930",
+            "date": "2025-09-30"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/operation-payback",
+            "date": "2026-11-23"
+          }
+        ],
+        "newValue": [
+          {
+            "type": "trade",
+            "url": "https://www.broadwayworld.com/article/The-30-Million-Musical-Trend-20250106",
+            "date": "2025-01-06"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.mrcarlwoodward.com/blog1/broadway-is-your-journey-necessary/",
+            "date": "2025-03-21"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayworld.com/article/Whats-Behind-the-Rising-Costs-of-a-Broadway-Show-20250930",
+            "date": "2025-09-30"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/operation-payback",
+            "date": "2026-11-23"
+          },
+          {
+            "type": "trade",
+            "url": "https://observer.co.uk/culture/theatre/article/inside-the-operation-mincemeat-machine",
+            "date": "2026-03-06"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/operation-mincemeat-targets-golden-theatre",
+            "date": "2024-09-25"
+          },
+          {
+            "type": "trade",
+            "url": "https://omdkc.com/operation-mincemeat-extends-for-a-thirteeth-time-through-january-16-2028/",
+            "date": "2026-12-07"
+          }
+        ],
+        "description": "append sources"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-lost-boys",
+        "field": "capitalizationSource",
+        "oldValue": "Broadway Journal (May 6, 2026), citing a 2024 SEC filing",
+        "newValue": "SEC Form D/A (TLB New York LLC, CIK 0002021074, filed May 20, 2026): $25,000,000 total offering, $25,000,000 sold to 214 investors, $10,000 minimum investment. https://www.sec.gov/Archives/edgar/data/2021074/000202107426000001/xslFormDX08/primary_doc.xml",
+        "description": "Form D"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-lost-boys",
+        "field": "capitalizationBasis",
+        "oldValue": "sold",
+        "newValue": "sold",
+        "description": "Form D shows the full offering sold"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-lost-boys",
+        "field": "notes",
+        "oldValue": "No financial data explicitly stated in the evidence for The Lost Boys (2026). The BroadwayWorld forum link references the show's creative team but contains no financial figures. The NYT article discusses Broadway musical finances broadly but does not mention The Lost Boys specifically. Insufficient data to determine any financial metrics.",
+        "newValue": "Palace Theatre musical (opened Apr 26, 2026). SEC Form D/A filed May 20, 2026 by TLB New York LLC shows a $25 million offering fully sold to 214 investors, with a $10,000 minimum investment. No recoupment announced.",
+        "description": "replace \"insufficient data\" note"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "the-lost-boys",
+        "field": "sources",
+        "oldValue": [
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+            "date": "2026-05-06"
+          },
+          {
+            "type": "reddit",
+            "url": "https://forum.broadwayworld.com/thread/Michael-Arden-to-direct-musical-adaptation-of-THE-LOST-BOYSwith-music-by-The-Rescues/6",
+            "date": null
+          },
+          {
+            "type": "trade",
+            "url": "https://www.nytimes.com/2025/09/22/theater/broadway-musicals-finances.html",
+            "date": "2025-09-22"
+          }
+        ],
+        "newValue": [
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+            "date": "2026-05-06"
+          },
+          {
+            "type": "reddit",
+            "url": "https://forum.broadwayworld.com/thread/Michael-Arden-to-direct-musical-adaptation-of-THE-LOST-BOYSwith-music-by-The-Rescues/6",
+            "date": null
+          },
+          {
+            "type": "trade",
+            "url": "https://www.nytimes.com/2025/09/22/theater/broadway-musicals-finances.html",
+            "date": "2025-09-22"
+          },
+          {
+            "type": "sec",
+            "url": "https://www.sec.gov/Archives/edgar/data/2021074/000202107426000001/xslFormDX08/primary_doc.xml",
+            "date": "2026-05-20"
+          }
+        ],
+        "description": "append Form D"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "maybe-happy-ending",
+        "field": "weeklyRunningCostSource",
+        "oldValue": "Estimate by u/Boring_Waltz_9545 on r/Broadway, \"GROSSES ANALYSIS- Week Ending October 20\" (2026-10-20) https://www.reddit.com/r/Broadway/comments/1xb1oiu/grosses_analysis_week_ending_october_20/",
+        "newValue": "New York Times (via Yonkers Observer reprint, Jun 10, 2025): $765,000 weekly running costs. https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
+        "description": "cited cost"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "maybe-happy-ending",
+        "field": "weeklyRunningCostBasis",
+        "oldValue": null,
+        "newValue": "running",
+        "description": "NYT says weekly running costs"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "maybe-happy-ending",
+        "field": "costMethodology",
+        "oldValue": "reddit-standard",
+        "newValue": "trade-reported",
+        "description": "now cited to NYT"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "maybe-happy-ending",
+        "field": "notes",
+        "oldValue": "Capitalized at $16 M; remains open with no reported recoupment as of October 2026. Broadway Journal (June 9, 2025) reported a break-even of about $820,000 in weekly gross, citing a fall 2024 production document.",
+        "newValue": "Capitalized at $16M (original Form D offering of up to $18.25M, filed May 2, 2024). The show hemorrhaged money through previews against $765,000 weekly running costs, then raised another $1.75M to promote the show after opening and took out a loan of about $2M (New York Times via Yonkers Observer reprint; Broadway Journal, Jun 9, 2025). Broadway Journal reported a break-even of about $820,000 in weekly gross, citing a fall 2024 production document. Remains open with no reported recoupment as of Oct 2026.",
+        "description": "running cost, extra raise, loan"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "maybe-happy-ending",
+        "field": "sources",
+        "oldValue": [
+          {
+            "type": "trade",
+            "url": "https://broadwayjournal.com/intimate-maybe-happy-ending-engineers-turnaround/",
+            "date": "2025-06-09"
+          },
+          {
+            "type": "sec",
+            "url": "https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
+            "date": "2025-01-22"
+          }
+        ],
+        "newValue": [
+          {
+            "type": "trade",
+            "url": "https://broadwayjournal.com/intimate-maybe-happy-ending-engineers-turnaround/",
+            "date": "2025-06-09"
+          },
+          {
+            "type": "sec",
+            "url": "https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
+            "date": "2025-01-22"
+          },
+          {
+            "type": "trade",
+            "url": "https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
+            "date": "2025-06-10"
+          }
+        ],
+        "description": "append NYT reprint"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "two-strangers",
+        "field": "notes",
+        "oldValue": "Two-person musical at the Longacre, capitalized at $8M (Forbes). Closing announced for Nov 29, 2026 (BroadwayWorld); no recoupment announced.",
+        "newValue": "Two-person musical at the Longacre, capitalized at $8M (Forbes). Broadway run ended Nov 29, 2026 (BroadwayWorld). It transfers Off-Broadway to New World Stages with previews from Mar 22, 2027 and an Apr 4 opening (Broadway News, Nov 22, 2026). No recoupment announced.",
+        "description": "Off-Broadway transfer"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "two-strangers",
+        "field": "sources",
+        "oldValue": [
+          {
+            "type": "trade",
+            "url": "https://www.forbes.com/sites/marchershberg/2025/11/17/two-strangers-arrives-on-broadway-in-a-perfect-storm/",
+            "date": "2025-11-17"
+          },
+          {
+            "type": "reddit",
+            "url": "https://www.reddit.com/r/Broadway/comments/1u7m33w/grosses_analysis_week_ending_june_14_guest_fillin/",
+            "date": null
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayworld.com/article/TWO-STRANGERS-CARRY-A-CAKE-ACROSS-NEW-YORK-Sets-Closing-Date-20260916",
+            "date": "2026-09-16"
+          },
+          {
+            "type": "sec",
+            "url": "https://www.sec.gov/Archives/edgar/data/2081901/000208190125000001/primary_doc.xml",
+            "date": "2025-08-20"
+          }
+        ],
+        "newValue": [
+          {
+            "type": "trade",
+            "url": "https://www.forbes.com/sites/marchershberg/2025/11/17/two-strangers-arrives-on-broadway-in-a-perfect-storm/",
+            "date": "2025-11-17"
+          },
+          {
+            "type": "reddit",
+            "url": "https://www.reddit.com/r/Broadway/comments/1u7m33w/grosses_analysis_week_ending_june_14_guest_fillin/",
+            "date": null
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwayworld.com/article/TWO-STRANGERS-CARRY-A-CAKE-ACROSS-NEW-YORK-Sets-Closing-Date-20260916",
+            "date": "2026-09-16"
+          },
+          {
+            "type": "sec",
+            "url": "https://www.sec.gov/Archives/edgar/data/2081901/000208190125000001/primary_doc.xml",
+            "date": "2025-08-20"
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadwaynews.com/two-strangers-to-transfer-to-off-broadway-after-broadway-closing/",
+            "date": "2026-11-22"
+          }
+        ],
+        "description": "append transfer source"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "billy-crystal-860",
+        "field": "notes",
+        "oldValue": "Limited Broadway engagement at the Imperial Theatre, opened Oct 21, 2026 and scheduled through Feb. 14, 2027. No public capitalization, weekly cost or recoupment announcement has been located.",
+        "newValue": "Limited Broadway engagement at the Imperial Theatre, opened Oct 21, 2026 and now scheduled through Feb. 28, 2027 (extended from Feb. 14). No public capitalization, weekly cost or recoupment announcement has been located.",
+        "description": "closing is Feb 28"
+      }
+    ]
+  },
+  "executedAt": "2026-12-11T04:08:25.738Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for operation-mincemeat-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for operation-mincemeat-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for operation-mincemeat-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalActualSource updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for the-lost-boys"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationBasis updated for the-lost-boys"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for the-lost-boys"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for the-lost-boys"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostSource updated for maybe-happy-ending"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostBasis updated for maybe-happy-ending"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: costMethodology updated for maybe-happy-ending"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for maybe-happy-ending"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for maybe-happy-ending"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for two-strangers"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for two-strangers"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for billy-crystal-860"
+    }
+  ],
+  "executedIn": "ci"
+}

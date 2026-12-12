@@ -1,0 +1,224 @@
+{
+  "issueNumber": "bro-9258",
+  "planId": "ff47f2c8-ab3a-41c5-b74c-26816f7b52b7",
+  "status": "pending",
+  "createdAt": "2026-12-12T20:19:10.857Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct implausible runtimes from the Show Score review-date misparse (Rope 5h -> 1h 35m) and 11 other Show Score runtime mismatches; mark two checked long runtimes verified",
+    "steps": [
+      "shows.json: rope-off-broadway-2026.runtime",
+      "shows.json: rope-off-broadway-2026.intermissions",
+      "shows.json: stick-man-off-west-end-2026.runtime",
+      "shows.json: we-are-happy-to-serve-you-off-broadway-2026.runtime",
+      "shows.json: potus-off-broadway-2026.runtime",
+      "shows.json: mexodus-regional-2026.runtime",
+      "shows.json: mexodus-regional-2026.intermissions",
+      "shows.json: once-upon-a-one-more-time-2023.runtime",
+      "shows.json: spread-off-broadway-2026.runtime",
+      "shows.json: hold-on-to-your-butts-off-broadway-2026.runtime",
+      "shows.json: heartbreak-hotel-off-broadway-2026.runtime",
+      "shows.json: girls-chance-music-off-broadway-2024.runtime",
+      "shows.json: les-liaisons-dangereuses-west-end-2026.runtime",
+      "shows.json: a-christmas-carol-west-end-2026.runtime",
+      "shows.json: a-christmas-carol-off-broadway-2026.runtime",
+      "shows.json: hay-fever-west-end-2026.runtime",
+      "shows.json: fences-off-west-end-2026.runtime",
+      "shows.json: evita-2026.runtime",
+      "shows.json: 58th-street-off-west-end-2026.runtimeVerified",
+      "shows.json: balkan-erotic-epic-off-broadway-2026.runtimeVerified"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "rope-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "5h",
+        "newValue": "1h 35m",
+        "description": "shows.json: rope-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "rope-off-broadway-2026",
+        "field": "intermissions",
+        "oldValue": null,
+        "newValue": 0,
+        "description": "shows.json: rope-off-broadway-2026.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stick-man-off-west-end-2026",
+        "field": "runtime",
+        "oldValue": "5h",
+        "newValue": "55m",
+        "description": "shows.json: stick-man-off-west-end-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "we-are-happy-to-serve-you-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "5h",
+        "newValue": null,
+        "description": "shows.json: we-are-happy-to-serve-you-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "potus-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "5h",
+        "newValue": null,
+        "description": "shows.json: potus-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mexodus-regional-2026",
+        "field": "runtime",
+        "oldValue": "4h",
+        "newValue": "1h 30m",
+        "description": "shows.json: mexodus-regional-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mexodus-regional-2026",
+        "field": "intermissions",
+        "oldValue": null,
+        "newValue": 0,
+        "description": "shows.json: mexodus-regional-2026.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "once-upon-a-one-more-time-2023",
+        "field": "runtime",
+        "oldValue": "2h",
+        "newValue": "2h 30m",
+        "description": "shows.json: once-upon-a-one-more-time-2023.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spread-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "2h",
+        "newValue": "1h 40m",
+        "description": "shows.json: spread-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hold-on-to-your-butts-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "1h",
+        "newValue": "1h 15m",
+        "description": "shows.json: hold-on-to-your-butts-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "heartbreak-hotel-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "1h",
+        "newValue": "1h 15m",
+        "description": "shows.json: heartbreak-hotel-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "girls-chance-music-off-broadway-2024",
+        "field": "runtime",
+        "oldValue": "1h",
+        "newValue": "1h 45m",
+        "description": "shows.json: girls-chance-music-off-broadway-2024.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-liaisons-dangereuses-west-end-2026",
+        "field": "runtime",
+        "oldValue": "3h",
+        "newValue": "2h 45m",
+        "description": "shows.json: les-liaisons-dangereuses-west-end-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-west-end-2026",
+        "field": "runtime",
+        "oldValue": "2h",
+        "newValue": "2h 20m",
+        "description": "shows.json: a-christmas-carol-west-end-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": "2h",
+        "newValue": "1h 30m",
+        "description": "shows.json: a-christmas-carol-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hay-fever-west-end-2026",
+        "field": "runtime",
+        "oldValue": "2h",
+        "newValue": "2h 20m",
+        "description": "shows.json: hay-fever-west-end-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fences-off-west-end-2026",
+        "field": "runtime",
+        "oldValue": "3h",
+        "newValue": "2h 30m",
+        "description": "shows.json: fences-off-west-end-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "evita-2026",
+        "field": "runtime",
+        "oldValue": "2h",
+        "newValue": "2h 25m",
+        "description": "shows.json: evita-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "58th-street-off-west-end-2026",
+        "field": "runtimeVerified",
+        "oldValue": null,
+        "newValue": {
+          "runtime": "3h 45m",
+          "source": "londontheatre.co.uk/show/43842-58th-street: 3hr 45min, no interval (immersive dinner show)"
+        },
+        "description": "shows.json: 58th-street-off-west-end-2026.runtimeVerified"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "balkan-erotic-epic-off-broadway-2026",
+        "field": "runtimeVerified",
+        "oldValue": null,
+        "newValue": {
+          "runtime": "4h",
+          "source": "tdf.org/shows/22988/balkan-erotic-epic: Running Time 04:00"
+        },
+        "description": "shows.json: balkan-erotic-epic-off-broadway-2026.runtimeVerified"
+      }
+    ]
+  }
+}

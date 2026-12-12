@@ -1,0 +1,316 @@
+{
+  "issueNumber": "bro-8467",
+  "planId": "06eeb581-db04-4d5f-ae5b-d65f89b76be1",
+  "status": "partial",
+  "createdAt": "2026-11-29T00:57:39.261Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire 6 regional non-professional / not-a-production rows and delete their review files (BRO-8467)",
+    "steps": [
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "isaacs-eye-regional-2026/broadwayworld--erinmarie-reiter.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "isaacs-eye-regional-2026/from-another-zero--alejandra-enciso.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "isaacs-eye-regional-2026/san-diego-union-tribune--pam-kragen.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mensa-regional-2026/broadwayworld--erinmarie-reiter.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mensa-regional-2026/from-another-zero--alejandra-enciso.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mensa-regional-2026/san-diego-jewish-world--unknown.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mensa-regional-2026/san-diego-story--david-dixon.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mensa-regional-2026/san-diego-union-tribune--pam-kragen.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mensa-regional-2026/talk-theatre-to-me--unknown.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "theatre-people-or-the-angel-next-door-regional-2026/from-another-zero--alejandra-enciso.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "theatre-people-or-the-angel-next-door-regional-2026/san-diego-reader--matthew-lickona.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "theatre-people-or-the-angel-next-door-regional-2026/san-diego-story--david-dixon.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "theatre-people-or-the-angel-next-door-regional-2026/san-diego-union-tribune--pam-kragen.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "theatre-people-or-the-angel-next-door-regional-2026/stageandcinema--milo-shapiro.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "carrie-the-musical-regional-2026/broadwayworld--erinmarie-reiter.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "carrie-the-musical-regional-2026/broadwayworld--taylor-clemons.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "carrie-the-musical-regional-2026/from-another-zero--alejandra-enciso.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "carrie-the-musical-regional-2026/theatermania--zachary-stewart.json"
+      },
+      {
+        "type": "retire-show",
+        "id": "isaacs-eye-regional-2026",
+        "expectTitle": "Isaac's Eye",
+        "regionalNonProduction": true,
+        "kind": "non-professional",
+        "evidenceUrl": "https://onstageplayhouse.org/mission-statement/",
+        "reason": "OnStage Playhouse is a volunteer community theatre (BRO-8467)",
+        "blockTitleVenue": false
+      },
+      {
+        "type": "retire-show",
+        "id": "mensa-regional-2026",
+        "expectTitle": "Mensa",
+        "regionalNonProduction": true,
+        "kind": "non-professional",
+        "evidenceUrl": "https://onstageplayhouse.org/mission-statement/",
+        "reason": "OnStage Playhouse is a volunteer community theatre (BRO-8467)",
+        "blockTitleVenue": false
+      },
+      {
+        "type": "retire-show",
+        "id": "theatre-people-or-the-angel-next-door-regional-2026",
+        "expectTitle": "Theatre People, or The Angel Next Door",
+        "regionalNonProduction": true,
+        "kind": "non-professional",
+        "evidenceUrl": "https://stageagent.com/theatre-companies/21003/scripps-ranch-theatre",
+        "reason": "Scripps Ranch Theatre is an all-volunteer company (BRO-8467)",
+        "blockTitleVenue": false
+      },
+      {
+        "type": "retire-show",
+        "id": "carrie-the-musical-regional-2026",
+        "expectTitle": "Carrie: The Musical",
+        "regionalNonProduction": true,
+        "kind": "non-professional",
+        "evidenceUrl": "https://patch.com/california/oceanside-camppendleton/curtain-rises-again-oceanside-s-historic-brooks-theater",
+        "reason": "Oceanside Theatre Company at Sunshine Brooks is a volunteer company (BRO-8467)",
+        "blockTitleVenue": false
+      },
+      {
+        "type": "retire-show",
+        "id": "ted-talks-and-talks-regional-2026",
+        "expectTitle": "Ted Talks and Talks",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-diego/regional/Ted-Talks-and-Talks-4405782",
+        "reason": "One-night event listing (Nov 16-17), not a theatrical production (BRO-8467)",
+        "blockTitleVenue": false
+      },
+      {
+        "type": "retire-show",
+        "id": "life-and-times-of-michael-k-regional-2027",
+        "expectTitle": "Life & Times of Michael K",
+        "regionalNonProduction": true,
+        "kind": "wrong-year",
+        "evidenceUrl": "https://artsemerson.org/2025/01",
+        "reason": "ArtsEmerson production ran in 2025; id carries 2027 (BRO-8467)",
+        "blockTitleVenue": false
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T01:07:27.030Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted isaacs-eye-regional-2026/broadwayworld--erinmarie-reiter.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted isaacs-eye-regional-2026/from-another-zero--alejandra-enciso.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted isaacs-eye-regional-2026/san-diego-union-tribune--pam-kragen.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mensa-regional-2026/broadwayworld--erinmarie-reiter.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mensa-regional-2026/from-another-zero--alejandra-enciso.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mensa-regional-2026/san-diego-jewish-world--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mensa-regional-2026/san-diego-story--david-dixon.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mensa-regional-2026/san-diego-union-tribune--pam-kragen.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mensa-regional-2026/talk-theatre-to-me--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted theatre-people-or-the-angel-next-door-regional-2026/from-another-zero--alejandra-enciso.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted theatre-people-or-the-angel-next-door-regional-2026/san-diego-reader--matthew-lickona.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted theatre-people-or-the-angel-next-door-regional-2026/san-diego-story--david-dixon.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted theatre-people-or-the-angel-next-door-regional-2026/san-diego-union-tribune--pam-kragen.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted theatre-people-or-the-angel-next-door-regional-2026/stageandcinema--milo-shapiro.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted carrie-the-musical-regional-2026/broadwayworld--erinmarie-reiter.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted carrie-the-musical-regional-2026/broadwayworld--taylor-clemons.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted carrie-the-musical-regional-2026/from-another-zero--alejandra-enciso.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted carrie-the-musical-regional-2026/theatermania--zachary-stewart.json"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired isaacs-eye-regional-2026 (\"Isaac's Eye\" @ OnStage Playhouse, Chula Vista, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired mensa-regional-2026 (\"Mensa\" @ OnStage Playhouse, Chula Vista, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired theatre-people-or-the-angel-next-door-regional-2026 (\"Theatre People, or The Angel Next Door\" @ Scripps Ranch Theatre, San Diego, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show carrie-the-musical-regional-2026: venue \"Sunshine Brooks Theatre, Oceanside, CA\" matches no allowlisted company"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired ted-talks-and-talks-regional-2026 (\"Ted Talks and Talks\" @ North Coast Repertory Theatre, Solana Beach, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show life-and-times-of-michael-k-regional-2027: wrong-year needs a never-opened (upcoming/announced) row, status is \"closed\""
+    }
+  ],
+  "executedIn": "ci"
+}

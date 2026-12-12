@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-8489",
+  "planId": "8fe4da65-52cb-4692-9cdd-59d376edb2cb",
+  "status": "applied",
+  "createdAt": "2026-11-29T13:23:32.608Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8489: restore approved wrongShow=true on sing-street front-row-center teaser (erased after BRO-7660 approval)",
+    "steps": [
+      "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json: wrongShow"
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T13:32:57.526Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json wrongShow: null -> true (retracted _previousWrongShowClear, clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongShowOverride, wrongShowOverrideAt, wrongShowOverrideReason)"
+    }
+  ],
+  "executedIn": "ci"
+}

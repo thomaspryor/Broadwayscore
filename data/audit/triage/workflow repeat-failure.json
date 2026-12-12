@@ -1,0 +1,15 @@
+{
+  "system": "workflow repeat-failure",
+  "status": "error",
+  "lastChecked": "2026-12-12T17:00:19.404Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "monitoring",
+  "details": [
+    {
+      "name": "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)",
+      "status": "error",
+      "message": "Secret Scan (gitleaks) / scan / Scan working tree (code paths) failed 4 times in the last 24h — likely broken, not transient."
+    }
+  ]
+}

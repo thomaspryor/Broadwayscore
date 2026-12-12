@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-09T14:04:19.537Z",
+  "grader": "gpt-5.4-mini (diff only, majority of 3)",
+  "poolSize": 155,
+  "noDiff": 1,
+  "landingsWithoutId": 174,
+  "graded": 4,
+  "rootCause": 4,
+  "spot": 0,
+  "unclear": 0,
+  "share": 100,
+  "calibrationOk": true,
+  "calibration": [
+    {
+      "card": "BRO-7066",
+      "expect": "spot-fix",
+      "got": "spot-fix"
+    },
+    {
+      "card": "BRO-7098",
+      "expect": "root-cause",
+      "got": "root-cause"
+    }
+  ],
+  "items": [
+    {
+      "card": "BRO-9035",
+      "grade": "root-cause",
+      "confidence": 0.94,
+      "reason": "The fix routes page-derived byline assignment through applyPageByline, which centralizes the guard against duplicate/manual/locked names and adds a test covering refusal when a sibling already owns the critic, making the defect class impossible rather than patching one case.",
+      "guardFile": "scripts/lib/review-file-writer.js",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "b5769f8fe6e8",
+      "truncated": true,
+      "files": [
+        ".github/workflows/DEPENDENCIES.md",
+        ".github/workflows/opening-night-poller.yml",
+        ".github/workflows/weekly-nyt-critics-picks.yml",
+        "data/audit/claude-session-cost.jsonl",
+        "data/audit/llm-session-usage.jsonl",
+        "data/audit/session-retro.jsonl",
+        "scripts/lib/empty-body-retry.js",
+        "scripts/lib/empty-body-retry.test.mjs",
+        "scripts/refresh-nyt-critics-picks.js",
+        "scripts/refresh-nyt-critics-picks.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-8908",
+      "grade": "root-cause",
+      "confidence": 0.92,
+      "reason": "The change removes the sleeping deferred-retry workflow job and adds tests/guards that assert held deploys wait for the next trigger instead of spawning a sleeper, which addresses the whole class of runner-slot-holding retries.",
+      "guardFile": "scripts/lib/should-deploy-gate.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "64d9c3ec5480",
+      "truncated": true,
+      "files": [
+        ".github/workflows/check-morning-digest-sent.yml",
+        ".github/workflows/morning-digest-action.yml",
+        ".github/workflows/opening-night-lane-live.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "data/audit/claude-session-cost.jsonl",
+        "data/audit/llm-session-usage.jsonl",
+        "data/audit/session-retro.jsonl",
+        "docs/cloud-overnight-watch-runbook.md",
+        "scripts/lib/opening-night-lane/deploy-port.js",
+        "scripts/lib/opening-night-lane/real-ports.js",
+        "scripts/lib/should-deploy-gate.test.mjs",
+        "scripts/lib/workflow-long-sleep.js",
+        "scripts/replay-sleeper-slots.js",
+        "tests/unit/lane-deploy-night-cap.test.mjs",
+        "tests/unit/replay-sleeper-slots.test.mjs",
+        "tests/unit/workflow-long-sleep-audit.test.mjs",
+        "tests/unit/workflow-run-window-prefilter.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-7102",
+      "grade": "root-cause",
+      "confidence": 0.92,
+      "reason": "The change adds a dedicated Playwright per-test signature extractor and routes main-red-streak to it, so the class of E2E failures collapsing into one step-level signature is eliminated rather than patched at one call site.",
+      "guardFile": "scripts/lib/main-red-streak.js",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "6c22e45abf72",
+      "truncated": true,
+      "files": [
+        ".github/workflows/main-infra-rerun.yml",
+        ".github/workflows/test.yml",
+        "scripts/audit-alert-reachability.js",
+        "scripts/audit-alert-reachability.test.mjs",
+        "scripts/auto-revert-replay.js",
+        "scripts/ci-green-rate.js",
+        "scripts/ci-health-check.sh",
+        "scripts/ci-health-check.test.mjs",
+        "scripts/health-check.js",
+        "scripts/land-retry-cancelled.js",
+        "scripts/lib/auto-revert-replay.js",
+        "scripts/lib/auto-revert.js",
+        "scripts/lib/auto-revert.test.mjs",
+        "scripts/lib/check-paths.js",
+        "scripts/lib/ci-green-rate.js",
+        "scripts/lib/ci-green-rate.test.mjs",
+        "scripts/lib/cloud-worker-pick.js",
+        "scripts/lib/cloud-worker-pick.test.mjs",
+        "scripts/lib/cron-health.js",
+        "scripts/lib/digest-audience.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-8905",
+      "grade": "root-cause",
+      "confidence": 0.93,
+      "reason": "The change adds explicit provenance tracking for page-dated publishes and guards latePublishProven against empty discovery ledgers, plus tests that would fail if feed/aggregator dates were treated as page dates or empty ledgers were accepted, making the defect class harder to reintroduce.",
+      "guardFile": "tests/unit/press-night-record-lane-only.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "925d0b25a4b0",
+      "truncated": true,
+      "files": [
+        ".github/workflows/opening-night-lane-live.yml",
+        ".github/workflows/press-night-probe.yml",
+        "data/audit/claude-session-cost.jsonl",
+        "data/audit/llm-session-usage.jsonl",
+        "data/audit/session-retro.jsonl",
+        "data/pending-fixes/bro-8905.json",
+        "scripts/lib/opening-night-lane/discovery.js",
+        "scripts/lib/opening-night-lane/ledger.js",
+        "scripts/lib/press-night-record.js",
+        "scripts/press-night-record.js",
+        "tests/unit/press-night-record-lane-only.test.mjs"
+      ]
+    }
+  ]
+}
