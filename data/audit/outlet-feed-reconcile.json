@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T08:14:07.708Z",
+  "generatedAt": "2026-12-12T09:21:09.492Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -189,30 +189,35 @@
   "feedsChecked": 101,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1167,
-  "matchedGaps": 8,
+  "itemsScanned": 1114,
+  "matchedGaps": 7,
   "possibleGaps": 7,
   "gaps": [
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "everything-theatre",
+      "url": "https://everything-theatre.co.uk/2026/12/review-a-christmas-carol-jack-studio-theatre/",
+      "headline": "Review: A Christmas Carol, Jack Studio Theatre",
+      "publishDate": "2026-12-12"
+    },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
@@ -221,15 +226,6 @@
       "url": "https://stageandcinema.com/2026/12/09/a-christmas-carol-a-noise-within-pasadena-2026/",
       "headline": "Theater Review: A CHRISTMAS CAROL (A Noise Within / Pasadena)",
       "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "londontheatre1",
-      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-jack-studio-theatre/",
-      "headline": "A Christmas Carol | Jack Studio Theatre",
-      "publishDate": "2026-12-11"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -248,15 +244,6 @@
       "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
       "headline": "A Christmas Carol – Jack Studio, London",
       "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/galileo-a-musical-searching-for-its-center-of-gravity/",
-      "headline": "Galileo: A Musical Searching for Its Center of Gravity",
-      "publishDate": "2026-12-12"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
