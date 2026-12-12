@@ -16,7 +16,7 @@ const path = require('path');
 const { computeCriticScore: _computeRaw } = require('./compute-critic-score');
 const { loadReviewsWithBlog } = require('./load-reviews-with-blog');
 const { offOffBroadwayFor } = require('./off-off-broadway');
-const { hasEnoughReviews } = require('./min-reviews');
+const { computeSlimCriticScore } = require('./slim-critic-score');
 
 const dataDir = path.join(__dirname, '../../data');
 const outputDir = path.join(__dirname, '../../public/data');
@@ -165,8 +165,9 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     const scored = openingYear < SCORE_DISPLAY_YEAR_CUTOFF ? null : computeCriticScore(showReviews, categoryOf(show));
     return !!(alsoInclude(show, {
       reviewCount: scored ? scored.reviewCount : 0,
-      // Same gate the list page applies before it shows a critic score (min-reviews.js).
-      hasCriticScore: !!scored && hasEnoughReviews(scored.reviewCount, categoryOf(show), (scored.tier1Count || 0) + (scored.tier2Count || 0)),
+      // The site's one display decision (per-show score gate, dedup, pre-2005 hiding), the same the
+      // page's score badges and getCriticScore() use, so the archive keeps exactly the shows they score.
+      hasCriticScore: computeSlimCriticScore({ ...show, category: categoryOf(show) }, showReviews, outletRegistry).cs !== null,
       hasAudienceScore: audienceFor(show).audienceCombinedScore !== null,
       offOffBroadway: !!offOffBroadwayFor(show, venueInfo, venueRooms),
     }));
