@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-9248",
+  "planId": "b06b7cca-9cff-40ce-a3ea-4f01dab38396",
+  "status": "pending",
+  "createdAt": "2026-12-12T18:57:25.959Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Verify two recurring Chicago holiday productions as returns of their original productions, not new revivals. Sources: https://www.goodmantheatre.org/press-room-landing/ and https://americanbluestheater.com/2026-its-a-wonderful-life-chicago/",
+    "steps": [
+      "shows.json: a-christmas-carol-regional-2026-goodman-theatre.revivalVerifiedNot",
+      "shows.json: its-a-wonderful-life-live-in-chicago-regional-2026.revivalVerifiedNot"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-regional-2026-goodman-theatre",
+        "field": "revivalVerifiedNot",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: a-christmas-carol-regional-2026-goodman-theatre.revivalVerifiedNot"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-live-in-chicago-regional-2026",
+        "field": "revivalVerifiedNot",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: its-a-wonderful-life-live-in-chicago-regional-2026.revivalVerifiedNot"
+      }
+    ]
+  }
+}
