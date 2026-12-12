@@ -4,6 +4,8 @@
 import type { CastEvent } from './data-types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Days an absence with no end date stays listed after it began. */
+export const OPEN_ABSENCE_MAX_DAYS = 60;
 
 /**
  * Closure-departure phrase list — single source of truth for "this departure
@@ -63,8 +65,13 @@ export function filterStaleAbsences(events: CastEvent[], today: Date = new Date(
   return events.filter(e => {
     if (e.type !== 'absence') return true;
     const end = parseISO(e.endDate);
-    if (!end) return true;
-    return end >= today;
+    if (end) return end >= today;
+    // Open-ended absence: news, not a standing fact. Past OPEN_ABSENCE_MAX_DAYS
+    // after it began, the person has almost always returned (BRO-9116: three
+    // 2025/spring-2026 absences still showed as "upcoming" in December 2026).
+    const start = parseISO(e.date);
+    if (!start) return true;
+    return start.getTime() >= today.getTime() - OPEN_ABSENCE_MAX_DAYS * DAY_MS;
   });
 }
 

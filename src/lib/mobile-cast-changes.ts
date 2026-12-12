@@ -16,17 +16,19 @@ export const EVENTS_PER_ROW = 3;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "Jan 6" for a YYYY-MM-DD date; null when it does not parse. */
-export function shortDate(d: string | undefined): string | null {
+/** "Jan 6" for a YYYY-MM-DD date ("May 30, 2027" outside `thisYear`); null when it does not parse. */
+export function shortDate(d: string | undefined, thisYear?: number): string | null {
   const m = d ? /^(\d{4})-(\d{2})-(\d{2})/.exec(d) : null;
-  return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}` : null;
+  if (!m) return null;
+  const day = `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}`;
+  return thisYear != null && Number(m[1]) !== thisYear ? `${day}, ${m[1]}` : day;
 }
 
 const TYPE_ORDER: Record<CastEvent['type'], number> = { closure: -1, departure: 0, arrival: 1, absence: 2, note: 3 };
 
-export function eventPhrase(e: CastEvent): string {
-  const when = shortDate(e.date ?? (e.dates && [...e.dates].sort()[0]));
-  const until = shortDate(e.endDate);
+export function eventPhrase(e: CastEvent, thisYear?: number): string {
+  const when = shortDate(e.date ?? (e.dates && [...e.dates].sort()[0]), thisYear);
+  const until = shortDate(e.endDate, thisYear);
   const span = when && until ? `${when}–${until}` : when;
   const role = e.role ? ` (${e.role})` : '';
   switch (e.type) {
@@ -38,9 +40,9 @@ export function eventPhrase(e: CastEvent): string {
   }
 }
 
-export function castChangesNote(events: CastEvent[]): string {
+export function castChangesNote(events: CastEvent[], thisYear?: number): string {
   const sorted = [...events].sort((a, b) => (TYPE_ORDER[a.type] ?? 4) - (TYPE_ORDER[b.type] ?? 4) || (a.date ?? 'z').localeCompare(b.date ?? 'z'));
-  const shown = sorted.slice(0, EVENTS_PER_ROW).map(eventPhrase);
+  const shown = sorted.slice(0, EVENTS_PER_ROW).map((e) => eventPhrase(e, thisYear));
   const more = sorted.length - shown.length;
   return [...shown, ...(more > 0 ? [`+${more} more`] : [])].join(' · ');
 }
@@ -60,7 +62,8 @@ export function buildCastChangesMobile(a: {
     .filter((i) => i.show.status !== 'closed' && i.events.length > 0)
     .filter((i) => i.show.status !== 'previews' || i.events.some((e) => e.type !== 'arrival'))
     .sort((x, y) => earliest(x.events).localeCompare(earliest(y.events)));
-  const rows = kept.map((i, n) => a.rowOf(i.show, castChangesNote(i.events), n));
+  const year = Number(a.generatedAt.slice(0, 4)) || undefined;
+  const rows = kept.map((i, n) => a.rowOf(i.show, castChangesNote(i.events, year), n));
   return {
     v: CAST_CHANGES_MOBILE_VERSION,
     generatedAt: a.generatedAt,

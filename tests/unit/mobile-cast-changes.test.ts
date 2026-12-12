@@ -20,6 +20,8 @@ test('shortDate and eventPhrase', () => {
   assert.equal(eventPhrase(ev({ type: 'absence', role: '', date: '2027-03-01', endDate: '2027-03-05' })), 'Out: Ann Lee, Mar 1–Mar 5');
   assert.equal(eventPhrase(ev({ type: 'closure', date: '2027-05-30' })), 'Show closes May 30');
   assert.equal(eventPhrase(ev({ type: 'note', note: 'Extended through Jan 3' })), 'Extended through Jan 3');
+  assert.equal(shortDate('2027-05-30', 2026), 'May 30, 2027', 'another year is spelled out');
+  assert.equal(eventPhrase(ev({ type: 'closure', date: '2027-05-30' }), 2027), 'Show closes May 30');
 });
 
 test('castChangesNote: closures and departures first, capped with a count', () => {

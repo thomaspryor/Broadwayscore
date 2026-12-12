@@ -77,6 +77,18 @@ test('filterStaleAbsences drops absences whose endDate is in the past', () => {
   assert.deepEqual(out.map(e => e.name).sort(), ['Meg', 'OpenEnded']);
 });
 
+test('filterStaleAbsences drops an open-ended absence once it began over 60 days ago', () => {
+  const events = [
+    { type: 'absence', name: 'LongGone', role: 'X', date: '2025-08-31' },
+    { type: 'absence', name: 'JustOver', role: 'X', date: '2026-03-23' },
+    { type: 'absence', name: 'Recent', role: 'X', date: '2026-04-01' },
+    { type: 'absence', name: 'Future', role: 'X', date: '2026-07-01' },
+    { type: 'absence', name: 'NoDate', role: 'X' },
+  ];
+  const out = filterStaleAbsences(events, TODAY);
+  assert.deepEqual(out.map(e => e.name).sort(), ['Future', 'NoDate', 'Recent']);
+});
+
 test('filterPastEvents keeps absences regardless of date', () => {
   const events = [
     { type: 'departure', name: 'Old', role: 'X', date: '2026-01-01' },
