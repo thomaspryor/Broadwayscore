@@ -18,6 +18,12 @@ const bw = (id, openingDate, extra = {}) => ({ id, category: 'broadway', opening
 const emb = (s) => Date.parse(defaultEmbargoAt(s));
 const wf = (file, o = {}) => ({ file, triggers: { schedule: true, workflowRun: [], dispatch: true, ...o } });
 
+test('subscriber sync stays active during a freeze', () => {
+  const result = f.planFreeze([wf('sync-followers.yml'), wf('ordinary.yml')], new Set(), undefined, { pressNight: true });
+  assert.deepEqual(result.targets, ['ordinary.yml']);
+  assert.deepEqual(result.skipped, [{ file: 'sync-followers.yml', why: 'never-freeze' }]);
+});
+
 test('extend while frozen keeps the later expiry and the original frozenAt', () => {
   const a = f.beginFreeze(null, { targets: ['x.yml'], expiresAtMs: T0 + 9 * H, now: T0, by: 'clock', source: 'clock', showIds: ['a'] });
   assert.equal(a.extended, false);

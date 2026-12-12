@@ -29,6 +29,7 @@
  * --max-match=1; "none cancelled in last 20" = --limit=20 --expect=cancelled
  * --max-match=0. Without --limit it checks the single most recent FINISHED run
  * (a queued or in-progress run has no conclusion yet and is skipped).
+ * `--expect=completed --limit=1` requires a successful completed run.
  *
  * Usage:
  *   node scripts/check-workflow-run-status.js --workflow=<name.yml or "Display Name"> \
@@ -292,7 +293,9 @@ async function main(argv) {
     console.log(USAGE);
     return;
   }
-  const { workflow, branch, expect, limit: limitRaw, 'min-match': minRaw, 'max-match': maxRaw } = parseArgs(argv);
+  const { workflow, branch, expect: expectRaw, limit: limitRaw, 'min-match': minRaw, 'max-match': maxRaw } = parseArgs(argv);
+  const completedShorthand = expectRaw === 'completed' && limitRaw === '1' && minRaw === undefined && maxRaw === undefined;
+  const expect = completedShorthand ? 'success' : expectRaw;
   if (!workflow || !expect) {
     console.error(USAGE);
     process.exit(2);
@@ -302,6 +305,7 @@ async function main(argv) {
     limit = parseCount(limitRaw, 'limit', 1);
     minMatch = parseCount(minRaw, 'min-match', 0);
     maxMatch = parseCount(maxRaw, 'max-match', 0);
+    if (completedShorthand) minMatch = 1;
     if (limit === undefined && (minMatch !== undefined || maxMatch !== undefined)) throw new Error('--min-match/--max-match require --limit');
     if (limit !== undefined && minMatch === undefined && maxMatch === undefined) throw new Error('--limit requires --min-match and/or --max-match');
     // Reject bounds that can never fail (vacuous) or never pass.

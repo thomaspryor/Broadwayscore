@@ -168,13 +168,16 @@ test('CLI falls back to the public API when gh has no auth (scrubbed env)', asyn
     fs.writeFileSync(path.join(dir, 'gh'), '#!/bin/sh\necho "To get started with GitHub CLI, please run:  gh auth login" >&2\nexit 4\n', { mode: 0o755 });
     const stub = path.join(dir, 'stub.cjs');
     fs.writeFileSync(stub, `globalThis.fetch = async (u) => ({ ok: true, status: 200, json: async () => ({ workflow_runs: [{ conclusion: process.env.STUB_CONCLUSION, status: 'completed', html_url: u }] }) });`);
-    const run = (conclusion) => spawnSync(process.execPath, ['-r', stub, 'scripts/check-workflow-run-status.js', '--workflow=test.yml', '--expect=success'], {
+    const run = (conclusion, args = ['--expect=success']) => spawnSync(process.execPath, ['-r', stub, 'scripts/check-workflow-run-status.js', '--workflow=test.yml', ...args], {
       encoding: 'utf8', env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir, STUB_CONCLUSION: conclusion },
     });
     const ok = run('success');
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stderr, /public GitHub API/);
     assert.equal(run('failure').status, 1, 'a red workflow still fails');
+    const shorthand = ['--expect=completed', '--limit=1'];
+    assert.equal(run('success', shorthand).status, 0, 'card shorthand accepts a successful completed run');
+    assert.equal(run('failure', shorthand).status, 1, 'card shorthand rejects a failed completed run');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

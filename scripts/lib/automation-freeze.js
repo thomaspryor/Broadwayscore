@@ -47,6 +47,7 @@ const NEVER_FREEZE = new Set([
   'aggregator-url-watcher.yml', // dispatches opening-night-poller with override URLs
   'opening-digest.yml',
   'check-push-ledger.yml', // re-verifies CI pushes (the thing a freeze night leans on)
+  'sync-followers.yml', // BRO-9195: sync sends no email and delayed crons can fall inside the freeze
   // BRO-8902: its hourly `41 * * * *` drafter emails the owner's opening-night Reddit drafts and their score updates
   // (BRO-6634). The hourly `due` job is cheap; only the draft job spends, and only when something is due. A human
   // disabled it on Galileo night; the decision here is to leave it running.
