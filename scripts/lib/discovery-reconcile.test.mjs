@@ -197,3 +197,26 @@ test('appendReconciliationAudit: writes a before/after trail and caps history at
     fs.rmSync(tmpPath, { force: true });
   }
 });
+
+// BRO-9254: a hand-corrected title (official styling "HOLE!", feed lists "Hole!")
+// must survive every discovery refresh. Reconciliation may refresh dates and venue,
+// never the title, so a feed's casing can't revert the correction.
+test('computeShowReconciliation: never patches title, even when the feed cases it differently', () => {
+  const existing = {
+    title: 'HOLE!',
+    status: 'announced',
+    openingDateSource: 'todaytix',
+    openingDate: '2026-12-01',
+    venue: 'Playwrights Horizons',
+  };
+  const candidate = {
+    title: 'Hole!',
+    openingDate: '2026-12-08',
+    openingDateSource: 'playbill',
+    venue: 'Playwrights Horizons',
+  };
+  const patch = computeShowReconciliation(existing, candidate);
+  assert.ok(patch, 'date drift should still be reconciled');
+  assert.equal('title' in patch, false);
+  assert.equal(existing.title, 'HOLE!');
+});

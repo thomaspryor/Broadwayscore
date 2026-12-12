@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-9254",
+  "planId": "a2f7a1de-2c09-4096-abd3-48fd23b85156",
+  "status": "pending",
+  "createdAt": "2026-12-12T18:17:50.066Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restyle HOLE! (Playwrights Horizons and Soho Theatre runs) in all caps, matching the producer's official styling",
+    "steps": [
+      "retitle-show",
+      "retitle-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "hole-off-broadway-2026",
+        "expectTitle": "Hole!",
+        "newTitle": "HOLE!",
+        "reason": "Official styling is all caps: Playwrights Horizons show page heading and Playbill season article both write HOLE!. TodayTix listing (discovery source) uses sentence case."
+      },
+      {
+        "type": "retitle-show",
+        "id": "hole-off-west-end-2026",
+        "expectTitle": "Hole!",
+        "newTitle": "HOLE!",
+        "reason": "Same American Sing-Song show (Soho Theatre run); producer and Playwrights Horizons style the title HOLE!."
+      }
+    ]
+  }
+}
