@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  diffShows, thinListings, hasDirector, changedFields, formatDate, people, assertSaneBaseline, parseSince, scrubSecrets,
+  diffShows, thinListings, hasDirector, THIN_HEADER, HEADER, changedFields, formatDate, people, assertSaneBaseline, parseSince, scrubSecrets,
 } = require('./lib/weekly-review-sheet.js');
 
 const show = (over = {}) => ({
@@ -151,15 +151,15 @@ test('thinListings: a fully listed show is not listed, a thin one says exactly w
 test('thinListings: only open and in-previews Broadway / Off-Broadway shows are checked', () => {
   const bare = { cast: [], creativeTeam: [] };
   const rows = thinListings([
-    show({ id: 'a', status: 'closed', ...bare }),
-    show({ id: 'b', status: 'upcoming', ...bare }),
-    show({ id: 'c', status: 'announced', ...bare }),
-    show({ id: 'd', category: 'west-end', ...bare }),
-    show({ id: 'e', localOnly: true, ...bare }),
-    show({ id: 'f', status: 'previews', ...bare }),
-    show({ id: 'g', category: 'off-broadway', ...bare }),
+    show({ id: 'a', title: 'Closed', status: 'closed', ...bare }),
+    show({ id: 'b', title: 'Upcoming', status: 'upcoming', ...bare }),
+    show({ id: 'c', title: 'Announced', status: 'announced', ...bare }),
+    show({ id: 'd', title: 'WestEnd', category: 'west-end', ...bare }),
+    show({ id: 'e', title: 'Local', localOnly: true, ...bare }),
+    show({ id: 'f', title: 'Previews', status: 'previews', ...bare }),
+    show({ id: 'g', title: 'OffBway', category: 'off-broadway', ...bare }),
   ]).rows.map((r) => r[0]);
-  assert.equal(rows.length, 2, rows.join());
+  assert.deepEqual(rows, ['Previews', 'OffBway']);
 });
 
 test('thinListings: a music or casting director does not count as the show director', () => {
@@ -181,4 +181,35 @@ test('thinListings: Broadway first, then previews before open, then the sparsest
   const { rows, counts } = thinListings(list, { max: 3 });
   assert.deepEqual(rows.map((r) => r[0]), ['Previews', 'Sparser', 'Open']);
   assert.deepEqual(counts, { thin: 4, shown: 3, overflow: 1 });
+});
+
+test('thinListings: a combined or odd director credit is read part by part', () => {
+  const d = (role, name = 'N') => hasDirector({ creativeTeam: [{ name, role }] });
+  assert.equal(d('Writer & Director'), true);
+  assert.equal(d('Director / Music Director'), true);
+  assert.equal(d('Creator, Director, Choreographer'), true);
+  assert.equal(d('Movement Director'), false);
+  assert.equal(d('Fight Director'), false);
+  assert.equal(d('Music Direction'), false);
+  assert.equal(d('Music Supervision & Direction'), false);
+  assert.equal(d('Director', ''), false, 'a credit with no name does not count');
+});
+
+test('thinListings: missing cast or creativeTeam fields count as zero, and the title breaks ties', () => {
+  const { rows } = thinListings([
+    show({ id: 'z', title: 'Zebra' }),
+    show({ id: 'a', title: 'Apple', cast: undefined, creativeTeam: undefined }),
+  ]);
+  assert.deepEqual(rows.map((r) => r[0]), ['Apple', 'Zebra']);
+  assert.match(rows[0][2], /^Thin listing: no cast listed, no director listed, no creative team listed$/);
+});
+
+test('thinListings: an empty or missing shows list is refused, not turned into an empty tab', () => {
+  assert.throws(() => thinListings([]), /no shows array/);
+  assert.throws(() => thinListings(undefined), /no shows array/);
+});
+
+test('THIN_HEADER only renames column C', () => {
+  assert.equal(THIN_HEADER[2], 'What looks thin');
+  assert.deepEqual(THIN_HEADER.filter((_, i) => i !== 2), HEADER.filter((_, i) => i !== 2));
 });

@@ -21,16 +21,23 @@ runbook. The owner reviews and sends the email: the task only drafts it.
 - `scripts/weekly-review-sheet.js --thin-listings --out=FILE`: lists open and previewing Broadway and
   Off-Broadway shows with fewer than 3 cast, no director, or fewer than 3 creative team members, in the same
   A-H row layout (capped at 150, `counts.overflow` says how many were left out). Reads `data/shows.json`
-  only, no history fetch.
+  only, no history fetch. It refuses a missing or empty shows list. Its `header` has column C =
+  "What looks thin" (write that, not the weekly header, to row 1 of the tab).
 
 ## Evergreen tabs
 
 - `Thin listings` (columns A-L like a weekly tab, but C is "What looks thin"). Built once from
   `--thin-listings`, not rebuilt weekly: she works through it at her own pace, and a rebuild would wipe her
-  answers. To refresh it later, add new shows at the bottom only and never touch rows she has answered.
+  answers. To refresh it later, run `--thin-listings` again and append only the shows whose Page link in
+  column B is not already on the tab (the link carries the show id), at the bottom, and never touch rows she
+  has answered. Raise `max` only if `counts.overflow` is above zero.
+  First build (done 2026-12-12): duplicate a weekly tab, clear `A2:L1000`, write `header` to row 1 and `rows`
+  to `A2:H`, keep the BOOLEAN checkbox on H and the Status dropdown on K.
 - `Casting news` (columns: A Show, B Page on the site, C What happened, D Who and which role, E Link to the
   announcement, F Date it takes effect, G Status, H Note from Tom). She adds rows at the bottom with a link.
   Row 2 is a grey example and is ignored (its Status starts with `Example`).
+  Before writing to any row in either evergreen tab or an older weekly tab, re-read that row: if the
+  volunteer changed it since you read it, start that row again. Never run this runbook twice at once.
 - Both sit at index 0 and 1, so new weekly tabs are inserted at index 2.
 
 ## Tab names are the checkpoint
@@ -48,11 +55,12 @@ ignored when reading the checkpoint.
    `data/shows.json` is still missing: never build a sheet from nothing.
 2. Sheets connector: list the tabs. Take the newest tab whose name matches the pattern above and build
    `--since` as an ISO UTC timestamp from its first part (pick the year so it is not in the future).
-   Read that tab, columns A-L, for step 6.
+   If no tab matches, stop and report: do not guess a date, and do not build a sheet.
 3. `node scripts/weekly-review-sheet.js --since=<timestamp> --out=<scratchpad>/rows.json`. If it exits
    non-zero, stop and report its message (a refused baseline means the history fetch is wrong, not that
    nothing changed).
-4. Zero rows: skip the tab and the email, say so in the report.
+4. Zero rows: skip the new tab and the email, but still do step 6 (her answers do not wait for a busy week),
+   and say so in the report.
 5. Build the tab so a failure never leaves a half tab as the checkpoint: `duplicateSheet` the newest
    finished weekly tab to index 2 (after the two evergreen tabs) named `TEMP build`, clear `A2:L1000`, write the rows to `A2:H`, `copyPaste`
    PASTE_FORMAT from row 2 down to the last row, `setDataValidation` BOOLEAN on column H. Only when all of
@@ -69,7 +77,9 @@ ignored when reading the checkpoint.
    - `Casting news`: every row from row 3 down where E (link) is filled and G (Status) is empty or
      `Working on it`. Open the link and confirm it with one independent source (the show's own site, Playbill
      or the theater). Verified: update the show's cast through the normal path, same live-on-site rule, then
-     set G. Not verifiable: G = `Working on it` and H asks for a better source. A row with no link is not
+     set G. Use the date in F: a replacement or new principal that starts in the future is not put on the
+     site before that date (G = `Working on it`, H says "waiting for <date>"); with no date, check the
+     announcement for one, and if it has none treat it as effective now. Not verifiable: G = `Working on it` and H asks for a better source. A row with no link is not
      checked: write in H that it needs one.
    Never copy an unverified claim into show data.
 7. Draft, never send, a Gmail message to the volunteer (the non-owner editor in the sheet's sharing list):

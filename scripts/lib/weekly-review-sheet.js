@@ -15,6 +15,9 @@ const HEADER = [
   'Your correction', 'Source for your correction', 'Status', 'Note from Tom',
 ];
 
+// Same columns, but column C names what is wrong rather than what changed (used by the Thin listings tab).
+const THIN_HEADER = HEADER.map((h, i) => (i === 2 ? 'What looks thin' : h));
+
 const SITE = 'https://broadwayscorecard.com/show/';
 const TYPES = { broadway: 'Broadway', 'off-broadway': 'Off-Broadway' };
 const LIVE_STATUSES = new Set(['open', 'previews', 'upcoming', 'announced']);
@@ -142,13 +145,16 @@ function diffShows(baseline, current, opts = {}) {
 }
 
 const DEFAULT_MAX_THIN = 150;
-// "Music Director", "Casting Director" and similar do not count as the show's director.
+// A credit counts as the show's director only when one of its parts is a plain "Director" / "Co-Director".
+// "Music Director", "Fight Director" and similar are other jobs. Combined credits ("Writer & Director",
+// "Director / Music Director") are split first, so a real director is not cancelled by a second credit.
 const SHOW_DIRECTOR = /\bdirector\b/i;
-const OTHER_DIRECTOR = /\b(music|musical|casting|associate|assistant|artistic|technical|production|executive)\s+director\b/i;
+const OTHER_DIRECTOR = /\b(music|musical|casting|associate|assistant|artistic|technical|production|executive|movement|fight|intimacy|dialect|voice|vocal|choral|dance|puppetry|creative)\s+director\b/i;
+const ROLE_PARTS = /\s*(?:\/|&|,|;|\band\b)\s*/i;
 
 function hasDirector(show) {
-  return (Array.isArray(show.creativeTeam) ? show.creativeTeam : [])
-    .some((p) => p && SHOW_DIRECTOR.test(p.role || '') && !OTHER_DIRECTOR.test(p.role || ''));
+  return (Array.isArray(show.creativeTeam) ? show.creativeTeam : []).some((p) => p && norm(p.name)
+    && String(p.role || '').split(ROLE_PARTS).some((part) => SHOW_DIRECTOR.test(part) && !OTHER_DIRECTOR.test(part)));
 }
 
 function countPhrase(n, noun) {
@@ -163,9 +169,12 @@ function countPhrase(n, noun) {
  * @returns {{rows: Array<Array<string|boolean>>, counts: {thin: number, shown: number, overflow: number}}}
  */
 function thinListings(shows, opts = {}) {
+  if (!Array.isArray(shows) || shows.length === 0) {
+    throw new Error('Current data has no shows array. Refusing to build an empty Thin listings tab.');
+  }
   const max = opts.max ?? DEFAULT_MAX_THIN;
   const found = [];
-  for (const show of shows || []) {
+  for (const show of shows) {
     if (!isListable(show) || (show.status !== 'open' && show.status !== 'previews')) continue;
     const castN = people(show.cast).length;
     const teamN = people(show.creativeTeam).length;
@@ -227,6 +236,6 @@ function scrubSecrets(text, token) {
 }
 
 module.exports = {
-  HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, hasDirector, changedFields, formatDate, people, isListable,
+  HEADER, THIN_HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, hasDirector, changedFields, formatDate, people, isListable,
   assertSaneBaseline, parseSince, scrubSecrets,
 };

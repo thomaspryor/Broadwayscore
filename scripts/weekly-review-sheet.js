@@ -23,7 +23,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 require('./lib/cli-help').exitOnHelp(module);
 const {
-  HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, assertSaneBaseline, parseSince, scrubSecrets,
+  HEADER, THIN_HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, assertSaneBaseline, parseSince, scrubSecrets,
 } = require('./lib/weekly-review-sheet');
 
 const LOOKBACK_DAYS = [3, 14, 60];
@@ -85,8 +85,8 @@ function runThinListings() {
   const { rows, counts } = thinListings(current.shows);
   const currentAsOf = (current._meta && current._meta.lastUpdated) || null;
   const out = arg('out');
-  if (out) fs.writeFileSync(out, JSON.stringify({ currentAsOf, header: HEADER, counts, rows }, null, 2));
-  console.log(JSON.stringify(out ? { currentAsOf, counts, out } : { currentAsOf, header: HEADER, counts, rows }));
+  if (out) fs.writeFileSync(out, JSON.stringify({ currentAsOf, header: THIN_HEADER, counts, rows }, null, 2));
+  console.log(JSON.stringify(out ? { currentAsOf, counts, out } : { currentAsOf, header: THIN_HEADER, counts, rows }));
 }
 
 function main() {
