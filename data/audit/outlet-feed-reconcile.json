@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T05:26:08.527Z",
+  "generatedAt": "2026-12-12T06:46:40.920Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -137,6 +137,21 @@
       "id": "tropical-secrets-regional-2026",
       "title": "Tropical Secrets",
       "openingDate": "2026-12-08"
+    },
+    {
+      "id": "rent-san-regional-2026",
+      "title": "Rent",
+      "openingDate": "2026-12-11"
+    },
+    {
+      "id": "elfton-regional-2026",
+      "title": "Elfton",
+      "openingDate": "2026-12-09"
+    },
+    {
+      "id": "alice-formerly-of-wonderland-regional-2026",
+      "title": "Alice, Formerly of Wonderland",
+      "openingDate": "2026-12-06"
     }
   ],
   "skipped": [
@@ -151,14 +166,18 @@
     {
       "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "a-very-scrumpy-holiday-carol-regional-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "alice-in-wonderland-regional-2026",
+      "reason": "no data/review-texts directory for this show"
     }
   ],
   "feedsChecked": 101,
   "feedsFailed": [
-    {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
-    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -176,9 +195,9 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1163,
+  "itemsScanned": 1177,
   "matchedGaps": 7,
-  "possibleGaps": 6,
+  "possibleGaps": 7,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -287,6 +306,15 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "rent-san-regional-2026",
+      "title": "Rent",
+      "level": "possible",
+      "outletId": "fairypoweredproductions",
+      "url": "https://fairypoweredproductions.com/nominations-announced-for-the-27th-annual-whatsonstage-awards/",
+      "headline": "NOMINATIONS ANNOUNCED FOR THE 27TH ANNUAL WHATSONSTAGE AWARDS",
+      "publishDate": "2026-12-10"
     },
     {
       "showId": "saigon-off-broadway-2026",
