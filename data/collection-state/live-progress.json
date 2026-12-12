@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-12T08:42:07.024Z",
-  "processed": 65,
-  "failed": 36,
-  "successRate": "64.4%",
+  "updatedAt": "2026-12-12T09:13:28.872Z",
+  "processed": 134,
+  "failed": 57,
+  "successRate": "70.2%",
   "tierBreakdown": {
-    "playwright": 48,
+    "playwright": 100,
     "amp": 1,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 7,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 4,
-    "archive": 10
+    "brightdata": 2,
+    "archiveToday": 6,
+    "archive": 19
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 7,
   "recentActivity": [
     {
       "t": "2026-12-12T08:11:11.977Z",
@@ -66,6 +66,17 @@
       "event": "bb-session",
       "session": "bfade595",
       "url": "https://www.chicagotribune.com/2026/11/23"
+    },
+    {
+      "t": "2026-12-12T09:11:09.267Z",
+      "event": "bb-session",
+      "session": "f373f4ca",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+    },
+    {
+      "t": "2026-12-12T09:11:10.213Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
     }
   ]
 }
