@@ -1,12 +1,16 @@
 {
   "processed": [
-    "a-christmas-carol-off-broadway-2026/south-london--unknown.json"
+    "the-rise-and-fall-of-little-voice-west-end-2026/theatreandtonic--unknown.json"
+  ],
+  "failed": [
+    "the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-off-broadway-2026/south-london--unknown.json"
+      "the-rise-and-fall-of-little-voice-west-end-2026/theatreandtonic--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +18,13 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-12T14:58:30.398Z",
-  "lastProcessed": "a-christmas-carol-off-broadway-2026/south-london--unknown.json",
+  "startTime": "2026-12-12T14:58:22.598Z",
+  "lastProcessed": "the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json",
   "log": []
 }
