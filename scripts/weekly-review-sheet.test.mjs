@@ -190,6 +190,9 @@ test('thinListings: a combined or odd director credit is read part by part', () 
   assert.equal(d('Creator, Director, Choreographer'), true);
   assert.equal(d('Movement Director'), false);
   assert.equal(d('Fight Director'), false);
+  assert.equal(d('Intimacy Director'), false);
+  assert.equal(d('Dialect Coach'), false);
+  assert.equal(d('Dialect Director & Director'), true);
   assert.equal(d('Music Direction'), false);
   assert.equal(d('Music Supervision & Direction'), false);
   assert.equal(d('Director', ''), false, 'a credit with no name does not count');
