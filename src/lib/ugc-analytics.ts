@@ -18,7 +18,7 @@
  */
 import { isStaleDeployError, reloadOnStaleDeploy } from './stale-deploy-reload';
 import { signInStartedProps, signInCompletedProps } from '@/lib/sign-in-event-props';
-import { isMissingAuthUserFk, isMissingProfileFk } from './missing-profile';
+import { fkReferencedTable, isMissingAuthUserFk, isMissingProfileFk } from './missing-profile';
 
 type Primitive = string | number | boolean | null;
 export type UgcProps = Record<string, Primitive | undefined>;
@@ -159,12 +159,16 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
   // ("Key (email)=(a@b.com) already exists"): it is PII, so it is never forwarded.
   const fnDetails = op.startsWith('functions ') && info.details ? info.details.slice(0, 200) : undefined;
   const code = info.code ?? (info.status != null ? String(info.status) : 'error');
+  // Foreign-key failures: which table the key is missing from (table name only, no key value), or 'none' when the
+  // response had no detail line. Without it a "23503" could not be told apart (BRO-9247).
+  const fkTable = info.code === '23503' ? (fkReferencedTable(info.details) ?? 'none') : undefined;
   phCapture('ugc_error', clean({
     op,
     error_code: code,
     http_status: info.status ?? null,
     error_message: (info.message || '').slice(0, 200),
     error_details: fnDetails,
+    fk_table: fkTable,
     path: window.location.pathname,
     ...extra,
   }));
@@ -182,7 +186,7 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
     err.name = 'UgcError';
     sentry.captureException(err, {
       tags: { ugc_op: op, ugc_code: code },
-      extra: { message: info.message, status: info.status ?? null, details: fnDetails ?? null, ...clean(extra) },
+      extra: { message: info.message, status: info.status ?? null, details: fnDetails ?? null, fk_table: fkTable ?? null, ...clean(extra) },
       fingerprint: ['ugc', op, code],
     });
   } catch {

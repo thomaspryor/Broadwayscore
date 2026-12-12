@@ -44,6 +44,7 @@ function ugcExtraLine(ev) {
   if (extra.message != null) parts.push(`message=${JSON.stringify(safeText(extra.message, 200))}`);
   if (extra.status != null) parts.push(`status=${safeText(extra.status, 10)}`);
   if (extra.details != null) parts.push(`details=${JSON.stringify(safeText(extra.details, 200))}`);
+  if (extra.fk_table != null) parts.push(`fk_table=${safeText(extra.fk_table, 60)}`);
   return parts.join(' ');
 }
 
