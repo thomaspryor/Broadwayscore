@@ -234,5 +234,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-12T18:05:06.836Z"
+  },
+  {
+    "conditionKey": "bd-circuit-breaker-web_unlocker2",
+    "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (9 of last 14 days)",
+    "description": "Zone web_unlocker2 billed 2597 requests today against a ceiling of 2450.\nBulk Bright Data calls are now skipped for the rest of the UTC day; opening-night flows keep their own allowance.\n27 show(s) are in an active opening window (tonight-focused) — bulk review collection for them is capped.\nTop attributed BD callers today: opening-night-poller.js (622), audit-show-review-gap.js (323), ingest-review-from-url.js (204).",
+    "severity": "critical",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T18:15:27.377Z"
   }
 ]
