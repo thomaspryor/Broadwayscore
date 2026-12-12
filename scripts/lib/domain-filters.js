@@ -497,8 +497,25 @@ function isFeatureSectionReviewPath(lowerPath) {
   return pathNamesReview(p) && !/round-?up/.test(p);
 }
 
+// Owner-approved one-off exceptions to the blocked-domain rule (BRO-9223). Each entry is one exact post
+// (host + path, no query, no trailing slash), never a domain: every other URL on the same host stays blocked.
+// Instagram is blocked because a post cannot be verified or archived; the owner chose to count this single
+// review for Tango After Dark (the-mo-must-go-on) as a favour to its director, not as a policy change.
+const OWNER_APPROVED_BLOCKED_URLS = new Set([
+  'instagram.com/p/dfwmeP0keaI'.toLowerCase(),
+]);
+
+function isOwnerApprovedBlockedUrl(url) {
+  try {
+    const u = new URL(url);
+    const key = (u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '')).toLowerCase();
+    return OWNER_APPROVED_BLOCKED_URLS.has(key);
+  } catch { return false; }
+}
+
 function isBlockedReviewUrl(url, opts) {
   try {
+    if (isOwnerApprovedBlockedUrl(url)) return false;
     const parsed = new URL(url);
     const hostname = parsed.hostname;
     if (isBlockedSocialHost(hostname, declaredHostsOpt(opts))
@@ -619,6 +636,8 @@ function isOverseasHost(url) {
 }
 
 module.exports = {
+  OWNER_APPROVED_BLOCKED_URLS,
+  isOwnerApprovedBlockedUrl,
   pathNamesReview,
   isFeatureSectionReviewPath,
   SOCIAL_DOMAINS,
