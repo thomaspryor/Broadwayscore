@@ -343,7 +343,14 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   const timedOut = new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs); });
   let got;
   try {
-    got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; } }), timedOut]);
+    // BRO-9196: ScrapingBee answers an occasional HTTP 500 and does not bill it, so asking once more costs nothing:
+    // retry once (same cap slot) while enough time is left. Any other failure keeps the single-ask behaviour.
+    const startedAt = now();
+    for (let tryNo = 0; tryNo < 2; tryNo++) {
+      let errStatus = null;
+      got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; }, onError: (err) => { errStatus = err && err.statusCode; } }), timedOut]);
+      if (got || skipped || errStatus !== 500 || timeoutMs - (now() - startedAt) < PROXY_MIN_MS) break;
+    }
   } catch (e) { got = null; } finally { clearTimeout(timer); }
   if (skipped) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
   if (got && got.timedOut) throw charged(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
