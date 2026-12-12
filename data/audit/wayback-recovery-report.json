@@ -1,22 +1,23 @@
 {
-  "totalCandidates": 27,
+  "totalCandidates": 11,
   "cdxFound": 4,
-  "cdxNotFound": 7,
-  "recovered": 4,
+  "cdxNotFound": 3,
+  "recovered": 3,
   "recoveredByTier": {
     "1": 0,
-    "2": 4,
-    "3": 0
+    "2": 0,
+    "3": 3
   },
   "recoveredByDomain": {
-    "backstage.com": 4
+    "sfchronicle.com": 1,
+    "theatermania.com": 2
   },
   "tooShort": 0,
   "garbage": 0,
   "wrongShow": 0,
   "archiveTodayRecovered": 0,
-  "errors": 16,
-  "notInArchive": 7,
+  "errors": 4,
+  "notInArchive": 3,
   "domainSkipped": 0,
   "circuitBrokenDomains": []
 }
