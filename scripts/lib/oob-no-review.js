@@ -59,7 +59,7 @@ function reviewCountsByShow(reviews) {
 function selectPollableShows(opened, now, opts = {}) {
   let counts = null;
   try {
-    const reviews = opts.reviews !== undefined ? opts.reviews : require(opts.reviewsPath || require('path').join(__dirname, '../../data/reviews.json')).reviews;
+    const reviews = opts.reviews !== undefined ? opts.reviews : JSON.parse(fs.readFileSync(opts.reviewsPath || path.join(__dirname, '../../data/reviews.json'), 'utf8')).reviews;
     if (!Array.isArray(reviews)) throw new Error('reviews.json has no reviews array');
     counts = reviewCountsByShow(reviews);
   } catch (e) {
