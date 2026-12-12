@@ -206,6 +206,8 @@ function main() {
     // BRO-9097: the driver's SB budget (scraper.js default 250/process, hit on Dec 10) also carries the capped Wayback
     // proxy lanes (exact lookups + ARCHIVE snapshot reads); each lane keeps its own daily cap.
     SB_CREDIT_BUDGET: process.env.SB_CREDIT_BUDGET || '2000',
+    // BRO-9244: the nightly's own proxy-lane daily counters, so a detached sweep cannot spend them first.
+    ARCHIVE_PROXY_LANE_TAG: process.env.ARCHIVE_PROXY_LANE_TAG || 'nightly',
   };
   const budget = parseInt(env.TIME_BUDGET_MIN, 10) || 90;
   const dryFlag = DRY ? ['--dry-run'] : [];

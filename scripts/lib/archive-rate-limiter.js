@@ -299,10 +299,21 @@ function snapshotProxyApplies(url, { env = process.env } = {}) {
   return u.hostname.toLowerCase() === WAYBACK && /^\/web\/\d{14}(?:[a-z]{2}_)?\/\S/.test(u.pathname + u.search);
 }
 /** Take one request from the lane's shared daily budget (<dir>/<host>.proxy.json {day, used}). Resolves {ok, used, cap}. */
+// BRO-9244: ARCHIVE_PROXY_LANE_TAG gives a caller its own daily counter (<host>.<tag>.proxy.json) under its own env cap,
+// so a long detached sweep can no longer drain the budget the nightly needs (Dec 12: snapshot lane 1500/1500 by 03:37Z,
+// nightly ARCHIVE 93/94 rate_limited). Lowercase, keep [a-z0-9-], max 24; empty = the shared untagged counter. Pure.
+function proxyLaneTag(env = process.env) {
+  return String((env && env.ARCHIVE_PROXY_LANE_TAG) || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+}
+/** The state key of a lane's daily counter for this caller. Pure. */
+function proxyBudgetKey(host, env = process.env) {
+  const tag = proxyLaneTag(env);
+  return tag ? `${host}.${tag}.proxy` : `${host}.proxy`;
+}
 async function takeProxyBudget(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
   const cap = proxyDailyCap(env, host);
   if (cap <= 0) return { ok: false, used: 0, cap };
-  return withState(`${host}.proxy`, (s) => {
+  return withState(proxyBudgetKey(host, env), (s) => {
     const day = new Date(now()).toISOString().slice(0, 10);
     const used = s.day === day ? (s.used || 0) : 0;
     if (used >= cap) return [null, { ok: false, used, cap }];
@@ -310,8 +321,8 @@ async function takeProxyBudget(host, { now = Date.now, dir = stateDir(), env = p
   }, { dir, now });
 }
 /** Give back a slot taken for a call that never reached the proxy (it skipped: breaker, budget, cooldown). */
-async function releaseProxyBudget(host, { now = Date.now, dir = stateDir() } = {}) {
-  return withState(`${host}.proxy`, (s) => {
+async function releaseProxyBudget(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
+  return withState(proxyBudgetKey(host, env), (s) => {
     const day = new Date(now()).toISOString().slice(0, 10);
     return s.day === day && s.used > 0 ? [{ day, used: s.used - 1 }, null] : [null, null];
   }, { dir, now });
@@ -359,10 +370,10 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
       extraSlot = true;
     }
   } catch (e) { got = null; } finally { clearTimeout(timer); }
-  if (skipped && extraSlot) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw charged(`proxy skipped on retry (${skipped})`); } // first request was made
-  if (skipped) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
+  if (skipped && extraSlot) { await releaseProxyBudget(host, { now, dir, env }).catch(() => {}); throw charged(`proxy skipped on retry (${skipped})`); } // first request was made
+  if (skipped) { await releaseProxyBudget(host, { now, dir, env }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
   if (got && got.timedOut) throw charged(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
-  const logUse = () => { try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ } };
+  const logUse = () => { try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, laneTag: proxyLaneTag(env) || null, pid: process.pid }) + '\n'); } catch { /* best effort */ } };
   if (isCc && got && got.status === 404) {
     if (!/no captures found/i.test(String(got.notFoundBody || '')) || /collinfo\.json/.test(String(url))) throw Object.assign(charged('proxy 404 without "No Captures" (not an empty answer)'), { noRetry: true });
     logUse();
@@ -373,4 +384,4 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   return got.content;
 }
 
-module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, PROXY_MIN_MS, proxyIndexFetch };
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };

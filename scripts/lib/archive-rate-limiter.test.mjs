@@ -332,3 +332,34 @@ test('BRO-9097: CC index proxy lane: own cap, body passes, only a "No Captures" 
     await assert.rejects(RL.proxyIndexFetch(EXACT, null, { fetchViaProxy: nf('No Captures found'), dir, env: { ARCHIVE_PROXY_DAILY_CAP: '3' } }), (e) => e.kind === 'proxy_unavailable' && !e.ccNoCaptures);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// BRO-9244: Dec 12 the detached sweep spent the shared snapshot counter (1500/1500 by 03:37Z) and the 06:30Z nightly got
+// 93/94 rate_limited. A tagged caller keeps its own counter; a release returns its slot to that counter only.
+test('a tagged caller has its own proxy counter that an exhausted shared counter cannot refuse', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    writeFileSync(path.join(dir, 'web.archive.org-snapshot.proxy.json'), JSON.stringify({ day, used: 1500 }));
+    const shared = { ARCHIVE_RATE_DIR: dir };
+    const nightly = { ARCHIVE_RATE_DIR: dir, ARCHIVE_PROXY_LANE_TAG: 'nightly' };
+    assert.equal((await RL.takeProxyBudget(RL.WAYBACK_SNAPSHOT_LANE, { dir, env: shared })).ok, false, 'shared counter is spent');
+    const got = await RL.takeProxyBudget(RL.WAYBACK_SNAPSHOT_LANE, { dir, env: nightly });
+    assert.deepEqual([got.ok, got.used], [true, 1]);
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'web.archive.org-snapshot.nightly.proxy.json'), 'utf8')).used, 1);
+    // proxyIndexFetch end to end: the tagged caller reaches the proxy, and a skip releases the TAGGED slot.
+    const body = await RL.proxyIndexFetch('https://web.archive.org/web/20100101000000/https://x.test/a', new Error('rl'), { dir, env: nightly, host: RL.WAYBACK_SNAPSHOT_LANE, timeoutMs: 10000, fetchViaProxy: async () => ({ content: 'ok-body', status: 200 }) });
+    assert.equal(body, 'ok-body');
+    await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/web/20100101000000/https://x.test/b', new Error('rl'), { dir, env: nightly, host: RL.WAYBACK_SNAPSHOT_LANE, timeoutMs: 10000, fetchViaProxy: async (u, o) => { o.onSkip('budget'); return null; } }), /proxy skipped/);
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'web.archive.org-snapshot.nightly.proxy.json'), 'utf8')).used, 2, 'skip gave its slot back to the tagged counter');
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'web.archive.org-snapshot.proxy.json'), 'utf8')).used, 1500, 'shared counter untouched');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('lane tag sanitizes, and a tag that sanitizes to empty uses the shared counter', () => {
+  assert.equal(RL.proxyLaneTag({ ARCHIVE_PROXY_LANE_TAG: 'Nightly' }), 'nightly');
+  assert.equal(RL.proxyLaneTag({ ARCHIVE_PROXY_LANE_TAG: '../x y_z' }), 'xyz');
+  assert.equal(RL.proxyLaneTag({ ARCHIVE_PROXY_LANE_TAG: 'a'.repeat(40) }).length, 24);
+  assert.equal(RL.proxyBudgetKey('web.archive.org', { ARCHIVE_PROXY_LANE_TAG: '../_' }), 'web.archive.org.proxy');
+  assert.equal(RL.proxyBudgetKey('web.archive.org', {}), 'web.archive.org.proxy');
+  assert.equal(RL.proxyBudgetKey('web.archive.org', { ARCHIVE_PROXY_LANE_TAG: 'nightly' }), 'web.archive.org.nightly.proxy');
+});
