@@ -37,3 +37,10 @@ test('archive keeps only Off-Off-Broadway toggle-tier shows short of the minimum
 test('off-off-broadway.js re-exports the same rule', () => {
   assert.equal(reExported, oobListingTier);
 });
+
+test('closed archive keeps a scored show short of 5 reviews, and drops an unscored regular one', async () => {
+  const { keepClosedInObArchive } = (await import('node:module')).createRequire(import.meta.url)('../../scripts/lib/oob-listing-tier');
+  assert.equal(keepClosedInObArchive({ hasCriticScore: true, offOffBroadway: false, reviewCount: 4, hasAudienceScore: false }), true);
+  assert.equal(keepClosedInObArchive({ hasCriticScore: false, offOffBroadway: false, reviewCount: 3, hasAudienceScore: true }), false);
+  assert.equal(keepClosedInObArchive({ hasCriticScore: false, offOffBroadway: true, reviewCount: 1, hasAudienceScore: false }), true);
+});
