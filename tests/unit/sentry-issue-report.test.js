@@ -69,5 +69,6 @@ test('summarizeEvent prints a UgcError server message (constraint name), masked'
   const out = summarizeEvent(ev);
   assert.match(out, /ugc extra: message="insert or update on table \\"watchlist\\" violates foreign key constraint \\"watchlist_user_id_fkey\\" :email" status=409/);
   assert.doesNotMatch(out, /a@b\.com/);
+  assert.match(ugcExtraLine({ tags: ev.tags, context: { message: 'x', details: 'Key (user_id)=(3f2b8c1e-1a2b-4c3d-9e8f-0123456789ab) is not present' } }), /Key \(user_id\)=\(:uuid\)/, 'user ids are masked');
   assert.equal(ugcExtraLine({ tags: [{ key: 'browser', value: 'x' }], context: { message: 'm' } }), '', 'non-UGC events print nothing');
 });

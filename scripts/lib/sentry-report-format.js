@@ -18,6 +18,7 @@ function safeText(s, max = 160) {
     .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, ':jwt')
     .replace(/\bBearer\s+\S+/gi, 'Bearer :redacted')
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, ':email')
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, ':uuid')
     .replace(/\s+/g, ' ')
     .slice(0, max);
 }

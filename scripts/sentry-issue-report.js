@@ -85,7 +85,7 @@ async function main() {
     // foreign keys) shows all of them, not just the latest (BRO-9247).
     if (only) {
       try {
-        const evs = await sentryGet(`/issues/${issue.id}/events/?full=true`, token);
+        const evs = await sentryGet(`/issues/${issue.id}/events/?full=true&limit=100`, token);
         const tally = new Map();
         for (const e of evs) {
           const line = ugcExtraLine(e);
@@ -98,7 +98,7 @@ async function main() {
           tally.set(line, cur);
         }
         if (tally.size) {
-          console.log(`  ugc extra across ${evs.length} recent event(s):`);
+          console.log(`  ugc extra across the newest ${evs.length} event(s):`);
           for (const [line, t] of [...tally].sort((a, b) => b[1].n - a[1].n)) {
             console.log(`    x${t.n} ${t.first}..${t.last}  ${line}`);
           }
