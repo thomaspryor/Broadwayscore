@@ -214,3 +214,11 @@ test('BRO-8803: mode switch and the Done-gate advisory', () => {
   assert.equal(doneGateLevelWarning(card(`RECHECK-AFTER: 2026-12-20 LEVEL: L1\nVERIFY: ${STRONG8803}`), now), null);
   assert.equal(doneGateLevelWarning(card('no stamp here'), now), null);
 });
+
+test('BRO-8803: a wrap-up naming what is still empty or Next: is unfinished, not L1 (BRO-9121 wording)', () => {
+  const cmd = 'node --test scripts/lib/off-off-broadway.test.mjs';
+  const c = card(`Mechanism live; data/venue-rooms.json is still empty. Next: fill rooms from the official pages. RECHECK-AFTER: ${FUTURE} VERIFY: ${cmd}`);
+  assert.equal(classifyRecheckLevel(c, { cmd, isSafe: () => true }).level, 'L3');
+  const done = card(`Mechanism live and rows filled from official pages. RECHECK-AFTER: ${FUTURE} VERIFY: ${cmd}`);
+  assert.equal(classifyRecheckLevel(done, { cmd, isSafe: () => true }).level, 'L1');
+});
