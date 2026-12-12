@@ -283,7 +283,18 @@ function evidenceStamp({ show, strategy, outcome, reason, priorState }) {
  * @param {object} a.state strategyState()
  * @returns {{ok:boolean, reason:string}}
  */
-function strategyEligibility({ strategy, show, review, gapClass, state }) {
+/**
+ * BRO-9259: one-off batches set GAP_FETCH_COOLDOWN_OVERRIDE=1 to skip the time cooldown between fetch tries
+ * (closedOld waits 30 days) for CLOSED shows only; max-attempt / abandoned caps still refuse. Off by default;
+ * the nightly never sets it. Pure.
+ */
+function fetchCooldownOverride(show, env = process.env) {
+  if (!env || env.GAP_FETCH_COOLDOWN_OVERRIDE !== '1' || !show) return false;
+  const lc = require('./review-guards').classifyLifecycle(show);
+  return lc === 'closedOld' || lc === 'closedRecent';
+}
+
+function strategyEligibility({ strategy, show, review, gapClass, state, env = process.env }) {
   const rg = require('./review-guards');
   // The block holds only while the newer writer's text is still substantive:
   // once it degrades to a stub, recovering at the url is worth trying again.
@@ -304,7 +315,7 @@ function strategyEligibility({ strategy, show, review, gapClass, state }) {
   }
   if (FETCH_STRATEGIES.has(strategy)) {
     const entry = state.evidenceAttempts ? { failureReason: state.lastPolicyReason, failureCount: state.evidenceAttempts } : null;
-    const v = rg.shouldRetryFetch(show, { fetchRetryAfter: state.retryAfter, fetchDiscoveryAbandoned: state.abandoned }, entry);
+    const v = rg.shouldRetryFetch(show, { fetchRetryAfter: fetchCooldownOverride(show, env) ? null : state.retryAfter, fetchDiscoveryAbandoned: state.abandoned }, entry);
     return { ok: v.shouldRetry, reason: v.reason };
   }
   if (strategy === 'URL_REDISCOVER') {
@@ -720,6 +731,7 @@ function isVanishedReviewFile(err, filePath) {
 }
 
 module.exports = {
+  fetchCooldownOverride,
   readReviewFollowingRename,
   landingRows,
   landingInfo,

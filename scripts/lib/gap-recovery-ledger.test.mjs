@@ -636,3 +636,40 @@ test('BRO-8276: unstamped successor lookup refuses unrelated or ambiguous record
   fs.writeFileSync(path.join(dir, key), '{broken');
   assert.equal(read(), null, 'a corrupt existing file still reopens');
 });
+
+// BRO-9259: one-off batches skip the 30-day closedOld fetch cooldown; caps still refuse; open shows and the default stay gated.
+test('GAP_FETCH_COOLDOWN_OVERRIDE skips the fetch cooldown for closed shows only, keeping the caps', () => {
+  const rg = require('./review-guards.js');
+  const s1 = L.evidenceStamp({ show: closedOld, strategy: 'ARCHIVE', outcome: 'no_evidence', reason: 'all_tiers_failed', priorState: null });
+  assert.ok(s1.retryAfter && Date.parse(s1.retryAfter) > NOW + 20 * DAY, 'closedOld sets a long cooldown');
+  const st1 = L.strategyState(L.indexRows([row({ outcome: 'no_evidence', reason: 'all_tiers_failed', ...s1 })]), KEY, 'ARCHIVE');
+  const on = { GAP_FETCH_COOLDOWN_OVERRIDE: '1' };
+  assert.deepEqual(L.strategyEligibility({ strategy: 'ARCHIVE', show: closedOld, review: {}, gapClass: 'PAYWALL_PAGE', state: st1, env: {} }), { ok: false, reason: 'cooldown' }, 'default: waits');
+  assert.equal(L.strategyEligibility({ strategy: 'ARCHIVE', show: closedOld, review: {}, gapClass: 'PAYWALL_PAGE', state: st1, env: on }).ok, true, 'override: tries now');
+  // closedRecent is also a closed show
+  const closedRecent = { id: 'cr', status: 'closed', openingDate: iso(NOW - 200 * DAY).slice(0, 10), closingDate: iso(NOW - 20 * DAY).slice(0, 10) };
+  assert.equal(rg.classifyLifecycle(closedRecent), 'closedRecent');
+  assert.equal(L.fetchCooldownOverride(closedRecent, on), true);
+  // an open show is never overridden
+  assert.equal(L.fetchCooldownOverride(openMature, on), false);
+  const s2 = L.evidenceStamp({ show: openMature, strategy: 'REFETCH_FREE', outcome: 'no_evidence', reason: 'all_tiers_failed', priorState: null });
+  const st2 = L.strategyState(L.indexRows([L.makeRow({ reviewKey: KEY, strategy: 'REFETCH_FREE', outcome: 'no_evidence', reason: 'all_tiers_failed', ...s2 })]), KEY, 'REFETCH_FREE');
+  assert.deepEqual(L.strategyEligibility({ strategy: 'REFETCH_FREE', show: openMature, review: {}, gapClass: 'BLOCKED', state: st2, env: on }), { ok: false, reason: 'cooldown' });
+  // caps still refuse under the override (closedOld lenient max reached)
+  const capped = Array.from({ length: 2 }, (_, i) => row({ ts: iso(NOW - (5 - i) * DAY), outcome: 'no_evidence', reason: 'all_tiers_failed', retryAfter: iso(NOW + 25 * DAY) }));
+  const e = L.strategyEligibility({ strategy: 'ARCHIVE', show: closedOld, review: {}, gapClass: 'PAYWALL_PAGE', state: L.strategyState(L.indexRows(capped), KEY, 'ARCHIVE'), env: on });
+  assert.equal(e.ok, false);
+  assert.match(e.reason, /max_retries|abandoned/);
+  // the driver's REFETCH_FREE collector gate: the same helper clears the file's fetchRetryAfter, never the cap
+  const review = { fetchRetryAfter: iso(NOW + 25 * DAY) };
+  const ff = { failureReason: 'all_tiers_failed', failureCount: 1 };
+  assert.equal(rg.shouldRetryFetch(closedOld, review, ff).reason, 'cooldown');
+  const cleared = L.fetchCooldownOverride(closedOld, on) ? { ...review, fetchRetryAfter: null } : review;
+  assert.equal(rg.shouldRetryFetch(closedOld, cleared, ff).shouldRetry, true);
+  assert.equal(L.fetchCooldownOverride(closedOld, {}), false, 'off by default');
+});
+
+test('the nightly never sets GAP_FETCH_COOLDOWN_OVERRIDE', () => {
+  const src = fs.readFileSync(new URL('../gap-recovery-nightly.js', import.meta.url), 'utf8');
+  assert.equal(/GAP_FETCH_COOLDOWN_OVERRIDE/.test(src), false);
+});

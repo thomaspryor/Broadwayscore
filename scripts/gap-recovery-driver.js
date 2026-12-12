@@ -143,7 +143,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       const ne = L.recentNonEvidence(ledgerIndex.get(reviewKey) || [], strategy);
       if (ne) return { ok: false, reason: 'non_evidence_cooldown' };
       if (strategy === 'REFETCH_FREE' && ffEntry) {
-        const g = collectorRefetchGate(rg.shouldRetryFetch(show, review, ffEntry));
+        const g = collectorRefetchGate(rg.shouldRetryFetch(show, L.fetchCooldownOverride(show) ? { ...review, fetchRetryAfter: null } : review, ffEntry)); // BRO-9259
         if (!g.ok) return g;
       }
       return e;
