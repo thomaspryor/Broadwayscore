@@ -23,4 +23,15 @@ function keepClosedOobInArchive(facts) {
   return !!facts.offOffBroadway && oobListingTier({ ...facts, hasCriticScore: false }) === 'toggle';
 }
 
-module.exports = { oobListingTier, keepClosedOobInArchive };
+/**
+ * Whether a closed Off-Broadway show short of the archive's 5-review minimum still ships in
+ * off-broadway-archive.json: the page would show its critic score (Off-Broadway's gate is lower
+ * than 5), or it is an Off-Off-Broadway show for the pill. Without the first case, 74 closed shows
+ * whose own pages show a score were missing from the closed list (BRO-9209).
+ * @param {{hasCriticScore: boolean, offOffBroadway: boolean, reviewCount: number, hasAudienceScore: boolean}} facts
+ */
+function keepClosedInObArchive(facts) {
+  return !!facts.hasCriticScore || keepClosedOobInArchive(facts);
+}
+
+module.exports = { oobListingTier, keepClosedOobInArchive, keepClosedInObArchive };

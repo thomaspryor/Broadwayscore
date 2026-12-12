@@ -16,6 +16,7 @@ const path = require('path');
 const { computeCriticScore: _computeRaw } = require('./compute-critic-score');
 const { loadReviewsWithBlog } = require('./load-reviews-with-blog');
 const { offOffBroadwayFor } = require('./off-off-broadway');
+const { hasEnoughReviews } = require('./min-reviews');
 
 const dataDir = path.join(__dirname, '../../data');
 const outputDir = path.join(__dirname, '../../public/data');
@@ -66,7 +67,7 @@ function getReviewYearNote(show, showReviews) {
  *   HIDDEN_LONDON_IDS-style hub exclusions in data-core.ts.
  * @param {number | ((show: object) => number)} [opts.minReviews=5] - minimum
  *   reviews for a closed show to be archived; a function resolves it per show.
- * @param {(show: object, facts: {reviewCount: number, hasAudienceScore: boolean, offOffBroadway: boolean}) => boolean} [opts.alsoInclude]
+ * @param {(show: object, facts: {reviewCount: number, hasCriticScore: boolean, hasAudienceScore: boolean, offOffBroadway: boolean}) => boolean} [opts.alsoInclude]
  *   - keeps a closed show that is short of minReviews (BRO-9209: Off-Off-Broadway toggle tier).
  */
 function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket, label, excludeIds, minReviews = 5, alsoInclude }) {
@@ -155,8 +156,8 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     if (!belongsToMarket(show)) return false;
     const showReviews = reviewsByShow[show.id] || [];
     if (showReviews.length >= minReviewsOf(show)) return true;
-    // BRO-9209: closed Off-Off-Broadway shows short of the minimum still ship when they have a
-    // review or an audience grade; the page lists them per oobListingTier (behind its pill unless scored).
+    // BRO-9209: a closed show short of the minimum can still ship via alsoInclude (a show the page
+    // would give a critic score, or an Off-Off-Broadway show behind the pill per oobListingTier).
     if (!alsoInclude) return false;
     // Count what the page will count (the scorer's reviewCount, none before the display cutoff),
     // so a kept show is never one the page then hides as having no review.
@@ -164,6 +165,8 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     const scored = openingYear < SCORE_DISPLAY_YEAR_CUTOFF ? null : computeCriticScore(showReviews, categoryOf(show));
     return !!(alsoInclude(show, {
       reviewCount: scored ? scored.reviewCount : 0,
+      // Same gate the list page applies before it shows a critic score (min-reviews.js).
+      hasCriticScore: !!scored && hasEnoughReviews(scored.reviewCount, categoryOf(show), (scored.tier1Count || 0) + (scored.tier2Count || 0)),
       hasAudienceScore: audienceFor(show).audienceCombinedScore !== null,
       offOffBroadway: !!offOffBroadwayFor(show, venueInfo, venueRooms),
     }));
