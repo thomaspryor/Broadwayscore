@@ -796,13 +796,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-12-11T18:34:00.909Z",
+      "lastSeen": "2026-12-12T17:26:57.304Z",
       "lastNotifiedAt": "2026-12-09T14:48:57.346Z",
       "lastSurfacedAt": "2026-12-09T14:48:57.346Z",
       "notifyCount": 18,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -59024,7 +59024,7 @@
       "linearIdentifier": null
     },
     "broadcast:never-sent:monument-west-end-2026:24h": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening-night email still not out: Monument",
       "firstSeen": "2026-12-11T18:33:54.032Z",
@@ -59034,7 +59034,8 @@
       "lastSurfacedAt": "2026-12-11T18:33:54.032Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-12T17:26:48.311Z"
     },
     "express-retry-still-thin:seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026": {
       "status": "open",
@@ -59385,6 +59386,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-12T17:27:10.076Z"
+    },
+    "broadcast:never-sent:the-rise-and-fall-of-little-voice-west-end-2026:24h": {
+      "status": "open",
+      "disposition": "human",
+      "title": "Opening-night email still not out: The Rise and Fall of Little Voice",
+      "firstSeen": "2026-12-12T17:26:48.346Z",
+      "incidentOpenedAt": "2026-12-12T17:26:48.346Z",
+      "lastSeen": "2026-12-12T17:26:48.346Z",
+      "lastNotifiedAt": "2026-12-12T17:26:48.346Z",
+      "lastSurfacedAt": "2026-12-12T17:26:48.346Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
