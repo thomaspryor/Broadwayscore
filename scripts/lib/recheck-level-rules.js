@@ -1,9 +1,9 @@
 /**
  * recheck-level-rules.js — what the three-level done rule (BRO-8797, plan BRO-8774 steps 4, 5, 7)
- * WOULD do with a re-checked card. SHADOW ONLY: the nightly recheck writes each verdict to its
- * ledger as a `recheck-level-shadow` row and acts on none of them. After 7 nights of rows the
- * would-close / would-route verdicts are compared with what really happened before any of this
- * is allowed to close or route a card.
+ * decides for a re-checked card. The nightly recheck writes each verdict to its ledger as a
+ * `recheck-level-shadow` row (mode field says whether it was enforced). Since BRO-8803 the parts
+ * that do not rest on the wording guess are ENFORCED (levelCloseBlock / levelHandoff below); the
+ * guessed L2/L3 verdicts are still logged only.
  *
  *   L1  its own check passing is the proof (the existing close path; recorded for the count).
  *   L2  close only on a run of the named workflow at or after the fix (the stamp comment's time)
@@ -18,7 +18,7 @@
 
 'use strict';
 
-const { recheckStampBlockFromCard, parseRecheckAfterFromCard, RECHECK_AFTER_RE } = require('./recheck-stamp.js');
+const { recheckStampBlockFromCard, parseRecheckAfterFromCard, parseRecheckLevel, RECHECK_AFTER_RE } = require('./recheck-stamp.js');
 const { classifyRecheckLevel, stampContext } = require('./recheck-level.js');
 
 const DAY = 86400000;
@@ -111,4 +111,72 @@ function decideLevelRule({ card, cmd = null, result = {}, now = Date.now(), isSa
   return { level, ...decideL3({ card, cmd, status, now }) };
 }
 
-module.exports = { decideLevelRule, decideL2, decideL3, namedWorkflow, stampWrittenMs, L3_ROUTE_AFTER_DAYS };
+// ---------------------------------------------------------------------------------------------
+// BRO-8803: applying the rule. After 15 nights of shadow rows (2026-12-05..12) only the parts that
+// do not rest on the wording guess are enforced (second-opinion: the guess is for counting):
+//   (a) a level the author WROTE on the stamp (`LEVEL: L2` / `LEVEL: L3`) whose rule did not say
+//       would-close;
+//   (b) a job-output check (RUN_EVIDENCE_CMD_RES) that passed less than 48h after the stamp: the
+//       output it read may predate the fix (BRO-8894 closed this way and was reopened).
+// Guessed L2/L3 verdicts stay logged only. RECHECK_LEVEL_RULES=off|shadow|on (repo variable,
+// default on) is the switch; RECHECK_AUTOCLOSE_DISABLED still stops every close.
+const LEVEL_RULE_MODES = Object.freeze(['off', 'shadow', 'on']);
+function levelRulesMode(env = process.env) {
+  const v = String(env.RECHECK_LEVEL_RULES || '').trim().toLowerCase();
+  return LEVEL_RULE_MODES.includes(v) ? v : 'on';
+}
+
+const LEVEL_BLOCK_PREFIX = 'level rule:';
+
+/**
+ * Why the level rule forbids closing this card tonight, or null. PURE.
+ * @param {{card:object, cmd:string|null, lv:object|null, now?:number}} o  lv: decideLevelRule's verdict
+ */
+function levelCloseBlock({ card, cmd = null, lv = null, now = Date.now() } = {}) {
+  const c = String(cmd || '').trim();
+  if (RUN_EVIDENCE_CMD_RES.some((re) => re.test(c))) {
+    const written = stampWrittenMs(card);
+    if (written != null && now - written < RUN_EVIDENCE_MAX_AGE_MS) {
+      return `${LEVEL_BLOCK_PREFIX} its check reads a scheduled job's output and the fix is under 48h old, so tonight's pass may have read a run from before the fix`;
+    }
+  }
+  const explicit = parseRecheckLevel(recheckStampBlockFromCard(card));
+  if (explicit === 'L2' || explicit === 'L3') {
+    if (!lv) return `${LEVEL_BLOCK_PREFIX} LEVEL: ${explicit} is written on the stamp but its rule could not be read tonight`;
+    if (lv.verdict !== 'would-close') return `${LEVEL_BLOCK_PREFIX} LEVEL: ${explicit} is written on the stamp and its rule says ${lv.verdict} (${lv.reason})`;
+  }
+  return null;
+}
+
+const NO_EVIDENCE_REASON_RE = /^(?:no workflow named on the card|cannot tell when the fix landed)$/;
+
+/**
+ * A hand-off the level rule asks for on a card the author stamped with a level, or null. PURE.
+ * Only a card the rule can never close on its own is handed off: a written L2 that names no
+ * workflow (or whose fix time is unknown), and a written L3 seven days past its date with no
+ * qualifying event. A failed run lookup is not one of them (it blocks tonight only).
+ */
+function levelHandoff({ card, lv } = {}) {
+  if (!card || !lv) return null;
+  const explicit = parseRecheckLevel(recheckStampBlockFromCard(card));
+  if (explicit === 'L2' && lv.verdict === 'unknown' && NO_EVIDENCE_REASON_RE.test(String(lv.reason || ''))) {
+    return { reason: 'level-no-evidence', why: `It is stamped LEVEL: L2 (closes only after a green run of its scheduled workflow on the fix) but ${lv.reason}, so the nightly run can never close it. Name the workflow next to the stamp (a .yml file name, or --workflow X on its check), or write LEVEL: L1 if its test alone proves the work.` };
+  }
+  if (explicit === 'L3' && lv.verdict === 'would-route') {
+    const owner = lv.route === 'owner';
+    return { reason: owner ? 'level-l3-owner' : 'level-l3-no-event', why: `It is stamped LEVEL: L3 (needs a live event) and ${lv.reason}. It is never closed by a timeout.${owner ? ' The stamp names a decision: ask the owner one plain DECISION NEEDED question (record-owner-answer.js), do not decide it for them.' : ' Check whether the event happened and close it with that evidence, or restamp it with the next real event date.'}` };
+  }
+  return null;
+}
+
+/** True while a written L3 card is under 7 days past its date: a failing check there is the event not having happened yet. */
+function explicitL3StillWaiting(card, now = Date.now()) {
+  if (parseRecheckLevel(recheckStampBlockFromCard(card)) !== 'L3') return false;
+  const due = parseRecheckAfterFromCard(card);
+  return due != null && now - due < L3_ROUTE_AFTER_DAYS * DAY;
+}
+
+module.exports = {
+  decideLevelRule, decideL2, decideL3, namedWorkflow, stampWrittenMs, L3_ROUTE_AFTER_DAYS,
+  levelRulesMode, levelCloseBlock, levelHandoff, explicitL3StillWaiting, LEVEL_BLOCK_PREFIX,
+};

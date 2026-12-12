@@ -1143,6 +1143,9 @@ jobs:
           RECHECK_HANDOFF_DISABLED: ${{ vars.RECHECK_HANDOFF_DISABLED }}
           RECHECK_REHANDOFF_DISABLED: ${{ vars.RECHECK_REHANDOFF_DISABLED }}
           RECHECK_BOT_RECEIPTS: ${{ vars.RECHECK_BOT_RECEIPTS }}
+          # BRO-8803: RECHECK_LEVEL_RULES (off|shadow|on, default on) arms the three-level close rule
+          # (written LEVEL stamps + 48h job-output freshness). `gh variable set RECHECK_LEVEL_RULES --body shadow` to stop it.
+          RECHECK_LEVEL_RULES: ${{ vars.RECHECK_LEVEL_RULES }}
           # BRO-3373: without this, fetchLinearRecheckCandidates's every call
           # fails auth (linear-client.js's getApiKey() throws with no key set)
           # — a ship-check review caught this BEFORE it shipped: the step

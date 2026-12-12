@@ -689,7 +689,10 @@ function isStrongAutoCloseCommand(cmd) {
  * @param {{card?:{stateType?:string,notes?:string,comments?:string[]}, target?:{skip?:string|null,verifyCmd?:string|null}, result?:{status?:string,detail?:string|null}}} o
  * @returns {{close:boolean, reason:string}}
  */
-function decideAutoClose({ card, target, result, now = new Date(), botReceipts = 'off' } = {}) {
+// BRO-8803: levelRule = { mode, lv } from the nightly (recheck-level-rules.js decideLevelRule). Absent
+// (other callers, older tests) = no level rule. Checked LAST so every older refusal keeps its reason
+// (recheck-handoff.js matches on those reasons).
+function decideAutoClose({ card, target, result, now = new Date(), botReceipts = 'off', levelRule = null } = {}) {
   const no = (reason) => ({ close: false, reason });
   if (!card || !target || !result) return no('missing card, target or result');
   if (target.skip) return no(`skipped: ${target.skip}`);
@@ -716,7 +719,7 @@ function decideAutoClose({ card, target, result, now = new Date(), botReceipts =
       if (!(noWork && botReceipts === 'on')) {
         const v = no('comments were added after the RECHECK-AFTER stamp comment');
         if (noWork) {
-          const alt = decideAutoClose({ card, target, result, now, botReceipts: 'on' });
+          const alt = decideAutoClose({ card, target, result, now, botReceipts: 'on', levelRule });
           v.botReceiptsWouldClose = alt.close;
           if (!alt.close) v.botReceiptsReason = alt.reason;
         }
@@ -729,6 +732,16 @@ function decideAutoClose({ card, target, result, now = new Date(), botReceipts =
   // BRO-8525: filed already passing (VERIFY-PREPASSED), so this pass is not proof the work was done.
   if (process.env.VERIFY_PREPASS_DONE_GATE !== 'advisory' && require('./verify-prepass-guard.js').isPrepassed(target.verifyCmd, [card.notes, ...(Array.isArray(card.comments) ? card.comments : [])])) {
     return no('VERIFY-PREPASSED: the command already passed before the work, so it is not evidence of the fix');
+  }
+  if (levelRule && levelRule.mode === 'on') {
+    const { levelCloseBlock, levelHandoff } = require('./recheck-level-rules.js');
+    const block = levelCloseBlock({ card, cmd: target.verifyCmd, lv: levelRule.lv || null, now: now.getTime() });
+    if (block) {
+      const v = no(block);
+      const h = levelHandoff({ card, lv: levelRule.lv || null });
+      if (h) v.levelHandoff = h;
+      return v;
+    }
   }
   return { close: true, reason: 'real test passed on fresh origin/main' };
 }

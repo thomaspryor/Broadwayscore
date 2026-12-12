@@ -111,4 +111,19 @@ function earlyCloseAllowed(card, { cmd = null, isSafe = () => false } = {}) {
   return classifyRecheckLevel(card, { cmd, isSafe, ignoreExplicit: true }).level === 'L1';
 }
 
-module.exports = { LEVELS, classifyRecheckLevel, levelForCard, l1EarlyEnabled, earlyCloseAllowed, stampContext, SCHEDULED_RE, LIVE_EVENT_RE, UNFINISHED_RE };
+/**
+ * linear-brain.js Done gate (advisory): a line when a card is closed before its RECHECK-AFTER date
+ * and its level says the wait mattered (L2 or L3). null otherwise. Never blocks a close.
+ */
+function doneGateLevelWarning(card, now = Date.now()) {
+  const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
+  const due = parseRecheckAfterFromCard(card);
+  if (due == null || due <= now) return null;
+  const lv = levelForCard(card);
+  if (lv.level === 'L1') return null;
+  const day = new Date(due).toISOString().slice(0, 10);
+  const what = lv.level === 'L2' ? 'a scheduled job still has to run on the fix' : 'a live event still has to happen';
+  return `closing before its RECHECK-AFTER ${day}; it reads as ${lv.level}${lv.explicit ? ' (written on the stamp)' : ''}: ${what} (${lv.reason}). Close only with evidence that it did.`;
+}
+
+module.exports = { doneGateLevelWarning, LEVELS, classifyRecheckLevel, levelForCard, l1EarlyEnabled, earlyCloseAllowed, stampContext, SCHEDULED_RE, LIVE_EVENT_RE, UNFINISHED_RE };

@@ -126,3 +126,91 @@ test('an early check never hands off or reopens a card before its date', () => {
   assert.equal(core.stampStillAhead(due), false);
   assert.equal(decideHandoff({ card: due, target: { skip: null, verifyCmd: cmd }, result: { status: 'fail' } }).reason, 'test-failed');
 });
+
+// ---------------------------------------------------------------------------------------------
+// BRO-8803: the level rule applied in the nightly close and hand-off, end to end through the real
+// decideAutoClose / decideHandoff (shadow data 2026-12-05..12: BRO-8894 closed on a 48h-fresh job
+// check while the rule said wait, and was reopened).
+const rules = require('./recheck-level-rules.js');
+const NOW8803 = new Date('2026-12-12T12:00:00Z');
+const STRONG8803 = 'node --test scripts/lib/foo.test.mjs';
+const JOB_CHECK = 'node scripts/check-health-row-absent.js --row-b64 eA';
+const stamped = (body, at, over = {}) => ({ id: 'BRO-1', name: 'Fix', status: 'Paused', stateType: 'backlog', notes: '', comments: [body], commentRecords: [{ body, createdAt: at }], ...over });
+const tgt = (verifyCmd) => ({ cardId: 'BRO-1', verifyCmd, skip: null, reason: null });
+const passed = { status: 'pass', detail: null };
+const lvFor = (card, cmd) => rules.decideLevelRule({ card, cmd, result: passed, now: NOW8803.getTime(), isSafe: () => true, runs: null });
+const close = (card, cmd, mode = 'on') => core.decideAutoClose({ card, target: tgt(cmd), result: passed, now: NOW8803, levelRule: { mode, lv: lvFor(card, cmd) } });
+
+test('BRO-8803: a job-output check passing under 48h after the stamp does not close (BRO-8894)', () => {
+  const fresh = stamped('Fixed. RECHECK-AFTER: 2026-12-11', '2026-12-11T20:00:00Z');
+  const v = close(fresh, JOB_CHECK);
+  assert.equal(v.close, false);
+  assert.match(v.reason, /^level rule: .*under 48h/);
+  // Shadow mode, or no level rule passed at all: the old close path, unchanged.
+  assert.equal(close(fresh, JOB_CHECK, 'shadow').close, true);
+  assert.equal(core.decideAutoClose({ card: fresh, target: tgt(JOB_CHECK), result: passed, now: NOW8803 }).close, true);
+  // 48h+ later the same pass read a run after the fix: it closes.
+  assert.equal(close(stamped('Fixed. RECHECK-AFTER: 2026-12-11', '2026-12-09T20:00:00Z'), JOB_CHECK).close, true);
+  // A fresh job check is just a wait: no hand-off.
+  assert.equal(decideHandoff({ card: fresh, target: tgt(JOB_CHECK), result: passed, closeVerdict: v, nowMs: NOW8803.getTime() }).handoff, false);
+});
+
+test('BRO-8803: guessed levels never block a close; only a WRITTEN level does', () => {
+  // Reads as L2 from wording ("nightly") with no workflow named: shadow says unknown, close still happens.
+  const guessed = stamped('Landed; the nightly run picks it up. RECHECK-AFTER: 2026-12-10', '2026-12-08T10:00:00Z');
+  assert.equal(lvFor(guessed, STRONG8803).verdict, 'unknown');
+  assert.equal(close(guessed, STRONG8803).close, true);
+  // Same card with LEVEL: L2 written: blocked, and handed to a worker to name the workflow.
+  const written = stamped('Landed; the nightly run picks it up. RECHECK-AFTER: 2026-12-10 LEVEL: L2', '2026-12-08T10:00:00Z');
+  const v = close(written, STRONG8803);
+  assert.equal(v.close, false);
+  assert.match(v.reason, /LEVEL: L2 is written/);
+  const h = decideHandoff({ card: written, target: tgt(STRONG8803), result: passed, closeVerdict: v, nowMs: NOW8803.getTime() });
+  assert.deepEqual([h.handoff, h.reason], [true, 'level-no-evidence']);
+  assert.match(h.why, /Name the workflow/);
+  // A written L2 whose run lookup failed (needsRuns, runs null) is blocked tonight but NOT handed off.
+  const named = stamped('Needs data-health-check.yml to run. RECHECK-AFTER: 2026-12-10 LEVEL: L2', '2026-12-08T10:00:00Z');
+  const lv = lvFor(named, STRONG8803);
+  assert.match(lv.reason, /could not list runs/);
+  const v2 = core.decideAutoClose({ card: named, target: tgt(STRONG8803), result: passed, now: NOW8803, levelRule: { mode: 'on', lv } });
+  assert.equal(v2.close, false);
+  assert.equal(v2.levelHandoff, undefined);
+  // ...and closes when the named workflow ran green after the fix.
+  const green = rules.decideLevelRule({ card: named, cmd: STRONG8803, result: passed, now: NOW8803.getTime(), isSafe: () => true, runs: [{ status: 'completed', conclusion: 'success', created_at: '2026-12-09T04:00:00Z', head_branch: 'main' }] });
+  assert.equal(core.decideAutoClose({ card: named, target: tgt(STRONG8803), result: passed, now: NOW8803, levelRule: { mode: 'on', lv: green } }).close, true);
+  // Level read failed (lv null) on a written level: blocked, never closed blind.
+  assert.equal(core.decideAutoClose({ card: written, target: tgt(STRONG8803), result: passed, now: NOW8803, levelRule: { mode: 'on', lv: null } }).close, false);
+});
+
+test('BRO-8803: a written L3 waits for its event, then is routed (never closed by timeout)', () => {
+  const recent = stamped('Needs opening night. RECHECK-AFTER: 2026-12-09 LEVEL: L3', '2026-12-01T10:00:00Z');
+  assert.equal(close(recent, STRONG8803).close, false);
+  // Its check failing in the first 7 days is the event not having happened: no hand-off.
+  const fail = { status: 'fail', detail: 'x' };
+  assert.equal(rules.explicitL3StillWaiting(recent, NOW8803.getTime()), true);
+  assert.equal(decideHandoff({ card: recent, target: tgt(STRONG8803), result: fail, nowMs: NOW8803.getTime() }).handoff, false);
+  // Seven days past its date: routed to a worker; owner wording routes to an owner question.
+  const old = stamped('Needs opening night. RECHECK-AFTER: 2026-12-01 LEVEL: L3', '2026-11-25T10:00:00Z');
+  const v = close(old, STRONG8803);
+  assert.equal(v.close, false);
+  assert.equal(v.levelHandoff.reason, 'level-l3-no-event');
+  assert.equal(decideHandoff({ card: old, target: tgt(STRONG8803), result: fail, nowMs: NOW8803.getTime() }).reason, 'test-failed');
+  const owner = stamped('Owner decision on the opening-night email. RECHECK-AFTER: 2026-12-01 LEVEL: L3', '2026-11-25T10:00:00Z');
+  assert.equal(close(owner, STRONG8803).levelHandoff.reason, 'level-l3-owner');
+  // A guessed L3 (wording only) with a failing check keeps the old immediate hand-off.
+  const guessedL3 = stamped('Needs opening night. RECHECK-AFTER: 2026-12-09', '2026-12-01T10:00:00Z');
+  assert.equal(decideHandoff({ card: guessedL3, target: tgt(STRONG8803), result: fail, nowMs: NOW8803.getTime() }).reason, 'test-failed');
+});
+
+test('BRO-8803: mode switch and the Done-gate advisory', () => {
+  assert.equal(rules.levelRulesMode({}), 'on');
+  assert.equal(rules.levelRulesMode({ RECHECK_LEVEL_RULES: 'Shadow' }), 'shadow');
+  assert.equal(rules.levelRulesMode({ RECHECK_LEVEL_RULES: 'off' }), 'off');
+  assert.equal(rules.levelRulesMode({ RECHECK_LEVEL_RULES: 'bogus' }), 'on');
+  const { doneGateLevelWarning } = require('./recheck-level.js');
+  const now = Date.parse('2026-12-12T12:00:00Z');
+  assert.match(doneGateLevelWarning(card(`RECHECK-AFTER: 2026-12-20 LEVEL: L2\nVERIFY: ${STRONG8803}`), now), /L2 \(written on the stamp\): a scheduled job/);
+  assert.equal(doneGateLevelWarning(card(`RECHECK-AFTER: 2026-12-01 LEVEL: L2\nVERIFY: ${STRONG8803}`), now), null); // date passed
+  assert.equal(doneGateLevelWarning(card(`RECHECK-AFTER: 2026-12-20 LEVEL: L1\nVERIFY: ${STRONG8803}`), now), null);
+  assert.equal(doneGateLevelWarning(card('no stamp here'), now), null);
+});

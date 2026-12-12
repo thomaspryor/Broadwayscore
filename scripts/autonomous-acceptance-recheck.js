@@ -64,7 +64,7 @@ const { selectRecheckTargets, summarize, decideAutoClose, describeResult, should
 // the frozen Notion mirror's leg (mirror froze 2026-08-20, CLAUDE.md §6).
 const { closeCardAfterPass } = require('./lib/recheck-autoclose.js');
 const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
-const { decideLevelRule } = require('./lib/recheck-level-rules.js');
+const { decideLevelRule, levelRulesMode, explicitL3StillWaiting } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
 const { pickFoldTarget, appendRouteBatch, foldExistingBatches, classifyBatchCards } = require('./lib/recheck-route-fold.js');
@@ -363,6 +363,8 @@ async function main(argv = process.argv.slice(2)) {
   const handoffOn = process.env.RECHECK_HANDOFF_DISABLED !== 'true';
   // BRO-8966: RECHECK_REHANDOFF_DISABLED=true stops only the second and third hand-off of a still-failing card.
   const rehandoff = process.env.RECHECK_REHANDOFF_DISABLED !== 'true';
+  // BRO-8803: RECHECK_LEVEL_RULES=off|shadow|on (repo variable, default on) arms the level close rule.
+  const levelMode = levelRulesMode();
   const maxCards = args.backlog ? MAX_CARDS_BACKLOG : MAX_CARDS;
   const limit = Math.min(Number(args.limit) || maxCards, maxCards);
   const runId = `recheck-${new Date().toISOString().replace(/[:.]/g, '-')}`;
@@ -713,20 +715,28 @@ async function main(argv = process.argv.slice(2)) {
       }, RECHECK_LEDGER_PATH);
       console.error(`[recheck] ${describeResult(r)}`);
 
-      // BRO-8797 (shadow, plan BRO-8774 step 7): what the three-level rule would do. Logged only;
-      // nothing below reads it. Never throws: a lookup failure is an 'unknown' row.
+      // BRO-8797 (plan BRO-8774 step 7): what the three-level rule decides. BRO-8803: with
+      // RECHECK_LEVEL_RULES=on (default) decideAutoClose enforces the written-level and 48h
+      // job-output parts (recheck-level-rules.js levelCloseBlock); guessed levels stay logged only.
+      // Never throws: a lookup failure is an 'unknown' verdict, a thrown classify is lv=null.
+      let lv = null;
       if (!t.rewatch && deadline - Date.now() >= MIN_REMAINING_MS_TO_START) {
         try {
-          const lv = await levelShadowFor({ card: cardsById.get(t.cardId), cmd: r.ranCmd || t.verifyCmd || null, result: r });
-          if (lv) ledger.appendEntry({ event: 'recheck-level-shadow', runId, cardId: t.cardId, level: lv.level, verdict: lv.verdict, reason: lv.reason, ...(lv.route ? { route: lv.route } : {}), ...(lv.workflow ? { workflow: lv.workflow } : {}), shadow: true }, RECHECK_LEDGER_PATH);
+          lv = await levelShadowFor({ card: cardsById.get(t.cardId), cmd: r.ranCmd || t.verifyCmd || null, result: r });
+          if (lv) ledger.appendEntry({ event: 'recheck-level-shadow', runId, cardId: t.cardId, level: lv.level, verdict: lv.verdict, reason: lv.reason, ...(lv.route ? { route: lv.route } : {}), ...(lv.workflow ? { workflow: lv.workflow } : {}), mode: levelMode, shadow: levelMode !== 'on' }, RECHECK_LEDGER_PATH);
         } catch (err) { console.error(`[recheck] level shadow skipped for ${t.cardId}: ${String(err && err.message).slice(0, 160)}`); }
       }
+      const levelRule = { mode: levelMode, lv };
 
       // BRO-6240: close a card whose real test just passed. Decision is pure
       // (decideAutoClose); the close goes through linear-brain's Done gate.
       if (autoclose && !t.rewatch && !r.skip && r.status === 'pass' && deadline - Date.now() >= MIN_REMAINING_MS_TO_START) {
-        const verdict = decideAutoClose({ card: cardsById.get(t.cardId), target: t, result: r, botReceipts });
+        const verdict = decideAutoClose({ card: cardsById.get(t.cardId), target: t, result: r, botReceipts, levelRule });
         if (!verdict.close) {
+          // BRO-8803: one row per enforced level block, so the reopen rate and any starvation can be measured.
+          if (/^level rule:/.test(verdict.reason)) {
+            try { ledger.appendEntry({ event: 'recheck-level-block', runId, cardId: t.cardId, reason: verdict.reason, ...(verdict.levelHandoff ? { handoff: verdict.levelHandoff.reason } : {}) }, RECHECK_LEDGER_PATH); } catch (err) { console.error(`[recheck] level block row not written for ${t.cardId}: ${String(err && err.message).slice(0, 160)}`); }
+          }
           keptOpen.push({ cardId: t.cardId, reason: verdict.reason, ...(verdict.botReceiptsWouldClose != null ? { botReceiptsWouldClose: verdict.botReceiptsWouldClose } : {}) });
           // BRO-8966 shadow: the hit count that decides when RECHECK_BOT_RECEIPTS goes 'on'.
           if (verdict.botReceiptsWouldClose != null) {
@@ -744,7 +754,7 @@ async function main(argv = process.argv.slice(2)) {
       // BRO-6853: a due card nothing above closed goes to a worker (decideHandoff is idempotent).
       if (handoffOn && !t.rewatch && handedOff.length < MAX_HANDOFFS && (!t.verifyCmd || deadline - Date.now() >= MIN_REMAINING_MS_TO_START)) {
         const card = cardsById.get(t.cardId);
-        const closeVerdict = !r.skip && r.status === 'pass' ? decideAutoClose({ card, target: t, result: r, botReceipts }) : null;
+        const closeVerdict = !r.skip && r.status === 'pass' ? decideAutoClose({ card, target: t, result: r, botReceipts, levelRule }) : null;
         const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff });
         if (h.handoff) {
           const out = await handoffCard({ identifier: t.cardId, why: h.why });
@@ -788,7 +798,8 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
-  const held = heldForOwner(results, cardsById);
+  // BRO-8803: a LEVEL: L3 card failing in its first 7 days past the date is waiting for its event, not broken.
+  const held = [...heldForOwner(results, cardsById), ...results.filter((x) => x && !x.skip && x.status === 'fail' && explicitL3StillWaiting(cardsById.get(x.cardId) || {})).map((x) => x.cardId)];
   await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue, markDuplicate: markBatchDuplicate }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });

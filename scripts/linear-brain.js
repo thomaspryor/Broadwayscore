@@ -534,6 +534,18 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       // gating (see linear-done-gate.js's header).
       // BRO-7132: a root-cause advisory, repeated as the last output line.
       let rootCauseNote = null;
+      // BRO-8797/8803 (advisory, never blocks): closing a card whose newest RECHECK-AFTER date is still
+      // ahead skips its wait. Name the level (same classifier as the nightly recheck) so the closer sees
+      // what is unproven: L2 = a scheduled job still has to run on the fix, L3 = a live event has to happen.
+      if (target && target.type === 'completed') {
+        try {
+          const lvWarn = require('./lib/recheck-level.js').doneGateLevelWarning({
+            name: issue.title || '', notes: issue.description || '',
+            comments: require('./lib/linear-dispatch.js').sortedCommentBodies(issue),
+          });
+          if (lvWarn) console.error(`⚠️  recheck-level (advisory) — ${issue.identifier}: ${lvWarn}`);
+        } catch { /* advisory only */ }
+      }
       if (target && target.type === 'completed') {
         const bypassReason =
           args.force && typeof args.force === 'string' && args.force.length >= 10 ? args.force : null;
