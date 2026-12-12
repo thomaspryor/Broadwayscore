@@ -66,7 +66,8 @@ function decide({ selfRunId, selfBranch = 'main', runs, jobsByRun }) {
  *     (uploading, not on Vercel yet; older wins so two runs never stop each other).
  * The caller then dispatches one follow-up run, whose gate holds it to the interval
  * and ships whatever this run carried. Urgent runs (opening-night reveals, /go-live-now),
- * code changes and fail-open reasons never stop. Missing data = no stop (fail open).
+ * fail-open reasons never stop. Code changes stop only with SHA containment proof.
+ * Missing data = no stop (fail open).
  */
 const ROUTINE_REDUNDANT_REASONS = ['content-changed', 'data-changed', 'staleness-backstop'];
 const IN_FLIGHT_STATES = new Set(['QUEUED', 'INITIALIZING', 'BUILDING']);
@@ -80,38 +81,44 @@ const CREATED_SLACK_MS = 5000;
 const hostOf = (u) => String(u || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 
 /** Pure: id of an older main run whose "Deploy to Production" step is running, else null. */
-function olderRunUploading({ selfRunId, runs, jobsByRun }) {
+function olderRunUploading({ selfRunId, runs, jobsByRun, matches = () => true }) {
   for (const r of runs || []) {
     if (!r || !(r.id < selfRunId) || r.head_branch !== 'main' || r.status !== 'in_progress') continue;
     const deploy = ((jobsByRun || {})[r.id] || []).find((j) => j && j.name === 'deploy');
     if (!deploy || deploy.status !== 'in_progress') continue;
     const step = (deploy.steps || []).find((s) => s && s.name === PASSED_STEP);
-    if (step && step.status === 'in_progress') return r.id;
+    if (step && step.status === 'in_progress' && matches(r)) return r.id;
   }
   return null;
 }
 
 /**
- * codeChanged must be the string 'false' (gate positively found no CODE_PATHS change vs the
- * live baseline); anything else never stops, so a code fix is never discarded.
+ * A code-changed run stops only when a qualifying deployment contains its head.
+ * Unknown code state, SHA or ancestry fails open. isAncestor must return true only on proof.
  * @returns {{stop: boolean, why: string}}
  */
-function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, jobsByRun, deployments, baselineUrl, baselineCreatedMs, nowMs = Date.now() }) {
+function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, jobsByRun, deployments, baselineUrl, baselineCreatedMs, headSha, isAncestor, nowMs = Date.now() }) {
   if (String(urgent) !== 'false') return { stop: false, why: `urgent=${urgent === undefined || urgent === '' ? 'unknown' : urgent}` };
-  if (!ROUTINE_REDUNDANT_REASONS.includes(reason)) return { stop: false, why: `reason=${reason || 'unknown'}` };
-  if (String(codeChanged) !== 'false') return { stop: false, why: `code-changed=${codeChanged === undefined || codeChanged === '' ? 'unknown' : codeChanged}` };
+  const codeRun = String(codeChanged) === 'true';
+  if (!ROUTINE_REDUNDANT_REASONS.includes(reason) && !(codeRun && reason === 'code-changed')) return { stop: false, why: `reason=${reason || 'unknown'}` };
+  if (!codeRun && String(codeChanged) !== 'false') return { stop: false, why: `code-changed=${codeChanged === undefined || codeChanged === '' ? 'unknown' : codeChanged}` };
+  const containsHead = (sha) => {
+    if (!/^[a-f0-9]{40}$/i.test(headSha || '') || !/^[a-f0-9]{40}$/i.test(sha || '')) return false;
+    if (headSha.toLowerCase() === sha.toLowerCase()) return true;
+    try { return typeof isAncestor === 'function' && isAncestor(headSha, sha) === true; } catch { return false; }
+  };
   const since = Number(baselineCreatedMs);
   const base = hostOf(baselineUrl);
   if (Array.isArray(deployments) && base && Number.isFinite(since) && since > 0) {
     const newer = deployments.find((d) => {
       if (!d || !hostOf(d.url) || hostOf(d.url) === base || !(Number(d.created) > since - CREATED_SLACK_MS)) return false;
       const state = String(d.state || d.readyState || '');
-      if (state === 'READY') return true;
-      return IN_FLIGHT_STATES.has(state) && nowMs - Number(d.created) <= IN_FLIGHT_MAX_AGE_MS;
+      const active = state === 'READY' || (IN_FLIGHT_STATES.has(state) && nowMs - Number(d.created) <= IN_FLIGHT_MAX_AGE_MS);
+      return active && (!codeRun || containsHead(d.meta && d.meta.githubCommitSha));
     });
     if (newer) return { stop: true, why: `newer-deployment ${newer.url} (${newer.state || newer.readyState})` };
   }
-  const up = selfRunId ? olderRunUploading({ selfRunId, runs, jobsByRun }) : null;
+  const up = selfRunId ? olderRunUploading({ selfRunId, runs, jobsByRun, matches: (r) => !codeRun || (!isPrewarm(r) && containsHead(r.head_sha)) }) : null;
   if (up) return { stop: true, why: `older-run-uploading ${up}` };
   return { stop: false, why: 'not-overtaken' };
 }

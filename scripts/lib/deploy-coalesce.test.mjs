@@ -81,7 +81,7 @@ test('BRO-8236: urgent runs (opening-night reveal, go-live-now) never stop', () 
     assert.equal(redundantRoutineDeploy(routine({ urgent, deployments })).stop, false, String(urgent));
   }
 });
-test('BRO-8236: code-changed and fail-open reasons never stop', () => {
+test('BRO-8236: code-changed without SHA proof and fail-open reasons never stop', () => {
   const deployments = [dep('other.vercel.app', T0 + 60e3)];
   for (const reason of ['code-changed', 'explicit-ship', 'no-baseline-fail-open', 'diff-error-fail-open', 'kill-switch', '', undefined]) {
     assert.equal(redundantRoutineDeploy(routine({ reason, deployments })).stop, false, String(reason));
@@ -120,7 +120,7 @@ test('BRO-8236 wiring: gate exports urgent + baseline, coalesce step reads them,
   assert.match(body, /dispatch failed, deploying/);
 });
 
-test('BRO-8236: a code change (or unknown code state) is never stopped, whatever the gate reason', () => {
+test('BRO-8236: code change without SHA proof or unknown code state never stops', () => {
   const deployments = [dep('other.vercel.app', T0 + 60e3)];
   for (const codeChanged of ['true', '', undefined, null]) {
     assert.equal(redundantRoutineDeploy(routine({ codeChanged, deployments })).stop, false, String(codeChanged));
@@ -145,4 +145,42 @@ test('BRO-8236: baseline url compares by host, so a https:// or trailing-slash b
   for (const baselineUrl of [`https://${BASE}`, `${BASE}/`, BASE.toUpperCase()]) {
     assert.equal(redundantRoutineDeploy(routine({ baselineUrl, deployments })).stop, false, baselineUrl);
   }
+});
+
+test('BRO-9194: a second code-changed run at the same head is stopped', () => {
+  const sha = 'a'.repeat(40);
+  const uploading = [{ name: 'deploy', status: 'in_progress', steps: [{ name: 'Deploy to Production', status: 'in_progress' }] }];
+  const verdict = redundantRoutineDeploy(routine({
+    reason: 'code-changed', codeChanged: 'true', headSha: sha,
+    runs: [run(10, { head_sha: sha })], jobsByRun: { 10: uploading },
+  }));
+  assert.equal(verdict.stop, true);
+});
+
+test('BRO-9194: a newer head is not stopped by an older in-flight head', () => {
+  const uploading = [{ name: 'deploy', status: 'in_progress', steps: [{ name: 'Deploy to Production', status: 'in_progress' }] }];
+  const verdict = redundantRoutineDeploy(routine({
+    reason: 'code-changed', codeChanged: 'true', headSha: 'b'.repeat(40),
+    runs: [run(10, { head_sha: 'a'.repeat(40) })], jobsByRun: { 10: uploading },
+    isAncestor: (base, head) => base === 'a'.repeat(40) && head === 'b'.repeat(40),
+  }));
+  assert.equal(verdict.stop, false);
+});
+
+test('BRO-9194: a descendant deploy covers the head, but missing proof fails open', () => {
+  const a = 'a'.repeat(40), b = 'b'.repeat(40);
+  const isAncestor = (base, head) => base === a && head === b;
+  const deployment = { ...dep('other.vercel.app', T0 + 60e3, 'BUILDING'), meta: { githubCommitSha: b } };
+  const input = routine({ reason: 'code-changed', codeChanged: 'true', headSha: a, deployments: [deployment], isAncestor });
+  assert.equal(redundantRoutineDeploy(input).stop, true);
+  assert.equal(redundantRoutineDeploy({ ...input, headSha: b, deployments: [{ ...deployment, meta: { githubCommitSha: a } }] }).stop, false);
+  assert.equal(redundantRoutineDeploy({ ...input, isAncestor: () => { throw new Error('unknown'); } }).stop, false);
+  assert.equal(redundantRoutineDeploy({ ...input, headSha: '' }).stop, false);
+});
+
+test('BRO-9194: gate passes its SHA and compares commit ancestry', () => {
+  const g = readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8');
+  assert.match(g, /headSha: process\.env\.GITHUB_SHA/);
+  assert.match(g, /compare\/\$\{key\}/);
+  assert.match(g, /isAncestor,/);
 });

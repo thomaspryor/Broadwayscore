@@ -63,11 +63,20 @@ async function main() {
     let deployments = null;
     try { deployments = await deploymentsSince(baselineCreatedMs); }
     catch (e) { console.log(`::warning::[redundant] Vercel lookup failed (${String(e.message).split('\n')[0]}), newer-deployment check skipped`); }
+    const ancestry = new Map();
+    const isAncestor = (base, head) => {
+      const key = `${base}...${head}`;
+      if (!ancestry.has(key)) ancestry.set(key, api(`repos/${repo}/compare/${key}`).status === 'ahead');
+      return ancestry.get(key);
+    };
     verdict = redundantRoutineDeploy({
       urgent: process.env.GATE_URGENT,
       reason: process.env.GATE_REASON,
       codeChanged: process.env.GATE_CODE_CHANGED,
       selfRunId,
+      headSha: process.env.GITHUB_SHA,
+      // Compare API works with the workflow's shallow checkout. Errors fail open.
+      isAncestor,
       runs: runs || [],
       jobsByRun,
       deployments,
