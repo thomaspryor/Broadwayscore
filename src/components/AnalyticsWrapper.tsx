@@ -10,6 +10,7 @@ import { gaInitScript } from '@/lib/analytics/ga-init-script';
 import GaLibraryOnInteraction from './GaLibraryOnInteraction';
 import { applyAnalyticsUser, flushUgcOutbox, reportStaleDeployReload } from '@/lib/ugc-analytics';
 import { installStaleDeployReload } from '@/lib/stale-deploy-reload';
+import { isRobotSignals } from '@/lib/ads';
 import { sampledForReplay } from '@/lib/analytics/replay-sample';
 import { isTruncatedChunkError } from '@/lib/analytics/truncated-chunk-error';
 
@@ -187,6 +188,9 @@ export default function AnalyticsWrapper() {
   // Filters out browser extension noise so only real site errors are reported
   useEffect(() => {
     if (!SENTRY_DSN) return;
+    // Our own e2e/visual-QA runs hit production with mocked failures and fake
+    // users; their errors are not reader errors (BRO-9261).
+    if (isRobotSignals({ webdriver: navigator.webdriver, userAgent: navigator.userAgent })) return;
 
     let idleId: number | undefined;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;

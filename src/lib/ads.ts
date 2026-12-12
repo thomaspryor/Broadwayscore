@@ -61,6 +61,18 @@ export interface AutomationSignals {
   cookie?: string;
 }
 
+/**
+ * Pure: is this a test/audit robot (webdriver flag or a headless/auditor user
+ * agent)? Unlike isAutomatedSignals, ignores the ?noads / bwsc_noads opt-outs,
+ * which real readers can carry. Used to keep our own Playwright runs against
+ * production out of Sentry (BRO-9261: 14 of 23 events in the Dec 4-11 weekly
+ * report were e2e specs' simulated failures and fake test users).
+ */
+export function isRobotSignals({ webdriver, userAgent }: Pick<AutomationSignals, 'webdriver' | 'userAgent'>): boolean {
+  if (webdriver === true) return true;
+  return !!userAgent && AUTOMATION_UA_RE.test(userAgent);
+}
+
 /** Pure: do these browser signals mean automation (or an opted-out viewer)? */
 export function isAutomatedSignals({ webdriver, userAgent, search, cookie }: AutomationSignals): boolean {
   if (webdriver === true) return true;
