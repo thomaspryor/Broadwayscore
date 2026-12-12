@@ -1,40 +1,21 @@
 {
-  "generatedAt": "2026-12-11T22:17:18.663Z",
-  "total": 302,
-  "armedCount": 288,
-  "refusedCount": 14,
+  "generatedAt": "2026-12-12T20:58:24.713Z",
+  "total": 309,
+  "armedCount": 298,
+  "refusedCount": 11,
   "byKind": {
-    "no-command": 2,
-    "shape": 11,
+    "shape": 10,
     "no-section": 1
   },
   "refused": [
     {
-      "id": "BRO-9223",
-      "name": "Add Mo Must Go On (Instagram) 4-star review to Tango After Dark as one-off exception",
+      "id": "BRO-9243",
+      "name": "App release coordination (read and comment before dispatching an app release)",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9223/add-mo-must-go-on-instagram-4-star-review-to-tango-after-dark-as-one",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-11T22:17:16.058Z"
-    },
-    {
-      "id": "BRO-9222",
-      "name": "Weekly volunteer review sheet: generator script + Monday routine + first real sheet for Isabella",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9222/weekly-volunteer-review-sheet-generator-script-monday-routine-first",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-11T22:17:09.776Z"
-    },
-    {
-      "id": "BRO-9214",
-      "name": "App release lessons: earlier Maestro evidence, copy-proof phone tests, hold-branch drift, OTA fingerprint guard",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9214/app-release-lessons-earlier-maestro-evidence-copy-proof-phone-tests",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test tests/unit/maestro-copy-exists.test.mjs (app repo))",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9243/app-release-coordination-read-and-comment-before-dispatching-an-app",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/linear-brain.js get BRO-9214)",
       "kind": "shape",
-      "createdAt": "2026-12-11T17:56:34.748Z"
+      "createdAt": "2026-12-12T16:28:03.707Z"
     },
     {
       "id": "BRO-9172",
@@ -62,15 +43,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: cd /home/user/BroadwayScorecard-app && npm run test:unit)",
       "kind": "shape",
       "createdAt": "2026-12-11T02:03:21.048Z"
-    },
-    {
-      "id": "BRO-9159",
-      "name": "failed-fetches.json keeps entries superseded by a later successful fetch (492 incomplete + 1361 complete files)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9159/failed-fetchesjson-keeps-entries-superseded-by-a-later-successful",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: a node one-liner over failed-fetches.json counting entries whose file textFetchedAt > lastFailedAt reports 0 (or only en)",
-      "kind": "shape",
-      "createdAt": "2026-12-11T00:47:00.988Z"
     },
     {
       "id": "BRO-9155",
@@ -104,7 +76,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=61403dbdb1,fd16b73cb3,a2793900b4,99c360833e,675bd25c08,acdc8da)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=38ae92fbd6,c022c295e0,f50e00ed79,a13b83ff52,68d6ab7b6e,02b10f6)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
     },
@@ -137,19 +109,64 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 123,
-    "checked": 123,
+    "total": 126,
+    "checked": 126,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-9220",
-      "name": "Owner gets asked for the same visual yes repeatedly: make UI approval one ask per change",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9220/owner-gets-asked-for-the-same-visual-yes-repeatedly-make-ui-approval",
-      "cmd": "node --test scripts/lib/visual-approval-once.test.mjs",
+      "id": "BRO-9260",
+      "name": "Add Grammy Best Musical Theater Album to Awards Scorecard (reader request)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9260/add-grammy-best-musical-theater-album-to-awards-scorecard-reader",
+      "cmd": "node --test tests/unit/grammy-musical-theater-album.test.mjs",
       "missingPaths": [
-        "scripts/lib/visual-approval-once.test.mjs"
+        "tests/unit/grammy-musical-theater-album.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9258",
+      "name": "Fix Rope's 5-hour runtime; root-cause Show Score runtime parser; flag runtimes over 3.5h",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9258/fix-ropes-5-hour-runtime-root-cause-show-score-runtime-parser-flag",
+      "cmd": "node --test scripts/lib/show-score-runtime-parser.test.mjs",
+      "missingPaths": [
+        "scripts/lib/show-score-runtime-parser.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9257",
+      "name": "Submission auto-reply: say plainly when a link is a social post we cannot verify",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9257/submission-auto-reply-say-plainly-when-a-link-is-a-social-post-we",
+      "cmd": "node --test scripts/lib/submission-social-reject.test.mjs",
+      "missingPaths": [
+        "scripts/lib/submission-social-reject.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9242",
+      "name": "iOS app: PostHog key typo drops every TestFlight event since build 105",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9242/ios-app-posthog-key-typo-drops-every-testflight-event-since-build-105",
+      "cmd": "node --test scripts/lib/posthog-key-validation.test.mjs",
+      "missingPaths": [
+        "scripts/lib/posthog-key-validation.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9239",
+      "name": "Check iOS app size and cold start after recent changes",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9239/check-ios-app-size-and-cold-start-after-recent-changes",
+      "cmd": "test -f scripts/measure-ios-app.test.mjs",
+      "missingPaths": [
+        "scripts/measure-ios-app.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9228",
+      "name": "Sentry error: UgcError: UGC insert seen_unrated failed (XX000)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9228/sentry-error-ugcerror-ugc-insert-seen-unrated-failed-xx000",
+      "cmd": "npx tsx --test tests/unit/sentry-7890961636.test.mjs",
+      "missingPaths": [
+        "tests/unit/sentry-7890961636.test.mjs"
       ]
     },
     {
@@ -159,15 +176,6 @@
       "cmd": "node --test tests/unit/score-box-size-parity.test.js",
       "missingPaths": [
         "tests/unit/score-box-size-parity.test.js"
-      ]
-    },
-    {
-      "id": "BRO-9210",
-      "name": "App Store: send 1.1.1 store listing to Apple from current main (owner chose A)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9210/app-store-send-111-store-listing-to-apple-from-current-main-owner",
-      "cmd": "node --test scripts/lib/verify-app-store-listing.test.mjs",
-      "missingPaths": [
-        "scripts/lib/verify-app-store-listing.test.mjs"
       ]
     },
     {
@@ -195,24 +203,6 @@
       "cmd": "node --test scripts/account-retention-health-check.test.mjs",
       "missingPaths": [
         "scripts/account-retention-health-check.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9169",
-      "name": "Social videos: skip a show whose audience grade jumped 2+ letters in 48h (grade-stability guard)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9169/social-videos-skip-a-show-whose-audience-grade-jumped-2-letters-in-48h",
-      "cmd": "node --test scripts/lib/grade-stability-guard.test.mjs",
-      "missingPaths": [
-        "scripts/lib/grade-stability-guard.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9111",
-      "name": "App show page: match phone website (compact lottery/box office/profitability cards, show-more, other phone-web changes)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9111/app-show-page-match-phone-website-compact-lotterybox",
-      "cmd": "node --test tests/unit/show-page-phone-web-parity.test.mjs",
-      "missingPaths": [
-        "tests/unit/show-page-phone-web-parity.test.mjs"
       ]
     },
     {
@@ -321,15 +311,6 @@
       "cmd": "node --test scripts/seed-data-freshness.test.mjs",
       "missingPaths": [
         "scripts/seed-data-freshness.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7696",
-      "name": "Account-capture housekeeping: dead pop-up paths, mislabelled sign-in events, follow banner shown to signed-in users",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7696/account-capture-housekeeping-dead-pop-up-paths-mislabelled-sign-in",
-      "cmd": "node --test tests/unit/account-capture-housekeeping.test.mjs",
-      "missingPaths": [
-        "tests/unit/account-capture-housekeeping.test.mjs"
       ]
     },
     {
