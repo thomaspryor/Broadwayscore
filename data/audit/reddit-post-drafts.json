@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-12T13:44:16.463Z"
+    "lastRun": "2026-12-12T19:52:03.876Z"
   },
   "drafts": {
     "fish-off-broadway-2026": {
@@ -4073,7 +4073,7 @@
       "url": "https://broadwayscorecard.com/show/hole-off-broadway",
       "notability": 26,
       "createdAt": "2026-12-09T02:21:42.232Z",
-      "status": "ready",
+      "status": "posted",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
       "title": "Reviews are in for Hole! 82/100 from 11 critics, for a two-person musical about a butt plug",
@@ -4094,7 +4094,11 @@
       "reminderAt": "2026-12-12T05:23:33.815Z",
       "emailedScore": 82,
       "emailedReviewCount": 11,
-      "updateCount": 5
+      "updateCount": 5,
+      "postedAt": "2026-12-12T18:26:29.000Z",
+      "postedUrl": "https://www.reddit.com/r/Broadway/comments/1yjab2a/critics_are_getting_behind_hole/",
+      "postedSubreddit": "Broadway",
+      "postedScore": 1
     },
     "imitation-of-life-off-broadway-2026": {
       "showId": "imitation-of-life-off-broadway-2026",
@@ -4200,33 +4204,33 @@
       "showTitle": "The Rise and Fall of Little Voice",
       "market": "west-end",
       "subreddit": "TheWestEnd",
-      "score": 86,
-      "reviewCount": 15,
+      "score": 85,
+      "reviewCount": 17,
       "url": "https://westendscorecard.com/show/the-rise-and-fall-of-little-voice-west-end",
-      "notability": 71,
+      "notability": 72,
       "createdAt": "2026-12-11T13:52:22.449Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for The Rise and Fall of Little Voice. 86/100 from 15 critics, and even the one mixed review says Mills makes it sing",
-      "body": "It opened at the Dorfman Theatre, and I found 15 reviews: 8 raves, 6 positive, 1 mixed, zero negative. Audiences are at a B (across Mezzanine and Show Score).\n\nhttps://westendscorecard.com/show/the-rise-and-fall-of-little-voice-west-end\n\nIt's nearly all about Francesca Mills. Dominic Cavendish at The Telegraph called it \"simply phenomenal acting.\" The one mixed review, Sam Marlowe at The Stage, called it a \"roaring, ramshackle play\" but still said \"Mills makes it sing.\" And The Guardian wrote \"You forgive the tired humour and feel held in the blast of these earnest emotions by the end.\"\n\nSo the play itself shows its age a bit, which I GET for something from 1992. Sounds like Mills makes up for it.\n\nI haven't seen this one yet, and I'm pretty keen. Anyone seen it?",
-      "why": "Leads with the 86 and a hook that fits the reviews (even the lone mixed review praises Mills), then lets three short quotes carry the post and ends with a real question.",
-      "expectedPushback": "\"Of course the National's revival gets rave reviews, critics always go easy on the NT, and a B from audiences says it's not that great.\"",
-      "suggestedReply": "Ha, fair, the audience grade is a notch lower than the critics, and it's only 25 ratings so far. I just like seeing both side by side, and I'm curious which camp I'd land in.",
+      "title": "Reviews are in for The Rise and Fall of Little Voice. 85/100 from 17 critics, and zero negative reviews!",
+      "body": "I found 17 reviews: 9 raves, 7 positive, 1 mixed, zero negative. It just opened at the Dorfman, and audiences are at a B (across Mezzanine and Show Score).\n\nhttps://westendscorecard.com/show/the-rise-and-fall-of-little-voice-west-end\n\nAlmost every review is about Francesca Mills. Dominic Cavendish at The Telegraph called it \"simply phenomenal acting.\" The Guardian said you \"forgive the tired humour\" and still feel held by the end. Even the one mixed review, Sam Marlowe at The Stage, called it a \"roaring, ramshackle play\" but says Mills makes it sing.\n\nSo a few people find the play itself a bit dated, but hardly anyone has a bad word for her.\n\nI haven't seen this one yet, and am desperate to. Anyone seen it?",
+      "why": "It leads with the show and the number, then adds a hook (zero negative reviews, with nearly every review pointing at one performance), and the quotes carry the post in Tom's casual, curious voice.",
+      "expectedPushback": "\"A B from audiences versus an 85 from critics, so are the critics just out of touch again?\"",
+      "suggestedReply": "Ha, maybe a little! Only 25 audience ratings are in so far, so I'd take that B with a pinch of salt. The Critic Score is just a weighted average of the published reviews, and the quotes are the more interesting part anyway.",
       "personalLines": [
-        "I haven't seen this one yet, and now I'm desperate to.",
-        "Haven't seen it yet, but I'm pretty keen after reading these.",
-        "Still undecided on this one, but the reviews have me leaning yes."
+        "I haven't seen this one yet, and am desperate to.",
+        "I haven't seen this one yet, but the reviews have me very curious.",
+        "I haven't seen this one yet, and I'm still undecided on whether it's for me."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice.+86%2F100+from+15+critics%2C+and+even+the+one+mixed+review+says+Mills+makes+it+sing&text=It+opened+at+the+Dorfman+Theatre%2C+and+I+found+15+reviews%3A+8+raves%2C+6+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AIt%27s+nearly+all+about+Francesca+Mills.+Dominic+Cavendish+at+The+Telegraph+called+it+%22simply+phenomenal+acting.%22+The+one+mixed+review%2C+Sam+Marlowe+at+The+Stage%2C+called+it+a+%22roaring%2C+ramshackle+play%22+but+still+said+%22Mills+makes+it+sing.%22+And+The+Guardian+wrote+%22You+forgive+the+tired+humour+and+feel+held+in+the+blast+of+these+earnest+emotions+by+the+end.%22%0A%0ASo+the+play+itself+shows+its+age+a+bit%2C+which+I+GET+for+something+from+1992.+Sounds+like+Mills+makes+up+for+it.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice.+86%2F100+from+15+critics%2C+and+even+the+one+mixed+review+says+Mills+makes+it+sing&text=It+opened+at+the+Dorfman+Theatre%2C+and+I+found+15+reviews%3A+8+raves%2C+6+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AIt%27s+nearly+all+about+Francesca+Mills.+Dominic+Cavendish+at+The+Telegraph+called+it+%22simply+phenomenal+acting.%22+The+one+mixed+review%2C+Sam+Marlowe+at+The+Stage%2C+called+it+a+%22roaring%2C+ramshackle+play%22+but+still+said+%22Mills+makes+it+sing.%22+And+The+Guardian+wrote+%22You+forgive+the+tired+humour+and+feel+held+in+the+blast+of+these+earnest+emotions+by+the+end.%22%0A%0ASo+the+play+itself+shows+its+age+a+bit%2C+which+I+GET+for+something+from+1992.+Sounds+like+Mills+makes+up+for+it.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen.+Anyone+seen+it%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice.+85%2F100+from+17+critics%2C+and+zero+negative+reviews%21&text=I+found+17+reviews%3A+9+raves%2C+7+positive%2C+1+mixed%2C+zero+negative.+It+just+opened+at+the+Dorfman%2C+and+audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AAlmost+every+review+is+about+Francesca+Mills.+Dominic+Cavendish+at+The+Telegraph+called+it+%22simply+phenomenal+acting.%22+The+Guardian+said+you+%22forgive+the+tired+humour%22+and+still+feel+held+by+the+end.+Even+the+one+mixed+review%2C+Sam+Marlowe+at+The+Stage%2C+called+it+a+%22roaring%2C+ramshackle+play%22+but+says+Mills+makes+it+sing.%0A%0ASo+a+few+people+find+the+play+itself+a+bit+dated%2C+but+hardly+anyone+has+a+bad+word+for+her.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice.+85%2F100+from+17+critics%2C+and+zero+negative+reviews%21&text=I+found+17+reviews%3A+9+raves%2C+7+positive%2C+1+mixed%2C+zero+negative.+It+just+opened+at+the+Dorfman%2C+and+audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AAlmost+every+review+is+about+Francesca+Mills.+Dominic+Cavendish+at+The+Telegraph+called+it+%22simply+phenomenal+acting.%22+The+Guardian+said+you+%22forgive+the+tired+humour%22+and+still+feel+held+by+the+end.+Even+the+one+mixed+review%2C+Sam+Marlowe+at+The+Stage%2C+called+it+a+%22roaring%2C+ramshackle+play%22+but+says+Mills+makes+it+sing.%0A%0ASo+a+few+people+find+the+play+itself+a+bit+dated%2C+but+hardly+anyone+has+a+bad+word+for+her.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-12T13:47:08.280Z",
-      "reminderAt": "2026-12-12T13:47:08.280Z",
-      "emailedScore": 86,
-      "emailedReviewCount": 15,
-      "updateCount": 4
+      "emailedAt": "2026-12-12T19:54:16.425Z",
+      "reminderAt": "2026-12-12T19:54:16.425Z",
+      "emailedScore": 85,
+      "emailedReviewCount": 17,
+      "updateCount": 5
     },
     "divine-beyond-the-flamingos-off-broadway-2026": {
       "showId": "divine-beyond-the-flamingos-off-broadway-2026",
