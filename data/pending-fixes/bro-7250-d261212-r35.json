@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261212-r35",
   "planId": "7845505b-e5b8-4809-a209-f2ea1d4c4f32",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-12T05:59:50.527Z",
   "submitter": {
     "name": null,
@@ -347,5 +347,69 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-12T06:05:02.891Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-balusters-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jake-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added titans-a-city-symphony-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added king-james-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-death-of-meyerhold-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added looking-for-justice-in-all-the-wrong-places-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-very-scrumpy-holiday-carol-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rent-san-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-obligation-with-victor-talmadge-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added unhappily-married-in-valencia-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added based-on-a-totally-true-story-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
