@@ -1,0 +1,64 @@
+{
+  "issueNumber": "bro-8467j",
+  "planId": "7beb7268-50e0-4149-8eb0-3e525703bf30",
+  "status": "applied",
+  "createdAt": "2026-11-29T04:54:13.628Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8467: date regional reviews from the single date in their own text (batch j)",
+    "steps": [
+      "when-there-are-nine-regional-2022/wttw--hedy-weiss.json: publishDate",
+      "women-beware-women-regional-2024/thefourthwalsh--katy-walsh.json: publishDate",
+      "women-of-soul-regional-2022/wttw--hedy-weiss.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "when-there-are-nine-regional-2022/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-17",
+        "description": "when-there-are-nine-regional-2022/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "women-beware-women-regional-2024/thefourthwalsh--katy-walsh.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-30",
+        "description": "women-beware-women-regional-2024/thefourthwalsh--katy-walsh.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "women-of-soul-regional-2022/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-06",
+        "description": "women-of-soul-regional-2022/wttw--hedy-weiss.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T05:42:17.860Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-there-are-nine-regional-2022/wttw--hedy-weiss.json publishDate: null -> \"2022-02-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "women-beware-women-regional-2024/thefourthwalsh--katy-walsh.json publishDate: null -> \"2024-04-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "women-of-soul-regional-2022/wttw--hedy-weiss.json publishDate: null -> \"2022-02-06\""
+    }
+  ],
+  "executedIn": "ci"
+}

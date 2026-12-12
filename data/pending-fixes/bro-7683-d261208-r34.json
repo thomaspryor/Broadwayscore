@@ -1,0 +1,92 @@
+{
+  "issueNumber": "bro-7683-d261208-r34",
+  "planId": "cbc4bc2a-b294-4e7a-8312-a6f536822be3",
+  "status": "applied",
+  "createdAt": "2026-12-08T00:19:08.788Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7683: 2 hub productions reviewed on BroadwayWorld",
+    "steps": [
+      "add henchmen-regional-2026 (BroadwayWorld review 2026-12-06)",
+      "add big-fish-regional-2026 (BroadwayWorld review 2026-12-06)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add henchmen-regional-2026 (BroadwayWorld review 2026-12-06)",
+        "show": {
+          "id": "henchmen-regional-2026",
+          "title": "Henchmen",
+          "slug": "henchmen-regional-2026",
+          "venue": "Bramble Arts Loft, Chicago, IL",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-06",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-13",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "chicago-il",
+          "discoveredAt": "2026-12-08",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
+          ],
+          "images": {
+            "poster": "/images/shows/henchmen-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/henchmen-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add big-fish-regional-2026 (BroadwayWorld review 2026-12-06)",
+        "show": {
+          "id": "big-fish-regional-2026",
+          "title": "Big Fish",
+          "slug": "big-fish-regional-2026",
+          "venue": "Broadwater Theatre, Hollywood, CA",
+          "status": "open",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-06",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-13",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "los-angeles-ca",
+          "discoveredAt": "2026-12-08",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+          ],
+          "images": {
+            "poster": "/images/shows/big-fish-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/big-fish-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T00:24:45.199Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added henchmen-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added big-fish-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

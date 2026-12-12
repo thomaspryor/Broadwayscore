@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Mac-lane drain (BRO-8997). MAC-ONLY cards (BRO-6080/BRO-8925) are skipped by every cloud
+         picker on purpose. The wide Mac drain (com.broadwayscore.linear-drain-parked) was retired on
+         2026-10-25 (BRO-6216) for a cloud drain that moves cards to Todo for CLOUD workers, so the
+         Mac lane had no taker and grew to 25+ cards. This job runs only the Mac lane:
+
+           node scripts/linear-drain-parked.js with the mac-lane flag
+
+         One card per tick, at most 2 drain jobs alive, the drain's 20-a-day cap, headless on this Mac
+         (linear-next mac-headless). Picks: scripts/lib/mac-lane-drain.js (test beside it).
+
+         Hourly at :07 from 09:07 to 22:07 Mac time (launchd reads local time). Installed by
+         checkout-sync (scripts/lib/mac-launchd-installer.js) within a tick of reaching main.
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscore.mac-lane-drain
+         Kill:       launchctl bootout gui/$(id -u)/com.broadwayscore.mac-lane-drain  (or LINEAR_NEXT_DISABLED=1)
+         Retire for good: list the label in config/mac-retired.json. -->
+    <key>Label</key>
+    <string>com.broadwayscore.mac-lane-drain</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-c</string>
+        <string>cd /Users/tompryor/Broadwayscore &amp;&amp; SYNC_TAG=mac-lane-drain bash scripts/lib/sync-audit-checkout.sh &amp;&amp; set -a &amp;&amp; source .env &amp;&amp; set +a &amp;&amp; exec node scripts/linear-drain-parked.js --mac-lane</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>10</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>11</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>16</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>7</integer></dict>
+        <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>7</integer></dict>
+    </array>
+    <key>StandardOutPath</key>
+    <string>/tmp/mac-lane-drain-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/mac-lane-drain-launchd.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Users/tompryor/.local/bin</string>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-7894",
+  "planId": "5fa047dc-f93c-45f0-8734-b199127421d3",
+  "status": "applied",
+  "createdAt": "2026-12-11T06:29:09.226Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7894: Westminster Extra Speculations review (dated Thursday 12th November, 7 days after the Marylebone Theatre opening, names this cast: Janie Dee, Jolyon Coy) is of the current run; verifier misread the dates. Clear the wrongProduction hold",
+    "steps": [
+      "speculations-off-west-end-2026/westminsterextra--unknown.json: wrongProductionManualClear"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "speculations-off-west-end-2026/westminsterextra--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "speculations-off-west-end-2026/westminsterextra--unknown.json: wrongProductionManualClear"
+      }
+    ]
+  },
+  "executedAt": "2026-12-11T07:27:55.413Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "speculations-off-west-end-2026/westminsterextra--unknown.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

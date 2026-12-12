@@ -1,0 +1,839 @@
+{
+  "generatedAt": "2026-12-08T00:49:59.399Z",
+  "naivePages": 2,
+  "settlingHours": 24,
+  "totals": {
+    "shows": 5,
+    "excluded": [],
+    "undatedCandidates": 7,
+    "truthUrls": 39,
+    "scopedUrls": 4,
+    "naiveUrls": 7,
+    "onDiskUrls": 33,
+    "newFromNaive": 5,
+    "perArm": {
+      "naive-p0": {
+        "found": 2,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.051
+      },
+      "naive-p1": {
+        "found": 5,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.128
+      },
+      "onDisk": {
+        "found": 33,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.846
+      },
+      "scoped-q0": {
+        "found": 1,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.026
+      },
+      "scoped-q1": {
+        "found": 4,
+        "queries": 4,
+        "failed": 0,
+        "recall": 0.103
+      },
+      "scoped-q2": {
+        "found": 0,
+        "queries": 1,
+        "failed": 0,
+        "recall": 0
+      }
+    },
+    "perFamily": {
+      "naive": {
+        "found": 7,
+        "arms": 2,
+        "failed": 0,
+        "recall": 0.179
+      },
+      "onDisk": {
+        "found": 33,
+        "arms": 1,
+        "failed": 0,
+        "recall": 0.846
+      },
+      "scoped": {
+        "found": 4,
+        "arms": 3,
+        "failed": 0,
+        "recall": 0.103
+      }
+    },
+    "byCategory": {
+      "off-broadway": {
+        "shows": 1,
+        "truthUrls": 1,
+        "families": {
+          "naive": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 1
+          },
+          "onDisk": {
+            "found": 0,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0
+          },
+          "scoped": {
+            "found": 0,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0
+          }
+        }
+      },
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 36,
+        "families": {
+          "naive": {
+            "found": 5,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.139
+          },
+          "onDisk": {
+            "found": 33,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.917
+          },
+          "scoped": {
+            "found": 3,
+            "arms": 3,
+            "failed": 0,
+            "recall": 0.083
+          }
+        }
+      },
+      "regional": {
+        "shows": 2,
+        "truthUrls": 2,
+        "families": {
+          "naive": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.5
+          },
+          "onDisk": {
+            "found": 0,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0
+          },
+          "scoped": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.5
+          }
+        }
+      }
+    },
+    "scopedRecall": 0.103,
+    "naiveRecall": 0.179
+  },
+  "shows": [
+    {
+      "showId": "big-fish-regional-2026",
+      "title": "Big Fish",
+      "market": "regional",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "Big Fish Broadwater Theatre, Hollywood, CA review",
+      "counts": {
+        "truth": 1,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0,
+        "censusPlusDisk": 0
+      },
+      "newFromNaive": [
+        "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+      ],
+      "missedByCensus": [
+        "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Big Fish\" Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Big Fish\" review broadwater",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+          "page": 0,
+          "geo": "us",
+          "raw": 6,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+          "page": 1,
+          "geo": "us",
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "henchmen-regional-2026",
+      "title": "Henchmen",
+      "market": "regional",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "Henchmen Bramble Arts Loft, Chicago, IL review",
+      "counts": {
+        "truth": 1,
+        "scoped": 1,
+        "naive": 0,
+        "onDisk": 0
+      },
+      "recall": {
+        "scoped": 1,
+        "naive": 0,
+        "onDisk": 0,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Henchmen\" Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Henchmen\" review bramble",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+          "page": 0,
+          "geo": "us",
+          "raw": 5,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+          "page": 1,
+          "geo": "us",
+          "raw": 5,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
+      "market": "off-broadway",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+      "counts": {
+        "truth": 1,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0,
+        "censusPlusDisk": 0
+      },
+      "newFromNaive": [
+        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+      ],
+      "missedByCensus": [
+        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+          "page": 0,
+          "geo": "us",
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+          "page": 1,
+          "geo": "us",
+          "raw": 4,
+          "accepted": 1,
+          "urls": [
+            "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
+      "market": "off-west-end",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "gb",
+      "naiveQuery": "Stick Man Bloomsbury Theatre review",
+      "counts": {
+        "truth": 23,
+        "scoped": 3,
+        "naive": 5,
+        "onDisk": 20
+      },
+      "recall": {
+        "scoped": 0.13,
+        "naive": 0.217,
+        "onDisk": 0.87,
+        "censusPlusDisk": 0.87
+      },
+      "newFromNaive": [
+        "https://www.wandermum.co.uk/stick-man-theatre-review/",
+        "https://mumsclub.co.uk/stick-man-theatre-review/",
+        "https://minitravellers.co.uk/stick-man-live-on-stage"
+      ],
+      "missedByCensus": [
+        "https://www.timeout.com/london/theatre/stick-man-review",
+        "https://www.wandermum.co.uk/stick-man-theatre-review/",
+        "https://mumsclub.co.uk/stick-man-theatre-review/",
+        "https://minitravellers.co.uk/stick-man-live-on-stage",
+        "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/",
+        "https://www.bestoftheatre.co.uk/blog/post/wills-mercado-sam-makepeace-beach-stick-man-london-sheffield",
+        "https://www.britishtheatreguide.info/reviews/stick-man-leicester-squar-10895",
+        "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-theatre-on-2026-12-03-10-30",
+        "https://www.dailyecho.co.uk/news/18105881.review-stick-man-berry-theatre/",
+        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
+        "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/stick-man-leicester-square-theatre-london-4-5-6269029.html",
+        "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
+        "https://www.manchestereveningnews.co.uk/whats-on/family-kids-news/review-stick-man-lowry-theatre-15493678",
+        "https://quayslife.com/reviews/stick-man/",
+        "https://www.thestar.co.uk/whats-on/julia-donaldson-stick-man-the-montgomery-theatre-sheffield-review-9490145",
+        "https://susanelkin.co.uk/articles/stick-man-susan-elkin-reviews/",
+        "https://www.thestage.co.uk/reviews/stick-man-review-at-leicester-square-theatre-london",
+        "https://www.timeout.com/london/theatre/stick-man-2",
+        "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Stick Man\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Stick Man\" review bloomsbury",
+          "page": 0,
+          "geo": null,
+          "raw": 4,
+          "accepted": 3,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
+            "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
+            "https://theatreandtonic.co.uk/blog/interview-stick-man-wills-mercado"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q2",
+          "query": "\"Stick Man\" Donaldson review",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Stick Man Bloomsbury Theatre review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 6,
+          "accepted": 1,
+          "urls": [
+            "https://www.timeout.com/london/theatre/stick-man-review"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Stick Man Bloomsbury Theatre review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 4,
+          "accepted": 4,
+          "urls": [
+            "https://www.wandermum.co.uk/stick-man-theatre-review/",
+            "https://mumsclub.co.uk/stick-man-theatre-review/",
+            "https://minitravellers.co.uk/stick-man-live-on-stage",
+            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 20,
+          "accepted": 20,
+          "urls": [
+            "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/",
+            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
+            "https://www.bestoftheatre.co.uk/blog/post/wills-mercado-sam-makepeace-beach-stick-man-london-sheffield",
+            "https://www.britishtheatreguide.info/reviews/stick-man-leicester-squar-10895",
+            "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-theatre-on-2026-12-03-10-30",
+            "https://www.dailyecho.co.uk/news/18105881.review-stick-man-berry-theatre/",
+            "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
+            "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
+            "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/stick-man-leicester-square-theatre-london-4-5-6269029.html",
+            "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
+            "https://www.manchestereveningnews.co.uk/whats-on/family-kids-news/review-stick-man-lowry-theatre-15493678",
+            "https://quayslife.com/reviews/stick-man/",
+            "https://www.thestar.co.uk/whats-on/julia-donaldson-stick-man-the-montgomery-theatre-sheffield-review-9490145",
+            "https://susanelkin.co.uk/articles/stick-man-susan-elkin-reviews/",
+            "https://theatreandtonic.co.uk/blog/interview-stick-man-wills-mercado",
+            "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
+            "https://www.thestage.co.uk/reviews/stick-man-review-at-leicester-square-theatre-london",
+            "https://www.timeout.com/london/theatre/stick-man-review",
+            "https://www.timeout.com/london/theatre/stick-man-2",
+            "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
+      "market": "off-west-end",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "gb",
+      "naiveQuery": "Pinocchio - Globe Globe Theatre review",
+      "counts": {
+        "truth": 13,
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 13
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 1,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
+        "https://www.allthatdazzles.co.uk/post/review-pinocchio-watermill-theatre",
+        "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Shakespeares-Globe-20261207",
+        "https://www.jackstage.co.uk/post/pinocchio-review-shakespeare-s-globe-theatre-london",
+        "https://www.londonboxoffice.co.uk/news/post/pinocchio-shakespeares-globe-review",
+        "https://londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
+        "https://readaboutstuff.com/2026/12/06/review-pinocchio-shakespeares-globe-london/",
+        "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
+        "https://theatreandtonic.co.uk/blog/pinocchio-at-shakespeares-globe-london-review",
+        "https://www.thereviewshub.com/26-pinocchio-shakespeares-globe-london-2/",
+        "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+        "https://www.theupcoming.co.uk/2026/12/06/pinocchio-at-shakespeares-globe-theatre-review-2/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Pinocchio - Globe\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Pinocchio - Globe\" review globe",
+          "page": 0,
+          "geo": null,
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Pinocchio - Globe Globe Theatre review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 5,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Pinocchio - Globe Globe Theatre review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 13,
+          "accepted": 13,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
+            "https://www.allthatdazzles.co.uk/post/review-pinocchio-watermill-theatre",
+            "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Shakespeares-Globe-20261207",
+            "https://www.jackstage.co.uk/post/pinocchio-review-shakespeare-s-globe-theatre-london",
+            "https://www.londonboxoffice.co.uk/news/post/pinocchio-shakespeares-globe-review",
+            "https://londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+            "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
+            "https://readaboutstuff.com/2026/12/06/review-pinocchio-shakespeares-globe-london/",
+            "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
+            "https://theatreandtonic.co.uk/blog/pinocchio-at-shakespeares-globe-london-review",
+            "https://www.thereviewshub.com/26-pinocchio-shakespeares-globe-london-2/",
+            "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+            "https://www.theupcoming.co.uk/2026/12/06/pinocchio-at-shakespeares-globe-theatre-review-2/"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "providerOutage": false,
+  "onDiskUnavailable": false,
+  "trend": {
+    "entry": {
+      "date": "2026-12-08",
+      "generatedAt": "2026-12-08T00:49:59.399Z",
+      "naivePages": 2,
+      "shows": 5,
+      "informativeShows": 5,
+      "excluded": {
+        "settling": 3
+      },
+      "truthUrls": 39,
+      "onDiskUrls": 33,
+      "newFromNaive": 5,
+      "families": {
+        "naive": 0.179,
+        "onDisk": 0.846,
+        "scoped": 0.103
+      },
+      "arms": {
+        "naive-p0": 0.051,
+        "naive-p1": 0.128,
+        "onDisk": 0.846,
+        "scoped-q0": 0.026,
+        "scoped-q1": 0.103,
+        "scoped-q2": 0
+      },
+      "combinedRecall": 0.872,
+      "familyYield": {
+        "naive": 1.4,
+        "onDisk": 6.6,
+        "scoped": 0.8
+      },
+      "armYield": {
+        "naive-p0": 0.4,
+        "naive-p1": 1,
+        "onDisk": 6.6,
+        "scoped-q0": 0.2,
+        "scoped-q1": 0.8,
+        "scoped-q2": 0
+      },
+      "armsFailed": {
+        "naive-p0": 0,
+        "naive-p1": 0,
+        "onDisk": 0,
+        "scoped-q0": 0,
+        "scoped-q1": 0,
+        "scoped-q2": 0
+      },
+      "unavailableArms": [],
+      "byCategory": {
+        "off-broadway": {
+          "shows": 1,
+          "truthUrls": 1,
+          "families": {
+            "naive": 1,
+            "onDisk": 0,
+            "scoped": 0
+          }
+        },
+        "off-west-end": {
+          "shows": 2,
+          "truthUrls": 36,
+          "families": {
+            "naive": 0.139,
+            "onDisk": 0.917,
+            "scoped": 0.083
+          }
+        },
+        "regional": {
+          "shows": 2,
+          "truthUrls": 2,
+          "families": {
+            "naive": 0.5,
+            "onDisk": 0,
+            "scoped": 0.5
+          }
+        }
+      },
+      "sampleIds": [
+        "big-fish-regional-2026",
+        "henchmen-regional-2026",
+        "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+        "stick-man-off-west-end-2026",
+        "pinocchio-globe-off-west-end-2026"
+      ]
+    },
+    "judgement": {
+      "verdict": "ok",
+      "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+      "regressions": [],
+      "dips": [],
+      "latest": {
+        "date": "2026-12-08",
+        "generatedAt": "2026-12-08T00:49:59.399Z",
+        "naivePages": 2,
+        "shows": 5,
+        "informativeShows": 5,
+        "excluded": {
+          "settling": 3
+        },
+        "truthUrls": 39,
+        "onDiskUrls": 33,
+        "newFromNaive": 5,
+        "families": {
+          "naive": 0.179,
+          "onDisk": 0.846,
+          "scoped": 0.103
+        },
+        "arms": {
+          "naive-p0": 0.051,
+          "naive-p1": 0.128,
+          "onDisk": 0.846,
+          "scoped-q0": 0.026,
+          "scoped-q1": 0.103,
+          "scoped-q2": 0
+        },
+        "combinedRecall": 0.872,
+        "familyYield": {
+          "naive": 1.4,
+          "onDisk": 6.6,
+          "scoped": 0.8
+        },
+        "armYield": {
+          "naive-p0": 0.4,
+          "naive-p1": 1,
+          "onDisk": 6.6,
+          "scoped-q0": 0.2,
+          "scoped-q1": 0.8,
+          "scoped-q2": 0
+        },
+        "armsFailed": {
+          "naive-p0": 0,
+          "naive-p1": 0,
+          "onDisk": 0,
+          "scoped-q0": 0,
+          "scoped-q1": 0,
+          "scoped-q2": 0
+        },
+        "unavailableArms": [],
+        "byCategory": {
+          "off-broadway": {
+            "shows": 1,
+            "truthUrls": 1,
+            "families": {
+              "naive": 1,
+              "onDisk": 0,
+              "scoped": 0
+            }
+          },
+          "off-west-end": {
+            "shows": 2,
+            "truthUrls": 36,
+            "families": {
+              "naive": 0.139,
+              "onDisk": 0.917,
+              "scoped": 0.083
+            }
+          },
+          "regional": {
+            "shows": 2,
+            "truthUrls": 2,
+            "families": {
+              "naive": 0.5,
+              "onDisk": 0,
+              "scoped": 0.5
+            }
+          }
+        },
+        "sampleIds": [
+          "big-fish-regional-2026",
+          "henchmen-regional-2026",
+          "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+          "stick-man-off-west-end-2026",
+          "pinocchio-globe-off-west-end-2026"
+        ]
+      },
+      "comparedArms": 3,
+      "skipped": []
+    }
+  }
+}

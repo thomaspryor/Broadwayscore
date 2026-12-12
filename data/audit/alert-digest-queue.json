@@ -1,0 +1,388 @@
+[
+  {
+    "conditionKey": "review-gap:opening-window:a-christmas-carol-regional-2026",
+    "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s) — still happening after 7 days",
+    "description": "Filed BRO-9245: this has been happening for 7+ days without clearing.\n\nA Christmas Carol (a-christmas-carol-regional-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-christmas-carol-regional-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9245",
+    "fields": [],
+    "queuedAt": "2026-12-12T16:54:01.077Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9209-ob-archive",
+    "title": "Landing blocked: unit-tests-tsx red on land/bro-9209-ob-archive",
+    "description": "land.yml did not land land/bro-9209-ob-archive: the unit-tests-tsx gate went red at 2b0509b2e7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48998625170",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9209-ob-archive"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "tip",
+        "value": "2b0509b2e744a4dd6fc2f43d535d4b69c62ea2ec"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48998625170"
+      }
+    ],
+    "queuedAt": "2026-12-12T16:55:39.588Z"
+  },
+  {
+    "conditionKey": "slug-misroute:2c53a20730eb",
+    "title": "191 new slug-misroute finding(s)",
+    "description": "191 review file(s) appear misrouted and are not yet dispositioned. Nothing was changed automatically. To triage LOCALLY:\n1) node scripts/audit-slug-match-routing.js\n2) node scripts/verify-misroute-content.js --include-flagged --include-oos\n3) gated apply per scripts/apply-slug-misroute-whitelist.js header (snapshot → ff-only → --apply → rebuild → spot-check)\nTo silence a finding you've decided to leave: node scripts/disposition-misroute.js add --from=ID --file=F --reason=\"...\"",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "amny--matt-windman.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "bloomberg--jason-zinoman.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "broadwaynews--charles-isherwood.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "deadline--jeremy-gerard.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "ew--isabella-biedenharn.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "ew--tim-stack.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "nbcny--robert-kahn.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "newsday--elisabeth-vincentelli.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "nydailynews--joe-dziemianowicz.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "nytimes--ben-brantley.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "thewrap--thom-geier.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "timeout--adam-feldman.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "variety--marilyn-stasio.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "1984-2017 → opening-night-west-end-2024",
+        "value": "vulture--christopher-bonanos.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "222-a-ghost-story-off-broadway-2026 → the-story-west-end-2026",
+        "value": "culturesauce--thom-geier.json (article 2026, class-A)"
+      },
+      {
+        "name": "222-a-ghost-story-off-broadway-2026 → the-story-west-end-2026",
+        "value": "mashable--kristy-puchko.json (article 2026, class-A)"
+      },
+      {
+        "name": "222-a-ghost-story-off-broadway-2026 → the-story-west-end-2026",
+        "value": "nysr--frank-scheck.json (article 2026, class-A)"
+      },
+      {
+        "name": "222-a-ghost-story-off-broadway-2026 → the-story-west-end-2026",
+        "value": "nytg--gillian-russo.json (article 2026, class-A)"
+      },
+      {
+        "name": "222-a-ghost-story-off-broadway-2026 → the-story-west-end-2026",
+        "value": "theatermania--zachary-stewart.json (article 2026, class-A)"
+      },
+      {
+        "name": "222-a-ghost-story-off-broadway-2026 → the-story-west-end-2026",
+        "value": "wsj--charles-isherwood.json (article 2026, class-A)"
+      },
+      {
+        "name": "a-dolls-house-part-2-2017 → a-dolls-house-part-2-regional-2026",
+        "value": "broadwayworld--michael-dale.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "a-dolls-house-part-2-2017 → a-dolls-house-part-2-regional-2026",
+        "value": "deadline--jeremy-gerard.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "a-dolls-house-part-2-2017 → a-dolls-house-part-2-regional-2026",
+        "value": "huffpost--steven-suskin.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "a-dolls-house-part-2-2017 → a-dolls-house-part-2-regional-2026",
+        "value": "nytimes--jesse-green.json (article 2017, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "an-ark-off-broadway-2026 → ian-mckellen-acting-shakespeare-1984",
+        "value": "culturesauce--thom-geier.json (article 2026, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "annie-1977 → whoopi-goldberg-1984",
+        "value": "lincoln-journal-star--unknown.json (article 2024, to-year-far,from-also-full-match)"
+      },
+      {
+        "name": "becky-shaw-2026 → monte-cristo-the-york-theatre-company-off-broadway-2026",
+        "value": "nysr--david-finkle.json (article 2026, class-A)"
+      },
+      {
+        "name": "broadway-1987 → heart-of-rock-and-roll-2024",
+        "value": "cititour--brian-scott-lipton.json (article 2024, class-C)"
+      },
+      {
+        "name": "broadway-1987 → heart-of-rock-and-roll-2024",
+        "value": "new-york-sun--elysa-gardner.json (article 2024, class-C)"
+      },
+      {
+        "name": "broadway-1987 → heart-of-rock-and-roll-2024",
+        "value": "nytg--gillian-russo.json (article 2024, class-C)"
+      }
+    ],
+    "queuedAt": "2026-12-12T17:09:04.555Z"
+  },
+  {
+    "conditionKey": "dispatch-launch-refusals",
+    "title": "Dispatch paused: the Mac keeps refusing new workers",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-12T17:14:45.075Z: disk-pressure: Storage deferred: 15.7 GiB free, 36.0 GiB needed (3 this job + 18 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T17:16:16.468Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8739",
+    "title": "Watchdog parked #linear:BRO-8739 — redispatch never produced a launch",
+    "description": "Watchdog: card \"P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)\" was claimed for redispatch at 2026-12-12T17:11:35.886Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8739), then re-arm with node scripts/linear-next.js --id BRO-8739 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T17:27:46.652Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:matthew-bournes-cinderella-off-west-end-2026",
+    "title": "Review gap — \"Matthew Bourne's Cinderella\" missing 2 cited review(s)",
+    "description": "Matthew Bourne's Cinderella (matthew-bournes-cinderella-off-west-end-2026): 2 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=matthew-bournes-cinderella-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T18:04:11.604Z"
+  },
+  {
+    "conditionKey": "bd-circuit-breaker-web_unlocker2",
+    "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (9 of last 14 days)",
+    "description": "Zone web_unlocker2 billed 2597 requests today against a ceiling of 2450.\nBulk Bright Data calls are now skipped for the rest of the UTC day; opening-night flows keep their own allowance.\n27 show(s) are in an active opening window (tonight-focused) — bulk review collection for them is capped.\nTop attributed BD callers today: opening-night-poller.js (622), audit-show-review-gap.js (323), ingest-review-from-url.js (204).",
+    "severity": "critical",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T18:15:27.377Z"
+  },
+  {
+    "conditionKey": "express-retry-still-thin:sacrilegious-off-west-end-2026",
+    "title": "Opening Night Express retry still found thin review coverage for sacrilegious-off-west-end-2026",
+    "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T18:30:22.401Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9255-ga-first-interaction",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9255-ga-first-interaction",
+    "description": "land.yml did not land land/bro-9255-ga-first-interaction: the scripts-lib-tests gate went red at 727c47410a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49012369690",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9255-ga-first-interaction"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "727c47410ac55e650e8290adabc2a5f84dec0822"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49012369690"
+      }
+    ],
+    "queuedAt": "2026-12-12T18:55:48.500Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-12.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T19:30:50.325Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-12.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T20:21:13.456Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"the-lion-king-1997/jasonraize--frank-scheck.json\",\n\"criticName\": \"Frank Scheck\",\n\"defaultCriticOf\": [\n\"scheckontheater\",\n\"reuters\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_spt112197.html\"\n},\n{\n\"file\": \"the-lion-king-1997/jasonraize--michael-sommers.json\",\n\"criticName\": \"Michael Sommers\",\n\"defaultCriticOf\": [\n\"the-kalamazoo-gazette\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_njsl111497.html\"\n}\n]\n\n2 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-12T19:48:30.662Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-9248",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-9248",
+    "description": "land.yml did not land land/codex-bro-9248: the lint-workflows gate went red at ff7f860a14. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49016578008",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-9248"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "ff7f860a1412e57adc35286cda64851be6eb7805"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49016578008"
+      }
+    ],
+    "queuedAt": "2026-12-12T19:55:26.218Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9256-code",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9256-code",
+    "description": "land.yml did not land land/bro-9256-code: the scripts-lib-tests gate went red at 013251804f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49018592480",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9256-code"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "013251804f927c2179a4b7eac04fd58d48fad774"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49018592480"
+      }
+    ],
+    "queuedAt": "2026-12-12T19:58:32.286Z"
+  }
+]

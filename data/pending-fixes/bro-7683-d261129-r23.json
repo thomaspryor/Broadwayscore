@@ -1,0 +1,92 @@
+{
+  "issueNumber": "bro-7683-d261129-r23",
+  "planId": "84c74d97-945a-4dda-92e0-16639a3088c5",
+  "status": "applied",
+  "createdAt": "2026-11-29T03:31:32.759Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7683: 2 hub productions reviewed on BroadwayWorld",
+    "steps": [
+      "add boy-my-greatness-regional-2026 (BroadwayWorld review 2026-07-08)",
+      "add dive-bar-time-machine-regional-2026 (BroadwayWorld review 2026-08-08)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add boy-my-greatness-regional-2026 (BroadwayWorld review 2026-07-08)",
+        "show": {
+          "id": "boy-my-greatness-regional-2026",
+          "title": "Boy My Greatness",
+          "slug": "boy-my-greatness-regional-2026",
+          "venue": "Moxie Theatre, San Diego, CA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-07-08",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-07-19",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/article/Review-BOY-MY-GREATNESS-at-Loud-Fridge-Theatre-Group-20260708"
+          ],
+          "images": {
+            "poster": "/images/shows/boy-my-greatness-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/boy-my-greatness-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add dive-bar-time-machine-regional-2026 (BroadwayWorld review 2026-08-08)",
+        "show": {
+          "id": "dive-bar-time-machine-regional-2026",
+          "title": "Dive Bar Time Machine",
+          "slug": "dive-bar-time-machine-regional-2026",
+          "venue": "The Loft, San Diego, CA",
+          "status": "closed",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-08-08",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-08-09",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/article/Review-DIVE-BAR-TIME-MACHINE-at-Blindspot-Collective-20260808"
+          ],
+          "images": {
+            "poster": "/images/shows/dive-bar-time-machine-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/dive-bar-time-machine-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T03:36:05.828Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added boy-my-greatness-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dive-bar-time-machine-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

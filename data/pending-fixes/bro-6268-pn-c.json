@@ -1,0 +1,397 @@
+{
+  "issueNumber": "bro-6268-pn-c",
+  "planId": "d86cbe59-e3c6-4e2e-8197-3831f2c68070",
+  "status": "applied",
+  "createdAt": "2026-12-09T17:19:39.665Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-6268 option B: sourced West End press nights for 2010-11/2011-12 rows whose opening was a Theatricalia first performance, set c of 4",
+    "steps": [
+      "shows.json: the-ladykillers-west-end-2011.openingDate",
+      "shows.json: the-ladykillers-west-end-2011.openingDateSource",
+      "shows.json: swallows-and-amazons-west-end-2011.openingDateSource",
+      "shows.json: the-madness-of-george-iii-west-end-2012.openingDate",
+      "shows.json: the-madness-of-george-iii-west-end-2012.openingDateSource",
+      "shows.json: travelling-light-west-end-2012.openingDateSource",
+      "shows.json: in-basildon-west-end-2012.openingDateSource",
+      "shows.json: all-new-people-west-end-2012.openingDate",
+      "shows.json: all-new-people-west-end-2012.openingDateSource",
+      "shows.json: the-awkward-squad-west-end-2012.openingDate",
+      "shows.json: the-awkward-squad-west-end-2012.openingDateSource",
+      "shows.json: the-kings-speech-west-end-2012.openingDate",
+      "shows.json: the-kings-speech-west-end-2012.openingDateSource",
+      "shows.json: people-west-end-2012.openingDate",
+      "shows.json: people-west-end-2012.openingDateSource",
+      "shows.json: written-on-the-heart-west-end-2012.openingDate",
+      "shows.json: written-on-the-heart-west-end-2012.openingDateSource",
+      "shows.json: collaborators-west-end-2012.openingDateSource",
+      "shows.json: abigails-party-west-end-2012.openingDate",
+      "shows.json: abigails-party-west-end-2012.openingDateSource",
+      "shows.json: what-the-butler-saw-west-end-2012.openingDateSource",
+      "shows.json: posh-west-end-2012.openingDateSource",
+      "shows.json: singin-in-the-rain-west-end-2012.previewsStartDate",
+      "shows.json: singin-in-the-rain-west-end-2012.openingDate",
+      "shows.json: singin-in-the-rain-west-end-2012.openingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-ladykillers-west-end-2011",
+        "field": "openingDate",
+        "oldValue": "2011-11-26",
+        "newValue": "2011-12-07",
+        "description": "shows.json: the-ladykillers-west-end-2011.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-ladykillers-west-end-2011",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2011-12-07 (en.wikipedia.org; BRO-6268)",
+        "description": "shows.json: the-ladykillers-west-end-2011.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "swallows-and-amazons-west-end-2011",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2011-12-20 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: swallows-and-amazons-west-end-2011.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-madness-of-george-iii-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-01-01",
+        "newValue": "2012-01-23",
+        "description": "shows.json: the-madness-of-george-iii-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-madness-of-george-iii-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-01-23 (playbill.com; BRO-6268)",
+        "description": "shows.json: the-madness-of-george-iii-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "travelling-light-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-01-18 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: travelling-light-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "in-basildon-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-02-22 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: in-basildon-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "all-new-people-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-02-24",
+        "newValue": "2012-02-28",
+        "description": "shows.json: all-new-people-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "all-new-people-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-02-28 (playbill.com; BRO-6268)",
+        "description": "shows.json: all-new-people-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-awkward-squad-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-03-06",
+        "newValue": "2012-03-08",
+        "description": "shows.json: the-awkward-squad-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-awkward-squad-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-03-08 (londontheatredirect.com; BRO-6268)",
+        "description": "shows.json: the-awkward-squad-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-kings-speech-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-03-22",
+        "newValue": "2012-03-27",
+        "description": "shows.json: the-kings-speech-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-kings-speech-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-03-27 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: the-kings-speech-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "people-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-03-31",
+        "newValue": "2012-11-07",
+        "description": "shows.json: people-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "people-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-11-07 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: people-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "written-on-the-heart-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-04-19",
+        "newValue": "2012-04-23",
+        "description": "shows.json: written-on-the-heart-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "written-on-the-heart-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-04-23 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: written-on-the-heart-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "collaborators-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "first-performance-no-press-night-found",
+        "description": "shows.json: collaborators-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "abigails-party-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-05-15",
+        "newValue": "2012-05-18",
+        "description": "shows.json: abigails-party-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "abigails-party-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-05-18 (broadwayworld.com; BRO-6268)",
+        "description": "shows.json: abigails-party-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "what-the-butler-saw-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-05-16 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: what-the-butler-saw-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "posh-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-05-23 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: posh-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singin-in-the-rain-west-end-2012",
+        "field": "previewsStartDate",
+        "oldValue": "2012-06-01",
+        "newValue": "2012-02-04",
+        "description": "shows.json: singin-in-the-rain-west-end-2012.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singin-in-the-rain-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-06-01",
+        "newValue": "2012-02-15",
+        "description": "shows.json: singin-in-the-rain-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singin-in-the-rain-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "press night 2012-02-15 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: singin-in-the-rain-west-end-2012.openingDateSource"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T18:36:19.727Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-ladykillers-west-end-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-ladykillers-west-end-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for swallows-and-amazons-west-end-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-madness-of-george-iii-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-madness-of-george-iii-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for travelling-light-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for in-basildon-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for all-new-people-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for all-new-people-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-awkward-squad-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-awkward-squad-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-kings-speech-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-kings-speech-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for people-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for people-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for written-on-the-heart-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for written-on-the-heart-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for collaborators-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for abigails-party-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for abigails-party-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for what-the-butler-saw-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for posh-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for singin-in-the-rain-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for singin-in-the-rain-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for singin-in-the-rain-west-end-2012"
+    }
+  ],
+  "executedIn": "ci"
+}

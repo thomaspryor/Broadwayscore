@@ -1,0 +1,41 @@
+{
+  "issueNumber": "bro-7560",
+  "planId": "2caee90c-40e4-46ed-afd4-2b53b0d96405",
+  "status": "applied",
+  "createdAt": "2026-11-30T01:34:01.467Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Mark Dolly Parton tour noReliableArt after SERP, TodayTix, Playbill fetch found no art (CI run 2026-11-30)",
+    "steps": [
+      "shows.json: dolly-partons-smoky-mountain-christmas-carol-tour-2026.noReliableArt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dolly-partons-smoky-mountain-christmas-carol-tour-2026",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2026-11-30",
+          "reason": "no verified art after fetch-show-images-auto (SERP, TodayTix, Playbill)",
+          "key": "dolly parton’s smoky mountain christmas carol|north american tour|2026-11-13"
+        },
+        "description": "shows.json: dolly-partons-smoky-mountain-christmas-carol-tour-2026.noReliableArt"
+      }
+    ]
+  },
+  "executedAt": "2026-11-30T01:44:10.862Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for dolly-partons-smoky-mountain-christmas-carol-tour-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

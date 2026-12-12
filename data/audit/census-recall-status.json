@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-08T00:49:59.399Z",
+  "verdict": "ok",
+  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+  "regressions": [],
+  "dips": [],
+  "comparedArms": 3,
+  "trendEntries": 17,
+  "latest": {
+    "date": "2026-12-08",
+    "generatedAt": "2026-12-08T00:49:59.399Z",
+    "naivePages": 2,
+    "shows": 5,
+    "informativeShows": 5,
+    "excluded": {
+      "settling": 3
+    },
+    "truthUrls": 39,
+    "onDiskUrls": 33,
+    "newFromNaive": 5,
+    "families": {
+      "naive": 0.179,
+      "onDisk": 0.846,
+      "scoped": 0.103
+    },
+    "arms": {
+      "naive-p0": 0.051,
+      "naive-p1": 0.128,
+      "onDisk": 0.846,
+      "scoped-q0": 0.026,
+      "scoped-q1": 0.103,
+      "scoped-q2": 0
+    },
+    "combinedRecall": 0.872,
+    "familyYield": {
+      "naive": 1.4,
+      "onDisk": 6.6,
+      "scoped": 0.8
+    },
+    "armYield": {
+      "naive-p0": 0.4,
+      "naive-p1": 1,
+      "onDisk": 6.6,
+      "scoped-q0": 0.2,
+      "scoped-q1": 0.8,
+      "scoped-q2": 0
+    },
+    "armsFailed": {
+      "naive-p0": 0,
+      "naive-p1": 0,
+      "onDisk": 0,
+      "scoped-q0": 0,
+      "scoped-q1": 0,
+      "scoped-q2": 0
+    },
+    "unavailableArms": [],
+    "byCategory": {
+      "off-broadway": {
+        "shows": 1,
+        "truthUrls": 1,
+        "families": {
+          "naive": 1,
+          "onDisk": 0,
+          "scoped": 0
+        }
+      },
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 36,
+        "families": {
+          "naive": 0.139,
+          "onDisk": 0.917,
+          "scoped": 0.083
+        }
+      },
+      "regional": {
+        "shows": 2,
+        "truthUrls": 2,
+        "families": {
+          "naive": 0.5,
+          "onDisk": 0,
+          "scoped": 0.5
+        }
+      }
+    },
+    "sampleIds": [
+      "big-fish-regional-2026",
+      "henchmen-regional-2026",
+      "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "stick-man-off-west-end-2026",
+      "pinocchio-globe-off-west-end-2026"
+    ]
+  }
+}

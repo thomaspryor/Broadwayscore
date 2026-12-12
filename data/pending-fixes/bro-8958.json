@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-8958",
+  "planId": "453bd8c3-bbbe-4c52-8b26-443738b47632",
+  "status": "applied",
+  "createdAt": "2026-12-08T06:46:22.596Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Null the 2006 production's IBDB url inherited by the three-days-of-rain-2026 revival (validate-data shared-ibdbUrl ERROR)",
+    "steps": [
+      "shows.json: three-days-of-rain-2026.ibdbUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "three-days-of-rain-2026",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/three-days-of-rain-403589",
+        "newValue": null,
+        "description": "shows.json: three-days-of-rain-2026.ibdbUrl"
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T06:59:41.600Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for three-days-of-rain-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

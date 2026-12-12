@@ -1,0 +1,425 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Daily: find new critics' lists for "critic-lists" collections in
+ * data/collections.json (e.g. best-of-2026) and add them (BRO-9163).
+ *
+ * Sources, per collection while today is inside autoDiscover.activeFrom..activeUntil:
+ *   1. autoDiscover.roundupUrls (BroadwayWorld's running roundup of year-end lists)
+ *   2. a web search for autoDiscover.searchQueries (new list articles)
+ * Each page's text goes to an LLM that returns the year-end lists it names
+ * (outlet, critic, url, show titles). New lists (outlet + critic not already
+ * present) are matched to our shows by exact normalized title and appended,
+ * tagged autoAdded:true so a bad one is easy to find and drop.
+ * Existing lists are never rewritten, so a hand fix sticks.
+ * data/audit/collection-discovery-state.json remembers each page read (url -> text hash), so an
+ * unchanged page is not sent to the LLM again and a search hit is read once.
+ * Exits 1 when it could not do its job (no API key, every page failed), so the
+ * daily run goes red instead of quietly finding nothing.
+ *
+ * Usage: node scripts/discover-collection-lists.js [--dry-run] [--collection=best-of-2026] [--no-search]
+ *        [--page-file=<path> --page-url=<url>]   (extract from a saved page, no fetch)
+ */
+require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const https = require('https');
+const { normalizeTitle } = require('./lib/collection-tally');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+// Stop starting new pages/LLM reads before the 25-min job timeout. One page
+// worst case is a fetchPage() chain (~2.5 min) plus one LLM read (~1 min), so
+// an item only starts with 4 min left. Default 15 min leaves room for npm ci,
+// Playwright setup and the push.
+const RUN_BUDGET_MIN = parseTimeBudgetMin(process.argv.slice(2)) || 15;
+const MIN_REMAINING_MS_TO_START = 4 * 60 * 1000;
+
+const ROOT = path.resolve(__dirname, '..');
+const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
+// Pages already read (slug -> url -> text hash). Kept out of collections.json, which the
+// deploy gate watches, so a page that merely changed its ads does not redeploy the site.
+const STATE_PATH = path.join(ROOT, 'data', 'audit', 'collection-discovery-state.json');
+const MAX_NEW_LISTS_PER_RUN = 12;
+const MAX_PAGES_PER_RUN = 12;
+const MAX_PAGE_CHARS = 60000;
+
+// ── pure helpers (tested in discover-collection-lists.test.mjs) ──────────────
+
+/** Title forms a critic might use that our show titles drop or add. */
+function titleVariants(title) {
+  const n = normalizeTitle(title);
+  const out = new Set([n]);
+  out.add(n.replace(/^encores\s+/, ''));
+  out.add(n.replace(/^[a-z]+s\s+(?=othello|hamlet|macbeth)/, '')); // "Bedlam's Othello" -> "othello"
+  out.add(n.replace(/\s+(a|the)\s+musical$/, ''));
+  out.add(n.replace(/\s+(on broadway|off broadway)$/, ''));
+  return [...new Set([...out].map(v => normalizeTitle(v)))].filter(Boolean);
+}
+
+/**
+ * Match a list entry to one show. Returns the show id only when exactly one
+ * New York show of the collection's year carries that title; two productions
+ * of "Othello" stay unmatched rather than guessed.
+ */
+function matchShowId(title, shows, year) {
+  const want = new Set(titleVariants(title));
+  const to = `${year}-12-31`;
+  const nyc = new Set(['broadway', 'off-broadway']);
+  const hits = shows.filter(s => {
+    if (!nyc.has(s.category)) return false;
+    const d = s.openingDate || s.previewsStartDate || '';
+    const closing = s.closingDate || '9999';
+    // Played at some point in the list's year (opened by Dec 31, still running on Jan 1).
+    if (!(d && d <= to && closing >= `${year}-01-01`)) return false;
+    return titleVariants(s.title).some(v => want.has(v));
+  });
+  return hits.length === 1 ? hits[0].id : null;
+}
+
+/**
+ * One list per critic per year. Keyed on the critic alone: outlets go by several
+ * names ("Vulture" / "New York Magazine", "NYT" / "The New York Times").
+ */
+const MIN_ENTRIES_ON_PAGE = 0.8;
+const MIN_MATCHED_SHOWS = 0.5;
+
+function lastName(critic) {
+  const parts = normalizeTitle(critic).split(' ');
+  return parts[parts.length - 1];
+}
+
+function listIdentity(outlet, critic) {
+  // Outlet and critic: a critic who also writes elsewhere, or two critics who
+  // share a name, are different lists (ship-check, BRO-9163).
+  return `${shortOutlet(outlet)}|${normalizeTitle(critic)}`;
+}
+
+/** Reject what an extractor might invent or garble. Returns a reason or null. */
+function invalidReason(list, pageText) {
+  if (!list || typeof list !== 'object') return 'not an object';
+  if (typeof list.outlet !== 'string' || !list.outlet.trim() || typeof list.critic !== 'string' || !list.critic.trim()) return 'missing outlet or critic';
+  if (normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
+  if (/\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
+  // The extractor must not invent attribution: the critic's name has to be on the page it read.
+  if (pageText != null && !normalizeTitle(pageText).includes(normalizeTitle(list.critic))) return 'critic not named on the page';
+  if (!/^https?:\/\//.test(list.url || '')) return 'missing url';
+  if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
+  if (list.entries.length > 30) return 'more than 30 shows';
+  if (list.entries.some(e => typeof e !== 'string' || !e.trim() || e.length > 120)) return 'bad show title';
+  // The shows must be on the page too, or the extractor made the list up.
+  if (pageText != null) {
+    const page = normalizeTitle(pageText);
+    const found = list.entries.filter(e => page.includes(normalizeTitle(e))).length;
+    if (found / list.entries.length < MIN_ENTRIES_ON_PAGE) return 'shows not on the page';
+  }
+  return null;
+}
+
+function shortOutlet(outlet) {
+  const known = {
+    'the new york times': 'NYT', 'new york times': 'NYT', 'the wall street journal': 'WSJ', 'wall street journal': 'WSJ',
+    vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO',
+    'new york post': 'POST', 'the new yorker': 'NYER', 'variety': 'VAR', 'the hollywood reporter': 'THR', 'the washington post': 'WAPO',
+    'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'VULT', 'new york mag': 'VULT', 'theatermania': 'TMAN', 'broadwayworld': 'BWW',
+    'new york theater': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
+    'newsday': 'NDAY', 'the stage': 'STAGE', 'observer': 'OBS', 'new york stage review': 'NYSR', 'culture sauce': 'SAUCE',
+  };
+  const k = String(outlet).toLowerCase().trim();
+  if (known[k]) return known[k];
+  const words = k.replace(/^the\s+/, '').split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words.map(w => w[0]).join('') : words[0].slice(0, 4)).toUpperCase().slice(0, 5);
+}
+
+function slugify(s) {
+  return normalizeTitle(s).replace(/\s+/g, '-');
+}
+
+/**
+ * Merge extracted lists into a collection. Pure: returns { collection, added, skipped }.
+ */
+function mergeExtracted(collection, extracted, shows, today) {
+  const have = new Set(collection.lists.map(l => listIdentity(l.outlet, l.critic)));
+  // A list's own article URL is a second identity (the roundup or page URL is not: many lists share it).
+  const shared = new Set([...((collection.autoDiscover || {}).roundupUrls || [])].map(cleanUrl));
+  // URL -> critics' last names: one article can hold two critics' lists (Vulture), but the
+  // same article under a variant of the same name ("J. Green") is the same list.
+  const haveUrls = new Map();
+  const noteUrl = (url, critic) => {
+    const k = cleanUrl(url);
+    if (!haveUrls.has(k)) haveUrls.set(k, new Set());
+    haveUrls.get(k).add(lastName(critic));
+  };
+  for (const l of collection.lists) if (l.source === 'original' || !shared.has(cleanUrl(l.url))) noteUrl(l.url, l.critic);
+  const ids = new Set(collection.lists.map(l => l.id));
+  const added = [];
+  const skipped = [];
+  for (const raw of extracted) {
+    const why = invalidReason(raw, raw && raw.pageText);
+    if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, source: raw && raw.source, why }); continue; }
+    if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
+    if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
+    const ident = listIdentity(raw.outlet, raw.critic);
+    if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'per-run cap', retry: true }); continue; }
+    let id = `${slugify(shortOutlet(raw.outlet))}-${slugify(raw.critic)}`;
+    while (ids.has(id)) id += '-2';
+    const seen = new Set();
+    const entries = [];
+    for (const t of raw.entries) {
+      const k = normalizeTitle(t);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year) });
+    }
+    // Mostly-unknown shows means a wrong year, a non-NYC list, or a bad read: keep it off the page.
+    if (entries.filter(e => e.showId).length / entries.length < MIN_MATCHED_SHOWS) {
+      skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'most shows not found on the site' });
+      continue;
+    }
+    const sameOutlet = collection.lists.concat(added).find(l => shortOutlet(l.outlet) === shortOutlet(raw.outlet));
+    const list = {
+      id,
+      outlet: sameOutlet ? sameOutlet.outlet : raw.outlet.trim(),
+      outletShort: shortOutlet(raw.outlet),
+      critic: raw.critic.trim(),
+      url: raw.url,
+      publishedDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.publishedDate || '') ? raw.publishedDate : null,
+      ranked: raw.ranked === true,
+      rankingNote: raw.ranked === true ? 'Read automatically as numbered; check before trusting.' : 'Read automatically as unnumbered.',
+      source: raw.source || 'auto-discovery',
+      addedAt: today,
+      autoAdded: true,
+      entries,
+    };
+    have.add(ident);
+    if (!shared.has(cleanUrl(raw.url))) noteUrl(raw.url, raw.critic);
+    ids.add(id);
+    added.push(list);
+  }
+  return { collection: { ...collection, lists: [...collection.lists, ...added] }, added, skipped };
+}
+
+/**
+ * Pages whose text to remember as read. A page with a list skipped only for
+ * the per-run cap is read again next run so that list is not lost.
+ */
+function pagesToRemember(readOk, extracted, skipped) {
+  const retry = new Set();
+  for (const s of skipped) {
+    if (!s.retry) continue;
+    const e = extracted.find(x => x.source === s.source && x.critic === s.critic && x.outlet === s.outlet);
+    if (e) retry.add(e.fromPage);
+  }
+  return [...readOk].filter(([url]) => !retry.has(url));
+}
+
+function isActive(collection, today) {
+  const a = collection.autoDiscover;
+  if (!a || collection.kind !== 'critic-lists') return false;
+  return (!a.activeFrom || today >= a.activeFrom) && (!a.activeUntil || today <= a.activeUntil);
+}
+
+function htmlToText(html) {
+  return String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, ' $2 [$1] ')
+    .replace(/<(br|p|li|h[1-6]|div)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&#8217;|&rsquo;/g, '’').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n+/g, '\n')
+    .trim();
+}
+
+function buildPrompt(collection, pageUrl, text) {
+  return `You read a web page and report the critics' year-end "best theater of ${collection.year}" lists it contains or summarizes.
+
+Page URL: ${pageUrl}
+
+Rules:
+- Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, staff-wide unsigned lists without a critic name, London-only or regional-only lists, and lists from earlier years.
+- One entry per critic. If a publication has two critics with separate lists, report two lists.
+- "entries": the show titles exactly as named, in the page's order. Leave out honorable mentions and "worst" picks.
+- "url": the link to the critic's original article if the page gives one, else the page URL.
+- "ranked": true only if the article prints a number or place for each pick. A list that says it is chronological, alphabetical or "in no particular order" is not ranked, even if the picks appear in a sequence. For a countdown (10 down to 1), set ranked true and give entries in order from No. 1.
+- "publishedDate": YYYY-MM-DD if stated, else null.
+- Report only what the page says. Do not add shows from memory.
+
+Answer with JSON only: {"lists":[{"outlet":"","critic":"","url":"","publishedDate":null,"ranked":false,"entries":[""]}]}. If there are none, {"lists":[]}.
+
+PAGE TEXT:
+${text.slice(0, MAX_PAGE_CHARS)}`;
+}
+
+/** The lists in a model answer, or null when the answer is not the JSON asked for. */
+function parseLlmJson(text) {
+  const m = String(text || '').match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]);
+    return Array.isArray(j.lists) ? j.lists : null;
+  } catch { return null; }
+}
+
+// ── I/O ──────────────────────────────────────────────────────────────────────
+
+async function askLlm(prompt) {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
+  const { EXTRACTION_SONNET } = require('./lib/models');
+  const { buildMessagesBody } = require('./lib/anthropic-request');
+  const { finalResponseText } = require('./lib/anthropic-response-text');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(buildMessagesBody({ model: EXTRACTION_SONNET, maxTokens: 4000, prompt })),
+    signal: AbortSignal.timeout(180000),
+  });
+  const body = await res.text();
+  if (!res.ok) throw new Error(`Claude HTTP ${res.status}: ${body.slice(0, 200)}`);
+  return finalResponseText(JSON.parse(body).content);
+}
+
+function textHash(text) {
+  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
+}
+
+async function readPage(url) {
+  const { fetchPage } = require('./lib/scraper');
+  const r = await fetchPage(url, {});
+  return htmlToText(typeof r === 'string' ? r : (r && (r.content || r.html)) || '');
+}
+
+async function searchCandidates(collection, knownUrls, failures = []) {
+  const { serpQuery } = require('./lib/url-discovery');
+  const out = [];
+  let ok = 0;
+  const dateRange = { dateMin: new Date(Date.now() - 10 * 86400000), dateMax: new Date() };
+  for (const q of collection.autoDiscover.searchQueries || []) {
+    try {
+      const results = await serpQuery(q, { nbResults: 10, dateRange, preferSpeed: false, log: () => {} });
+      for (const r of results || []) {
+        const u = cleanUrl(r.url || r.link);
+        if (u && !knownUrls.has(u) && isListCandidate(u, `${r.title || ''} ${r.snippet || ''}`, collection.year)) out.push(u);
+      }
+      ok++;
+    } catch (e) { console.warn(`[search] "${q}" failed: ${e.message}`); }
+  }
+  const tried = (collection.autoDiscover.searchQueries || []).length;
+  if (tried && !ok) failures.push(`every search query failed (${tried})`);
+  return [...new Set(out)];
+}
+
+/** Drop query strings and fragments (Google adds ?srsltid=...) so a known URL matches. */
+function cleanUrl(u) {
+  try { const x = new URL(u); x.search = ''; x.hash = ''; return x.toString(); } catch { return u; }
+}
+
+/**
+ * A search hit worth reading: its title or snippet names the year and reads
+ * like a best-of list (never read from the URL: project rule), and its host
+ * is not our own site, a forum or a social network.
+ */
+function isListCandidate(url, text, year) {
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase(); } catch { return false; }
+  if (/(^|\.)(broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|x\.com|threads\.net|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com)$|^forum\./.test(host)) return false;
+  const hay = String(text || '').toLowerCase();
+  if (!hay.includes(String(year))) return false;
+  return /\bbest\b|top[ -]?10|top ten/.test(hay);
+}
+
+function loadShows() {
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+  return Array.isArray(raw) ? raw : raw.shows;
+}
+
+async function main() {
+  const budget = createRunBudget(RUN_BUDGET_MIN);
+  const argv = process.argv.slice(2);
+  if (hasHelpFlag(argv)) {
+    console.log('Usage: node scripts/discover-collection-lists.js [--dry-run] [--no-search] [--collection=<slug>]\nFinds new year-end lists for active collections and adds them to data/collections.json.');
+    return;
+  }
+  const arg = n => (argv.find(a => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=') || null;
+  const dryRun = argv.includes('--dry-run');
+  const only = arg('collection');
+  const today = new Date().toISOString().slice(0, 10);
+  const data = JSON.parse(fs.readFileSync(COLLECTIONS_PATH, 'utf8'));
+  const state = fs.existsSync(STATE_PATH) ? JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')) : {};
+  let shows = null; // loaded only when there is something to merge
+  let totalAdded = 0;
+  let changed = false;
+  const failures = [];
+  let attempted = 0;
+
+  for (const [slug, collection] of Object.entries(data.collections)) {
+    if (only && slug !== only) continue;
+    if (!only && !isActive(collection, today)) { console.log(`[${slug}] not active today, skipped`); continue; }
+    if (!process.env.ANTHROPIC_API_KEY && !arg('page-file')) throw new Error('ANTHROPIC_API_KEY not set; cannot read lists');
+    const auto = collection.autoDiscover || {};
+    const checked = { ...(state[slug] || {}) };
+
+    const pages = [];
+    if (arg('page-file')) {
+      pages.push({ url: arg('page-url') || 'file', text: htmlToText(fs.readFileSync(arg('page-file'), 'utf8')) });
+    } else {
+      const roundups = (auto.roundupUrls || []).map(cleanUrl);
+      const known = new Set([...roundups, ...collection.lists.map(l => l.url), ...Object.keys(checked)].map(cleanUrl));
+      const urls = [...roundups];
+      if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known, failures));
+      for (const url of urls.slice(0, MAX_PAGES_PER_RUN)) {
+        if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up; remaining pages wait for the next run`); break; }
+        attempted++;
+        try { pages.push({ url, text: await readPage(url) }); } catch (e) { failures.push(`fetch ${url}: ${e.message}`); console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
+      }
+    }
+
+    const extracted = [];
+    const readOk = new Map();
+    for (const p of pages) {
+      if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up before reading ${p.url}; it is read next run`); break; }
+      if (p.text.length < 300) { failures.push(`${p.url}: page text too short`); console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
+      const h = textHash(p.text);
+      if (checked[p.url] === h) { console.log(`[${slug}] ${p.url}: unchanged since last read`); continue; }
+      try {
+        const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
+        if (!lists) throw new Error('answer was not the JSON asked for');
+        console.log(`[${slug}] ${p.url}: ${lists.length} lists found`);
+        for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, fromPage: p.url, pageText: p.text });
+        // Reading the same text again finds nothing new (a long page is cut at the
+        // same place every time), so remember it unless a list from it must retry.
+        if (p.url !== 'file') readOk.set(p.url, h);
+      } catch (e) { failures.push(`extract ${p.url}: ${e.message}`); console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
+    }
+
+    shows = shows || loadShows();
+    const { collection: merged, added, skipped } = mergeExtracted(collection, extracted, shows, today);
+    for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
+    for (const [url, h] of pagesToRemember(readOk, extracted, skipped)) { checked[url] = h; changed = true; }
+    for (const l of added) {
+      const matched = l.entries.filter(e => e.showId).length;
+      console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
+    }
+    data.collections[slug] = merged;
+    state[slug] = checked;
+    totalAdded += added.length;
+  }
+
+  if (totalAdded && !dryRun) {
+    data._meta.lastUpdated = today;
+    fs.writeFileSync(COLLECTIONS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+  }
+  if (changed && !dryRun) fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
+  console.log(`${dryRun ? '[dry-run] ' : ''}${totalAdded} new list(s)`);
+  // Every page failed: the source or the LLM is broken. Go red so cron health sees it.
+  if (attempted > 0 && failures.length >= attempted) {
+    throw new Error(`every page failed (${failures.length}): ${failures.slice(0, 3).join(' | ')}`);
+  }
+}
+
+if (require.main === module) {
+  main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
+}
+
+module.exports = { pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

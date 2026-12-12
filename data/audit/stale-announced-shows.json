@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-12-12T17:26:48.611Z",
+  "staleDaysThreshold": 30,
+  "reviewTextsAvailable": true,
+  "flaggedCount": 2,
+  "flagged": [
+    {
+      "id": "room-on-the-broom-live-on-stage-west-end-2026",
+      "title": "Room on the Broom Live On Stage",
+      "venue": "Lyric Theatre",
+      "category": "west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-11-27",
+      "openingDate": null,
+      "todaytixId": 47401,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-09T14:48:37.789Z"
+    },
+    {
+      "id": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "venue": "Riverside Studios",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-12-10",
+      "openingDate": null,
+      "todaytixId": null,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-11T18:33:54.288Z"
+    }
+  ],
+  "firstFlaggedHistory": {
+    "annie-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-02T22:07:20.948Z",
+      "lastSeenAt": "2026-12-06T11:26:28.896Z"
+    },
+    "stick-man-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-05T23:33:36.948Z",
+      "lastSeenAt": "2026-12-07T12:02:55.346Z"
+    },
+    "saigon-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-04T03:56:20.195Z",
+      "lastSeenAt": "2026-12-08T13:42:49.241Z"
+    },
+    "potted-panto-west-end-2026": {
+      "firstFlaggedAt": "2026-12-08T13:42:49.241Z",
+      "lastSeenAt": "2026-12-08T13:42:49.241Z"
+    },
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-09T14:48:37.789Z",
+      "lastSeenAt": "2026-12-09T16:26:08.043Z"
+    },
+    "we-are-happy-to-serve-you-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-05T11:41:28.124Z",
+      "lastSeenAt": "2026-12-10T17:21:32.804Z"
+    }
+  },
+  "postponedCount": 0,
+  "postponed": [],
+  "orphanAckCount": 0,
+  "orphanAcks": [],
+  "silencedByContaminationCount": 10,
+  "silencedByContamination": [
+    {
+      "id": "private-lives-2025",
+      "title": "Private Lives",
+      "reviewFiles": 33,
+      "excludedFiles": 33
+    },
+    {
+      "id": "trouble-struggle-bubble-and-squeak-off-broadway-2026",
+      "title": "Trouble, Struggle, Bubble and Squeak",
+      "reviewFiles": 3,
+      "excludedFiles": 3
+    },
+    {
+      "id": "brink-off-west-end-2026",
+      "title": "Brink",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "michael-off-west-end-2026",
+      "title": "Michael",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "448-psychosis-off-west-end-2026",
+      "title": "448 Psychosis",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "firebird-off-west-end-2026",
+      "title": "Firebird",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "the-betrothed-off-broadway-2026",
+      "title": "The Betrothed",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "giant-the-play-off-west-end-2026",
+      "title": "Giant The Play",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "the-railway-children-off-west-end-2026",
+      "title": "The Railway Children",
+      "reviewFiles": 2,
+      "excludedFiles": 2
+    },
+    {
+      "id": "death-of-a-salesman-west-end-2026",
+      "title": "Death of a Salesman",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    }
+  ]
+}

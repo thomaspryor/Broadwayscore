@@ -1,0 +1,15 @@
+{
+  "system": "push",
+  "status": "pass",
+  "lastChecked": "2026-12-12T17:00:19.405Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Push: Git Data API fallback usage (24h)",
+      "status": "pass",
+      "message": "2 push(es) landed via the API fallback instead of a normal local push in the last 24h — Gather Review Data: 1, Press Night Probe: 1."
+    }
+  ]
+}
