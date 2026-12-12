@@ -198,26 +198,33 @@ test('proxy lane budget is shared across processes and resets each UTC day', asy
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('proxyIndexFetch retries once on an uncharged HTTP 500 (BRO-9196), not on other errors, one cap slot either way', async () => {
+test('proxyIndexFetch retries once on an uncharged HTTP 500 (BRO-9196): own cap slot, never on CC or other errors, scraper wires onSbError', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
   try {
     const env = { ARCHIVE_PROXY_DAILY_CAP: '10' };
     const used = () => JSON.parse(readFileSync(path.join(dir, 'web.archive.org.proxy.json'), 'utf8')).used;
     const direct = RL.rateLimitedError('web.archive.org', 'HTTP 503');
     let n = 0;
-    const flaky = async (u, o) => { n++; if (n === 1) { o.onError({ statusCode: 500 }); return null; } return { content: 'com,nytimes)/x 200\n' }; };
+    const flaky = async (u, o) => { n++; if (n === 1) { o.onSbError({ statusCode: 500 }); return null; } return { content: 'com,nytimes)/x 200\n' }; };
     assert.match(await RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: flaky, dir, env }), / 200\n$/);
     assert.equal(n, 2, 'one retry after the 500');
-    assert.equal(used(), 1, 'the retry shares the first slot');
+    assert.equal(used(), 2, 'the retry takes its own cap slot');
     n = 0;
-    const always500 = async (u, o) => { n++; o.onError({ statusCode: 500 }); return null; };
+    const always500 = async (u, o) => { n++; o.onSbError({ statusCode: 500 }); return null; };
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: always500, dir, env }), /returned nothing/);
     assert.equal(n, 2, 'retried once only');
     n = 0;
-    const err429 = async (u, o) => { n++; o.onError({ statusCode: 429 }); return null; };
+    const err429 = async (u, o) => { n++; o.onSbError({ statusCode: 429 }); return null; };
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: err429, dir, env }), /returned nothing/);
     assert.equal(n, 1, 'other statuses are not retried');
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+    n = 0;
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { host: RL.CC_INDEX, fetchViaProxy: always500, dir: dir + '-c', env }), /returned nothing/);
+    assert.equal(n, 1, 'Common Crawl lane never retries (a 500 may be the origin\'s)');
+    const skipSecond = async (u, o) => { n++; if (n === 1) { o.onSbError({ statusCode: 500 }); return null; } o.onSkip('sb-host-cooldown'); return null; };
+    n = 0;
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: skipSecond, dir, env }), (e) => e.proxyCharged === true && /skipped on retry/.test(e.message));
+    assert.match(readFileSync(new URL('./scraper.js', import.meta.url), 'utf8'), /options\.onSbError\(error\)/, 'fetchWithScrapingBee must call the hook the retry depends on');
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(dir + '-c', { recursive: true, force: true }); }
 });
 
 test('proxyIndexFetch returns the proxied body; skip (refunded), error, non-200, timeout, short budget or spent cap keep the direct error', async () => {

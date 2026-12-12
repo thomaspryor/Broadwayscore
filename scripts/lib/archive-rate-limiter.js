@@ -338,20 +338,28 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   const b = await takeProxyBudget(host, { now, dir, env }).catch(() => ({ ok: false, used: -1, cap: -1 }));
   if (!b.ok) throw fail(`daily cap ${b.used}/${b.cap}`);
   let skipped = null;
+  let reached = false; // the first attempt made a request (a later skip must not erase that)
+  let extraSlot = false; // the retry's own cap slot
   let timer = null;
   // The proxy request cannot be aborted mid-flight (scraper.js owns its socket); the caller stops waiting at timeoutMs.
   const timedOut = new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs); });
   let got;
   try {
-    // BRO-9196: ScrapingBee answers an occasional HTTP 500 and does not bill it, so asking once more costs nothing:
-    // retry once (same cap slot) while enough time is left. Any other failure keeps the single-ask behaviour.
+    // BRO-9196: ScrapingBee answers an occasional HTTP 500 that it does not bill; ask once more. Wayback lanes only: on the
+    // Common Crawl lane transparentStatus passes the target's own status through, so a 500 there may be the origin's and
+    // billed. The retry takes its own cap slot (the spend guard sees every request) and is dropped when no slot or time is left.
     const startedAt = now();
     for (let tryNo = 0; tryNo < 2; tryNo++) {
       let errStatus = null;
-      got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; }, onError: (err) => { errStatus = err && err.statusCode; } }), timedOut]);
-      if (got || skipped || errStatus !== 500 || timeoutMs - (now() - startedAt) < PROXY_MIN_MS) break;
+      got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; }, onSbError: (err) => { errStatus = err && err.statusCode; } }), timedOut]);
+      if (tryNo === 0) reached = !skipped;
+      if (got || skipped || isCc || errStatus !== 500 || tryNo === 1 || timeoutMs - (now() - startedAt) < PROXY_MIN_MS) break;
+      const b2 = await takeProxyBudget(host, { now, dir, env }).catch(() => ({ ok: false }));
+      if (!b2.ok) break;
+      extraSlot = true;
     }
   } catch (e) { got = null; } finally { clearTimeout(timer); }
+  if (skipped && extraSlot) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw charged(`proxy skipped on retry (${skipped})`); } // first request was made
   if (skipped) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
   if (got && got.timedOut) throw charged(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
   const logUse = () => { try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ } };
