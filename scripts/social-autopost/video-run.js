@@ -30,6 +30,7 @@ const S = require('./select');
 const V = require('./video-select');
 const buffer = require('./buffer');
 const { hostVideo } = require('./host');
+const { recordAudienceGrades, unstableAudienceReason } = require('../lib/grade-stability-guard');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PROTO = path.join(ROOT, 'scripts', 'video-proto');
@@ -87,43 +88,44 @@ const planName = ev => (ev.fmt === 'compare' ? 'compare' : 'reveal');
 /** A skip is not a failure: the event waits out the day and is tried again (no poster yet, no audience grade yet). */
 function skipError(msg) { const err = new Error(msg); err.skip = true; return err; }
 
-/** Plan, voice and render one event for each target network. Returns { plan, planFile, files: {network: mp4 path} }. */
-function makeVideo(ev, targets, outDir) {
+/** Plan, voice and render one event. Returns null when held, otherwise { plan, planFile, files }. */
+function makeVideo(ev, targets, outDir, { ctx = require('./run').loadContext(), now = Date.now(), runStep = run, logSkip = log } = {}) {
+  if (unstableAudienceReason([ev.show.id, ev.london && ev.london.id], ctx, now, logSkip)) return null;
   fs.mkdirSync(outDir, { recursive: true });
   const id = ev.show.id, name = planName(ev), planFile = path.join(outDir, `${name}.plan.json`);
   const hook = ev.fmt === 'reveal' && C.VIDEO.style === 'hook';
   if (ev.fmt !== 'reveal' && ev.fmt !== 'compare') throw new Error(`video format ${ev.fmt} is not wired into the live path`);
   if (ev.fmt === 'compare') {
     // portrait posters of both productions (the compare card's art rule); no usable poster means no video (owner rule 2026-10-26), tried again tomorrow
-    const art = run('node', ['fetch-art.js', '--poster', id, ev.london.id]);
+    const art = runStep('node', ['fetch-art.js', '--poster', id, ev.london.id]);
     const held = art.split('\n').find(l => /HELD|UNKNOWN SHOW/.test(l));
     if (held) throw skipError(`no usable poster: ${held.slice(0, 160)}`);
     // the fixed compare template, copy-reviewed (up to 3 tries); a blocked script exits non-zero and the event waits
-    run('node', ['compare-make.js', id, ev.london.id, outDir, name]);
+    runStep('node', ['compare-make.js', id, ev.london.id, outDir, name]);
   } else if (hook) {
     // the key art must pass the poster check; the background is the site's own full poster
-    const art = run('node', ['fetch-art.js', id]);
+    const art = runStep('node', ['fetch-art.js', id]);
     const held = art.split('\n').find(l => /HELD|UNKNOWN SHOW/.test(l));
     if (held) throw skipError(`no usable poster: ${held.slice(0, 160)}`);
     if (!fs.existsSync(path.join(ROOT, 'public', 'images', 'shows', id, 'poster.webp'))) throw skipError('no site poster yet');
     // fact-checked hook script (GPT writes, Gemini checks, template fallback) plus the two-model copy review; a block exits non-zero
-    run('node', ['hook-plan.js', id, outDir, name]);
+    runStep('node', ['hook-plan.js', id, outDir, name]);
   } else {
-    run('node', ['fetch-art.js', id]);
+    runStep('node', ['fetch-art.js', id]);
     // the two-model copy review runs inside voscript; a blocked script exits non-zero and the event waits
-    try { run('node', ['voscript.js', 'reveal', id, outDir, name], { env: { VO_REVIEW: '1', VO_HISTORY: HISTORY_FILE } }); } catch (e) {
+    try { runStep('node', ['voscript.js', 'reveal', id, outDir, name], { env: { VO_REVIEW: '1', VO_HISTORY: HISTORY_FILE } }); } catch (e) {
       if (/no audience grade/.test(e.message)) throw skipError('no audience grade yet');
       throw e;
     }
   }
   const plan = readJson(planFile, null);
   if (!plan || !plan.review || !plan.review.pass) throw new Error('plan did not pass copy review');
-  run('node', ['tts.js', planFile, outDir, name]);
+  runStep('node', ['tts.js', planFile, outDir, name]);
   const comp = ev.fmt === 'compare' ? 'compare' : 'reveal-voiced', files = {};
   if (hook) {
     let thumbMs = null;
     for (const n of targets) {
-      run('node', ['hook-render.js', outDir, name, `--channel=${n}`], { timeout: 25 * 60e3 });
+      runStep('node', ['hook-render.js', outDir, name, `--channel=${n}`], { timeout: 25 * 60e3 });
       const f = path.join(outDir, `hook-${n}.mp4`), meta = readJson(path.join(outDir, `hook-${n}.json`), {});
       if (!fs.existsSync(f)) throw new Error(`render produced no ${f}`);
       files[n] = f; thumbMs = meta.thumbnailOffsetMs || thumbMs;
@@ -131,7 +133,7 @@ function makeVideo(ev, targets, outDir) {
     return { plan, planFile, files, thumbMs };
   }
   for (const n of targets) {
-    run('node', ['render.js', comp, outDir, `--channel=${n}`], { env: { VO_DIR: outDir, VO_NAME: name, ...(ev.fmt === 'reveal' ? { VO_OFF: '0.15' } : {}), VO_FUZZY_CUES: '1' }, timeout: 25 * 60e3 });
+    runStep('node', ['render.js', comp, outDir, `--channel=${n}`], { env: { VO_DIR: outDir, VO_NAME: name, ...(ev.fmt === 'reveal' ? { VO_OFF: '0.15' } : {}), VO_FUZZY_CUES: '1' }, timeout: 25 * 60e3 });
     const f = path.join(outDir, `${comp}-${n}.mp4`);
     if (!fs.existsSync(f)) throw new Error(`render produced no ${f}`);
     files[n] = f;
@@ -194,7 +196,9 @@ async function main() {
   const now = arg('now') ? Date.parse(arg('now')) : Date.now();
   const selfTest = flag('self-test');
   const live = (flag('live') || selfTest) && !flag('dry-run');
-  if (process.env.SOCIAL_VIDEO_DISABLED === 'true' && !flag('cancel-queued')) { log('disabled by SOCIAL_VIDEO_DISABLED'); return; }
+  const disabled = process.env.SOCIAL_VIDEO_DISABLED === 'true' && !flag('cancel-queued');
+  // The existing --check cron still samples grades for text posts when video posting is off.
+  if (disabled && !flag('check')) { log('disabled by SOCIAL_VIDEO_DISABLED'); return; }
   if (live && !process.env.BUFFER_API_KEY) throw new Error('--live needs BUFFER_API_KEY (refusing to run without it)');
   const outDir = path.resolve(arg('out') || path.join(require('os').tmpdir(), 'social-video')); // children run in scripts/video-proto
   const { loadContext } = require('./run.js');
@@ -211,6 +215,17 @@ async function main() {
       c.result = 'cancelled'; n++; log(`cancelled ${p.showId} on ${net} (${c.postId})`);
     }
     writeLedger(ledger); log(`cancelled ${n} queued post(s)`); return;
+  }
+
+  ctx.gradeLedgers = [ctx.ledger, ledger];
+  if (!selfTest && !flag('dry-run') && !flag('render') && !arg('show') && !arg('now') && (live || flag('check') || flag('verify'))) {
+    recordAudienceGrades(ledger, ctx.shows, ctx.slim, now);
+    writeLedger(ledger);
+  }
+  if (disabled) {
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'due=0\n');
+    log('disabled by SOCIAL_VIDEO_DISABLED; audience grades observed for text posts');
+    return;
   }
 
   if (process.env.BUFFER_API_KEY && !flag('dry-run') && !flag('check') && !flag('render')) { const n = await verifySent(ledger, now); if (n) writeLedger(ledger); }
@@ -239,6 +254,8 @@ async function main() {
   } else {
     found = V.findVideoEvents({ shows: ctx.shows, textLedger: ctx.ledger, videoLedger: ledger, now, reviewsByShow: ctx.reviewsByShow, slim: ctx.slim, getOutletTier: ctx.getOutletTier });
   }
+  const stableEvents = events => events.filter(ev => !unstableAudienceReason([ev.show.id, ev.london && ev.london.id], ctx, now, log));
+  found.events = stableEvents(found.events);
   const reasons = {}; for (const s of found.skipped) reasons[s.why] = (reasons[s.why] || 0) + 1;
   log(`due now: ${found.events.length}; not due: ${Object.entries(reasons).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
   for (const e of found.events.slice(0, 10)) log(`  ${e.fmt}: ${e.show.title} (${e.show.id}), slot ${new Date(e.slot).toISOString().slice(0, 10)}${e.london ? `, London ${e.london.id}` : ''}`);
@@ -247,9 +264,10 @@ async function main() {
   if (!live && flag('render')) {
     // a preview: make the video exactly as a live run would, then stop before Buffer (nothing hosted, posted or recorded).
     // With --show it is that show on every network, whatever today's cadence says.
-    const ev = arg('show') ? { ...found.events[0], targets: Object.keys(C.VIDEO.channels) } : pick;
+    const ev = arg('show') && found.events[0] ? { ...found.events[0], targets: Object.keys(C.VIDEO.channels) } : pick;
     if (!ev) { log(`nothing to render: ${why}`); return; }
-    const dir = path.join(outDir, `${ev.show.id}-${ev.fmt}`), made = makeVideo(ev, ev.targets, dir);
+    const dir = path.join(outDir, `${ev.show.id}-${ev.fmt}`), made = makeVideo(ev, ev.targets, dir, { ctx, now });
+    if (!made) return;
     for (const n of ev.targets) log(`rendered ${n}: ${made.files[n]}${made.thumbMs ? ` (thumbnail at ${made.thumbMs} ms)` : ''}`);
     return;
   }
@@ -263,14 +281,15 @@ async function main() {
   if (selfTest) return selfTestEvent(ev, outDir, now, ctx);
   for (let i = 0; i < limit && ev; i++) {
     await postEvent(ev, ledger, outDir, now, ctx);
-    ev = V.pickToday(V.findVideoEvents({ shows: ctx.shows, textLedger: ctx.ledger, videoLedger: ledger, now, reviewsByShow: ctx.reviewsByShow, slim: ctx.slim, getOutletTier: ctx.getOutletTier }).events, ledger, now).pick;
+    ev = V.pickToday(stableEvents(V.findVideoEvents({ shows: ctx.shows, textLedger: ctx.ledger, videoLedger: ledger, now, reviewsByShow: ctx.reviewsByShow, slim: ctx.slim, getOutletTier: ctx.getOutletTier }).events), ledger, now).pick;
   }
 }
 
 /** Full pipeline for one event with Buffer drafts instead of posts: proves render, hosting and each channel's metadata. */
 async function selfTestEvent(ev, outDir, now, ctx) {
   const dir = path.join(outDir, `${ev.show.id}-${ev.fmt}`);
-  const made = makeVideo(ev, ev.targets, dir);
+  const made = makeVideo(ev, ev.targets, dir, { ctx, now });
+  if (!made) return;
   if (!ctx.slim[ev.show.id]) throw new Error(`no site score for ${ev.show.id}`);
   const channels = await videoChannels(ev.targets);
   const score = Math.round(ctx.slim[ev.show.id].cs), title = videoTitle(made.plan, ev.show, score);
@@ -297,7 +316,8 @@ async function postEventInner(ev, ledger, outDir, now, ctx) {
   const dir = path.join(outDir, `${ev.show.id}-${ev.fmt}`);
   let made;
   try {
-    made = makeVideo(ev, ev.targets, dir);
+    made = makeVideo(ev, ev.targets, dir, { ctx, now });
+    if (!made) return;
   } catch (e) {
     if (e.skip) { ledger.failures.push({ key, at: new Date(now).toISOString(), kind: 'skip', error: String(e.message).slice(0, 200) }); writeLedger(ledger); log(`skipped ${ev.show.title}: ${e.message}`); return; }
     ledger.failures.push({ key, at: new Date(now).toISOString(), error: String(e.message).slice(0, 400) });

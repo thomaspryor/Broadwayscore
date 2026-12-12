@@ -188,13 +188,15 @@ function aiDisabledReason(env = process.env, { enabled = false, dryRun = false }
  * @param {object} desc  run.js describe() output
  * @param {{shows, slim}} ctx
  * @param {number} now
- * @param {{writer?, checker?, log?, deadline?, cache?}} deps  writer/checker stubs for tests; cache is
+ * @param {{writer?, checker?, log?, deadline?, cache?, observedAt?}} deps  observedAt is the actual run time, not the scheduled post date; cache is
  *   ledger._meta.aiDrafts: an approved draft is reused only while the fact sheet and the prompt are byte-identical
  * @returns {Promise<{captions, meta: {writer: 'ai'|'template', lead?, attempts, fallback?, problems?}}>}
- *   Never throws: any failure returns the template captions with the reason.
+ *   Unstable grades return null captions. Other failures return the template with the reason.
  */
 async function writeScoreCaptions(desc, ctx, now, deps = {}) {
   const writer = deps.writer || claudeWriter, checker = deps.checker || gptChecker, log = deps.log || (() => {});
+  const held = require('../lib/grade-stability-guard').unstableAudienceReason([desc.show.id], ctx, deps.observedAt ?? now, log);
+  if (held) return { captions: null, meta: { writer: 'skipped', attempts: 0, reason: held } };
   const deadline = deps.deadline || Infinity; // ms timestamp shared by the whole run
   const late = () => Date.now() > deadline;
   if (late()) return { captions: buildCaptions(desc), meta: { writer: 'template', attempts: 0, fallback: 'run time budget for drafts used up' } };

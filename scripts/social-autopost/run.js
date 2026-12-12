@@ -41,6 +41,7 @@ const { limitDailyNetworks } = require('../lib/social-network-daily-limit');
 const { MAX_PER_NETWORK_PER_DAY } = require('./config');
 const briefs = require('./briefs');
 const { withShowTags } = require('./tags');
+const { recordAudienceGrades, unstableAudienceReason } = require('../lib/grade-stability-guard');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LEDGER_FILE = path.join(ROOT, 'data', 'social-autopost-ledger.json');
@@ -70,10 +71,12 @@ function loadLedger() {
 // The ledger is a site data file (the /links bio page reads it, BRO-6377), so a
 // commit to it deploys the site. Only bump lastUpdated when something else
 // changed, or the hourly run would deploy every hour with nothing new.
+// Grade observations piggyback on real ledger changes. The video ledger supplies
+// regular 3h samples without triggering site deploys, even with video posting off.
 function writeLedger(ledger, file = LEDGER_FILE) {
   ledger.posts = ledger.posts.slice(-MAX_LEDGER);
   const prev = readJson(file, null);
-  const strip = (l) => JSON.stringify({ ...l, _meta: { ...((l && l._meta) || {}), lastUpdated: undefined } });
+  const strip = (l) => JSON.stringify({ ...l, _meta: { ...((l && l._meta) || {}), lastUpdated: undefined, audienceGradeHistory: undefined } });
   if (prev && strip(prev) === strip(ledger)) return;
   ledger._meta = { ...(ledger._meta || {}), lastUpdated: new Date().toISOString() };
   fs.writeFileSync(file, `${JSON.stringify(ledger, null, 2)}\n`);
@@ -97,7 +100,9 @@ function loadContext() {
       return cache[id];
     },
   });
-  return { shows, reviewsByShow, getOutletTier, slim, ledger: loadLedger() };
+  const ledger = loadLedger();
+  const videoLedger = readJson(path.join(ROOT, 'data', 'social-video-ledger.json'), {});
+  return { shows, reviewsByShow, getOutletTier, slim, ledger, gradeLedgers: [ledger, videoLedger] };
 }
 
 /**
@@ -270,9 +275,10 @@ function retryBlocked(entry, channel, shows) {
   return !!show && homeSet(show) === 'west-end';
 }
 
-async function retryFailedChannels(ledger, channels, buffer, now, summary, shows = null, write = writeLedger) {
+async function retryFailedChannels(ledger, channels, buffer, now, summary, shows = null, write = writeLedger, ctx = loadContext()) {
   let errors = 0;
   for (const entry of pendingRetries(ledger, now)) {
+    if (unstableAudienceReason([entry.showId], ctx, now)) continue;
     for (const key of Object.keys(entry.pending)) {
       if (!retryBlocked(entry, channels.find(c => c.key === key), shows)) continue;
       console.log(`retry ${entryName(entry)} on ${key} dropped: London shows never post to the Broadway accounts (BRO-8085)`);
@@ -782,6 +788,13 @@ async function main() {
   const brief = arg('brief');
   if (brief && (dryRun || !configured || arg('show'))) throw new Error('--brief posts for real: it needs BUFFER_API_KEY, no --dry-run and no --show');
 
+  // Text observations persist with other ledger changes; the video --check samples
+  // on idle runs too. Previews and simulated dates never become historical evidence.
+  if (!dryRun && !flag('self-test') && !arg('now') && !arg('show') && (flag('check') || configured)) {
+    recordAudienceGrades(ctx.ledger, ctx.shows, ctx.slim, now);
+    writeLedger(ctx.ledger);
+  }
+
   let events;
   let compareEvents = [];
   let roundupEvents = [];
@@ -819,6 +832,7 @@ async function main() {
       events.push(...scheduleEvents(findBackfillEvents({ ...found2, busy, blocked: id => tooManyFailures(id) || held(id), cfg: BACKFILL }), ctx.ledger, now));
     }
   }
+  events = events.filter(ev => !unstableAudienceReason([ev.show.id], ctx, now));
   const owed = pendingRetries(ctx.ledger, now).length;
   const toVerify = postsToVerify(ctx.ledger, now).length;
   console.log(`[autopost] ${events.length} post(s) due${compareEvents.length ? `, ${compareEvents.length} London comparison(s) due` : ''}${roundupEvents.length ? `, ${roundupEvents.length} weekly roundup(s) due` : ''}${closingEvents.length ? `, ${closingEvents.length} closing-soon post(s) due` : ''}, ${owed} retry(ies) owed, ${toVerify} to read back${backlogSkipped.length ? `, ${backlogSkipped.length} older show(s) skipped at go-live` : ''}${dryRun ? ' (dry run)' : ''}`);
@@ -899,7 +913,7 @@ async function main() {
     problems.push(...await verifySent(ctx.ledger, buffer, now));
     problems.push(...abandonRetries(ctx.ledger, now));
     writeLedger(ctx.ledger);
-    if (await retryFailedChannels(ctx.ledger, channels, buffer, now, summary, ctx.shows)) problems.push('a retried network failed again (see the log above)');
+    if (await retryFailedChannels(ctx.ledger, channels, buffer, now, summary, ctx.shows, writeLedger, ctx)) problems.push('a retried network failed again (see the log above)');
     // A refused brief fails the run (the CLI reads that) but never holds up the score posts below.
     if (brief) {
       try {
@@ -958,7 +972,8 @@ async function main() {
         const aiOff = aiDisabledReason(process.env, { enabled: AI_CAPTIONS.enabled, dryRun: !live });
         const { captions: written, meta: writer } = aiOff
           ? { captions: buildCaptions(desc), meta: { writer: 'template', attempts: 0, fallback: aiOff } }
-          : await writeScoreCaptions(desc, ctx, ev.dueAt.getTime(), { log: console.log, deadline: aiDeadline, cache: live ? (ctx.ledger._meta.aiDrafts = ctx.ledger._meta.aiDrafts || {}) : undefined });
+          : await writeScoreCaptions(desc, ctx, ev.dueAt.getTime(), { log: console.log, observedAt: now, deadline: aiDeadline, cache: live ? (ctx.ledger._meta.aiDrafts = ctx.ledger._meta.aiDrafts || {}) : undefined });
+        if (!written) continue; // The shared grade guard held the captions.
         // BRO-7413: the show's official account, appended after the writer and its checks, so the
         // retry texts (entry.pending) carry it too and the writer never sees a handle.
         const captions = withShowTags(written, ev.show, desc.score);
