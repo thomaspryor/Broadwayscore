@@ -8,8 +8,9 @@
  */
 const { validatePageMatchesShow } = require('./page-validator');
 const { checkPageProductionWindow } = require('./show-score-production-window');
+const { subtitleHeadMatch } = require('./show-score-search');
 
-async function checkShowScorePage(html, show, { jsonLdName = null, url = null, validate = validatePageMatchesShow } = {}) {
+async function checkShowScorePage(html, show, { jsonLdName = null, url = null, allShows = null, validate = validatePageMatchesShow } = {}) {
   // BRO-5866: same title, different production (Safe House 2026 on the 2025
   // St. Ann's page). The title/year checks below can't see it; the review
   // dates can. productionMismatch tells the caller the stored rating came
@@ -22,6 +23,9 @@ async function checkShowScorePage(html, show, { jsonLdName = null, url = null, v
   };
   const deterministic = await validate(html, show.title, { ...opts, skipLlm: true });
   if (deterministic.valid) return { valid: true, reason: deterministic.reason };
+  // BRO-9224: Show Score bills "Shuffle Along, Or The Making of ..." as "Shuffle Along".
+  const head = subtitleHeadMatch(jsonLdName, show, allShows);
+  if (head) return { valid: true, reason: `page names title head "${head}"` };
   if (jsonLdName) return { valid: false, reason: deterministic.reason };
   const llm = await validate(html, show.title, opts);
   return { valid: !!llm.valid, reason: llm.reason };

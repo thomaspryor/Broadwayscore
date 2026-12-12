@@ -23,7 +23,7 @@
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
 const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill } = require('./lib/showscore-gap-detector');
-const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
+const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, subtitleHeadMatch, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
@@ -517,7 +517,15 @@ async function discoverShowScoreUrl(show) {
       // same-title-different-year revival, or a listing-page JSON-LD name
       // that loosely contains the show title, wouldn't otherwise be caught.
       if (isValidShowScorePage(html, url, show.title, { allowOffBroadway: show.category === 'off-broadway', allowWestEnd: isLondonMarket(show.category) || allowsUkShowScorePage(show) })) {
-        const pageValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+        let pageValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+        if (!pageValidation.valid) {
+          // BRO-9224: the page bills only the title head ("Shuffle Along").
+          const head = subtitleHeadMatch(extractJsonLdName(html), show, showsData.shows);
+          if (head) {
+            console.log(`  Page names the title head "${head}" (heading check said: ${pageValidation.reason})`);
+            pageValidation = { valid: true, reason: `page names title head "${head}"` };
+          }
+        }
         if (!pageValidation.valid) {
           if (verbose) console.log(`  ✗ Page validator rejected (deterministic): ${pageValidation.reason}`);
           continue;
@@ -891,7 +899,7 @@ async function processShow(show, { rediscovered = false } = {}) {
     // revival wouldn't otherwise be caught). skipLlm avoids the flaky LLM
     // heading tiebreaker (see page-validator.js), which was rejecting
     // genuinely correct pages.
-    const pageCheck = await checkShowScorePage(html, show, { jsonLdName, url });
+    const pageCheck = await checkShowScorePage(html, show, { jsonLdName, url, allShows: showsData.shows });
     if (!pageCheck.valid) {
       console.log(`  SKIP: Page validator rejected — ${pageCheck.reason}`);
       console.log(`  Removing bad cached URL for ${show.id}`);

@@ -112,4 +112,34 @@ function extractSearchCandidates(html, show) {
     .map((c) => c.url);
 }
 
-module.exports = { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, sectionsForShow, MAX_SEARCH_CANDIDATES };
+/**
+ * BRO-9224 (reader feedback #1243): Show Score bills "Shuffle Along, Or The
+ * Making of the Musical Sensation of 1921 and All That Followed" as plain
+ * "Shuffle Along", and the deterministic heading check (page-validator, run
+ * with skipLlm) refuses a page that names only part of a long title. PURE.
+ * Returns the title head (text before the first subtitle separator) when the
+ * page's own JSON-LD name is exactly that head, else null. Guards: the head
+ * has at least two words ("Kate" from "Kate, Allie and the '86 Mets" proves
+ * nothing) and no other shows.json row is billed as the head ("Les Misérables"
+ * from "Les Misérables: The Arena Concert Spectacular" is its own show). The
+ * caller still runs the production-window check.
+ * @param {string|null} pageName  JSON-LD name of the fetched page
+ * @param {object} show
+ * @param {object[]} allShows  shows.json rows
+ * @returns {string|null}
+ */
+function subtitleHeadMatch(pageName, show, allShows) {
+  // No shows list = the clash guard cannot run, so never accept.
+  if (!pageName || !show || !show.title || !Array.isArray(allShows)) return null;
+  const norm = (t) => normalizeTitle(String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[^a-z0-9]+/g, ' ').trim();
+  const head = String(show.title).split(/\s+[\u2013\u2014-]\s+|[:,]\s+/)[0].trim();
+  if (!head || head === String(show.title).trim()) return null;
+  const h = norm(head);
+  if (h.split(' ').filter(Boolean).length < 2) return null;
+  // The page may label its section in parentheses: "Shuffle Along (Broadway)".
+  if (norm(String(pageName).replace(/\s*\([^)]*\)\s*$/, '')) !== h) return null;
+  const clash = allShows.some((o) => o && o.id !== show.id && o.title && norm(o.title) === h);
+  return clash ? null : head;
+}
+
+module.exports = { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, sectionsForShow, subtitleHeadMatch, MAX_SEARCH_CANDIDATES };
