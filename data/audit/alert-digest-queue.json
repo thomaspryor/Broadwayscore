@@ -322,5 +322,36 @@
     "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
     "fields": [],
     "queuedAt": "2026-12-12T19:48:30.662Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-9248",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-9248",
+    "description": "land.yml did not land land/codex-bro-9248: the lint-workflows gate went red at ff7f860a14. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49016578008",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-9248"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "ff7f860a1412e57adc35286cda64851be6eb7805"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49016578008"
+      }
+    ],
+    "queuedAt": "2026-12-12T19:55:26.218Z"
   }
 ]
