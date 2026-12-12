@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-08T16:31:26.693Z",
-    "showId": "a-christmas-carol-west-end-2026",
-    "newFile": "thestage--natasha-tripney.json",
-    "ok": false,
-    "file": "thestage--unknown.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": null,
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": null,
-      "incomingUrl": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-at-old-vic-london--charming-and-atmospheric",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-08T16:34:29.838Z",
     "showId": "pinocchio-globe-off-west-end-2026",
     "newFile": "thestage--unknown.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-12-02",
       "incomingUrl": "https://www.thestage.co.uk/reviews/cinderella-buttons-undone-review",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-12T05:45:18.201Z",
+    "showId": "jack-and-the-beanstalk-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--the-stage.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-newcastle-theatre-royal-newcastle-upon-tyne",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-11-27",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-richmond-london-basil-brush-bonnie-langford",
       "incomingPublishDate": null
     }
   }
