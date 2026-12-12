@@ -1,4 +1,5 @@
 name: Discover Historical Shows
+# never-run-ok: manual historical-season discovery tool, scripts still reference it, meant to sit idle until pressed (BRO-9200)
 
 on:
   # Manual trigger only - don't run automatically
