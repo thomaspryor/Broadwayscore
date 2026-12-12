@@ -384,5 +384,19 @@
       }
     ],
     "queuedAt": "2026-12-12T19:58:32.286Z"
+  },
+  {
+    "conditionKey": "cookie-renew:stuck-uncertain:thestage",
+    "title": "Cookie renew: thestage login state unreadable for 12h+",
+    "description": "renew-cookies.js has not been able to tell whether thestage is logged in since 2026-12-12T08:57:56.028Z (last: probe failed: HTTP 429 for https://www.thestage.co.uk/reviews/now-you-see-me-live-review-london-coliseum-tim-lawson-simon-painter. Not logging in on an uncertain probe.). It will not log in on an uncertain reading. Check: node scripts/verify-cookie-login.js --outlets=thestage",
+    "severity": "error",
+    "url": "https://www.thestage.co.uk/reviews/now-you-see-me-live-review-london-coliseum-tim-lawson-simon-painter",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T20:59:58.651Z"
   }
 ]
