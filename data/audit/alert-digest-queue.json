@@ -496,5 +496,131 @@
       }
     ],
     "queuedAt": "2026-12-12T04:56:28.284Z"
+  },
+  {
+    "conditionKey": "arm-yield:outlet:newsday",
+    "title": "Newsday (reviews collected) has stopped updating (4 days)",
+    "description": "The site may be missing new reviews from this outlet. Nothing new since 2026-12-08, 4 days ago. It has never before gone quiet for more than 2 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 4d, from 17 productive day(s) / 89 item(s) between 2026-11-09 and 2026-12-08.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-08"
+      },
+      {
+        "name": "Silent for",
+        "value": "4 days (threshold 4)"
+      }
+    ],
+    "queuedAt": "2026-12-12T06:00:40.142Z"
+  },
+  {
+    "conditionKey": "arm-yield:outlet:times-uk",
+    "title": "The Times UK (reviews collected) has stopped updating (4 days)",
+    "description": "The site may be missing new reviews from this outlet. Nothing new since 2026-12-08, 4 days ago. It has never before gone quiet for more than 2 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 4d, from 26 productive day(s) / 367 item(s) between 2026-11-09 and 2026-12-08.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-08"
+      },
+      {
+        "name": "Silent for",
+        "value": "4 days (threshold 4)"
+      }
+    ],
+    "queuedAt": "2026-12-12T06:00:40.173Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:fetch-guardian-reviews",
+    "title": "fetch-guardian-reviews has stopped updating (9 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-03, 9 days ago. It has never before gone quiet for more than 7 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 9d, from 4 productive day(s) / 4 item(s) between 2026-11-04 and 2026-12-03.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-03"
+      },
+      {
+        "name": "Silent for",
+        "value": "9 days (threshold 9)"
+      }
+    ],
+    "queuedAt": "2026-12-12T06:00:40.200Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:discover-collection-lists.yml",
+    "title": "discover-collection-lists.yml is running 0% of the time it should",
+    "description": "In the last 14 days GitHub started 0 scheduled runs of discover-collection-lists.yml where its cron (23 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "0 / 14 (0%)"
+      }
+    ],
+    "queuedAt": "2026-12-12T06:01:36.084Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:social-video.yml",
+    "title": "social-video.yml is running 32% of the time it should",
+    "description": "In the last 14 days GitHub started 27 runs (scheduled or redispatched) of social-video.yml. Its cron (41 */3 * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:4h), which needs at least 84 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "27 / 84 (32%)"
+      }
+    ],
+    "queuedAt": "2026-12-12T06:01:36.177Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:discover-tour-stop-reviews.yml",
+    "title": "discover-tour-stop-reviews.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of discover-tour-stop-reviews.yml where its cron (20 22 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-12T06:01:36.595Z"
   }
 ]

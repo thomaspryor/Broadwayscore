@@ -1615,17 +1615,17 @@
       "resolveReason": "absent"
     },
     "arm-yield:outlet:newsday": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "title": "Newsday (reviews collected) has stopped updating (9 days)",
+      "title": "Newsday (reviews collected) has stopped updating (4 days)",
       "firstSeen": "2026-08-18T13:14:46.580Z",
-      "lastSeen": "2026-08-24T13:26:25.719Z",
-      "lastNotifiedAt": "2026-08-18T13:14:46.580Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-12T06:00:40.141Z",
+      "lastSeen": "2026-12-12T06:00:40.141Z",
+      "lastNotifiedAt": "2026-12-12T06:00:40.141Z",
+      "lastSurfacedAt": "2026-12-12T06:00:40.141Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 6,
-      "resolvedAt": "2026-08-25T13:17:56.590Z"
+      "linearIdentifier": null
     },
     "feedback-outcomes:2026-08-18T13:13:20.604143+00:00": {
       "status": "resolved",
@@ -50295,12 +50295,13 @@
       "title": "promote-we-aggregator has stopped updating (5 days)",
       "firstSeen": "2026-11-24T00:07:52.253Z",
       "incidentOpenedAt": "2026-12-11T06:05:24.363Z",
-      "lastSeen": "2026-12-11T06:05:24.363Z",
+      "lastSeen": "2026-12-12T06:00:40.249Z",
       "lastNotifiedAt": "2026-12-11T06:05:24.363Z",
       "lastSurfacedAt": "2026-12-11T06:05:24.363Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "arm-yield:workflow:discover-opera-shows": {
       "status": "resolved",
@@ -54383,12 +54384,13 @@
       "title": "discover-tour-stop-reviews has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.191Z",
       "incidentOpenedAt": "2026-12-11T06:05:24.386Z",
-      "lastSeen": "2026-12-11T06:05:24.386Z",
+      "lastSeen": "2026-12-12T06:00:40.274Z",
       "lastNotifiedAt": "2026-12-11T06:05:24.386Z",
       "lastSurfacedAt": "2026-12-11T06:05:24.386Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "arm-yield:workflow:audit-aggregator-gap": {
       "status": "resolved",
@@ -56863,12 +56865,13 @@
       "title": "weekly-growth-brief.yml is running 25% of the time it should",
       "firstSeen": "2026-12-08T02:23:29.891Z",
       "incidentOpenedAt": "2026-12-08T02:23:29.891Z",
-      "lastSeen": "2026-12-11T06:06:34.008Z",
+      "lastSeen": "2026-12-12T06:01:36.133Z",
       "lastNotifiedAt": "2026-12-11T06:06:34.008Z",
       "lastSurfacedAt": "2026-12-11T06:06:34.008Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-8908-shipcheck": {
       "status": "open",
@@ -58201,13 +58204,13 @@
       "title": "poll-loureviews has stopped updating (3 days)",
       "firstSeen": "2026-12-10T03:24:09.876Z",
       "incidentOpenedAt": "2026-12-10T03:24:09.876Z",
-      "lastSeen": "2026-12-11T06:05:24.285Z",
+      "lastSeen": "2026-12-12T06:00:40.225Z",
       "lastNotifiedAt": "2026-12-10T03:24:09.876Z",
       "lastSurfacedAt": "2026-12-10T03:24:09.876Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "arm-yield:workflow:historical-backfill": {
       "status": "open",
@@ -58215,16 +58218,16 @@
       "title": "historical-backfill has stopped updating (3 days)",
       "firstSeen": "2026-12-10T03:24:09.902Z",
       "incidentOpenedAt": "2026-12-10T03:24:09.902Z",
-      "lastSeen": "2026-12-11T06:05:24.539Z",
+      "lastSeen": "2026-12-12T06:00:40.298Z",
       "lastNotifiedAt": "2026-12-10T03:24:09.902Z",
       "lastSurfacedAt": "2026-12-10T03:24:09.902Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "arm-yield:workflow:audit-reverse-discovery": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "audit-reverse-discovery has stopped updating (3 days)",
       "firstSeen": "2026-12-10T03:24:09.925Z",
@@ -58235,7 +58238,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-12T06:00:42.124Z"
     },
     "land:land/bd-reserve": {
       "status": "resolved",
@@ -58795,7 +58799,7 @@
       "linearIdentifier": null
     },
     "arm-yield:workflow:collect-outlet-reviews": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "collect-outlet-reviews has stopped updating (3 days)",
       "firstSeen": "2026-12-11T06:05:24.251Z",
@@ -58805,10 +58809,11 @@
       "lastSurfacedAt": "2026-12-11T06:05:24.251Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-12T06:00:41.527Z"
     },
     "arm-yield:workflow:evidence-review-catchup": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "evidence-review-catchup has stopped updating (3 days)",
       "firstSeen": "2026-12-11T06:05:24.637Z",
@@ -58818,7 +58823,8 @@
       "lastSurfacedAt": "2026-12-11T06:05:24.637Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-12T06:00:42.169Z"
     },
     "cron-fire-rate:collect-talkinbroadway-index.yml": {
       "status": "open",
@@ -58826,12 +58832,13 @@
       "title": "collect-talkinbroadway-index.yml is running 71% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.190Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.190Z",
-      "lastSeen": "2026-12-11T06:06:34.190Z",
+      "lastSeen": "2026-12-12T06:01:36.308Z",
       "lastNotifiedAt": "2026-12-11T06:06:34.190Z",
       "lastSurfacedAt": "2026-12-11T06:06:34.190Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-fire-rate:historical-backfill.yml": {
       "status": "open",
@@ -58839,12 +58846,13 @@
       "title": "historical-backfill.yml is running 71% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.229Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.229Z",
-      "lastSeen": "2026-12-11T06:06:34.229Z",
+      "lastSeen": "2026-12-12T06:01:36.345Z",
       "lastNotifiedAt": "2026-12-11T06:06:34.229Z",
       "lastSurfacedAt": "2026-12-11T06:06:34.229Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-fire-rate:poll-loureviews.yml": {
       "status": "open",
@@ -58852,12 +58860,13 @@
       "title": "poll-loureviews.yml is running 71% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.268Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.268Z",
-      "lastSeen": "2026-12-11T06:06:34.268Z",
+      "lastSeen": "2026-12-12T06:01:36.416Z",
       "lastNotifiedAt": "2026-12-11T06:06:34.268Z",
       "lastSurfacedAt": "2026-12-11T06:06:34.268Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-fire-rate:promote-we-aggregator.yml": {
       "status": "open",
@@ -58865,12 +58874,13 @@
       "title": "promote-we-aggregator.yml is running 71% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.302Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.302Z",
-      "lastSeen": "2026-12-11T06:06:34.302Z",
+      "lastSeen": "2026-12-12T06:01:36.456Z",
       "lastNotifiedAt": "2026-12-11T06:06:34.302Z",
       "lastSurfacedAt": "2026-12-11T06:06:34.302Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-fire-rate:scrape-new-aggregators.yml": {
       "status": "open",
@@ -58878,12 +58888,13 @@
       "title": "scrape-new-aggregators.yml is running 71% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.339Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.339Z",
-      "lastSeen": "2026-12-11T06:06:34.339Z",
+      "lastSeen": "2026-12-12T06:01:36.490Z",
       "lastNotifiedAt": "2026-12-11T06:06:34.339Z",
       "lastSurfacedAt": "2026-12-11T06:06:34.339Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "opening-night-cv-wrongproduction-unhandled-the-little-mermaid-regional-2026": {
       "status": "open",
@@ -59196,6 +59207,71 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9227"
+    },
+    "arm-yield:outlet:times-uk": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "The Times UK (reviews collected) has stopped updating (4 days)",
+      "firstSeen": "2026-12-12T06:00:40.173Z",
+      "incidentOpenedAt": "2026-12-12T06:00:40.173Z",
+      "lastSeen": "2026-12-12T06:00:40.173Z",
+      "lastNotifiedAt": "2026-12-12T06:00:40.173Z",
+      "lastSurfacedAt": "2026-12-12T06:00:40.173Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:workflow:fetch-guardian-reviews": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "fetch-guardian-reviews has stopped updating (9 days)",
+      "firstSeen": "2026-12-12T06:00:40.200Z",
+      "incidentOpenedAt": "2026-12-12T06:00:40.200Z",
+      "lastSeen": "2026-12-12T06:00:40.200Z",
+      "lastNotifiedAt": "2026-12-12T06:00:40.200Z",
+      "lastSurfacedAt": "2026-12-12T06:00:40.200Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:discover-collection-lists.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "discover-collection-lists.yml is running 0% of the time it should",
+      "firstSeen": "2026-12-12T06:01:36.084Z",
+      "incidentOpenedAt": "2026-12-12T06:01:36.084Z",
+      "lastSeen": "2026-12-12T06:01:36.084Z",
+      "lastNotifiedAt": "2026-12-12T06:01:36.084Z",
+      "lastSurfacedAt": "2026-12-12T06:01:36.084Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:social-video.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "social-video.yml is running 32% of the time it should",
+      "firstSeen": "2026-12-12T06:01:36.177Z",
+      "incidentOpenedAt": "2026-12-12T06:01:36.177Z",
+      "lastSeen": "2026-12-12T06:01:36.177Z",
+      "lastNotifiedAt": "2026-12-12T06:01:36.177Z",
+      "lastSurfacedAt": "2026-12-12T06:01:36.177Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:discover-tour-stop-reviews.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "discover-tour-stop-reviews.yml is running 71% of the time it should",
+      "firstSeen": "2026-12-12T06:01:36.595Z",
+      "incidentOpenedAt": "2026-12-12T06:01:36.595Z",
+      "lastSeen": "2026-12-12T06:01:36.595Z",
+      "lastNotifiedAt": "2026-12-12T06:01:36.595Z",
+      "lastSurfacedAt": "2026-12-12T06:01:36.595Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
