@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:06:09.294Z",
+  "generatedAt": "2026-12-12T19:11:26.748Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -144,6 +144,11 @@
       "openingDate": "2026-12-08"
     },
     {
+      "id": "a-very-scrumpy-holiday-carol-regional-2026",
+      "title": "A Very Scrumpy Holiday Carol",
+      "openingDate": "2026-12-09"
+    },
+    {
       "id": "rent-san-regional-2026",
       "title": "Rent",
       "openingDate": "2026-12-11"
@@ -157,6 +162,11 @@
       "id": "alice-formerly-of-wonderland-regional-2026",
       "title": "Alice, Formerly of Wonderland",
       "openingDate": "2026-12-06"
+    },
+    {
+      "id": "alice-in-wonderland-regional-2026",
+      "title": "Alice in Wonderland",
+      "openingDate": "2026-12-07"
     },
     {
       "id": "whos-holiday-regional-2026",
@@ -174,64 +184,32 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "a-very-scrumpy-holiday-carol-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "alice-in-wonderland-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "monument-upstairs-west-end-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 101,
+  "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
     },
     {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
-    },
-    {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1027,
-  "matchedGaps": 14,
-  "possibleGaps": 7,
+  "itemsScanned": 1180,
+  "matchedGaps": 21,
+  "possibleGaps": 8,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -240,6 +218,15 @@
       "outletId": "everything-theatre",
       "url": "https://everything-theatre.co.uk/2026/12/review-a-christmas-carol-jack-studio-theatre/",
       "headline": "Review: A Christmas Carol, Jack Studio Theatre",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "south-london",
+      "url": "https://southlondon.co.uk/area/lewisham/review-a-christmas-carol-at-jack-studio/",
+      "headline": "Review: A Christmas Carol at  Jack Studio",
       "publishDate": "2026-12-12"
     },
     {
@@ -270,6 +257,42 @@
       "publishDate": "2026-12-11"
     },
     {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
+      "headline": "A Christmas Carol – Albany Theatre, Coventry",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
+      "headline": "A Christmas Carol – Jack Studio, London",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "alice-in-wonderland-regional-2026",
+      "title": "Alice in Wonderland",
+      "level": "matched",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
+      "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
+      "publishDate": "2026-12-08"
+    },
+    {
       "showId": "galileo-2026",
       "title": "Galileo",
       "level": "matched",
@@ -286,6 +309,24 @@
       "url": "https://theaterscene.com/reviews/galileo/",
       "headline": "Galileo",
       "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/galileo-at-the-shubert-theatre",
+      "headline": null,
+      "publishDate": "2026-12-07"
+    },
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/imitation-of-life-at-the-shed",
+      "headline": null,
+      "publishDate": "2026-12-10"
     },
     {
       "showId": "potted-panto-west-end-2026",
@@ -421,6 +462,15 @@
       "url": "https://fairypoweredproductions.com/nominations-announced-for-the-27th-annual-whatsonstage-awards/",
       "headline": "NOMINATIONS ANNOUNCED FOR THE 27TH ANNUAL WHATSONSTAGE AWARDS",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "level": "possible",
+      "outletId": "london-theatre-reviews",
+      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
+      "headline": "Miss Saigon: the cast - News",
+      "publishDate": null
     }
   ]
 }
