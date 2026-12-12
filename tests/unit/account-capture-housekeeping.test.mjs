@@ -28,3 +28,23 @@ test('sign_in_completed with no opener or created_at gives nulls, not undefined'
   assert.equal(p.is_new_user, null);
   assert.equal(p.provider, null);
 });
+
+test('sign_in_completed falls back to a source-only pending marker', () => {
+  const p = signInCompletedProps({ source: 'menu', ts: 1000 }, {}, 2000);
+  assert.equal(p.context, 'menu');
+  assert.equal(p.source, 'menu');
+});
+
+test('class guard: every sign-in event emitter writes both context and source', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync('src/lib/ugc-analytics.ts', 'utf8');
+  assert.match(src, /trackUgc\('sign_in_failed', \{[^}]*context: ctx, source: ctx/);
+  assert.match(src, /trackUgc\('sign_in_started', signInStartedProps\(/);
+  assert.match(src, /trackUgc\('sign_in_completed', signInCompletedProps\(/);
+});
+
+test('account-metrics: the funnel opener is chosen per event (prompt = source; start/complete = source then context)', async () => {
+  const fs = await import('node:fs');
+  const sql = fs.readFileSync('scripts/lib/account-metrics.js', 'utf8');
+  assert.match(sql, /if\(event = 'sign_in_prompt_shown', toString\(properties\.source\), coalesce\(nullIf\(toString\(properties\.source\), ''\), nullIf\(toString\(properties\.context\), ''\)\)\)/);
+});

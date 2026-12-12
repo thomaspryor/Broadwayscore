@@ -283,7 +283,7 @@ SELECT src, dev,
   countIf(n_completed > 0 AND n_acted > 0) AS acted
 FROM (
   SELECT distinct_id,
-    argMinIf(coalesce(nullIf(toString(properties.source), ''), nullIf(toString(properties.context), '')), timestamp,
+    argMinIf(if(event = 'sign_in_prompt_shown', toString(properties.source), coalesce(nullIf(toString(properties.source), ''), nullIf(toString(properties.context), ''))), timestamp,
       event IN ('sign_in_prompt_shown', 'sign_in_started', 'sign_in_completed')) AS src,
     argMinIf(if(coalesce(properties.$host, '') = '', 'App', properties.$device_type), timestamp,
       event IN ('sign_in_prompt_shown', 'sign_in_started', 'sign_in_completed')) AS dev,
