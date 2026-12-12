@@ -271,6 +271,10 @@ describe('owner split (BRO-5433): technical In Review cards are not owner decisi
     const commentText = 'Report.\nDECISION NEEDED: Let the fast path handle Off-Broadway.\n**Owner decision** (answered by the owner through the email link, 2026-11-24 UTC)\n\nChose: Option A';
     assert.equal(hasOwnerMarker(issue({ description: 'plain', commentText })), false);
     assert.equal(hasOwnerMarker(issue({ description: 'plain', commentText: 'Report.\nDECISION NEEDED: pick one' })), true);
+    // a NEW worker question posted after the answer still counts (BRO-9014 review)
+    assert.equal(hasOwnerMarker(issue({ description: 'plain', commentText: commentText + '\nDECISION NEEDED: second question' })), true);
+    // a comment that merely quotes the phrase mid-line is not an answer
+    assert.equal(hasOwnerMarker(issue({ description: 'plain', commentText: 'DECISION NEEDED: q\nsee the **Owner decision** (answered by the owner x' })), true);
     // a fresh decision in the description still counts after an earlier answer
     assert.equal(hasOwnerMarker(issue({ description: 'DECISION NEEDED: next question', commentText })), true);
   });
