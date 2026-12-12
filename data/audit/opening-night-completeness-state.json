@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T07:54:58.319Z",
+  "updatedAt": "2026-12-12T08:11:27.055Z",
   "shows": {
     "galileo-2026": {
       "openingDate": "2026-12-06",
@@ -938,7 +938,14 @@
     },
     "penelope-an-epic-new-musical-off-broadway-2026": {
       "openingDate": "2026-12-11",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "culturesauce",
+          "criticName": "Thom Geier",
+          "url": "https://culturesauce.com/penelope-musical-grace-mclean-off-broadway-review/",
+          "scored": true
+        }
+      ],
       "lastAlertAt": null
     },
     "that-tap-dance-show-off-broadway-2026": {
@@ -1078,12 +1085,6 @@
           "outletId": "chicagotribune",
           "criticName": "Chris Jones",
           "url": "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
-          "scored": true
-        },
-        {
-          "outletId": "curtaincallchicago",
-          "criticName": "Paul Lisnek",
-          "url": "https://paullisnek.com/ccc-souvenir-12-7-26",
           "scored": true
         },
         {
@@ -1245,12 +1246,6 @@
           "scored": true
         },
         {
-          "outletId": "chicagoonstage",
-          "criticName": "Kelly MacBlane",
-          "url": "https://chicagoonstage.com/an-r-rated-and-hilarious-holiday-in-whoville/",
-          "scored": true
-        },
-        {
           "outletId": "chicago-theatre-review",
           "criticName": "Colin Douglas",
           "url": "https://www.chicagotheatrereview.com/2026/12/a-grownup-alternative/",
@@ -1263,7 +1258,7 @@
           "scored": true
         }
       ],
-      "lastAlertAt": null
+      "lastAlertAt": "2026-12-12T08:11:26.740Z"
     }
   }
 }
