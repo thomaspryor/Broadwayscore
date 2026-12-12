@@ -24,7 +24,7 @@ test('every off-off-broadway-shows reject is gated on the show being Off-Broadwa
   for (const f of walk(path.join(ROOT, 'scripts'))) {
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     lines.forEach((line, i) => {
-      if (!/includes\(\s*['"`]\/off-off-broadway-shows\/['"`]\s*\)/.test(line)) return;
+      if (!/off-off-broadway-shows/.test(line) || !/\.(includes|test|match|startsWith)\(/.test(line)) return;
       if (/^\s*(\/\/|\*)/.test(line)) return;
       const window = lines.slice(Math.max(0, i - 3), i + 1).join('\n');
       if (!GATE.test(window)) offenders.push(`${path.relative(ROOT, f)}:${i + 1}`);

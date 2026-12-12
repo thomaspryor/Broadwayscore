@@ -55,18 +55,33 @@ import assert2 from 'node:assert/strict';
 
 test2('selectPollableShows fails open when reviews cannot be loaded', () => {
   const opened = [{ id: 'a', category: 'broadway', openingDate: '2026-01-01' }];
-  const origCwd = process.cwd();
-  process.chdir('/tmp');
-  try {
-    const r = selectPollableShows(opened, Date.now());
-    assert2.equal(r.kept.length, 1);
-    assert2.equal(r.skipped.length, 0);
-    assert2.ok(r.error);
-  } finally { process.chdir(origCwd); }
+  const r = selectPollableShows(opened, Date.now(), { reviewsPath: '/nonexistent/reviews.json' });
+  assert2.equal(r.kept.length, 1);
+  assert2.equal(r.skipped.length, 0);
+  assert2.ok(r.error);
+});
+
+test2('selectPollableShows drops a zero-review OOB show after the grace days, keeps one with reviews', () => {
+  const day = 86400000, now = Date.now();
+  const opened = [
+    { id: 'oob-a', category: 'off-broadway', venue: 'Tiny Room', openingDate: new Date(now - 5 * day).toISOString().slice(0, 10) },
+    { id: 'oob-b', category: 'off-broadway', venue: 'Tiny Room', openingDate: new Date(now - 5 * day).toISOString().slice(0, 10) },
+  ];
+  const r = selectPollableShows(opened, now, { reviews: [{ showId: 'oob-b' }], ctx });
+  assert2.deepEqual(r.skipped.map(s => s.id), ['oob-a']);
+  assert2.deepEqual(r.kept.map(s => s.id), ['oob-b']);
 });
 
 test2('selectPollableShows never skips a Broadway show with zero reviews', () => {
   const opened = [{ id: 'b', category: 'broadway', venue: 'Some Theatre', openingDate: '2026-01-01' }];
   const r = selectPollableShows(opened, Date.now(), { reviews: [] });
   assert2.equal(r.kept.length, 1);
+});
+
+test('social: 1-2 gated reviews (rc null, rv present) are not treated as zero reviews', () => {
+  const show = { id: 'oob-gated', category: 'off-broadway', venue: 'Tiny Room' };
+  const slim = { 'oob-gated': { rc: null, rv: [{ t: 1 }], au: { sources: { ss: { c: 600 } } } } };
+  assert.equal(socialNotable(show, slim, ctx), true);
+  const slim0 = { 'oob-gated': { rc: null, rv: [], au: { sources: { ss: { c: 600 } } } } };
+  assert.equal(socialNotable(show, slim0, ctx), false);
 });

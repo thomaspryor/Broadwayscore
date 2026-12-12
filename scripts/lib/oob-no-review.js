@@ -59,7 +59,7 @@ function reviewCountsByShow(reviews) {
 function selectPollableShows(opened, now, opts = {}) {
   let counts = null;
   try {
-    const reviews = opts.reviews !== undefined ? opts.reviews : require(require('path').join(process.cwd(), 'data/reviews.json')).reviews;
+    const reviews = opts.reviews !== undefined ? opts.reviews : require(opts.reviewsPath || require('path').join(__dirname, '../../data/reviews.json')).reviews;
     counts = reviewCountsByShow(reviews);
   } catch (e) {
     return { kept: opened.slice(), skipped: [], error: e.message };

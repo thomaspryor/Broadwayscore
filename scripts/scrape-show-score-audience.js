@@ -403,8 +403,8 @@ function isValidShowScorePage(html, url, showTitle, options = {}) {
         const content = match.replace(/<script[^>]*>/, '').replace(/<\/script>/, '');
         const data = JSON.parse(content);
         if (data.aggregateRating && typeof data.aggregateRating.ratingValue === 'number') {
-          // Check canonical URL isn't off-off-broadway (always rejected)
-          if (data.url && /\/off-off-broadway-shows\//.test(data.url)) {
+          // Check canonical URL isn't off-off-broadway (rejected unless the show is Off-Broadway, BRO-9256)
+          if (!allowOffBroadway && data.url && /\/off-off-broadway-shows\//.test(data.url)) {
             if (verbose) console.log(`    Rejected: canonical URL is off-off-broadway (${data.url})`);
             return false;
           }

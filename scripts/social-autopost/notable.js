@@ -45,7 +45,8 @@ function signalsFor(show, pub) {
     isRevival: show.isRevival,
     tags: show.tags,
     t1Count: (p.rv || []).filter(r => r && r.t === 1).length,
-    reviewCount: Number.isFinite(p.rc) ? p.rc : 0,
+    // rc is null below the public min-reviews gate; rv still lists the reviews, so count both (BRO-9256).
+    reviewCount: Math.max(Number.isFinite(p.rc) ? p.rc : 0, (p.rv || []).length),
     criticScore: Number.isFinite(p.cs) ? p.cs : 0,
     curatedAudience: AUDIENCE_SOURCES.reduce((n, k) => n + (src[k] && Number.isFinite(src[k].c) ? src[k].c : 0), 0),
     homepageInclude: show.homepageInclude,
