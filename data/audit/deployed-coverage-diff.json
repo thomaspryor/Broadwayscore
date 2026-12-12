@@ -1,13 +1,34 @@
 {
-  "generatedAt": "2026-12-12T12:30:10.445Z",
+  "generatedAt": "2026-12-12T13:34:09.283Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 404,
-  "clean": 404,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 403,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "the-little-mermaid-regional-2026",
+      "title": "The Little Mermaid",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: around-the-town-chicago"
+        }
+      ],
+      "missingFromProd": [
+        "around-the-town-chicago"
+      ],
+      "localCount": 1,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-12T13:34:03.343Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

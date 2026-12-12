@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T12:30:33.645Z",
+  "generatedAt": "2026-12-12T13:34:30.677Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -189,10 +189,6 @@
   "feedsChecked": 101,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -209,9 +205,9 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1164,
-  "matchedGaps": 14,
-  "possibleGaps": 9,
+  "itemsScanned": 1169,
+  "matchedGaps": 13,
+  "possibleGaps": 8,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -322,15 +318,6 @@
       "publishDate": "2026-12-10"
     },
     {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "level": "matched",
-      "outletId": "guardian",
-      "url": "https://www.theguardian.com/stage/2026/dec/12/the-rise-and-fall-of-little-voice-national-theatre-london",
-      "headline": "The Rise and Fall of Little Voice returns with an absolute belter of a star turn",
-      "publishDate": "2026-12-12"
-    },
-    {
       "showId": "whos-holiday-regional-2026",
       "title": "Who's Holiday!",
       "level": "matched",
@@ -409,15 +396,6 @@
       "outletId": "london-theatre-reviews",
       "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
       "headline": "Miss Saigon: the cast - News",
-      "publishDate": null
-    },
-    {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "level": "possible",
-      "outletId": "artsdesk",
-      "url": "https://theartsdesk.com/theatre/rise-and-fall-little-voice-national-theatre-review-dazzling-adaptation-modern-classic",
-      "headline": "The Rise and Fall of Little Voice, National Theatre review - dazzling adaptation of modern classic",
       "publishDate": null
     }
   ]
