@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-11T18:19:09.354Z",
+  "generatedAt": "2026-12-12T17:06:37.111Z",
   "window": {
-    "since": "2026-12-05",
-    "until": "2026-12-11"
+    "since": "2026-12-06",
+    "until": "2026-12-12"
   },
   "bannerText": "Spend guard audit (last 7 days): no defects.",
   "items": [
@@ -12,7 +12,7 @@
     },
     {
       "title": "bd-circuit-breaker-web_unlocker2",
-      "detail": "ACCEPTED: 5 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 2169"
+      "detail": "ACCEPTED: 4 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 2171"
     },
     {
       "title": "sb-circuit-breaker",
@@ -51,7 +51,7 @@
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 187,
+        "median14d": 190,
         "drift": false,
         "note": null
       }
@@ -62,9 +62,8 @@
       "provider": "brightdata",
       "shadow": false,
       "verdict": "ACCEPTED",
-      "days": 5,
+      "days": 4,
       "dayList": [
-        "2026-12-05",
         "2026-12-07",
         "2026-12-08",
         "2026-12-09",
@@ -84,7 +83,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 2169,
+        "median14d": 2171,
         "drift": true,
         "note": null
       }
@@ -111,7 +110,7 @@
         "source": "plan+opening-window-reserve+median-floor",
         "from": "state",
         "currentZero": false,
-        "median14d": 170,
+        "median14d": 192,
         "drift": false,
         "note": "not enforcing (shadow)"
       }
@@ -138,7 +137,7 @@
         "source": null,
         "from": null,
         "currentZero": false,
-        "median14d": 170,
+        "median14d": 192,
         "drift": false,
         "note": "n/a"
       }
@@ -161,21 +160,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 209154,
+        "ceiling": 233636,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 120664,
+        "median14d": 118465,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-11-28": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-11-29": {
       "partial": false,
       "guards": {}
@@ -225,21 +220,24 @@
       "guards": {}
     },
     "2026-12-11": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-12": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-05",
-      "untilDay": "2026-12-11",
+      "sinceDay": "2026-12-06",
+      "untilDay": "2026-12-12",
       "days": 7
     },
     "providers": {
       "web": {
-        "days": 5,
+        "days": 4,
         "dayList": [
-          "2026-12-05",
           "2026-12-07",
           "2026-12-08",
           "2026-12-09",
