@@ -117,7 +117,17 @@ const AWAITING_OWNER_LABEL = 'awaiting-owner';
 // owner card: here a technical card whose title merely has a crown must not be shown to the human owner.
 const OWNER_TITLE_RE = /\u{1F451}\s*(?:[^\w\s]\s*)*OWNER\b|^\W*OWNER\b/u;
 // The comment decision-reply.js / the email answer link writes when the owner answers.
-const ANSWERED_RE = /\*\*Owner decision\*\*\s*\(answered by the owner/i;
+const ANSWERED_RE = /^\s*\**Owner decision\**\s*\(answered by the owner/im;
+
+// Comments from the LAST owner answer onward. A worker question posted after the answer still counts
+// (BRO-9014 review: hiding every comment once any answer existed would hide a new question). No answer: all.
+function commentsAfterLastAnswer(commentText) {
+  const ct = String(commentText || '');
+  const re = new RegExp(ANSWERED_RE.source, 'gim');
+  let last = -1; let m;
+  while ((m = re.exec(ct))) last = m.index;
+  return last < 0 ? ct : ct.slice(last);
+}
 const OWNER_ONLY_LINE_RE = /^\s*(?:[-*>]\s+)?\**OWNER[- ]ONLY\**\s*:/im;
 
 function hasOwnerMarker(issue) {
@@ -129,8 +139,7 @@ function hasOwnerMarker(issue) {
   // Owner already answered (BRO-8241, 2026-12-08 digest: a card whose worker comment still held a
   // "DECISION NEEDED:" line stayed in the owner's Review queue 4 days after they chose Option A by email).
   // Comments are no longer a source of decisions once an answer is recorded; the description still is.
-  const answered = ANSWERED_RE.test(issue.commentText || '');
-  const text = `${issue.title || ''}\n${issue.description || ''}\n${answered ? '' : (issue.commentText || '')}`;
+  const text = `${issue.title || ''}\n${issue.description || ''}\n${commentsAfterLastAnswer(issue.commentText)}`;
   // findDecisionQuestion also reads the heading form ("## DECISION NEEDED" + question on the next line, BRO-6443).
   return hasInlineDecision(text) || !!findDecisionQuestion(text) || OWNER_ONLY_LINE_RE.test(text);
 }
@@ -166,7 +175,9 @@ async function enrichForOwnerMarkers(issues, graphql, { now = new Date(), idleAf
       issue.description = full.description || '';
       issue.createdAt = full.createdAt;
       issue.comments = full.comments;
-      issue.commentText = ((full.comments && full.comments.nodes) || []).map((c) => c && c.body).filter(Boolean).join('\n');
+      issue.commentText = [...((full.comments && full.comments.nodes) || [])]
+        .sort((a, b) => String((a && a.createdAt) || '').localeCompare(String((b && b.createdAt) || '')))
+        .map((c) => c && c.body).filter(Boolean).join('\n');
     } catch (_) {
       issue.ownerMarkerUnknown = true;
     }
