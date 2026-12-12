@@ -650,5 +650,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-12T07:44:49.204Z"
+  },
+  {
+    "conditionKey": "limbo-refetch-stuck",
+    "title": "4 review file(s) routed to refetch 14+ days ago still have no scorable text",
+    "description": "route-limbo-reviews.js routed these files to refetch and the collector did not recover a scorable body. Run: node scripts/route-limbo-reviews.js --all-shows --list | grep refetch",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T08:45:16.579Z"
   }
 ]
