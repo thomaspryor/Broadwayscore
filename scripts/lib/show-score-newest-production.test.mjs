@@ -85,7 +85,8 @@ test('older Broadway production may discover before a newer Off-Broadway run has
   const idx = buildNewestProductionIndex(list, TODAY);
   const newest = newestSiblingOf(list[0], idx);
   assert.equal(newest?.id, 'matilda-the-musical-theatre-row-off-broadway-2026');
-  assert.equal(mayDiscoverBeforeNewest(list[0], newest), true);
+  assert.equal(mayDiscoverBeforeNewest(list[0], newest, list), true);
+  assert.equal(mayDiscoverBeforeNewest(list[0], newest), false, 'no shows list: keep waiting');
   // Every other pairing keeps waiting for the newest's page.
   const s = [
     { id: 's-off-broadway-2015', title: 'S', category: 'off-broadway', openingDate: '2015-01-01' },
@@ -93,14 +94,28 @@ test('older Broadway production may discover before a newer Off-Broadway run has
     { id: 's-2024', title: 'S', category: 'broadway', openingDate: '2024-10-20' },
   ];
   const sIdx = buildNewestProductionIndex(s, TODAY);
-  assert.equal(mayDiscoverBeforeNewest(s[1], newestSiblingOf(s[1], sIdx)), false, 'Broadway behind Broadway');
-  assert.equal(mayDiscoverBeforeNewest(s[0], newestSiblingOf(s[0], sIdx)), false, 'Off-Broadway behind Broadway');
-  assert.equal(mayDiscoverBeforeNewest(s[2], newestSiblingOf(s[2], sIdx)), false, 'newest itself');
+  assert.equal(mayDiscoverBeforeNewest(s[1], newestSiblingOf(s[1], sIdx), s), false, 'Broadway behind Broadway');
+  assert.equal(mayDiscoverBeforeNewest(s[0], newestSiblingOf(s[0], sIdx), s), false, 'Off-Broadway behind Broadway');
+  assert.equal(mayDiscoverBeforeNewest(s[2], newestSiblingOf(s[2], sIdx), s), false, 'newest itself');
   const tour = { id: 'x-tour-2020', title: 'X', category: 'tour', openingDate: '2020-01-01' };
-  assert.equal(mayDiscoverBeforeNewest(tour, list[1]), false, 'tours never own a page');
+  assert.equal(mayDiscoverBeforeNewest(tour, list[1], [tour, ...list]), false, 'tours never own a page');
 });
 
-test('scraper discovery consults mayDiscoverBeforeNewest', () => {
+test('older Broadway rows still wait behind a newer Broadway production when the newest is Off-Broadway (review finding)', () => {
+  const { mayDiscoverBeforeNewest } = require('./show-score-newest-production.js');
+  const m = [
+    { id: 'medea-1982', title: 'Medea', category: 'broadway', openingDate: '1982-05-02' },
+    { id: 'medea-1994', title: 'Medea', category: 'broadway', openingDate: '1994-04-07' },
+    { id: 'medea-2002', title: 'Medea', category: 'broadway', openingDate: '2002-12-10' },
+    { id: 'medea-off-broadway-2025', title: 'Medea', category: 'off-broadway', openingDate: '2025-03-01' },
+  ];
+  const idx = buildNewestProductionIndex(m, TODAY);
+  assert.equal(mayDiscoverBeforeNewest(m[2], newestSiblingOf(m[2], idx), m), true, 'newest Broadway row discovers');
+  assert.equal(mayDiscoverBeforeNewest(m[1], newestSiblingOf(m[1], idx), m), false);
+  assert.equal(mayDiscoverBeforeNewest(m[0], newestSiblingOf(m[0], idx), m), false);
+});
+
+test('scraper discovery consults mayDiscoverBeforeNewest with the shows list', () => {
   const src = fs.readFileSync(new URL('../scrape-show-score-audience.js', import.meta.url), 'utf8');
-  assert.match(src, /mayDiscoverBeforeNewest\(show, newest\)/);
+  assert.match(src, /mayDiscoverBeforeNewest\(show, newest, showsData\.shows\)/);
 });

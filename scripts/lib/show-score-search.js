@@ -112,6 +112,8 @@ function extractSearchCandidates(html, show) {
     .map((c) => c.url);
 }
 
+const SUBTITLE_SPLIT = /\s+[\u2013\u2014-]\s+|[:,]\s+/;
+
 /**
  * BRO-9224 (reader feedback #1243): Show Score bills "Shuffle Along, Or The
  * Making of the Musical Sensation of 1921 and All That Followed" as plain
@@ -132,13 +134,16 @@ function subtitleHeadMatch(pageName, show, allShows) {
   // No shows list = the clash guard cannot run, so never accept.
   if (!pageName || !show || !show.title || !Array.isArray(allShows)) return null;
   const norm = (t) => normalizeTitle(String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[^a-z0-9]+/g, ' ').trim();
-  const head = String(show.title).split(/\s+[\u2013\u2014-]\s+|[:,]\s+/)[0].trim();
+  const head = String(show.title).split(SUBTITLE_SPLIT)[0].trim();
   if (!head || head === String(show.title).trim()) return null;
   const h = norm(head);
   if (h.split(' ').filter(Boolean).length < 2) return null;
   // The page may label its section in parentheses: "Shuffle Along (Broadway)".
   if (norm(String(pageName).replace(/\s*\([^)]*\)\s*$/, '')) !== h) return null;
-  const clash = allShows.some((o) => o && o.id !== show.id && o.title && norm(o.title) === h);
+  // Clash: another row billed as the head, or another row with the same head
+  // (two "X: Subtitle" productions would both claim the one "X" page).
+  const headOf = (t) => norm(String(t).split(SUBTITLE_SPLIT)[0]);
+  const clash = allShows.some((o) => o && o.id !== show.id && o.title && (norm(o.title) === h || headOf(o.title) === h));
   return clash ? null : head;
 }
 

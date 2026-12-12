@@ -76,10 +76,17 @@ function newestSiblingOf(show, index) {
  * Only that direction: an older Off-Broadway show's guesses are not fenced off
  * from Broadway pages the same way, so it keeps waiting.
  */
-function mayDiscoverBeforeNewest(show, newest) {
+function mayDiscoverBeforeNewest(show, newest, allShows) {
   if (!show || !newest || newest.id === show.id) return false;
-  return show.category === 'broadway' && newest.category === 'off-broadway'
-    && isNycPageOwner(show) && isNycPageOwner(newest);
+  if (!(show.category === 'broadway' && newest.category === 'off-broadway'
+    && isNycPageOwner(show) && isNycPageOwner(newest))) return false;
+  // Still wait behind a newer BROADWAY production of the title: it owns the one
+  // /broadway-shows/ page (Medea 1982/1994/2002 must not race for it).
+  if (!Array.isArray(allShows)) return false;
+  const key = titleBase(show.title);
+  const mine = show.openingDate || '';
+  return !allShows.some((o) => o && o.id !== show.id && o.category === 'broadway'
+    && titleBase(o.title) === key && (o.openingDate || '') > mine);
 }
 
 module.exports = { titleBase, canOwnShowScorePage, buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest };

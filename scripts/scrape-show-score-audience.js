@@ -23,7 +23,7 @@
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
 const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill } = require('./lib/showscore-gap-detector');
-const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, subtitleHeadMatch, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
+const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
@@ -34,7 +34,7 @@ const { JSDOM } = require('jsdom');
 const { calculateCombinedScore, getDesignation } = require('./lib/audience-weighting');
 const { isSourceFresh } = require('./lib/audience-freshness');
 const { validatePageMatchesShow } = require('./lib/page-validator');
-const { checkShowScorePage } = require('./lib/show-score-page-check');
+const { checkShowScorePage, headFallback } = require('./lib/show-score-page-check');
 const { ratingFromJsonLd, isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
@@ -467,7 +467,7 @@ async function discoverShowScoreUrl(show) {
   if (!isMostRecentProduction(show)) {
     newestUrl = getNewestProductionUrl(show);
     const newest = newestSiblingOf(show, newestProductionIndex);
-    if (!newestUrl && mayDiscoverBeforeNewest(show, newest)) {
+    if (!newestUrl && mayDiscoverBeforeNewest(show, newest, showsData.shows)) {
       // BRO-9224: the newest is Off-Broadway, so it can never own this Broadway page.
       console.log(`  Older production — newest (${newest.id}) is Off-Broadway with no page yet; looking for own Broadway page`);
     } else if (!newestUrl) {
@@ -518,14 +518,9 @@ async function discoverShowScoreUrl(show) {
       // that loosely contains the show title, wouldn't otherwise be caught.
       if (isValidShowScorePage(html, url, show.title, { allowOffBroadway: show.category === 'off-broadway', allowWestEnd: isLondonMarket(show.category) || allowsUkShowScorePage(show) })) {
         let pageValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
-        if (!pageValidation.valid) {
-          // BRO-9224: the page bills only the title head ("Shuffle Along").
-          const head = subtitleHeadMatch(extractJsonLdName(html), show, showsData.shows);
-          if (head) {
-            console.log(`  Page names the title head "${head}" (heading check said: ${pageValidation.reason})`);
-            pageValidation = { valid: true, reason: `page names title head "${head}"` };
-          }
-        }
+        // BRO-9224: the page may bill only the title head ("Shuffle Along").
+        pageValidation = headFallback(pageValidation, extractJsonLdName(html), show, showsData.shows);
+        if (pageValidation.valid && pageValidation.headMatch) console.log(`  ${pageValidation.reason}`);
         if (!pageValidation.valid) {
           if (verbose) console.log(`  ✗ Page validator rejected (deterministic): ${pageValidation.reason}`);
           continue;

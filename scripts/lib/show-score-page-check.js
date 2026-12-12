@@ -23,12 +23,27 @@ async function checkShowScorePage(html, show, { jsonLdName = null, url = null, a
   };
   const deterministic = await validate(html, show.title, { ...opts, skipLlm: true });
   if (deterministic.valid) return { valid: true, reason: deterministic.reason };
-  // BRO-9224: Show Score bills "Shuffle Along, Or The Making of ..." as "Shuffle Along".
-  const head = subtitleHeadMatch(jsonLdName, show, allShows);
-  if (head) return { valid: true, reason: `page names title head "${head}"` };
+  const head = headFallback(deterministic, jsonLdName, show, allShows);
+  if (head.valid) return { valid: true, reason: head.reason };
   if (jsonLdName) return { valid: false, reason: deterministic.reason };
   const llm = await validate(html, show.title, opts);
   return { valid: !!llm.valid, reason: llm.reason };
 }
 
-module.exports = { checkShowScorePage };
+/**
+ * BRO-9224: Show Score bills "Shuffle Along, Or The Making of ..." as "Shuffle
+ * Along", which the deterministic heading check refuses. Shared by discovery and
+ * scrape: turns a failed heading check into a pass when the page's JSON-LD name
+ * is the title head (subtitleHeadMatch). Never overrides a year or URL-date
+ * mismatch: those say "different production", not "different wording".
+ * @param {{valid:boolean, reason:string}} result  validatePageMatchesShow result
+ */
+function headFallback(result, jsonLdName, show, allShows) {
+  if (!result || result.valid) return result;
+  if (/year mismatch|date mismatch/i.test(result.reason || '')) return result;
+  const head = subtitleHeadMatch(jsonLdName, show, allShows);
+  if (!head) return result;
+  return { valid: true, headMatch: true, reason: `page names title head "${head}" (heading check said: ${result.reason})` };
+}
+
+module.exports = { checkShowScorePage, headFallback };

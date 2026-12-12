@@ -32,7 +32,7 @@ test('one-word heads and heads that are another show\'s title are refused', () =
 
 test('scraper discovery falls back to subtitleHeadMatch after the heading check', () => {
   const src = fs.readFileSync(new URL('../scrape-show-score-audience.js', import.meta.url), 'utf8');
-  assert.match(src, /subtitleHeadMatch\(extractJsonLdName\(html\), show, showsData\.shows\)/);
+  assert.match(src, /headFallback\(pageValidation, extractJsonLdName\(html\), show, showsData\.shows\)/);
   assert.match(src, /checkShowScorePage\(html, show, \{ jsonLdName, url, allShows: showsData\.shows \}\)/);
 });
 
@@ -48,4 +48,20 @@ test('checkShowScorePage (scrape step) accepts the head match too', async () => 
   assert.equal(ok.valid, true, ok.reason);
   const no = await checkShowScorePage(html, { ...SHUFFLE, openingDate: '2016-04-28' }, { jsonLdName: 'Shuffle Along', validate: refuse });
   assert.equal(no.valid, false);
+});
+
+test('two productions sharing the head both refuse it (review finding)', () => {
+  const a = { id: 'x-2001', title: 'Big River: The Adventures' };
+  const b = { id: 'x-2015', title: 'Big River: Encores' };
+  assert.equal(subtitleHeadMatch('Big River', a, [a, b]), null);
+});
+
+test('headFallback never overrides a year or URL-date mismatch (review finding)', () => {
+  const { headFallback } = require('./show-score-page-check.js');
+  const year = { valid: false, reason: 'year mismatch: heading years [1921] vs show opened 2016' };
+  assert.equal(headFallback(year, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, false);
+  const url = { valid: false, reason: 'URL date mismatch: article year 2010 vs show opened 2016' };
+  assert.equal(headFallback(url, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, false);
+  const words = { valid: false, reason: 'no match: headings "Shuffle Along" vs "..."' };
+  assert.equal(headFallback(words, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, true);
 });
