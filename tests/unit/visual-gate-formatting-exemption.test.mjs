@@ -2,7 +2,7 @@
 // but layout, color, spacing and component changes must still need the owner's yes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { hasLocalCommitDiff } from '../helpers/local-git-history.mjs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,9 +19,11 @@ function formatDate(d: string) { const m = ['Jan','Feb']; return m[0] + ' ' + d;
 export default function X({ d }: { d: string }) { return <div className="p-2 text-sm">{formatDate(d)}</div>; }
 `;
 
-test('BRO-7890 real commit (formatter body swapped for shared helper): no owner approval', { skip: SKIP }, () => {
+test('BRO-7890 real commit (formatter body swapped for shared helper): no owner approval', { skip: SKIP }, t => {
   const sha = 'cd20b420d68';
-  try { execFileSync('git', ['-C', ROOT, 'cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' }); } catch { return; } // shallow clone
+  if (!hasLocalCommitDiff(ROOT, sha, { readPaths: ['src/components/ReviewsList.tsx'] })) {
+    t.skip('commit or source blobs not local (shallow/partial clone)'); return;
+  }
   const r = D.designFiles(`${sha}^...${sha}`, ['src/components/ReviewsList.tsx'], ROOT);
   assert.deepEqual(r, []);
 });

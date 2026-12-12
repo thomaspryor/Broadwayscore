@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { readLocalGit } from '../helpers/local-git-history.mjs';
 const require = createRequire(import.meta.url);
 const { CORE_DATA_MERGE_REGISTRY } = require('../../scripts/lib/core-data-merge-registry.js');
 const { additionsOnly } = require('../../scripts/lib/reconcile-merged-json.js');
@@ -111,13 +112,13 @@ test('push-with-retry.sh reconciles both Express hand-off files after the rebase
   for (const f of ['data/audit/express-retry-queue.json', 'data/audit/opening-night-express-completed.json']) assert.ok(alwaysFiles().includes(f), `${f} missing`);
 });
 
-test('the BRO-5955 incident replay: the real fork point brings back the Imaginary Invalid and Queeney Todd entries', () => {
-  const show = (rev, f) => { try { return JSON.parse(execFileSync('git', ['show', `${rev}:${f}`], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; } };
+test('the BRO-5955 incident replay: the real fork point brings back the Imaginary Invalid and Queeney Todd entries', t => {
+  const show = (rev, f) => { try { return JSON.parse(readLocalGit(REPO, ['show', `${rev}:${f}`])); } catch { return null; } };
   const Q = 'data/audit/express-retry-queue.json'; const C = 'data/audit/opening-night-express-completed.json';
   // 603c9521b queued Queeney Todd; The Pianist's run forked before it.
   const [ours, remote, base] = ['81788096e4', '81788096e4^', '603c9521b^'].map((r) => show(r, Q));
   const [oursC, remoteC, baseC] = ['81788096e4', '81788096e4^', '603c9521b^'].map((r) => show(r, C));
-  if (!ours || !remote || !base || !oursC || !remoteC || !baseC) return; // shallow CI checkout: history not available
+  if (!ours || !remote || !base || !oursC || !remoteC || !baseC) { t.skip('replay blobs not local (shallow/partial clone)'); return; }
   const lost = ['queeney-todd-the-demon-bottom-of-fleet-street-off-broadway-2026', 'the-imaginary-invalid-2026'];
   for (const id of lost) assert.ok(!ids(ours).includes(id), `precondition: ${id} was dropped`);
   const { merged } = mergeExpressRetryQueue(ours, remote, base);
@@ -215,10 +216,10 @@ test('additions-only reconcile adds nothing without a readable base (cannot tell
   assert.deepEqual(merge(local, remote, null).merged, local);
 });
 
-test('the incident replay: land.yml\'s ledger plus the reconcile keeps all 8 conditions it dropped', () => {
-  const show = (rev) => { try { return JSON.parse(execFileSync('git', ['show', `${rev}:data/audit/alert-ledger.json`], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; } };
+test('the incident replay: land.yml\'s ledger plus the reconcile keeps all 8 conditions it dropped', t => {
+  const show = (rev) => { try { return JSON.parse(readLocalGit(REPO, ['show', `${rev}:data/audit/alert-ledger.json`])); } catch { return null; } };
   const local = show('de49618478c'); const remote = show('ea3aba1fe5d'); const base = show('ea3aba1fe5d^');
-  if (!local || !remote || !base) return; // shallow CI checkout: history not available
+  if (!local || !remote || !base) { t.skip('replay blobs not local (shallow/partial clone)'); return; }
   const tb = (d) => Object.keys(d.conditions).filter((k) => k.startsWith('time-bomb-tests:'));
   const { merged } = additionsOnly('conditions')(local, remote, base);
   for (const k of tb(remote)) assert.ok(k in merged.conditions, `${k} dropped`);

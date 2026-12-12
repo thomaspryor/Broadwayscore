@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { hasLocalCommitDiff } from '../../tests/helpers/local-git-history.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -120,10 +120,10 @@ test('NYT picks: only the url list counts, _meta timestamp churn does not', () =
 });
 
 test('classifyRange on real poller commit 15785a08d: sweeney-todd reveal is outside the opening window', (t) => {
-  // BRO-8261: skip visibly, and only when the commit is really absent (shallow
-  // CI checkout). Any other classify-error is a failure, not a skip.
-  const has = spawnSync('git', ['cat-file', '-e', '15785a08d~1^{commit}'], { cwd: ROOT }).status === 0;
-  if (!has) { t.skip('commit 15785a08d~1 not in this checkout (shallow history)'); return; }
+  // Skip visibly when the replay's inputs are absent in a shallow/partial
+  // checkout. Any classify-error with those inputs present is still a failure.
+  const has = hasLocalCommitDiff(ROOT, '15785a08d', { readPaths: ['public/opening-night-status.json', 'data/nyt-critics-picks.json'] });
+  if (!has) { t.skip('commit 15785a08d or its changed blobs not local (shallow/partial clone)'); return; }
   const r = classifyRange('15785a08d~1', '15785a08d', { codePaths: CODE_PATHS });
   assert.equal(r.reveal, false);
 });

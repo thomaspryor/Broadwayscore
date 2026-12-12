@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
+import { hasLocalCommitDiff } from '../../tests/helpers/local-git-history.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, realpathSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -24,7 +25,6 @@ const hasTs = !!D._loadTs();
 const SKIP_TS = !hasTs && 'typescript is not installed (the classifier fails closed without it)';
 
 // ---------- Part 1: real commits from main ----------
-const commitKnown = (sha) => { try { execFileSync('git', ['-C', REPO_ROOT, 'cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' }); return true; } catch { return false; } };
 function replay(sha) {
   const files = execFileSync('git', ['-C', REPO_ROOT, 'diff', '--name-only', `${sha}^`, sha], { encoding: 'utf8' }).split('\n').filter((f) => /^src\/.*\.(tsx|jsx)$/.test(f));
   return D.designFiles(`${sha}^...${sha}`, files, REPO_ROOT);
@@ -35,7 +35,7 @@ for (const [sha, want, why] of [
   ['0334f150b', 'design', 'Predict the Score: new props on rendered components'],
   ['b7303ef89', 'design', 'fix plus a wrapper element: the mix waits for the owner'],
 ]) {
-  test(`real commit ${sha} classifies as ${want} (${why})`, { skip: SKIP_TS || (!commitKnown(sha) && `commit ${sha} not in this clone (shallow)`) }, () => {
+  test(`real commit ${sha} classifies as ${want} (${why})`, { skip: SKIP_TS || (!hasLocalCommitDiff(REPO_ROOT, sha, { paths: [':(glob)src/**/*.tsx', ':(glob)src/**/*.jsx'] }) && `commit ${sha} or its source blobs not local (shallow/partial clone)`) }, () => {
     const r = replay(sha);
     assert.equal(r.length > 0, want === 'design', JSON.stringify(r));
     if (sha === 'b7303ef89') assert.ok(r.some((f) => /CallTheScore/.test(f.file)), 'the wrapper element file is the design one: ' + JSON.stringify(r));
