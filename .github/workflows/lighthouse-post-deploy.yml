@@ -21,7 +21,9 @@ permissions:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # BRO-9253: 25 (was 15) leaves room for the confirmation attempts below;
+    # a cancelled job skips the alert step, so it must never hit this limit.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -54,6 +56,16 @@ jobs:
           fi
           RESULTS=""
           ALL_PASS=true
+          # Thresholds live here only (the alert-router text in
+          # scripts/route-workflow-alerts.js describes them separately).
+          T_PERF=70; T_A11Y=90; T_BP=80; T_SEO=90
+          # BRO-9253: a page that misses a threshold after 3 runs gets up to 3
+          # more before it alerts. Perf on a shared runner is noisy: the same
+          # page scored 75, 61, 71 in three runs one hour apart with no code
+          # change. A real regression stays low across all 6. The step deadline
+          # keeps the job far from its timeout (a cancelled job never alerts).
+          STEP_DEADLINE=$((SECONDS + 900))
+          meets() { [ "$BEST_PERF" -ge "$T_PERF" ] && [ "$BEST_A11Y" -ge "$T_A11Y" ] && [ "$BEST_BP" -ge "$T_BP" ] && [ "$BEST_SEO" -ge "$T_SEO" ]; }
 
           for url in "${URLS[@]}"; do
             echo "Testing: $url"
@@ -67,10 +79,17 @@ jobs:
               echo "  preflight attempt $attempt: HTTP $HTTP_CODE"
               [ "$attempt" -lt 3 ] && sleep 15
             done
-            # Run 3 times, take best scores
+            # Run 3 times, take best scores; up to 3 more if still failing
+            # (only when the page answered 200 and the step has time left).
             BEST_PERF=0; BEST_A11Y=0; BEST_BP=0; BEST_SEO=0
-            for i in 1 2 3; do
-              OUTPUT=$(lighthouse "$url" \
+            ATTEMPTS=0
+            for i in 1 2 3 4 5 6; do
+              if [ "$i" -gt 3 ]; then
+                if meets || [ "$HTTP_CODE" != "200" ] || [ "$SECONDS" -ge "$STEP_DEADLINE" ]; then break; fi
+                echo "  below threshold after $((i - 1)) runs, confirmation run $i"
+              fi
+              ATTEMPTS=$i
+              OUTPUT=$(timeout 120 lighthouse "$url" \
                 --chrome-flags="--headless --no-sandbox" \
                 --output=json --quiet 2>/dev/null || echo '{}')
               PERF=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.performance?.score||0)*100))}catch{console.log(0)}")
@@ -84,18 +103,18 @@ jobs:
             done
 
             # Determine status emoji
-            perf_status=$( [ "$BEST_PERF" -ge 70 ] && echo "🟢" || echo "🔴" )
-            a11y_status=$( [ "$BEST_A11Y" -ge 90 ] && echo "🟢" || echo "🔴" )
-            bp_status=$( [ "$BEST_BP" -ge 80 ] && echo "🟢" || echo "🔴" )
-            seo_status=$( [ "$BEST_SEO" -ge 90 ] && echo "🟢" || echo "🔴" )
+            perf_status=$( [ "$BEST_PERF" -ge "$T_PERF" ] && echo "🟢" || echo "🔴" )
+            a11y_status=$( [ "$BEST_A11Y" -ge "$T_A11Y" ] && echo "🟢" || echo "🔴" )
+            bp_status=$( [ "$BEST_BP" -ge "$T_BP" ] && echo "🟢" || echo "🔴" )
+            seo_status=$( [ "$BEST_SEO" -ge "$T_SEO" ] && echo "🟢" || echo "🔴" )
 
             PAGE=$(echo "$url" | sed 's|https://broadwayscorecard.com||' | sed 's|^$|/|')
-            echo "  → ${PAGE} | Perf ${perf_status} ${BEST_PERF} | A11y ${a11y_status} ${BEST_A11Y} | BP ${bp_status} ${BEST_BP} | SEO ${seo_status} ${BEST_SEO}"
+            echo "  → ${PAGE} | Perf ${perf_status} ${BEST_PERF} | A11y ${a11y_status} ${BEST_A11Y} | BP ${bp_status} ${BEST_BP} | SEO ${seo_status} ${BEST_SEO} | best of ${ATTEMPTS}"
             [ "$HTTP_CODE" != "200" ] && PAGE="${PAGE} (HTTP ${HTTP_CODE})"
             RESULTS="${RESULTS}| ${PAGE} | ${perf_status} ${BEST_PERF} | ${a11y_status} ${BEST_A11Y} | ${bp_status} ${BEST_BP} | ${seo_status} ${BEST_SEO} |\n"
 
             # Check thresholds
-            [ "$BEST_PERF" -lt 70 ] || [ "$BEST_A11Y" -lt 90 ] || [ "$BEST_BP" -lt 80 ] || [ "$BEST_SEO" -lt 90 ] && ALL_PASS=false
+            meets || ALL_PASS=false
           done
 
           # Build summary
@@ -103,7 +122,7 @@ jobs:
           BODY="${BODY}| Page | Performance | Accessibility | Best Practices | SEO |\n"
           BODY="${BODY}| --- | --- | --- | --- | --- |\n"
           BODY="${BODY}${RESULTS}\n"
-          BODY="${BODY}Thresholds: Perf ≥70, A11y ≥90, BP ≥80, SEO ≥90\n\n"
+          BODY="${BODY}Thresholds: Perf ≥${T_PERF}, A11y ≥${T_A11Y}, BP ≥${T_BP}, SEO ≥${T_SEO} (best of 3 runs, up to 6 when below)\n\n"
           BODY="${BODY}---\n🤖 Auto-generated after Vercel deploy\n"
 
           echo -e "$BODY" >> "$GITHUB_STEP_SUMMARY"
