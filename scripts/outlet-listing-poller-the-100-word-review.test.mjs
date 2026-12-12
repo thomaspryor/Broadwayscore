@@ -40,7 +40,8 @@ test('the hourly opening-window run selects it for an Off-Broadway opening (it w
 
 test('sitemap filter keeps the three missed reviews and drops the index, essays and commentary', () => {
   const c = poller.OUTLET_STRATEGY_CONFIG['the-100-word-review'];
-  const urls = helpers.parseSitemapXml(XML, new Date('2026-11-01T00:00:00Z'), c.urlFilter).map((i) => i.url);
+  // Cutoff before every fixture date, so the negatives below are dropped by the filter, not by age.
+  const urls = helpers.parseSitemapXml(XML, new Date('2000-01-01T00:00:00Z'), c.urlFilter).map((i) => i.url);
   for (const slug of ['the-good-thief-at-irish-rep', 'fantasma-at-59e59-theaters', 'the-conversation-at-astor-place-theatre']) {
     assert.ok(urls.includes(BASE + slug), `${slug} in ${urls.join(', ')}`);
   }

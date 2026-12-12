@@ -238,6 +238,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // lastmod, and a review slug is "<show>-at-<venue>" (or "...-presented-by-<company>"). The index, commentary and
   // essay posts do not match. The First pass missed The Good Thief, Fantasma and The Conversation (all found later
   // by audit-aggregator-gap) because the outlet was SERP-only and opening-window runs skip SERP-only outlets.
+  // No pageConfirmAll (same call as london-box-office): the slug must name show and venue to match, and a 100-word
+  // page carries too little cast text to pass the page check.
   'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: /theater-review|-reviewed\.|broadway[^/]*review/i },
 
