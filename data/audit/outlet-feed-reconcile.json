@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T19:11:26.748Z",
+  "generatedAt": "2026-12-12T20:22:33.654Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -45,7 +45,7 @@
     },
     {
       "id": "hole-off-broadway-2026",
-      "title": "Hole!",
+      "title": "HOLE!",
       "openingDate": "2026-12-08"
     },
     {
@@ -191,6 +191,10 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -207,8 +211,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1180,
-  "matchedGaps": 21,
+  "itemsScanned": 1168,
+  "matchedGaps": 18,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -305,28 +309,10 @@
       "showId": "galileo-2026",
       "title": "Galileo",
       "level": "matched",
-      "outletId": "theater-scene",
-      "url": "https://theaterscene.com/reviews/galileo/",
-      "headline": "Galileo",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
       "outletId": "the-100-word-review",
       "url": "https://www.the100wordreview.com/galileo-at-the-shubert-theatre",
       "headline": null,
       "publishDate": "2026-12-07"
-    },
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/imitation-of-life-at-the-shed",
-      "headline": null,
-      "publishDate": "2026-12-10"
     },
     {
       "showId": "potted-panto-west-end-2026",
@@ -383,15 +369,6 @@
       "publishDate": "2026-12-12"
     },
     {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/the-rise-and-fa-national-theatr-26312",
-      "headline": "The Rise and Fall of Little Voice",
-      "publishDate": "2026-12-12"
-    },
-    {
       "showId": "whos-holiday-regional-2026",
       "title": "Who's Holiday!",
       "level": "matched",
@@ -438,7 +415,7 @@
     },
     {
       "showId": "hole-off-broadway-2026",
-      "title": "Hole!",
+      "title": "HOLE!",
       "level": "possible",
       "outletId": "stageandcinema",
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
@@ -447,7 +424,7 @@
     },
     {
       "showId": "hole-off-broadway-2026",
-      "title": "Hole!",
+      "title": "HOLE!",
       "level": "possible",
       "outletId": "the-recs",
       "url": "https://therecs.co.uk/hole-playwrights-horizons/",
