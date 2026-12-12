@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261212-r35",
   "planId": "9c5aa24b-d297-48af-a585-0b7a551a8620",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-12T06:01:14.505Z",
   "submitter": {
     "name": null,
@@ -193,5 +193,39 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-12T06:05:59.663Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elfton-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added liberation-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added measure-for-measure-live-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added she-se-puede-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added alice-formerly-of-wonderland-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added alice-in-wonderland-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
