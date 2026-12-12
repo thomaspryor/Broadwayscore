@@ -78,7 +78,25 @@
     "witness-for-the-prosecution-off-west-end-2022/west-end-wilma--westendwilma.json",
     "matilda-the-musical-west-end-2021/guardian--lyn-gardner.json",
     "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-    "the-jungle-book-west-end-2026/telegraph--unknown.json"
+    "the-jungle-book-west-end-2026/telegraph--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/stageandcinema--gregory-bernard.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "saigon-off-broadway-2026/off-off-online--deirdre-donovan.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/talkinbroadway--unknown.json",
+    "galileo-2026/theater-scene--unknown.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
   ],
   "failed": [
     "back-to-the-future-west-end-2021/timeout--adam-feldman.json",
@@ -192,10 +210,24 @@
       "witness-for-the-prosecution-off-west-end-2022/standard--henry-hitchings.json",
       "witness-for-the-prosecution-off-west-end-2022/west-end-wilma--westendwilma.json",
       "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-      "the-jungle-book-west-end-2026/telegraph--unknown.json"
+      "the-jungle-book-west-end-2026/telegraph--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/stageandcinema--gregory-bernard.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "saigon-off-broadway-2026/off-off-online--deirdre-donovan.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
@@ -203,11 +235,16 @@
       "hay-fever-west-end-2026/littlelondonwhispers--little-london-whispers.json",
       "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
       "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
-      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json"
+      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "galileo-2026/theater-scene--unknown.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
     ],
     "scrapingbee": [],
     "brightdata": [
-      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+      "galileo-2026/talkinbroadway--unknown.json"
     ],
     "archiveToday": [
       "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
@@ -227,10 +264,24 @@
       "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
       "wicked-west-end-2021/standard--jessie-thompson.json",
       "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
-      "cadel-lungs-on-legs-off-west-end-2026/reviewsgate--william-russell.json"
+      "cadel-lungs-on-legs-off-west-end-2026/reviewsgate--william-russell.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
     ]
   },
   "startTime": "2026-12-12T02:45:40.982Z",
-  "lastProcessed": "a-christmas-carol-west-end-2026/plays-to-see--unknown.json",
-  "log": []
+  "lastProcessed": "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-12T04:44:01.369Z",
+      "event": "bb-session",
+      "session": "06d2fbe8",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-12T04:49:04.030Z",
+      "event": "bb-session",
+      "session": "063be456",
+      "url": "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/"
+    }
+  ]
 }

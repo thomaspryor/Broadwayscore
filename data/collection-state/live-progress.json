@@ -1,19 +1,32 @@
 {
-  "updatedAt": "2026-12-12T03:29:40.675Z",
-  "processed": 79,
+  "updatedAt": "2026-12-12T04:51:22.121Z",
+  "processed": 97,
   "failed": 45,
-  "successRate": "63.7%",
+  "successRate": "68.3%",
   "tierBreakdown": {
-    "playwright": 63,
+    "playwright": 74,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 10,
     "scrapingbee": 0,
-    "brightdata": 0,
+    "brightdata": 2,
     "archiveToday": 2,
-    "archive": 11
+    "archive": 15
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-12T04:44:01.369Z",
+      "event": "bb-session",
+      "session": "06d2fbe8",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-12T04:49:04.030Z",
+      "event": "bb-session",
+      "session": "063be456",
+      "url": "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/"
+    }
+  ]
 }
