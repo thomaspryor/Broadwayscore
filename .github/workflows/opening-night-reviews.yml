@@ -147,7 +147,7 @@ jobs:
               serp: serpShows,
               gatherFull,
               gatherAgg,
-              all: kept.map(s => s.id)
+              all: opened.map(s => s.id)
             }));
           ")
 

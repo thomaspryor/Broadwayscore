@@ -85,3 +85,10 @@ test('social: 1-2 gated reviews (rc null, rv present) are not treated as zero re
   const slim0 = { 'oob-gated': { rc: null, rv: [], au: { sources: { ss: { c: 600 } } } } };
   assert.equal(socialNotable(show, slim0, ctx), false);
 });
+
+test('selectPollableShows fails open when reviews is not an array', () => {
+  const opened = [{ id: 'oob-a', category: 'off-broadway', venue: 'Tiny Room', openingDate: '2020-01-01' }];
+  const r = selectPollableShows(opened, Date.now(), { reviews: null, ctx });
+  assert.equal(r.kept.length, 1);
+  assert.ok(r.error);
+});
