@@ -63,6 +63,7 @@ const { typeForListedShow } = require('./announced-promotion');
 const { typeExempt } = require('./market-expansion-validator');
 const { healShowTitles, undoNormalizedTitle } = require('./show-title-normalize');
 const { resolveTitleGapRevivals } = require('./revival-title-gap');
+const { holdUncheckedLongRuntimes } = require('./runtime-check-guard');
 
 const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
 
@@ -206,6 +207,11 @@ function createShowsWriteGuard(showsPath, options = {}) {
       const readBefore = () => (onDisk === undefined ? (onDisk = readOnDiskShows(guard.filePath)) : onDisk);
       const healed = healChangedTitles(finalData.shows, readBefore);
       if (healed.length) console.log(`shows-write-guard: healed title on ${healed.length} show(s): ${healed.map((h) => `${h.id} ("${h.from}" -> "${h.to}" [${h.steps.join(' + ')}])`).join('; ')}`);
+      // A runtime over 3.5h is held for a person's check, never published straight
+      // from a scraper (BRO-9258: Rope was published as "5h"). Kill switch:
+      // RUNTIME_CHECK_GUARD_DISABLED=true.
+      const heldRuntimes = holdUncheckedLongRuntimes(finalData.shows, readBefore);
+      if (heldRuntimes.length) console.log(`::warning::shows-write-guard: held ${heldRuntimes.length} runtime(s) over 3.5h for a check (set runtimeVerified by a fix plan to publish): ${heldRuntimes.map((h) => `${h.id} (${h.value}; kept ${h.kept || 'none'})`).join(', ')}`);
       // A row the prebuild duplicate gate would fail on never reaches disk
       // (BRO-6578: one census stub blocked every Vercel build for 3h). Only
       // pairs this save creates are refused; the lock is held, so the file

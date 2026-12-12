@@ -321,3 +321,13 @@ test('season (BRO-6268): a plan may set a West End row\'s season only to the sea
   const noDates = row(); delete noDates.shows[0].openingDate; delete noDates.shows[0].previewsStartDate;
   assert.match(edit(noDates, '2011-2012').reason, /no openingDate/);
 });
+
+test('BRO-9258: a plan cannot set a runtime over 3.5h without runtimeVerified first', () => {
+  const data = { shows: [{ id: 'x', runtime: null }] };
+  const refused = applyDataEdit(data, { file: 'shows.json', showId: 'x', field: 'runtime', oldValue: null, newValue: '4h' });
+  assert.equal(refused.ok, false);
+  const v = applyDataEdit(data, { file: 'shows.json', showId: 'x', field: 'runtimeVerified', oldValue: null, newValue: { runtime: '4h', source: 'https://example.org/run' } });
+  assert.equal(v.ok, true, v.reason);
+  const ok = applyDataEdit(data, { file: 'shows.json', showId: 'x', field: 'runtime', oldValue: null, newValue: '4h' });
+  assert.equal(ok.ok, true, ok.reason);
+});

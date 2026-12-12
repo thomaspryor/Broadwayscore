@@ -48,6 +48,7 @@ const { fetchWithBrightDataViaFetchPage } = require('./lib/audience-page-fetch')
 const { gateScrapedSynopsis } = require('./lib/synopsis-fact-check');
 const { setSynopsis } = require('./lib/synopsis-source');
 const { extractShowScoreSynopsis } = require('./lib/show-score-synopsis');
+const { extractShowScoreRuntime } = require('./lib/show-score-runtime');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { launchExtras } = require('./lib/playwright-exe'); // BRO-7448: cloud chromium build differs from the pinned one
@@ -670,54 +671,10 @@ function extractMetadata(html) {
     const doc = dom.window.document;
 
     // ── Runtime extraction ──
-    // Show Score displays "1h 40m" or "2h" in the show header area.
-    // Uses non-word-boundary pattern to handle concatenated text from SPA spans.
-    // Negative lookahead excludes "Xh ago" timestamps.
-    const runtimePattern = /(?:^|[^a-zA-Z])(\d{1,2})\s*h(?:r?s?)?\s*(?:(\d{1,2})\s*m(?:in)?)?(?!\s*ago)/i;
-    const runtimePatternMinOnly = /(?:^|[^a-zA-Z])(\d{2,3})\s*min(?:ute)?s?/i;
-
-    function parseRuntime(text) {
-      const match = text.match(runtimePattern);
-      if (match) {
-        const hours = parseInt(match[1]);
-        const mins = match[2] ? parseInt(match[2]) : 0;
-        if (hours >= 1 && hours <= 5 && mins >= 0 && mins < 60) {
-          return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
-        }
-      }
-      const minMatch = text.match(runtimePatternMinOnly);
-      if (minMatch) {
-        const totalMins = parseInt(minMatch[1]);
-        if (totalMins >= 30 && totalMins <= 300) {
-          const h = Math.floor(totalMins / 60);
-          const m = totalMins % 60;
-          return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${totalMins}m`;
-        }
-      }
-      return null;
-    }
-
-    // Check individual child spans in header elements (handles SPA-rendered spans)
-    const headerCandidates = doc.querySelectorAll('h1, h2, [class*="detail"], [class*="header"], [class*="info"], [class*="show"], [class*="meta"]');
-    for (const el of headerCandidates) {
-      for (const child of el.querySelectorAll('span, div, p, a, li')) {
-        const childText = child.textContent || '';
-        if (childText.length > 2 && childText.length < 30) {
-          const rt = parseRuntime(childText);
-          if (rt) { result.runtime = rt; break; }
-        }
-      }
-      if (result.runtime) break;
-      const text = el.textContent || '';
-      const rt = parseRuntime(text);
-      if (rt) { result.runtime = rt; break; }
-    }
-
-    // Fallback: scan first 5000 chars of body text
-    if (!result.runtime) {
-      const bodyText = (doc.body?.textContent || '').slice(0, 5000);
-      result.runtime = parseRuntime(bodyText);
-    }
+    // Only the "At a glance" Running time fact and the hero meta span are read
+    // (BRO-9258). The old loose regex over header elements and body text read
+    // review cards ("Dec 5 / Haunting...") as a 5h runtime (Rope, 2026).
+    result.runtime = extractShowScoreRuntime(doc);
 
     // ── Synopsis extraction ──
     // About-the-Show text cut at a sentence end, never mid-word (BRO-5859).
@@ -1263,7 +1220,8 @@ async function main() {
           // ── Metadata enrichment: fill missing runtime/synopsis in shows.json ──
           if (data.metadata) {
             let enriched = false;
-            if (data.metadata.runtime && !show.runtime) {
+            // A value already held for a check (runtime-check-guard.js) is not re-written every run.
+            if (data.metadata.runtime && !show.runtime && !(show.runtimeHeld && show.runtimeHeld.value === data.metadata.runtime)) {
               show.runtime = data.metadata.runtime;
               enriched = true;
               console.log(`  ✓ Enriched runtime: ${data.metadata.runtime}`);

@@ -32,6 +32,9 @@ EDITABLE_DATA_FIELDS['commercial.json'].push('returnSnapshotAsOf');
 EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'noPlaybillProductionPage', 'statusBackfillSource', 'ibdbRevivalChecked', 'ibdbUrl',
   // BRO-6515: metro slug for regional/tour city hubs (scripts/lib/venue-metro.js)
   'city',
+  // BRO-9258: a person's check of a runtime over 3.5h (runtime-check-guard.js). Plans
+  // only: runtimeVerified is { runtime, source } for the checked value; runtimeHeld may only be cleared.
+  'runtimeVerified', 'runtimeHeld',
   // BRO-8454: a duplicate merge carries the retired row's listing link (Theatre in Chicago
   // and other city feeds key review top-ups on it) onto the row that stays.
   'evidenceUrls',
@@ -157,6 +160,21 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       if (problem) return { ok: false, reason: problem };
     }
 
+    if (field === 'runtime' && newValue != null) {
+      // BRO-9258: the write guard would hold this silently and the plan would report "applied".
+      const { runtimeNeedsCheck } = require('./runtime-check-guard.js');
+      if (runtimeNeedsCheck(newValue, shows[idx])) {
+        return { ok: false, reason: `runtime: ${JSON.stringify(newValue)} is over 3.5h; set runtimeVerified { runtime, source } in an earlier action first` };
+      }
+    }
+    if (field === 'runtimeVerified' && newValue !== null && !(newValue && typeof newValue === 'object' && !Array.isArray(newValue)
+      && typeof newValue.runtime === 'string' && newValue.runtime.trim() && typeof newValue.source === 'string' && newValue.source.trim().length >= 8
+      && Object.keys(newValue).every((k) => k === 'runtime' || k === 'source'))) {
+      return { ok: false, reason: 'runtimeVerified: must be { runtime, source } (the checked value and the URL or note that confirmed it), or null' };
+    }
+    if (field === 'runtimeHeld' && newValue !== null) {
+      return { ok: false, reason: 'runtimeHeld: plans may only clear it (null); shows-write-guard sets it' };
+    }
     if (field === 'noPlaybillProductionPage' || field === 'ibdbRevivalChecked') {
       if (newValue !== true) return { ok: false, reason: `${field}: plans may only set true` };
     }
