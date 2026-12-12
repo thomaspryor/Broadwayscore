@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T02:53:55.551Z",
-  "totalFindings": 114,
+  "generatedAt": "2026-12-12T17:03:18.404Z",
+  "totalFindings": 128,
   "findings": [
     {
       "currentShowId": "a-beautiful-noise-the-neil-diamond-musical-tour-2024",
@@ -458,6 +458,19 @@
       "reason": "publish-date"
     },
     {
+      "currentShowId": "its-a-wonderful-life-live-in-chicago-regional-2023",
+      "suggestedShowId": "its-a-wonderful-life-live-in-chicago-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1088",
+        "days-from-closer:0"
+      ],
+      "reviewFile": "data/review-texts/its-a-wonderful-life-live-in-chicago-regional-2023/chicagoonstage--karen-topham.json",
+      "url": "https://chicagoonstage.com/25th-anniversary-production-of-its-a-wonderful-life-l",
+      "reason": "publish-date"
+    },
+    {
       "currentShowId": "kimberly-akimbo-tour-2024",
       "suggestedShowId": "kimberly-akimbo-regional-2026",
       "confidence": "high",
@@ -686,7 +699,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1914",
-        "days-from-closer:46"
+        "days-from-closer:48"
       ],
       "reviewFile": "data/review-texts/little-shop-of-horrors-off-broadway-2019/thestage--john-murphy.json",
       "url": "",
@@ -713,7 +726,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1914",
-        "days-from-closer:46"
+        "days-from-closer:48"
       ],
       "reviewFile": "data/review-texts/little-shop-of-horrors-off-broadway-2019/whatsonstage--ron-simpson.json",
       "url": "",
@@ -803,7 +816,7 @@
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
-        "days-from-own:858",
+        "days-from-own:860",
         "days-from-closer:75"
       ],
       "reviewFile": "data/review-texts/million-dollar-quartet-regional-2024/firstnightmagazine--unknown.json",
@@ -1039,19 +1052,6 @@
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
-        "days-from-own:806",
-        "days-from-closer:6"
-      ],
-      "reviewFile": "data/review-texts/oh-mary-2024/cititour--unknown.json",
-      "url": "https://cititour.com/NYC_News/Bowen-Yang-Extends-Run-in-Broadways-Oh-Mary/11061",
-      "reason": "publish-date"
-    },
-    {
-      "currentShowId": "oh-mary-2024",
-      "suggestedShowId": "oh-mary-tour-2026",
-      "confidence": "high",
-      "signals": [
-        "publish-date-mismatch",
         "days-from-own:827",
         "days-from-closer:27"
       ],
@@ -1097,6 +1097,123 @@
       ],
       "reviewFile": "data/review-texts/operation-mincemeat-west-end-2024/thereviewshub--lauren-humphreys.json",
       "url": "https://www.thereviewshub.com/operation-mincemeat-theatre-royal-glasgow/",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1353",
+        "days-from-closer:132"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/broadwayworld--albert-gutierrez.json",
+      "url": "https://www.broadwayworld.com/orlando/article/Review-SIX-THE-MUSICAL-at-Dr-Phill",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1321",
+        "days-from-closer:164"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/broadwayworld--amanda-theriot-greenwell.json",
+      "url": "https://www.broadwayworld.com/atlanta/article/REVIEW-Radical-Royals-Dazzle-in-SI",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1310",
+        "days-from-closer:175"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/broadwayworld--anikatrina-fageol.json",
+      "url": "https://www.broadwayworld.com/memphis/article/Review-SIX-THE-MUSICAL-at-Orpheum-",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1367",
+        "days-from-closer:118"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/broadwayworld--jared-fessler.json",
+      "url": "https://www.broadwayworld.com/minneapolis/article/Review-SIX-THE-MUSICAL-at-Ordw",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1368",
+        "days-from-closer:117"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/minnesota-monthly--jerrod-sumner.json",
+      "url": "https://www.minnesotamonthly.com/general/divorced-beheaded-repeated-six-returns-",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1353",
+        "days-from-closer:132"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/orlando-sentinel--matthew-j-palm.json",
+      "url": "https://www.orlandosentinel.com/2026/06/04/six-still-sparkles-with-subversive-si",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1367",
+        "days-from-closer:118"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/pioneer-press--rob-hubbard.json",
+      "url": "https://www.twincities.com/2026/06/18/theater-review-pop-goes-the-history-lesson",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1420",
+        "days-from-closer:65"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/theatermania--zachary-stewart.json",
+      "url": "https://www.theatermania.com/news/review-six-film-captures-the-substance-if-not-",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "six-tour-2022",
+      "suggestedShowId": "six-the-musical-sydney-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:1367",
+        "days-from-closer:118"
+      ],
+      "reviewFile": "data/review-texts/six-tour-2022/thetangential--jean-gabler.json",
+      "url": "https://thetangential.com/2026/06/18/theater-review-six-sticks-its-latest-ordway",
       "reason": "publish-date"
     },
     {
@@ -1309,6 +1426,71 @@
       "reason": "publish-date"
     },
     {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:453",
+        "days-from-closer:131"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/boston-globe--jonathan-kaufman.json",
+      "url": "https://www.bostonglobe.com/2026/12/03/arts/the-notebook-musical-boston",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:417",
+        "days-from-closer:167"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/city-pulse--by-vic-rauch.json",
+      "url": "https://lansingcitypulse.com/the-notebook-tugs-at-the-heart-wharton-center-octob",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:412",
+        "days-from-closer:172"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/musical-theatre-review--unknown.json",
+      "url": "https://musicaltheatrereview.com/the-notebook-a-new-musical-to-open-at-the-judi-",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:431",
+        "days-from-closer:153"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/trib-live--by-alexis-papalia.json",
+      "url": "https://triblive.com/aande/theater-arts/review-the-notebook-at-the-benedum-cente",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:412",
+        "days-from-closer:172"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/variety--ellise-shafer.json",
+      "url": "https://variety.com/2026/theater/global/the-notebook-musical-west-end-run-judi-d",
+      "reason": "publish-date"
+    },
+    {
       "currentShowId": "the-phantom-of-the-opera-west-end-1986",
       "suggestedShowId": "the-phantom-of-the-opera-tour-2025",
       "confidence": "high",
@@ -1345,6 +1527,19 @@
       ],
       "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/broadwayworld--keith-gray-dozal.json",
       "url": "https://www.broadwayworld.com/milwaukee/article/Review-THE-SOUND-OF-MUSIC-at-Mar",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-sound-of-music-tour-2025",
+      "suggestedShowId": "the-sound-of-music-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:432",
+        "days-from-closer:155"
+      ],
+      "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/broadwayworld--taylor-clemons.json",
+      "url": "https://www.broadwayworld.com/louisville/article/Review-Broadway-in-Cincinnati-p",
       "reason": "publish-date"
     },
     {
@@ -1400,6 +1595,19 @@
       "reason": "publish-date"
     },
     {
+      "currentShowId": "the-sound-of-music-tour-2025",
+      "suggestedShowId": "the-sound-of-music-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:411",
+        "days-from-closer:176"
+      ],
+      "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/thestagesofmn--rob-dunkelberger.json",
+      "url": "https://thestagesofmn.com/2026/10/21/the-orpheum-theatre-is-alive-with-the-sound",
+      "reason": "publish-date"
+    },
+    {
       "currentShowId": "titanique-west-end-2024",
       "suggestedShowId": "titanique-2026",
       "confidence": "high",
@@ -1439,18 +1647,6 @@
       "reason": "url-year"
     },
     {
-      "currentShowId": "1536-off-west-end-2026",
-      "suggestedShowId": "1536-west-end-2026",
-      "confidence": "medium",
-      "signals": [
-        "venue-slug-match",
-        "duplicate-in-suggested-dir"
-      ],
-      "reviewFile": "data/review-texts/1536-off-west-end-2026/artsdesk--helen-hawkins.json",
-      "url": "https://theartsdesk.com/theatre/1536-ambassadors-theatre-review-three-essex-girl",
-      "reason": "venue"
-    },
-    {
       "currentShowId": "cyrano-de-bergerac-2007",
       "suggestedShowId": "cyrano-de-bergerac-west-end-2019",
       "confidence": "medium",
@@ -1459,17 +1655,6 @@
       ],
       "reviewFile": "data/review-texts/cyrano-de-bergerac-2007/whatsonstage--unknown.json",
       "url": "https://www.whatsonstage.com/news/review-cyrano-de-bergerac-playhouse-theatre_50",
-      "reason": "venue"
-    },
-    {
-      "currentShowId": "eclipsed-2016",
-      "suggestedShowId": "eclipsed-off-broadway-2015",
-      "confidence": "medium",
-      "signals": [
-        "venue-slug-match"
-      ],
-      "reviewFile": "data/review-texts/eclipsed-2016/curtainup--elyse-sommer.json",
-      "url": "https://www.curtainup.com/eclipsedpublic15.html",
       "reason": "venue"
     },
     {
