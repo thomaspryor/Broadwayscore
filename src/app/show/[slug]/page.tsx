@@ -1102,7 +1102,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             </header>
             <p className="text-gray-400 text-sm">
               {noReviewsExpected
-                ? 'We found no critic reviews for this event.'
+                ? `We found no critic reviews for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
                 : justOpened
                   ? <>Reviews come out after {isWestEnd ? 'press night' : 'opening night'}. They&apos;ll appear here as critics publish.</>
                   : <>Archived critic reviews for this production are being collected and will appear here as they&apos;re processed.</>}

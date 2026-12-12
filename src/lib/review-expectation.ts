@@ -17,6 +17,8 @@
  *  - closed at least NO_REVIEWS_AFTER_DAYS ago: late reviews still land in
  *    the first weeks after a run ends;
  *  - zero reviews on file.
+ * Also any closed Off-Off-Broadway production (BRO-9209, owner 2026-12-11): small
+ * downtown runs are often never reviewed, and their pages are reachable from search.
  * Call it once on the server (page.tsx) and pass the result down: the page is
  * ISR-cached for a day, so a client-side `new Date()` could disagree with the
  * server HTML around the cutoff and flip the copy on hydration.
@@ -28,6 +30,7 @@ export interface ReviewExpectationShow {
   status?: string | null;
   category?: string | null;
   closingDate?: string | null;
+  offOffBroadway?: boolean;
 }
 
 export function noCriticReviewsExpected(
@@ -36,7 +39,7 @@ export function noCriticReviewsExpected(
   now: Date = new Date(),
 ): boolean {
   if (reviewCount > 0) return false;
-  if (show.type !== 'special' && show.type !== 'opera') return false;
+  if (show.type !== 'special' && show.type !== 'opera' && !show.offOffBroadway) return false;
   if (show.status !== 'closed') return false;
   if (!show.category || show.category === 'broadway') return false;
   if (!show.closingDate) return false;

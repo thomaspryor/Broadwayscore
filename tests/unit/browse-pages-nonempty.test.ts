@@ -109,3 +109,15 @@ test('the two BRO-9116 pages list what their titles promise', async () => {
     assert.ok(tonyIds.has(id), `${id} is a running 2025 Tony nominee missing from tony-nominated-2025`);
   }
 });
+
+test('no browse page lists an Off-Off-Broadway show without a critic score (BRO-9209)', async () => {
+  const { getAllBrowseSlugs, getBrowseList } = await import('../../src/lib/data-core');
+  const { displaysCriticScore } = await import('../../src/lib/critic-score-display');
+  const leaks: string[] = [];
+  for (const slug of getAllBrowseSlugs()) {
+    for (const s of getBrowseList(slug)?.shows || []) {
+      if ((s as { offOffBroadway?: boolean }).offOffBroadway && !displaysCriticScore(s)) leaks.push(`${slug}:${s.id}`);
+    }
+  }
+  assert.deepEqual(leaks, [], 'unscored Off-Off-Broadway shows belong behind the /off-broadway pill, not on browse pages');
+});
