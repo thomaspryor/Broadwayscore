@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-12T09:13:28.872Z",
-  "processed": 134,
-  "failed": 57,
-  "successRate": "70.2%",
+  "updatedAt": "2026-12-12T09:38:09.658Z",
+  "processed": 188,
+  "failed": 113,
+  "successRate": "62.5%",
   "tierBreakdown": {
-    "playwright": 100,
+    "playwright": 131,
     "amp": 1,
-    "browserbase": 2,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 13,
+    "scrapingdog": 16,
     "scrapingbee": 0,
     "brightdata": 2,
-    "archiveToday": 6,
-    "archive": 19
+    "archiveToday": 13,
+    "archive": 36
   },
-  "browserbaseSessions": 7,
+  "browserbaseSessions": 13,
   "recentActivity": [
     {
       "t": "2026-12-12T08:11:11.977Z",
@@ -77,6 +77,52 @@
       "t": "2026-12-12T09:11:10.213Z",
       "event": "bb-cookie-inject",
       "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-12T09:19:21.526Z",
+      "event": "bb-session",
+      "session": "d656eaaa",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-12T09:19:22.462Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-12T09:20:25.352Z",
+      "event": "bb-session",
+      "session": "29d1a09e",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-12T09:21:01.405Z",
+      "event": "bb-session",
+      "session": "668c47a5",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-12T09:21:38.889Z",
+      "event": "bb-session",
+      "session": "1e8bfda8",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-12T09:24:02.856Z",
+      "event": "bb-session",
+      "session": "5c817c3b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-12T09:28:34.384Z",
+      "event": "bb-session",
+      "session": "3981844c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-12T09:28:35.298Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
