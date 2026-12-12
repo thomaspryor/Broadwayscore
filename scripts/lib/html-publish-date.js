@@ -36,6 +36,19 @@ const MDY = new RegExp(`\\b(${MONTH_RE})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d
 const DMY = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTH_RE}),?\\s+(\\d{4})\\b`, 'i');
 const MDY_WITH_TIME = new RegExp(`\\b(${MONTH_RE})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?:\\s+at)?\\s+\\d{1,2}:\\d{2}\\s*[AP]\\.?M\\.?`, 'i');
 
+/** Pure (BRO-7565): the permalink day when `d` (a dateline with clock time) is that day + 1 and the clock is before 05:00. */
+function utcShiftedDatelineDay(d, stamp, pageUrl) {
+  const t = String(stamp || '').match(/(\d{1,2}):\d{2}\s*([AP])/i);
+  const u = String(pageUrl || '').match(/\/(20\d{2})\/(\d{2})\/(\d{2})\//);
+  if (!t || !u) return null;
+  const hour = (+t[1] % 12) + (/p/i.test(t[2]) ? 12 : 0);
+  if (hour >= 5) return null;
+  const p = Date.UTC(+u[1], +u[2] - 1, +u[3]);
+  const dd = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dd || Number.isNaN(p) || Date.UTC(+dd[1], +dd[2] - 1, +dd[3]) - p !== 86400000) return null;
+  return `${u[1]}-${u[2]}-${u[3]}`;
+}
+
 function monthIndex(name) {
   const k = String(name || '').toLowerCase().replace(/\./g, '').slice(0, 3);
   return MONTHS.findIndex(m => m.startsWith(k));
@@ -235,7 +248,7 @@ function firstPublishDateIn(text) {
   return null;
 }
 
-function fromVisibleDateline(html) {
+function fromVisibleDateline(html, pageUrl) {
   const body = articleHtml(html);
 
   // 5a. An element named as a dateline whose own text holds a written date.
@@ -272,7 +285,10 @@ function fromVisibleDateline(html) {
   while ((timed = timedRe.exec(text)) !== null) {
     if (labelled(timed.index)) continue;
     const d = ymd(timed[3], monthIndex(timed[1]), timed[2]);
-    if (d) return { date: d, method: 'html-dateline-timestamp' };
+    // BRO-7565: Arc/Next sites print the UTC clock ("December 10, 2026 at 2:16 AM") while the permalink
+    // carries the publisher's local day. An early-morning stamp whose date is exactly one day after the
+    // permalink date is that UTC rendering: keep the permalink day. Corroboration only, never the sole source.
+    if (d) return { date: utcShiftedDatelineDay(d, timed[0], pageUrl) || d, method: 'html-dateline-timestamp' };
   }
 
   // 5c. "By <Name> [on|,|•|-|\|] October 19, 2026" (first byline in the article).
@@ -347,7 +363,7 @@ function extractPublishDateDetailed(html, pageUrl) {
   if ((d = fromMeta(html, pageUrl, opts))) return { date: d, method: 'meta' };
   if (!ambiguous && (d = fromTimeElement(html, pageUrl, opts))) return { date: d, method: 'time-element' };
   if ((d = fromOutletDateline(html))) return { date: d, method: 'outlet-dateline' };
-  return fromVisibleDateline(html);
+  return fromVisibleDateline(html, pageUrl);
 }
 
 /** YYYY-MM-DD read from the article page, or null. */
@@ -379,4 +395,5 @@ module.exports = {
   fromVisibleDateline,
   normalizeExtractedDate,
   parseWrittenDate,
+  utcShiftedDatelineDay,
 };

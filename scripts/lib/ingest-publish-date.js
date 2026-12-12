@@ -88,7 +88,7 @@ function headlineVenueDate(html, { showTitle = null, showVenue = null, showOpeni
  * the URL's date path (day, month or year) disagrees; the URL is never the source of the date.
  */
 function visiblePageDate(html, url) {
-  const r = require('./html-publish-date').fromVisibleDateline(html);
+  const r = require('./html-publish-date').fromVisibleDateline(html, url);
   const date = r && typeof r === 'object' ? r.date : r;
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   if (date < '2000-01-01' || date > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) return null;
