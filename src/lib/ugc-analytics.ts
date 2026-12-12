@@ -17,6 +17,7 @@
  *   stamps into Impact subId1 hrefs and breaks the PostHog↔Impact join.
  */
 import { isStaleDeployError, reloadOnStaleDeploy } from './stale-deploy-reload';
+import { signInStartedProps, signInCompletedProps } from '@/lib/sign-in-event-props';
 import { isMissingAuthUserFk, isMissingProfileFk } from './missing-profile';
 
 type Primitive = string | number | boolean | null;
@@ -341,10 +342,9 @@ const PENDING_SIGN_IN_KEY = 'bsc_signin_pending';
 // Google is a full-page redirect, so "started" and "completed" happen on
 // different page loads; a localStorage marker joins them.
 const PENDING_SIGN_IN_TTL_MS = 30 * 60 * 1000;
-const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 
 export function markSignInStarted(provider: string, context: string): void {
-  trackUgc('sign_in_started', { provider, context });
+  trackUgc('sign_in_started', signInStartedProps(provider, context));
   try {
     localStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify({ provider, context, ts: Date.now() }));
   } catch {
@@ -364,7 +364,7 @@ export function markSignInFailed(provider: string, context: string | null, reaso
   } catch {
     // ignore
   }
-  trackUgc('sign_in_failed', { provider, context: ctx, reason: reason.slice(0, 120) });
+  trackUgc('sign_in_failed', { provider, context: ctx, source: ctx, reason: reason.slice(0, 120) });
 }
 
 /**
@@ -382,11 +382,5 @@ export function markSignInCompleted(user: { app_metadata?: { provider?: string }
     pending = null;
   }
   if (!pending?.ts || Date.now() - pending.ts > PENDING_SIGN_IN_TTL_MS) return;
-  const created = user.created_at ? Date.parse(user.created_at) : NaN;
-  trackUgc('sign_in_completed', {
-    provider: user.app_metadata?.provider || pending.provider || null,
-    context: pending.context || null,
-    is_new_user: Number.isFinite(created) ? Date.now() - created < NEW_USER_WINDOW_MS : null,
-    seconds_to_complete: Math.round((Date.now() - pending.ts) / 1000),
-  });
+  trackUgc('sign_in_completed', signInCompletedProps(pending, user, Date.now()));
 }
