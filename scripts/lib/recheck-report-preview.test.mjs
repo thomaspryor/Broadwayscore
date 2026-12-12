@@ -96,3 +96,12 @@ test('BRO-8797: the preview names the level and how to write it', () => {
   const l2 = previewRecheckCommand({ issue: plain, reportBody: `Confirm in the nightly ledger.\nRECHECK-AFTER: 2099-01-01 LEVEL: L1\n\nVERIFY: ${cmd}` });
   assert.doesNotMatch(l2.message, /may close before its date/);
 });
+
+test('BRO-8803: an L2 stamp naming no workflow is told to name one', () => {
+  const plain = { identifier: 'BRO-1', title: 'Fix', state: { name: 'In Progress', type: 'started' }, description: '', comments: { nodes: [] } };
+  const cmd = 'node --test scripts/lib/recheck-level.test.mjs';
+  const bare = previewRecheckCommand({ issue: plain, reportBody: `Fixed; the nightly run picks it up.\nRECHECK-AFTER: 2099-01-01 LEVEL: L2\n\nVERIFY: ${cmd}` });
+  assert.match(bare.message, /name it next to the stamp/);
+  const named = previewRecheckCommand({ issue: plain, reportBody: `Fixed; data-health-check.yml picks it up.\nRECHECK-AFTER: 2099-01-01 LEVEL: L2\n\nVERIFY: ${cmd}` });
+  assert.doesNotMatch(named.message, /name it next to the stamp/);
+});

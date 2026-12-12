@@ -56,7 +56,11 @@ function levelLine({ issue, reportBody, now = new Date().toISOString() }) {
     const head = lv.explicit ? `Level written on the stamp: ${lv.level}.` : `Level read from the words: ${lv.level} (${lv.reason}).`;
     const tail = early ? ' It may close before its date once its check passes.'
       : lv.explicit ? '' : ' Write the level on the stamp line (RECHECK-AFTER: <date> LEVEL: L1|L2|L3); only a written L1 closes before its date.';
-    return `${head}${tail}`;
+    // BRO-8803: an L2 card closes only on a green run of its named workflow after the fix; with none named it never closes.
+    const { namedWorkflow } = require('./recheck-level-rules.js');
+    const wf = lv.level === 'L2' && !namedWorkflow(card, lv.cmd)
+      ? ' L2 closes only after a green run of its scheduled workflow on the fix: name it next to the stamp (a .yml file name, or --workflow X on the check), or nothing can close it.' : '';
+    return `${head}${tail}${wf}`;
   } catch (err) {
     return `Level not read (${String(err && err.message).slice(0, 120)}).`;
   }
