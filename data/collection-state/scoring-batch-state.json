@@ -1,0 +1,29 @@
+{
+  "submittedAt": "2026-12-12T19:59:44.438Z",
+  "itemCount": 2,
+  "claudeBatchId": "msgbatch_01MEP1GTzmhMdpwaTZkVUJR8",
+  "openaiBatchId": "batch_6b1da7ad4f188190ab0d61ad69b757ec",
+  "geminiBatchId": "batches/vt3ngo08rqmrq8zhm5s5dpmeok2tzg70xusg",
+  "manifest": [
+    {
+      "index": 0,
+      "showId": "the-cottage-regional-2026",
+      "outletId": "12thnight",
+      "filePath": "data/review-texts/the-cottage-regional-2026/12thnight--liz-nicholls.json",
+      "inputHash": "fba51657b60eaadf5047bca1ca711b3e"
+    },
+    {
+      "index": 1,
+      "showId": "a-christmas-carol-west-end-2023",
+      "outletId": "london-theatre-reviews",
+      "filePath": "data/review-texts/a-christmas-carol-west-end-2023/london-theatre-reviews--ltr.json",
+      "inputHash": "6287b6e5cfac6a9bdd33bbed6301d78a"
+    }
+  ],
+  "models": {
+    "claude": "claude-sonnet-4-6",
+    "openai": "gpt-5.6-luna",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "promptVersion": "5.4.0"
+}
