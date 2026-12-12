@@ -34,13 +34,17 @@ async function checkShowScorePage(html, show, { jsonLdName = null, url = null, a
  * BRO-9224: Show Score bills "Shuffle Along, Or The Making of ..." as "Shuffle
  * Along", which the deterministic heading check refuses. Shared by discovery and
  * scrape: turns a failed heading check into a pass when the page's JSON-LD name
- * is the title head (subtitleHeadMatch). Never overrides a year or URL-date
- * mismatch: those say "different production", not "different wording".
+ * is the title head (subtitleHeadMatch). Only overrides a pure wording
+ * rejection; year, category and sibling rejections say "different show or
+ * production", not "different wording".
  * @param {{valid:boolean, reason:string}} result  validatePageMatchesShow result
  */
 function headFallback(result, jsonLdName, show, allShows) {
   if (!result || result.valid) return result;
-  if (/year mismatch|date mismatch/i.test(result.reason || '')) return result;
+  // Only a wording rejection (page-validator's "no match" / "don't match").
+  // Year, category, containing-title sibling and partial-match rejections stand.
+  const reason = result.reason || '';
+  if (!/^no match: headings |^headings .* don't match /.test(reason)) return result;
   const head = subtitleHeadMatch(jsonLdName, show, allShows);
   if (!head) return result;
   return { valid: true, headMatch: true, reason: `page names title head "${head}" (heading check said: ${result.reason})` };

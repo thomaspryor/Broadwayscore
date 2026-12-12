@@ -76,7 +76,7 @@ function newestSiblingOf(show, index) {
  * Only that direction: an older Off-Broadway show's guesses are not fenced off
  * from Broadway pages the same way, so it keeps waiting.
  */
-function mayDiscoverBeforeNewest(show, newest, allShows) {
+function mayDiscoverBeforeNewest(show, newest, allShows, today = new Date().toISOString().slice(0, 10)) {
   if (!show || !newest || newest.id === show.id) return false;
   if (!(show.category === 'broadway' && newest.category === 'off-broadway'
     && isNycPageOwner(show) && isNycPageOwner(newest))) return false;
@@ -85,8 +85,11 @@ function mayDiscoverBeforeNewest(show, newest, allShows) {
   if (!Array.isArray(allShows)) return false;
   const key = titleBase(show.title);
   const mine = show.openingDate || '';
+  // Same date eligibility as buildNewestProductionIndex: an announced revival
+  // whose previews have not started owns no page yet.
   return !allShows.some((o) => o && o.id !== show.id && o.category === 'broadway'
-    && titleBase(o.title) === key && (o.openingDate || '') > mine);
+    && titleBase(o.title) === key && (o.openingDate || '') > mine
+    && !((o.previewsStartDate || o.openingDate) > today));
 }
 
 module.exports = { titleBase, canOwnShowScorePage, buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest };

@@ -119,3 +119,16 @@ test('scraper discovery consults mayDiscoverBeforeNewest with the shows list', (
   const src = fs.readFileSync(new URL('../scrape-show-score-audience.js', import.meta.url), 'utf8');
   assert.match(src, /mayDiscoverBeforeNewest\(show, newest, showsData\.shows\)/);
 });
+
+test('an announced Broadway revival (previews not started) does not block the exception (ship-check finding)', () => {
+  const { mayDiscoverBeforeNewest } = require('./show-score-newest-production.js');
+  const list = [
+    { id: 'q-2013', title: 'Q', category: 'broadway', openingDate: '2013-04-11' },
+    { id: 'q-off-broadway-2026', title: 'Q', category: 'off-broadway', openingDate: '2026-08-06' },
+    { id: 'q-2027', title: 'Q', category: 'broadway', openingDate: '2027-05-01', previewsStartDate: '2027-04-01' },
+  ];
+  const newest = newestSiblingOf(list[0], buildNewestProductionIndex(list, TODAY));
+  assert.equal(newest?.id, 'q-off-broadway-2026');
+  assert.equal(mayDiscoverBeforeNewest(list[0], newest, list, TODAY), true);
+  assert.equal(mayDiscoverBeforeNewest(list[0], newest, list, '2027-06-01'), false, 'once its previews start it owns the page');
+});

@@ -43,7 +43,7 @@ test('without a shows list the clash guard cannot run, so nothing is accepted', 
 test('checkShowScorePage (scrape step) accepts the head match too', async () => {
   const { checkShowScorePage } = require('./show-score-page-check.js');
   const html = '<html><head><title>Show Score | Shuffle Along NYC Reviews</title></head><body><h1>Shuffle Along</h1></body></html>';
-  const refuse = async () => ({ valid: false, reason: 'no match' });
+  const refuse = async () => ({ valid: false, reason: 'no match: headings "Shuffle Along" vs "Shuffle Along, Or ..."' });
   const ok = await checkShowScorePage(html, { ...SHUFFLE, openingDate: '2016-04-28' }, { jsonLdName: 'Shuffle Along', allShows: [SHUFFLE], validate: refuse });
   assert.equal(ok.valid, true, ok.reason);
   const no = await checkShowScorePage(html, { ...SHUFFLE, openingDate: '2016-04-28' }, { jsonLdName: 'Shuffle Along', validate: refuse });
@@ -64,4 +64,19 @@ test('headFallback never overrides a year or URL-date mismatch (review finding)'
   assert.equal(headFallback(url, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, false);
   const words = { valid: false, reason: 'no match: headings "Shuffle Along" vs "..."' };
   assert.equal(headFallback(words, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, true);
+});
+
+test('headFallback leaves category, sibling and partial-match rejections alone (ship-check finding)', () => {
+  const { headFallback } = require('./show-score-page-check.js');
+  for (const reason of [
+    'production-category mismatch: headings mention "on Broadway" but target show category is "off-broadway"',
+    'containing-title sibling: headings name "Shuffle Along Again", a different show containing "Shuffle Along"',
+    'short-title partial match: missing [along] from headings "Shuffle"',
+  ]) assert.equal(headFallback({ valid: false, reason }, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, false, reason);
+  assert.equal(headFallback({ valid: false, reason: 'headings "Shuffle Along" don\'t match "X"' }, 'Shuffle Along', SHUFFLE, [SHUFFLE]).valid, true);
+});
+
+test('shard merger applies the same allowance as discovery (ship-check finding)', () => {
+  const src = fs.readFileSync(new URL('../merge-show-score-shards.js', import.meta.url), 'utf8');
+  assert.match(src, /mayDiscoverBeforeNewest\(showMapById\[showId\], newest, showsData\.shows\)/);
 });

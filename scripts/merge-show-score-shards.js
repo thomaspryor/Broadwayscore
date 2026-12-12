@@ -11,7 +11,7 @@
  */
 
 const fs = require('fs');
-const { buildNewestProductionIndex, newestSiblingOf } = require('./lib/show-score-newest-production');
+const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const path = require('path');
 const { calculateCombinedScore, getDesignation } = require('./lib/audience-weighting');
 const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-write-guard');
@@ -130,7 +130,9 @@ function main() {
       // Older production: only cache if URL differs from newest production's
       const newest = newestSibling(showId);
       const newestUrl = newest ? (urlData.shows[newest.id] || allUrls[newest.id]) : null;
-      if (!newestUrl || url === newestUrl) {
+      // BRO-9224: same allowance as discovery (a Broadway page cannot be a newer Off-Broadway run's).
+      const allowedWithoutNewest = !newestUrl && mayDiscoverBeforeNewest(showMapById[showId], newest, showsData.shows);
+      if ((!newestUrl && !allowedWithoutNewest) || url === newestUrl) {
         if (url === newestUrl) console.log(`  SKIP URL ${showId}: same as newest production`);
         skippedUrlDupes++;
         continue;
