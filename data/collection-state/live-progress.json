@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-12T00:07:33.004Z",
-  "processed": 293,
-  "failed": 2,
-  "successRate": "99.3%",
+  "updatedAt": "2026-12-12T00:21:20.306Z",
+  "processed": 333,
+  "failed": 160,
+  "successRate": "67.5%",
   "tierBreakdown": {
-    "playwright": 204,
+    "playwright": 228,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 7,
     "directCookies": 0,
-    "scrapingdog": 20,
+    "scrapingdog": 23,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 23,
-    "archive": 62
+    "brightdata": 10,
+    "archiveToday": 28,
+    "archive": 73
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-11T21:14:59.064Z",
-      "event": "bb-session",
-      "session": "a94c66f2",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-11T22:21:15.753Z",
-      "event": "bb-session",
-      "session": "673deddf",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-11T22:21:16.427Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-11T22:22:00.268Z",
-      "event": "bb-session",
-      "session": "a0a2a0a1",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
     {
       "t": "2026-12-11T22:22:32.752Z",
       "event": "bb-session",
@@ -130,6 +107,29 @@
       "event": "bb-session",
       "session": "0d268bd6",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-12T00:01:52.867Z",
+      "event": "bb-session",
+      "session": "f72ad698",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-12T00:06:39.643Z",
+      "event": "bb-session",
+      "session": "ff17bdee",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-12T00:12:41.901Z",
+      "event": "bb-session",
+      "session": "5b5adc33",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-12T00:12:42.399Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
