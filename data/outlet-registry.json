@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-11T09:36:21.215Z",
+    "lastUpdated": "2026-12-12T17:36:00.670Z",
     "version": "2.1.0",
-    "lastChange": "BRO-9123: register mickeyjotheatre (tier 4, Mickey-Jo Boucher's review podcast/newsletter on Substack; Lear review cited by bestoftheatre)"
+    "lastChange": "BRO-9223: added the-mo-must-go-on (Owner-approved one-off BRO-9223: Instagram-only review the URL ingest cannot read)"
   },
   "outlets": {
     "seniors-in-melbourne": {
@@ -16623,6 +16623,18 @@
       "region": "london",
       "regionInferredBy": "backfillMissingOutletRegions (BRO-133)",
       "regionInferredAt": "2026-12-11T09:36:21.215Z"
+    },
+    "the-mo-must-go-on": {
+      "displayName": "The Mo Must Go On",
+      "tier": 4,
+      "aliases": [
+        "the mo must go on",
+        "mo must go on",
+        "the.mo.must.go.on",
+        "themomustgoon"
+      ],
+      "accessModel": "free",
+      "starScale": 5
     }
   },
   "_aliasIndex": {
@@ -17437,7 +17449,11 @@
     "travelwithpau.com": "travelwithpau",
     "mickeyjotheatre": "mickeyjotheatre",
     "mickeyjotheatre.substack.com": "mickeyjotheatre",
-    "mickey-jo-theatre": "mickeyjotheatre"
+    "mickey-jo-theatre": "mickeyjotheatre",
+    "the mo must go on": "the-mo-must-go-on",
+    "mo must go on": "the-mo-must-go-on",
+    "the.mo.must.go.on": "the-mo-must-go-on",
+    "themomustgoon": "the-mo-must-go-on"
   },
   "lastUpdated": "2026-12-10T23:02:28.000Z",
   "lastChange": "BRO-9123: register mickeyjotheatre (tier 4, Mickey-Jo Boucher's review podcast/newsletter on Substack; Lear review cited by bestoftheatre)"
