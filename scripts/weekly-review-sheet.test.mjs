@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  diffShows, changedFields, formatDate, people, assertSaneBaseline, parseSince, scrubSecrets,
+  diffShows, thinListings, hasDirector, changedFields, formatDate, people, assertSaneBaseline, parseSince, scrubSecrets,
 } = require('./lib/weekly-review-sheet.js');
 
 const show = (over = {}) => ({
@@ -130,4 +130,55 @@ test('the token never survives scrubbing, in plain, URL or header form', () => {
   const text = `fatal: https://x-access-token:${token}@github.com/x failed; token ${token}; AUTHORIZATION: basic ${b64}; https://x-access-token:otherform@github.com`;
   const out = scrubSecrets(text, token);
   assert.ok(!out.includes(token) && !out.includes(b64) && !out.includes('otherform'), out);
+});
+
+// --- thin listings (the volunteer's separate "Thin listings" tab) ---
+
+const fullCast = ['A', 'B', 'C', 'D'].map((n) => ({ name: `${n} Person`, role: 'Role' }));
+const fullTeam = [{ name: 'T One', role: 'Director' }, { name: 'T Two', role: 'Book' }, { name: 'T Three', role: 'Music' }];
+
+test('thinListings: a fully listed show is not listed, a thin one says exactly what is thin', () => {
+  const ok = show({ id: 'ok', title: 'Fine', cast: fullCast, creativeTeam: fullTeam });
+  const thin = show({ id: 'thin', title: 'Sparse', slug: 'sparse', cast: [{ name: 'Solo', role: 'Lead' }], creativeTeam: [] });
+  const { rows, counts } = thinListings([ok, thin]);
+  assert.equal(counts.thin, 1);
+  assert.equal(rows[0][0], 'Sparse');
+  assert.equal(rows[0][2], 'Thin listing: only 1 cast listed, no director listed, no creative team listed');
+  assert.equal(rows[0][6], 'The site lists 1 cast and 0 creative team members. Can you add anyone missing, with a source?');
+  assert.equal(rows[0][7], false);
+});
+
+test('thinListings: only open and in-previews Broadway / Off-Broadway shows are checked', () => {
+  const bare = { cast: [], creativeTeam: [] };
+  const rows = thinListings([
+    show({ id: 'a', status: 'closed', ...bare }),
+    show({ id: 'b', status: 'upcoming', ...bare }),
+    show({ id: 'c', status: 'announced', ...bare }),
+    show({ id: 'd', category: 'west-end', ...bare }),
+    show({ id: 'e', localOnly: true, ...bare }),
+    show({ id: 'f', status: 'previews', ...bare }),
+    show({ id: 'g', category: 'off-broadway', ...bare }),
+  ]).rows.map((r) => r[0]);
+  assert.equal(rows.length, 2, rows.join());
+});
+
+test('thinListings: a music or casting director does not count as the show director', () => {
+  assert.equal(hasDirector({ creativeTeam: [{ name: 'M', role: 'Music Director' }, { name: 'C', role: 'Casting Director' }] }), false);
+  assert.equal(hasDirector({ creativeTeam: [{ name: 'M', role: 'Associate Director' }] }), false);
+  assert.equal(hasDirector({ creativeTeam: [{ name: 'D', role: 'Director' }] }), true);
+  assert.equal(hasDirector({ creativeTeam: [{ name: 'D', role: 'Co-Director' }] }), true);
+  assert.equal(hasDirector({}), false);
+});
+
+test('thinListings: Broadway first, then previews before open, then the sparsest first, and the cap is reported', () => {
+  const bare = { cast: [], creativeTeam: [] };
+  const list = [
+    show({ id: 'ob', title: 'Zed', category: 'off-broadway', ...bare }),
+    show({ id: 'bo', title: 'Open', status: 'open', ...bare }),
+    show({ id: 'bp', title: 'Previews', status: 'previews', ...bare }),
+    show({ id: 'bs', title: 'Sparser', status: 'previews', cast: [{ name: 'S', role: 'x' }], creativeTeam: [] }),
+  ];
+  const { rows, counts } = thinListings(list, { max: 3 });
+  assert.deepEqual(rows.map((r) => r[0]), ['Previews', 'Sparser', 'Open']);
+  assert.deepEqual(counts, { thin: 4, shown: 3, overflow: 1 });
 });

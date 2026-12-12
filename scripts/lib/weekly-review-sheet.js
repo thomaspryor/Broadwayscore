@@ -141,6 +141,55 @@ function diffShows(baseline, current, opts = {}) {
   };
 }
 
+const DEFAULT_MAX_THIN = 150;
+// "Music Director", "Casting Director" and similar do not count as the show's director.
+const SHOW_DIRECTOR = /\bdirector\b/i;
+const OTHER_DIRECTOR = /\b(music|musical|casting|associate|assistant|artistic|technical|production|executive)\s+director\b/i;
+
+function hasDirector(show) {
+  return (Array.isArray(show.creativeTeam) ? show.creativeTeam : [])
+    .some((p) => p && SHOW_DIRECTOR.test(p.role || '') && !OTHER_DIRECTOR.test(p.role || ''));
+}
+
+function countPhrase(n, noun) {
+  return n === 0 ? `no ${noun} listed` : `only ${n} ${noun} listed`;
+}
+
+/**
+ * Open and in-previews Broadway / Off-Broadway shows whose cast or creative team listing looks thin:
+ * fewer than 3 cast, no director, or fewer than 3 creative team members. Same A-H row layout as diffShows.
+ * @param {object[]} shows current shows
+ * @param {{max?: number}} [opts]
+ * @returns {{rows: Array<Array<string|boolean>>, counts: {thin: number, shown: number, overflow: number}}}
+ */
+function thinListings(shows, opts = {}) {
+  const max = opts.max ?? DEFAULT_MAX_THIN;
+  const found = [];
+  for (const show of shows || []) {
+    if (!isListable(show) || (show.status !== 'open' && show.status !== 'previews')) continue;
+    const castN = people(show.cast).length;
+    const teamN = people(show.creativeTeam).length;
+    const reasons = [];
+    if (castN < 3) reasons.push(countPhrase(castN, 'cast'));
+    if (!hasDirector(show)) reasons.push('no director listed');
+    if (teamN < 3) reasons.push(countPhrase(teamN, 'creative team'));
+    if (reasons.length === 0) continue;
+    const row = baseRow(show);
+    row[2] = `Thin listing: ${reasons.join(', ')}`;
+    row[6] = `The site lists ${castN} cast and ${teamN} creative team members. Can you add anyone missing, with a source?`;
+    found.push({ show, row, size: castN + teamN });
+  }
+  // Intentionally NOT isBroadwayCategory: the helper also matches off-broadway, and this sort puts strict Broadway first.
+  const typeOrder = (e) => (e.show.category === 'broadway' ? 0 : 1);
+  found.sort((a, b) =>
+    typeOrder(a) - typeOrder(b)
+    || (STATUS_RANK[a.show.status] ?? 9) - (STATUS_RANK[b.show.status] ?? 9)
+    || a.size - b.size
+    || String(a.show.title).localeCompare(String(b.show.title)));
+  const shown = found.slice(0, max);
+  return { rows: shown.map((e) => e.row), counts: { thin: found.length, shown: shown.length, overflow: found.length - shown.length } };
+}
+
 /**
  * Refuse a baseline that cannot be a real snapshot, so a bad fetch never turns every show into "New show".
  * @returns {void} throws on a baseline that is missing, empty or far smaller than the current list.
@@ -178,6 +227,6 @@ function scrubSecrets(text, token) {
 }
 
 module.exports = {
-  HEADER, DEFAULT_MAX_UPDATES, diffShows, changedFields, formatDate, people, isListable,
+  HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, hasDirector, changedFields, formatDate, people, isListable,
   assertSaneBaseline, parseSince, scrubSecrets,
 };

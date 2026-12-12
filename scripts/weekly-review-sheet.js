@@ -11,6 +11,11 @@
  * Stateless: no snapshot file to keep. Refuses an empty or implausibly small baseline.
  * Prints a JSON summary on stdout: { since, baselineCommit, currentAsOf, counts, out }
  * (the full result, with rows, when --out is not given).
+ *
+ *   node scripts/weekly-review-sheet.js --thin-listings [--out=rows.json]
+ *
+ * Instead of a diff, lists open and in-previews shows whose cast or creative team looks thin
+ * (fewer than 3 cast, no director, fewer than 3 creative team). No --since or baseline needed.
  */
 const fs = require('fs');
 const os = require('os');
@@ -18,7 +23,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 require('./lib/cli-help').exitOnHelp(module);
 const {
-  HEADER, DEFAULT_MAX_UPDATES, diffShows, assertSaneBaseline, parseSince, scrubSecrets,
+  HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, assertSaneBaseline, parseSince, scrubSecrets,
 } = require('./lib/weekly-review-sheet');
 
 const LOOKBACK_DAYS = [3, 14, 60];
@@ -73,7 +78,19 @@ function loadBaselineFromDataRepo(sinceMs) {
   }
 }
 
+/** --thin-listings: one-off list of open / in-previews shows with a thin cast or creative team listing. No baseline needed. */
+function runThinListings() {
+  const currentFile = arg('current-file', path.join(__dirname, '..', 'data', 'shows.json'));
+  const current = JSON.parse(fs.readFileSync(currentFile, 'utf8'));
+  const { rows, counts } = thinListings(current.shows);
+  const currentAsOf = (current._meta && current._meta.lastUpdated) || null;
+  const out = arg('out');
+  if (out) fs.writeFileSync(out, JSON.stringify({ currentAsOf, header: HEADER, counts, rows }, null, 2));
+  console.log(JSON.stringify(out ? { currentAsOf, counts, out } : { currentAsOf, header: HEADER, counts, rows }));
+}
+
 function main() {
+  if (process.argv.includes('--thin-listings')) { runThinListings(); return; }
   const since = arg('since');
   const sinceMs = parseSince(since);
   const maxUpdates = Number(arg('max-updates', DEFAULT_MAX_UPDATES));
