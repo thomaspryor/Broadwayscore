@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-9223",
+  "planId": "7b544e3c-6cc4-48ad-bceb-f276e797d41e",
+  "status": "pending",
+  "createdAt": "2026-12-12T15:37:55.420Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9223: owner-approved one-off. Add The Mo Must Go On four-star Instagram review of Tango After Dark (https://www.instagram.com/p/DfwmeP0keaI/, 4/5 so score 80). Our pipeline cannot fetch, archive or verify Instagram, so this is an exception, not a policy change; the instagram.com blocklist stays.",
+    "steps": [
+      "Register the-mo-must-go-on (tier 4, no domain) in data/outlet-registry.json.",
+      "Write the review file with humanReviewScore 80 from 4/5 stars, no review text."
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "outlet-registry-add",
+        "outletId": "the-mo-must-go-on",
+        "displayName": "The Mo Must Go On",
+        "tier": 4,
+        "starScale": 5,
+        "aliases": [
+          "mo must go on",
+          "the.mo.must.go.on",
+          "themomustgoon"
+        ],
+        "reason": "Owner-approved one-off BRO-9223: Instagram-only review the URL ingest cannot read",
+        "description": "Register The Mo Must Go On (tier 4, no domain)"
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-manual-review.js",
+        "args": [
+          "--show=tango-after-dark-off-west-end-2026",
+          "--outlet=the-mo-must-go-on",
+          "--critic=Staff",
+          "--url=https://www.instagram.com/p/DfwmeP0keaI/",
+          "--stars=4/5",
+          "--publish-date=2026-11-15",
+          "--no-rebuild"
+        ],
+        "description": "Write the 4/5 review file (score 80, no text)"
+      }
+    ]
+  }
+}
