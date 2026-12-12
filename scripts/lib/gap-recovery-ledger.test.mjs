@@ -670,6 +670,9 @@ test('GAP_FETCH_COOLDOWN_OVERRIDE skips the fetch cooldown for closed shows only
 });
 
 test('the nightly never sets GAP_FETCH_COOLDOWN_OVERRIDE', () => {
-  const src = fs.readFileSync(new URL('../gap-recovery-nightly.js', import.meta.url), 'utf8');
-  assert.equal(/GAP_FETCH_COOLDOWN_OVERRIDE/.test(src), false);
+  const root = new URL('../../', import.meta.url);
+  const files = ['scripts/gap-recovery-nightly.js', 'scripts/lib/gap-recovery-nightly.js'].map((f) => new URL(f, root));
+  const wf = new URL('.github/workflows/', root);
+  if (fs.existsSync(wf)) for (const f of fs.readdirSync(wf)) if (/\.ya?ml$/.test(f)) files.push(new URL(f, wf));
+  for (const f of files) if (fs.existsSync(f)) assert.equal(/GAP_FETCH_COOLDOWN_OVERRIDE/.test(fs.readFileSync(f, 'utf8')), false, String(f));
 });
