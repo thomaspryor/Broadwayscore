@@ -613,7 +613,24 @@ function applyPublicFilters(events, today = new Date(), opts = {}) {
   return out;
 }
 
+/**
+ * A "run extended through <date>" note that shows.json's closingDate has since
+ * overtaken (a later extension, or an early close). shows.json closing dates are
+ * audited daily; the note is a one-time scrape, so the note is the stale one.
+ * BRO-9116: Schmigadoon! still said "extended through January 3, 2027" after the
+ * run was extended to April 4, 2027.
+ */
+function isSupersededExtensionNote(event, closingDate) {
+  if (!event || event.type !== 'note') return false;
+  if (!/\bextend/i.test(String(event.note || ''))) return false;
+  const d = parseISO(event.date);
+  const c = parseISO(closingDate);
+  if (!d || !c) return false;
+  return d.getTime() !== c.getTime();
+}
+
 module.exports = {
+  isSupersededExtensionNote,
   OPEN_ABSENCE_MAX_DAYS,
   isAutoFlaggedEvent,
   normalizeIdentifier,

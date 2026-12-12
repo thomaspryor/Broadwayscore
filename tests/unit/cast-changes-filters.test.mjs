@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   filterAutoFlagged,
+  isSupersededExtensionNote,
   filterStaleAbsences,
   filterPastEvents,
   filterStaleAddedDates,
@@ -603,4 +604,15 @@ test('dedupeByPersonShow does not over-collapse: same person, different event ty
     out.map(e => `${e.type}:${e.name}`).sort(),
     ['arrival:Brandon Uranowitz', 'departure:Brandon Uranowitz', 'departure:Joy Woods'],
   );
+});
+
+test('isSupersededExtensionNote: an extension note shows.json has overtaken is stale', () => {
+  const note = { type: 'note', name: 'Company', date: '2027-01-03', note: 'Broadway run extended through January 3, 2027.' };
+  assert.equal(isSupersededExtensionNote(note, '2027-04-04'), true, 'later extension');
+  assert.equal(isSupersededExtensionNote(note, '2026-12-20'), true, 'early close');
+  assert.equal(isSupersededExtensionNote(note, '2027-01-03'), false, 'still current');
+  assert.equal(isSupersededExtensionNote(note, undefined), false, 'no closing date: keep');
+  assert.equal(isSupersededExtensionNote({ ...note, note: 'Opening night gala' }, '2027-04-04'), false, 'not an extension');
+  assert.equal(isSupersededExtensionNote({ ...note, type: 'closure' }, '2027-04-04'), false, 'closures reconcile elsewhere');
+  assert.equal(isSupersededExtensionNote({ ...note, date: undefined }, '2027-04-04'), false);
 });

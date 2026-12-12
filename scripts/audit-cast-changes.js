@@ -12,7 +12,9 @@
  *        newer/tied closure means the show is closing early (drop the stale
  *        arrival, e.g. chess-2025 early-close June 21 vs JoJo June 23).
  *   3. Ended `absence` events still in upcoming (Alison Luff Wonder leave).
- *      → drop where endDate < today.
+ *      → drop where endDate < today, or no endDate and it began 60+ days ago.
+ *   3b. "Run extended through X" notes that shows.json's closingDate overtook.
+ *      → drop (BRO-9116).
  *   4. Stale [AUTO-FLAGGED] entries (> 30 days).
  *      → drop; the scraper would have re-asserted them by now if real.
  *
@@ -47,6 +49,8 @@ const {
   normalizeIdentifier,
   noteMatchesClosurePhrase,
   reconcileClosureDateWithClosingDate,
+  filterStaleAbsences,
+  isSupersededExtensionNote,
 } = require('./lib/cast-changes-filters');
 const { shouldBlockCastChangesGate, countGateChurn } = require('./lib/cast-changes-gate');
 
@@ -163,19 +167,17 @@ function dropContradictedClosures(events) {
   };
 }
 
+// Ended absences (endDate past) and open-ended ones that began more than
+// OPEN_ABSENCE_MAX_DAYS ago: the same rule the website applies (BRO-9116), so
+// the data file and the page never disagree.
 function dropEndedAbsences(events) {
-  let dropped = 0;
-  const filtered = events.filter(e => {
-    if (e.type !== 'absence') return true;
-    const end = parseISO(e.endDate);
-    if (!end) return true;
-    if (end < TODAY) {
-      dropped++;
-      return false;
-    }
-    return true;
-  });
-  return { events: filtered, dropped };
+  const filtered = filterStaleAbsences(events, TODAY);
+  return { events: filtered, dropped: events.length - filtered.length };
+}
+
+function dropSupersededExtensionNotes(events, closingDate) {
+  const filtered = events.filter(e => !isSupersededExtensionNote(e, closingDate));
+  return { events: filtered, dropped: events.length - filtered.length };
 }
 
 function dropStaleAutoFlagged(events, maxAgeDays = 30) {
@@ -224,6 +226,7 @@ function main() {
     contradictedClosuresDropped: 0,
     contradictedArrivalsDropped: 0,
     endedAbsencesDropped: 0,
+    supersededExtensionNotesDropped: 0,
     staleAutoFlaggedDropped: 0,
     nameVariantDedupes: 0,
     inCastArrivalsDropped: 0,
@@ -314,6 +317,10 @@ function main() {
     upcoming = dropA.events;
     report.endedAbsencesDropped += dropA.dropped;
 
+    const dropN = dropSupersededExtensionNotes(upcoming, closingDates.get(showId));
+    upcoming = dropN.events;
+    report.supersededExtensionNotesDropped += dropN.dropped;
+
     const dropF = dropStaleAutoFlagged(upcoming);
     upcoming = dropF.events;
     report.staleAutoFlaggedDropped += dropF.dropped;
@@ -334,6 +341,7 @@ function main() {
   console.log(`  Contradicted closures dropped (stale):       ${report.contradictedClosuresDropped}`);
   console.log(`  Contradicting arrivals dropped (stale):      ${report.contradictedArrivalsDropped}`);
   console.log(`  Ended absences dropped:                      ${report.endedAbsencesDropped}`);
+  console.log(`  Superseded run-extension notes dropped:      ${report.supersededExtensionNotesDropped}`);
   console.log(`  Stale [AUTO-FLAGGED] entries dropped:        ${report.staleAutoFlaggedDropped}`);
   console.log(`  Name-variant dedupes:                        ${report.nameVariantDedupes}`);
   console.log(`  Redundant in-cast arrivals dropped:          ${report.inCastArrivalsDropped}`);
@@ -385,6 +393,7 @@ function main() {
     contradictedClosuresDropped: report.contradictedClosuresDropped,
     contradictedArrivalsDropped: report.contradictedArrivalsDropped,
     endedAbsencesDropped: report.endedAbsencesDropped,
+    supersededExtensionNotesDropped: report.supersededExtensionNotesDropped,
     staleAutoFlaggedDropped: report.staleAutoFlaggedDropped,
     nameVariantDedupes: report.nameVariantDedupes,
     inCastArrivalsDropped: report.inCastArrivalsDropped,
