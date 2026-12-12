@@ -443,5 +443,20 @@
       }
     ],
     "queuedAt": "2026-12-12T02:06:48.733Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: St Marylebone Church\n+ actual - expected\n\n+ [\n+   'St Marylebone Church'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "fields": [],
+    "queuedAt": "2026-12-12T02:26:18.033Z"
   }
 ]
