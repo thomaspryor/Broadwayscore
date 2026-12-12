@@ -1,49 +1,21 @@
 {
-  "updatedAt": "2026-12-12T21:54:16.493Z",
-  "processed": 188,
-  "failed": 120,
-  "successRate": "61.0%",
+  "updatedAt": "2026-12-12T22:06:33.261Z",
+  "processed": 242,
+  "failed": 130,
+  "successRate": "65.1%",
   "tierBreakdown": {
-    "playwright": 134,
+    "playwright": 173,
     "amp": 0,
     "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 16,
+    "scrapingdog": 19,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 14,
-    "archive": 37
+    "archiveToday": 21,
+    "archive": 49
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2026-12-12T19:59:11.331Z",
-      "event": "bb-session",
-      "session": "1388b3d0",
-      "url": "http://www.bloomberg.com/apps/news?pid=20601088&sid=aNekI98AswaA"
-    },
-    {
-      "t": "2026-12-12T19:59:12.310Z",
-      "event": "bb-cookie-inject",
-      "domain": "bloomberg.com"
-    },
-    {
-      "t": "2026-12-12T20:03:10.849Z",
-      "event": "bb-session",
-      "session": "c709961d",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-12T20:57:46.830Z",
-      "event": "bb-session",
-      "session": "caa19746",
-      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
-    },
-    {
-      "t": "2026-12-12T20:57:47.665Z",
-      "event": "bb-cookie-inject",
-      "domain": "bloomberg.com"
-    },
     {
       "t": "2026-12-12T21:05:57.280Z",
       "event": "bb-session",
@@ -98,6 +70,63 @@
     },
     {
       "t": "2026-12-12T21:14:55.551Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-12T21:35:29.028Z",
+      "event": "bb-session",
+      "session": "021a9c3d",
+      "url": "http://www.bloomberg.com/apps/news?pid=20601088&sid=aNekI98AswaA"
+    },
+    {
+      "t": "2026-12-12T21:35:29.154Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-12T21:41:10.875Z",
+      "event": "bb-session",
+      "session": "7d923401",
+      "url": "https://parterre.com/broadcast/109261/la-boheme/"
+    },
+    {
+      "t": "2026-12-12T21:43:58.273Z",
+      "event": "bb-session",
+      "session": "d4ba5674",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-12T21:43:58.388Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-12T21:44:38.760Z",
+      "event": "bb-session",
+      "session": "ef524839",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-12T21:44:56.441Z",
+      "event": "bb-session",
+      "session": "3f7f5f0c",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-12T21:45:54.053Z",
+      "event": "bb-session",
+      "session": "ab3588fe",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-12T21:47:58.840Z",
+      "event": "bb-session",
+      "session": "8fe14860",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-12T21:47:58.961Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
     }
