@@ -166,8 +166,10 @@ async function sendWithProfileHeal(op: string, accessToken: string, send: () => 
   }
   if (healed !== 'ok') return res;
   const retry = await send();
-  if (!retry.ok && isMissingProfileFk(await retry.clone().json().catch(() => ({})))) {
-    reportUgcError(op, { message: 'profile row still missing after repair', code: 'profile_heal_failed', status: retry.status });
+  const retryBody = retry.ok ? null : await retry.clone().json().catch(() => ({}));
+  if (retryBody && isMissingProfileFk(retryBody)) {
+    // The server message names the table and constraint (no key values), so the report says which FK still failed (BRO-9247).
+    reportUgcError(op, { message: 'profile row still missing after repair', code: 'profile_heal_failed', status: retry.status }, { server_message: String(retryBody.message ?? '').slice(0, 200) });
   }
   return retry;
 }

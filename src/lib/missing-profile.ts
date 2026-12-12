@@ -25,9 +25,23 @@ interface PgError { code?: unknown; message?: unknown; details?: unknown }
  * null when there is no detail line or it names no table.
  */
 export function fkReferencedTable(details: unknown): string | null {
-  const m = /not present in table "([^"\n]+)"/.exec(String(details ?? ''));
+  // Anchored to the end of the line: a key value can itself contain the phrase.
+  const m = /is not present in table "([^"\n]+)"\.?\s*$/.exec(String(details ?? ''));
   return m ? m[1] : null;
 }
+
+/**
+ * user_id foreign keys that reference profiles(id). Used only when a 23503
+ * arrives with no parseable detail line, so the repair is never tried for an
+ * FK to auth.users (score_calls, critic_claims, push_alert_prefs) or a table
+ * added later. reviews/watchlist/lists verified live 2026-12-12 with a
+ * PostgREST hint embed (profiles!<constraint>); the others per their
+ * migrations (supabase-schema.sql, 20261001/20261004/20261005).
+ */
+export const PROFILE_USER_FKS: ReadonlySet<string> = new Set([
+  'reviews_user_id_fkey', 'watchlist_user_id_fkey', 'lists_user_id_fkey',
+  'plan_shares_user_id_fkey', 'diary_shares_user_id_fkey', 'seen_unrated_user_id_fkey',
+]);
 
 /**
  * 23503 on <table>_user_id_fkey: the signed-in user's profiles row is missing.
@@ -39,16 +53,20 @@ export function fkReferencedTable(details: unknown): string | null {
  * BRO-9247: this used to REQUIRE the detail line to name "profiles". A
  * watchlist 23503 whose response carried no matching detail line skipped the
  * repair, so one user's every "add to To See" failed and went to Sentry
- * (17 events; three cards closed against it). Now only a detail line that
- * names a DIFFERENT table rules the repair out; a missing or unparseable one
- * gets the repair, which is safe: it upserts the token user's own profile
+ * (17 events; three cards closed against it). Now a detail line naming
+ * "profiles" matches as before, one naming another table never matches, and
+ * a missing or unparseable one matches only for a constraint in
+ * PROFILE_USER_FKS. The repair upserts the token user's own profile
  * (ignore-duplicates) and retries once.
  */
 export function isMissingProfileFk(body: PgError | null | undefined): boolean {
   if (body?.code !== '23503') return false;
-  if (!/foreign key constraint "[^"\n]+_user_id_fkey"/.test(String(body.message ?? ''))) return false;
+  // Insert/update direction only: "update or delete on table ... is still referenced" is a different failure.
+  const m = /^insert or update on table "[^"\n]+" violates foreign key constraint "([^"\n]+_user_id_fkey)"/.exec(String(body.message ?? ''));
+  if (!m) return false;
   const table = fkReferencedTable(body.details);
-  return table === null || table === 'profiles';
+  if (table !== null) return table === 'profiles';
+  return PROFILE_USER_FKS.has(m[1]);
 }
 
 /** 23503 on profiles_id_fkey: inserting the profile failed because the auth user is gone. */

@@ -114,3 +114,22 @@ test('the Dec 9 shape stays out of Sentry and records the referenced table (BRO-
   assert.equal(fkReferencedTable('Key (user_id)=(3f2b) is not present in table "profiles".'), 'profiles');
   assert.equal(fkReferencedTable(null), null);
 });
+
+test('detail-less 23503 on an auth.users FK or the delete direction is not a missing profile (BRO-9247 review)', () => {
+  const { isMissingProfileFk, fkReferencedTable } = require('../../src/lib/missing-profile.ts');
+  assert.equal(isMissingProfileFk({ code: '23503', message: 'insert or update on table "score_calls" violates foreign key constraint "score_calls_user_id_fkey"', details: null }), false);
+  assert.equal(isMissingProfileFk({ code: '23503', message: 'update or delete on table "profiles" violates foreign key constraint "watchlist_user_id_fkey" on table "watchlist"', details: null }), false);
+  assert.equal(isMissingProfileFk({ code: '23503', message: WATCHLIST_FK, details: 'Key (user_id)=(u) is not present in table "profiles".' }), true);
+  // A key value containing the phrase cannot spoof the table: the match is anchored to the line end.
+  assert.equal(fkReferencedTable('Key (note)=(is not present in table "profiles") is not present in table "users".'), 'users');
+});
+
+test('a retry that still fails reports profile_heal_failed with the server message and returns profile_missing (BRO-9247 review)', async t => {
+  const calls = { signOut: [], events: [], urls: [], reports: [] };
+  const body = { code: '23503', message: WATCHLIST_FK };
+  const rest = loadRest(t, { responses: [{ status: 409, body }, { status: 201, body: {} }, { status: 409, body }], calls });
+  const result = await rest.supabaseRestInsert('watchlist', { user_id: 'live-user', show_id: 'hamilton-2015' });
+  assert.equal(result.error.code, 'profile_missing');
+  assert.deepEqual(calls.urls, ['watchlist', 'profiles?on_conflict=id', 'watchlist'], 'one repair, one retry, no loop');
+  assert.deepEqual(calls.reports, ['insert watchlist|profile_heal_failed']);
+});

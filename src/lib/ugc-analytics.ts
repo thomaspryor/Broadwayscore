@@ -159,9 +159,9 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
   // ("Key (email)=(a@b.com) already exists"): it is PII, so it is never forwarded.
   const fnDetails = op.startsWith('functions ') && info.details ? info.details.slice(0, 200) : undefined;
   const code = info.code ?? (info.status != null ? String(info.status) : 'error');
-  // Foreign-key failures: which table the key is missing from (table name only, no key value), or 'none' when the
-  // response had no detail line. Without it a "23503" could not be told apart (BRO-9247).
-  const fkTable = info.code === '23503' ? (fkReferencedTable(info.details) ?? 'none') : undefined;
+  // Foreign-key failures: which table the key is missing from (table name only, no key value); 'none' = no detail
+  // line, 'unparsed' = a detail line of another shape. Without it a "23503" could not be told apart (BRO-9247).
+  const fkTable = info.code === '23503' ? (fkReferencedTable(info.details) ?? (info.details ? 'unparsed' : 'none')) : undefined;
   phCapture('ugc_error', clean({
     op,
     error_code: code,
