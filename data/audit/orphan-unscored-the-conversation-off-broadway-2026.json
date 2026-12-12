@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "showId": "the-conversation-off-broadway-2026",
+  "openingDate": "2026-12-07",
+  "detectedAt": "2026-12-12T21:56:16.162Z",
+  "windowDays": 7,
+  "orphans": [
+    {
+      "file": "theconversation--josh-neufeld.json",
+      "outletId": "theconversation",
+      "criticName": "Josh Neufeld",
+      "url": "https://theconversation.com/ai-plushies-naughty-and-unnecessary-or-a-nice-way-of-encouraging-language-use-a-comics-journalist-explores-the-research-297575",
+      "fullTextLen": 971,
+      "dispatchActionable": false,
+      "skipReason": "terminal_text_gate_block",
+      "rescoreBlockedReason": "input_validation_failed:body_too_short",
+      "humanReviewScore": null,
+      "adjudicatedScore": null,
+      "originalScore": null,
+      "originalScoreNormalized": null,
+      "llmScore": null,
+      "contentTier": "complete",
+      "eligibilityReason": null
+    }
+  ],
+  "orphanCount": 1,
+  "dispatchableOrphanCount": 0,
+  "blockedOrphanCount": 1,
+  "blockBroadcast": true,
+  "lastDispatch": "suppressed-no-actionable-orphans",
+  "lastDispatchAt": null
+}
