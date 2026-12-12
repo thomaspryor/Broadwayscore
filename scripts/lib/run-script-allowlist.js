@@ -43,6 +43,10 @@ const ALLOWED_SCRIPTS = [
   // the multi-show split on an already-collected article, and re-read a
   // show's theatre.reviews round-up (paywalled rows + star relay).
   'ingest-review-from-url.js',
+  // BRO-9223: owner-approved one-off review for a source the URL ingest cannot read (an Instagram
+  // carousel). Pair it with an outlet-registry-add action first: an unregistered outlet with no text is skipped.
+  // Pass the outlet by id (the-mo-must-go-on), --stars=N/M, --url, --publish-date and --no-rebuild; no review text.
+  'ingest-manual-review.js',
   'split-multi-show-roundups.js',
   // BRO-6742: re-judge multi-show blog post verdicts made on the whole post (refetches the
   // post; clears only a verdict naming another section's show). Needs --apply --refetch.

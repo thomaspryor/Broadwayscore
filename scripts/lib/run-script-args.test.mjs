@@ -31,3 +31,29 @@ test('an empty args does not hide a non-empty arguments; both set is refused', (
   assert.equal(runScriptArgs({ args: '--x', arguments: ['--apply'] }).ok, false);
   assert.equal(runScriptArgs({ arguments: [1] }).ok, false);
 });
+
+test('BRO-9223: ingest-manual-review.js via run-script takes stars only, no score or text', () => {
+  const base = ['--show=x', '--outlet=y', '--url=https://example.com/p/1', '--stars=4/5', '--no-rebuild'];
+  const ok = runScriptArgs({ script: 'ingest-manual-review.js', args: base });
+  assert.equal(ok.ok, true);
+  for (const bad of ['--score=95', '--text-file=/tmp/x.txt', '--text=hello', '--full-text=hello']) {
+    const r = runScriptArgs({ script: 'ingest-manual-review.js', args: [...base, bad] });
+    assert.equal(r.ok, false, bad);
+    assert.match(r.reason, /stars only/);
+  }
+  // the same flags stay legal for other scripts
+  assert.equal(runScriptArgs({ script: 'other.js', args: ['--score=95'] }).ok, true);
+  // a string form is checked too
+  assert.equal(runScriptArgs({ script: 'ingest-manual-review.js', args: '--show=x --score=95' }).ok, false);
+});
+
+test('BRO-9223: stars-only guard cannot be bypassed by shell characters, big scales or a path prefix', () => {
+  const base = ['--show=x', '--outlet=y', '--stars=4/5'];
+  // `--sc$ore=95` becomes --score=95 once shell characters are stripped; the check must see the stripped form
+  for (const bad of ['--sc$ore=95', '--te;xt=hi', '--score', '95', '--force-clear-stale-flag', '--provisional', '--sc""ore=95', '"--score=95"', '--critic=a\\b', '--stars=95/100', '--stars=6/5', '--stars=4']) {
+    for (const script of ['ingest-manual-review.js', './scripts/ingest-manual-review.js', 'scripts/ingest-manual-review.js']) {
+      assert.equal(runScriptArgs({ script, args: [...base.filter((a) => !(bad.startsWith('--stars') && a.startsWith('--stars'))), bad] }).ok, false, `${script} ${bad}`);
+    }
+  }
+  assert.equal(runScriptArgs({ script: 'ingest-manual-review.js', args: [...base, '--stars=8/10'].filter((a) => a !== '--stars=4/5') }).ok, true);
+});
