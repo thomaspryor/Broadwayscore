@@ -16,7 +16,7 @@
 //    title in any market, so it still waits for that page and still loses a
 //    page it shares with it (BRO-4876: tours must not take the parent's score).
 // Tours and regionals never count as the newest: they own no page of their own.
-const { getShowMarketPool } = require('./venue-classification');
+const { getShowMarketPool, isBroadwayCategory, isOffBroadwayCategory } = require('./venue-classification');
 
 const PAGE_OWNING_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 
@@ -78,7 +78,7 @@ function newestSiblingOf(show, index) {
  */
 function mayDiscoverBeforeNewest(show, newest, allShows, today = new Date().toISOString().slice(0, 10)) {
   if (!show || !newest || newest.id === show.id) return false;
-  if (!(show.category === 'broadway' && newest.category === 'off-broadway'
+  if (!(isBroadwayCategory(show) && isOffBroadwayCategory(newest)
     && isNycPageOwner(show) && isNycPageOwner(newest))) return false;
   // Still wait behind a newer BROADWAY production of the title: it owns the one
   // /broadway-shows/ page (Medea 1982/1994/2002 must not race for it).
@@ -87,7 +87,7 @@ function mayDiscoverBeforeNewest(show, newest, allShows, today = new Date().toIS
   const mine = show.openingDate || '';
   // Same date eligibility as buildNewestProductionIndex: an announced revival
   // whose previews have not started owns no page yet.
-  return !allShows.some((o) => o && o.id !== show.id && o.category === 'broadway'
+  return !allShows.some((o) => o && o.id !== show.id && isBroadwayCategory(o)
     && titleBase(o.title) === key && (o.openingDate || '') > mine
     && !((o.previewsStartDate || o.openingDate) > today));
 }
