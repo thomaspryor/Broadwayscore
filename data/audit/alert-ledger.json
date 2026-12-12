@@ -26355,13 +26355,12 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-11T21:04:29.061Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-12T19:48:30.716Z",
-      "lastNotifiedAt": "2026-12-11T21:04:29.061Z",
-      "lastSurfacedAt": "2026-12-11T21:04:29.061Z",
-      "notifyCount": 12,
+      "lastSeen": "2026-12-12T22:07:09.997Z",
+      "lastNotifiedAt": "2026-12-12T22:07:09.997Z",
+      "lastSurfacedAt": "2026-12-12T22:07:09.997Z",
+      "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -39403,7 +39402,7 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
@@ -39416,7 +39415,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639"
+      "sweptTracker": "BRO-8639",
+      "resolvedAt": "2026-12-12T22:07:10.033Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -53533,13 +53534,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-12-12T02:26:18.032Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-12T19:48:30.740Z",
+      "lastSeen": "2026-12-12T22:07:10.016Z",
       "lastNotifiedAt": "2026-12-12T02:26:18.032Z",
       "lastSurfacedAt": "2026-12-12T02:26:18.032Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -55252,13 +55253,12 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-11T21:04:29.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-12T19:48:30.691Z",
-      "lastNotifiedAt": "2026-12-11T21:04:29.037Z",
-      "lastSurfacedAt": "2026-12-11T21:04:29.037Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-12T22:07:09.974Z",
+      "lastNotifiedAt": "2026-12-12T22:07:09.974Z",
+      "lastSurfacedAt": "2026-12-12T22:07:09.974Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
