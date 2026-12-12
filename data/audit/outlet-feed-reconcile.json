@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:37:05.165Z",
+  "generatedAt": "2026-12-12T22:50:37.696Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -205,14 +205,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1157,
-  "matchedGaps": 15,
+  "itemsScanned": 1162,
+  "matchedGaps": 17,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -279,6 +275,15 @@
       "publishDate": "2026-12-11"
     },
     {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-the-grange-theatre-northwich/",
+      "headline": "A Christmas Carol – The Grange Theatre, Northwich.",
+      "publishDate": "2026-12-12"
+    },
+    {
       "showId": "alice-in-wonderland-regional-2026",
       "title": "Alice in Wonderland",
       "level": "matched",
@@ -303,6 +308,15 @@
       "outletId": "the-recs",
       "url": "https://therecs.co.uk/saigon-st-anns-warehouse/",
       "headline": "Saigon – St Ann’s Warehouse ★★★★",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/stick-man-montgomery-theatre-sheffield/",
+      "headline": "Stick Man – Montgomery Theatre, Sheffield",
       "publishDate": "2026-12-12"
     },
     {
