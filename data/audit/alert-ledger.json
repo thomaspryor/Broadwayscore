@@ -46491,7 +46491,7 @@
       "resolvedAt": "2026-11-19T13:02:34.319Z"
     },
     "workflow-alert:bundle-size-red-on-main": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Bundle Size Check is red on main",
       "firstSeen": "2026-11-19T11:59:56.789Z",
@@ -46508,7 +46508,9 @@
         "runId": "48740579088",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48740579088"
       },
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-12T17:27:11.164Z",
+      "resolveReason": "clear in latest run"
     },
     "opening-night-remediation-exhausted-empty-cast:the-snowman-off-west-end-2026": {
       "status": "resolved",
