@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-7565-i",
+  "planId": "2e38006a-cd65-47b1-89f5-c78b5b53a1c8",
+  "status": "pending",
+  "createdAt": "2026-12-12T11:00:17.053Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct 2 review publishDates stored a day late (UTC truncation, permalink date evidence)",
+    "steps": [
+      "aint-too-proud-2019/washpost--peter-marks.json: publishDate",
+      "to-the-playground-off-broadway-2026/columbiaspectator--gabi-fabozzi.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "aint-too-proud-2019/washpost--peter-marks.json",
+        "field": "publishDate",
+        "oldValue": "2019-03-22",
+        "newValue": "2019-03-21",
+        "description": "aint-too-proud-2019/washpost--peter-marks.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-the-playground-off-broadway-2026/columbiaspectator--gabi-fabozzi.json",
+        "field": "publishDate",
+        "oldValue": "2026-12-10",
+        "newValue": "2026-12-09",
+        "description": "to-the-playground-off-broadway-2026/columbiaspectator--gabi-fabozzi.json: publishDate"
+      }
+    ]
+  }
+}
