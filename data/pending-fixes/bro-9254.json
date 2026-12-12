@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9254",
   "planId": "a2f7a1de-2c09-4096-abd3-48fd23b85156",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-12T18:17:50.066Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,19 @@
         "reason": "Same American Sing-Song show (Soho Theatre run); producer and Playwrights Horizons style the title HOLE!."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-12T18:45:41.804Z",
+  "results": [
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled hole-off-broadway-2026: \"Hole!\" -> \"HOLE!\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled hole-off-west-end-2026: \"Hole!\" -> \"HOLE!\""
+    }
+  ],
+  "executedIn": "ci"
 }
