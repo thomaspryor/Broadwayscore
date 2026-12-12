@@ -28,6 +28,24 @@ function frameLine(f) {
   return `${f.inApp ? '*' : ' '} ${safeText(f.function || '?', 60)}  ${where}`;
 }
 
+/**
+ * A UgcError's server answer (BRO-9247). reportUgcError puts the PostgREST
+ * message (it names the table and constraint, e.g. 'violates foreign key
+ * constraint "watchlist_user_id_fkey"') in the event's extra data. Without it
+ * a "23503" issue cannot say WHICH foreign key failed, so three workers in a
+ * row closed "UGC insert watchlist failed (23503)" against the wrong shape.
+ * Postgres puts row values in `details`, not `message`; safeText masks the rest.
+ */
+function ugcExtraLine(ev) {
+  if (!ev?.tags?.some(t => t.key === 'ugc_op')) return '';
+  const extra = ev.context || ev.extra || {};
+  const parts = [];
+  if (extra.message != null) parts.push(`message=${JSON.stringify(safeText(extra.message, 200))}`);
+  if (extra.status != null) parts.push(`status=${safeText(extra.status, 10)}`);
+  if (extra.details != null) parts.push(`details=${JSON.stringify(safeText(extra.details, 200))}`);
+  return parts.join(' ');
+}
+
 function summarizeEvent(ev) {
   const out = [];
   const exc = ev.entries?.find(e => e.type === 'exception')?.data?.values || [];
@@ -68,8 +86,10 @@ function summarizeEvent(ev) {
     const ugc = ev.tags.filter(t => t.key.startsWith('ugc_')).map(t => `${t.key}=${t.value}`);
     if (ugc.length) out.push(`  ugc tags: ${safeText(ugc.join(' '))}`);
   }
+  const ugcLine = ugcExtraLine(ev);
+  if (ugcLine) out.push(`  ugc extra: ${ugcLine}`);
   if (ctx.browser?.name === undefined && !tag('browser')) out.push('  (no browser context)');
   return out.join('\n');
 }
 
-module.exports = { safePath, safeText, frameLine, summarizeEvent };
+module.exports = { safePath, safeText, frameLine, summarizeEvent, ugcExtraLine };

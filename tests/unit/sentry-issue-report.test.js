@@ -57,3 +57,17 @@ test('tokens in titles, messages and navigation breadcrumbs are masked', () => {
 test('summarizeEvent survives an event with no entries', () => {
   assert.doesNotThrow(() => summarizeEvent({}));
 });
+
+// BRO-9247: a "UGC insert watchlist failed (23503)" issue must say WHICH
+// foreign key failed; the PostgREST message lives in the event's extra data.
+test('summarizeEvent prints a UgcError server message (constraint name), masked', () => {
+  const { ugcExtraLine } = require('../../scripts/lib/sentry-report-format.js');
+  const ev = {
+    tags: [{ key: 'ugc_op', value: 'insert watchlist' }, { key: 'ugc_code', value: '23503' }],
+    context: { message: 'insert or update on table "watchlist" violates foreign key constraint "watchlist_user_id_fkey" a@b.com', status: 409, details: null },
+  };
+  const out = summarizeEvent(ev);
+  assert.match(out, /ugc extra: message="insert or update on table \\"watchlist\\" violates foreign key constraint \\"watchlist_user_id_fkey\\" :email" status=409/);
+  assert.doesNotMatch(out, /a@b\.com/);
+  assert.equal(ugcExtraLine({ tags: [{ key: 'browser', value: 'x' }], context: { message: 'm' } }), '', 'non-UGC events print nothing');
+});

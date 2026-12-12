@@ -24,7 +24,7 @@ function arg(name, fallback) {
   return hit ? hit.slice(name.length + 3) : fallback;
 }
 
-const { safeText, summarizeEvent } = require('./lib/sentry-report-format');
+const { safeText, summarizeEvent, ugcExtraLine } = require('./lib/sentry-report-format');
 
 async function sentryGet(path, token) {
   const res = await fetch(`${SENTRY_BASE}${path}`, {
@@ -79,6 +79,33 @@ async function main() {
       console.log(summarizeEvent(ev));
     } catch (e) {
       console.log(`  (no event: ${e.message})`);
+    }
+    // One issue asked for: tally every recent event's server answer, so a
+    // fingerprint that groups several causes (one "23503" code, different
+    // foreign keys) shows all of them, not just the latest (BRO-9247).
+    if (only) {
+      try {
+        const evs = await sentryGet(`/issues/${issue.id}/events/?full=true`, token);
+        const tally = new Map();
+        for (const e of evs) {
+          const line = ugcExtraLine(e);
+          if (!line) continue;
+          const day = String(e.dateCreated || '').slice(0, 10);
+          const cur = tally.get(line) || { n: 0, first: day, last: day };
+          cur.n++;
+          if (day && day < cur.first) cur.first = day;
+          if (day > cur.last) cur.last = day;
+          tally.set(line, cur);
+        }
+        if (tally.size) {
+          console.log(`  ugc extra across ${evs.length} recent event(s):`);
+          for (const [line, t] of [...tally].sort((a, b) => b[1].n - a[1].n)) {
+            console.log(`    x${t.n} ${t.first}..${t.last}  ${line}`);
+          }
+        }
+      } catch (e) {
+        console.log(`  (no event list: ${e.message})`);
+      }
     }
     console.log('');
   }
