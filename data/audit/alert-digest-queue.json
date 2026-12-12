@@ -473,5 +473,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-12T22:48:59.022Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-t1-missing:penelope-an-epic-new-musical-off-broadway-2026",
+    "title": "Auto-remediation gave up on penelope-an-epic-new-musical-off-broadway-2026",
+    "description": "t1-outlets-scored keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: gather-reviews.yml {\"shows\":\"penelope-an-epic-new-musical-off-broadway-2026\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T23:29:57.359Z"
   }
 ]
