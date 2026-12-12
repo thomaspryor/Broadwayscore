@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-9191",
+  "planId": "2f018530-9127-4a45-a85a-232bd845d22e",
+  "status": "pending",
+  "createdAt": "2026-12-12T05:39:09.913Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Schmigadoon closing date: final extension to June 13, 2027 (TheaterMania, 2026-12-08)",
+    "steps": [
+      "shows.json: schmigadoon-2026.closingDate",
+      "shows.json: schmigadoon-2026.closingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "schmigadoon-2026",
+        "field": "closingDate",
+        "oldValue": "2027-04-04",
+        "newValue": "2027-06-13",
+        "description": "shows.json: schmigadoon-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "schmigadoon-2026",
+        "field": "closingDateSource",
+        "oldValue": "Broadway News second extension announcement 2026-09-08 (broadwaynews.com/exclusive-broadways-schmigadoon-announces-second-extension)",
+        "newValue": "TheaterMania 2026-12-08 third extension, final performance June 13, 2027 (theatermania.com/news/schmigadoon-will-end-broadway-run-in-june_1861461/)",
+        "description": "shows.json: schmigadoon-2026.closingDateSource"
+      }
+    ]
+  }
+}
