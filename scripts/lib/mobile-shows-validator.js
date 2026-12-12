@@ -26,6 +26,9 @@ function buildShowsWithScores(reviewArr) {
 function findClosedShowsWithoutScores(mobileShows, showsWithScores) {
   return mobileShows
     .filter(s => s.st === 'closed')
+    // Closed Off-Broadway rows ride the feed unscored on purpose (BRO-9256): app search
+    // must find them for seen/want lists. generate-mobile-data.js keeps them.
+    .filter(s => s.cat !== 'off-broadway')
     .filter(s => !showsWithScores.has(s.id));
 }
 

@@ -173,7 +173,10 @@ const visibleShows = shows.filter(show =>
   // Local-only shows (Chicago, BRO-6518) ride the feed for the app's Chicago market
   // (BRO-6760). They are category 'regional', which the app's NYC and London
   // filters never include, so they cannot surface there.
-  (showsWithScores.has(show.id) || show.status !== 'closed')
+  // Closed Off-Broadway shows ride the feed even unscored (BRO-9256): small-room runs
+  // (Off-Off-Broadway) often close with no critic score, and the app's search must still
+  // find them so they can go on a seen or want list. Broadway/West End stay score-gated.
+  (showsWithScores.has(show.id) || show.status !== 'closed' || show.category === 'off-broadway')
 );
 
 // The website show page's coverage floor inputs, for cr.pq (same loader as src/lib/data-core.ts).
@@ -309,7 +312,7 @@ const withAudience = mobileShows.filter(s => s.ag != null).length;
 const excluded = shows.length - visibleShows.length;
 
 console.log(`✓ Generated mobile-shows.json: ${mobileShows.length} shows (${sizeKB}KB)`);
-console.log(`  ${withScores} with scores, ${withAudience} with audience grades, ${excluded} unscored closed excluded`);
+console.log(`  ${withScores} with scores, ${withAudience} with audience grades, ${excluded} unscored closed excluded (closed Off-Broadway kept)`);
 
 // ===========================================
 // ANALYST ENDPOINTS

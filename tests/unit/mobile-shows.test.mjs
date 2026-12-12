@@ -33,6 +33,14 @@ test('findClosedShowsWithoutScores flags closed shows missing from showsWithScor
   assert.deepEqual(result.map(s => s.id), ['unscored-closed']);
 });
 
+test('findClosedShowsWithoutScores allows closed unscored Off-Broadway rows (BRO-9256)', () => {
+  const mobile = [
+    { id: 'oob-closed', st: 'closed', cat: 'off-broadway' },
+    { id: 'bway-closed', st: 'closed' },
+  ];
+  assert.deepEqual(findClosedShowsWithoutScores(mobile, new Set()).map(s => s.id), ['bway-closed']);
+});
+
 test('findClosedShowsWithoutScores ignores non-closed shows regardless of scores', () => {
   const mobileShows = [
     { id: 'previews-show', st: 'previews' },
