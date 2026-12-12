@@ -11,8 +11,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' }).trim();
 
-function fixture() {
+function fixture(t) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lo-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const origin = path.join(tmp, 'origin.git');
   const seed = path.join(tmp, 'seed');
   fs.mkdirSync(seed);
@@ -40,31 +41,31 @@ const run = (home, env = {}) => spawnSync('bash', [path.join(projectCopy(home), 
   cwd: home, env: { ...process.env, HOME: home, REVIEW_TEXTS_TOKEN: '', GH_TOKEN: '', ...env }, encoding: 'utf8', timeout: 120000,
 });
 
-test('link-only fast-forwards a clean clone that is behind origin', () => {
-  const f = fixture();
+test('link-only fast-forwards a clean clone that is behind origin', (t) => {
+  const f = fixture(t);
   const out = run(f.home);
   assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, `clone fast-forwarded\n${out.stdout.slice(-600)}`);
   assert.doesNotMatch(out.stdout, /STALE:/);
 });
 
-test('link-only prints STALE when the clone is behind origin and the fetch is skipped', () => {
-  const f = fixture();
+test('link-only prints STALE when the clone is behind origin and the fetch is skipped', (t) => {
+  const f = fixture(t);
   git(f.clone, 'fetch', '-q', 'origin', 'main');
   const out = run(f.home, { LINK_ONLY_NO_FETCH: '1' });
   assert.match(out.stdout, /STALE: core-data clone/);
   assert.notEqual(git(f.clone, 'rev-parse', 'HEAD'), f.tip);
 });
 
-test('link-only leaves a dirty clone alone (no fast-forward)', () => {
-  const f = fixture();
+test('link-only leaves a dirty clone alone (no fast-forward)', (t) => {
+  const f = fixture(t);
   fs.writeFileSync(path.join(f.clone, 'shows.json'), 'local edit');
   run(f.home);
   assert.notEqual(git(f.clone, 'rev-parse', 'HEAD'), f.tip);
   assert.equal(fs.readFileSync(path.join(f.clone, 'shows.json'), 'utf8'), 'local edit');
 });
 
-test('link-only refreshes a clean depth-1 (cloud-style) clone, where ff-only cannot prove ancestry', () => {
-  const f = fixture();
+test('link-only refreshes a clean depth-1 (cloud-style) clone, where ff-only cannot prove ancestry', (t) => {
+  const f = fixture(t);
   fs.rmSync(f.clone, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   // The fixture pushed commit two after the clone; a fresh shallow clone of one commit back is not possible, so
   // shallow-clone now, then advance origin once more.

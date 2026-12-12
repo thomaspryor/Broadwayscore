@@ -16,8 +16,9 @@ const TOKEN_URL = `https://x-access-token:${TOKEN}@github.com/thomaspryor/broadw
 const PLAIN_URL = 'https://github.com/thomaspryor/broadway-scorecard-data.git';
 const GUARD = path.join(ROOT, 'scripts/lib/core-data-clone-guard.sh');
 
-function fixture() {
+function fixture(t) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tf-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const origin = path.join(tmp, 'origin.git');
   const seed = path.join(tmp, 'seed');
   fs.mkdirSync(seed);
@@ -61,8 +62,8 @@ const run = (f, args = [], routes = {}) => {
   });
 };
 
-test('token auth: an existing clone with a tokenless origin is updated through the token URL', () => {
-  const f = fixture();
+test('token auth: an existing clone with a tokenless origin is updated through the token URL', (t) => {
+  const f = fixture(t);
   const out = run(f);
   assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, `clone updated\n${out.stdout.slice(-800)}\n${out.stderr.slice(-400)}`);
   assert.doesNotMatch(out.stdout, /Failed to update existing/);
@@ -70,30 +71,30 @@ test('token auth: an existing clone with a tokenless origin is updated through t
   assert.doesNotMatch(git(f.clone, 'remote', 'get-url', 'origin'), new RegExp(TOKEN));
 });
 
-test('a failed update never prints the token', () => {
-  const f = fixture();
+test('a failed update never prints the token', (t) => {
+  const f = fixture(t);
   fs.rmSync(f.origin, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const out = run(f, [], { token: path.join(f.tmp, 'gone.git') });
   assert.match(out.stdout, /Failed to update existing/);
   assert.doesNotMatch(out.stdout + out.stderr, new RegExp(TOKEN));
 });
 
-test('token set, --link-only: a clean clone with a tokenless origin is fast-forwarded, no STALE', () => {
-  const f = fixture();
+test('token set, --link-only: a clean clone with a tokenless origin is fast-forwarded, no STALE', (t) => {
+  const f = fixture(t);
   const out = run(f, ['--link-only']);
   assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, `clone fast-forwarded\n${out.stdout.slice(-800)}`);
   assert.doesNotMatch(out.stdout, /could not reach origin|STALE:/);
 });
 
-test('a stale token falls back to the working origin credential (owner Mac case)', () => {
-  const f = fixture();
+test('a stale token falls back to the working origin credential (owner Mac case)', (t) => {
+  const f = fixture(t);
   const out = run(f, [], { token: path.join(f.tmp, 'bad-token.git'), plain: f.origin });
   assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, out.stdout.slice(-800));
   assert.doesNotMatch(out.stdout, /Failed to update existing/);
 });
 
-test('core_data_fetch_srcs: token URL only when origin is the GitHub data repo', () => {
-  const f = fixture();
+test('core_data_fetch_srcs: token URL only when origin is the GitHub data repo', (t) => {
+  const f = fixture(t);
   const srcs = (env) => execFileSync('bash', ['-c', `source "${GUARD}"; core_data_fetch_srcs "$1"`, '_', f.clone],
     { encoding: 'utf8', env: { ...process.env, REVIEW_TEXTS_TOKEN: '', GH_TOKEN: '', ...env } }).trim().split('\n');
   assert.deepEqual(srcs({ GH_TOKEN: TOKEN }), [TOKEN_URL, 'origin']);
