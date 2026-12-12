@@ -178,5 +178,33 @@
       }
     ],
     "queuedAt": "2026-12-12T17:09:04.555Z"
+  },
+  {
+    "conditionKey": "dispatch-launch-refusals",
+    "title": "Dispatch paused: the Mac keeps refusing new workers",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-12T17:14:45.075Z: disk-pressure: Storage deferred: 15.7 GiB free, 36.0 GiB needed (3 this job + 18 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T17:16:16.468Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8739",
+    "title": "Watchdog parked #linear:BRO-8739 — redispatch never produced a launch",
+    "description": "Watchdog: card \"P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)\" was claimed for redispatch at 2026-12-12T17:11:35.886Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8739), then re-arm with node scripts/linear-next.js --id BRO-8739 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T17:27:46.652Z"
   }
 ]
