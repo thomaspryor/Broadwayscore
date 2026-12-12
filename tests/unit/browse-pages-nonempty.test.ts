@@ -109,3 +109,28 @@ test('the two BRO-9116 pages list what their titles promise', async () => {
     assert.ok(tonyIds.has(id), `${id} is a running 2025 Tony nominee missing from tony-nominated-2025`);
   }
 });
+
+test('no browse page lists an Off-Off-Broadway show without a critic score (BRO-9209)', async () => {
+  const { getAllBrowseSlugs, getBrowseList } = await import('../../src/lib/data-core');
+  const { displaysCriticScore } = await import('../../src/lib/critic-score-display');
+  const leaks: string[] = [];
+  for (const slug of getAllBrowseSlugs()) {
+    for (const s of getBrowseList(slug)?.shows || []) {
+      if ((s as { offOffBroadway?: boolean }).offOffBroadway && !displaysCriticScore(s)) leaks.push(`${slug}:${s.id}`);
+    }
+  }
+  assert.deepEqual(leaks, [], 'unscored Off-Off-Broadway shows belong behind the /off-broadway pill, not on browse pages');
+});
+
+test('no show is told "no critic reviews found" while reviews.json holds reviews for it (BRO-9209)', async () => {
+  const { getAllShows } = await import('../../src/lib/data-core');
+  const { noCriticReviewsExpected } = await import('../../src/lib/review-expectation');
+  const fs = await import('node:fs');
+  const raw = JSON.parse(fs.readFileSync(new URL('../../data/reviews.json', import.meta.url), 'utf8'));
+  const list: Array<{ showId: string }> = Array.isArray(raw) ? raw : raw.reviews;
+  const found = new Set(list.map((r) => r.showId));
+  const flagged = getAllShows().filter((s) => noCriticReviewsExpected(s as never, s.criticScore?.reviewCount || 0));
+  assert.ok(flagged.length > 0, 'expected some shows to carry the no-reviews notice');
+  const wrong = flagged.filter((s) => found.has(s.id)).map((s) => s.id);
+  assert.deepEqual(wrong, [], `these shows have reviews on file but would say none were found: ${wrong.join(', ')}`);
+});

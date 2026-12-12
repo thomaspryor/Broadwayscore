@@ -1480,7 +1480,9 @@ export function getBrowseList(slug: string): BrowseList | undefined {
   if (!config) return undefined;
 
   const allShows = config.source === 'west-end' ? getWestEndShows()
-    : config.source === 'off-broadway' ? getOffBroadwayShows()
+    // An Off-Off-Broadway show reaches a browse page only once it has a critic score (BRO-9209):
+    // unscored downtown runs stay findable in search and behind the /off-broadway pill.
+    : config.source === 'off-broadway' ? getOffBroadwayShows().filter(show => !show.offOffBroadway || displaysCriticScore(show))
     : config.source === 'off-west-end' ? getOffWestEndShows()
     : config.source === 'regional' ? (config.regionalScope === 'uk' ? getUkRegionalShows() : config.regionalScope === 'au' ? getAuRegionalShows() : getRegionalShows())
     : config.source === 'tour' ? getTourBrowseShows()

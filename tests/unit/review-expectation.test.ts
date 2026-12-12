@@ -34,3 +34,16 @@ test('plays, musicals, Broadway specials, open runs and missing dates keep the o
   assert.equal(noCriticReviewsExpected({ ...event, closingDate: null }, 0, NOW), false);
   assert.equal(noCriticReviewsExpected({ ...event, category: null }, 0, NOW), false);
 });
+
+test('a closed Off-Off-Broadway play with no reviews expects none (BRO-9209)', () => {
+  const oob = { type: 'play', status: 'closed', category: 'off-broadway', closingDate: '2026-08-16', offOffBroadway: true };
+  assert.equal(noCriticReviewsExpected(oob, 0, NOW), true);
+  assert.equal(noCriticReviewsExpected(oob, 1, NOW), false);
+  assert.equal(noCriticReviewsExpected({ ...oob, status: 'open' }, 0, NOW), false);
+  assert.equal(noCriticReviewsExpected({ ...oob, offOffBroadway: false }, 0, NOW), false);
+});
+
+test('a pre-2005 closed run is never told no reviews were found (its reviews are hidden)', () => {
+  const old = { type: 'special', status: 'closed', category: 'off-broadway', closingDate: '1999-08-16', openingDate: '1999-06-01' };
+  assert.equal(noCriticReviewsExpected(old, 0, NOW), false);
+});

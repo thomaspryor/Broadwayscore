@@ -1109,7 +1109,7 @@ function AwaitingCard({ show, reviewCount, reviewsRemaining, noReviewsExpected =
   // A long-closed one-off event with no reviews will not get a CriticScore;
   // say so instead of counting down to one (owner decision 2026-10-14).
   const title = noReviewsExpected ? 'No critic reviews expected' : isLiveTour(show) ? 'Reviews coming in' : 'Awaiting reviews';
-  const progress = (!noReviewsExpected && arrivalLine) || (noReviewsExpected ? 'We found no critic reviews for this event.' : (
+  const progress = (!noReviewsExpected && arrivalLine) || (noReviewsExpected ? `We found no critic reviews for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.` : (
     <>
       {show.status === 'announced' ? 'Reviews arrive after opening night' : show.status === 'previews' ? 'Show in previews' : show.status === 'upcoming' ? (isTour ? 'Tour starts soon' : 'Show opens soon') : isTour ? 'Critics in each city review the tour as it plays' : 'Not enough reviews yet'}
       {reviewCount > 0 ? ` · ${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'} collected` : null}

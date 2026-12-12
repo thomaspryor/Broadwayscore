@@ -232,7 +232,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const descriptionLead = (score && roundedScore && tier
     ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
     : `${noCriticReviewsExpected(show, reviewCount)
-      ? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`}: no critic reviews were found for this event.`
+      ? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
       : isLiveTour(show) && reviewCount === 0
       ? `Reviews of ${descTitle} ${marketLabel} are coming in as local critics see it in each city.`
       : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${cityLabel ? '' : ` ${marketLabel}`}.`}`
@@ -1102,7 +1102,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             </header>
             <p className="text-gray-400 text-sm">
               {noReviewsExpected
-                ? 'We found no critic reviews for this event.'
+                ? `We found no critic reviews for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
                 : justOpened
                   ? <>Reviews come out after {isWestEnd ? 'press night' : 'opening night'}. They&apos;ll appear here as critics publish.</>
                   : <>Archived critic reviews for this production are being collected and will appear here as they&apos;re processed.</>}
