@@ -1,4 +1,4 @@
-import { getAudienceGrade } from '@/lib/data-audience';
+import { getAudienceGrade } from '@/lib/audience-grade-utils';
 
 /** Compact square audience letter-grade tile (A+ gets the shared gold treatment). */
 export function AudienceGradeTile({ score, small }: { score: number | null; small?: boolean }) {
