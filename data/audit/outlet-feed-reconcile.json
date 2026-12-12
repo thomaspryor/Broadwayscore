@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T06:46:40.920Z",
+  "generatedAt": "2026-12-12T08:14:07.708Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -37,6 +37,11 @@
       "id": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
       "openingDate": "2026-12-13"
+    },
+    {
+      "id": "penelope-an-epic-new-musical-off-broadway-2026",
+      "title": "Penelope: An Epic New Musical",
+      "openingDate": "2026-12-11"
     },
     {
       "id": "hole-off-broadway-2026",
@@ -152,15 +157,16 @@
       "id": "alice-formerly-of-wonderland-regional-2026",
       "title": "Alice, Formerly of Wonderland",
       "openingDate": "2026-12-06"
+    },
+    {
+      "id": "whos-holiday-regional-2026",
+      "title": "Who's Holiday!",
+      "openingDate": "2026-12-07"
     }
   ],
   "skipped": [
     {
       "showId": "anthony-devito-jersey-boy-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "penelope-an-epic-new-musical-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -174,10 +180,18 @@
     {
       "showId": "alice-in-wonderland-regional-2026",
       "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "monument-upstairs-west-end-2026",
+      "reason": "no data/review-texts directory for this show"
     }
   ],
   "feedsChecked": 101,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -195,8 +209,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1177,
-  "matchedGaps": 7,
+  "itemsScanned": 1167,
+  "matchedGaps": 8,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -261,6 +275,15 @@
       "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
       "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren leads IMITATION OF LIFE, Joshua Henry co-stars in THE CONVERSATION",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "whos-holiday-regional-2026",
+      "title": "Who's Holiday!",
+      "level": "matched",
+      "outletId": "one-minute-critic",
+      "url": "https://1minutecritic.com/whos-holiday-chicago-theater-wit-review/",
+      "headline": "The Grinch’s favorite Who is 40, fresh out of the clink, and ready to party",
+      "publishDate": "2026-12-05"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
