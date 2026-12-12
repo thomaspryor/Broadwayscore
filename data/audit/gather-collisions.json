@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-08T23:16:12.777Z",
-    "showId": "a-christmas-carol-west-end-2026",
-    "newFile": "artsdesk--matt-wolf.json",
-    "ok": false,
-    "file": "artsdesk--matt-wolf.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://theartsdesk.com/theatre/christmas-carol-old-vic-review-older-wiser-and-yet-more-moving",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": null,
-      "incomingUrl": "https://theartsdesk.com/theatre/christmas-carol-old-vic-online-review-bells-have-it-once-again",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-08T23:16:15.059Z",
     "showId": "a-christmas-carol-west-end-2026",
     "newFile": "telegraph--claire-allfree.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-12-02",
       "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-12T11:54:59.999Z",
+    "showId": "jack-and-the-beanstalk-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--the-stage.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-newcastle-theatre-royal-newcastle-upon-tyne",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-11-27",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-richmond-london-basil-brush-bonnie-langford",
       "incomingPublishDate": null
     }
   }
