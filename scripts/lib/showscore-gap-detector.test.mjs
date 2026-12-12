@@ -42,9 +42,14 @@ test('exactly seven days after opening counts', () => {
   assert.equal(findShowScoreGaps([show({ openingDate: '2026-10-08' })], urls, {}, Date.parse('2026-10-15T00:00:00Z')).length, 1);
 });
 
-test('off-off-broadway URLs are skipped (scraper rejects them by design)', () => {
+test('off-off-broadway URLs are skipped for a Broadway show (scraper rejects them)', () => {
   const u = { a: 'https://www.show-score.com/off-off-broadway-shows/a' };
-  assert.equal(findShowScoreGaps([show({ category: 'off-broadway' })], u, {}, NOW).length, 0);
+  assert.equal(findShowScoreGaps([show({ category: 'broadway' })], u, {}, NOW).length, 0);
+});
+
+test('an Off-Broadway show on an off-off-broadway URL is still a gap (BRO-9256)', () => {
+  const u = { a: 'https://www.show-score.com/off-off-broadway-shows/a' };
+  assert.equal(findShowScoreGaps([show({ category: 'off-broadway' })], u, {}, NOW).length, 1);
 });
 
 test('tolerates null inputs', () => {

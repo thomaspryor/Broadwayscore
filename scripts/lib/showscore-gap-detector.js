@@ -54,8 +54,9 @@ function findShowScoreGaps(shows, urls, buzz, now = Date.now()) {
     const stamped = buzz?.[s.id]?.showScoreLastAttempted;
     if (stamped && now - opened < STAMPED_GRACE_MS) continue;
     const url = urls?.[s.id];
-    // The scraper rejects off-off-broadway pages by design (isValidShowScorePage).
-    if (!url || url.includes('/off-off-broadway-shows/')) continue;
+    // The scraper rejects off-off-broadway pages for non-Off-Broadway shows (isValidShowScorePage); an
+    // Off-Broadway show may legitimately sit there (BRO-9256), so it still counts as a gap.
+    if (!url || (s.category !== 'off-broadway' && url.includes('/off-off-broadway-shows/'))) continue;
     if (buzz?.[s.id]?.sources?.showScore != null) continue;
     if (waitingOnNycPage(buzz?.[s.id], now)) continue;
     if (waitingOnFirstRating(buzz?.[s.id], now)) continue;
@@ -120,7 +121,7 @@ function findScorelessClosedShows(shows, urls, buzz, now = Date.now()) {
     if (!s || s.status !== 'closed' || !CATEGORIES.has(s.category) || !s.openingDate) continue;
     if (String(s.closingDate || s.openingDate) < SHOW_SCORE_ERA) continue;
     const url = urls && urls[s.id];
-    if (typeof url !== 'string' || !url || url.includes('/off-off-broadway-shows/')) continue;
+    if (typeof url !== 'string' || !url || (s.category !== 'off-broadway' && url.includes('/off-off-broadway-shows/'))) continue;
     const rec = buzz && buzz[s.id];
     if (rec && rec.sources && rec.sources.showScore != null) continue;
     if (waitingOnNycPage(rec, now) || waitingOnFirstRating(rec, now)) continue;

@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { NOTABLE_ONLY } = require('./config');
 const { isBroadwayCategory, isOffBroadwayCategory } = require('../lib/venue-classification');
+const { oobExpectsNoReviews } = require('../lib/oob-no-review');
 
 const SLIM_DIR = path.join(__dirname, '..', '..', 'public', 'data', 'shows');
 // Ticket-buyer platforms only (Show Score, Mezzanine, Theatr, BroadwayBox); Reddit is conversation, not attendance.
@@ -53,7 +54,7 @@ function signalsFor(show, pub) {
 }
 
 /** True when the show may post to the Broadway accounts. slim: { [showId]: public show file | null }. */
-function socialNotable(show, slim = fileSlim) {
+function socialNotable(show, slim = fileSlim, venueCtx) {
   if (!show) return false;
   if (String(show.type || '').toLowerCase() === 'opera') return false;
   // isBroadwayCategory treats a missing category as Broadway; this gate fails closed on it instead.
@@ -62,6 +63,8 @@ function socialNotable(show, slim = fileSlim) {
   const sig = signalsFor(show, slim[show.id]);
   if (sig.homepageExclude) return false;
   if (sig.homepageInclude) return true;
+  // Off-Off-Broadway with no critic reviews: nothing to post (BRO-9256), even with a 500+ audience.
+  if (oobExpectsNoReviews(show, sig.reviewCount, venueCtx)) return false;
   return sig.t1Count >= NOTABLE_ONLY.offBroadwayMinT1 || sig.curatedAudience >= NOTABLE_ONLY.offBroadwayMinAudience;
 }
 

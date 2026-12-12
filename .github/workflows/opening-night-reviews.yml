@@ -125,7 +125,14 @@ jobs:
             const gatherFull = [];
             const gatherAgg = [];
 
-            for (const s of opened) {
+            // BRO-9256: Off-Off-Broadway shows with no critic reviews stop polling after the day-0/1 sweeps.
+            // Fails open (see selectPollableShows): a missing reviews.json keeps every show polling.
+            const { selectPollableShows } = require('./scripts/lib/oob-no-review');
+            const sel = selectPollableShows(opened, now);
+            const kept = sel.kept;
+            if (sel.error) console.error('oob-no-review skipped (fail-open): ' + sel.error);
+            if (sel.skipped.length) console.error('OOB zero-review shows dropped from polling: ' + sel.skipped.map(x => x.id).join(', '));
+            for (const s of kept) {
               const daysSinceOpening = Math.floor((now - new Date(s.openingDate)) / (1000 * 60 * 60 * 24));
               const isSearchDay = SEARCH_DAYS.includes(daysSinceOpening);
               if (isSearchDay) serpShows.push(s.id);
@@ -140,7 +147,7 @@ jobs:
               serp: serpShows,
               gatherFull,
               gatherAgg,
-              all: opened.map(s => s.id)
+              all: kept.map(s => s.id)
             }));
           ")
 

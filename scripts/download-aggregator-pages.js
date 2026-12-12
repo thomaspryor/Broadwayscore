@@ -234,7 +234,7 @@ function downloadPage(url, filepath) {
           redirectUrl = `${urlObj.protocol}//${urlObj.host}${redirectUrl}`;
         }
 
-        // Always reject off-off-broadway redirects
+        // Always reject off-off-broadway redirects (oob-reject-ok: this script's list is Broadway-only /broadway-shows/ URLs)
         if (redirectUrl.includes('/off-off-broadway-shows/')) {
           resolve({ error: true, message: `Redirect to off-off-broadway: ${redirectUrl}` });
           return;

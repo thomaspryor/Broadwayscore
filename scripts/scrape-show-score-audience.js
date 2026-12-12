@@ -383,8 +383,9 @@ function isValidShowScorePage(html, url, showTitle, options = {}) {
   if (isShowScoreNotFoundPage(html) || html.includes('Page not found') || html.includes('404 -')) return false;
   // Not the homepage
   if (html.includes('<title>Show Score | NYC Theatre Reviews and Tickets</title>')) return false;
-  // Always reject off-off-broadway
-  if (url.includes('/off-off-broadway-shows/')) return false;
+  // Off-off-broadway pages are only valid for an Off-Broadway show (BRO-9256; Show Score files some
+  // real Off-Broadway runs there). A Broadway show keeps rejecting them.
+  if (!allowOffBroadway && url.includes('/off-off-broadway-shows/')) return false;
   // Reject off-broadway unless show is off-broadway
   if (!allowOffBroadway && url.includes('/off-broadway-shows/')) return false;
   // Reject london/west-end shows unless show is west-end

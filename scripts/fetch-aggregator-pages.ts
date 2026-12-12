@@ -33,6 +33,7 @@ const {
 } = require('./lib/not-found-cache');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { findConflictingShowId } = require('./lib/show-score-url-map');
+const { showScoreLandingBlockReason } = require('./lib/show-score-discover');
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
 const { withDeadline, closeBrowserServer } = require('./lib/cron-deadline');
@@ -269,8 +270,9 @@ async function fetchShowScore(page: Page, showId: string, shows: Record<string, 
 
       const pageUrl = page.url();
 
-      // Always reject off-off-broadway
-      if (pageUrl.includes('/off-off-broadway-shows/')) {
+      // Off-Off-Broadway landings: an Off-Broadway show may land in either Show Score section
+      // (BRO-9256, same rule as gather-reviews BRO-6629); a Broadway show keeps rejecting them.
+      if (showScoreLandingBlockReason(pageUrl, { isOffBroadway }) === 'off-off-broadway-redirect') {
         continue;
       }
 
@@ -280,7 +282,8 @@ async function fetchShowScore(page: Page, showId: string, shows: Record<string, 
       }
 
       // Check if we landed on a valid show page for our category
-      if (!pageUrl.includes(expectedPath) || pageUrl.includes('/search')) {
+      const onExpectedSection = pageUrl.includes(expectedPath) || (isOffBroadway && pageUrl.includes('/off-off-broadway-shows/'));
+      if (!onExpectedSection || pageUrl.includes('/search')) {
         continue; // Try next pattern
       }
 
