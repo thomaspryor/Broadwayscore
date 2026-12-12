@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:43:21.406Z",
+  "generatedAt": "2026-12-12T16:56:40.273Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -193,10 +193,6 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 503 for https://theaterpizzazz.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -211,10 +207,14 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1154,
-  "matchedGaps": 14,
+  "itemsScanned": 1163,
+  "matchedGaps": 16,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -333,6 +333,24 @@
       "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
       "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren leads IMITATION OF LIFE, Joshua Henry co-stars in THE CONVERSATION",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "matched",
+      "outletId": "cherylmarkosky",
+      "url": "https://cherylmarkosky.com/2026/12/12/bww-review-the-rise-and-fall-of-little-voice-national-theatre/",
+      "headline": "BWW Review: THE RISE AND FALL OF LITTLE VOICE, National Theatre",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "matched",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/the-rise-and-fall-of-little-voice-national-theatre/",
+      "headline": "The Rise and Fall of Little Voice – National Theatre ★★★★",
+      "publishDate": "2026-12-12"
     },
     {
       "showId": "whos-holiday-regional-2026",

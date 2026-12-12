@@ -721,20 +721,6 @@
     "queuedAt": "2026-12-12T14:40:08.939Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-12.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-12T15:39:08.760Z"
-  },
-  {
     "conditionKey": "land:land/bro-9223-registry-add",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9223-registry-add",
     "description": "land.yml did not land land/bro-9223-registry-add: the scripts-lib-tests gate went red at 43132365af. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48994129767",
@@ -764,6 +750,34 @@
       }
     ],
     "queuedAt": "2026-12-12T15:59:50.478Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:a-christmas-carol-regional-2026",
+    "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s) — still happening after 7 days",
+    "description": "Filed BRO-9245: this has been happening for 7+ days without clearing.\n\nA Christmas Carol (a-christmas-carol-regional-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-christmas-carol-regional-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9245",
+    "fields": [],
+    "queuedAt": "2026-12-12T16:54:01.077Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-12.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-12T16:55:09.810Z"
   },
   {
     "conditionKey": "opening-night-remediation-exhausted-empty-cast:wild-rose-off-broadway-2026",
