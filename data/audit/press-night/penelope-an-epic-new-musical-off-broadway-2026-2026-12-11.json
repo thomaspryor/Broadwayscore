@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+  "night": "2026-12-11",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-12T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-12T02:30:03.862Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-12T04:55:30.008Z",
+    "lastOkSampleAt": "2026-12-12T04:55:30.008Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-12T04:00:20.378Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-12T05:00:32.387Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-48893674687",
+    "stoodDownSeenAt": "2026-12-12T05:00:32.451Z",
+    "checks": [
+      {
+        "at": "2026-12-12T05:00:32.451Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-48893674687 holds penelope-an-epic-new-musical-off-broadway-2026 2026-12-11",
+        "holder": "gha-48893674687"
+      }
+    ]
+  }
+}
