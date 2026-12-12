@@ -1,0 +1,197 @@
+{
+  "issueNumber": "bro-7683-d261212-r35",
+  "planId": "9c5aa24b-d297-48af-a585-0b7a551a8620",
+  "status": "pending",
+  "createdAt": "2026-12-12T06:01:14.505Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7683: 6 hub productions reviewed on BroadwayWorld",
+    "steps": [
+      "add elfton-regional-2026 (BroadwayWorld review 2026-12-09)",
+      "add liberation-regional-2026 (BroadwayWorld review 2026-10-29)",
+      "add measure-for-measure-live-regional-2026 (BroadwayWorld review 2026-11-08)",
+      "add she-se-puede-regional-2026 (BroadwayWorld review 2026-11-24)",
+      "add alice-formerly-of-wonderland-regional-2026 (BroadwayWorld review 2026-12-06)",
+      "add alice-in-wonderland-regional-2026 (BroadwayWorld review 2026-12-07)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add elfton-regional-2026 (BroadwayWorld review 2026-12-09)",
+        "show": {
+          "id": "elfton-regional-2026",
+          "title": "Elfton",
+          "slug": "elfton-regional-2026",
+          "venue": "Colony Theater, Burbank, CA",
+          "status": "open",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-09",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-20",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "los-angeles-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209"
+          ],
+          "images": {
+            "poster": "/images/shows/elfton-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/elfton-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add liberation-regional-2026 (BroadwayWorld review 2026-10-29)",
+        "show": {
+          "id": "liberation-regional-2026",
+          "title": "Liberation",
+          "slug": "liberation-regional-2026",
+          "venue": "Berkeley Rep, Berkeley, CA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-10-28",
+          "openingDateSource": "bww-review-text",
+          "closingDate": "2026-11-29",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/article/Review-LIBERATION-at-Berkeley-Repertory-Theatre-20261029"
+          ],
+          "images": {
+            "poster": "/images/shows/liberation-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/liberation-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add measure-for-measure-live-regional-2026 (BroadwayWorld review 2026-11-08)",
+        "show": {
+          "id": "measure-for-measure-live-regional-2026",
+          "title": "Measure for Measure",
+          "slug": "measure-for-measure-live-regional-2026",
+          "venue": "Live Oak Theater, Berkeley, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-08",
+          "openingDateSource": "bww-first-review",
+          "closingDateSource": "estimated",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/article/Review-MEASURE-FOR-MEASURE-at-Berkeley-Shakespeare-Company-20261108"
+          ],
+          "images": {
+            "poster": "/images/shows/measure-for-measure-live-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/measure-for-measure-live-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add she-se-puede-regional-2026 (BroadwayWorld review 2026-11-24)",
+        "show": {
+          "id": "she-se-puede-regional-2026",
+          "title": "She Se Puede",
+          "slug": "she-se-puede-regional-2026",
+          "venue": "Oakland Theater Project, Oakland, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-24",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-13",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/article/Review-SHE-SE-PUEDE-at-Oakland-Theater-Project-20261124"
+          ],
+          "images": {
+            "poster": "/images/shows/she-se-puede-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/she-se-puede-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add alice-formerly-of-wonderland-regional-2026 (BroadwayWorld review 2026-12-06)",
+        "show": {
+          "id": "alice-formerly-of-wonderland-regional-2026",
+          "title": "Alice, Formerly of Wonderland",
+          "slug": "alice-formerly-of-wonderland-regional-2026",
+          "venue": "TheatreWorks Silicon Valley, Palo Alto, CA",
+          "status": "open",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-06",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-27",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/article/Review-ALICE-FORMERLY-OF-WONDERLAND-at-TheatreWorks-Silicon-Valley-20261206"
+          ],
+          "images": {
+            "poster": "/images/shows/alice-formerly-of-wonderland-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/alice-formerly-of-wonderland-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add alice-in-wonderland-regional-2026 (BroadwayWorld review 2026-12-07)",
+        "show": {
+          "id": "alice-in-wonderland-regional-2026",
+          "title": "Alice in Wonderland",
+          "slug": "alice-in-wonderland-regional-2026",
+          "venue": "Presidio Theatre, San Francisco, CA",
+          "status": "open",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-07",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-27",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-12",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/article/Review-ALICE-IN-WONDERLAND-PANTO-IN-THE-PRESIDIO-at-Presidio-Theatre-20261207"
+          ],
+          "images": {
+            "poster": "/images/shows/alice-in-wonderland-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/alice-in-wonderland-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  }
+}
