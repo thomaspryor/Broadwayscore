@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-11T18:13:36.917Z",
+  "lastChecked": "2026-12-12T17:00:19.398Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -78,38 +78,38 @@
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
-      "status": "pass",
-      "message": "No Linear card carries an acceptance check that cannot tell done from not done"
+      "status": "warn",
+      "message": "1 Linear card(s) carry an acceptance check that cannot tell done from not done (1 can never fail, 0 can never pass). First: BRO-9209 Plan: list Off-Off-Broadway shows (posters, no scores) on the site"
     },
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "3 of 286 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8926 Arm the press-window landing hold (LAND_PRESS_HOLD=enforce) after one advisory press night"
+      "message": "3 of 302 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8926 Arm the press-window landing hold (LAND_PRESS_HOLD=enforce) after one advisory press night"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-10"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-11"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 8 review(s) with no usable text, 3 rejected although verified as a review, 3 never scored; 20 with a blocked URL (0 published on the site), across 866 current shows"
+      "message": "Unexplained: 9 review(s) with no usable text, 4 rejected although verified as a review, 0 never scored; 22 with a blocked URL (0 published on the site), across 880 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (54034 checked)"
+      "message": "No published review score contradicts the critic's rating (54146 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "10 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
+      "message": "15 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 5937 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 5939 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 594 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 595 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",

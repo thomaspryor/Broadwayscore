@@ -1,7 +1,7 @@
 {
   "system": "workflow coverage",
   "status": "warn",
-  "lastChecked": "2026-12-11T18:13:36.924Z",
+  "lastChecked": "2026-12-12T17:00:19.404Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,7 +14,7 @@
     {
       "name": "Workflow coverage: never-run",
       "status": "warn",
-      "message": "1 workflow(s) registered on GitHub Actions with ZERO lifetime runs (>30d old): discover-historical-shows.yml"
+      "message": "1 workflow(s) registered on GitHub Actions with ZERO lifetime runs (>30d old): verify-existing-reviews.yml"
     }
   ]
 }

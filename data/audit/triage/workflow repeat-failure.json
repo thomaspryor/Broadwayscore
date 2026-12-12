@@ -1,20 +1,15 @@
 {
   "system": "workflow repeat-failure",
   "status": "error",
-  "lastChecked": "2026-12-11T18:13:36.924Z",
+  "lastChecked": "2026-12-12T17:00:19.404Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Check Performance Budget / Bundle Size Check / Build and check bundle sizes",
+      "name": "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)",
       "status": "error",
-      "message": "Check Performance Budget / Bundle Size Check / Build and check bundle sizes failed 4 times in the last 24h — likely broken, not transient."
-    },
-    {
-      "name": "Workflow repeat-failure: Check Performance Budget / Lighthouse TBT Check / Run mobile Lighthouse audit",
-      "status": "error",
-      "message": "Check Performance Budget / Lighthouse TBT Check / Run mobile Lighthouse audit failed 4 times in the last 24h — likely broken, not transient."
+      "message": "Secret Scan (gitleaks) / scan / Scan working tree (code paths) failed 4 times in the last 24h — likely broken, not transient."
     }
   ]
 }

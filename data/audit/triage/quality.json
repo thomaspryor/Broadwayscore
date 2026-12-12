@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-11T18:13:36.918Z",
+  "lastChecked": "2026-12-12T17:00:19.399Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,17 +19,17 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (55447/55996)"
+      "message": "99.0% scored (55750/56293)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "31 audit(s) drifting, each reported on its own card or the digest FYI line (9h ago)"
+      "message": "30 audit(s) drifting, each reported on its own card or the digest FYI line (15h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
-      "status": "warn",
-      "message": "Newest DMARC report is 5d old (reporters send daily)"
+      "status": "pass",
+      "message": "32312 messages, 8 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 526 unregistered host(s)"
+      "message": "No probable domain moves in 537 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,17 +49,17 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "warn",
-      "message": "13 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, tina-2019, an-act-of-god-2016, cirque-du-soleil-paramour-2016, ...); 559 off-Broadway too, and 134 closed shows mapped but scoreless"
+      "message": "11 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, tina-2019, an-act-of-god-2016, cirque-du-soleil-paramour-2016, ...); 559 off-Broadway too, and 134 closed shows mapped but scoreless"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1959 outlet(s), 88077 review(s)"
+      "message": "No broken-extractor signature in 1959 outlet(s), 88224 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1959 outlet(s), 88077 review(s)"
+      "message": "No broken-extractor signature in 1959 outlet(s), 88224 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -69,7 +69,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "warn",
-      "message": "1 usual-critic review(s) the automatic search could not settle (11 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it."
+      "message": "1 usual-critic review(s) the automatic search could not settle (17 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it."
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -78,13 +78,13 @@
     },
     {
       "name": "Quality: outlet-heartbeat red flags",
-      "status": "warn",
-      "message": "4 NEW T1/T2 outlet×market row(s) silent 2+ consecutive weekly checks (worst: hollywood-reporter/broadway, 52d silent vs 45d threshold; 17 known/baselined, 30 dormant 1y+); 22 ack(s) expire within 7d (ap::broadway, backstage::broadway, bloomberg::broadway, broadwaynews::broadway, curtainup::broadway, …) — re-triage, then `node scripts/monitor-outlet-recency.js --renew-baseline=<key>` per key (bare flag renews all)"
+      "status": "pass",
+      "message": "152 outlet×market rows checked, none NEW silent 2+ consecutive weeks (21 known/baselined, 30 dormant 1y+, 1d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "98 feed(s) checked, none stale or failing"
+      "message": "99 feed(s) checked, none stale or failing"
     }
   ]
 }
