@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T10:51:35.601Z",
+  "generatedAt": "2026-12-12T12:30:33.645Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -193,32 +193,8 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
-    },
-    {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "this-week-in-new-york",
-      "error": "HTTP 403 for https://twi-ny.com/feed/"
-    },
-    {
-      "outletId": "london-unattached",
-      "error": "HTTP 401 for https://www.london-unattached.com/feed/"
-    },
-    {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
-    },
-    {
-      "outletId": "musical-theatre-review",
-      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -231,31 +207,11 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
-    },
-    {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1039,
-  "matchedGaps": 7,
-  "possibleGaps": 8,
+  "itemsScanned": 1164,
+  "matchedGaps": 14,
+  "possibleGaps": 9,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -279,6 +235,24 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/a-christmas-carol-at-jack-studio-theatre-london-review",
+      "headline": "A Christmas Carol at Jack Studio Theatre, London Review",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-jack-studio-theatre/",
+      "headline": "A Christmas Carol | Jack Studio Theatre",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -294,6 +268,33 @@
       "publishDate": "2026-12-11"
     },
     {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/galileo-a-musical-searching-for-its-center-of-gravity/",
+      "headline": "Galileo: A Musical Searching for Its Center of Gravity",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "level": "matched",
+      "outletId": "standard",
+      "url": "https://www.standard.co.uk/culture/theatre/potted-panto-review-christmas-2026-pantomime-apollo-theatre-b1308202.html",
+      "headline": null,
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "level": "matched",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/saigon-st-anns-warehouse/",
+      "headline": "Saigon – St Ann’s Warehouse ★★★★",
+      "publishDate": "2026-12-12"
+    },
+    {
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "level": "matched",
@@ -306,10 +307,28 @@
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/12/in-conversation-with-tim-casson-2/",
+      "headline": "IN CONVERSATION WITH: Tim Casson",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
       "outletId": "adriandimanlig",
       "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
       "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren leads IMITATION OF LIFE, Joshua Henry co-stars in THE CONVERSATION",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "matched",
+      "outletId": "guardian",
+      "url": "https://www.theguardian.com/stage/2026/dec/12/the-rise-and-fall-of-little-voice-national-theatre-london",
+      "headline": "The Rise and Fall of Little Voice returns with an absolute belter of a star turn",
+      "publishDate": "2026-12-12"
     },
     {
       "showId": "whos-holiday-regional-2026",
@@ -390,6 +409,15 @@
       "outletId": "london-theatre-reviews",
       "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
       "headline": "Miss Saigon: the cast - News",
+      "publishDate": null
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "possible",
+      "outletId": "artsdesk",
+      "url": "https://theartsdesk.com/theatre/rise-and-fall-little-voice-national-theatre-review-dazzling-adaptation-modern-classic",
+      "headline": "The Rise and Fall of Little Voice, National Theatre review - dazzling adaptation of modern classic",
       "publishDate": null
     }
   ]
