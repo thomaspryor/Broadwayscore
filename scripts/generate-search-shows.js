@@ -53,6 +53,8 @@ const showsWithScores = buildShowsWithScores(reviews, shows, path.join(outputDir
 const tourSchedules = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(dataDir, 'tour-schedules.json'), 'utf-8')).tours || {}; } catch { return {}; }
 })();
+// Same revival rule as src/lib/engine.ts (isRevival, type or tag).
+const isRevivalShow = (show) => !!(show.isRevival || show.type === 'revival' || (Array.isArray(show.tags) && show.tags.includes('revival')));
 const todayISO = new Date().toISOString().slice(0, 10);
 const readSlim = (id) => { try { return JSON.parse(fs.readFileSync(path.join(outputDir, 'shows', `${id}.json`), 'utf-8')); } catch { return null; } };
 const visibleShows = shows.filter(show =>
@@ -112,7 +114,7 @@ const searchShows = visibleShows.map(show => {
   if (show.closingDate) entry.cd = show.closingDate;
   // Revival flag so search results can tell productions of one title apart
   // (reader feedback BRO-9287: theater name alone was the only clue).
-  if (show.isRevival) entry.rv = true;
+  if (isRevivalShow(show)) entry.rv = true;
 
   return entry;
 });
@@ -146,7 +148,9 @@ const archive = shows
     if (Array.isArray(show.akaTitles) && show.akaTitles.length) entry.akaTitles = show.akaTitles;
     const year = show.openingDate ? show.openingDate.slice(0, 4) : (show.id.match(/(\d{4})$/) || [])[1];
     if (year) entry.year = year;
-    if (show.isRevival) entry.rv = true;
+    // Opening date (not the ID-suffix year) is what HeaderSearch prints beside the title.
+    if (show.openingDate) entry.od = show.openingDate;
+    if (isRevivalShow(show)) entry.rv = true;
     return entry;
   });
 const extraPath = path.join(outputDir, 'header-search-extra.json');

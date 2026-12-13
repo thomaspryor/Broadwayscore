@@ -32,17 +32,21 @@ interface Show {
   castNames?: string;
   archived?: boolean;
   year?: string;
+  /** Opening date (YYYY-MM-DD); its year is printed beside the title. */
+  od?: string;
   /** True for revivals (BRO-9287). */
   rv?: boolean;
 }
 
 /** Title with the opening year beside it, so productions of one title can be
- *  told apart at a glance (reader feedback, BRO-9287). The year never truncates. */
+ *  told apart at a glance (reader feedback, BRO-9287). The year never truncates.
+ *  Only a real opening date counts: `year` can be guessed from the show ID. */
 function ResultTitle({ show, className }: { show: Show; className: string }) {
+  const openingYear = show.od?.slice(0, 4);
   return (
     <div className={`${className} flex items-baseline gap-1.5 min-w-0`}>
       <span className="truncate">{show.title}</span>
-      {show.year && <span className="flex-shrink-0 font-normal text-gray-400">{show.year}</span>}
+      {openingYear && <span className="flex-shrink-0 font-normal text-gray-400"><span className="sr-only">, </span>{openingYear}</span>}
     </div>
   );
 }
