@@ -1338,8 +1338,16 @@
         {
           "at": "2026-12-06T18:10:11.779Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-13T01:27:12.401Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-13T01:27:12.401Z",
+        "note": "auto (BRO-7312): 3 targeted searches of timeout-london for adriana-mater-english-national-opera-west-end-2026 found no review (2026-12-04, 2026-12-06, 2026-12-13)"
+      }
     },
     "adriana-mater-english-national-opera-west-end-2026::whatsonstage": {
       "showId": "adriana-mater-english-national-opera-west-end-2026",
@@ -1354,8 +1362,16 @@
         {
           "at": "2026-12-06T18:10:11.779Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-13T01:27:12.401Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-13T01:27:12.401Z",
+        "note": "auto (BRO-7312): 3 targeted searches of whatsonstage for adriana-mater-english-national-opera-west-end-2026 found no review (2026-12-04, 2026-12-06, 2026-12-13)"
+      }
     },
     "other-bodies-off-broadway-2026::theatermania": {
       "showId": "other-bodies-off-broadway-2026",
@@ -1475,6 +1491,13 @@
         {
           "at": "2026-12-11T12:48:15.317Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-13T01:27:04.008Z",
+          "outcome": "no_evidence",
+          "collectorOutcome": "rejected",
+          "reason": "non-review-url",
+          "url": "https://www.theatermania.com/news/judy-kaye-and-mary-beth-peil-will-star-in-irish-reps-return-engagement-of-the-dead-1904_1857984/"
         }
       ]
     },
@@ -1486,18 +1509,6 @@
       "attempts": [
         {
           "at": "2026-12-11T12:49:12.448Z",
-          "outcome": "no_evidence"
-        }
-      ]
-    },
-    "galileo-2026::theater-scene": {
-      "showId": "galileo-2026",
-      "outletId": "theater-scene",
-      "openingDate": "2026-12-06",
-      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
-      "attempts": [
-        {
-          "at": "2026-12-12T02:46:01.039Z",
           "outcome": "no_evidence"
         }
       ]
@@ -1609,7 +1620,31 @@
           "outcome": "no_evidence"
         }
       ]
+    },
+    "traitorz-the-unauthorized-musical-parody-off-broadway-2026::theatermania": {
+      "showId": "traitorz-the-unauthorized-musical-parody-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-11-13",
+      "firstSeenMissingAt": "2026-12-13T01:26:53.986Z",
+      "attempts": [
+        {
+          "at": "2026-12-13T01:26:58.834Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "monument-west-end-2026::times-uk": {
+      "showId": "monument-west-end-2026",
+      "outletId": "times-uk",
+      "openingDate": "2026-12-09",
+      "firstSeenMissingAt": "2026-12-13T01:26:53.986Z",
+      "attempts": [
+        {
+          "at": "2026-12-13T01:27:15.885Z",
+          "outcome": "no_evidence"
+        }
+      ]
     }
   },
-  "lastSyncAt": "2026-12-12T02:45:47.494Z"
+  "lastSyncAt": "2026-12-13T01:26:53.986Z"
 }
