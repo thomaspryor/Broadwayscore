@@ -113,7 +113,9 @@ test('an escaped body still counts; a comment without the answer ref does not', 
   assert.equal(pick.isOwnerTaskResume(card([forged]), NOW), false);
 });
 
-test('answering a task retires its steps and leaves a Paused card where it is', async () => {
+// BRO-9288: a Paused card used to stay put and rely on the worker fast-track, which only covers P0/P1 cards, so a
+// Medium or Low card the owner answered was never picked up (BRO-9103). With nothing else holding it, it goes to Todo.
+test('answering a task retires its steps and requeues a Paused card with nothing else holding it', async () => {
   const writes = [];
   const comments = [];
   const issue = { id: 'uuid', identifier: 'BRO-900', title: 'App privacy', url: 'https://linear.app/x', description: TASK,
@@ -127,7 +129,8 @@ test('answering a task retires its steps and leaves a Paused card where it is', 
   const hash = link.questionHash('Turn off tracking in the App Store privacy answers');
   const r = await link.recordAnswer({ graphql, id: 'BRO-900', hash, secret: SECRET, choiceKey: 'done', text: '' });
   assert.equal(r.status, 'recorded');
-  assert.equal(r.moved, false);
+  assert.equal(r.moved, true);
+  assert.equal(writes[0].stateId, 'todo');
   const desc = writes[0].description;
   assert.doesNotMatch(desc, /^Owner step/m);
   assert.match(desc, /^Done owner step 1:/m);

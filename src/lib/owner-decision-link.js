@@ -524,17 +524,34 @@ async function recordAnswer({ graphql, id, hash, secret, choiceKey, text, via, a
   }
 
   const input = settlePatch({ issue, hash, approved, visual, replay: false });
-  const todoId = choice.key === 'void' ? null : todoStateId(issue, approved, visual);
+  const todoId = choice.key === 'void' ? null : todoStateId(issue, approved, visual, input.description ?? issue.description);
   if (todoId) input.stateId = todoId;
   if (Object.keys(input).length) await updateIssue(graphql, issue.id, input, sleep);
   return { ...loaded, status: 'recorded', answer: { label: choice.label, text: cleanText }, moved: Boolean(input.stateId) };
 }
 
+// Not started = any backlog-TYPE state (Backlog AND Paused) or triage. Matching the name "Backlog" left every
+// answered Paused card parked forever: the owner approved BRO-9103 on 2026-12-11 and nothing picked it up.
+function isNotStarted(state) {
+  const type = String((state && state.type) || '').toLowerCase();
+  if (type) return type === 'backlog' || type === 'triage';
+  return /^(backlog|paused|triage)$/i.test(String((state && state.name) || ''));
+}
+
+// "Paused" is also where cards sit for reasons that are not the owner (finished work, unsafe to reopen). Requeue one
+// only once the answer leaves nothing waiting: no DECISION NEEDED line and no PARKED line left in the description.
+function pausedStillHeld(description) {
+  return String(description || '').split('\n').some((l) => MARKER_RE.test(l.replace(/`[^`]*`/g, '')) || /^\s*PARKED\b/.test(l));
+}
+
 // A rejected visual change goes back to the queue from any state (the worker reads the note).
 // An approved change stays where it is: the lander ships it, so no worker should pick the card up.
-function todoStateId(issue, approved, visual) {
+// description: the card's text after this answer is applied (defaults to the issue's own).
+function todoStateId(issue, approved, visual, description = issue && issue.description) {
   const stateName = String((issue.state && issue.state.name) || '');
-  if (approved || !(/^(backlog|triage)$/i.test(stateName) || (visual && !/^(todo|done|canceled|cancelled)$/i.test(stateName)))) return null;
+  const visualRequeue = Boolean(visual) && !/^(todo|done|canceled|cancelled)$/i.test(stateName);
+  const notStarted = isNotStarted(issue.state) && !(/^paused$/i.test(stateName) && pausedStillHeld(description));
+  if (approved || !(notStarted || visualRequeue)) return null;
   const todo = commentNodes({ nodes: issue.team && issue.team.states && issue.team.states.nodes }).find((s) => /^todo$/i.test(s.name));
   return todo ? todo.id : null;
 }
@@ -609,7 +626,7 @@ async function repairAnswered({ graphql, loaded, hash, secret, id, sleep }) {
   // Another question still waiting on the owner: the card stays where it is.
   const otherOpen = markerLines(issue.description).some((m) => questionHash(m.question) !== hash && !isPlaceholderQuestion(m.question));
   const voided = /^Void\b/i.test(choiceLabel);
-  const todoId = otherOpen || voided ? null : todoStateId(issue, approved, visual);
+  const todoId = otherOpen || voided ? null : todoStateId(issue, approved, visual, input.description ?? issue.description);
   if (todoId) input.stateId = todoId;
   if (!Object.keys(input).length) return loaded;
   await updateIssue(graphql, issue.id, input, sleep);
@@ -763,5 +780,5 @@ module.exports = {
   VISUAL_TTL_MS, displayQuestion, visualBinding, parseVisualApproval, visualBindingFor, visualMac, visualMarker, hasVisualApproval,
   signToken, verifyToken, decisionRef, answerMarker, ANSWER_REF_RE, emailMarker, bodyHasMarker,
   sanitizeAnswer, buildAnswerComment, summarizeAnswerComment, parseOwnerReply,
-  VOID_LABEL, ANSWERED_LINE, loadDecision, recordAnswer, reconcileAnswered, updateIssue, markerComments, unparkOwnerHolds,
+  VOID_LABEL, ANSWERED_LINE, loadDecision, recordAnswer, reconcileAnswered, updateIssue, markerComments, unparkOwnerHolds, todoStateId,
 };
