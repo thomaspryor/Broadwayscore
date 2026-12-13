@@ -44,8 +44,8 @@ function liveModelRun(show, comm, lookup, opts = {}) {
 const SAME_DAY_TOLERANCE = 0.5;
 // A flat 0.5 points is far too tight for a high percentage: a running show at
 // 1172% moves 0.8% when a week of grosses lands after the run (oh-mary,
-// maybe-happy-ending, BRO-9271). Allow 1% of the stored value as well.
-const SAME_DAY_RELATIVE = 0.01;
+// maybe-happy-ending, BRO-9271). Allow 2% of the stored value as well (maybe-happy-ending 71.3 to 72.2 is 1.3%).
+const SAME_DAY_RELATIVE = 0.02;
 // Between runs a new week of grosses moves a running show a little. Flag a
 // move a reader would notice: 5 points and 10% of the stored value.
 const DRIFT_POINTS = 5;
