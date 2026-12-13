@@ -1,13 +1,8 @@
 {
-  "generatedAt": "2026-12-12T22:50:37.696Z",
+  "generatedAt": "2026-12-13T00:01:40.303Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
-    {
-      "id": "galileo-2026",
-      "title": "Galileo",
-      "openingDate": "2026-12-06"
-    },
     {
       "id": "imitation-of-life-off-broadway-2026",
       "title": "Imitation of Life",
@@ -22,11 +17,6 @@
       "id": "the-rise-and-fall-of-little-voice-west-end-2026",
       "title": "The Rise and Fall of Little Voice",
       "openingDate": "2026-12-10"
-    },
-    {
-      "id": "maria-stuarda-off-broadway-2026",
-      "title": "Maria Stuarda",
-      "openingDate": "2026-12-06"
     },
     {
       "id": "saigon-off-broadway-2026",
@@ -59,21 +49,6 @@
       "openingDate": "2026-12-08"
     },
     {
-      "id": "pinocchio-globe-off-west-end-2026",
-      "title": "Pinocchio - Globe",
-      "openingDate": "2026-12-06"
-    },
-    {
-      "id": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "openingDate": "2026-12-06"
-    },
-    {
-      "id": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
-      "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
-      "openingDate": "2026-12-06"
-    },
-    {
       "id": "that-tap-dance-show-off-broadway-2026",
       "title": "That Tap Dance Show",
       "openingDate": "2026-12-10"
@@ -92,16 +67,6 @@
       "id": "the-little-mermaid-regional-2026",
       "title": "The Little Mermaid",
       "openingDate": "2026-12-10"
-    },
-    {
-      "id": "henchmen-regional-2026",
-      "title": "Henchmen",
-      "openingDate": "2026-12-06"
-    },
-    {
-      "id": "big-fish-regional-2026",
-      "title": "Big Fish",
-      "openingDate": "2026-12-06"
     },
     {
       "id": "flying-monkeys-regional-2026",
@@ -159,11 +124,6 @@
       "openingDate": "2026-12-09"
     },
     {
-      "id": "alice-formerly-of-wonderland-regional-2026",
-      "title": "Alice, Formerly of Wonderland",
-      "openingDate": "2026-12-06"
-    },
-    {
       "id": "alice-in-wonderland-regional-2026",
       "title": "Alice in Wonderland",
       "openingDate": "2026-12-07"
@@ -180,6 +140,10 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "wild-rose-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -190,6 +154,14 @@
   ],
   "feedsChecked": 102,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "british-theatre",
+      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -207,8 +179,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1162,
-  "matchedGaps": 17,
+  "itemsScanned": 1138,
+  "matchedGaps": 15,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -293,30 +265,12 @@
       "publishDate": "2026-12-08"
     },
     {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/galileo-a-musical-searching-for-its-center-of-gravity/",
-      "headline": "Galileo: A Musical Searching for Its Center of Gravity",
-      "publishDate": "2026-12-12"
-    },
-    {
       "showId": "saigon-off-broadway-2026",
       "title": "Saigon",
       "level": "matched",
       "outletId": "the-recs",
       "url": "https://therecs.co.uk/saigon-st-anns-warehouse/",
       "headline": "Saigon – St Ann’s Warehouse ★★★★",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/stick-man-montgomery-theatre-sheffield/",
-      "headline": "Stick Man – Montgomery Theatre, Sheffield",
       "publishDate": "2026-12-12"
     },
     {
