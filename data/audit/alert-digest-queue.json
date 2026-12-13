@@ -147,20 +147,6 @@
     "queuedAt": "2026-12-13T16:39:39.100Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-13.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-13T19:25:13.198Z"
-  },
-  {
     "conditionKey": "land:land/bro-9281-settle-held-out",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9281-settle-held-out",
     "description": "land.yml did not land land/bro-9281-settle-held-out: the scripts-lib-tests gate went red at ef7435d8b6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49151251902",
@@ -190,6 +176,48 @@
       }
     ],
     "queuedAt": "2026-12-13T19:17:02.084Z"
+  },
+  {
+    "conditionKey": "corpus-drift:aggregator-archive-integrity",
+    "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff) (still open — BRO-4795)",
+    "description": "Still firing after 73 notifications since it was filed. Tracked at BRO-4795.\n\ncheck-corpus-drift.js audit \"aggregator-archive-integrity\" (node scripts/audit-aggregator-archive-integrity.js --strict) has been drifting. Latest output:\n\nAggregator-archive integrity:\n  Scanned: 7734 files\n  Skipped (no show in shows.json): 252\n  Bad: 22\n\n❌ NEW bad archives (3):\n   - bww-reviews/for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-off-west-end-2026\n   - bww-roundups/hamlet-off-broadway-2026\n   - show-score/the-kings-critique-off-broadway-2026\n\nEach represents a cached aggregator HTML file whose page title\ndoes not match the showId in the filename — i.e., poisoned cache.\n\nRemediate by re-fetching or quarantining the file, then re-running\nthe audit. To accept these intentionally, run --update-baseline.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-4795",
+    "fields": [],
+    "queuedAt": "2026-12-13T20:40:28.372Z"
+  },
+  {
+    "conditionKey": "corpus-drift:outlet-identity-hygiene",
+    "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets (still open — BRO-5823)",
+    "description": "Still firing after 61 notifications since it was filed. Tracked at BRO-5823.\n\ncheck-corpus-drift.js audit \"outlet-identity-hygiene\" (node scripts/audit-outlet-identity-hygiene.js --strict) has been drifting. Latest output:\n\nlive reviews scanned: 55837\nlive reviews on look-alike/blocked host: 0\nregistry aliases naming a look-alike host: 0\nlive reviews with unregistered outlet: 0 outlet(s)\ncorpus files scanned: 88861; provisional outlets without a decision: 1\n  spotlight814 (1) e.g. mrs-doubtfire-tour-2025/spotlight814--brenna-thummler.json\nPROBLEMS: 1",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5823",
+    "fields": [],
+    "queuedAt": "2026-12-13T20:40:28.832Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-13.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-13T20:40:29.215Z"
   },
   {
     "conditionKey": "land:land/codex-bro-9142",

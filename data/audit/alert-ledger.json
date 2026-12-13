@@ -3729,13 +3729,12 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-13T19:25:13.069Z",
-      "lastNotifiedAt": "2026-12-12T19:30:50.110Z",
+      "lastSeen": "2026-12-13T20:40:28.857Z",
+      "lastNotifiedAt": "2026-12-13T20:40:28.857Z",
       "lastSurfacedAt": "2026-12-08T21:30:35.476Z",
-      "notifyCount": 77,
+      "notifyCount": 78,
       "cardId": null,
-      "linearIdentifier": "BRO-4515",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-4515"
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4510,13 +4509,12 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-11-21T02:41:52.371Z",
-      "lastSeen": "2026-12-13T19:25:13.025Z",
-      "lastNotifiedAt": "2026-12-12T19:30:49.947Z",
-      "lastSurfacedAt": "2026-12-06T13:25:02.930Z",
-      "notifyCount": 72,
+      "lastSeen": "2026-12-13T20:40:28.229Z",
+      "lastNotifiedAt": "2026-12-13T20:40:28.229Z",
+      "lastSurfacedAt": "2026-12-13T20:40:28.229Z",
+      "notifyCount": 73,
       "cardId": null,
-      "linearIdentifier": "BRO-4795",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-4795"
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4927,13 +4925,12 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-13T19:25:12.978Z",
-      "lastNotifiedAt": "2026-12-12T19:30:49.718Z",
+      "lastSeen": "2026-12-13T20:40:27.857Z",
+      "lastNotifiedAt": "2026-12-13T20:40:27.857Z",
       "lastSurfacedAt": "2026-12-11T09:24:54.990Z",
-      "notifyCount": 49,
+      "notifyCount": 50,
       "cardId": null,
-      "linearIdentifier": "BRO-5563",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-5563"
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6692,13 +6689,12 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-13T19:25:12.886Z",
-      "lastNotifiedAt": "2026-12-12T19:30:49.408Z",
+      "lastSeen": "2026-12-13T20:40:27.418Z",
+      "lastNotifiedAt": "2026-12-13T20:40:27.418Z",
       "lastSurfacedAt": "2026-12-08T21:30:29.945Z",
-      "notifyCount": 65,
+      "notifyCount": 66,
       "cardId": null,
-      "linearIdentifier": "BRO-6754",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-6754"
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10355,19 +10351,17 @@
       "resolveReason": "absent"
     },
     "corpus-drift:outlet-identity-hygiene": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
-      "incidentOpenedAt": "2026-11-30T18:25:35.044Z",
-      "lastSeen": "2026-12-08T22:10:02.429Z",
-      "lastNotifiedAt": "2026-12-08T21:30:35.283Z",
-      "lastSurfacedAt": "2026-12-06T13:25:03.077Z",
-      "notifyCount": 60,
+      "incidentOpenedAt": "2026-12-13T20:40:28.394Z",
+      "lastSeen": "2026-12-13T20:40:28.394Z",
+      "lastNotifiedAt": "2026-12-13T20:40:28.394Z",
+      "lastSurfacedAt": "2026-12-13T20:40:28.394Z",
+      "notifyCount": 61,
       "cardId": null,
-      "linearIdentifier": "BRO-5823",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-09T09:50:15.941Z"
+      "linearIdentifier": "BRO-5823"
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
