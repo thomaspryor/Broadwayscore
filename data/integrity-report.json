@@ -1,25 +1,25 @@
 {
-  "timestamp": "2026-12-06T11:43:45.220Z",
+  "timestamp": "2026-12-13T17:07:53.332Z",
   "hasIssues": true,
   "current": {
+    "date": "2026-12-13",
+    "totalReviews": 88361,
+    "unknownOutlets": 27,
+    "duplicates": 33,
+    "syncDelta": 32530
+  },
+  "previous": {
     "date": "2026-12-06",
     "totalReviews": 87180,
     "unknownOutlets": 30,
     "duplicates": 29,
     "syncDelta": 32053
   },
-  "previous": {
-    "date": "2026-11-29",
-    "totalReviews": 85473,
-    "unknownOutlets": 30,
-    "duplicates": 31,
-    "syncDelta": 31619
-  },
   "issues": [
     {
       "type": "unknown_outlets",
       "severity": "critical",
-      "message": "30 reviews have unknown outlets",
+      "message": "27 reviews have unknown outlets",
       "examples": [
         {
           "file": "data/review-texts/afterglow-off-broadway-2017/boyculture--matthew-rettenmund.json",
@@ -76,7 +76,7 @@
     {
       "type": "duplicates",
       "severity": "critical",
-      "message": "29 duplicate reviews detected",
+      "message": "33 duplicate reviews detected",
       "examples": [
         {
           "file": "data/review-texts/affluenza-off-west-end-2026/londontheatredirect--sarah-armer.json",
@@ -91,8 +91,8 @@
           "key": "baghdaddy-west-end-2022|times-uk|dominic maxwell"
         },
         {
-          "file": "data/review-texts/brigadoon-west-end-2025/thestage--holly-omahony.json",
-          "key": "brigadoon-west-end-2025|thestage|holly o'mahony"
+          "file": "data/review-texts/brigadoon-off-west-end-2025/thestage--holly-omahony.json",
+          "key": "brigadoon-off-west-end-2025|thestage|holly o'mahony"
         },
         {
           "file": "data/review-texts/camp-siegfried-west-end-2021/whatsonstage--unknown.json",
@@ -111,25 +111,30 @@
           "key": "endgame-west-end-2020|times-uk|clive davis"
         },
         {
-          "file": "data/review-texts/good-time-charlie-off-broadway-2026/cititour--brian-scott.json",
-          "key": "good-time-charlie-off-broadway-2026|cititour|brian scott lipton"
+          "file": "data/review-texts/galileo-2026/cititour--brian-scott-lipton.json",
+          "key": "galileo-2026|cititour|brian scott lipton"
         },
         {
-          "file": "data/review-texts/im-every-woman-off-west-end-2026/thereviewshub--the-reviews-hub-london.json",
-          "key": "im-every-woman-off-west-end-2026|thereviewshub|sonny waheed"
+          "file": "data/review-texts/good-time-charlie-off-broadway-2026/cititour--brian-scott.json",
+          "key": "good-time-charlie-off-broadway-2026|cititour|brian scott lipton"
         }
       ]
     },
     {
       "type": "sync_delta",
       "severity": "critical",
-      "message": "review-texts (87180) and reviews.json (55127) are out of sync by 32053 reviews"
+      "message": "review-texts (88361) and reviews.json (55831) are out of sync by 32530 reviews"
+    },
+    {
+      "type": "duplicates_degradation",
+      "severity": "warning",
+      "message": "Duplicates increased from 29 to 33"
     }
   ],
   "summary": {
-    "totalReviews": 87180,
-    "unknownOutlets": 30,
-    "duplicates": 29,
-    "syncDelta": 32053
+    "totalReviews": 88361,
+    "unknownOutlets": 27,
+    "duplicates": 33,
+    "syncDelta": 32530
   }
 }
