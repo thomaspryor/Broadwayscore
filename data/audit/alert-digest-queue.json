@@ -632,5 +632,119 @@
       }
     ],
     "queuedAt": "2026-12-13T03:41:54.058Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:weekly-growth-brief.yml",
+    "title": "weekly-growth-brief.yml is running 25% of the time it should",
+    "description": "In the last 14 days GitHub started 1 scheduled runs of weekly-growth-brief.yml where its cron (30 15 * * 1, 30 18 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "1 / 4 (25%)"
+      }
+    ],
+    "queuedAt": "2026-12-13T04:45:07.724Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:collect-talkinbroadway-index.yml",
+    "title": "collect-talkinbroadway-index.yml is running 64% of the time it should",
+    "description": "In the last 14 days GitHub started 9 scheduled runs of collect-talkinbroadway-index.yml where its cron (17 15 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "9 / 14 (64%)"
+      }
+    ],
+    "queuedAt": "2026-12-13T04:45:07.864Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:historical-backfill.yml",
+    "title": "historical-backfill.yml is running 64% of the time it should",
+    "description": "In the last 14 days GitHub started 18 scheduled runs of historical-backfill.yml where its cron (37 6 * * *, 17 7 * * *) calls for 28. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "18 / 28 (64%)"
+      }
+    ],
+    "queuedAt": "2026-12-13T04:45:07.896Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:poll-loureviews.yml",
+    "title": "poll-loureviews.yml is running 64% of the time it should",
+    "description": "In the last 14 days GitHub started 9 scheduled runs of poll-loureviews.yml where its cron (0 7 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "9 / 14 (64%)"
+      }
+    ],
+    "queuedAt": "2026-12-13T04:45:07.924Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:promote-we-aggregator.yml",
+    "title": "promote-we-aggregator.yml is running 64% of the time it should",
+    "description": "In the last 14 days GitHub started 9 scheduled runs of promote-we-aggregator.yml where its cron (30 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "9 / 14 (64%)"
+      }
+    ],
+    "queuedAt": "2026-12-13T04:45:07.959Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml is running 64% of the time it should",
+    "description": "In the last 14 days GitHub started 9 scheduled runs of scrape-new-aggregators.yml where its cron (0 14 * * 1-6, 0 14 * * 0) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "9 / 14 (64%)"
+      }
+    ],
+    "queuedAt": "2026-12-13T04:45:07.987Z"
   }
 ]
