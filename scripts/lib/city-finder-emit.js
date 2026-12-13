@@ -17,7 +17,7 @@ const MUSICAL_RE = new RegExp(`\\b(?:${[
   'merrily we roll along', 'frozen', 'jagged little pill', 'finding nemo', 'little shop of horrors', 'grease',
   'sweeney todd', 'into the woods', 'les mis[ée]rables', 'the music man', 'fiddler on the roof', 'matilda', 'newsies',
   'kinky boots', 'beauty and the beast', 'the little mermaid', 'the lion king', 'mamma mia', 'heathers', 'urinetown', 'falsettos',
-  'bat boy', 'once on this island', 'the producers', 'spamalot', 'ragtime',
+  'bat boy', 'once on this island', 'the producers', 'spamalot', 'ragtime', 'spelling bee', 'finding neverland',
 ].join('|')})\\b`, 'i');
 
 /** 'musical' or 'play' for a production title. */
