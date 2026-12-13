@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-9285-titles",
+  "planId": "d8bfc526-d02a-4530-bd89-b15dff601dd5",
+  "status": "pending",
+  "createdAt": "2026-12-13T23:38:54.481Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore punctuation on two London titles the venue scraper built from web addresses (Miss Bennet: Christmas at Pemberley; Fly, You Fools!).",
+    "steps": [
+      "retitle-show",
+      "retitle-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+        "expectTitle": "Miss Bennet Christmas At Pemberley",
+        "newTitle": "Miss Bennet: Christmas at Pemberley",
+        "reason": "Title was built from the Park Theatre URL slug; the venue's card heading reads 'Miss Bennet: Christmas at Pemberley'."
+      },
+      {
+        "type": "retitle-show",
+        "id": "fly-you-fools-off-west-end-2026",
+        "expectTitle": "Fly You Fools",
+        "newTitle": "Fly, You Fools!",
+        "reason": "Title was built from the Southwark Playhouse URL slug; the venue's card title reads 'Fly, You Fools!'."
+      }
+    ]
+  }
+}
