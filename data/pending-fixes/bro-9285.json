@@ -1,0 +1,33 @@
+{
+  "issueNumber": "bro-9285",
+  "planId": "4e1ef7f3-8ae6-4caa-a8a8-40a166094351",
+  "status": "pending",
+  "createdAt": "2026-12-13T22:50:20.511Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Fix two London rows the venue scraper got wrong from web addresses: retitle A Dickens of a Christmas (Park Theatre), whose wrong title blocked its poster, and retire a duplicate In Pieces row (The Other Palace).",
+    "steps": [
+      "retitle-show",
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "dickens-christmas-off-west-end-2026",
+        "expectTitle": "Dickens' Christmas",
+        "newTitle": "A Dickens of a Christmas",
+        "reason": "Title was built from the Park Theatre URL slug (dickens-of-a-christmas). The venue's own card heading and London Box Office both say 'A Dickens of a Christmas'. The wrong title made the image search find a restaurant photo, which blocked the poster."
+      },
+      {
+        "type": "retire-show",
+        "id": "in-pieces-2-off-west-end-2026",
+        "expectTitle": "In Pieces 2",
+        "reason": "Provisional venue-page row whose title came from a WordPress duplicate URL slug (in-pieces-2). It is the same Other Palace production as in-pieces-off-west-end-2027 (Joey Contreras's In Pieces, Feb-Mar 2027)."
+      }
+    ]
+  }
+}
