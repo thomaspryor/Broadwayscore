@@ -148,3 +148,76 @@ test('a title that contains this show\'s own title is not an other-show signal (
     fullText: `Romeo and Juliet opens in the same week.${filler(4)} ${q}${filler(3)}` };
   assert.equal(quoteInOtherShowPassage(q, d, suite, idx), null);
 });
+
+// BRO-9268: a Theater Life (Sheward) column reviews two shows and lists both in a rating
+// footer. The other show (Daddy Long Legs, Off-Broadway 2015) is not in shows.json, so
+// Test 1 has no evidence; Test 3 reads the footer instead. Synthetic text, same shape.
+const sa = { id: 'spring-awakening-2015', title: 'Spring Awakening', openingDate: '2015-09-27', cast: [{ name: 'Austin P. McKenzie' }, { name: 'Marlee Matlin' }], creativeTeam: [{ name: 'Michael Arden' }] };
+const QUOTE_DLL = 'Fortunately, the two leads endow the roles with wit and rich voice, making this postcard-sized show bearable for an overlong two acts.';
+const QUOTE_SA = 'The production is a refreshing challenge to the rigid Broadway template and feels brand new.';
+const column = {
+  showId: sa.id, showTitle: sa.title, publishDate: 'September 30th, 2015',
+  fullText: `Spring Awakening returns in a new staging.${filler(4)} ${QUOTE_SA}${filler(3)} Michael Arden directs.\n\n`
+    + `While Spring Awakening is bold, Off-Broadway's Daddy Long Legs is an unimaginative miniature.${filler(3)} Daddy employs a soupy score.\n\n`
+    + `The story may have been charming once, but it lacks tension today.${filler(3)} ${QUOTE_DLL}\n\n`
+    + 'Spring Awakening **** Sept. 27-Jan. 24. Brooks Atkinson Theatre, NYC. Photos: Joan Marcus\n\n'
+    + 'Daddy Long Legs **Opened Sept. 28 for an open run. Davenport Theatre, NYC.',
+};
+
+test('BRO-9268: a quote from the other listed show of a footer-listed column is rejected, with no shows.json evidence', () => {
+  const r = quoteInOtherShowPassage(QUOTE_DLL, column, sa, buildEvidenceIndex([sa]));
+  assert.equal(r && r.rule, 'listed-other-show');
+  assert.match(r.detail, /Daddy Long Legs/);
+});
+
+test('BRO-9268: the same column keeps a quote from this show\'s own part', () => {
+  assert.equal(quoteInOtherShowPassage(QUOTE_SA, column, sa, buildEvidenceIndex([sa])), null);
+});
+
+test('BRO-9268: a framing sentence next to this show\'s title is kept (Iceman / Saint Joan lede)', () => {
+  const q = 'But their current incarnations fall short of their full, devastating potential.';
+  const d = { ...column, fullText: `Masterworks Spring Awakening and Daddy Long Legs are both on stage. ${q}${filler(8)}\n\n`
+    + 'Spring Awakening **** Sept. 27-Jan. 24. NYC.\n\nDaddy Long Legs **Opened Sept. 28. NYC.' };
+  assert.equal(quoteInOtherShowPassage(q, d, sa, buildEvidenceIndex([sa])), null);
+});
+
+test('BRO-9268: no footer listing two shows, no Test 3 (an ordinary review comparing to another show)', () => {
+  const d = { ...column, fullText: column.fullText.replace(/\n\nDaddy Long Legs \*\*Opened[^]*$/, '') };
+  assert.equal(quoteInOtherShowPassage(QUOTE_DLL, d, sa, buildEvidenceIndex([sa])), null);
+});
+
+test('BRO-9268: the stored-record path (hasUsableLlmQuote) rejects the other show\'s quote', () => {
+  assert.equal(guards.hasUsableLlmQuote({ ...column, llmPullQuote: QUOTE_DLL }), false);
+});
+
+test('BRO-9268 review: a half-star footer (***½, folded to 1⁄2) still lists the show', () => {
+  const d = { ...column, fullText: column.fullText.replace('Daddy Long Legs **Opened', 'Daddy Long Legs **½ Opened') };
+  assert.equal(quoteInOtherShowPassage(QUOTE_DLL, d, sa, buildEvidenceIndex([sa])).rule, 'listed-other-show');
+});
+
+test('BRO-9268 review: a quote that spans a line break in the article is still placed', () => {
+  const words = QUOTE_DLL.split(' ');
+  const d = { ...column, fullText: column.fullText.replace(QUOTE_DLL, `${words.slice(0, 6).join(' ')}\n${words.slice(6).join(' ')}`) };
+  assert.equal(quoteInOtherShowPassage(QUOTE_DLL, d, sa, buildEvidenceIndex([sa])).rule, 'listed-other-show');
+});
+
+test('BRO-9268 review: a comparison late in this show\'s own paragraph does not start the other show\'s part', () => {
+  const q = 'The ensemble sings with a fierce, unified voice that carries the whole evening.';
+  const d = { ...column, fullText: `Spring Awakening returns.${filler(2)}\n\nThe second act is stronger.${filler(3)} It outshines Daddy Long Legs by a mile. ${q}${filler(2)}\n\n`
+    + 'Off-Broadway, Daddy Long Legs opens.\n\nSpring Awakening **** Sept. 27-Jan. 24. NYC.\n\nDaddy Long Legs **Opened Sept. 28. NYC.' };
+  assert.equal(quoteInOtherShowPassage(q, d, sa, buildEvidenceIndex([sa])), null);
+});
+
+test('BRO-9268 review: a word two listed titles share is an alias of neither', () => {
+  const { listedShows } = require('./pull-quote-other-show.js');
+  const t = 'American Buffalo is back. American Utopia too.\n\nAmerican Buffalo *** Opened Apr. 14. NYC.\n\nAmerican Utopia **** Opened Oct. 20. NYC.';
+  const r = listedShows(t);
+  assert.deepEqual(r.shows.map((sh) => sh.words), [['Buffalo'], ['Utopia']]);
+});
+
+test('BRO-9268 review: a one-word alias that opens a sentence is not a mention of the other show', () => {
+  const q = 'The cast finds new depths in every scene, and the score has never sounded better.';
+  const d = { ...column, fullText: `Spring Awakening returns.${filler(2)} Daddy Long Legs opens too.${filler(2)}\n\nSpring Awakening, the main event, thrills.${filler(3)} Daddy, as one character cries, will not come home.${filler(5)} ${q}${filler(2)}\n\n`
+    + 'Spring Awakening **** Sept. 27-Jan. 24. NYC.\n\nDaddy Long Legs **Opened Sept. 28. NYC.' };
+  assert.equal(quoteInOtherShowPassage(q, d, sa, buildEvidenceIndex([sa])), null);
+});

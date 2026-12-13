@@ -5,6 +5,8 @@
  * shown on Come From Away) or in a news column's lede ahead of the show's blurb
  * (Out Magazine). The rebuild already drops these (Layer 0b) and the extractor
  * re-extracts them, so a hit here means a stored value waiting on that re-extraction.
+ * BRO-9268 adds listed-other-show: a column whose own rating footer lists several shows
+ * (Theater Life / ArtsinNY), quote in another listed show's part (14 of 53,341 on 2026-12-13).
  *
  *   node scripts/audit-pull-quote-other-show.js [--show=ID] [--max=N]
  *

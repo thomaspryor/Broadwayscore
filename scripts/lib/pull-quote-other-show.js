@@ -32,6 +32,10 @@
 const { toDateMs } = require('./date-utils');
 
 const FAR_BEFORE_CHARS = 1200;
+// Test 3 (BRO-9268): a run this long since the last mention of this show, with another
+// listed show named in it, is that show's section; a framing sentence about both sits closer.
+const LISTED_RUN_CHARS = 500;
+const PARAGRAPH_LEAD_CHARS = 250;
 const SECTION_CHARS = 1800;
 const WINDOW_DAYS = 150;
 
@@ -39,7 +43,10 @@ const fold = (s) => String(s || '')
   .normalize('NFKD').replace(/[̀-ͯ]/g, '')
   .replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"')
   .replace(/[–—]|--/g, '-')
-  .replace(/\s+/g, ' ');
+  .replace(/\s+/g, (ws) => (ws.includes('\n') ? '\n' : ' '));
+// Every whitespace run is one character either way, so fold(s) and fold(s) with its breaks
+// turned to spaces line up position for position: matching reads the flat text (a quote may
+// span a line break), Test 3 reads the paragraph breaks.
 
 /**
  * Names that count as evidence for a show. Cast: full names and surnames of 6+
@@ -84,6 +91,54 @@ function buildEvidenceIndex(shows) {
     out.push({ id: s.id, title: s.title, titleKey, titleLower: titleKey.toLowerCase(), opening: Number.isFinite(opening) ? opening : null, names: showNames(s, { creativeSurnames: null }) });
   }
   return out;
+}
+
+// A column's rating footer, one entry per show: "Spring Awakening **** Sept. 27-Jan. 24. Brooks
+// Atkinson Theatre...", "Daddy Long Legs **Opened Sept. 28...", "Time and the Conways: *** 1/2".
+// Theater Life / ArtsinNY (David Sheward) review two to four shows per column this way.
+const FOOTER_ENTRY_RE = /([^\n*]{1,80}?):?\s?\*{1,5}(?:\s?(?:½|1[/⁄]2))?\s*(?=Opened|Through|Closed|Open|Until|Previews|Extended|Limited|[A-Z][a-z]{2,8}\.?\s?\d{1,2}\b)/g;
+
+const ALIAS_STOP = new Set(['The', 'And', 'From', 'With', 'Into', 'Over', 'When', 'What', 'This', 'That', 'Part', 'Musical', 'Play', 'Show', 'Broadway', 'Off-Broadway', 'Theater', 'Theatre', 'Story', 'World', 'Live', 'Love', 'Life', 'Night', 'Your', 'Some', 'Who', 'Have', 'Considered']);
+
+/**
+ * Shows a multi-show column lists in its own rating footer, read from the text alone, so
+ * it works when the other show is not in data/shows.json (Daddy Long Legs, Off-Broadway
+ * 2015). The text before a footer entry runs into captions and credits ("Photos: Joan
+ * MarcusDaddy Long Legs"), so a title is the longest trailing run of words that the article
+ * body also names; a long title also counts by its longest leading run ("For Colored
+ * Girls" of "For Colored Girls Who Have Considered Suicide/When the Rainbow Is Enuf").
+ * Each show also gets its short names: a capitalised title word of 4+ letters that no
+ * other listed show shares ("Body", "Heart", "Daddy"), which is how the critic refers back.
+ * Returns { shows: [{ title, names, words }], footerAt } or null when under two shows.
+ */
+function listedShows(text) {
+  const entries = [];
+  FOOTER_ENTRY_RE.lastIndex = 0;
+  let m;
+  while ((m = FOOTER_ENTRY_RE.exec(text)) !== null) entries.push({ at: m.index, raw: m[1] });
+  if (entries.length < 2) return null;
+  const footerAt = entries[0].at;
+  const body = text.slice(0, footerAt);
+  const inBody = (c) => c.length >= 4 && /^[A-Z0-9]/.test(c) && positionsOf(body, c, true).length > 0;
+  const shows = [];
+  for (const e of entries) {
+    const words = e.raw.trim().split(/[\s/]+/).filter(Boolean);
+    let suffix = null;
+    for (let k = 1; k <= words.length; k++) { const c = words.slice(-k).join(' '); if (inBody(c)) suffix = c; }
+    if (!suffix) continue;
+    const titleWords = words.slice(words.length - suffix.split(' ').length);
+    const names = [suffix];
+    // Leading runs (every length the body uses): of the whole entry when it is a clean title (no caption or credit glued on).
+    const lead = /[:.]|Photo/.test(e.raw) ? titleWords : words;
+    for (let k = lead.length - 1; k >= 2; k--) { const c = lead.slice(0, k).join(' '); if (inBody(c) && c !== suffix) names.push(c); }
+    if (shows.some((x) => x.title === suffix)) continue;
+    shows.push({ title: suffix, names, words: titleWords.map((w) => w.replace(/[^\p{L}\p{N}'-]+$/u, '').replace(/'s$/, '')).filter((w) => /^[A-Z][\p{L}'-]{3,}$/u.test(w) && !ALIAS_STOP.has(w)) });
+  }
+  if (shows.length < 2) return null;
+  const wordCount = new Map();
+  for (const sh of shows) for (const w of new Set(sh.words)) wordCount.set(w, (wordCount.get(w) || 0) + 1);
+  for (const sh of shows) sh.words = [...new Set(sh.words)].filter((w) => wordCount.get(w) === 1);
+  return { shows, footerAt };
 }
 
 let _defaultIndex = null;
@@ -161,7 +216,8 @@ function articleContext(data, show, index, ownKey) {
   const showId = (show && show.id) || data.showId || '';
   const hit = _articleCache.get(data);
   if (hit && hit.src === data.fullText && hit.showId === showId && hit.index === index) return hit;
-  const text = fold(data.fullText);
+  const textBreaks = fold(data.fullText);
+  const text = textBreaks.replace(/\n/g, ' ');
   const ownTitleLower = ownKey.toLowerCase();
   const reviewDate = toDateMs(data.publishDate || '');
   const others = [];
@@ -175,7 +231,7 @@ function articleContext(data, show, index, ownKey) {
       others.push(o);
     }
   }
-  const entry = { src: data.fullText, showId, index, text, others };
+  const entry = { src: data.fullText, showId, index, text, textBreaks, others };
   _articleCache.set(data, entry);
   return entry;
 }
@@ -185,15 +241,15 @@ function articleContext(data, show, index, ownKey) {
  * @param {{fullText?:string, publishDate?:string, showTitle?:string, showId?:string, isNonReview?:boolean}} data the review-texts record
  * @param {{id?:string,title?:string,cast?:any[],creativeTeam?:any[]}} show
  * @param {Array} [index] buildEvidenceIndex() of every show; defaults to data/shows.json
- * @returns {null | {rule:'other-show'|'before-show', detail:string}}
+ * @returns {null | {rule:'other-show'|'before-show'|'listed-other-show', detail:string}}
  */
 function quoteInOtherShowPassage(quote, data, show, index) {
   if (!quote || !data || typeof data.fullText !== 'string' || data.fullText.length < 400) return null;
   const title = (show && show.title) || data.showTitle;
   const ownKey = distinctiveTitle(title) || fold(title).trim();
   if (!ownKey) return null;
-  const { text, others } = articleContext(data, show, index, ownKey);
-  const q = stripWrap(quote);
+  const { text, textBreaks, others } = articleContext(data, show, index, ownKey);
+  const q = stripWrap(quote).replace(/\n/g, ' ');
   if (!q) return null;
   const qLower = q.toLowerCase();
 
@@ -233,6 +289,55 @@ function quoteInOtherShowPassage(quote, data, show, index) {
     }
   }
 
+  // --- Test 3 (BRO-9268): the column's own footer lists several shows, and the quote sits
+  // in another listed show's run. The Spring Awakening copy of a Sheward column showed
+  // "Fortunately, Megan McGinnis and Paul Alexander Nolan endow the two roles with wit..."
+  // from its Daddy Long Legs paragraphs; Test 1 never saw it because that show is not
+  // in shows.json. Needs no show index: the footer says which shows the column covers.
+  const listed = qStart >= 0 ? listedShows(textBreaks) : null;
+  if (listed && qStart < listed.footerAt && !quoteHasOwn) {
+    const ownHead = ownTitleLower.split(':')[0].trim();
+    const isOwn = (t) => {
+      const l = t.toLowerCase().replace(/^(?:the|a|an) /, '');
+      // Whole words only, as sameOrNestedTitle: "Rent" is not inside "The Parent Trap".
+      return sameOrNestedTitle(l, ownBare) || sameOrNestedTitle(l, ownTitleLower) || (ownHead.length >= 4 && ` ${l} `.startsWith(` ${ownHead} `));
+    };
+    const ownShows = listed.shows.filter((sh) => sh.names.some(isOwn));
+    const otherShows = listed.shows.filter((sh) => !ownShows.includes(sh));
+    // Titles match in any case; a single title word ("Body") only capitalised, as a name.
+    const ownTerms = ownShows.flatMap((sh) => sh.names);
+    if (ownHead.length >= 4) ownTerms.push(ownHead);
+    const ownWords = ownShows.flatMap((sh) => sh.words);
+    const quoteNamesOwn = ownTerms.some((t) => positionsOf(q, t, false).length) || ownWords.some((w) => positionsOf(q, w, true).length);
+    if (ownShows.length && otherShows.length && !quoteNamesOwn) {
+      const ownAll = [...own];
+      for (const t of ownTerms) ownAll.push(...positionsOf(text, t, false));
+      for (const w of ownWords) ownAll.push(...positionsOf(text, w, true));
+      const lastOwn = Math.max(-1, ...ownAll.filter((p) => p < qStart));
+      let between = null;
+      let betweenAt = -1;
+      for (const sh of otherShows) {
+        // A one-word alias at the start of a sentence ("Everybody", "King", "Actually") is
+        // ordinary prose as often as a title; mid-sentence and capitalised, it names the show.
+        const sentenceStart = (p) => p === 0 || /(?:^|[.!?]["'”’)]?)\s*$/.test(text.slice(Math.max(0, p - 3), p)) || /\n\s*$/.test(textBreaks.slice(Math.max(0, p - 2), p));
+        const hits = [
+          ...sh.names.flatMap((t) => positionsOf(text, t, true)),
+          ...sh.words.flatMap((w) => positionsOf(text, w, true).filter((p) => !sentenceStart(p))),
+        ];
+        for (const p of hits) if (p > lastOwn && p < qStart && p > betweenAt) { between = sh.title; betweenAt = p; }
+      }
+      // A long run without this show, or a new paragraph that opens on the other show
+      // (Sunday in the Park's last line, then "Meanwhile, Off-Broadway, ... Linda").
+      // The paragraph must open on the other show: a comparison later in this show's paragraph does not count.
+      const paraStart = textBreaks.lastIndexOf('\n', betweenAt) + 1;
+      const newParagraph = between && lastOwn >= 0 && paraStart > lastOwn && betweenAt - paraStart <= PARAGRAPH_LEAD_CHARS
+        && !textBreaks.slice(betweenAt, qStart).includes('\n');
+      if (between && (qStart - Math.max(lastOwn, 0) >= LISTED_RUN_CHARS || newParagraph)) {
+        return { rule: 'listed-other-show', detail: `in the ${between} part of a column whose footer lists ${listed.shows.map((sh) => sh.title).join(', ')}` };
+      }
+    }
+  }
+
   // --- Test 2: a news column or profile, quote far ahead of this show.
   if (data.isNonReview === true && qStart >= 0 && own.length && !quoteHasOwn) {
     const firstOwn = own[0];
@@ -244,6 +349,6 @@ function quoteInOtherShowPassage(quote, data, show, index) {
 }
 
 module.exports = {
-  quoteInOtherShowPassage, buildEvidenceIndex, loadDefaultIndex, lookupShow,
-  FAR_BEFORE_CHARS, SECTION_CHARS, WINDOW_DAYS,
+  quoteInOtherShowPassage, buildEvidenceIndex, loadDefaultIndex, lookupShow, listedShows,
+  FAR_BEFORE_CHARS, LISTED_RUN_CHARS, SECTION_CHARS, WINDOW_DAYS,
 };

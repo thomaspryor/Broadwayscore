@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-9268",
+  "planId": "9b4bb932-1692-45c9-b37e-726f5d61bdfe",
+  "status": "pending",
+  "createdAt": "2026-12-13T05:10:58.480Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Replace Theater Life pull quotes taken from another show's part of a multi-show column (Spring Awakening 2015 showed a Daddy Long Legs line; Waverly Gallery and Terms of My Surrender showed lines about the other shows)",
+    "steps": [
+      "spring-awakening-2015/theater-life--david-sheward.json: llmPullQuote",
+      "the-waverly-gallery-2018/theater-life--david-sheward.json: llmPullQuote",
+      "the-terms-of-my-surrender-2017/theater-life--david-sheward.json: llmPullQuote"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "spring-awakening-2015/theater-life--david-sheward.json",
+        "field": "llmPullQuote",
+        "oldValue": "Fortunately, Megan McGinnis and Paul Alexander Nolan endow the two roles with wit and rich voice, making this postcard-sized show bearable for an overlong two acts.",
+        "newValue": "Dialogue is either signed or projected onto Dane Lafferty's industrial nightmare of a set as words and signs meld and overlap through Arden's eloquent staging and Spencer Liff's poetic choreography.",
+        "description": "spring-awakening-2015/theater-life--david-sheward.json: llmPullQuote"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-waverly-gallery-2018/theater-life--david-sheward.json",
+        "field": "llmPullQuote",
+        "oldValue": "Parsifal fails to achieves its lofty ambitions of examining issues of art, sex, religion, and politics, settling for cheap sitcom laughs.",
+        "newValue": "The new production, deftly directed by Lila Neugebauer, also offers a memorable lead turn.",
+        "description": "the-waverly-gallery-2018/theater-life--david-sheward.json: llmPullQuote"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-terms-of-my-surrender-2017/theater-life--david-sheward.json",
+        "field": "llmPullQuote",
+        "oldValue": "Their resurgence in the Age of Trump makes the Signature Theater Company’s tandem revival of both works especially moving and relevant.",
+        "newValue": "Director Michael Mayer delivers a smooth, professional evening, with strong visual support from Andrew Lazaro’s projections and video design.",
+        "description": "the-terms-of-my-surrender-2017/theater-life--david-sheward.json: llmPullQuote"
+      }
+    ]
+  }
+}
