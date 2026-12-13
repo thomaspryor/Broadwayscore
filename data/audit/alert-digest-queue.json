@@ -489,6 +489,33 @@
     "queuedAt": "2026-12-13T01:14:08.523Z"
   },
   {
+    "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
+    "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
+    "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8710-publishdate. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49055684708",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49055684708"
+      }
+    ],
+    "queuedAt": "2026-12-13T02:42:29.003Z"
+  },
+  {
     "conditionKey": "feedback-outcomes:2026-12-13T02:39:02.449514+00:00",
     "title": "Feedback: 1 submission(s), all handled automatically",
     "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nA message with no show named — Not a problem report — a thank-you went back to the person who sent it.\n  They wrote: \"The search results dropdown can be difficult to navigate for shows that have a revival, or multiple revivals. The only differentiator in the search results is the theater name, and most people may not know the theater where a specific version of the show played. A more useful metric might be to put the year the show opened, then a user can quickly navigate to the result they are looking for. Alternatively (or additionally) adding a \"Revival\" tag in the results dropdown could help, similar to the\"",
