@@ -746,5 +746,36 @@
       }
     ],
     "queuedAt": "2026-12-13T04:45:07.987Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9266-mezzanine-text",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9266-mezzanine-text",
+    "description": "land.yml did not land land/bro-9266-mezzanine-text: the unit-tests-node gate went red at fdaa5fb743. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49069300845",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9266-mezzanine-text"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "fdaa5fb743a6573222c3ff462dab8bb64352f252"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49069300845"
+      }
+    ],
+    "queuedAt": "2026-12-13T05:06:39.384Z"
   }
 ]
