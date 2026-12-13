@@ -148,6 +148,8 @@ function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = 
     return { action: 'kept-locked', stamp: stampOf(d, row.cls, { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
   }
   if (row.cls === 'G') {
+    // lane-exempt: drops only a teaser while the same critic's full review stays counted (the CLI checks the twin is
+    // on the site first), so no critic leaves an opening-night lane
     return {
       action: 'exclude-teaser',
       edits: { isNonReview: true, isNonReviewReason: `${TEASER_REASON_PREFIX}teaser linking to the same critic's full review counted as ${row.twin}` },

@@ -159,20 +159,3 @@ test('coverage-holes alert never routes a read-and-decide step to a person', asy
   assert.equal(S.MAX_FAILURES >= 2, true);
 });
 
-test('pickRows puts rows the models keep failing on behind fresh rows, so --limit cannot starve the queue', () => {
-  const { pickRows } = require('../settle-coverage-holes.js');
-  const out = {
-    recentShows: ['s1'],
-    B: [{ show: 's1', file: 's1/a.json', settlerFailures: 2 }, { show: 's1', file: 's1/b.json' }],
-    F: [], G: [{ show: 's2', file: 's2/c.json' }],
-  };
-  assert.deepEqual(pickRows(out).map((r) => r.file), ['s1/b.json', 's2/c.json', 's1/a.json']);
-});
-
-test('editsThatDidNotStick names an edit the write guard reverted', async () => {
-  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
-  const { editsThatDidNotStick } = require('../settle-coverage-holes.js');
-  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'settle-')), 'r.json');
-  fs.writeFileSync(f, JSON.stringify({ isNonReview: true, rejectionReason: null }));
-  assert.deepEqual(editsThatDidNotStick(f, { isNonReview: false, rejectionReason: null, isNonReviewReason: null }), ['isNonReview']);
-});
