@@ -110,7 +110,8 @@ async function main() {
   }
   if (rows.length > LIMIT) console.log(`[settle-held-out] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
   console.log(`[settle-held-out] model spend ~$${totalUsd().toFixed(3)}`);
-  if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ apply: APPLY, results, usd: totalUsd() }, null, 2));
+  const reportPath = (process.argv.find((v) => v.startsWith('--json=')) || '').slice(7); // a run report, never a review file
+  if (reportPath) fs.writeFileSync(reportPath, JSON.stringify({ apply: APPLY, results, usd: totalUsd() }, null, 2));
   if (writeProblems) { console.error(`[settle-held-out] ${writeProblems} write(s) refused or reverted; see the lines above`); process.exitCode = 1; }
   if (process.env.GITHUB_STEP_SUMMARY) {
     const lines = results.map((x) => `- ${x.cls} ${x.file}: ${x.action}${x.votes ? ` (${x.votes})` : ''}`);

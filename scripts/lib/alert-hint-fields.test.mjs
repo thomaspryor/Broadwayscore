@@ -36,7 +36,8 @@ function scriptSources() {
 test('extractor finds the strict-audit-alerts hint fields (not vacuous)', () => {
   const source = fs.readFileSync(path.join(ROOT, 'scripts/lib/strict-audit-alerts.js'), 'utf8');
   const fields = new Set(extractHintFields(source).map((h) => h.field));
-  assert.ok(fields.has('heldOutFlagStands'), 'set heldOutFlagStands=true hint not extracted');
+  // BRO-9281: the cross-show and held-out alerts no longer tell anyone to set heldOutFlagStands (a model vote settles
+  // those rows), so only the remaining hints are pinned here; the heldOutFlagStands hint form is pinned below.
   assert.ok(fields.has('wrongProduction'), 'review-edit=<file>:wrongProduction hint not extracted');
   const via = fs.readFileSync(path.join(ROOT, 'scripts/lib/url-place-included-alert.js'), 'utf8');
   assert.ok(extractHintFields(via).some((h) => h.field === 'wrongProduction'), '"set <field> via a pending-fix plan" hint not extracted');
@@ -44,7 +45,10 @@ test('extractor finds the strict-audit-alerts hint fields (not vacuous)', () => 
 
 test('the repo scan reaches hints in top-level scripts/ CLIs too (not vacuous)', () => {
   const topLevel = scriptSources().filter((f) => path.dirname(f.file) === 'scripts');
-  assert.ok(topLevel.some((f) => extractHintFields(f.source).length > 0), 'no fix-plan hint found in any top-level script');
+  assert.ok(topLevel.length > 100, `only ${topLevel.length} top-level scripts scanned`);
+  // BRO-9281 removed the last real top-level hint (audit-cross-show-url-flags.js); a planted one must still be found.
+  const planted = [...topLevel, { file: 'scripts/planted-cli.js', source: "die(`fix it: node scripts/new-fix-plan.js --review-edit='x/y.json:notAnEditableField=true'`)" }];
+  assert.ok(findUnlistedHintFields(planted, REVIEW_TEXT_EDITABLE_FIELDS).some((b) => b.file === 'scripts/planted-cli.js'), 'a top-level CLI hint is not reached');
 });
 
 test('every field a fix-plan hint names is in REVIEW_TEXT_EDITABLE_FIELDS', () => {
@@ -58,7 +62,9 @@ test('every field a fix-plan hint names is in REVIEW_TEXT_EDITABLE_FIELDS', () =
 
 test('dropping heldOutFlagStands from the allowlist is caught (BRO-8265 regression)', () => {
   const without = REVIEW_TEXT_EDITABLE_FIELDS.filter((f) => f !== 'heldOutFlagStands');
-  const bad = findUnlistedHintFields(scriptSources(), without);
+  const src = [{ file: 'scripts/lib/strict-audit-alerts.js', source: "hint: 'If the flag is right, set heldOutFlagStands=true through a fix plan.'" }];
+  assert.ok(REVIEW_TEXT_EDITABLE_FIELDS.includes('heldOutFlagStands'));
+  const bad = findUnlistedHintFields(src, without);
   assert.ok(bad.some((b) => b.field === 'heldOutFlagStands' && b.file.endsWith('strict-audit-alerts.js')));
 });
 
