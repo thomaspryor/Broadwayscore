@@ -110,6 +110,9 @@ const searchShows = visibleShows.map(show => {
   // (my-shows import mismatches, 2026-07-14).
   if (show.openingDate) entry.od = show.openingDate;
   if (show.closingDate) entry.cd = show.closingDate;
+  // Revival flag so search results can tell productions of one title apart
+  // (reader feedback BRO-9287: theater name alone was the only clue).
+  if (show.isRevival) entry.rv = true;
 
   return entry;
 });
@@ -143,6 +146,7 @@ const archive = shows
     if (Array.isArray(show.akaTitles) && show.akaTitles.length) entry.akaTitles = show.akaTitles;
     const year = show.openingDate ? show.openingDate.slice(0, 4) : (show.id.match(/(\d{4})$/) || [])[1];
     if (year) entry.year = year;
+    if (show.isRevival) entry.rv = true;
     return entry;
   });
 const extraPath = path.join(outputDir, 'header-search-extra.json');
