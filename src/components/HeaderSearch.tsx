@@ -32,6 +32,25 @@ interface Show {
   castNames?: string;
   archived?: boolean;
   year?: string;
+  /** True for revivals (BRO-9287). */
+  rv?: boolean;
+}
+
+/** Title with the opening year beside it, so productions of one title can be
+ *  told apart at a glance (reader feedback, BRO-9287). The year never truncates. */
+function ResultTitle({ show, className }: { show: Show; className: string }) {
+  return (
+    <div className={`${className} flex items-baseline gap-1.5 min-w-0`}>
+      <span className="truncate">{show.title}</span>
+      {show.year && <span className="flex-shrink-0 font-normal text-gray-400">{show.year}</span>}
+    </div>
+  );
+}
+
+/** "Revival · Majestic Theatre" (either part may be missing). */
+function ResultPlace({ show }: { show: Show }) {
+  const text = [show.rv ? 'Revival' : null, show.venue].filter(Boolean).join(' · ');
+  return text ? <span className="truncate">{text}</span> : null;
 }
 
 export default function HeaderSearch() {
@@ -284,9 +303,9 @@ export default function HeaderSearch() {
                   <div className="w-10 h-10 rounded bg-white/10 flex-shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-white truncate">{show.title}</div>
+                  <ResultTitle show={show} className="text-sm font-medium text-white" />
                   <div className="text-xs text-gray-400 flex items-center gap-2">
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium
+                    <span className={`inline-flex flex-shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 rounded text-[10px] font-medium
                                     ${show.status === 'open' ? 'bg-green-500/20 text-green-400' :
                                       show.status === 'previews' ? 'bg-yellow-500/20 text-yellow-400' :
                                       show.status === 'upcoming' || show.status === 'announced' ? 'bg-blue-500/20 text-blue-400' :
@@ -296,7 +315,7 @@ export default function HeaderSearch() {
                        show.status === 'upcoming' ? 'Upcoming' :
                        show.status === 'announced' ? 'Announced' : 'Closed'}
                     </span>
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                    <span className={`inline-flex flex-shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${
                       market === 'opera' ? 'bg-indigo-500/20 text-indigo-400' :
                       market === 'west-end' ? 'bg-teal-500/20 text-teal-400' :
                       market === 'off-west-end' ? 'bg-violet-500/20 text-violet-400' :
@@ -312,7 +331,7 @@ export default function HeaderSearch() {
                        market === 'regional' ? getRegionalLabel(show) :
                        market === 'tour' ? 'Tour' : 'Broadway'}
                     </span>
-                    {show.venue ? <span className="truncate">{show.venue}</span> : show.year ? <span>{show.year}</span> : null}
+                    <ResultPlace show={show} />
                   </div>
                 </div>
               </button>
@@ -404,9 +423,9 @@ export default function HeaderSearch() {
                         <div className="w-12 h-12 rounded bg-white/10 flex-shrink-0" />
                       )}
                       <div className="flex-1 min-w-0 text-left">
-                        <div className="text-base font-medium text-white truncate">{show.title}</div>
+                        <ResultTitle show={show} className="text-base font-medium text-white" />
                         <div className="text-sm text-gray-400 flex items-center gap-2 mt-0.5">
-                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium
+                          <span className={`inline-flex flex-shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 rounded text-xs font-medium
                                           ${show.status === 'open' ? 'bg-green-500/20 text-green-400' :
                                             show.status === 'previews' ? 'bg-yellow-500/20 text-yellow-400' :
                                             show.status === 'upcoming' || show.status === 'announced' ? 'bg-blue-500/20 text-blue-400' :
@@ -417,15 +436,15 @@ export default function HeaderSearch() {
                              show.status === 'announced' ? 'Announced' : 'Closed'}
                           </span>
                           {show.category === 'west-end' && showsMarketBadge(show.category, show.type === 'opera') && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-teal-500/20 text-teal-400">West End</span>
+                            <span className="inline-flex flex-shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 rounded text-xs font-medium bg-teal-500/20 text-teal-400">West End</span>
                           )}
                           {show.category === 'off-west-end' && showsMarketBadge(show.category, show.type === 'opera') && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-violet-500/20 text-violet-400">Off-West End</span>
+                            <span className="inline-flex flex-shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 rounded text-xs font-medium bg-violet-500/20 text-violet-400">Off-West End</span>
                           )}
                           {show.category === 'off-broadway' && showsMarketBadge(show.category, show.type === 'opera') && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-indigo-500/20 text-indigo-400">Off-Bway</span>
+                            <span className="inline-flex flex-shrink-0 whitespace-nowrap items-center px-1.5 py-0.5 rounded text-xs font-medium bg-indigo-500/20 text-indigo-400">Off-Bway</span>
                           )}
-                          {show.venue ? <span className="truncate">{show.venue}</span> : show.year ? <span>{show.year}</span> : null}
+                          <ResultPlace show={show} />
                         </div>
                       </div>
                       <svg className="w-5 h-5 text-fg-muted flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
