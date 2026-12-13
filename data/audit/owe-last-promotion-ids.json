@@ -1,42 +1,6 @@
 {
-  "generatedAt": "2026-12-12T07:48:20.193Z",
-  "promoted": [
-    {
-      "id": "chickadee-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
-    },
-    {
-      "id": "aladdin-off-west-end-2027",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": "https://lyric.co.uk/whats-on/"
-    },
-    {
-      "id": "an-evening-with-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
-    },
-    {
-      "id": "clean-breaks-big-night-out-3-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
-    },
-    {
-      "id": "intimacy-off-west-end-2027",
-      "source": "venue-page:park-theatre",
-      "sourceUrl": "https://parktheatre.co.uk/whats-on/"
-    },
-    {
-      "id": "happy-days-off-west-end-2027",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": "https://lyric.co.uk/whats-on/"
-    },
-    {
-      "id": "first-notes-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
-    }
-  ],
+  "generatedAt": "2026-12-13T06:02:22.653Z",
+  "promoted": [],
   "rejected": [
     {
       "title": "Desire Under the Elms",
@@ -109,14 +73,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as jack-and-the-beanstalk-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Nice N' Spiky Presents Milton Jones",
-      "venue": "Theatre Royal Stratford East",
-      "source": "venue-page:theatre-royal-stratford-east",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-12-09))"
     },
     {
       "title": "Noises Off",
@@ -229,14 +185,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as speculations-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Jeremy Irons Reads Ts Eliots Masterpiece Four Quartets",
-      "venue": "Marylebone Theatre",
-      "source": "venue-page:marylebone-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as jeremy-irons-reads-ts-eliots-masterpiece-four-quartets-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "The Matchgirl Passion",
@@ -415,12 +363,12 @@
       "reason": "already in shows.json as the-radium-girls-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Garry Starr Classic Penguins",
+      "title": "Feeling Afraid",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
+      "kind": "skip-retired",
+      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
     },
     {
       "title": "A Homo Alone 2 Yikes We Did It Again",
@@ -431,12 +379,28 @@
       "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
     },
     {
-      "title": "Feeling Afraid",
+      "title": "Garry Starr Classic Penguins",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
-      "kind": "skip-retired",
-      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
+    },
+    {
+      "title": "An Evening With",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as an-evening-with-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "First Notes",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as first-notes-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "An Ode To The Casting Director",
@@ -469,6 +433,22 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as in-pieces-2-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Chickadee",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as chickadee-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Clean Breaks Big Night Out 3",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as clean-breaks-big-night-out-3-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Ballad Lines",
@@ -847,14 +827,6 @@
       "reason": "already in shows.json as born-yesterday-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Counterminers",
-      "venue": "King's Head Theatre",
-      "source": "venue-page:king-s-head-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-12-08))"
-    },
-    {
       "title": "Diana: The Untold and Untrue Story",
       "venue": "King's Head Theatre",
       "source": "venue-page:king-s-head-theatre",
@@ -951,6 +923,14 @@
       "reason": "already in shows.json as thinking-drinkers-great-british-pub-ride-off-west-end-2027 (normalized-equal)"
     },
     {
+      "title": "Aladdin",
+      "venue": "Lyric Hammersmith",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as aladdin-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "Before the Coffee Gets Cold",
       "venue": "Lyric Hammersmith",
       "source": "venue-page:lyric-hammersmith",
@@ -989,6 +969,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as father-christmas-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Happy Days",
+      "venue": "Lyric Hammersmith",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as happy-days-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "Hare & Tortoise",
@@ -1088,6 +1076,30 @@
     },
     {
       "title": "YL: BBCF: Black British Classical Foundation Youth Choir [SPRING 2027]",
+      "venue": "Lyric Hammersmith",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
+    },
+    {
+      "title": "YL: NEBT: Childrens Ballet - Beginners 1 (Ages 3-4) [SPRING 2027]",
+      "venue": "Lyric Hammersmith",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
+    },
+    {
+      "title": "YL: NEBT: Childrens Ballet - Beginners 2 (Ages 5 to 6) [SPRING 2027]",
+      "venue": "Lyric Hammersmith",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
+    },
+    {
+      "title": "YL: NEBT: Childrens Ballet - Beginners 2 (Ages 7 to 10) [SPRING 2027]",
       "venue": "Lyric Hammersmith",
       "source": "venue-page:lyric-hammersmith",
       "sourceUrl": null,
@@ -1245,6 +1257,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as mrs-macbeth-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Rebel Jam: A Gothic Cabaret",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-20))"
     },
     {
       "title": "Spinning Yarns",
@@ -1445,54 +1465,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Theatrical Props Furniture Sale",
-      "venue": "Menier Chocolate Factory",
-      "source": "venue-page:menier-chocolate-factory",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "Menier Chocolate Factory has a dated reader; an undated row staged there is not confirmed by its link page — dropped (discovery re-stages it with dates if the venue's listing carries it)"
-    },
-    {
-      "title": "One Man Two Guvnors",
-      "venue": "Menier Chocolate Factory",
-      "source": "venue-page:menier-chocolate-factory",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as one-man-two-guvnors-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "YL: NEBT: Childrens Ballet - Beginners 1 (Ages 3-4) [SPRING 2027]",
-      "venue": "Lyric Hammersmith",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
-    },
-    {
-      "title": "YL: NEBT: Childrens Ballet - Beginners 2 (Ages 5 to 6) [SPRING 2027]",
-      "venue": "Lyric Hammersmith",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
-    },
-    {
-      "title": "YL: NEBT: Childrens Ballet - Beginners 2 (Ages 7 to 10) [SPRING 2027]",
-      "venue": "Lyric Hammersmith",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
-    },
-    {
-      "title": "Rebel Jam: A Gothic Cabaret",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-20))"
     }
   ]
 }
