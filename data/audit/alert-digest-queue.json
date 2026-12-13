@@ -208,20 +208,6 @@
     "queuedAt": "2026-12-12T17:27:46.652Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:matthew-bournes-cinderella-off-west-end-2026",
-    "title": "Review gap — \"Matthew Bourne's Cinderella\" missing 2 cited review(s)",
-    "description": "Matthew Bourne's Cinderella (matthew-bournes-cinderella-off-west-end-2026): 2 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=matthew-bournes-cinderella-off-west-end-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-12T18:04:11.604Z"
-  },
-  {
     "conditionKey": "bd-circuit-breaker-web_unlocker2",
     "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (9 of last 14 days)",
     "description": "Zone web_unlocker2 billed 2597 requests today against a ceiling of 2450.\nBulk Bright Data calls are now skipped for the rest of the UTC day; opening-night flows keep their own allowance.\n27 show(s) are in an active opening window (tonight-focused) — bulk review collection for them is capped.\nTop attributed BD callers today: opening-night-poller.js (622), audit-show-review-gap.js (323), ingest-review-from-url.js (204).",
@@ -823,6 +809,20 @@
     "queuedAt": "2026-12-13T08:55:43.290Z"
   },
   {
+    "conditionKey": "review-gap:opening-window:matthew-bournes-cinderella-off-west-end-2026",
+    "title": "Review gap — \"Matthew Bourne's Cinderella\" missing 1 cited review(s)",
+    "description": "Matthew Bourne's Cinderella (matthew-bournes-cinderella-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=matthew-bournes-cinderella-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-13T14:17:02.766Z"
+  },
+  {
     "conditionKey": "t1-gaps:needs-manual-recovery",
     "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-13.",
     "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
@@ -834,20 +834,6 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-13T11:17:24.172Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-13.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-13T14:21:11.092Z"
+    "queuedAt": "2026-12-13T14:17:42.446Z"
   }
 ]

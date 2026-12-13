@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:18:33.721Z",
+  "generatedAt": "2026-12-13T14:21:30.266Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -173,12 +173,25 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1178,
+  "itemsScanned": 1151,
   "matchedGaps": 16,
   "possibleGaps": 8,
   "gaps": [
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/13/review-a-christmas-carol-continues/",
+      "headline": "REVIEW: A Christmas Carol Continues",
+      "publishDate": "2026-12-13"
+    },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
@@ -246,15 +259,6 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
-      "headline": null,
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -292,15 +296,6 @@
       "title": "The Conversation",
       "level": "matched",
       "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/11/in-conversation-with-caleb-barron-ellie-jay-cooper/",
-      "headline": "IN CONVERSATION WITH: Caleb Barron & Ellie Jay Cooper",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/12/in-conversation-with-tim-casson-2/",
       "headline": "IN CONVERSATION WITH: Tim Casson",
       "publishDate": "2026-12-12"
@@ -313,6 +308,15 @@
       "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
       "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren leads IMITATION OF LIFE, Joshua Henry co-stars in THE CONVERSATION",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-little-mermaid-regional-2026",
+      "title": "The Little Mermaid",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/13/review-the-little-mermaid-dark-after-hours/",
+      "headline": "REVIEW: The Little Mermaid: Dark After Hours",
+      "publishDate": "2026-12-13"
     },
     {
       "showId": "whos-holiday-regional-2026",
