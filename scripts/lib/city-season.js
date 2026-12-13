@@ -381,7 +381,7 @@ function buildShow(row, { id, hubSlug, hub, city, today }) {
     venue: sanitizeVenueForWrite(`${place}, ${row.city || city.defaultCity}, ${city.state}`),
     status: row.start > today ? 'upcoming' : 'open',
     // BRO-9052: BWW listing rows carry no type; use the shared emit musical list (Rent was typed play).
-    type: row.type === 'musical' || row.type === 'play' ? row.type : (/\b(cabaret|cinderella)\b/i.test(row.title) ? 'musical' : typeForTitle(row.title)),
+    type: row.type === 'musical' || row.type === 'play' ? row.type : typeForTitle(row.title),
     category: 'regional', market: 'regional',
     openingDate: row.start, openingDateSource: row.dateNote || row.source,
     closingDate: row.end, closingDateSource: row.dateNote || row.source,

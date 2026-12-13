@@ -163,5 +163,10 @@ test('buildShow: untyped row uses the shared musical title list', () => {
   assert.equal(build({ title: 'Little Shop of Horrors' }).type, 'musical');
   assert.equal(build({ title: 'Cinderella' }).type, 'musical');
   assert.equal(build({ title: 'King James' }).type, 'play');
+  assert.equal(build({ title: 'The 25th Annual Putnam County Spelling Bee' }).type, 'musical');
+  assert.equal(build({ title: 'Finding Neverland' }).type, 'musical');
+  assert.equal(build({ title: 'Cabaret' }).type, 'musical');
+  assert.equal(build({ title: 'Rent Control' }).type, 'play');
+  assert.equal(build({ title: 'School Girls; Or, The African Mean Girls Play' }).type, 'play');
   assert.equal(build({ title: 'Rent', type: 'play' }).type, 'play'); // a source-given type still wins
 });
