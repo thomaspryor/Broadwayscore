@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gap-accept-')));
+process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
 const SHOWS = path.join(TMP, 'shows.json');
 fs.writeFileSync(SHOWS, JSON.stringify([
   { id: 'joe-turners-come-and-gone-2026', title: "Joe Turner's Come and Gone", previewsStartDate: '2026-03-01', openingDate: '2026-03-15' },
@@ -793,4 +794,31 @@ test('buildAcceptanceContext judges a record against its FOLDER show, not a disa
   assert.equal(ctx.show.id, 'spies-west-end-2025');
   const d = acceptRecoveredText(existing, { rawText: GOOD.replace(/Joe Turner's Come and Gone/g, 'The Comedy About Spies'), pageDate: '2025-05-14' }, ctx);
   assert.notEqual(d.code, 'date_implausible');
+});
+
+test('BRO-9259: refuses the ticket pages, show hubs and cast-recording reviews link search filed as reviews', () => {
+  for (const u of [
+    'https://www.londontheatredirect.com/play/table-17-tickets',
+    'https://thecomedybureau.com/show/jena-friedman-motherfucker-in-nyc/2026-10-01/',
+    'https://didtheylikeit.com/shows/patriots/',
+    'https://www.broadwayworld.com/shows/White-Rabbit-Red-Rabbit-335177.html',
+    'https://www.sfgate.com/music/article/CD-Review-Promises-Promises-3181011.php',
+    'https://www.sfgate.com/music/article/Album-review-Pippin-Broadway-cast-recording-4673692.php',
+    'https://stageandcinema.com/2017/05/22/groundhog-day-cd/',
+    'https://dctheatrescene.com/2010/10/06/the-addams-family-cd-review',
+  ]) {
+    const d = acceptRecoveredText(base(), { rawText: GOOD, url: u }, ctx);
+    assert.equal(d.accept, false, u);
+    assert.equal(d.code, 'non_review_url', u);
+  }
+  // real review urls the broader canonical classifier would refuse stay accepted
+  for (const u of [
+    'https://www.wnyc.org/story/review-darkly-funny-hangmen-full-compelling-twists/',
+    'https://www.broadwayworld.com/westend/article/BWW-Review-PINOCCHIO-National-Theatre-20171214',
+    'https://behindtheencore.substack.com/p/the-family-album-review-a-beautiful',
+    'https://www.nytimes.com/2026/03/16/theater/joe-turners-review.html',
+  ]) {
+    const d = acceptRecoveredText(base({ url: u }), { rawText: GOOD, url: u }, ctx);
+    assert.notEqual(d.code, 'non_review_url', u);
+  }
 });

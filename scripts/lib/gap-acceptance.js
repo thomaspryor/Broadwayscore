@@ -30,6 +30,8 @@ const crypto = require('crypto');
 
 const TIER_RANK = { invalid: 0, stub: 1, excerpt: 2, truncated: 3, complete: 4 };
 const MIN_TEXT_CHARS = 300;
+// BRO-9259: classifyReviewUrl reasons that also hold for a recovery candidate (see acceptCandidate).
+const GAP_CANONICAL_REFUSALS = new Set(['ticketing-reseller', 'ticket-seller-product-page', 'show-hub']);
 const MIN_MATERIAL_GAIN_CHARS = 100;
 const MIN_MATERIAL_GAIN_FRAC = 0.03;
 const EXCERPT_IDENTITY_MIN = 0.5;
@@ -375,6 +377,15 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   {
     const nr = require('./serp-non-review-url');
     if (newUrl && (nr.isNonReviewUrl(newUrl) || nr.isNonReviewSectionUrl(newUrl))) return refuse('non_review_url', `url is not a review page: ${newUrl}`);
+    // BRO-9259: the canonical classifier's ticket-seller and show-hub rules (0 hits on the 52,853
+    // live review urls). Its other rules are built for links inside aggregator articles and refuse
+    // real reviews here (wnyc.org, BroadwayWorld article urls), so only these reasons are used.
+    if (newUrl) {
+      const npat = require('./non-review-url-patterns');
+      const v = npat.classifyReviewUrl(newUrl);
+      if (!v.ok && GAP_CANONICAL_REFUSALS.has(v.reason)) return refuse('non_review_url', `url is not a review page (${v.reason}): ${newUrl}`);
+      if (npat.isBwwShowHubUrl(newUrl)) return refuse('non_review_url', `url is a BroadwayWorld show page, not a review: ${newUrl}`);
+    }
   }
 
   // 2. Clean exactly once, the same way for every route.

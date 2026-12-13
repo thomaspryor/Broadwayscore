@@ -12,6 +12,12 @@ const NON_REVIEW_HOSTS = /(^|\.)(letterboxd\.com|goodreads\.com|imdb\.com|rotten
 // "broadcasting" / "to-tourism" must not match.
 const ANNOUNCEMENT = /(^|[/-])(announces?|announced|cast-revealed|tickets-on-sale|on-sale-now|full-details|returns-as|to-tour|uk-tour)($|[/-])/i;
 
+// BRO-9259: a cast-recording (CD / album) review is about the record, not the staging. It says
+// "review", so it must be caught before the review-word escape below. Gap recovery's link search
+// filed four (SFGate CD-Review-Promises-Promises, Album-review-Pippin..., stageandcinema
+// groundhog-day-cd). "album-review" only at a segment start: "the-family-album-review" is a show.
+const CAST_RECORDING = /(?:^|[/_-])cd[-_]reviews?(?:$|[/_.-])|(?:^|\/)album[-_]reviews?[-_]|cast[-_]recording|[/-]cd\/?$/i;
+
 function isNonReviewUrl(url) {
   let u;
   try { u = new URL(url); } catch { return false; }
@@ -20,6 +26,7 @@ function isNonReviewUrl(url) {
   let path = u.pathname;
   try { path = decodeURIComponent(path); } catch { /* keep the raw path on a bad % escape */ }
   path = path.toLowerCase();
+  if (CAST_RECORDING.test(path)) return true;
   if (/review|verdict|stars?\b/.test(path)) return false;
   return ANNOUNCEMENT.test(path);
 }
