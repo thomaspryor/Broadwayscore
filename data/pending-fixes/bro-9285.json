@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9285",
   "planId": "4e1ef7f3-8ae6-4caa-a8a8-40a166094351",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-13T22:50:20.511Z",
   "submitter": {
     "name": null,
@@ -29,5 +29,19 @@
         "reason": "Provisional venue-page row whose title came from a WordPress duplicate URL slug (in-pieces-2). It is the same Other Palace production as in-pieces-off-west-end-2027 (Joey Contreras's In Pieces, Feb-Mar 2027)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-13T23:27:04.612Z",
+  "results": [
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled dickens-christmas-off-west-end-2026: \"Dickens' Christmas\" -> \"A Dickens of a Christmas\""
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired in-pieces-2-off-west-end-2026 (\"In Pieces 2\" @ The Other Palace)"
+    }
+  ],
+  "executedIn": "ci"
 }
