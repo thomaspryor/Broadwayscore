@@ -13,7 +13,7 @@ const store = require('./audience-text-store.js');
 const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./theatr-comments.js');
 const { selectShows, oldestFirst, describeFields, collectBroadwayCom } = require('../collect-audience-text.js');
 
-const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'atext-'));
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 // Shapes as returned by each API (Dec 2026).
 const SHOW_SCORE_ROW = {
@@ -32,7 +32,7 @@ const BWAY_COM_REVIEW = {
   name: 'Thought provoking', reviewBody: 'Smart and tense all the way.', reviewRating: { ratingValue: 4.5, bestRating: 5 },
 };
 
-test('normalizers keep text, rating, date and never an author', () => {
+test('normalizers keep text, rating, date and never an author', (t) => {
   const ss = store.normalizeShowScore(SHOW_SCORE_ROW);
   assert.deepEqual(ss, { id: 'survey-1', rating: 90, date: '2026-12-13T02:29:40.493Z', text: 'Loved the second act a lot.', title: null, tags: ['Funny', 'Moving'] });
   const th = store.normalizeTheatr(THEATR_ROW);
@@ -52,7 +52,7 @@ test('normalizers keep text, rating, date and never an author', () => {
   }
 });
 
-test('normalizers drop rows that are not usable reviews', () => {
+test('normalizers drop rows that are not usable reviews', (t) => {
   assert.equal(store.normalizeShowScore({ ...SHOW_SCORE_ROW, comment: '' }), null, 'rating only');
   assert.equal(store.normalizeTheatr({ ...THEATR_ROW, rootId: '9' }), null, 'reply');
   assert.equal(store.normalizeTheatr({ ...THEATR_ROW, deleted: 1 }), null, 'deleted');
@@ -61,7 +61,7 @@ test('normalizers drop rows that are not usable reviews', () => {
   assert.equal(store.normalizeMezzanine({ objectId: 'm2', notes: 'secret', isPrivate: true }), null, 'private entry');
 });
 
-test('JSON-LD reviews and the Show Score id are read from page HTML', () => {
+test('JSON-LD reviews and the Show Score id are read from page HTML', (t) => {
   const html = `<script type="application/ld+json">{"@type":"Product","aggregateRating":{"ratingValue":"4.6"},"review":[${JSON.stringify(BWAY_COM_REVIEW)}]}</script>
     <script type="application/ld+json">not json</script><div show-id='11595'></div>`;
   assert.equal(store.extractJsonLdReviews(html).length, 1);
@@ -69,15 +69,15 @@ test('JSON-LD reviews and the Show Score id are read from page HTML', () => {
   assert.equal(store.extractShowScoreId('<div></div>'), null);
 });
 
-test('resolveTextDir writes only to the private checkout or an explicit dir', () => {
+test('resolveTextDir writes only to the private checkout or an explicit dir', (t) => {
   assert.equal(store.resolveTextDir({}, () => false), null);
   assert.equal(store.resolveTextDir({ AUDIENCE_TEXT_DIR: '/x' }, () => false), '/x');
   assert.equal(store.resolveTextDir({ AUDIENCE_TEXT_DISABLED: '1', AUDIENCE_TEXT_DIR: '/x' }, () => true), null);
   assert.equal(store.resolveTextDir({}, (p) => p === '/tmp/core-data-checkout/.git'), '/tmp/core-data-checkout/audience-text');
 });
 
-test('writeShowText merges, dedupes, sorts newest first and caps', () => {
-  const dir = tmpDir();
+test('writeShowText merges, dedupes, sorts newest first and caps', (t) => {
+  const dir = makeTmpDir(t, 'atext-');
   const mk = (id, d) => ({ id, rating: null, date: `2026-12-${d}T00:00:00.000Z`, text: `t${id}`, title: null });
   let r = store.writeShowText(dir, 'theatr', 'show-2026', [mk('a', '01'), mk('b', '02')], { complete: false, resumePage: 3 }, { cap: 3 });
   assert.deepEqual(r, { added: 2, total: 2 });
@@ -101,7 +101,7 @@ function fakeSource(n, size) {
   };
 }
 
-test('collectPaged: first run walks to the end and marks complete', async () => {
+test('collectPaged: first run walks to the end and marks complete', async (t) => {
   const src = fakeSource(23, 10);
   const res = await store.collectPaged({ fetchPage: src.fetchPage, knownIds: [], cap: 300 });
   assert.equal(res.rows.length, 23);
@@ -111,9 +111,9 @@ test('collectPaged: first run walks to the end and marks complete', async () => 
 
 test('collectPaged: stops at the deadline and resumes from the saved page', async () => {
   const src = fakeSource(50, 10);
-  let t = 0;
-  const now = () => t;
-  const first = await store.collectPaged({ fetchPage: async (p) => { t += 1; return src.fetchPage(p); }, knownIds: [], cap: 300, deadline: 1.5, now });
+  let clock = 0;
+  const now = () => clock;
+  const first = await store.collectPaged({ fetchPage: async (p) => { clock += 1; return src.fetchPage(p); }, knownIds: [], cap: 300, deadline: 1.5, now });
   assert.equal(first.complete, false);
   assert.equal(first.rows.length, 20);
   assert.equal(first.resumePage, 3);
@@ -128,7 +128,7 @@ test('collectPaged: stops at the deadline and resumes from the saved page', asyn
   assert.equal(second.complete, true);
 });
 
-test('collectPaged: a complete set only reads until it meets a known review', async () => {
+test('collectPaged: a complete set only reads until it meets a known review', async (t) => {
   const src = fakeSource(40, 10);
   const known = src.all.slice(5).map(r => r.id); // r0..r4 are new
   const res = await store.collectPaged({ fetchPage: src.fetchPage, knownIds: known, storedCount: 35, complete: true, cap: 300 });
@@ -136,21 +136,21 @@ test('collectPaged: a complete set only reads until it meets a known review', as
   assert.equal(src.calls, 1);
 });
 
-test('collectPaged: stops once the cap is reached', async () => {
+test('collectPaged: stops once the cap is reached', async (t) => {
   const src = fakeSource(500, 50);
   const res = await store.collectPaged({ fetchPage: src.fetchPage, knownIds: [], cap: 120 });
   assert.ok(res.rows.length >= 120 && res.rows.length <= 150);
   assert.equal(res.complete, true);
 });
 
-test('Theatr text is never collected on a dry run or without a private dir', () => {
+test('Theatr text is never collected on a dry run or without a private dir', (t) => {
   assert.equal(theatrTextPlan({ dryRun: true, env: { AUDIENCE_TEXT_DIR: '/x' } }).collect, false);
   assert.equal(theatrTextPlan({ dryRun: false, env: {}, exists: () => false }).collect, false);
   assert.deepEqual(theatrTextPlan({ dryRun: false, env: { AUDIENCE_TEXT_DIR: '/x' } }), { collect: true, dir: '/x' });
 });
 
-test('collectTheatrText writes comments, skips replies, and survives a failing show', async () => {
-  const dir = tmpDir();
+test('collectTheatrText writes comments, skips replies, and survives a failing show', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
   const page1 = [THEATR_ROW, { ...THEATR_ROW, id: '204', rootId: '203' }, { ...THEATR_ROW, id: '205', uploadedAt: '2026-03-01T00:00:00Z' }];
   const request = async (url, opts) => {
     assert.match(url, /comments\/query$/);
@@ -173,7 +173,7 @@ test('collectTheatrText writes comments, skips replies, and survives a failing s
   assert.ok(!JSON.stringify(doc).includes('Jed'));
 });
 
-test('orderForText and selectShows put running shows first', () => {
+test('orderForText and selectShows put running shows first', (t) => {
   const m = [{ show: { status: 'closed' } }, { show: { status: 'previews' } }, { show: { status: 'open' } }];
   assert.deepEqual(orderForText(m).map(x => x.show.status), ['open', 'previews', 'closed']);
   const shows = [
@@ -189,7 +189,7 @@ test('orderForText and selectShows put running shows first', () => {
   assert.deepEqual(selectShows(shows, { only: ['old'], now }).map(s => s.id), ['old']);
 });
 
-test('the Mezzanine probe reports field names and types, never values', () => {
+test('the Mezzanine probe reports field names and types, never values', (t) => {
   const out = describeFields([{ objectId: 'x1', notes: 'my private thoughts', rating: 4, user: { __type: 'Pointer', objectId: 'u' } }]);
   assert.deepEqual(out.notes, { type: 'string', filled: 1, maxLen: 19 });
   assert.equal(out.user.type, 'Pointer');
@@ -199,7 +199,7 @@ test('the Mezzanine probe reports field names and types, never values', () => {
 
 // ---- Review fixes (ship-check, BRO-9266) ----
 
-test('pages of rating-only reviews are not the end and do not count toward the cap', async () => {
+test('pages of rating-only reviews are not the end and do not count toward the cap', async (t) => {
   // 280 stored; pages 2-4 hold only rating-only reviews (rows [] but more: true); page 5 has 10 real ones.
   const known = Array.from({ length: 280 }, (_, i) => `k${i}`);
   const pagesSeen = [];
@@ -217,7 +217,7 @@ test('pages of rating-only reviews are not the end and do not count toward the c
   assert.equal(res.complete, true);
 });
 
-test('a page error keeps what was collected and resumes at the failed page', async () => {
+test('a page error keeps what was collected and resumes at the failed page', async (t) => {
   const fetchPage = async (p) => {
     if (p <= 3) return { rows: [{ id: `p${p}a` }, { id: `p${p}b` }], more: true };
     throw new Error('HTTP 500');
@@ -230,15 +230,15 @@ test('a page error keeps what was collected and resumes at the failed page', asy
   await assert.rejects(store.collectPaged({ fetchPage: async () => { throw new Error('down'); }, knownIds: [] }), /down/);
 });
 
-test('a source that ignores the page number does not loop to maxPages', async () => {
+test('a source that ignores the page number does not loop to maxPages', async (t) => {
   let calls = 0;
   const res = await store.collectPaged({ fetchPage: async () => { calls++; return { rows: [{ id: 'a' }, { id: 'b' }], more: true }; }, knownIds: [], cap: 300 });
   assert.equal(calls, 2);
   assert.equal(res.rows.length, 2);
 });
 
-test('writeShowText clears resumePage when told null, and replace drops the old reviews', () => {
-  const dir = tmpDir();
+test('writeShowText clears resumePage when told null, and replace drops the old reviews', (t) => {
+  const dir = makeTmpDir(t, 'atext-');
   const mk = (id) => ({ id, rating: null, date: '2026-12-01T00:00:00.000Z', text: 'x', title: null });
   store.writeShowText(dir, 'show-score', 'a-2026', [mk('1')], { complete: false, resumePage: 7, sourceRef: { url: 'old' } });
   store.writeShowText(dir, 'show-score', 'a-2026', [], { complete: true, resumePage: null });
@@ -249,8 +249,8 @@ test('writeShowText clears resumePage when told null, and replace drops the old 
   assert.equal(store.readShowText(null, 'show-score', 'a-2026'), null, 'dry run without a dir reads nothing');
 });
 
-test('Theatr: a 200 without a records array is an error, and the budget leaves room for the token save', async () => {
-  const dir = tmpDir();
+test('Theatr: a 200 without a records array is an error, and the budget leaves room for the token save', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
   const sum = await collectTheatrText({
     request: async () => ({ status: 200, data: { success: false, message: 'expired' } }),
     authHeaders: () => ({}), dir, sleep: async () => {}, log: () => {},
@@ -267,10 +267,10 @@ test('Theatr: a 200 without a records array is an error, and the budget leaves r
   assert.equal(none.shows, 0);
 });
 
-test('least recently collected shows go first, so a budget stop rotates', () => {
+test('least recently collected shows go first, so a budget stop rotates', (t) => {
   const at = { a: '2026-12-01', b: null, c: '2026-11-01' };
   assert.deepEqual(oldestFirst(['a', 'b', 'c'], (x) => at[x]), ['b', 'c', 'a']);
-  const dir = tmpDir();
+  const dir = makeTmpDir(t, 'atext-');
   store.writeShowText(dir, 'theatr', 'old-2026', [], {}, { now: new Date('2026-11-01T00:00:00Z') });
   store.writeShowText(dir, 'theatr', 'new-2026', [], {}, { now: new Date('2026-12-01T00:00:00Z') });
   const m = [
@@ -280,8 +280,8 @@ test('least recently collected shows go first, so a budget stop rotates', () => 
   assert.deepEqual(orderForText(m, dir).map(x => x.show.id), ['never-2026', 'old-2026', 'new-2026', 'closed-2020']);
 });
 
-test('Broadway.com: a blocked page is an error, a changed URL starts fresh, blank ratings stay null', async () => {
-  const dir = tmpDir();
+test('Broadway.com: a blocked page is an error, a changed URL starts fresh, blank ratings stay null', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
   const ctx = (html, url = 'https://www.broadway.com/shows/x/') => ({ dir, cap: 300, dryRun: false, fetchPage: async () => html, buzz: { 'x-2026': { sources: { broadwayCom: { url, reviewCount: 5 } } } } });
   const show = { id: 'x-2026' };
   await assert.rejects(collectBroadwayCom(show, ctx('<html><title>Client Challenge</title></html>')), /no review data/);
