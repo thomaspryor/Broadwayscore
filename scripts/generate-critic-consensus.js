@@ -29,9 +29,9 @@ import { requestWithRefusalRetry, REFUSAL_RETRY_EXCERPT_CHARS } from './lib/crit
 // cancelling each other (56 of 58 lost on 2026-10-04).
 import { parseShowListArg, describeShowFilter } from './lib/parse-show-list-arg.js';
 import reviewNormalization from './lib/review-normalization.js';
+const { normalizeOutlet } = reviewNormalization;
 import stripMd from './lib/strip-inline-markdown.js';
 const { stripInlineMarkdown } = stripMd;
-const { normalizeOutlet } = reviewNormalization;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
