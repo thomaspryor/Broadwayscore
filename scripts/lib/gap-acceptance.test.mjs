@@ -862,3 +862,14 @@ test('BRO-9269: when safeWriteReview keeps the old text, the provenance / flag t
   assert.ok(!onDisk.textRecoveryProvenance, 'no provenance for a text that is not on disk');
   assert.ok(!onDisk.fabricatedClearedReason);
 });
+
+test('BRO-9269: a relative BroadwayWorld url ("/article/...") is repaired to the absolute one on accept, never blanked (all-my-sons / mary-page-marlowe)', () => {
+  const rel = '/article/BWW-Review-JOE-TURNERS-COME-AND-GONE-20260316';
+  const abs = 'https://www.broadwayworld.com' + rel;
+  const c = candidateFile({ url: rel, outletId: 'broadwayworld', outlet: 'BroadwayWorld', dtliExcerpt: GOOD.slice(0, 240) });
+  const r = gate.recoverReviewText({ filePath: c.filePath, rawText: GOOD, url: abs, expectUrl: rel, labels: LABELS });
+  const onDisk = JSON.parse(fs.readFileSync(c.filePath, 'utf8'));
+  assert.equal(r.ok, true, `${r.code}: ${r.reason}`);
+  assert.equal(onDisk.url, abs, 'absolute url stored');
+  assert.equal(r.landedUrl, abs);
+});

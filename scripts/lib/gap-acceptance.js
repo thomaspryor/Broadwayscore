@@ -935,6 +935,12 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const decision = acceptRecoveredText(data, { rawText, url, headline, pageDate, pageByline }, ctx);
     // A trivial variant of a pinned url: same article, stored under the pinned url.
     const moveUrl = decision.urlChanged && !route.keepPinned;
+    // BRO-9269: a malformed stored url ('/article/...', 'hhttp://') whose deterministic repair
+    // is the fetched url is the same article (url-change-invariant: not a change), but it must
+    // still be STORED: kept as-is, the write guard blanks it and the text lands with no url
+    // (all-my-sons-west-end-2019 / mary-page-marlowe-west-end-2025 BWW, 2026-12-13).
+    const repairUrl = !moveUrl && !route.keepPinned && !!data.url && !/^https?:\/\//i.test(data.url)
+      && /^https?:\/\//i.test(url || '') && !decision.urlChanged;
     if (!decision.accept || dryRun) {
       return { ok: decision.accept, code: decision.code, reason: decision.reason, newLen: decision.cleanedText && decision.cleanedText.length, decision, dryRun };
     }
@@ -960,6 +966,9 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
       // backfills, rediscovery-candidate repair); a stale value must not survive
       // the move (and a delete would be copied back by merge-mode safeWriteReview).
       data.urlDiscoveryMethod = labels.urlDiscoveryMethod || labels.sourceMethod;
+    } else if (repairUrl) {
+      data.urlCorrectedFrom = data.url;
+      data.url = url;
     }
     // Verdicts judged on the saved error page being replaced go aside with a
     // breadcrumb (judged on the OLD body, so before it is overwritten); the new
@@ -995,7 +1004,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     }
     // The url this text must land under: an unlocked url edit merged in by the
     // write (review-field-edit) must not end up holding this text (Codex).
-    const storedUrl = moveUrl ? url : (data.url || null);
+    const storedUrl = (moveUrl || repairUrl) ? url : (data.url || null);
     const write = persistReviewViaSafeWrite(
       { filePath, data, trailingNewline: true },
       moveUrl ? { preserveUrlDerivedFields: require('./rediscovery-candidate').AGGREGATOR_FIELDS } : {},
