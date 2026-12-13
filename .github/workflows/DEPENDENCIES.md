@@ -352,7 +352,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | Secret | Used by (cross-repo writers) |
 |---|---|
 | `ALERT_TOKEN_SECRET` | 1 cross-repo writers (of 2 workflows using it): `data-health-check.yml` |
-| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 72 workflows using it) |
+| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 73 workflows using it) |
 | `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
@@ -382,13 +382,13 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID` | 2 cross-repo writers (of 3 workflows using it): `opening-night-broadcast.yml`, `sync-followers.yml` |
 | `FT_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
-| `GEMINI_API_KEY` | 34 cross-repo writers (of 52 workflows using it) |
+| `GEMINI_API_KEY` | 34 cross-repo writers (of 53 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
 | `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
 | `GITHUB_TOKEN` | 102 cross-repo writers (of 159 workflows using it) |
-| `GMAIL_CLIENT_ID` | 2 cross-repo writers (of 5 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
-| `GMAIL_CLIENT_SECRET` | 2 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
-| `GMAIL_REFRESH_TOKEN` | 2 cross-repo writers (of 3 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
+| `GMAIL_CLIENT_ID` | 2 cross-repo writers (of 6 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
+| `GMAIL_CLIENT_SECRET` | 2 cross-repo writers (of 5 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
+| `GMAIL_REFRESH_TOKEN` | 2 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 7 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
 | `GUARDIAN_API_KEY` | 12 cross-repo writers (of 14 workflows using it) |
 | `HTML_HANDOFF_PRIVATE_KEY` | 1 cross-repo writers (of 2 workflows using it): `execute-approved-fix.yml` |
@@ -411,7 +411,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 38 cross-repo writers (of 59 workflows using it) |
+| `OPENAI_API_KEY` | 38 cross-repo writers (of 60 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 75 cross-repo writers (of 165 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |

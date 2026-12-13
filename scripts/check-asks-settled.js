@@ -204,7 +204,8 @@ async function main() {
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
-  main().then((code) => process.exit(code), (e) => { console.error(e); process.exit(1); });
+  const { exitFlushed } = require('./lib/exit-flushed.js');
+  main().then((code) => exitFlushed(code), (e) => { console.error(e); exitFlushed(1); });
 }
 
 module.exports = { parseArgs, searchMail };
