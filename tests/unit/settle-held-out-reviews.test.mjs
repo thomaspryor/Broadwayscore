@@ -294,3 +294,43 @@ test('real write guard: a locked record keeps its kept-locked stamp (it never re
   assert.equal(written[S.STAMP].H.verdict, 'locked');
   assert.equal(written.wrongProduction, true);
 });
+
+// Every flag explainExclusion's nonReview rule reads (the 2026-12-13 backfill found 14 unanimous releases that did not
+// lift because only isNonReview was cleared). Each must lift through the real write guard and survive a stale writer.
+const NONREVIEW_VARIANTS = {
+  nonReviewFlag: { nonReviewFlag: true, nonReviewType: 'garbage_scrape' },
+  isNotReview: { isNotReview: true, isNotReviewReason: 'auto' },
+  allThree: { isNonReview: true, isNotReview: true, nonReviewFlag: true },
+};
+
+test('class guard: a nonReview release lifts every nonReview flag, through the real guard and a stale writer', async (t) => {
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const { safeWriteReview } = require('../../scripts/lib/review-write-guard.js');
+  const { reconcileProtectedFields } = require('../../scripts/lib/restore-protected-fields.js');
+  for (const [name, flags] of Object.entries(NONREVIEW_VARIANTS)) {
+    const dir = path.join(makeTmpDir(t, `held-out-nr-${name}-`), 'test-show-2025');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'nytimes--jane-critic.json');
+    const d = { ...base(), ...flags };
+    assert.equal(explainExclusion(d, show, file), 'nonReview', `${name}: fixture not held by nonReview`);
+    fs.writeFileSync(file, JSON.stringify(d, null, 2));
+    const r = await settleRecord({ cls: 'H' }, d, {
+      show, filePath: file, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+      castVote: async () => [{ model: 'a', verdict: 'review' }, { model: 'b', verdict: 'review' }, { model: 'c', verdict: 'review' }],
+    });
+    assert.match(r.action, /^release nonReview/, `${name}: ${r.action}`);
+    safeWriteReview(file, r.next);
+    const written = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(explainExclusion(written, show, file), null, `${name}: still excluded after the real write`);
+    const stale = JSON.parse(JSON.stringify(d));
+    reconcileProtectedFields(stale, written, written);
+    assert.equal(explainExclusion(stale, show, file), null, `${name}: a stale writer put it back (${explainExclusion(stale, show, file)})`);
+  }
+});
+
+test('nonReviewContent has no clear a fix plan may set, so the vote leaves it (kept-other-rule, never a failure)', () => {
+  const d = { ...base(), nonReviewContent: true };
+  assert.equal(explainExclusion(d, show, FP), 'nonReview');
+  assert.equal(S.releaseEdits('nonReview', d), null);
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { now: NOW }).action, 'kept-other-rule');
+});

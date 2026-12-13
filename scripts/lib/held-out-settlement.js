@@ -51,8 +51,14 @@ function releaseEdits(rule, d) {
     case 'wrongProduction': return { wrongProduction: false, wrongProductionManualClear: true };
     case 'wrongShow': return { wrongShow: false, wrongShowManualClear: true };
     case 'cvWrongArticleHighConfidence': return { wrongArticleManualClear: true };
-    case 'nonReview': return {
+    // explainExclusion's nonReview reads four flags (isNonReview, isNotReview, nonReviewFlag, nonReviewContent); clear
+    // each one the record carries, the way review-field-edit.js lets a fix plan (marker first, then the flag false).
+    // The backfill (2026-12-13) found 14 unanimous releases held by nonReviewFlag / isNotReview alone.
+    // nonReviewContent has no clear a fix plan may set (and the push restore would not keep one): not the vote's.
+    case 'nonReview': return d && d.nonReviewContent === true ? null : {
       isNonReview: false, isNonReviewReason: null, nonReviewManualClear: true,
+      ...(d && d.nonReviewFlag === true ? { nonReviewFlag: false } : {}),
+      ...(d && d.isNotReview === true ? { isNotReview: false, isNotReviewReason: null, isNotReviewManualClear: true } : {}),
       ...(d && d.rejectionReason === 'not_a_review' ? REJECTION_CLEAR : {}),
     };
     case 'rejectionReason': {

@@ -33,7 +33,12 @@ const { fresherTextWins } = require(path.join(__dirname, 'review-json-three-way-
 const { approvedFixStillBound } = require(path.join(__dirname, 'approved-fix-flag.js'));
 // Approved-fix fields whose review-field-edit writes nothing else, so re-applying the value alone
 // restores the whole fix (BRO-7131). Other stamped fields only get their stamp back.
-const REAPPLY_APPROVED_FIELDS = new Set(['isNonReview', 'isNonReviewReason', 'nonReviewManualClear']);
+// BRO-9281: nonReviewFlag and isNotReview(+Reason, +ManualClear) are the other flags explainExclusion's nonReview rule
+// reads; their edits are clear-only (review-field-edit.js) and write nothing else either.
+const REAPPLY_APPROVED_FIELDS = new Set([
+  'isNonReview', 'isNonReviewReason', 'nonReviewManualClear',
+  'nonReviewFlag', 'isNotReview', 'isNotReviewReason', 'isNotReviewManualClear',
+]);
 
 // Fields that must be preserved across rebases. Two categories:
 //   (a) MANUAL human corrections CI should never touch — see DoaS Apr 9-10
