@@ -265,5 +265,36 @@
     "testId": "tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers",
     "fields": [],
     "queuedAt": "2026-12-13T20:58:19.922Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-9034",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-9034",
+    "description": "land.yml did not land land/codex-bro-9034: the lint-workflows gate went red at 623946294f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49169510424",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-9034"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "623946294f73ae4bafffbea3b17917b0e298c2fb"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49169510424"
+      }
+    ],
+    "queuedAt": "2026-12-13T22:28:11.391Z"
   }
 ]
