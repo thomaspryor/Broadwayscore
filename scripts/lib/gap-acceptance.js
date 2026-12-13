@@ -191,10 +191,10 @@ function excerptOnlyQuoted(text, normExcerpt) {
 }
 
 /** A credit that names no person: "Unknown", "Uncredited", "Staff", "The Times". */
-function isGenericCritic(name, outlet) {
+function isGenericCritic(name) {
   const n = String(name || '').trim();
   if (!n || /^the\s/i.test(n)) return true;
-  try { return require('./critic-display-name').isPlaceholderCritic(n, outlet || null, null); } catch { return false; }
+  try { return require('./critic-display-name').isPlaceholderByline(n); } catch { return false; }
 }
 
 function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -321,7 +321,7 @@ function proveIdentity(existing, cleaned, newUrl, ctx) {
   // quotes: a weekly roundup quoting "senior editor Thom Geier" under "By Jason Clark", or a
   // reviews roundup greeting "Mark Kennedy, theater critic for the AP", named the critic too.
   // A generic credit ("Unknown", "Uncredited", "The Times") names no author to check: old rule.
-  const generic = isGenericCritic(existing.criticName, existing.outlet || existing.outletId);
+  const generic = isGenericCritic(existing.criticName);
   const bylineNames = !!surname && !!ctx.pageByline && nameWordIn(String(ctx.pageByline), surname);
   const named = !!surname && (generic ? stripMarks(cleaned).includes(stripMarks(surname)) : (nameWordIn(cleaned, surname) || bylineNames));
   const author = !named ? { ok: false } : generic ? { ok: true, via: 'generic credit, not checked' } : criticAuthorship(cleaned, surname, ctx.pageByline);

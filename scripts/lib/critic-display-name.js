@@ -737,6 +737,16 @@ function displayCriticName(raw, outlet, registryEntry) {
 }
 
 /** True when displayCriticName() would drop this byline. */
+/**
+ * Registry-free placeholder test: placeholder phrases ("Staff", "Unknown", desk names) and outlet names
+ * ("Time Out"). Reads only the outlet registry, never data/critic-registry.json, so pure gates can call it.
+ */
+function isPlaceholderByline(raw) {
+  const key = normalizeForCompare(String(raw || ''));
+  if (isPlaceholderPhrase(key)) return true;
+  return outletNameSet().has(key);
+}
+
 function isPlaceholderCritic(raw, outlet, registryEntry) {
   return displayCriticName(raw, outlet, registryEntry) === null;
 }
@@ -753,6 +763,7 @@ function _resetCaches() {
 module.exports = {
   displayCriticName,
   isPlaceholderCritic,
+  isPlaceholderByline,
   // Exposed for tests + S7-T2 consumers.
   PLACEHOLDER_BYLINES,
   CRITIC_NAME_FIXES,
