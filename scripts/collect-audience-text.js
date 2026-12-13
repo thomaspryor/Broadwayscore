@@ -228,6 +228,8 @@ async function main() {
     process.exit(1);
   }
 
+  // secret-optional: MEZZANINE_APP_ID only the --source=mezzanine step needs it
+  // secret-optional: MEZZANINE_SESSION_TOKEN only the --source=mezzanine step needs it
   if (opts.source === 'mezzanine' && !(process.env.MEZZANINE_APP_ID && process.env.MEZZANINE_SESSION_TOKEN)) {
     console.error('MEZZANINE_APP_ID and MEZZANINE_SESSION_TOKEN must be set.');
     process.exit(1);
