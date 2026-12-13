@@ -466,8 +466,24 @@ function hasFullerSecondary(showDir, primaryFileName, primaryData, { fileNames, 
  * forScoring checks eligibility before a score exists; publishing callers keep
  * requiring a valid score so a failed scoring attempt cannot drop the primary.
  */
+// BRO-9286: a primary filed 'complete' that holds well under half of the secondary's full text is a paywall teaser
+// misfiled as complete (Galileo 2026: the Daily News page gave a 628-char teaser, scored 70 at low confidence, while
+// the same Chris Jones review ran in full at the Chicago Tribune and scored 66; a session fixed it by hand).
+const THIN_PRIMARY_RATIO = 0.5;
+const THIN_PRIMARY_MIN_SECONDARY_CHARS = 3000;
+const bodyLen = (d) => String((d && d.fullText) || '').trim().length;
+/** Is this 'complete' primary only a teaser of the secondary's full text? Needs both bodies (false without them). */
+function isThinCompletePrimary(primaryData, sec) {
+  const sl = bodyLen(sec), pl = bodyLen(primaryData);
+  // A teaser is short in absolute terms too: a full 6k review never gives way to a 21k portal page (Rhinoceros 2026,
+  // boston-com vs newsbreak), however the ratio falls.
+  return pl < THIN_PRIMARY_MIN_SECONDARY_CHARS && sl >= THIN_PRIMARY_MIN_SECONDARY_CHARS && pl < sl * THIN_PRIMARY_RATIO;
+}
+
 function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNames, forScoring = false, show, readSecondary } = {}) {
-  if (!primaryData || !STUB_PRIMARY_TIERS.has(primaryData.contentTier) || primaryData.manualContentTier) return null;
+  if (!primaryData || primaryData.manualContentTier) return null;
+  const stubPrimary = STUB_PRIMARY_TIERS.has(primaryData.contentTier);
+  if (!stubPrimary && primaryData.contentTier !== 'complete') return null;
   const critic = primaryData.criticName;
   const ovr = marketPrimacyOverride(critic, show); // BRO-7957: the Daily News is the primary on a NYC-era show
   const config = ovr ? { primary: ovr.primary, secondary: ovr.secondary } : getSyndicationConfig(critic);
@@ -494,6 +510,7 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
     if (!sec) return null;
     if (sec.criticName && criticFileSlug(sec.criticName) !== criticFileSlug(critic)) return null;
     if (!(sec.contentTier === 'complete' && isLiveSyndicationPrimary(sec, secPath))) return null;
+    if (!stubPrimary && !isThinCompletePrimary(primaryData, sec)) return null;
     if (readSecondary) return typeof sec.assignedScore === 'number' ? secFiles[0] : null;
     const guards = require('./review-guards');
     if (!forScoring && !(typeof sec.assignedScore === 'number' && guards.hasValidScore(sec))) return null;
@@ -502,7 +519,7 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
 }
 
 module.exports = {
-  criticFileSlug, REVIEW_FILE_SUFFIX_RE, isPrimaryFileFor, isLiveSyndicationPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, findFullerSecondaryFile,
+  criticFileSlug, REVIEW_FILE_SUFFIX_RE, isPrimaryFileFor, isLiveSyndicationPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, findFullerSecondaryFile, isThinCompletePrimary,
   isSelfSyndicationPointer, isSyndicatedDuplicateActive,
   KNOWN_SYNDICATION_PAIRS, MARKET_PRIMACY_OVERRIDES, marketPrimacyOverride, PUBLISHING_GROUPS, SYNDICATION_PORTAL_OUTLETS, BYLINELESS_PORTAL_OUTLETS, isBylinelessPortalOutlet, portalRank, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, sameCriticOutletsFrom, getSyndicationPrimariesInDir, getSyndicationConfig, isSecondaryOutlet,
   getSyndicationPrimaries, isCrossOutletSyndicationPair, isRenameCollisionPair,

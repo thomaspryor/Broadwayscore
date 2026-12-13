@@ -121,3 +121,22 @@ test('multiple secondary copies do not enter the scoring queue behind a stub', (
   const fp = path.join(d, 'dctheatrescene--jonathan-mandell.json');
   assert.equal(isScoreable(read(d, path.basename(fp)), show, fp), false);
 });
+
+// BRO-9286: a 'complete' primary that is only a teaser of the secondary's full text (Galileo 2026: Daily News 628-char
+// paywall teaser vs the full Chicago Tribune copy; a session re-scored it by hand).
+const long = (n) => 'Test Show brings an excellent cast to the theater. The actors give the play emotional depth, and the direction keeps the stage alive. '.repeat(n);
+test('BRO-9286: a teaser primary filed complete yields to the full secondary', () => {
+  const d = mkdir({ contentTier: 'complete', fullText: long(8) }, { contentTier: 'complete', fullText: long(45) });
+  assert.equal(synd.hasFullerSecondary(d, 'nyt-theater--jonathan-mandell.json', read(d, 'nyt-theater--jonathan-mandell.json')), true);
+  assert.equal(guards.explainExclusion(read(d, 'nyt-theater--jonathan-mandell.json'), show, path.join(d, 'nyt-theater--jonathan-mandell.json')), 'knownSyndicationSecondary');
+  assert.notEqual(guards.explainExclusion(read(d, 'dctheatrescene--jonathan-mandell.json'), show, path.join(d, 'dctheatrescene--jonathan-mandell.json')), 'knownSyndicationSecondary');
+});
+
+test('BRO-9286: a full primary never yields to a much longer secondary (portal page junk), nor a thin secondary', () => {
+  const big = mkdir({ contentTier: 'complete', fullText: long(48) }, { contentTier: 'complete', fullText: long(160) });
+  assert.equal(synd.hasFullerSecondary(big, 'nyt-theater--jonathan-mandell.json', read(big, 'nyt-theater--jonathan-mandell.json')), false);
+  const thinSec = mkdir({ contentTier: 'complete', fullText: long(5) }, { contentTier: 'complete', fullText: long(15) });
+  assert.equal(synd.hasFullerSecondary(thinSec, 'nyt-theater--jonathan-mandell.json', read(thinSec, 'nyt-theater--jonathan-mandell.json')), false, 'secondary under 3000 chars is no proof of a teaser');
+  const manual = mkdir({ contentTier: 'complete', manualContentTier: true, fullText: long(8) }, { contentTier: 'complete', fullText: long(45) });
+  assert.equal(synd.hasFullerSecondary(manual, 'nyt-theater--jonathan-mandell.json', read(manual, 'nyt-theater--jonathan-mandell.json')), false, 'a hand-set tier stands');
+});
