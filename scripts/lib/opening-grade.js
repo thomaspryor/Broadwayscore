@@ -142,6 +142,12 @@ function isSweepCommit(c) {
 // (28+ text-gap commits in the 11-06..11-14 window alone). It is automation.
 const AUTOMATED_RECOVERY_SUBJECT = /^feat: gap-recovery driver (?:checkpoint \d+|final|adopt-orphans|after-error) - \d+ accepted\b/;
 function isAutomatedRecoveryCommit(c) { return AUTOMATED_RECOVERY_SUBJECT.test(String((c && c.subject) || '')); }
+// BRO-9286: gap-recovery-nightly.js step 4c (gap-close-corroborated.js --apply, BRO-8691) also commits under the
+// owner's git identity. It only stamps the corroboratedComplete breadcrumb on texts the pipeline already holds
+// (no review added, no text recovered), so it is neither hand work nor a first-pass miss. The Conversation
+// (2026-12-07) graded needed-hands on two of these nightly commits.
+const AUTOMATED_MAINTENANCE_SUBJECT = /^data: close \d+ \/ revoke \d+ corroborated-complete review texts \(BRO-8691\)$/;
+function isAutomatedMaintenanceCommit(c) { return AUTOMATED_MAINTENANCE_SUBJECT.test(String((c && c.subject) || '').trim()); }
 
 /** Embargo and hand-evidence window bounds for an opening (shared with grade-openings.js). */
 function openingWindow(show, pressNight) {
@@ -340,7 +346,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
 
   const signals = [];
   const bySha = new Map((commits || []).map((c) => [String(c.sha).slice(0, 8), c]));
-  const fixCommits = (commits || []).filter((c) => !isSweepCommit(c) && !isAutomatedRecoveryCommit(c));
+  const fixCommits = (commits || []).filter((c) => !isSweepCommit(c) && !isAutomatedRecoveryCommit(c) && !isAutomatedMaintenanceCommit(c));
   const recoveryCommits = (commits || []).filter(isAutomatedRecoveryCommit);
   const recoveryShas = new Set(recoveryCommits.map((c) => String(c.sha).slice(0, 8)));
   const seen = new Set();
@@ -381,6 +387,8 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     // only a checkpoint inside the pre-embargo grace is dropped; a later one stays a signal rather than vanishing.
     const lead = String(a.source || '').split(' ')[0];
     if (recoveryShas.has(lead)) continue;
+    if (AUTOMATED_MAINTENANCE_SUBJECT.test(String(a.source || '').replace(/^[0-9a-f]{8}\s+/, '').trim())) continue; // BRO-9286
+
     const aAt = toMs(a.at);
     if (!bySha.has(lead) && AUTOMATED_RECOVERY_SUBJECT.test(String(a.source || '').replace(/^[0-9a-f]{8}\s+/, '')) && aAt != null && aAt < embargoMs + SWEEP_GRACE_H * HOUR) continue;
     signals.push({ kind: 'press-night-log', at: a.at || null, outletId: a.outletId || null, cause: causeOfSubject(a.source), source: String(a.source || '').slice(0, 140) });
@@ -792,6 +800,6 @@ function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now
 }
 
 module.exports = {
-  MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, openingWindow,
+  MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, isAutomatedMaintenanceCommit, openingWindow,
   estimateEmbargoMs, selectOpenings, CAUSE_LABEL, causeOfFields, causeOfSubject, causeOfSignal, firstPassMisses, mergeMissHistory, MISS_HISTORY_DAYS, outletOfFile, causeSummary, pickPressNight, showsTouched, isExcludedFile, gradeOpening, gradeLine, summarize, tallyLine, renderOpeningGradesBlock, ATTACHED_REPORT_POINTER,
 };

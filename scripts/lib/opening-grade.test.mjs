@@ -403,3 +403,21 @@ test('BRO-7821: a sweep re-adding a path the first pass filed and the collector 
   const earlierSweep = { ...poller, subject: 'ingest: audit-aggregator-gap auto-ingested review-texts' };
   assert.ok((run([earlierSweep, rename, sweep]).sweepFinds || []).some((f) => f.source.startsWith('0dd29dda')));
 });
+
+test('BRO-9286: the nightly corroborated-complete closer is automation, not hand work (The Conversation 2026-12-07)', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../gap-close-corroborated.js', import.meta.url), 'utf8');
+  const m = src.match(/message: `(data: close [^`]*corroborated-complete[^`]*)`/);
+  assert.ok(m, 'closer commit message not found; update AUTOMATED_MAINTENANCE_SUBJECT');
+  const subject = m[1].replace(/\$\{[^}]+\}/g, '6');
+  assert.ok(og.isAutomatedMaintenanceCommit({ subject }), subject);
+  assert.ok(!og.isAutomatedMaintenanceCommit({ subject: 'data: close the Guardian review by hand' }));
+  const show = { id: 'the-conversation-off-broadway-2026', title: 'The Conversation', category: 'off-broadway', openingDate: '2026-12-07' };
+  const emb = og.estimateEmbargoMs(show.openingDate, show.category);
+  const at = new Date(emb + 48 * 3600000).toISOString();
+  const c = { sha: 'b4a2e777aaaa', author: 'Tom Pryor', email: 'owner@example.com', at, subject, files: [`${show.id}/the-100-word-review--unknown.json`] };
+  const g = og.gradeOpening({ show, files: [], commits: [c], nowMs: emb + 24 * 3600000 });
+  assert.ok(!(g.signals || []).some((s) => s.kind === 'hand-commit'), JSON.stringify(g.signals));
+  const hand = og.gradeOpening({ show, files: [], commits: [{ ...c, subject: 'fix: re-credit the 100 word review' }], nowMs: emb + 24 * 3600000 });
+  assert.ok((hand.signals || []).some((s) => s.kind === 'hand-commit'), 'a person\'s commit must still count');
+});
