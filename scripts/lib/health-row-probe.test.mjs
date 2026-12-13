@@ -336,3 +336,36 @@ test('findRowForTarget: Cron failed falls back to the same cron\'s Cron: row', (
   assert.equal(findRowForTarget(rows, 'Cron failed: Other'), undefined);
   assert.equal(findRowForTarget(rows, 'Something else'), undefined);
 });
+
+test('BRO-9199: digest-only unlanded row requires live evidence even for an old command', async () => {
+  const { UNLANDED_DIGEST_NAME } = require('./job-continuation.js');
+  const { rowAbsentCheckCmd } = require('./health-row-check-cmd.js');
+  assert.match(rowAbsentCheckCmd(UNLANDED_DIGEST_NAME), / --live$/);
+  const token = Buffer.from(UNLANDED_DIGEST_NAME).toString('base64url');
+  assert.equal(await checkMain(['node', 'check-health-row-absent.js', '--row-b64', token]), 3);
+});
+
+test('BRO-9199: live digest probe distinguishes failed, landed and unavailable ledgers', async () => {
+  const { UNLANDED_DIGEST_NAME } = require('./job-continuation.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unlanded-probe-'));
+  const audit = path.join(root, 'data', 'audit');
+  const nowMs = Date.parse('2026-12-13T12:00:00Z');
+  const opts = { root, nowMs, isStrandedShaLanded: () => false };
+  try {
+    assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'unknown');
+    fs.mkdirSync(audit, { recursive: true });
+    fs.writeFileSync(path.join(audit, 'reconcile-report.jsonl'), '');
+    const write = (event) => fs.writeFileSync(path.join(audit, 'dispatch-ledger.jsonl'), [
+      { ts: '2026-12-13T10:00:00Z', event: 'launch', taskId: 'linear:BRO-42', workspaceRef: 'headless:BRO-42' },
+      { ts: '2026-12-13T10:10:00Z', event, taskId: 'linear:BRO-42' },
+    ].map(JSON.stringify).join('\n'));
+    write('job-failed');
+    const failed = await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts);
+    assert.equal(failed.verdict, 'present');
+    assert.match(failed.matched.message, /BRO-42 \(failed\)/);
+    write('job-done');
+    assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'absent');
+    fs.writeFileSync(path.join(audit, 'reconcile-report.jsonl'), '{bad json');
+    assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'unknown');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

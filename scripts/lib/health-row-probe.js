@@ -163,8 +163,25 @@ function findRowForTarget(results, target) {
  *                 as a credential-skip placeholder: this environment cannot
  *                 verify it right now (see module header).
  */
-async function probeHealthRowLive(rowName) {
+async function probeHealthRowLive(rowName, options = {}) {
   const target = normalizeName(rowName);
+  const { UNLANDED_DIGEST_NAME, summarizeUnlandedJobs } = require('./job-continuation.js');
+  if (target === UNLANDED_DIGEST_NAME) {
+    const path = require('path');
+    const root = options.root || require('./repo-root.js').MAIN_REPO_ROOT;
+    const read = (name) => fs.readFileSync(path.join(root, 'data', 'audit', name), 'utf8')
+      .split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+    let matched = null;
+    try {
+      const entries = read('dispatch-ledger.jsonl');
+      const reportRows = read('reconcile-report.jsonl').slice(-20000);
+      const nowMs = options.nowMs ?? Date.now();
+      const isStrandedShaLanded = options.isStrandedShaLanded || require('./headless-unlanded-detection.js').makeStrandedLandedPredicate({ cwd: root });
+      const rate = require('./dispatch-health.js').computeJobLaneOutcomeRate(entries, { nowMs, windowDays: 1, isStrandedShaLanded });
+      matched = summarizeUnlandedJobs({ rate, reportRows, nowMs });
+    } catch { /* Missing or unreadable local evidence cannot prove a clean row. */ }
+    return { verdict: !matched ? 'unknown' : matched.status === 'ok' ? 'absent' : 'present', matched, writeAttempted: false, generatedAt: new Date().toISOString() };
+  }
   const { result: allResults, writeAttempted } = await withWritesDisabled(async () => {
     // Required inside the patched window (not at module top) so a future
     // caller that imports this file before any fs-writer runs still gets the

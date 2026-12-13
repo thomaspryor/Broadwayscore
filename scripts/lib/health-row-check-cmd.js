@@ -70,7 +70,13 @@ function rowMatchKey(name) {
 
 // Only the Mac can supply this row's complete evidence.
 function rowRequiresLive(name) {
-  return rowMatchKey(name) === 'Stuck pipeline items';
+  return new Set([
+    'Stuck pipeline items', require('./job-continuation.js').UNLANDED_DIGEST_NAME,
+    'Infra: disk space (this Mac)', 'Infra: /private/tmp (this Mac)',
+    'Infra: shared checkout depth', 'Dispatch: board targeting',
+    'Digest: content-invariant check', 'Autofix: daily canary',
+    'Dispatch health: dead-launch rate', 'Headless dispatch: success rate',
+  ]).has(rowMatchKey(name));
 }
 
 /**

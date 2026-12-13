@@ -225,7 +225,10 @@ function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3
   const stoppedShort = (rate && rate.stoppedShort) || 0;
   const ended = failed + stranded + stoppedShort;
   const counts = { failed, stranded, stoppedShort, ended, continued, gaveUp: gaveUp.size };
-  const base = `${ended} ended without landing (${failed} failed or timed out, ${stranded} stranded, ${stoppedShort} stopped short); ${continued} continued automatically`;
+  const ids = [['failedTaskIds', 'failed'], ['strandedTaskIds', 'stranded'], ['stoppedShortTaskIds', 'stopped short']]
+    .flatMap(([key, label]) => ((rate && rate[key]) || []).map((id) => `${String(id).replace(/^linear:/, '')} (${label})`))
+    .slice(0, 8);
+  const base = `${ended} ended without landing (${failed} failed or timed out, ${stranded} stranded, ${stoppedShort} stopped short)${ids.length ? `: ${ids.join(', ')}` : ''}; ${continued} continued automatically`;
   if (gaveUp.size) {
     const list = [...gaveUp].slice(0, 8).map(([t, why]) => `${String(t).replace(/^linear:/, '')} (${why})`).join(', ');
     return { name: UNLANDED_DIGEST_NAME, status: 'error', counts,

@@ -149,3 +149,28 @@ test('live-ledger check: a job acked as landed (landed-acked) is resolved, never
   const acked = { ts: at(30), event: 'landed-acked', taskId: T, jobId: 'j1' };
   assert.equal(plan([spawned('j1', 120), stranded, acked]).length, 0);
 });
+
+test('unlanded digest identifies failed, stranded and stopped-short tasks with a bounded list', () => {
+  const { summarizeUnlandedJobs } = require('../../scripts/lib/job-continuation.js');
+  const rate = { failed: 1, stranded: 1, stoppedShort: 1, failedTaskIds: ['linear:BRO-11'], strandedTaskIds: ['linear:BRO-12'], stoppedShortTaskIds: ['linear:BRO-13'] };
+  const row = summarizeUnlandedJobs({ rate, nowMs: Date.now() });
+  assert.equal(row.status, 'warn');
+  for (const id of ['BRO-11 (failed)', 'BRO-12 (stranded)', 'BRO-13 (stopped short)']) assert.ok(row.message.includes(id));
+  const many = summarizeUnlandedJobs({ rate: { failed: 9, failedTaskIds: Array.from({ length: 9 }, (_, i) => `linear:BRO-${i}`) }, nowMs: Date.now() });
+  assert.match(many.message, /BRO-7 \(failed\)/);
+  assert.doesNotMatch(many.message, /BRO-8 \(failed\)/);
+});
+
+test('unlanded row cannot be verified from a CI snapshot', async () => {
+  const { UNLANDED_DIGEST_NAME } = require('../../scripts/lib/job-continuation.js');
+  const { rowRequiresLive, rowAbsentCheckCmd } = require('../../scripts/lib/health-row-check-cmd.js');
+  const { probeHealthRowLive } = require('../../scripts/lib/health-row-probe.js');
+  assert.equal(rowRequiresLive(UNLANDED_DIGEST_NAME), true);
+  assert.match(rowAbsentCheckCmd(UNLANDED_DIGEST_NAME), / --live$/);
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unlanded-missing-'));
+  try { assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, { root })).verdict, 'unknown'); }
+  finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
