@@ -1,5 +1,15 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2026-12-11T09:57:27.732Z",
-  "staged": []
+  "updatedAt": "2026-12-13T20:58:19.167Z",
+  "staged": [
+    {
+      "outletId": "spotlight814",
+      "reason": "name-unresolved",
+      "domainHint": "spotlight814.com",
+      "reviewCount": 1,
+      "exampleShowId": "mrs-doubtfire-tour-2025",
+      "firstSeenAt": "2026-12-13T20:58:19.166Z",
+      "lastSeenAt": "2026-12-13T20:58:19.166Z"
+    }
+  ]
 }
