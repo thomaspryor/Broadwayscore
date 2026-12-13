@@ -1,101 +1,13 @@
 {
-  "generatedAt": "2026-12-13T03:42:08.280Z",
+  "generatedAt": "2026-12-13T05:28:04.055Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 402,
-  "clean": 397,
-  "defective": 5,
-  "byType": {
-    "score-drift": 3,
-    "missing-from-prod": 2
-  },
-  "shows": [
-    {
-      "showId": "elfton-regional-2026",
-      "title": "Elfton",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: stagescenela"
-        }
-      ],
-      "missingFromProd": [
-        "stagescenela"
-      ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2026-12-13T03:41:58.224Z"
-    },
-    {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "openingDate": null,
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: independent"
-        }
-      ],
-      "missingFromProd": [
-        "independent"
-      ],
-      "localCount": 23,
-      "deployedCount": 22,
-      "firstDefectAt": "2026-12-13T03:41:58.224Z"
-    },
-    {
-      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-11-21",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 73.78 vs local 73.56 (Δ0.22)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 21,
-      "deployedCount": 21,
-      "firstDefectAt": "2026-12-13T03:41:58.224Z"
-    },
-    {
-      "showId": "a-christmas-carol-off-broadway-2026",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 82.38 vs local 82.19 (Δ0.19)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-13T03:41:58.224Z"
-    },
-    {
-      "showId": "wicked-2003",
-      "title": "Wicked",
-      "openingDate": "2003-10-30",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 63.63 vs local 63.78 (Δ0.15)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 22,
-      "deployedCount": 22,
-      "firstDefectAt": "2026-12-13T03:41:58.224Z"
-    }
-  ],
+  "checked": 404,
+  "clean": 404,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
