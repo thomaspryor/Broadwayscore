@@ -477,7 +477,7 @@ function isThinCompletePrimary(primaryData, sec) {
   const sl = bodyLen(sec), pl = bodyLen(primaryData);
   // A teaser is short in absolute terms too: a full 6k review never gives way to a 21k portal page (Rhinoceros 2026,
   // boston-com vs newsbreak), however the ratio falls.
-  return pl < THIN_PRIMARY_MIN_SECONDARY_CHARS && sl >= THIN_PRIMARY_MIN_SECONDARY_CHARS && pl < sl * THIN_PRIMARY_RATIO;
+  return pl > 0 && pl < THIN_PRIMARY_MIN_SECONDARY_CHARS && sl >= THIN_PRIMARY_MIN_SECONDARY_CHARS && pl < sl * THIN_PRIMARY_RATIO;
 }
 
 function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNames, forScoring = false, show, readSecondary } = {}) {

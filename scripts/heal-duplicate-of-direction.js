@@ -44,6 +44,7 @@ Options:
   --json         machine-readable report
   --fix          repair in place
   --show=ID      scope to a single show directory
+  --same-url-only  only pairs on the same canonical URL whose winner points nowhere else (the rebuild's daily sweep)
 `;
 
 const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
@@ -53,6 +54,7 @@ const args = process.argv.slice(2);
 const FIX = args.includes('--fix');
 const JSON_OUT = args.includes('--json');
 const showArg = args.find((a) => a.startsWith('--show='));
+const SAME_URL_ONLY = args.includes('--same-url-only');
 const SHOW_FILTER = showArg ? showArg.slice('--show='.length) : null;
 
 function walkShowDirs(root) {
@@ -77,7 +79,7 @@ function audit() {
         records.push({ file, data: JSON.parse(fs.readFileSync(path.join(showDir, file), 'utf-8')) });
       } catch { /* unreadable file — skip, other audits catch corrupt JSON */ }
     }
-    for (const flip of findDirectionFlips(records)) {
+    for (const flip of findDirectionFlips(records, { sameUrlOnly: SAME_URL_ONLY })) {
       results.push({ showId, ...flip });
     }
   }

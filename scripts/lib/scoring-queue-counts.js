@@ -80,7 +80,10 @@ function commonSelectionSkipReason(data, ctx, options) {
   ) {
     return UNSCORED_SKIP.STAR_RATING_AUTHORITATIVE;
   }
-  if (!isScoreable(data, c.show, c.filePath)) return UNSCORED_SKIP.NOT_SCOREABLE;
+  // BRO-9286: a named copy hidden behind an Unknown same-URL copy is scored as if canonical (index.ts uses the same
+  // test), so the direction heal can flip the pair. Here too, or the default queue drops it before index.ts sees it.
+  const bylineUpgrade = !!data.duplicateOf && require('./duplicate-direction-heal').isBylineUpgradeCandidateFile(c.filePath, data);
+  if (!isScoreable(bylineUpgrade ? { ...data, duplicateOf: null } : data, c.show, c.filePath)) return UNSCORED_SKIP.NOT_SCOREABLE;
   if (!selectScorableText(data, { showTitle: c.showTitle, minTextLength: opts.minTextLength })) {
     return UNSCORED_SKIP.NO_SCORABLE_TEXT;
   }

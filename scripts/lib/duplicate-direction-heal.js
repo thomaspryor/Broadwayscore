@@ -202,9 +202,12 @@ function shouldFlipDuplicateDirection(loser, winner) {
  * of `{file, data}` pairs for a single show dir.
  *
  * @param {Array<{file: string, data: object}>} records
+ * @param {{sameUrlOnly?: boolean}} [opts] sameUrlOnly (BRO-9286, the unattended rebuild sweep): only pairs whose two
+ *   files hold the same canonical URL and whose winner points nowhere else, so a stale pointer between two different
+ *   reviews, or a chain, is never reversed without a person looking.
  * @returns {Array<{loserFile: string, winnerFile: string, reason: string}>}
  */
-function findDirectionFlips(records) {
+function findDirectionFlips(records, { sameUrlOnly = false } = {}) {
   const byFile = new Map((records || []).map((r) => [r.file, r.data]));
   const out = [];
   for (const { file, data } of records || []) {
@@ -214,6 +217,7 @@ function findDirectionFlips(records) {
     const winnerData = byFile.get(winnerFile);
     if (!winnerData) continue; // sibling missing — handled by other audits
     if (winnerData.duplicateOf === file) continue; // mutual pair — fix-circular-duplicate-pairs.js's job
+    if (sameUrlOnly && !isSameUrlPair(data, winnerData)) continue;
     if (!shouldFlipDuplicateDirection(data, winnerData)) continue;
     out.push({
       loserFile: file,
@@ -231,12 +235,18 @@ function findDirectionFlips(records) {
  * scorer scores these copies (scripts/llm-scoring/index.ts); once scored, findDirectionFlips flips the pair with no
  * score gap. The 'loser-unscored' veto itself stays: a flip must never drop the pair's only score.
  */
+/** Same canonical URL on both files, and the winner is not itself a duplicate of a third file. */
+function isSameUrlPair(loser, winner) {
+  if (!loser || !winner || winner.duplicateOf) return false;
+  const { canonicalizeUrlForDedup } = require('./review-guards');
+  const lu = canonicalizeUrlForDedup(loser.url || ''), wu = canonicalizeUrlForDedup(winner.url || '');
+  return !!lu && lu === wu;
+}
+
 function isBylineUpgradeCandidate(loser, winner) {
   if (!loser || !winner || !loser.duplicateOf || winner.duplicateOf) return false;
   if (explainFlipVeto(loser, winner) !== 'loser-unscored') return false;
-  const { canonicalizeUrlForDedup } = require('./review-guards');
-  const lu = canonicalizeUrlForDedup(loser.url || ''), wu = canonicalizeUrlForDedup(winner.url || '');
-  if (!lu || lu !== wu) return false;
+  if (!isSameUrlPair(loser, winner)) return false;
   return explainFlipVeto({ ...loser, assignedScore: 50 }, winner) === null;
 }
 
@@ -253,6 +263,7 @@ function isBylineUpgradeCandidateFile(filePath, data) {
 
 module.exports = {
   isBylineUpgradeCandidate,
+  isSameUrlPair,
   isBylineUpgradeCandidateFile,
   hasAnchoredBand,
   hasUsableScore,

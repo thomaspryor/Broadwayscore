@@ -221,3 +221,34 @@ test('BRO-9286: the scorer scores byline-upgrade candidates as if canonical (els
   assert.match(src, /isBylineUpgradeCandidateFile\(f\.path, d\)/);
   assert.match(src, /isScoreable\(bylineUpgrade \? \{ \.\.\.d, duplicateOf: null \} : d/);
 });
+
+test('BRO-9286: the default scoring queue keeps a byline-upgrade candidate (shared predicate, not only index.ts)', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { unscoredSkipReason, UNSCORED_SKIP } = require('./scoring-queue-counts.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'byline-upgrade-'));
+  const url = 'https://www.nytimes.com/2026/12/08/theater/hole-review.html';
+  const body = 'Hole is a strange and moving piece of theater with a fierce central performance and a design that keeps surprising. '.repeat(40);
+  const winner = { showId: 'hole-2026', outletId: 'nytimes', criticName: 'Unknown', url, fullText: body, contentTier: 'complete', assignedScore: 87, llmScore: { score: 87 } };
+  const loser = { showId: 'hole-2026', outletId: 'nytimes', criticName: 'Laura Collins-Hughes', url, fullText: body, contentTier: 'complete', duplicateOf: 'nytimes--unknown.json', duplicateReason: 'url-collision-detected-at-write' };
+  fs.writeFileSync(path.join(dir, 'nytimes--unknown.json'), JSON.stringify(winner));
+  const filePath = path.join(dir, 'nytimes--laura-collins-hughes.json');
+  fs.writeFileSync(filePath, JSON.stringify(loser));
+  const ctx = { filePath, showTitle: 'Hole', show: { id: 'hole-2026', title: 'Hole', category: 'broadway', status: 'open', openingDate: '2026-12-08' } };
+  assert.equal(unscoredSkipReason(loser, ctx), null, 'candidate is actionable work');
+  fs.writeFileSync(path.join(dir, 'nytimes--unknown.json'), JSON.stringify({ ...winner, criticName: 'Ben Brantley' }));
+  assert.equal(unscoredSkipReason(loser, ctx), UNSCORED_SKIP.NOT_SCOREABLE, 'an ordinary duplicate stays out');
+});
+
+test('BRO-9286: the unattended sweep (sameUrlOnly) never reverses a pointer between different URLs or a chain', () => {
+  const H = require('./duplicate-direction-heal.js');
+  const url = 'https://example.com/review';
+  const loserData = { criticName: 'Nick Curtis', url, fullText: 'x'.repeat(3996), duplicateOf: 'b.json' };
+  const winnerData = { criticName: 'Unknown', url, fullText: 'x'.repeat(4964) };
+  const run = (w, l = loserData) => H.findDirectionFlips([{ file: 'a.json', data: l }, { file: 'b.json', data: w }], { sameUrlOnly: true }).length;
+  assert.equal(run(winnerData), 1, 'same URL pair flips');
+  assert.equal(run({ ...winnerData, url: 'https://example.com/other' }), 0, 'different URL: left for a person');
+  assert.equal(run({ ...winnerData, duplicateOf: 'c.json' }), 0, 'chain: left alone');
+  assert.equal(H.findDirectionFlips([{ file: 'a.json', data: loserData }, { file: 'b.json', data: { ...winnerData, url: 'https://example.com/other' } }]).length, 1, 'the hand-run audit still reports it');
+});

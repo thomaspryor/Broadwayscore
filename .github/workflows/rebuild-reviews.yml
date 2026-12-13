@@ -247,7 +247,7 @@ jobs:
         # lint-allow-swallow: continue-on-error only so a crash cannot skip 'Rebuild reviews.json' (no status check); 'Fail the run if a best-effort sweep crashed' below checks this outcome and turns the run red after publishing (BRO-6261)
         if: inputs.skip_enrichment != 'true'
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
-        run: node scripts/heal-duplicate-of-direction.js --fix 2>&1 | tee -a /tmp/locked-skip.log
+        run: node scripts/heal-duplicate-of-direction.js --fix --same-url-only 2>&1 | tee -a /tmp/locked-skip.log
         continue-on-error: true
 
       # Coerce URL-shaped critic names (scraper grabbed the byline link href) to

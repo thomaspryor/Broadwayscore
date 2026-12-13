@@ -140,3 +140,9 @@ test('BRO-9286: a full primary never yields to a much longer secondary (portal p
   const manual = mkdir({ contentTier: 'complete', manualContentTier: true, fullText: long(8) }, { contentTier: 'complete', fullText: long(45) });
   assert.equal(synd.hasFullerSecondary(manual, 'nyt-theater--jonathan-mandell.json', read(manual, 'nyt-theater--jonathan-mandell.json')), false, 'a hand-set tier stands');
 });
+
+test('BRO-9286: a complete primary with no stored body is not a teaser', () => {
+  const empty = mkdir({ contentTier: 'complete', fullText: '' }, { contentTier: 'complete', fullText: long(45) });
+  assert.equal(synd.hasFullerSecondary(empty, 'nyt-theater--jonathan-mandell.json', read(empty, 'nyt-theater--jonathan-mandell.json')), false);
+  assert.equal(synd.isThinCompletePrimary({}, { fullText: long(45) }), false);
+});
