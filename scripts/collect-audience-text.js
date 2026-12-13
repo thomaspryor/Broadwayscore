@@ -28,6 +28,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const store = require('./lib/audience-text-store');
+const { isBotChallenge, extractJsonLdRating } = require('./lib/broadway-com-rating-parser');
 
 const ACTIVE_CLOSED_DAYS = 60;
 const SHOW_SCORE_PER_PAGE = 50;
@@ -114,9 +115,16 @@ async function collectBroadwayCom(show, ctx) {
   const url = bc && bc.url;
   if (!url) return { skipped: 'no Broadway.com page' };
   const html = await ctx.fetchPage(url);
-  const rows = store.extractJsonLdReviews(html).map(store.normalizeBroadwayCom).filter(Boolean);
+  const raw = store.extractJsonLdReviews(html);
+  // No reviews and no rating block means a challenge page or a changed layout, not "no reviews".
+  if (!raw.length && isBotChallenge(html)) throw new Error('Broadway.com page had no review data (blocked)');
+  // Some pages (e.g. closed runs) carry no review block at all: nothing to collect, and not an error.
+  if (!raw.length && !extractJsonLdRating(html)) return { skipped: 'no reviews in the page data' };
+  const rows = raw.map(store.normalizeBroadwayCom).filter(Boolean);
+  const stored = store.readShowText(ctx.dir, 'broadway-com', show.id);
+  const replace = !!(stored && stored.sourceRef && stored.sourceRef.url !== url);
   // Only 10 are on the page, so the stored set grows by visiting weekly; it is never "complete".
-  return finish(ctx, 'broadway-com', show, rows, { sourceRef: { url }, totalOnSource: bc.reviewCount || null, complete: false });
+  return finish(ctx, 'broadway-com', show, rows, { sourceRef: { url }, totalOnSource: bc.reviewCount || null, complete: false }, { replace });
 }
 
 // ---- Mezzanine: probe the DiaryEntry schema (names and types only) ----
@@ -177,11 +185,12 @@ async function main() {
     buzz: JSON.parse(fs.readFileSync(path.join(root, 'data/audience-buzz.json'), 'utf8')).shows || {},
     showScoreUrls: JSON.parse(fs.readFileSync(path.join(root, 'data/show-score-urls.json'), 'utf8')).shows || {},
   };
-  const scraper = require('./lib/scraper');
+  // Loaded only for the sources that fetch pages: the Mezzanine job installs no npm packages.
+  const scraper = opts.source === 'mezzanine' ? null : require('./lib/scraper');
   const { withTimeout } = require('./lib/with-timeout');
-  ctx.fetchPage = (url, o = { renderJs: true }) => withTimeout(scraper.fetchPage(url, o), 60000, { message: `fetchPage timeout: ${url}` })
+  if (scraper) ctx.fetchPage = (url, o = { renderJs: true }) => withTimeout(scraper.fetchPage(url, o), 60000, { message: `fetchPage timeout: ${url}` })
     .then(r => (typeof r === 'string' ? r : (r && (r.content || r.html)) || ''));
-  ctx.fetchJSON = (url) => scraper.fetchJSON(url);
+  if (scraper) ctx.fetchJSON = (url) => scraper.fetchJSON(url);
   ctx.queryParse = (cls, body) => require('./lib/mezzanine-parse-client').queryParse(cls, body);
 
   let list = selectShows(shows, { scope: opts.scope, only: opts.shows });
@@ -215,7 +224,7 @@ async function main() {
     await sleep(SHOW_DELAY_MS);
   }
   console.log(`\nDone: ${sum.visited} shows, ${sum.added} new reviews, ${sum.skipped} skipped, ${sum.errors} errors${sum.stoppedForTime ? ' (time budget reached, resumes next run)' : ''}`);
-  await scraper.cleanup().catch(() => {});
+  if (scraper) await scraper.cleanup().catch(() => {});
   // Fail the job only when nothing worked, so one bad page never blocks the push of the rest.
   process.exit(authFailed || (sum.errors > 0 && sum.visited === 0) ? 1 : 0);
 }

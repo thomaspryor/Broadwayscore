@@ -79,7 +79,8 @@ function normalizeShowScore(r) {
 /** Broadway.com JSON-LD Review. ratingValue is 0.5-5 stars. */
 function normalizeBroadwayCom(r) {
   if (!r || r['@type'] !== 'Review') return null;
-  const stars = r.reviewRating && Number(r.reviewRating.ratingValue);
+  const rawStars = r.reviewRating ? r.reviewRating.ratingValue : null;
+  const stars = rawStars == null || rawStars === '' ? NaN : Number(rawStars);
   const best = (r.reviewRating && Number(r.reviewRating.bestRating)) || 5;
   const date = r.datePublished ? String(r.datePublished).replace(' ', 'T').replace(/(\.\d{3})\d*/, '$1') : null;
   // JSON-LD reviews carry no id; the publish timestamp plus title is unique per show.
@@ -106,7 +107,7 @@ function normalizeMezzanine(row) {
   if (MEZZANINE_PRIVATE_FIELDS.some(f => row[f] === true)) return null;
   if (row.isPublic === false) return null;
   const textField = MEZZANINE_TEXT_FIELDS.find(f => typeof row[f] === 'string' && row[f].trim());
-  const ratingField = MEZZANINE_RATING_FIELDS.find(f => Number.isFinite(Number(row[f])) && row[f] !== null);
+  const ratingField = MEZZANINE_RATING_FIELDS.find(f => typeof row[f] === 'number' ? Number.isFinite(row[f]) : typeof row[f] === 'string' && row[f].trim() !== '' && Number.isFinite(Number(row[f])));
   const stars = ratingField ? Number(row[ratingField]) : null;
   return normalizeReview({ id: row.objectId, rating: stars == null ? null : (stars / 5) * 100, date: row.date || row.watchedAt || row.createdAt, text: textField ? row[textField] : null });
 }

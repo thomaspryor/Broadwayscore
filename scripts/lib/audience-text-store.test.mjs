@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const store = require('./audience-text-store.js');
 const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./theatr-comments.js');
-const { selectShows, oldestFirst, describeFields } = require('../collect-audience-text.js');
+const { selectShows, oldestFirst, describeFields, collectBroadwayCom } = require('../collect-audience-text.js');
 
 const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'atext-'));
 
@@ -278,4 +278,21 @@ test('least recently collected shows go first, so a budget stop rotates', () => 
     { show: { id: 'old-2026', status: 'open' } }, { show: { id: 'closed-2020', status: 'closed' } },
   ];
   assert.deepEqual(orderForText(m, dir).map(x => x.show.id), ['never-2026', 'old-2026', 'new-2026', 'closed-2020']);
+});
+
+test('Broadway.com: a blocked page is an error, a changed URL starts fresh, blank ratings stay null', async () => {
+  const dir = tmpDir();
+  const ctx = (html, url = 'https://www.broadway.com/shows/x/') => ({ dir, cap: 300, dryRun: false, fetchPage: async () => html, buzz: { 'x-2026': { sources: { broadwayCom: { url, reviewCount: 5 } } } } });
+  const show = { id: 'x-2026' };
+  await assert.rejects(collectBroadwayCom(show, ctx('<html><title>Client Challenge</title></html>')), /no review data/);
+  assert.deepEqual(await collectBroadwayCom(show, ctx('<html>' + 'x'.repeat(20000) + '</html>')), { skipped: 'no reviews in the page data' });
+  const page = (r) => `<script type="application/ld+json">{"@type":"Product","aggregateRating":{"ratingValue":"4","ratingCount":"5"},"review":[${JSON.stringify(r)}]}</script>`;
+  const r1 = await collectBroadwayCom(show, ctx(page(BWAY_COM_REVIEW)));
+  assert.equal(r1.added, 1);
+  const r2 = await collectBroadwayCom(show, ctx(page({ ...BWAY_COM_REVIEW, name: 'Other show', reviewRating: { ratingValue: '' } }), 'https://www.broadway.com/shows/y/'));
+  const doc = store.readShowText(dir, 'broadway-com', 'x-2026');
+  assert.equal(r2.total, 1, 'old production reviews dropped');
+  assert.equal(doc.reviews[0].rating, null);
+  assert.equal(store.normalizeMezzanine({ objectId: 'm', notes: 'fine night', rating: '' }).rating, null);
+  assert.equal(store.normalizeMezzanine({ objectId: 'm', notes: 'fine night', rating: true }).rating, null);
 });
