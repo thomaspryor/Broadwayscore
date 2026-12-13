@@ -1,4 +1,4 @@
-import { ScoreBadge, getScoreTier } from './ScoreBadge';
+import { ScoreBadge, getScoreTier, SCORE_BOX_SIZE_CLASSES } from './ScoreBadge';
 import { AwardScoreBadge } from './AwardScoreBadge';
 import type { TierBadge } from '@/lib/awards-scoring';
 import type { AudienceGrade } from './types';
@@ -66,11 +66,9 @@ export function BlendedTrioDisplay({
   const showAwardsBox = awardsScore !== undefined;
   const hasAwards = typeof awardsScore === 'number' && awardsScore > 0;
 
-  // All three peer boxes share the same dimensions — match ScoreBadge sm (w-11 h-11 = 44px).
-  const boxClass =
-    size === 'sm'
-      ? 'w-11 h-11 rounded-lg flex items-center justify-center text-base font-bold'
-      : 'w-11 h-11 rounded-lg flex items-center justify-center text-lg font-bold';
+  // All three peer boxes share ScoreBadge sm's box at every breakpoint (it grows to 68px at lg;
+  // a fixed w-11 left the audience box smaller than the critic badge on desktop, BRO-9211).
+  const boxClass = `${SCORE_BOX_SIZE_CLASSES.sm} flex items-center justify-center font-bold`;
   const blendedNumberClass =
     size === 'sm'
       ? 'text-lg font-bold leading-none'
