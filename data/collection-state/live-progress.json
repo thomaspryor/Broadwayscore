@@ -1,60 +1,48 @@
 {
-  "updatedAt": "2026-12-13T23:46:12.571Z",
-  "processed": 43,
-  "failed": 28,
-  "successRate": "60.6%",
+  "updatedAt": "2026-12-13T23:53:26.913Z",
+  "processed": 86,
+  "failed": 44,
+  "successRate": "66.2%",
   "tierBreakdown": {
-    "playwright": 27,
+    "playwright": 63,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 7,
-    "archive": 9
+    "brightdata": 3,
+    "archiveToday": 6,
+    "archive": 14
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
-      "t": "2026-12-13T23:29:07.436Z",
+      "t": "2026-12-13T23:25:48.417Z",
       "event": "bb-session",
-      "session": "786b3ad2",
-      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
+      "session": "16ee9f53",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-13T23:29:08.381Z",
+      "t": "2026-12-13T23:49:48.345Z",
+      "event": "bb-session",
+      "session": "08c7dc57",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-13T23:49:48.498Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-13T23:38:00.148Z",
+      "t": "2026-12-13T23:50:47.086Z",
       "event": "bb-session",
-      "session": "5ac6efb3",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+      "session": "b1c08435",
+      "url": "https://www.nytimes.com/2026/07/20/theater/heated-rivalry-dukes-jane-wickline-ot"
     },
     {
-      "t": "2026-12-13T23:39:40.744Z",
-      "event": "bb-session",
-      "session": "6c46217d",
-      "url": "https://www.wsj.com/articles/hadestown-review-a-musical-heats-up-broadway-115555"
-    },
-    {
-      "t": "2026-12-13T23:39:41.763Z",
+      "t": "2026-12-13T23:50:47.211Z",
       "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-13T23:41:50.480Z",
-      "event": "bb-session",
-      "session": "d0ccbbad",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/giant-recoups-broadway-investme"
-    },
-    {
-      "t": "2026-12-13T23:42:20.900Z",
-      "event": "bb-session",
-      "session": "e136070a",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/tracee-ellis-ross-broadway-ever"
+      "domain": "nytimes.com"
     }
   ]
 }
