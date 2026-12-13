@@ -588,6 +588,7 @@ export interface ShowCommercial {
   modelRecouped?: boolean | null;
   modelBreakeven?: number | null;
   modelCostBasis?: number | null;
+  modelInputsKey?: string | null;
   modelDataQuality?: 'high' | 'medium' | 'low';
   modelMethod?: 'weekly-model' | 'simplified-lifetime' | 'ai-estimated';
   modelCategory?: string;

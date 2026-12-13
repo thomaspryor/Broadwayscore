@@ -44,6 +44,7 @@ function clearStaleModelFields(comm) {
   delete comm.modelRecouped;
   delete comm.modelBreakeven;
   delete comm.modelCostBasis;
+  delete comm.modelInputsKey;
   delete comm.modelCategory;
   delete comm.modelWarnings;
   delete comm.modelInputBasis;

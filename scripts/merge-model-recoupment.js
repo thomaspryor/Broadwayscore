@@ -21,6 +21,7 @@ const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow, STAR_LED
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { classifyTier } = require('./lib/model-return-v2');
 const { clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, RETURNED_SO_FAR_OPTS, SOURCED_STAR_DEALS_LIVE } = require('./lib/model-run-fields');
+const { modelInputsKey } = require('./lib/model-drift');
 const { makeGrossesLookup } = require('./lib/grosses-lookup');
 const { makeCapEstimator, optsWithCapEstimate } = require('./lib/cap-comparables');
 const { modelInputBasis, canResizeByModel } = require('./lib/model-input-basis');
@@ -145,6 +146,7 @@ function main() {
     const grossAllTime = getGrossesAllTime(slug, show.id);
     const rowOpts = optsWithCapEstimate(runOpts, show, comm);
     const tier = classifyTier(show, comm, grossAllTime, rowOpts);
+    const inputsKey = modelInputsKey(show, comm, grossAllTime, getWeeklyData(slug, show.id), rowOpts); // BRO-9276
 
     let result;
     let weeklyData = null;
@@ -195,6 +197,7 @@ function main() {
     comm.modelMethod = tier;
     comm.modelCategory = result.category;
     comm.modelLastRun = today;
+    comm.modelInputsKey = inputsKey;
     comm.modelWarnings = result.warnings;
     // The display guard holds a star-driven show with no sourced deal (BRO-5123).
     if (result.starDealUnknown) comm.modelStarDealUnknown = true; else delete comm.modelStarDealUnknown;

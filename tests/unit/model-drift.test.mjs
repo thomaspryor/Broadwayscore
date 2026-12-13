@@ -5,7 +5,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-const { liveModelRun, modelDrift, scanModelDrift } = require('../../scripts/lib/model-drift');
+const { liveModelRun, modelDrift, scanModelDrift, modelInputsKey } = require('../../scripts/lib/model-drift');
 const healthCheck = require('../../scripts/health-check');
 const { makeGrossesLookup } = require('../../scripts/lib/grosses-lookup');
 
@@ -28,6 +28,7 @@ function storedAfterRun(comm, day) {
     modelBreakeven: result.weeklyBreakeven,
     modelCostBasis: comm.weeklyRunningCost,
     modelLastRun: day,
+    modelInputsKey: liveModelRun(show, comm, lookup).inputsKey,
   };
 }
 
@@ -52,11 +53,34 @@ describe('modelDrift', () => {
     assert.match(d.detail, /weekly cost 850000 -> 1000000/);
   });
 
-  test('same day: any difference beyond rounding means the run did not stick', () => {
+  test('same day, same inputs: any gap beyond rounding means the run did not stick', () => {
     const stored = storedAfterRun(base, '2026-10-10');
-    const edited = { ...stored, weeklyRunningCost: 870_000 };
-    const d = modelDrift(edited, liveModelRun(show, edited, lookup), '2026-10-10');
+    const lost = { ...stored, modelRecoupmentPct: stored.modelRecoupmentPct.map((v) => v + 8) };
+    const d = modelDrift(lost, liveModelRun(show, lost, lookup), '2026-10-10');
     assert.equal(d.kind, 'same-day');
+  });
+
+  // BRO-9276 class guard: BRO-8247, 8991 and 9271 were all an input that moved
+  // after today's run (a week of grosses, a cost edit, a comparables estimate)
+  // flagged as "the run did not stick". An input fingerprint tells them apart,
+  // so no tolerance has to be widened for the next case.
+  test('same day, inputs moved after the run: never "same-day", judged as drift', () => {
+    const stored = storedAfterRun(base, '2026-10-10');
+    const small = { ...stored, weeklyRunningCost: 870_000 };
+    assert.equal(modelDrift(small, liveModelRun(show, small, lookup), '2026-10-10'), null);
+    const big = { ...stored, weeklyRunningCost: 1_000_000 };
+    assert.equal(modelDrift(big, liveModelRun(show, big, lookup), '2026-10-10').kind, 'drift');
+    // A new week of grosses after the run.
+    const more = makeGrossesLookup({ shows: { x: { allTime: { gross: 131_300_000, performances: 808, attendance: 808_000 } } } }, { weeks });
+    const fresh = liveModelRun(show, stored, more);
+    assert.notEqual(fresh.inputsKey, stored.modelInputsKey);
+    assert.notEqual(modelDrift(stored, fresh, '2026-10-10')?.kind, 'same-day');
+  });
+
+  test('modelInputsKey ignores model* fields and is stable', () => {
+    const stored = storedAfterRun(base, '2026-10-10');
+    assert.equal(liveModelRun(show, stored, lookup).inputsKey, stored.modelInputsKey);
+    assert.equal(modelInputsKey(show, { ...stored, modelRecoupmentPct: [1, 2, 3] }, null, null), modelInputsKey(show, stored, null, null));
   });
 
   test('same day: a sub-1% move on a high percentage is not flagged (BRO-9271)', () => {
@@ -93,7 +117,7 @@ describe('modelDrift', () => {
     // showed on the 2026-10-06 snapshot.
     for (const allTimeShows of [{}, { x: { allTime: { gross: 0, performances: 0, attendance: 0 } } }]) {
       const fresh = liveModelRun(show, stored, makeGrossesLookup({ shows: allTimeShows }, { weeks: {} }));
-      assert.deepEqual(fresh, { tier: 'ai-estimated', result: null });
+      assert.deepEqual({ tier: fresh.tier, result: fresh.result }, { tier: 'ai-estimated', result: null });
       assert.equal(modelDrift(stored, fresh, '2026-10-09').kind, 'method');
     }
     // A record stored as ai-estimated that stays ai-estimated is not flagged.

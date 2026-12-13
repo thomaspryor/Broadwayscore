@@ -146,7 +146,7 @@ function sameValue(a, b) {
 // run. tests/unit/merge-commercial-data.test.mjs checks this list against
 // every model field merge-model-recoupment.js assigns.
 const MODEL_RUN_FIELDS = [
-  'modelRecoupmentPct', 'modelRecouped', 'modelBreakeven', 'modelCostBasis', 'modelDataQuality',
+  'modelRecoupmentPct', 'modelRecouped', 'modelBreakeven', 'modelCostBasis', 'modelInputsKey', 'modelDataQuality',
   'modelMethod', 'modelCategory', 'modelLastRun', 'modelWarnings', 'modelInputBasis', 'modelCapitalizationEstimate', 'modelDesignationFlag', 'modelStarDealUnknown',
   // BRO-4989 shadow fields (written alongside, never read by the site yet).
   'modelRecoupmentPctV2', 'modelInvestorMultiple', 'modelReturnedExCreditPct', 'modelTaxCreditExcluded', 'modelTaxCreditCounted',

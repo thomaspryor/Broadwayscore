@@ -15,10 +15,29 @@
 // liveModelRun mirrors merge-model-recoupment.js's tier choice and calls;
 // modelDrift compares one record's stored values with a fresh run.
 
+const crypto = require('crypto');
 const { SOURCED_STAR_DEALS_LIVE } = require('./model-run-fields');
 const { calculateRecoupment, calculateLifetimeRecoupment } = require('./recoupment-model');
 const { classifyTier } = require('./model-return-v2');
 const { optsWithCapEstimate, makeCapEstimator } = require('./cap-comparables');
+
+/**
+ * Fingerprint of everything a model run reads (BRO-9276). Stored beside the
+ * model fields at run time (merge-model-recoupment.js); modelDrift compares it
+ * with the fingerprint of today's inputs. Equal: a fresh run MUST reproduce the
+ * stored value, so any gap is a run that did not stick. Different: an input
+ * moved after the run (a week of grosses, a cost edit, a comparables estimate
+ * shifting because ANOTHER show's capital changed), which is drift, not a
+ * failed run. Three cards (BRO-8247, 8991, 9271) each widened the same-day
+ * tolerance for one such case; the tolerance was guessing at what this knows.
+ */
+function modelInputsKey(show, comm, allTime, weeklyData, opts = {}) {
+  const inputs = {};
+  for (const k of Object.keys(comm || {}).sort()) if (!k.startsWith('model')) inputs[k] = comm[k];
+  const est = opts.capEstimate || null;
+  const payload = JSON.stringify([inputs, show && [show.type, show.openingDate, show.closingDate, show.previewsStartDate], allTime || null, weeklyData || null, est && (est.value ?? est), !!opts.sourcedStarDeals]);
+  return crypto.createHash('sha1').update(payload).digest('hex').slice(0, 16);
+}
 
 /**
  * The live model for one record, exactly as merge-model-recoupment.js runs it.
@@ -31,12 +50,13 @@ function liveModelRun(show, comm, lookup, opts = {}) {
   const allTime = lookup.getGrossesAllTime(slug, show.id);
   opts = optsWithCapEstimate(opts, show, comm); // shadow, BRO-5849
   const tier = classifyTier(show, comm, allTime, opts);
+  const inputsKey = modelInputsKey(show, comm, allTime, lookup.getWeeklyData(slug, show.id), opts);
   let result = null;
   // opts carries the shadow flags and the live comparables estimator (BRO-5849).
   if (tier === 'weekly-model') result = calculateRecoupment(show, comm, allTime, lookup.getWeeklyData(slug, show.id), opts);
   else if (tier === 'simplified-lifetime') result = calculateLifetimeRecoupment(show, comm, allTime, opts);
-  if (result && result.error) return { tier: 'ai-estimated', result: null };
-  return { tier, result };
+  if (result && result.error) return { tier: 'ai-estimated', result: null, inputsKey };
+  return { tier, result, inputsKey };
 }
 
 // A run on the same inputs reproduces the stored central to the decimal
@@ -70,7 +90,11 @@ function modelDrift(comm, fresh, today) {
   const now = fresh.result.recoupmentPctCentral;
   if (typeof stored !== 'number' || typeof now !== 'number') return null;
   const diff = Math.abs(now - stored);
-  if (comm.modelLastRun === today) {
+  // Same inputs as the run (or a record stored before the key existed and run
+  // today): a fresh run must reproduce the stored value, so any gap is real.
+  // Inputs moved since the run: that is drift, judged by the drift thresholds.
+  const inputsMoved = !!comm.modelInputsKey && !!fresh.inputsKey && comm.modelInputsKey !== fresh.inputsKey;
+  if (comm.modelLastRun === today && !inputsMoved) {
     return diff > Math.max(SAME_DAY_TOLERANCE, SAME_DAY_RELATIVE * Math.abs(stored))
       ? { kind: 'same-day', stored, fresh: now, detail: `run ${today} stored ${stored}%, same inputs give ${now}%` }
       : null;
@@ -107,4 +131,4 @@ function scanModelDrift(shows, commercialShows, lookup, today) {
   return { checked, flagged, summary: { checked, sameDay: count('same-day'), drift: count('drift'), method: count('method') } };
 }
 
-module.exports = { liveModelRun, modelDrift, scanModelDrift, SAME_DAY_TOLERANCE, SAME_DAY_RELATIVE, DRIFT_POINTS, DRIFT_RELATIVE };
+module.exports = { modelInputsKey, liveModelRun, modelDrift, scanModelDrift, SAME_DAY_TOLERANCE, SAME_DAY_RELATIVE, DRIFT_POINTS, DRIFT_RELATIVE };
