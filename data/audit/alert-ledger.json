@@ -39977,23 +39977,20 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
-      "incidentOpenedAt": "2026-12-08T16:57:45.950Z",
+      "incidentOpenedAt": "2026-12-13T05:42:55.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-08T20:25:06.874Z",
-      "lastNotifiedAt": "2026-12-08T16:34:50.801Z",
-      "lastSurfacedAt": "2026-12-08T16:34:50.801Z",
-      "notifyCount": 25,
+      "lastSeen": "2026-12-13T05:42:55.037Z",
+      "lastNotifiedAt": "2026-12-13T05:42:55.037Z",
+      "lastSurfacedAt": "2026-12-13T05:42:55.037Z",
+      "notifyCount": 26,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 16,
-      "sweptTracker": "BRO-8225",
-      "silentRefires": 5,
-      "resolvedAt": "2026-12-08T20:52:26.999Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-8225"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -40709,7 +40706,7 @@
       "firstSeen": "2026-11-09T20:22:26.713Z",
       "incidentOpenedAt": "2026-12-11T12:53:31.342Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-13T04:29:00.509Z",
+      "lastSeen": "2026-12-13T05:42:55.071Z",
       "lastNotifiedAt": "2026-12-12T14:40:05.289Z",
       "lastSurfacedAt": "2026-12-12T14:40:05.289Z",
       "notifyCount": 11,
@@ -40717,7 +40714,7 @@
       "linearIdentifier": "BRO-9237",
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-7500",
-      "silentRefires": 26
+      "silentRefires": 27
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -41710,13 +41707,13 @@
       "firstSeen": "2026-11-10T15:36:09.437Z",
       "incidentOpenedAt": "2026-12-13T03:38:44.263Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-13T04:29:00.864Z",
+      "lastSeen": "2026-12-13T05:42:55.364Z",
       "lastNotifiedAt": "2026-12-13T03:38:44.263Z",
       "lastSurfacedAt": "2026-12-13T03:38:44.263Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "resolved",
