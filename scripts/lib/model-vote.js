@@ -4,8 +4,9 @@
  * (settle-coverage-holes.js, settle-held-out-reviews.js). Claude, OpenAI and Gemini each answer the same prompt;
  * a missing key drops that voter. One spend cap covers all three.
  *
- * The caller requires ./llm-usage-install before this file so the repo's spend meter sees the calls.
+ * The spend meter is required here too (idempotent), so no caller can build these clients unmetered.
  */
+require('./llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
 const CLAUDE_PRICE = { in: 3e-6, out: 15e-6 }; // Sonnet-class list price, for the spend cap only
 
 /**
