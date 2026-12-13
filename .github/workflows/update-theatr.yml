@@ -48,7 +48,9 @@ permissions:
 jobs:
   scrape-theatr:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 45 (was 30): scheduled runs take ~25 min, and BRO-9266 added up to 8 min of
+    # written-comment collection inside the scraper (scripts/lib/theatr-comments.js).
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

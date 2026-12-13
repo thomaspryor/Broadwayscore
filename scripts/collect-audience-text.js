@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+/**
+ * Collect written audience reviews for the Audience Take (BRO-9266).
+ *
+ * Writes audience-text/<source>/<showId>.json in the PRIVATE core-data
+ * checkout (see scripts/lib/audience-text-store.js). Each run adds what is new
+ * since the last run and backfills older reviews up to --cap per show, within
+ * a time budget; an unfinished backfill resumes on the next run.
+ * Theatr comments are collected inside scrape-theatr-audience.js instead,
+ * because its refresh token is single-use.
+ *
+ * Usage:
+ *   node scripts/collect-audience-text.js --source=show-score|broadway-com|mezzanine
+ *        [--scope=active|all] [--shows=a,b] [--budget-min=40] [--cap=300]
+ *        [--dry-run] [--verbose]
+ *
+ *   --scope=active  open and in-previews shows, plus shows closed in the last 60 days (default)
+ *   --scope=all     every show the source has a page for (backfill)
+ *   --dry-run       fetch and count, write nothing
+ *   mezzanine       probe only for now: prints the entry field names and types
+ *                   (never values) so the text field can be confirmed
+ *
+ * Env: AUDIENCE_TEXT_DIR (local runs; CI uses /tmp/core-data-checkout),
+ *      MEZZANINE_APP_ID + MEZZANINE_SESSION_TOKEN (mezzanine).
+ */
+require('./lib/cli-help').exitOnHelp(module);
+
+const fs = require('fs');
+const path = require('path');
+const store = require('./lib/audience-text-store');
+
+const ACTIVE_CLOSED_DAYS = 60;
+const SHOW_SCORE_PER_PAGE = 50;
+const PAGE_DELAY_MS = 1000;
+const SHOW_DELAY_MS = 1500;
+
+function parseArgs(argv) {
+  const get = (k) => { const a = argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
+  return {
+    source: get('source'),
+    scope: get('scope') || 'active',
+    shows: get('shows') ? get('shows').split(',').map(s => s.trim()).filter(Boolean) : null,
+    budgetMin: Number(get('budget-min') || 40),
+    cap: Number(get('cap') || store.DEFAULT_CAP),
+    dryRun: argv.includes('--dry-run'),
+    verbose: argv.includes('--verbose'),
+  };
+}
+
+/** Which shows to visit, running shows first. Pure, for tests. */
+function selectShows(shows, { scope = 'active', only = null, now = new Date() } = {}) {
+  const cutoff = new Date(now.getTime() - ACTIVE_CLOSED_DAYS * 864e5).toISOString().slice(0, 10);
+  const rank = (s) => (s.status === 'open' ? 0 : s.status === 'previews' ? 1 : 2);
+  return shows
+    .filter(s => {
+      if (only) return only.includes(s.id);
+      if (scope === 'all') return true;
+      if (s.status === 'open' || s.status === 'previews') return true;
+      return s.status === 'closed' && !!s.closingDate && s.closingDate >= cutoff;
+    })
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// ---- Show Score: public /api/v2/trusted_reviews, newest first ----
+async function collectShowScore(show, ctx) {
+  const url = ctx.showScoreUrls[show.id];
+  if (!url) return { skipped: 'no Show Score page' };
+  const prev = store.readShowText(ctx.dir, 'show-score', show.id);
+  let numericId = prev && prev.sourceRef && prev.sourceRef.url === url ? prev.sourceRef.showId : null;
+  if (!numericId) {
+    // The page is plain HTML: try the free direct fetch before the paid chain.
+    let html = await ctx.fetchPage(url, { directOnly: true, skipVerify: true }).catch(() => '');
+    if (!store.extractShowScoreId(html)) html = await ctx.fetchPage(url);
+    numericId = store.extractShowScoreId(html);
+    if (!numericId) return { skipped: 'no show id on page' };
+  }
+  const res = await store.collectPaged({
+    fetchPage: async (page) => {
+      if (page > 1) await sleep(PAGE_DELAY_MS);
+      const api = `https://www.show-score.com/api/v2/trusted_reviews?show_id=${numericId}&page=${page}&per_page=${SHOW_SCORE_PER_PAGE}&sort=newest_first`;
+      const data = await ctx.fetchJSON(api);
+      const rows = (data && data.reviews) || [];
+      // Rating-only reviews normalize away; keep the page alive so it is not read as the end.
+      const norm = rows.map(store.normalizeShowScore).filter(Boolean);
+      return { rows: rows.length === 0 ? [] : norm.length ? norm : [{ id: `__empty-page-${page}` }], total: data ? data.totalCount : null };
+    },
+    knownIds: (prev && prev.reviews || []).map(r => r.id),
+    storedCount: (prev && prev.count) || 0,
+    complete: !!(prev && prev.complete),
+    resumePage: prev && prev.resumePage,
+    cap: ctx.cap,
+    deadline: ctx.deadline,
+  });
+  const rows = res.rows.filter(r => !r.id.startsWith('__empty-page-'));
+  return finish(ctx, 'show-score', show, rows, { sourceRef: { url, showId: numericId }, totalOnSource: res.total, complete: res.complete, resumePage: res.resumePage });
+}
+
+// ---- Broadway.com: the newest 10 reviews in the show page's JSON-LD ----
+async function collectBroadwayCom(show, ctx) {
+  const bc = ctx.buzz[show.id] && ctx.buzz[show.id].sources && ctx.buzz[show.id].sources.broadwayCom;
+  const url = bc && bc.url;
+  if (!url) return { skipped: 'no Broadway.com page' };
+  const html = await ctx.fetchPage(url);
+  const rows = store.extractJsonLdReviews(html).map(store.normalizeBroadwayCom).filter(Boolean);
+  // Only 10 are on the page, so the stored set grows by visiting weekly; it is never "complete".
+  return finish(ctx, 'broadway-com', show, rows, { sourceRef: { url }, totalOnSource: bc.reviewCount || null, complete: false });
+}
+
+// ---- Mezzanine: probe the DiaryEntry schema (names and types only) ----
+async function probeMezzanine(show, ctx) {
+  const mz = ctx.buzz[show.id] && ctx.buzz[show.id].sources && ctx.buzz[show.id].sources.mezzanine;
+  const prodId = mz && Array.isArray(mz.prodIds) && mz.prodIds[0];
+  if (!prodId) return { skipped: 'no Mezzanine production' };
+  const res = await ctx.queryParse('DiaryEntry', {
+    where: { production: { __type: 'Pointer', className: 'Production', objectId: prodId } },
+    order: '-createdAt', limit: 20, _method: 'GET',
+  });
+  const rows = (res && res.results) || [];
+  return { probe: describeFields(rows), rows: rows.length };
+}
+
+/** Field name -> { type, filled } over rows. Never returns a value. */
+function describeFields(rows) {
+  const out = {};
+  for (const r of rows) {
+    for (const [k, v] of Object.entries(r || {})) {
+      const type = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'object' ? (v.__type || 'object') : typeof v;
+      const f = out[k] || (out[k] = { type, filled: 0, maxLen: 0 });
+      const filled = typeof v === 'string' ? v.trim().length > 0 : v != null;
+      if (filled) f.filled++;
+      if (typeof v === 'string') f.maxLen = Math.max(f.maxLen, v.length);
+    }
+  }
+  return out;
+}
+
+function finish(ctx, source, show, rows, meta) {
+  if (ctx.dryRun) return { fetched: rows.length, added: 0, total: null };
+  const { added, total } = store.writeShowText(ctx.dir, source, show.id, rows, meta, { cap: ctx.cap });
+  return { fetched: rows.length, added, total, complete: meta.complete };
+}
+
+const COLLECTORS = { 'show-score': collectShowScore, 'broadway-com': collectBroadwayCom, mezzanine: probeMezzanine };
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (!COLLECTORS[opts.source]) {
+    console.error(`--source must be one of: ${Object.keys(COLLECTORS).join(', ')} (theatr runs inside scrape-theatr-audience.js)`);
+    process.exit(1);
+  }
+  const dir = store.resolveTextDir();
+  if (!dir && !opts.dryRun && opts.source !== 'mezzanine') {
+    console.error('No private text dir: set AUDIENCE_TEXT_DIR, or run in CI with the core-data checkout. Use --dry-run to only fetch.');
+    process.exit(1);
+  }
+
+  const root = path.join(__dirname, '..');
+  const shows = JSON.parse(fs.readFileSync(path.join(root, 'data/shows.json'), 'utf8')).shows;
+  const ctx = {
+    dir,
+    cap: opts.cap,
+    dryRun: opts.dryRun,
+    deadline: Date.now() + opts.budgetMin * 60 * 1000,
+    buzz: JSON.parse(fs.readFileSync(path.join(root, 'data/audience-buzz.json'), 'utf8')).shows || {},
+    showScoreUrls: JSON.parse(fs.readFileSync(path.join(root, 'data/show-score-urls.json'), 'utf8')).shows || {},
+  };
+  const scraper = require('./lib/scraper');
+  const { withTimeout } = require('./lib/with-timeout');
+  ctx.fetchPage = (url, o = { renderJs: true }) => withTimeout(scraper.fetchPage(url, o), 60000, { message: `fetchPage timeout: ${url}` })
+    .then(r => (typeof r === 'string' ? r : (r && (r.content || r.html)) || ''));
+  ctx.fetchJSON = (url) => scraper.fetchJSON(url);
+  ctx.queryParse = (cls, body) => require('./lib/mezzanine-parse-client').queryParse(cls, body);
+
+  let list = selectShows(shows, { scope: opts.scope, only: opts.shows });
+  if (opts.source === 'mezzanine') list = list.filter(s => ctx.buzz[s.id] && ctx.buzz[s.id].sources && ctx.buzz[s.id].sources.mezzanine).slice(0, 3);
+  console.log(`${opts.source}: ${list.length} shows (scope=${opts.scope}${opts.dryRun ? ', dry run' : ''}), budget ${opts.budgetMin} min, cap ${opts.cap}`);
+
+  const sum = { visited: 0, added: 0, errors: 0, skipped: 0, stoppedForTime: false };
+  let authFailed = false;
+  for (const show of list) {
+    if (Date.now() > ctx.deadline) { sum.stoppedForTime = true; break; }
+    try {
+      const r = await COLLECTORS[opts.source](show, ctx);
+      if (r.skipped) { sum.skipped++; if (opts.verbose) console.log(`  skip ${show.id}: ${r.skipped}`); continue; }
+      sum.visited++;
+      if (r.probe) {
+        console.log(`  probe ${show.id}: ${r.rows} entries`);
+        for (const [k, f] of Object.entries(r.probe)) console.log(`    ${k}: ${f.type} filled=${f.filled}${f.maxLen ? ` maxLen=${f.maxLen}` : ''}`);
+        continue;
+      }
+      sum.added += r.added;
+      if (r.added || opts.verbose) console.log(`  ${show.id}: fetched ${r.fetched}, +${r.added}${r.total != null ? `, ${r.total} stored` : ''}${r.complete === false && opts.source === 'show-score' ? ' (more next run)' : ''}`);
+    } catch (e) {
+      sum.errors++;
+      console.log(`  error ${show.id}: ${e.message}`);
+      if (e.authFailed || e.isAuth) { authFailed = true; break; }
+    }
+    await sleep(SHOW_DELAY_MS);
+  }
+  console.log(`\nDone: ${sum.visited} shows, ${sum.added} new reviews, ${sum.skipped} skipped, ${sum.errors} errors${sum.stoppedForTime ? ' (time budget reached, resumes next run)' : ''}`);
+  await scraper.cleanup().catch(() => {});
+  // Fail the job only when nothing worked, so one bad page never blocks the push of the rest.
+  process.exit(authFailed || (sum.errors > 0 && sum.visited === 0) ? 1 : 0);
+}
+
+if (require.main === module) {
+  main().catch(e => { console.error('Fatal:', e); process.exit(1); });
+}
+
+module.exports = { parseArgs, selectShows, describeFields, collectShowScore, collectBroadwayCom };

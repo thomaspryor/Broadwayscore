@@ -138,6 +138,16 @@ jobs:
           fi
           exit $rc
 
+      - name: Probe Mezzanine diary-entry fields (Audience Take)
+        # BRO-9266: prints field names and types only (never values) for 3 shows, so the
+        # written-review field can be confirmed before any Mezzanine text is stored.
+        if: success() && (github.event_name == 'schedule' || inputs.show == '' && inputs.shows == '')
+        continue-on-error: true
+        env:
+          MEZZANINE_APP_ID: ${{ secrets.MEZZANINE_APP_ID }}
+          MEZZANINE_SESSION_TOKEN: ${{ secrets.MEZZANINE_SESSION_TOKEN }}
+        run: timeout 120 node scripts/collect-audience-text.js --source=mezzanine
+
       - name: Resolve Mezzanine token-expiry condition on success
         # Lets the NEXT auth failure page immediately instead of silently
         # waiting out routeAlert's 7-day cooldown (same pattern as #486).

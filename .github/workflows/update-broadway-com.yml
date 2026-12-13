@@ -31,6 +31,14 @@ on:
         required: false
         type: boolean
         default: false
+      text_scope:
+        # BRO-9266: written audience reviews for the Audience Take. Scheduled runs use 'active';
+        # dispatch 'all' to backfill every show (resumes where the last run stopped).
+        description: 'Collect written reviews: none, active (running shows) or all (backfill)'
+        required: false
+        type: choice
+        options: [none, active, all]
+        default: none
 
 concurrency:
   # per-run group intended: prevents back-to-back dispatches (orchestrator ticks,
@@ -112,6 +120,41 @@ jobs:
             fi
             node scripts/scrape-broadway-com-audience.js $BASE_ARGS $LIMIT_ARG
           fi
+
+      - name: Collect written audience reviews from Broadway.com (Audience Take)
+        # BRO-9266. Writes audience-text/broadway-com/ in the core-data checkout; the
+        # push-core-data step below commits it. Own time budget, never fails the job.
+        if: always() && inputs.dry_run != true && (github.event_name == 'schedule' || (inputs.text_scope != '' && inputs.text_scope != 'none'))
+        continue-on-error: true
+        env:
+          TEXT_SCOPE: ${{ inputs.text_scope || 'active' }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+        run: |
+          [ "$TEXT_SCOPE" = "none" ] && TEXT_SCOPE=active
+          timeout 1020 node scripts/collect-audience-text.js --source=broadway-com --scope="$TEXT_SCOPE" --budget-min=15
+
+      - name: Collect written audience reviews from Show Score (Audience Take)
+        # BRO-9266. Runs here, not in update-show-score.yml, because that job already
+        # takes 30-50 of its 60 minutes; this one takes about 5. Writes audience-text/show-score/ in the core-data checkout; the
+        # push-core-data step below commits it. Own time budget, never fails the job.
+        if: always() && inputs.dry_run != true && (github.event_name == 'schedule' || (inputs.text_scope != '' && inputs.text_scope != 'none'))
+        continue-on-error: true
+        env:
+          TEXT_SCOPE: ${{ inputs.text_scope || 'active' }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+        run: |
+          [ "$TEXT_SCOPE" = "none" ] && TEXT_SCOPE=active
+          timeout 1320 node scripts/collect-audience-text.js --source=show-score --scope="$TEXT_SCOPE" --budget-min=20
 
       - name: Push core data to private repo
         if: always() && inputs.dry_run != true

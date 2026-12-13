@@ -30,6 +30,7 @@ const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-writ
 const { buildTheatrCoverageFlags } = require('./lib/theatr-coverage-audit');
 const { assertShowsQuerySuccess } = require('./lib/theatr-api-response');
 const { mergeTheatrShows, fetchExtraBroadwayShows } = require('./lib/theatr-genre-merge');
+const { theatrTextPlan, collectTheatrText, orderForText } = require('./lib/theatr-comments');
 
 // Parse command line args
 const args = process.argv.slice(2);
@@ -571,6 +572,19 @@ async function main() {
     }
     saveAudienceBuzz(audienceBuzz);
     console.log(`Saved audience-buzz.json`);
+  }
+
+  // 5b. Written comments for the Audience Take (BRO-9266). Reuses this run's
+  // access token (refresh tokens are single-use), has its own time budget,
+  // and never throws, so the score save above and the token persist step in
+  // update-theatr.yml are unaffected.
+  const textPlan = theatrTextPlan({ dryRun });
+  if (textPlan.collect) {
+    console.log(`\nCollecting written comments (${toProcess.length} shows)...`);
+    const t = await collectTheatrText({ request: httpsRequest, authHeaders, matches: orderForText(toProcess), dir: textPlan.dir });
+    console.log(`Comments: ${t.shows} shows checked, ${t.added} new, ${t.errors} errors${t.stoppedForTime ? ' (stopped at time budget, resumes next run)' : ''}`);
+  } else if (verbose) {
+    console.log(`Skipping written comments: ${textPlan.reason}`);
   }
 
   // 6. Refresh token already persisted immediately after rotation (line ~113)

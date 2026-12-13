@@ -332,6 +332,9 @@ data/audience-reviews/
 # PRIVATE core-data repo; this rule stops a stray local/manual run from leaking them
 # into the public repo. (NOTE: the Tony-only data/audience-snapshots/ IS public by design.)
 data/audience-history/
+# BRO-9266: written audience reviews (copyrighted user text). They live in the
+# private core-data repo's audience-text/; a local AUDIENCE_TEXT_DIR run must never commit them here.
+data/audience-text/
 
 # Audience review scrapers (private — expose API endpoints and auth patterns)
 scripts/scrape-mezzanine-reviews.js
