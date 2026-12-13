@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T20:50:25.734Z",
+  "generatedAt": "2026-12-13T22:29:27.339Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -154,29 +154,8 @@
     }
   ],
   "feedsChecked": 102,
-  "feedsFailed": [
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    }
-  ],
-  "itemsScanned": 1148,
+  "feedsFailed": [],
+  "itemsScanned": 1180,
   "matchedGaps": 18,
   "possibleGaps": 7,
   "gaps": [
@@ -265,6 +244,15 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -322,15 +310,6 @@
       "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/13/review-the-little-mermaid-dark-after-hours/",
       "headline": "REVIEW: The Little Mermaid: Dark After Hours",
-      "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/13/review-the-rise-and-fall-of-little-voice/",
-      "headline": "REVIEW: The Rise and Fall of Little Voice",
       "publishDate": "2026-12-13"
     },
     {

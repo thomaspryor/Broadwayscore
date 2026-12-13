@@ -1,13 +1,71 @@
 {
-  "generatedAt": "2026-12-13T20:50:14.249Z",
+  "generatedAt": "2026-12-13T22:29:12.444Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 404,
-  "clean": 404,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 401,
+  "defective": 3,
+  "byType": {
+    "missing-from-prod": 1,
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: a-youngish-perspective"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.75 vs local 84.45 (Δ0.3)"
+        }
+      ],
+      "missingFromProd": [
+        "a-youngish-perspective"
+      ],
+      "localCount": 24,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-13T22:29:08.449Z"
+    },
+    {
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet Christmas At Pemberley",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.3 vs local 80.23 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-13T22:29:08.449Z"
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "openingDate": "2026-11-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.08 vs local 78.26 (Δ0.18)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 20,
+      "deployedCount": 20,
+      "firstDefectAt": "2026-12-13T22:29:08.449Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
