@@ -99,7 +99,23 @@
     "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
     "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
     "ilford-boy-off-west-end-2026/broadway-baby--unknown.json",
-    "ilford-boy-off-west-end-2026/gay-times--chris-selman.json"
+    "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
+    "galileo-2026/talkinbroadway--unknown.json",
+    "imitation-of-life-off-broadway-2026/the-100-word-review--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
   ],
   "failed": [
     "arcadia-west-end-2026/backstage--erik-haagensen.json",
@@ -235,10 +251,23 @@
       "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
       "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
       "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
-      "ilford-boy-off-west-end-2026/broadway-baby--unknown.json"
+      "ilford-boy-off-west-end-2026/broadway-baby--unknown.json",
+      "imitation-of-life-off-broadway-2026/the-100-word-review--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
@@ -246,11 +275,15 @@
       "hay-fever-west-end-2026/littlelondonwhispers--little-london-whispers.json",
       "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
       "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
-      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json"
+      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
     ],
     "scrapingbee": [],
     "brightdata": [
-      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+      "galileo-2026/talkinbroadway--unknown.json"
     ],
     "archiveToday": [
       "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json"
@@ -266,10 +299,18 @@
       "avenue-q-west-end-2026/reviewsgate--william-russell.json",
       "oh-mary-west-end-2025/lbc--johnny-jenkins.json",
       "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
-      "ilford-boy-off-west-end-2026/gay-times--chris-selman.json"
+      "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
     ]
   },
   "startTime": "2026-12-13T01:15:34.891Z",
-  "lastProcessed": "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
-  "log": []
+  "lastProcessed": "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-13T02:39:45.112Z",
+      "event": "bb-session",
+      "session": "052a41a5",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
