@@ -71,10 +71,11 @@ function reviewPostsForShow(posts, show, source) {
   for (const p of posts) {
     const link = p && typeof p.link === 'string' ? p.link : '';
     if (!link || !source.linkFilter.test(link)) continue;
-    const headline = `${_strip(p.title && p.title.rendered)} ${_strip(p.excerpt && p.excerpt.rendered)}`;
-    let slug = '';
-    try { slug = new URL(link).pathname; } catch { slug = link; }
-    if (findMatchingShows(headline, slug, [show]).length === 0) continue;
+    const headline = _strip(p.title && p.title.rendered);
+    // WordPress excerpts can include tags and references to other plays. They
+    // can corroborate a short title's credits, but cannot name the subject.
+    const excerpt = _strip(p.excerpt && p.excerpt.rendered);
+    if (findMatchingShows(headline, '', [show], excerpt, { publishDate: p.date }).length === 0) continue;
     out.push({ url: link, date: p.date ? String(p.date).slice(0, 10) : null, headline: _strip(p.title && p.title.rendered) });
   }
   return out;
