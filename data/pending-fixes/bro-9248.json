@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9248",
   "planId": "b06b7cca-9cff-40ce-a3ea-4f01dab38396",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-12T18:57:25.959Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: its-a-wonderful-life-live-in-chicago-regional-2026.revivalVerifiedNot"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-13T14:24:20.847Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for a-christmas-carol-regional-2026-goodman-theatre"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for its-a-wonderful-life-live-in-chicago-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
