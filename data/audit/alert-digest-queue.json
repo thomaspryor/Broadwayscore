@@ -86,5 +86,36 @@
       }
     ],
     "queuedAt": "2026-12-13T16:03:34.517Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9070-auto-settler",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9070-auto-settler",
+    "description": "land.yml did not land land/bro-9070-auto-settler: the unit-tests-node gate went red at d59c59d6e9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49132702603",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9070-auto-settler"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "d59c59d6e9ef7a0f4fbe2429c07879cd0f1888a7"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49132702603"
+      }
+    ],
+    "queuedAt": "2026-12-13T16:21:34.050Z"
   }
 ]
