@@ -1,5 +1,85 @@
 {
+  "generatedAt": "2026-12-13T08:03:40.273Z",
   "shows": {
+    "evita-2027": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verified public capitalization, weekly running cost, or recoupment disclosure found for this upcoming production. Official Broadway listings indicate the show is slated for the Winter Garden Theatre, not Gerald Schoenfeld.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://shubert.nyc/press/evita-starring-rachel-zegler-directed-by-jamie-lloyd-will-transfer-to-broadway-next-spring/",
+          "date": "2026-04-29"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwaydirect.com/shows",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        }
+      ],
+      "title": "EVITA",
+      "slug": "evita-2027",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-13T08:01:56.501Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "new-show"
+    },
+    "the-heart": {
+      "capitalization": 15000000,
+      "capitalizationSource": "Broadway Journal (Aug 12, 2026): \"The Heart ... aims to transfer for about $15 million.\" https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+      "weeklyRunningCost": 760000,
+      "costMethodology": "trade-reported",
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming Broadway transfer; no recoupment yet. The weekly figure is a trade-reported break-even gross estimate, not a separate line-item operating budget. No NYC tax-credit entry was found in the public list checked.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/roundabout-will-transplant-the-heart",
+          "date": "2026-03-04"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+          "date": "2026-08-12"
+        },
+        {
+          "type": "manual",
+          "url": "https://broadwaydirect.com/show/the-heart-bway/",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        }
+      ],
+      "title": "The Heart",
+      "slug": "the-heart",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-13T08:03:40.273Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "backlog"
+    },
     "maybe-happy-ending-2024": {
       "title": "Maybe Happy Ending",
       "slug": "maybe-happy-ending",
