@@ -835,5 +835,63 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-13T14:17:42.446Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-13.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-13T14:21:11.092Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
+    "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no zero-score-impact self-contradictory-clear remains undrained (BRO-185)\" in scripts/audit-self-contradictory-clear-drained.test.mjs is red against the live corpus.\n\n2 zero-score-impact contradiction(s) left undrained (showing first 10) — run: node scripts/audit-self-contradictory-clears.js --fix-safe\n+ actual - expected\n\n+ [\n+   'born-yesterday-2011/wsj--terry-teachout.json (wrongProduction+wrongProductionAutoCleared)',\n+   'mexodus-off-broadway-2026/theatre-reviews-limited--joseph-verlezza.json (wrongProduction+wrongProductionAutoCleared)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
+    "fields": [],
+    "queuedAt": "2026-12-13T14:43:01.226Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant",
+    "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs) — escalated after 22 notifications",
+    "description": "Filed BRO-9034 for owner triage after 22 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no NEW critic page split by a byline spelling variant\" in tests/unit/critic-spelling-duplicates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'review: Harlan Laura Jones (1) -> Laura Jones (5) [extra words, both pages sizeable]'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9034",
+    "fields": [],
+    "queuedAt": "2026-12-13T14:43:05.815Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: St Marylebone Church\n+ actual - expected\n\n+ [\n+   'St Marylebone Church'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "fields": [],
+    "queuedAt": "2026-12-13T14:43:05.848Z"
   }
 ]
