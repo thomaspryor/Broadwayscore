@@ -1,85 +1,5 @@
 [
   {
-    "startedAt": "2026-12-11T16:41:08.107Z",
-    "completedAt": "2026-12-11T16:41:12.973Z",
-    "totalReviews": 14,
-    "processed": 1,
-    "skipped": 13,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 5580,
-      "output": 338,
-      "cacheRead": 0,
-      "cacheWrite": 3762,
-      "total": 14386
-    },
-    "costUsd": 0.023326700000000002,
-    "runId": "48827229004",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-10T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-11T16:46:09.880Z",
-    "completedAt": "2026-12-11T16:46:20.663Z",
-    "totalReviews": 4,
-    "processed": 4,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 11785,
-      "output": 962,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 12747
-    },
-    "costUsd": 0.0222135,
-    "runId": "48827229004",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-10T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-11T17:22:34.872Z",
-    "completedAt": "2026-12-11T17:22:34.887Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "48834846793",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-10T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-11T18:02:07.122Z",
-    "completedAt": "2026-12-11T18:02:07.176Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "48842235583",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-10T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-11T19:37:37.319Z",
     "completedAt": "2026-12-11T19:37:37.321Z",
     "totalReviews": 0,
@@ -388614,6 +388534,57 @@
     },
     "costUsd": 0,
     "runId": "49050441155",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-12T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-13T02:09:58.411Z",
+    "completedAt": "2026-12-13T02:22:30.533Z",
+    "totalReviews": 88796,
+    "processed": 36,
+    "skipped": 88752,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 220561,
+      "output": 12330,
+      "cacheRead": 144621,
+      "cacheWrite": 15089,
+      "total": 585388
+    },
+    "costUsd": 0.221465575,
+    "runId": "49054616455",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "death-becomes-her-tour-2026",
+        "outletId": "orlando-weekly",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-12T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-13T02:22:48.843Z",
+    "completedAt": "2026-12-13T02:26:19.463Z",
+    "totalReviews": 11,
+    "processed": 11,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 30973,
+      "output": 2528,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 33501
+    },
+    "costUsd": 0.029102749999999997,
+    "runId": "49054616455",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-12T00:00:00.000Z"
