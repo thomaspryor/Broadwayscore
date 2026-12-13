@@ -231,3 +231,47 @@ test('BRO-8096: Times footer strip handles a run-time token and a related-articl
   T.stripTimesFooter(blanks);
   assert.ok(Date.now() - t0 < 1000, 'stripTimesFooter backtracks on a long newline run');
 });
+
+// BRO-9283: injected saved cookies make The Times answer a ~2s "Verifying Device" interstitial that then reloads the
+// page; a read during it ("page is navigating", or the interstitial's empty body) was reported as auth_failed and
+// raised a false "login lost" alert 4 nights running while the profile was logged in.
+test('extractors wait out a device-verification interstitial and a mid-navigation read', async () => {
+  const body = `<html><head><title>1536 review</title></head><body><article id="article-main">${Array.from({ length: 6 }, () => `<p class="wp-block-paragraph">${'A sharp feminist spin on the Tudor court. '.repeat(3)}</p>`).join('')}</article></body></html>`;
+  const steps = [
+    { title: 'Verifying Device', html: '<html><head><title>Verifying Device</title></head><body></body></html>' },
+    { navigating: true },
+    { title: '1536 review', html: body },
+  ];
+  let i = 0;
+  const cur = () => steps[Math.min(i, steps.length - 1)];
+  const nav = () => { const e = new Error('page.content: Unable to retrieve content because the page is navigating and changing the content.'); return e; };
+  const page = {
+    goto: async () => ({ status: () => 200 }),
+    waitForTimeout: async () => { i++; },
+    waitForLoadState: async () => {},
+    content: async () => { if (cur().navigating) throw nav(); return cur().html; },
+    title: async () => { if (cur().navigating) throw nav(); return cur().title; },
+  };
+  const r = await A.ADAPTERS.thetimes.extract(page, A.ADAPTERS.thetimes.testUrl);
+  assert.equal(r.error, undefined, r.error);
+  assert.ok(r.len >= A.ADAPTERS.thetimes.minAuthChars, `len ${r.len}`);
+});
+
+test('an interstitial that never clears is reported as an interstitial, never as "likely logged out"', async () => {
+  const page = {
+    goto: async () => ({ status: () => 200 }),
+    waitForTimeout: async () => {},
+    waitForLoadState: async () => {},
+    content: async () => '<html><head><title>Verifying Device</title></head><body></body></html>',
+    title: async () => 'Verifying Device',
+  };
+  const r = await A.ADAPTERS.thetimes.extract(page, A.ADAPTERS.thetimes.testUrl);
+  assert.match(r.error, /interstitial/i);
+  assert.doesNotMatch(r.error, /logged out/i);
+});
+
+test('resolveBrowserMiss: an interstitial mid-run is a skip, never session_lost (BRO-9283 review)', async () => {
+  const inter = { error: 'bot/device-check interstitial never cleared (no evidence about the login)', interstitial: true };
+  assert.deepEqual(await A.resolveBrowserMiss(inter, { probe: async () => inter, minAuthChars: 500 }), { action: 'skip', reason: 'bot_check' });
+  assert.deepEqual(await A.resolveBrowserMiss({ error: 'No article body element found' }, { probe: async () => inter, minAuthChars: 500 }), { action: 'skip', reason: 'bot_check' });
+});

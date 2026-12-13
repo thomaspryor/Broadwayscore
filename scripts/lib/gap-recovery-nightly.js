@@ -347,11 +347,37 @@ function urlFindStarvedAlert({ planned, attempted, ceilingHit = false, timeBudge
  * reopening recovered reviews, the nightly ceiling hit, the run failing.
  * @returns {Array<{key:string, text:string}>} plain-English, owner-readable
  */
-function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
+/**
+ * BRO-9283: outlets the cookie-renew job (renew-cookies.js, data/cookies/_renew-state.json) saw logged in within
+ * RENEW_OK_MAX_AGE_H and holds no needs-human stop for. Its in-profile probe is the login authority: when it says
+ * logged in and the nightly's browser probe says auth_failed, the nightly probe is wrong (Dec 10-13: The Times
+ * "Verifying Device" interstitial), and asking the owner to log in would be a false alarm. Pure.
+ * @param {object|null} renewState parsed _renew-state.json ({ <outlet>: { lastSuccessAt, needsHuman } })
+ * @returns {string[]}
+ */
+const RENEW_OK_MAX_AGE_H = 36;
+function renewOkOutlets(renewState, nowMs = Date.now()) {
+  if (!renewState || typeof renewState !== 'object') return [];
+  return Object.keys(renewState).filter((k) => {
+    const v = renewState[k];
+    const at = v && Date.parse(v.lastSuccessAt);
+    return v && !v.needsHuman && Number.isFinite(at) && nowMs - at <= RENEW_OK_MAX_AGE_H * 3600e3 && nowMs - at >= -3600e3;
+  }).sort();
+}
+
+function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], renewOk = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
   const out = [];
   if (authFailedStreak >= AUTH_STREAK_ALERT) {
-    const who = authOutlets.length ? authOutlets.join(', ') : 'a subscriber site';
-    out.push({ key: 'browser_session_lost', text: `the Mac's ${who} login has failed ${authFailedStreak} nights in a row, so those reviews are not being recovered until it is logged in again` });
+    // BRO-9283: an outlet the login keeper saw logged in is our probe failing, not a lost login (agent work).
+    const disagree = authOutlets.filter((o) => renewOk.includes(o));
+    const lost = authOutlets.filter((o) => !renewOk.includes(o));
+    if (lost.length || !authOutlets.length) {
+      const who = lost.length ? lost.join(', ') : 'a subscriber site';
+      out.push({ key: 'browser_session_lost', text: `the Mac's ${who} login has failed ${authFailedStreak} nights in a row, so those reviews are not being recovered until it is logged in again` });
+    }
+    if (disagree.length) {
+      out.push({ key: 'browser_probe_disagrees', text: `the review recovery could not read ${disagree.join(', ')} ${authFailedStreak} nights in a row although the cookie keeper says the login works, so the recovery's own check is broken (agent fix, no login needed)` });
+    }
   }
   if (pushFailed || pendingStuck > 0) {
     out.push({ key: 'pending_push_stuck', text: pushFailed
@@ -385,7 +411,7 @@ function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets
  * @param {Array} a.ledgerRows all ledger rows after the run
  * @param {Array} a.prevRows earlier nightly rows
  */
-function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, removed = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null, trigger = null, busyHolder = null, plistDrift = null }) {
+function buildNightlyRow({ renewState = null, runId, status, summary, counts, reopened = 0, superseded = 0, removed = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null, trigger = null, busyHolder = null, plistDrift = null }) {
   const s = summary || {};
   // Streaks carry across busy/disabled/dry nights and count failed nights too.
   const base = summary ? lastSummaryRow(prevRows) : null;
@@ -460,7 +486,7 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
   row.alerts = status === 'dry_run' || status === 'disabled' ? [] : decideAlerts({
     urlFindStarved: status === 'ran' ? urlFindStarvedAlert({ planned: row.urlFindPlanned, attempted: ((row.byStrategy || {}).URL_FIND || {}).attempted, ceilingHit: row.ceilingHit, timeBudgetHit: row.timeBudgetHit, stoppedEarly: !!s.killSwitchStop }) : null,
     timeBudgetHit: row.timeBudgetHit, zeroStrategies: row.zeroYieldStrategies,
-    authFailedStreak, authOutlets: authFailedOutlets, pendingStuck, pushFailed: row.pushFailed,
+    authFailedStreak, authOutlets: authFailedOutlets, renewOk: renewOkOutlets(renewState, nowMs), pendingStuck, pushFailed: row.pushFailed,
     methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded - removed), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: ceilingAtMax && row.ceilingHit ? ceilingAtMax : false, runFailed, runError: s.error,
   });
   // BRO-8627: 2 nights of nothing recovered (busy/failed/zero) or a stale ledger. Judged on the
@@ -496,6 +522,19 @@ const fmt = (n) => Number(n).toLocaleString('en-US');
  * @param {Array} rows readNightlyRows()
  * @returns {string|null}
  */
+/** BRO-9283: alert keys only the owner's hands can clear; they belong in the owner's part of the digest. */
+const OWNER_ALERT_KEYS = Object.freeze(['browser_session_lost']);
+/** One plain sentence for the owner's top block from the latest row's owner-hands alerts, or null. Pure. */
+function ownerAlertLine(row, nowMs = Date.now()) {
+  // A stale row (the Mac stopped running the nightly) has its own missed-run line; never repeat an old ask.
+  const ageH = row && (nowMs - Date.parse(row.ts)) / 3600e3;
+  if (!Number.isFinite(ageH) || ageH > STALE_ROW_HOURS) return null;
+  const texts = ((row && row.alerts) || []).filter((a) => a && OWNER_ALERT_KEYS.includes(a.key) && a.text).map((a) => a.text);
+  if (!texts.length) return null;
+  const t = texts.join('; ');
+  return `Needs you: ${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
+}
+
 function renderDigestLine(rows, nowMs = Date.now()) {
   const real = (rows || []).filter((r) => r.status !== 'dry_run');
   if (!real.length) return null;
@@ -590,6 +629,9 @@ module.exports = {
   nextAuthStreak,
   nextAuthStreaks,
   decideAlerts,
+  renewOkOutlets,
+  ownerAlertLine,
+  OWNER_ALERT_KEYS,
   buildNightlyRow,
   renderDigestLine,
 };

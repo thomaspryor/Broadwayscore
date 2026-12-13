@@ -114,7 +114,10 @@ function runContext() {
   const trigger = H.decideTrigger({ env: process.env, startMs: RUN_START_MS, schedule: H.plistSchedule(text) });
   const plistDrift = text ? H.plistDrift(text, process.env) : [];
   log(`trigger ${trigger}${plistDrift.length ? `; PLIST DRIFT ${plistDrift.map((d) => `${d.key}=${d.got} (repo ${d.want})`).join(', ')}` : ''}`);
-  return { trigger, plistDrift };
+  // BRO-9283: the cookie keeper's view of each login, so a broken recovery probe is not reported as a lost login.
+  let renewState = null;
+  try { renewState = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'cookies', '_renew-state.json'), 'utf8')); } catch { /* none */ }
+  return { trigger, plistDrift, renewState };
 }
 
 /**

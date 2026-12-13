@@ -20,11 +20,48 @@ const path = require('path');
  * with the session logged in; the old extractors read the 404 template and
  * called it "logged out"). Returns null when the page loaded.
  */
+// BRO-9283: a bot/device check page that reloads itself into the article (The Times shows "Verifying Device" for ~2s
+// when the saved cookies are injected). A read during it, or during its reload, is no evidence about the session.
+const INTERSTITIAL_TITLE_RE = /^\s*(?:verifying device|just a moment|checking your browser|please wait)\b/i;
+const NAVIGATING_RE = /page is navigating|execution context was destroyed|frame was detached/i;
+const SETTLE_ROUNDS = 12; // x ~1s
+
+const READ_TIMEOUT_MS = 15000; // page.title()/content() take no timeout of their own
+
+/** Read through a reload: retries a call that fails only because the page is mid-navigation. */
+async function readSettled(page, fn) {
+  for (let n = 0; ; n++) {
+    let timer;
+    try {
+      return await Promise.race([fn(), new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`page read timed out after ${READ_TIMEOUT_MS}ms`)), READ_TIMEOUT_MS); })]);
+    } catch (e) {
+      if (n >= SETTLE_ROUNDS || !NAVIGATING_RE.test(String(e && e.message))) throw e;
+      await page.waitForTimeout(1000);
+    } finally { clearTimeout(timer); }
+  }
+}
+
+/** Waits out an interstitial; {cleared, waited}. */
+async function settleInterstitial(page) {
+  let waited = false;
+  for (let n = 0; n < SETTLE_ROUNDS; n++) {
+    const title = await readSettled(page, () => page.title());
+    if (!INTERSTITIAL_TITLE_RE.test(title || '')) return { cleared: true, waited };
+    waited = true;
+    if (page.waitForLoadState) await page.waitForLoadState('domcontentloaded', { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(1000);
+  }
+  return { cleared: false, waited };
+}
+
 async function gotoOrNotFound(page, url, waitMs) {
   const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const status = res ? res.status() : 0;
   if (status === 404 || status === 410) return { error: `HTTP ${status} not found`, notFound: true, status };
   await page.waitForTimeout(waitMs);
+  const st = await settleInterstitial(page);
+  if (!st.cleared) return { error: 'bot/device-check interstitial never cleared (no evidence about the login)', interstitial: true, status };
+  if (st.waited) await page.waitForTimeout(Math.max(waitMs, 3000)); // the reloaded article hydrates again
   return null;
 }
 
@@ -37,7 +74,7 @@ function htmlExtractor({ host, waitMs = 1500, label, wallRe = null }) {
     const { extractArticleText } = require('./article-extractor');
     const nf = await gotoOrNotFound(page, url, waitMs);
     if (nf) return nf;
-    const html = await page.content();
+    const html = await readSettled(page, () => page.content());
     if (/verify you.re not a robot|access denied|too many requests/i.test(html)) {
       return { error: 'Bot-check challenge detected', html };
     }
@@ -189,11 +226,12 @@ function extractTelegraph() {
 async function resolveBrowserMiss(result, { probe, minAuthChars, refusalCode = null }) {
   const r = result || {};
   if (r.notFound) return { action: 'evidence', reason: r.error || 'not_found' };
-  if (/robot|denied|too many|bot-check|challenge/i.test(String(r.error || ''))) return { action: 'skip', reason: 'bot_check' };
+  if (r.interstitial || /robot|denied|too many|bot-check|challenge/i.test(String(r.error || ''))) return { action: 'skip', reason: 'bot_check' };
   const textMiss = !!r.error || !r.text;
   if (!textMiss && refusalCode !== 'too_short') return { action: 'evidence', reason: refusalCode || 'refused' };
   const p = await Promise.resolve().then(probe).catch((e) => ({ error: e.message }));
   const live = p && !p.error && p.text && (p.len || p.text.length) >= minAuthChars;
+  if (p && p.interstitial) return { action: 'skip', reason: 'bot_check' }; // BRO-9283: an interstitial says nothing about the login
   if (!live) return { action: 'stop', reason: `session_lost: ${(p && p.error) || `probe ${(p && p.len) || 0} chars`}` };
   if (r.authWall) return { action: 'skip', reason: 'access_wall' };
   return { action: 'evidence', reason: r.error || refusalCode || 'no_text' };
@@ -405,6 +443,7 @@ async function openSession(adapter) {
     const page = context.pages()[0] || (await context.newPage());
     const probe = await adapter.extract(page, adapter.testUrl).catch((e) => ({ error: e.message }));
     const close = async () => { try { await context.close(); } finally { release(); } };
+    if (probe.interstitial) { await close(); return { ok: false, outcome: 'browser_unavailable', reason: `auth_probe: ${probe.error}` }; } // BRO-9283: not an auth claim
     if (probe.error || !probe.text || probe.len < adapter.minAuthChars) {
       await close();
       return { ok: false, outcome: 'auth_failed', reason: `auth_probe: ${probe.error || `${probe.len || 0} chars`}` };

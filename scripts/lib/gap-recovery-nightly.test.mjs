@@ -273,3 +273,37 @@ test('planCounts: openActionable leaves out parked rows, which are counted by re
   assert.equal(c.openActionable, 2);
   assert.deepEqual(c.parked, { recheck_recent: 1, probably_complete: 1, excluded: 1 });
 });
+
+// BRO-9283: Dec 10-13 the nightly said "the Mac's thetimes login has failed 4 nights" while renew-cookies.js saw it
+// logged in (its in-profile probe read the paywalled review); the nightly's own probe was reading an interstitial.
+test('a login the cookie keeper saw working is a broken recovery probe (agent alert), not a lost login', () => {
+  const summary = { attempted: 10, accepted: 4, landed: 4, authFailedOutlets: ['thetimes', 'thestage'], authOkOutlets: [] };
+  const counts = { openTotal: 100, openRecent: 40, needsDecision: 2 };
+  const renewState = {
+    thetimes: { lastSuccessAt: new Date(NOW - 2 * H).toISOString(), needsHuman: null },
+    thestage: { lastSuccessAt: new Date(NOW - 5 * 24 * H).toISOString(), needsHuman: null }, // stale: no evidence
+  };
+  const n1 = N.buildNightlyRow({ renewState, runId: 'r1', status: 'ran', summary, counts, prevRows: [], ceiling: 60, nowMs: NOW - 24 * H });
+  const n2 = N.buildNightlyRow({ renewState, runId: 'r2', status: 'ran', summary, counts, prevRows: [n1], ceiling: 60, nowMs: NOW });
+  const lost = n2.alerts.find((a) => a.key === 'browser_session_lost');
+  const dis = n2.alerts.find((a) => a.key === 'browser_probe_disagrees');
+  assert.ok(lost && /thestage/.test(lost.text) && !/thetimes/.test(lost.text), JSON.stringify(n2.alerts));
+  assert.ok(dis && /thetimes/.test(dis.text) && !/thestage/.test(dis.text));
+  assert.deepEqual(N.renewOkOutlets({ a: { lastSuccessAt: new Date(NOW).toISOString(), needsHuman: { at: 'x' } } }, NOW), []);
+  assert.deepEqual(N.renewOkOutlets(null, NOW), []);
+});
+
+test('owner-hands alerts reach the owner block; agent alerts do not', () => {
+  const ts = new Date(NOW - 2 * H).toISOString();
+  assert.equal(N.ownerAlertLine({ ts, alerts: [{ key: 'browser_probe_disagrees', text: 'x' }, { key: 'time_budget_hit', text: 'y' }] }, NOW), null);
+  const lost = [{ key: 'browser_session_lost', text: "the Mac's thestage login has failed 2 nights in a row" }];
+  const line = N.ownerAlertLine({ ts, alerts: lost }, NOW);
+  assert.match(line, /^Needs you: The Mac's thestage login has failed 2 nights in a row\.$/);
+  assert.equal(N.ownerAlertLine({ ts: new Date(NOW - 3 * 24 * H).toISOString(), alerts: lost }, NOW), null, 'stale row never repeats the ask');
+  assert.equal(N.ownerAlertLine(null, NOW), null);
+});
+
+test('send-morning-digest puts ownerAlertLine into the owner top block (overnightLine)', () => {
+  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'send-morning-digest.js'), 'utf8');
+  assert.match(src, /const ownerAsk = N\.ownerAlertLine\(lastRow\);\s*\n\s*if \(ownerAsk\) overnightLine =/);
+});

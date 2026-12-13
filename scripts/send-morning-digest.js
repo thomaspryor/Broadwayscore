@@ -1970,6 +1970,10 @@ async function main() {
     const lastRow = N.readNightlyRows(path.join(REPO, N.NIGHTLY_REL)).slice(-1)[0];
     const ownerN = lastRow && lastRow.ownerBatchPending && lastRow.ownerBatchPending.count > 0 ? lastRow.ownerBatchPending.count : 0;
     if (ownerN) { const ask = `${ownerN} older review text${ownerN === 1 ? ' is' : 's are'} waiting for your yes or no.`; overnightLine = overnightLine ? `${overnightLine} ${ask}` : ask; }
+    // BRO-9283: BRO-8859 moved this whole line to the agent block, which also hid the one part only the owner can act
+    // on (a lost subscriber login). Owner-hands alerts go in the owner's top block too.
+    const ownerAsk = N.ownerAlertLine(lastRow);
+    if (ownerAsk) overnightLine = overnightLine ? `${overnightLine} ${ownerAsk}` : ownerAsk;
     if (gapLine) sections.reviewTextsRecovery = { bannerText: gapLine, items: [], moreCount: 0 };
   } catch (err) {
     console.error(`[digest] WARN review-text recovery line skipped: ${String(err.message).slice(0, 120)}`);
