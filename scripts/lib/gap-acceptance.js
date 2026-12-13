@@ -154,6 +154,42 @@ function stripMarks(t) {
   return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
+const OPEN_QUOTES = new Set(['"', '\u201c', '\u201e', '\u00ab', '\u2018']);
+
+/**
+ * BRO-9267: does the excerpt (normText form) occur in `text` ONLY right after an
+ * opening quotation mark? Matches on the excerpt's first 8 words. False when the
+ * excerpt is not found by its opening at all (coverage came from elsewhere). Pure.
+ */
+function excerptOnlyQuoted(text, normExcerpt) {
+  const words = String(normExcerpt || '').split(' ').filter(Boolean).slice(0, 8);
+  if (words.length < 4) return false;
+  const raw = String(text || '');
+  // normalized text with a map back to raw offsets (same folding as normText)
+  let norm = '';
+  const map = [];
+  let lastSpace = true;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (/^[a-z0-9]+$/.test(c)) { for (const ch of c) { norm += ch; map.push(i); } lastSpace = false; }
+    else if (!lastSpace) { norm += ' '; map.push(i); lastSpace = true; }
+  }
+  const needle = words.join(' ');
+  let found = 0;
+  let from = 0;
+  for (;;) {
+    const at = norm.indexOf(needle, from);
+    if (at < 0) break;
+    from = at + 1;
+    if (at > 0 && norm[at - 1] !== ' ') continue; // mid-word
+    found++;
+    let j = map[at] - 1;
+    while (j >= 0 && /\s/.test(raw[j])) j--;
+    if (!(j >= 0 && OPEN_QUOTES.has(raw[j]))) return false;
+  }
+  return found > 0;
+}
+
 function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** Is `name` in `text` as a whole word (accents and case ignored; not "als" inside "musicals")? */
@@ -204,8 +240,13 @@ function criticAuthorship(text, surname, pageBylineValue) {
 function proveIdentity(existing, cleaned, newUrl, ctx) {
   const { excerptValues, excerptCoverage } = require('./cloned-excerpt-guard');
   let best = 0;
+  let quoted = 0;
   for (const norm of excerptValues(existing).keys()) {
-    best = Math.max(best, excerptCoverage({ fullText: cleaned }, norm));
+    const cov = excerptCoverage({ fullText: cleaned }, norm);
+    // BRO-9267: a page that QUOTES the review ("The Broadway Blog review for Parade noted,
+    // \"Startling in its freshness...\"") holds the excerpt too; a quotation is not the article.
+    if (cov >= EXCERPT_IDENTITY_MIN && excerptOnlyQuoted(cleaned, norm)) { quoted = Math.max(quoted, cov); continue; }
+    best = Math.max(best, cov);
   }
   if (best >= EXCERPT_IDENTITY_MIN) return { proven: true, via: `excerpt coverage ${best.toFixed(2)}` };
   const host = hostOf(newUrl);
@@ -252,6 +293,7 @@ function proveIdentity(existing, cleaned, newUrl, ctx) {
   if (onOutletDomain && named && author.ok && owners.length === 0 && llm) {
     return { proven: true, via: `outlet domain + critic is the author (${author.via}) + no cross-show owner + LLM verified` };
   }
+  if (quoted) missing.push(`the review's excerpt appears only inside quotation marks (coverage ${quoted.toFixed(2)}): the page quotes the review`);
   if (!onOutletDomain) missing.push(`host ${host || '(none)'} not an outlet domain`);
   if (!named) missing.push(surname ? `critic "${surname}" not in text` : 'no critic surname');
   else if (!author.ok) missing.push(author.why);
@@ -310,7 +352,33 @@ function pageDateRefusal(pageDate, existing, show) {
       return `page dated ${pageDate}, ${daysAfter}d after the show closed ${show.closingDate}`;
     }
   }
+  // BRO-9267: reviews publish at opening night. A page dated over a month before it is a preview
+  // feature ("It's a vine start for 'Tarzan'", 45d before; "Sienna Miller makes Broadway debut",
+  // 33d before), unless the date falls in a declared prior run or tour leg. Day precision only
+  // ("2015-07" says nothing about which day). 27 of 52,089 dated live reviews are this early.
+  const opened = show.openingDate ? parsePlausibilityDate(show.openingDate) : null;
+  if (pub && opened && /\d{4}-\d{2}-\d{2}|\b\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,}|[A-Za-z]{3,}\.?\s+\d{1,2},?\s+\d{4}/.test(String(pageDate))) {
+    const daysEarly = Math.round((opened.getTime() - pub.getTime()) / 86400000);
+    const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+    if (daysEarly > DAYS_IMPLAUSIBLE_BEFORE_OPENING && !isWithinPriorRun(pub, show.priorRuns) && !isWithinTourLeg(pub, show.tourLegs)) {
+      return `page dated ${pageDate}, ${daysEarly}d before opening night ${show.openingDate} (a preview feature, not the review)`;
+    }
+  }
   return null;
+}
+
+const DAYS_IMPLAUSIBLE_BEFORE_OPENING = 30;
+
+// BRO-9267: headlines that are always news or a third-party roundup, never a critic's review
+// (0 of 55,791 live review urls carry one without also saying "review"). Kept narrow on purpose:
+// "makes Broadway debut", "the week in theatre" and "review roundup" head real review columns.
+const NEWS_HEADLINE = /(?<![a-z])(?:run extends|extends (?:its |their )?(?:run|engagement)|(?:the )?reviews? (?:are|is) in|what (?:the )?critics (?:are saying|said|think))(?![a-z])/i;
+
+/** Does this headline (or text opening) read as news / a roundup of others' reviews? Pure. */
+function newsHeadline(headline) {
+  const h = String(headline || '');
+  if (!NEWS_HEADLINE.test(h)) return false;
+  return !/(?<![a-z])reviews?(?![a-z])/i.test(h.replace(new RegExp(NEWS_HEADLINE.source, 'gi'), ' '));
 }
 
 /** The page's own headline: og:title, else the first <h1>. Never the url. */
@@ -506,6 +574,9 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
     // must not pull in a later revival's review).
     const late = pageDateRefusal(candidate.pageDate, existing, ctx.show);
     if (late) return refuse('date_implausible', `date implausible: ${late} (likely another production)`);
+    // BRO-9267: the page's own headline (else the opening of its text) must not be news or a roundup.
+    const head = candidate.headline || text.slice(0, 200);
+    if (newsHeadline(head)) return refuse('non_review_text', `page is news / a roundup, not the review: "${String(head).slice(0, 100)}"`);
     identity = proveIdentity(existing, text, newUrl, { ...ctx, pageByline: bylineForCleaned(cleaned, candidate.pageByline) });
     if (!identity.proven) return refuse('identity_unproven', `identity unproven for new url: ${identity.missing.join('; ')}`, { identity });
   } else if (existing.fabricatedEntry === true) {
@@ -989,6 +1060,7 @@ module.exports = {
   sectionRecordKind,
   fabricatedFlagClearDecision,
   surnameOf,
+  nameWordIn, criticAuthorship, excerptOnlyQuoted, newsHeadline, DAYS_IMPLAUSIBLE_BEFORE_OPENING,
   pagePublishDate,
   pageByline,
   pageDateRefusal,
