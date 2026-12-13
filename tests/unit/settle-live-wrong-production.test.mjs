@@ -1,0 +1,150 @@
+// BRO-9286: live reviews the content check called "a different production" at low confidence stayed live until a
+// session flagged them by hand (Jack and the Beanstalk at Hackney: the Greenwich and Nottingham pantos). The settler
+// (scripts/lib/live-wrong-production-settlement.js + scripts/settle-live-wrong-production.js) settles them by model
+// vote. These tests pin: which records are rows, that a flag needs every model, that the REAL explainExclusion
+// excludes a flagged record, that a split or failure keeps today's site, and that hand verdicts are never re-asked.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+
+const S = require('../../scripts/lib/live-wrong-production-settlement.js');
+const { explainExclusion } = require('../../scripts/lib/review-guards.js');
+const { cvWrongProductionPromotion } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+
+const NOW = Date.parse('2026-12-13T12:00:00Z');
+const show = { id: 'jack-test-off-west-end-2026', title: 'Jack and The Beanstalk', openingDate: '2026-12-03', status: 'open', category: 'off-west-end', venue: 'Hackney Empire' };
+const FP = '/tmp/live-wp-settler/jack-test-off-west-end-2026/south-london--michael-holland.json';
+const base = () => ({
+  showId: show.id, outletId: 'south-london', outlet: 'South London', criticName: 'Michael Holland',
+  url: 'https://southlondon.co.uk/lifestyle/review-jack-the-beanstalk-greenwich-theatre/', publishDate: '2026-12-05',
+  fullText: 'Jack and the Beanstalk at Greenwich Theatre is a riot of a panto with a fine dame and great songs. '.repeat(40),
+  contentTier: 'complete', isFullReview: true,
+  llmScore: { score: 82, confidence: 'high' }, assignedScore: 82,
+  contentVerification: { isValid: true, wrongProduction: true, confidence: 'low', reviewedVenue: 'Greenwich Theatre', issues: ['Reviewed venue is Greenwich Theatre, not Hackney Empire'] },
+});
+const unanimous = (verdict, n = 3) => ({ outcome: 'decided', verdict, counts: { [verdict]: n }, answered: n });
+const rowCtx = (d) => ({ live: explainExclusion(d, show, FP) === null, promotion: cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false }), now: NOW });
+
+test('fixture: the Greenwich review is live and the rebuild keeps the low-confidence verdict advisory', () => {
+  const d = base();
+  assert.equal(explainExclusion(d, show, FP), null);
+  const p = cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false });
+  assert.equal(p.promote, false);
+  assert.ok(S.ADVISORY_REASONS.has(p.reason), p.reason);
+  assert.equal(S.whyNotRow(d, rowCtx(d)), null, 'it is a settler row');
+});
+
+test('hand verdicts, flags, locks and carve-outs are never re-asked', () => {
+  const cases = {
+    'hand-cleared': { wrongProductionManualClear: true },
+    'hand-reviewed': { humanReviewedWrongProduction: false },
+    locked: { _locked: true },
+    'already-flagged': { wrongProduction: true },
+    'cv-not-wrong-production': { contentVerification: { ...base().contentVerification, wrongProduction: false } },
+  };
+  for (const [why, extra] of Object.entries(cases)) {
+    const d = { ...base(), ...extra };
+    assert.equal(S.whyNotRow(d, { live: true, promotion: { promote: false, reason: 'cv-advisory' }, now: NOW }), why, why);
+  }
+  assert.equal(S.whyNotRow(base(), { live: true, promotion: { promote: false, reason: 'prior-run' }, now: NOW }), 'carve-out:prior-run');
+  assert.equal(S.whyNotRow(base(), { live: false, promotion: { promote: false, reason: 'cv-advisory' }, now: NOW }), 'not-live');
+});
+
+test('every model says another production: the review is flagged and the REAL rebuild rule excludes it', async () => {
+  const d = base();
+  const r = await S.settleRecord(d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+    castVote: async () => [{ model: 'claude', verdict: 'other_production' }, { model: 'openai', verdict: 'other_production' }, { model: 'gemini', verdict: 'other_production' }],
+  });
+  assert.equal(r.action, 'flag-wrong-production');
+  assert.equal(r.next.wrongProduction, true);
+  assert.match(r.next.wrongProductionReason, /Greenwich Theatre/);
+  assert.notEqual(explainExclusion(r.next, show, FP), null, 'flagged review must leave the site');
+  const fixes = r.next.approvedFixes.filter((x) => x.by === S.SETTLER);
+  assert.deepEqual(fixes.map((x) => x.field).sort(), ['wrongProduction', 'wrongProductionReason']);
+  assert.ok(fixes.every((x) => x.boundTo && x.boundTo.url), 'bound to the body judged');
+  assert.equal(d.wrongProduction, undefined, 'input not mutated');
+  // Now flagged: not a row any more.
+  assert.equal(S.whyNotRow(r.next, { live: false, promotion: null, now: NOW }), 'already-flagged');
+});
+
+test('a flag needs every answering model; a 2-1 or a review verdict keeps the review live', () => {
+  const d = base();
+  const twoOne = S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2, review: 1 }, answered: 3 }, now: NOW });
+  assert.equal(twoOne.action, 'split-kept-live');
+  assert.ok(!twoOne.edits);
+  assert.ok(twoOne.stamp.recheckAfter);
+  const twoOfTwo = S.planRow(d, { tally: unanimous('other_production', 2), now: NOW });
+  assert.equal(twoOfTwo.action, 'flag-wrong-production');
+  const keep = S.planRow(d, { tally: unanimous('review'), now: NOW });
+  assert.equal(keep.action, 'kept-live');
+  assert.ok(!keep.edits);
+  const notReview = S.planRow(d, { tally: unanimous('not_review'), now: NOW });
+  assert.equal(notReview.action, 'kept-live', 'not_review is not this settler\'s question');
+});
+
+test('a kept verdict is bound to the body: it settles the row until the text changes or the recheck passes', () => {
+  const d = S.applyPlan(base(), S.planRow(base(), { tally: unanimous('review'), now: NOW }), NOW);
+  assert.equal(S.whyNotRow(d, rowCtx(d)), 'settled');
+  const refetched = { ...d, fullText: `${d.fullText} New paragraph.` };
+  assert.equal(S.whyNotRow(refetched, rowCtx(refetched)), null, 'a new body re-opens the question');
+  assert.equal(S.liveSettlement(d, NOW + (S.KEEP_RECHECK_DAYS + 1) * 864e5), null, 'recheck passed');
+});
+
+test('no quorum counts a failure on the record; MAX_FAILURES stops re-billing it', async () => {
+  let d = base();
+  for (let i = 0; i < S.MAX_FAILURES; i++) {
+    const r = await S.settleRecord(d, { show, filePath: FP, explain: explainExclusion, voterCount: 1, now: NOW, prompt: () => 'p', castVote: async () => { throw new Error('must not vote with one voter'); } });
+    assert.equal(r.action, 'failed');
+    assert.equal(r.next.wrongProduction, undefined);
+    d = r.next;
+  }
+  assert.equal(S.failureCount(d), S.MAX_FAILURES);
+  assert.equal(S.whyNotRow(d, rowCtx(d)), 'settler-failing');
+});
+
+test('collectRows finds the live advisory review in a real directory and skips out-of-scope shows', () => {
+  const { collectRows, inScope } = require('../../scripts/settle-live-wrong-production.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'live-wp-'));
+  const rt = path.join(tmp, 'review-texts');
+  const old = { ...show, id: 'old-show-2019', openingDate: '2019-01-01', status: 'closed' };
+  for (const s of [show, old]) {
+    fs.mkdirSync(path.join(rt, s.id), { recursive: true });
+    fs.writeFileSync(path.join(rt, s.id, 'south-london--michael-holland.json'), JSON.stringify({ ...base(), showId: s.id }));
+    fs.writeFileSync(path.join(rt, s.id, 'guardian--clean.json'), JSON.stringify({ ...base(), showId: s.id, outletId: 'guardian', contentVerification: { wrongProduction: false } }));
+  }
+  const showsPath = path.join(tmp, 'shows.json');
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [show, old] }));
+  const { rows } = collectRows({ reviewDir: rt, showsPath, recentDays: 90, now: NOW });
+  assert.deepEqual(rows.map((r) => r.file), [`${show.id}/south-london--michael-holland.json`]);
+  const all = collectRows({ reviewDir: rt, showsPath, all: true, now: NOW });
+  assert.equal(all.rows.length, 2);
+  assert.equal(inScope({ status: 'previews' }, { recentDays: 90, all: false, now: NOW }), true);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('a flag this settler placed is never re-voted and released by the held-out settler (two settlers must not fight)', () => {
+  const { queueCandidate } = require('../../scripts/lib/held-out-queue.js');
+  const flagged = S.applyPlan(base(), S.planRow(base(), { tally: unanimous('other_production'), now: NOW }), NOW);
+  const opts = { today: new Date(NOW), explain: () => 'wrongProduction', ownShowEvidence: () => ({ strong: true }) };
+  assert.equal(queueCandidate(flagged, show, FP, opts), null, 'settled flag skipped');
+  // Red-then-green anchor: the same excluded review without our stamp WOULD be queued.
+  const unstamped = { ...flagged };
+  delete unstamped[S.STAMP];
+  assert.ok(queueCandidate(unstamped, show, FP, opts), 'without the stamp the held-out queue picks it up');
+  // A kept-live stamp does not hide a review some other rule later excludes.
+  const kept = S.applyPlan(base(), S.planRow(base(), { tally: unanimous('review'), now: NOW }), NOW);
+  assert.ok(queueCandidate(kept, show, FP, opts), 'kept-live stamp does not block the held-out queue');
+});
+
+test('collectRows passes the lane predicate: a lane-bypassed review is never voted on', () => {
+  const src = fs.readFileSync(new URL('../../scripts/settle-live-wrong-production.js', import.meta.url), 'utf8');
+  assert.match(src, /laneBypasses\(d, 'wrongProduction', show\)/);
+  assert.equal(S.whyNotRow(base(), { live: true, promotion: { promote: false, reason: 'lane' }, now: NOW }), 'carve-out:lane');
+});

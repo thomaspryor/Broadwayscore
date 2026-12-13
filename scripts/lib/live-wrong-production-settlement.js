@@ -1,0 +1,179 @@
+'use strict';
+/**
+ * live-wrong-production-settlement.js (BRO-9286): the pure half of the settler for LIVE reviews whose content check
+ * says "a different production" but not with enough confidence for the rebuild to act on it.
+ *
+ * Why: the opening-week grades (scripts/lib/opening-grade.js) showed most hand fixes on new openings were a session
+ * flagging wrongProduction on a review that was live on the site (14 of 22, Nov 29 - Dec 13). In most of those the
+ * content verifier had already said so (Jack and the Beanstalk at Hackney: south-london reviewed the Greenwich panto,
+ * reviewedVenue "Greenwich Theatre"), but at low confidence, so cvWrongProductionPromotion() kept it advisory
+ * ('cv-advisory') and the review stayed live until someone noticed. Owner 2026-12-13: disputes are settled by the
+ * models we already run, never by a person. This class asks the same three-model question as the held-out settler
+ * (held-out-settlement.js) from the other side:
+ *
+ *   other_production (every model that answered, 2+)      -> flag wrongProduction=true (an approvedFixes entry bound
+ *                                                             to the url + body judged, like an applied fix plan)
+ *   review / not_review                                   -> keep it live; stamped so it is not asked again
+ *   split                                                 -> safe default: keep it live (what the site shows today),
+ *                                                             vote again after SPLIT_RECHECK_DAYS
+ *   no quorum                                             -> a failure; MAX_FAILURES in a row on the same body reach
+ *                                                             a worker card that fixes the settler, never the owner
+ *
+ * Overriding the rebuild on purpose: 'cv-advisory' and 'own-cast-evidence' are the rebuild declining to act on ONE
+ * low-confidence model's word. This settler replaces that single verdict with a unanimous 2-3 model vote, which is the
+ * standard the owner set for disputes (2026-12-13). A flag it places is a settled ruling: the held-out queue skips it
+ * (held-out-queue.js queueCandidate), and only a refetched body (new binding) re-opens it.
+ *
+ * not_review does not exclude here on purpose: that is a different question with its own guards (the cv wrongArticle
+ * path, the ensemble scoreability check). This settler only answers "which production".
+ *
+ * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
+ * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
+ */
+const { approvedFixBinding } = require('./approved-fix-flag');
+const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./coverage-hole-settlement');
+
+const STAMP = 'liveWrongProductionSettlement';
+const SETTLER = 'live-wrong-production-settler';
+const SPLIT_RECHECK_DAYS = 30;
+const KEEP_RECHECK_DAYS = 180;
+const MAX_FAILURES = 3;
+// cvWrongProductionPromotion() reasons that leave a cv.wrongProduction=true verdict advisory on a live review. The
+// others ('skip-audit', 'prior-run', 'tour-leg', 'allow-early-date', 'venue-carveout') are deliberate carve-outs by
+// another rule with its own evidence, and a hand verdict (manual clear, humanReviewedWrongProduction) is never
+// re-asked.
+const ADVISORY_REASONS = new Set(['cv-advisory', 'own-cast-evidence']);
+
+function binding(d) {
+  const b = approvedFixBinding(d);
+  return `${b.url}|${b.contentHash}`;
+}
+
+/** The live verdict, or null (none, judged other content, a failure, or past its recheck). */
+function liveSettlement(d, now = Date.now()) {
+  const s = d && d[STAMP];
+  if (!s || typeof s !== 'object' || !s.verdict) return null;
+  if (s.boundTo !== binding(d)) return null;
+  if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
+  return s;
+}
+
+/** Consecutive failed attempts on the current body. */
+function failureCount(d) {
+  const s = d && d[STAMP];
+  if (!s || s.verdict || s.boundTo !== binding(d)) return 0;
+  return Number(s.failures) || 0;
+}
+
+/**
+ * Is this record a row for the settler? A live review (explainExclusion null) whose content check says another
+ * production, kept advisory by `promotion` (cvWrongProductionPromotion's answer), with no hand verdict and no live
+ * settlement of its own.
+ * @param {object} d review record
+ * @param {{live:boolean, promotion:{promote:boolean, reason?:string}|null, now?:number}} ctx
+ * @returns {string|null} why it is NOT a row, or null when it is one
+ */
+function whyNotRow(d, { live, promotion, now = Date.now() }) {
+  if (!d) return 'no-record';
+  const cv = d.contentVerification;
+  if (!cv || cv.wrongProduction !== true) return 'cv-not-wrong-production';
+  if (d.wrongProduction === true || d.wrongShow === true) return 'already-flagged';
+  if (!live) return 'not-live';
+  if (d._locked === true) return 'locked';
+  if (d.wrongProductionManualClear === true || d.wrongProductionOverride === true) return 'hand-cleared';
+  if (typeof d.humanReviewedWrongProduction === 'boolean') return 'hand-reviewed';
+  if (!promotion || promotion.promote) return 'rebuild-promotes';
+  if (!ADVISORY_REASONS.has(promotion.reason)) return `carve-out:${promotion.reason || 'none'}`;
+  if (!String(d.fullText || '').trim()) return 'no-text';
+  if (liveSettlement(d, now)) return 'settled';
+  if (failureCount(d) >= MAX_FAILURES) return 'settler-failing';
+  return null;
+}
+
+const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
+function stampOf(d, fields, now) {
+  return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
+}
+
+/**
+ * The decision for one row once the vote is in.
+ * @param {object} d review record
+ * @param {object|null} tally tallyVotes() output; null asks for a vote
+ * @returns {{action:string, needsVote?:boolean, edits?:object, stamp?:object, votes?:object}}
+ */
+function planRow(d, { tally = null, now = Date.now() } = {}) {
+  if (!tally) return { action: 'vote', needsVote: true };
+  if (tally.outcome === 'no-quorum') {
+    return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: tally.answered }, now) };
+  }
+  const votes = tally.counts || {};
+  if (tally.outcome === 'split') {
+    return { action: 'split-kept-live', stamp: stampOf(d, { verdict: 'split-kept-live', votes, reason: 'models disagreed; kept live (safe default)', recheckAfter: recheck(now, SPLIT_RECHECK_DAYS) }, now) };
+  }
+  // Flagging needs every model that answered (at least 2) to say other_production, the held-out settler's bar: a
+  // wrong flag takes a real review off the site, a wrong keep leaves today's site. Backtest (2 voters, 2026-12-13): 16
+  // of 19 hand-flagged reviews flagged, 2 of 30 hand-cleared ones flagged.
+  if (tally.verdict === 'other_production' && (tally.counts || {}).other_production !== tally.answered) {
+    return { action: 'split-kept-live', stamp: stampOf(d, { verdict: 'split-kept-live', votes, reason: 'not every model said another production; kept live (safe default)', recheckAfter: recheck(now, SPLIT_RECHECK_DAYS) }, now) };
+  }
+  if (tally.verdict === 'other_production') {
+    const why = d.contentVerification && d.contentVerification.reviewedVenue
+      ? `reviews the production at ${String(d.contentVerification.reviewedVenue).slice(0, 120)}`
+      : 'reviews a different production';
+    return {
+      action: 'flag-wrong-production',
+      edits: { wrongProduction: true, wrongProductionReason: `BRO-9286 model vote: ${why}` },
+      stamp: stampOf(d, { verdict: 'other_production', votes }, now),
+      votes,
+    };
+  }
+  return { action: 'kept-live', stamp: stampOf(d, { verdict: tally.verdict, votes, recheckAfter: recheck(now, KEEP_RECHECK_DAYS) }, now) };
+}
+
+/**
+ * Apply a plan to a record (mutates and returns it). The stamp is bound to the record after the edits (none touch the
+ * url or body). The flag is recorded like execute-approved-fix.js records a plan: one approvedFixes entry per field,
+ * bound to the body judged, so the push restore re-applies it all-or-none and hasApprovedFlag() honours it.
+ */
+function applyPlan(d, plan, now = Date.now()) {
+  for (const [k, v] of Object.entries(plan.edits || {})) d[k] = v;
+  if (plan.edits) {
+    const at = new Date(now).toISOString();
+    const boundTo = approvedFixBinding(d);
+    const entries = Object.entries(plan.edits).map(([field, newValue]) => ({
+      fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
+      reason: 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
+    }));
+    d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
+  }
+  if (plan.stamp) d[STAMP] = plan.stamp;
+  return d;
+}
+
+/**
+ * Settle one record. `explain` is explainExclusion; `castVote(prompt)` returns [{ model, verdict }]. Returns
+ * { action, next, changed, votes }; the input is not mutated. A flag is re-checked with `explain`: if the review is
+ * still live after it, nothing is written and the attempt counts as a failure.
+ */
+async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, now = Date.now() }) {
+  // Under two voters no vote can reach quorum: count the failure without paying for a call.
+  const votes = voterCount >= 2 ? await castVote(prompt()) : [];
+  const plan = planRow(d, { tally: tallyVotes(votes), now });
+  let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
+  if (plan.action === 'flag-wrong-production' && explain(next, show, filePath) === null) {
+    const fail = planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now });
+    next = applyPlan(JSON.parse(JSON.stringify(d)), fail, now);
+    return { action: 'flag-ineffective (still live)', changed: true, next, votes };
+  }
+  return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
+}
+
+/** The vote prompt: the shared dispute question with the other productions of the title listed. */
+function buildPrompt(show, d, siblings) {
+  return buildDisputePrompt(show, d, { siblings });
+}
+
+module.exports = {
+  STAMP, SETTLER, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
+  binding, liveSettlement, failureCount, whyNotRow, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+};

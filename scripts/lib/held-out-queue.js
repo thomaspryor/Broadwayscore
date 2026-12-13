@@ -68,6 +68,10 @@ function queueCandidate(data, show, filePath, opts = {}) {
   // A live verdict from either class settles it (an X hold must not be re-voted as H, BRO-9281).
   const { liveSettlement } = require('./held-out-settlement');
   if (liveSettlement(data, 'H', today.getTime()) || liveSettlement(data, 'X', today.getTime())) return null;
+  // BRO-9286: a flag the live wrong-production vote placed is a settled model ruling too; the held-out vote must not
+  // re-ask it and release it (two settlers overturning each other on separately drawn votes).
+  const lwp = require('./live-wrong-production-settlement').liveSettlement(data, today.getTime());
+  if (lwp && lwp.verdict === 'other_production') return null;
   if (!isRecentShow(show, today, recentDays)) return null;
   const rule = explain(data, show, filePath);
   if (!rule || !QUEUE_RULES.includes(rule)) return null;

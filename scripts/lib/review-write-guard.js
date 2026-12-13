@@ -248,6 +248,8 @@ const PROTECTED_FIELDS = [
   'coverageHoleSettlement',
   // BRO-9281: the held-out settler's verdicts (cross-show URL flags, held-out queue) and failure counter, same reason.
   'heldOutSettlement',
+  // BRO-9286: the live wrong-production settler's verdicts and failure counter, same reason.
+  'liveWrongProductionSettlement',
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',

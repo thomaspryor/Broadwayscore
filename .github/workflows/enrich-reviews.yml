@@ -237,6 +237,23 @@ jobs:
         continue-on-error: true
         timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 50 || 8 }}
 
+      # BRO-9286: live reviews the content check called "a different production" at
+      # too low a confidence for the rebuild to act on (cv-advisory) stayed live until
+      # a session flagged them by hand. The same vote settles them: every model that
+      # answered must say another production to flag it; anything else keeps it live
+      # (today's site). Logs file names and vote counts only. Before the push below.
+      - name: Settle live wrong-production reviews (cross-model vote)
+        id: settle-live-wrong-production
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-live-wrong-production.js --apply 2>&1 | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 8
+
       # Self-healing late-star re-anchor (no API — pure local flag pass).
       # Opening-night race: a WE/OWE review is LLM-scored UNANCHORED (llm-v6) before
       # the outlet's star widget is scraped; the star arrives later but nothing
@@ -472,6 +489,7 @@ jobs:
             classify-wrong-show=${{ steps.classify-wrong-show.outcome }}
             settle-coverage-holes=${{ steps.settle-coverage-holes.outcome }}
             settle-held-out=${{ steps.settle-held-out.outcome }}
+            settle-live-wrong-production=${{ steps.settle-live-wrong-production.outcome }}
         run: |
           crashed=""
           for kv in $OUTCOMES; do

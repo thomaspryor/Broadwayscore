@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * settle-live-wrong-production.js (BRO-9286): live reviews whose content check says "a different production" at too
+ * low a confidence for the rebuild to act are settled by the Claude/OpenAI/Gemini vote the other review-dispute
+ * settlers use (owner 2026-12-13: models settle disputes, nobody reads texts by hand). Rules and verdicts:
+ * scripts/lib/live-wrong-production-settlement.js. Runs in enrich-reviews.yml every 6h, after settle-held-out-reviews.
+ *
+ *   node scripts/settle-live-wrong-production.js [--apply] [--show=ID] [--limit=30] [--max-usd=2]
+ *        [--recent-days=90] [--all] [--json=PATH]
+ *
+ * Scope: shows that opened in the last --recent-days days, or have not opened yet (--all: every show). Dry run by
+ * default (votes are still cast; nothing is written). Prints file names, actions and vote counts only, never review
+ * text (public CI logs). Exit 1 only when a write was refused or reverted.
+ */
+require('./lib/llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
+  console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0]);
+  process.exit(0);
+}
+const fs = require('fs');
+const path = require('path');
+const S = require('./lib/live-wrong-production-settlement');
+
+const ROOT = path.join(__dirname, '..');
+
+/** Is the show in scope: opened within `recentDays` of now, or not opened yet. */
+function inScope(show, { recentDays, all, now = Date.now() }) {
+  if (!show) return false;
+  if (all) return true;
+  const open = Date.parse(show.openingDate || '');
+  if (!Number.isFinite(open)) return /^(upcoming|previews|open)/i.test(String(show.status || ''));
+  return open >= now - recentDays * 864e5;
+}
+
+/**
+ * The settler's rows: live advisory wrong-production reviews in scope, fewer failed attempts first, newest show first.
+ * @returns {{rows:Array<{show:string,file:string,failures:number}>, showsById:object, shows:Array, scanned:number}}
+ */
+function collectRows({ only = null, recentDays = 90, all = false, now = Date.now(), reviewDir = path.join(ROOT, 'data', 'review-texts'), showsPath = path.join(ROOT, 'data', 'shows.json') } = {}) {
+  const { explainExclusion } = require('./lib/review-guards');
+  const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion');
+  const { hasStrongDifferentShowSignal } = require('./lib/review-guards');
+  const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
+  const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
+  const shows = Array.isArray(raw) ? raw : raw.shows || [];
+  const showsById = Object.fromEntries(shows.filter((s) => s && s.id).map((s) => [s.id, s]));
+  const rows = [];
+  let scanned = 0;
+  let dirs = [];
+  try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
+  for (const dir of dirs) {
+    if (only && dir !== only) continue;
+    const show = showsById[dir];
+    if (!only && !inScope(show, { recentDays, all, now })) continue;
+    if (!show) continue;
+    let names = [];
+    try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')); } catch { continue; }
+    for (const name of names) {
+      scanned++;
+      const filePath = path.join(reviewDir, dir, name);
+      let d;
+      try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
+      if (!d || !d.contentVerification || d.contentVerification.wrongProduction !== true) continue; // cheap pre-filter
+      let live = false;
+      try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
+      let promotion = null;
+      // Same inputs the rebuild's CV pre-pass hands it (rebuild-all-reviews.js laneHolds / cvLowButStrong), so a lane
+      // review comes back reason 'lane' and is never voted on.
+      const cv = d.contentVerification;
+      const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
+      let laneHolds = false;
+      try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
+      try { promotion = cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }); } catch { promotion = null; }
+      if (S.whyNotRow(d, { live, promotion, now }) !== null) continue;
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '' });
+    }
+  }
+  rows.sort((a, b) => (a.failures - b.failures) || String(b.opening).localeCompare(String(a.opening)) || a.file.localeCompare(b.file));
+  return { rows, shows, showsById, scanned };
+}
+
+async function main() {
+  const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
+  const APPLY = process.argv.includes('--apply');
+  const LIMIT = Number(arg('limit') || 30);
+  const MAX_USD = Number(arg('max-usd') || 2);
+  const { explainExclusion } = require('./lib/review-guards');
+  const { safeWriteReview } = require('./lib/review-write-guard');
+  const { editsThatDidNotStick } = require('./settle-coverage-holes');
+  const { buildVoters, castVote } = require('./lib/model-vote');
+  const { siblingProductions } = require('./lib/held-out-settlement');
+  const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
+
+  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
+  assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
+  const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
+  console.log(`[settle-live-wp] ${rows.length} live review(s) the content check called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+
+  const results = [];
+  let writeProblems = 0;
+  for (const row of rows.slice(0, LIMIT)) {
+    if (totalUsd() >= MAX_USD) { results.push({ ...row, action: 'deferred (spend cap)' }); continue; }
+    const filePath = path.join(ROOT, 'data', 'review-texts', row.file);
+    let d;
+    try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
+    const show = showsById[row.show];
+    const r = await S.settleRecord(d, {
+      show, filePath, explain: explainExclusion, voterCount: voters.length,
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows)),
+      castVote: (p) => castVote(voters, p, S.parseVerdict),
+    });
+    let action = r.action;
+    if (APPLY && r.changed) {
+      const w = safeWriteReview(filePath, r.next);
+      if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
+      else {
+        const intended = Object.fromEntries(Object.keys(r.next).filter((k) => JSON.stringify(r.next[k]) !== JSON.stringify(d[k]) && (r.next[k] === null || typeof r.next[k] !== 'object')).map((k) => [k, r.next[k]]));
+        const lost = editsThatDidNotStick(filePath, intended);
+        try {
+          const back = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+          if (JSON.stringify(back[S.STAMP]) !== JSON.stringify(r.next[S.STAMP])) lost.push(S.STAMP);
+        } catch { lost.push(`${S.STAMP} (unreadable after write)`); }
+        if (lost.length) { action += ` [write reverted: ${lost.join(', ')}]`; writeProblems++; }
+      }
+    }
+    const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
+    results.push({ file: row.file, action, votes: tally || undefined });
+    console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
+  }
+  if (rows.length > LIMIT) console.log(`[settle-live-wp] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
+  console.log(`[settle-live-wp] model spend ~$${totalUsd().toFixed(3)}`);
+  const reportPath = arg('json'); // a run report, never a review file
+  if (reportPath) fs.writeFileSync(reportPath, JSON.stringify({ apply: APPLY, results, usd: totalUsd() }, null, 2));
+  if (writeProblems) { console.error(`[settle-live-wp] ${writeProblems} write(s) refused or reverted; see the lines above`); process.exitCode = 1; }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = results.map((x) => `- ${x.file}: ${x.action}${x.votes ? ` (${x.votes})` : ''}`);
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Live wrong-production reviews settled by model vote (BRO-9286)\n${lines.join('\n') || 'Nothing to settle.'}\n`); } catch { /* cosmetic */ }
+  }
+}
+
+module.exports = { collectRows, inScope };
+
+if (require.main === module) {
+  main().catch((err) => { console.error(`[settle-live-wp] ${err.stack || err.message}`); process.exitCode = 1; });
+}

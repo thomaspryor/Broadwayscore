@@ -76,6 +76,7 @@ const MANUAL_FIELDS = [
   // run paid for the same vote again (the BRO-9281 guard test caught it).
   'coverageHoleSettlement',
   'heldOutSettlement',
+  'liveWrongProductionSettlement', // BRO-9286: live wrong-production settler verdicts, same reason
   'wrongProductionManualClear',
   'wrongArticleManualClear',
   'wrongShowManualClear',
