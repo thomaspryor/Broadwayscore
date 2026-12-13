@@ -28,6 +28,10 @@
  * not_review does not exclude here on purpose: that is a different question with its own guards (the cv wrongArticle
  * path, the ensemble scoreability check). This settler only answers "which production".
  *
+ * lane-exempt: this pure module never sees a lane review. Its only caller (scripts/settle-live-wrong-production.js
+ * collectRows) hands laneBypasses(d, 'wrongProduction', show) to cvWrongProductionPromotion, which answers reason 'lane',
+ * and whyNotRow refuses that row (carve-out:lane), pinned by tests/unit/settle-live-wrong-production.test.mjs.
+ *
  * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
  * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
  */
@@ -124,6 +128,7 @@ function planRow(d, { tally = null, now = Date.now() } = {}) {
       : 'reviews a different production';
     return {
       action: 'flag-wrong-production',
+      // lane-guarded: collectRows (settle-live-wrong-production.js) passes laneBypasses into cvWrongProductionPromotion; a lane row is carve-out:lane and never reaches here
       edits: { wrongProduction: true, wrongProductionReason: `BRO-9286 model vote: ${why}` },
       stamp: stampOf(d, { verdict: 'other_production', votes }, now),
       votes,
