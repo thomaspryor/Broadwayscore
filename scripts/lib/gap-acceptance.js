@@ -154,6 +154,46 @@ function stripMarks(t) {
   return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
+function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+/** Is `name` in `text` as a whole word (accents and case ignored; not "als" inside "musicals")? */
+function nameWordIn(text, name) {
+  const n = stripMarks(name).trim();
+  if (!n) return false;
+  return new RegExp(`(?<![a-z0-9])${escapeRe(n)}(?![a-z0-9])`).test(stripMarks(text));
+}
+
+// How far into the cleaned text an author credit may sit ("Review By Jonathan Marshall /
+// September 14, 2024", "By Joe Dziemianowicz PUBLISHED: ..." after share-button chrome),
+// and how close to the end a sign-off may sit ("-- Joe Dziemianowicz").
+const AUTHOR_CREDIT_HEAD_CHARS = 1500;
+const AUTHOR_SIGNOFF_TAIL_CHARS = 400;
+
+/**
+ * BRO-9267: is the critic the AUTHOR of this page? The page's own byline, when it
+ * has one, decides; otherwise a "By <name>" / "Review by <name>" credit near the
+ * top or a sign-off near the end must carry the surname. A name the page only
+ * quotes or mentions is not authorship. Pure.
+ * @returns {{ok:boolean, via?:string, why?:string}}
+ */
+function criticAuthorship(text, surname, pageBylineValue) {
+  const byline = pageBylineValue ? String(pageBylineValue).trim() : '';
+  if (byline) {
+    if (nameWordIn(byline, surname)) return { ok: true, via: `page byline "${byline}"` };
+    return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
+  }
+  const s = String(text || '');
+  const sur = escapeRe(stripMarks(surname));
+  const head = stripMarks(s.slice(0, AUTHOR_CREDIT_HEAD_CHARS));
+  // "by" (or "review by", "words by", "critic:") then up to four name words, the last one the surname.
+  const credit = new RegExp(`(?<![a-z0-9])(?:by|critic|reviewer)\\s*[:\\-–—]?\\s*(?:[a-z][a-z.'’-]*\\s+){0,3}${sur}(?![a-z0-9])`);
+  if (credit.test(head)) return { ok: true, via: 'author credit in text' };
+  const tail = stripMarks(s.slice(-AUTHOR_SIGNOFF_TAIL_CHARS));
+  const signoff = new RegExp(`(?:^|\\n|[-–—]\\s*)(?:[a-z][a-z.'’-]*\\s+){0,3}${sur}\\s*$`);
+  if (signoff.test(tail.trim())) return { ok: true, via: 'sign-off in text' };
+  return { ok: false, why: `critic "${surname}" is named but not credited as the author (no byline, no "By ${surname}" credit)` };
+}
+
 /**
  * Identity proof for a text arriving at a NEW url (url rediscovery, mirror,
  * aggregator link). Either the review's own aggregator excerpt is in the text,
@@ -194,7 +234,7 @@ function proveIdentity(existing, cleaned, newUrl, ctx) {
     const { shared, coverage: cov } = sharedShingles(normText(cleaned), normText(prior));
     if (cov >= PRINT_IDENTITY_MIN_COVERAGE && shared >= PRINT_IDENTITY_MIN_SHARED) {
       const byline = ctx.pageByline ? String(ctx.pageByline) : '';
-      if (surname && byline && stripMarks(byline).includes(stripMarks(surname))) {
+      if (surname && byline && nameWordIn(byline, surname)) {
         return { proven: true, via: `stored theatre-record text: ${shared} shared 5-word runs, coverage ${cov.toFixed(2)}; page byline "${byline}"` };
       }
       missing.push(byline ? `page byline "${byline}" is not ${existing.criticName || 'the critic'}` : 'print text matches but the page has no byline to confirm the critic');
@@ -202,13 +242,19 @@ function proveIdentity(existing, cleaned, newUrl, ctx) {
     best = Math.max(best, cov);
   }
 
-  const named = !!surname && stripMarks(cleaned).includes(stripMarks(surname));
+  // BRO-9267: a whole-word match ("Als" was found inside other words of a Shirley Jones feature,
+  // "Green" inside "Greenwich"), and the critic must be the page's AUTHOR, not a name the page
+  // quotes: a weekly roundup quoting "senior editor Thom Geier" under "By Jason Clark", or a
+  // reviews roundup greeting "Mark Kennedy, theater critic for the AP", named the critic too.
+  const named = !!surname && nameWordIn(cleaned, surname);
+  const author = named ? criticAuthorship(cleaned, surname, ctx.pageByline) : { ok: false };
   const llm = ctx.llmIdentityVerified === true;
-  if (onOutletDomain && named && owners.length === 0 && llm) {
-    return { proven: true, via: 'outlet domain + critic named + no cross-show owner + LLM verified' };
+  if (onOutletDomain && named && author.ok && owners.length === 0 && llm) {
+    return { proven: true, via: `outlet domain + critic is the author (${author.via}) + no cross-show owner + LLM verified` };
   }
   if (!onOutletDomain) missing.push(`host ${host || '(none)'} not an outlet domain`);
   if (!named) missing.push(surname ? `critic "${surname}" not in text` : 'no critic surname');
+  else if (!author.ok) missing.push(author.why);
   if (owners.length) missing.push(`url owned by ${owners.map((o) => `${o.showId}/${o.file}`).join(', ')}`);
   if (!llm) missing.push('no LLM identity verdict');
   return { proven: false, via: null, missing, excerptCoverage: best };
