@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9285-titles",
   "planId": "d8bfc526-d02a-4530-bd89-b15dff601dd5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-13T23:38:54.481Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,19 @@
         "reason": "Title was built from the Southwark Playhouse URL slug; the venue's card title reads 'Fly, You Fools!'."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-13T23:49:45.603Z",
+  "results": [
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled miss-bennet-christmas-at-pemberley-off-west-end-2026: \"Miss Bennet Christmas At Pemberley\" -> \"Miss Bennet: Christmas at Pemberley\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled fly-you-fools-off-west-end-2026: \"Fly You Fools\" -> \"Fly, You Fools!\""
+    }
+  ],
+  "executedIn": "ci"
 }
