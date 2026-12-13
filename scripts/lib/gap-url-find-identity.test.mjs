@@ -132,3 +132,29 @@ test('acceptRecoveredText: refuses each wrong-article shape at a new url, accept
   assert.equal(c.accept, true, c.reason);
   assert.match(c.identity.via, /critic is the author/);
 });
+
+// ---- review fixes (second opinion, 2026-12-13) ----
+test('criticAuthorship: curly apostrophes, publication bylines and bare name lines', () => {
+  assert.equal(gate.nameWordIn('Review by Sean O’Toole', "O'Toole"), true);
+  assert.equal(gate.criticAuthorship(`By Sean O’Toole. ${filler}`, "O'Toole", null).ok, true);
+  // a publication name in the byline slot is not another person: the text credit still counts
+  assert.equal(gate.criticAuthorship(`By Jesse Green. ${filler}`, 'Green', 'Entertainment Weekly').ok, true);
+  assert.equal(gate.criticAuthorship(`'Tarzan' swings\nJesse Green\n${filler}`, 'Green', null).ok, true);
+  // a clearly different person still refuses
+  assert.equal(gate.criticAuthorship(`By Jesse Green. ${filler}`, 'Green', 'Vinson Cunningham').ok, false);
+});
+
+test('isGenericCritic reuses the canonical placeholder list', () => {
+  assert.equal(gate.isGenericCritic('Staff Critic'), true);
+  assert.equal(gate.isGenericCritic('Unknown'), true);
+  assert.equal(gate.isGenericCritic('Jesse Green'), false);
+});
+
+test('excerptOnlyQuoted: an ellipsis-led quotation is still a quotation', () => {
+  const ex = 'startling in its freshness and piercing in its performances';
+  assert.equal(gate.excerptOnlyQuoted(`The review noted, "...Startling in its freshness and piercing in its performances." ${filler}`, ex), true);
+});
+
+test('pageDateRefusal: no openingDate means no pre-opening refusal', () => {
+  assert.equal(gate.pageDateRefusal('March 26, 2006', record(), { ...show, openingDate: null }), null);
+});

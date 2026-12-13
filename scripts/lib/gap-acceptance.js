@@ -184,26 +184,34 @@ function excerptOnlyQuoted(text, normExcerpt) {
     if (at > 0 && norm[at - 1] !== ' ') continue; // mid-word
     found++;
     let j = map[at] - 1;
-    while (j >= 0 && /\s/.test(raw[j])) j--;
+    while (j >= 0 && /[\s.\u2026[]/.test(raw[j])) j--; // skip spaces and a leading "..." / "["
     if (!(j >= 0 && OPEN_QUOTES.has(raw[j]))) return false;
   }
   return found > 0;
 }
 
 /** A credit that names no person: "Unknown", "Uncredited", "Staff", "The Times". */
-function isGenericCritic(name) {
+function isGenericCritic(name, outlet) {
   const n = String(name || '').trim();
-  return !n || /^(?:unknown|uncredited|unattributed|anonymous|staff|various|n\/?a)\b/i.test(n) || /^the\s/i.test(n);
+  if (!n || /^the\s/i.test(n)) return true;
+  try { return require('./critic-display-name').isPlaceholderCritic(n, outlet || null, null); } catch { return false; }
 }
 
 function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** Is `name` in `text` as a whole word (accents and case ignored; not "als" inside "musicals")? */
+/** stripMarks plus curly/straight apostrophe folding (stored names are mostly "O'Toole", pages "O’Toole"). */
+function foldName(t) { return stripMarks(t).replace(/[\u2018\u2019\u02bc`]/g, "'"); }
+
 function nameWordIn(text, name) {
-  const n = stripMarks(name).trim();
+  const n = foldName(name).trim();
   if (!n) return false;
-  return new RegExp(`(?<![a-z0-9])${escapeRe(n)}(?![a-z0-9])`).test(stripMarks(text));
+  return new RegExp(`(?<![a-z0-9])${escapeRe(n)}(?![a-z0-9])`).test(foldName(text));
 }
+
+// A byline that names a person: 2-4 capitalised words, no outlet/desk words.
+const PERSON_BYLINE = /^[A-Z][\p{L}'’.-]+(?:\s+(?:[A-Z][\p{L}'’.-]+|de|da|del|van|von|le|la|di)){1,3}$/u;
+const NON_PERSON_BYLINE = /\b(?:staff|desk|team|editors?|editorial|news|magazine|weekly|times|post|world|theat(?:er|re)|mania|guide|online|reviews?|media|press|daily|journal|tribune|herald|chronicle|out)\b/i;
 
 // How far into the cleaned text an author credit may sit ("Review By Jonathan Marshall /
 // September 14, 2024", "By Joe Dziemianowicz PUBLISHED: ..." after share-button chrome),
@@ -222,17 +230,21 @@ function criticAuthorship(text, surname, pageBylineValue) {
   // A desk credit ("Editorial Staff", migrated WhatsOnStage archive pages) names no person: no byline.
   const raw = pageBylineValue ? String(pageBylineValue).trim() : '';
   const byline = raw && !/^(?:editorial|staff|news|web|digital|admin|editor|team)\b|\b(?:staff|team|desk|editors?)$/i.test(raw) ? raw : '';
-  if (byline) {
-    if (nameWordIn(byline, surname)) return { ok: true, via: `page byline "${byline}"` };
-    return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
-  }
+  if (byline && nameWordIn(byline, surname)) return { ok: true, via: `page byline "${byline}"` };
+  // Only a byline that is clearly ANOTHER PERSON refuses outright; a publication name
+  // ("Entertainment Weekly", "BroadwayWorld") or an odd extraction falls through to the text.
+  const otherPerson = !!byline && PERSON_BYLINE.test(byline) && !NON_PERSON_BYLINE.test(byline);
+  if (otherPerson) return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
   const s = String(text || '');
-  const sur = escapeRe(stripMarks(surname));
-  const head = stripMarks(s.slice(0, AUTHOR_CREDIT_HEAD_CHARS));
+  const sur = escapeRe(foldName(surname));
+  const head = foldName(s.slice(0, AUTHOR_CREDIT_HEAD_CHARS));
   // "by" (or "review by", "words by", "critic:") then up to four name words, the last one the surname.
   const credit = new RegExp(`(?<![a-z0-9])(?:by|critic|reviewer|author)\\s*[:\\-–—]?\\s*(?:[a-z][a-z.'’-]*\\s+){0,4}${sur}(?![a-z0-9])`);
   if (credit.test(head)) return { ok: true, via: 'author credit in text' };
-  const tail = stripMarks(s.slice(-AUTHOR_SIGNOFF_TAIL_CHARS));
+  // A bare name line ("Jesse Green" on its own line under the headline).
+  const nameLine = new RegExp(`^(?:[a-z][a-z.'-]*\\s+){0,3}${sur}\\s*$`);
+  if (s.slice(0, AUTHOR_CREDIT_HEAD_CHARS).split('\n').slice(0, 8).some((l) => nameLine.test(foldName(l).trim()))) return { ok: true, via: 'name line under the headline' };
+  const tail = foldName(s.slice(-AUTHOR_SIGNOFF_TAIL_CHARS));
   // A credit at the foot ("By Time Out reader Camilla Summerfield, for our reader takeover issue")
   // or a contact line ("Don Aucoin can be reached at aucoin@globe.com").
   if (credit.test(tail)) return { ok: true, via: 'author credit at the foot' };
@@ -300,7 +312,7 @@ function proveIdentity(existing, cleaned, newUrl, ctx) {
   // quotes: a weekly roundup quoting "senior editor Thom Geier" under "By Jason Clark", or a
   // reviews roundup greeting "Mark Kennedy, theater critic for the AP", named the critic too.
   // A generic credit ("Unknown", "Uncredited", "The Times") names no author to check: old rule.
-  const generic = isGenericCritic(existing.criticName);
+  const generic = isGenericCritic(existing.criticName, existing.outlet || existing.outletId);
   const bylineNames = !!surname && !!ctx.pageByline && nameWordIn(String(ctx.pageByline), surname);
   const named = !!surname && (generic ? stripMarks(cleaned).includes(stripMarks(surname)) : (nameWordIn(cleaned, surname) || bylineNames));
   const author = !named ? { ok: false } : generic ? { ok: true, via: 'generic credit, not checked' } : criticAuthorship(cleaned, surname, ctx.pageByline);
