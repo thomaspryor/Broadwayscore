@@ -1843,7 +1843,32 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
     if (ad) return ad;
   }
 
+  // 8. BRO-8710: Talkin' Broadway regional pages sign reviews with no date ("Review by Karen Topham",
+  // BRO-7262) and carry no meta, JSON-LD or <time>. The page's single <title> ends with the review's
+  // date, the same "M/D/YY" the TB index links print: `Talkin' Broadway Regional - "Show" - 12/8/26`.
+  // Without it every TB regional ingest landed undated.
+  const tbDate = talkinBroadwayTitleDate(html, url);
+  if (tbDate) return tbDate;
+
   return null;
+}
+
+/** BRO-8710: the date at the end of a Talkin' Broadway page's one <title>, as YYYY-MM-DD; null otherwise. */
+function talkinBroadwayTitleDate(html, url) {
+  if (!/^https?:\/\/(?:www\.)?talkinbroadway\.com\//i.test(String(url || ''))) return null;
+  const titles = [...String(html || '').matchAll(/<title[^>]*>([^<]*)<\/title>/gi)];
+  if (titles.length !== 1) return null;
+  // A "Past Reviews" page stacks several runs' reviews under one URL (task #1887); its title date is
+  // the newest run's, so it dates none of the older ones. Single-review pages only.
+  if ((String(html).replace(/<[^>]*>/g, ' ').match(/\bReview by\b/g) || []).length > 1) return null;
+  const m = titles[0][1].replace(/\s+/g, ' ').trim().match(/["“][^"”]{2,160}["”]\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  if (!m) return null;
+  const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  const date = `${y}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`;
+  const ms = Date.parse(`${date}T00:00:00Z`);
+  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date) return null;
+  if (date < '2000-01-01' || date > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) return null;
+  return date;
 }
 
 function extractWsjNextData(html) {

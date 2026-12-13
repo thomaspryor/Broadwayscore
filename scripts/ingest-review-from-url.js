@@ -604,6 +604,15 @@ if (!show) {
   });
   let publishDate = resolvedDate.publishDate;
   let fallbackDateSource = null;
+  // BRO-8710: a WordPress page that prints no date anywhere (Around the Town Chicago) is dated
+  // from the post's own REST record named in its <head>. Live pages only (archive copies rewrite it).
+  if (!publishDate && html && !viaArchiveSnapshot && !archiveSnapshotArg && resolvedDate.reason !== 'body-url-conflict') {
+    const wpDate = await require('./lib/wp-rest-publish-date').wpRestPublishDate(html, url).catch(() => null);
+    if (wpDate) {
+      publishDate = wpDate;
+      console.log(`  → Extracted publishDate from the WordPress REST record: ${publishDate}`);
+    }
+  }
   if (!publishDate && requirePublishDate && resolvedDate.reason !== 'body-url-conflict') {
     // BRO-6762: aggregator listing date, then the archive.org first capture, each
     // only inside the show's review window (scripts/lib/fallback-publish-date.js).

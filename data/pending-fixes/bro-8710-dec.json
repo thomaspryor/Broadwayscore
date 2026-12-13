@@ -1,0 +1,149 @@
+{
+  "issueNumber": "bro-8710-dec",
+  "planId": "68d11f08-361c-415f-93d5-d27cbea99dad",
+  "status": "pending",
+  "createdAt": "2026-12-13T01:09:35.206Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill 13 missing publish dates on US local reviews (Around the Town Chicago, Talkin' Broadway) (BRO-8710)",
+    "steps": [
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived.",
+      "BRO-8710: Around the Town Chicago post dated 2022-06-04 (WordPress REST record) reviews a 2022 Chicago-area Little Mermaid; this show row is the Dec 2026 North Coast Repertory Theatre (Solana Beach, CA) run.",
+      "BRO-8710: reason for the wrongProduction flag above.",
+      "BRO-8710: publish date from the post's own WordPress REST record (read 2026-12-13). Not URL-derived.",
+      "BRO-8710: re-read the Talkin' Broadway page in CI (Cloudflare blocks cloud sessions) so the existing undated file gets the date from the page <title> (\"City - \\\"Show\\\" - M/D/YY\", read by extractPublishDate step 8 added in this change). --require-publish-date: skipped, not written, if no page date is found.",
+      "BRO-8710: re-read the Talkin' Broadway page in CI (Cloudflare blocks cloud sessions) so the existing undated file gets the date from the page <title> (\"City - \\\"Show\\\" - M/D/YY\", read by extractPublishDate step 8 added in this change). --require-publish-date: skipped, not written, if no page date is found."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-view-from-the-bridge-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-07",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "flying-monkeys-regional-2026/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-09",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-09",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-a-live-radio-play-regional-2026-citadel-theatre-company/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-15",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-live-in-chicago-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-26",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "souvenir-regional-2026/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-07",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-christmas-schooner-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-06",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-house-without-a-christmas-tree-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-30",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "vape-the-grease-parody-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-23",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "whos-holiday-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-29",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (wp-json/wp/v2/posts, \"date\" field, read 2026-12-13); the page prints no date. Not URL-derived."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-mermaid-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8710: Around the Town Chicago post dated 2022-06-04 (WordPress REST record) reviews a 2022 Chicago-area Little Mermaid; this show row is the Dec 2026 North Coast Repertory Theatre (Solana Beach, CA) run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-mermaid-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8710: Around the Town Chicago post published 2022-06-04 (WordPress REST record), a Chicago-area production; this row is the 2026 North Coast Repertory Theatre run in Solana Beach, CA",
+        "description": "BRO-8710: reason for the wrongProduction flag above."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-mermaid-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-06-04",
+        "description": "BRO-8710: publish date from the post's own WordPress REST record (read 2026-12-13). Not URL-derived."
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-8710: re-read the Talkin' Broadway page in CI (Cloudflare blocks cloud sessions) so the existing undated file gets the date from the page <title> (\"City - \\\"Show\\\" - M/D/YY\", read by extractPublishDate step 8 added in this change). --require-publish-date: skipped, not written, if no page date is found.",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=a-view-from-the-bridge-regional-2026 --url=https://www.talkinbroadway.com/page/regional/chicago/ch963.html --critic=\"Christine Malcom\" --require-publish-date"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-8710: re-read the Talkin' Broadway page in CI (Cloudflare blocks cloud sessions) so the existing undated file gets the date from the page <title> (\"City - \\\"Show\\\" - M/D/YY\", read by extractPublishDate step 8 added in this change). --require-publish-date: skipped, not written, if no page date is found.",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=whos-holiday-regional-2026 --url=https://www.talkinbroadway.com/page/regional/chicago/ch960.html --critic=\"Kelly MacBlane\" --require-publish-date"
+      }
+    ]
+  }
+}

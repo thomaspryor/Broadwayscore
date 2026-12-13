@@ -25,6 +25,7 @@ const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout')
 const { resolveOutletFromUrl, findExistingReviewFile } = require('./lib/review-normalization');
 const { findStaleFieldsAfterUpdate } = require('./lib/stale-merge-check');
 const { extractArticleTextFromUrl, extractPublishDate } = require('./lib/article-extractor');
+const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
 const { unwrapWaybackUrl } = require('./lib/unwrap-wayback-url');
 const { parseIngestLine, chooseIngestByline } = require('./lib/ingest-url-line');
 const { isPlausiblePersonName } = require('./lib/byline-recovery');
@@ -299,6 +300,12 @@ async function main() {
               fullText = null; criticName = null; publishDate = null; bylineConflict = null;
               results.warnings.push(`TB OB index ${url} not resolved (${ob.reason || 'dated page re-fetch failed'}); stored without text so another show's review is never saved under it`);
             }
+          }
+          // BRO-8710: a WordPress page that prints no date anywhere (Around the Town Chicago)
+          // is dated from the post's own REST record, which its <head> names. Live pages only.
+          if (!publishDate && got.via !== 'archive') {
+            publishDate = (await wpRestPublishDate(result.content, url).catch(() => null)) || null;
+            if (publishDate && verbose) console.log(`    ✓ publishDate ${publishDate} from the WordPress REST record`);
           }
         }
       } catch (e) {
