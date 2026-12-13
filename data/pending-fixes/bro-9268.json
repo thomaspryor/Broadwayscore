@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9268",
   "planId": "9b4bb932-1692-45c9-b37e-726f5d61bdfe",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-13T05:10:58.480Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "the-terms-of-my-surrender-2017/theater-life--david-sheward.json: llmPullQuote"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-13T06:54:09.285Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "llmPullQuote: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-waverly-gallery-2018/theater-life--david-sheward.json llmPullQuote: \"Parsifal fails to achieves its lofty ambitions of examining issues of art, sex, religion, and politics, settling for cheap sitcom laughs.\" -> \"The new production, deftly directed by Lila Neugebauer, also offers a memorable lead turn.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-terms-of-my-surrender-2017/theater-life--david-sheward.json llmPullQuote: \"Their resurgence in the Age of Trump makes the Signature Theater Company’s tandem revival of both works especially moving and relevant.\" -> \"Director Michael Mayer delivers a smooth, professional evening, with strong visual support from Andrew Lazaro’s projections and video design.\""
+    }
+  ],
+  "executedIn": "ci"
 }
