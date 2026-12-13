@@ -2,8 +2,8 @@
 
 /**
  * job-continuation — which ended headless jobs the runner must continue on its
- * own (BRO-8969). Pure: every input comes in as data or an injected predicate;
- * bsc-reconcile.js does the I/O (ledger write, detached resume spawn, report).
+ * own (BRO-8969). bsc-reconcile.js writes the ledger and report; the digest
+ * and live probe share the reader below.
  *
  * Measured 2026-11-24..12-08 (audit-headless-outcome-rate.js): 250 resolved
  * headless launches, 31 stranded, 11 failed, 13 timed out, and nothing resumed
@@ -238,8 +238,24 @@ function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3
   return { name: UNLANDED_DIGEST_NAME, status: ended ? 'warn' : 'ok', counts, message: base };
 }
 
+function readUnlandedJobsDigest({ root, nowMs, isStrandedShaLanded }) {
+  const fs = require('fs');
+  const path = require('path');
+  const audit = path.join(root, 'data', 'audit');
+  const entries = require('./dispatch-ledger.js').readEntries(path.join(audit, 'dispatch-ledger.jsonl'));
+  let reportRows = [];
+  try {
+    reportRows = fs.readFileSync(path.join(audit, 'reconcile-report.jsonl'), 'utf8')
+      .split('\n').slice(-20000).filter(Boolean).map((line) => {
+        try { return JSON.parse(line); } catch { return null; }
+      }).filter(Boolean);
+  } catch { /* No report yet: counts still come from the ledger. */ }
+  const rate = require('./dispatch-health.js').computeJobLaneOutcomeRate(entries, { nowMs, windowDays: 1, isStrandedShaLanded });
+  return summarizeUnlandedJobs({ rate, reportRows, nowMs });
+}
+
 module.exports = {
   REPORT_WINDOW_MS, MAX_REHANDS_PER_JOB,
-  planContinuations, CONTINUATION_PROMPTS, summarizeUnlandedJobs, GAVE_UP_KINDS, UNLANDED_DIGEST_NAME,
+  planContinuations, CONTINUATION_PROMPTS, summarizeUnlandedJobs, readUnlandedJobsDigest, GAVE_UP_KINDS, UNLANDED_DIGEST_NAME,
   LOOKBACK_MS, START_GRACE_MS, MAX_CONTINUATIONS_PER_TASK, CAP_WINDOW_MS,
 };

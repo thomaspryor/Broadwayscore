@@ -1320,16 +1320,8 @@ async function main() {
     }
     // BRO-8969: last day's jobs that ended without landing, how many the
     // runner continued, and which it gave up on (error: the owner's to look at).
-    const { computeJobLaneOutcomeRate } = require('./lib/dispatch-health.js');
-    const { summarizeUnlandedJobs } = require('./lib/job-continuation.js');
-    let reportRows = [];
-    try {
-      reportRows = fs.readFileSync(path.join(require('./lib/repo-root').MAIN_REPO_ROOT, 'data', 'audit', 'reconcile-report.jsonl'), 'utf8')
-        .split('\n').slice(-20000).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-    } catch { /* no report yet: counts still come from the ledger */ }
-    const unlanded = summarizeUnlandedJobs({
-      rate: computeJobLaneOutcomeRate(dispatchEntries, { nowMs, windowDays: 1, isStrandedShaLanded }), reportRows, nowMs,
-    });
+    const { readUnlandedJobsDigest } = require('./lib/job-continuation.js');
+    const unlanded = readUnlandedJobsDigest({ root: require('./lib/repo-root').MAIN_REPO_ROOT, nowMs, isStrandedShaLanded });
     console.log(`[digest] ${unlanded.name}: ${unlanded.status} ${unlanded.message}`);
     if (unlanded.status !== 'ok') {
       if (!sections.health) sections.health = {};

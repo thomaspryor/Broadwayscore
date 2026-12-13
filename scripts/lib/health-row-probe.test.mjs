@@ -354,7 +354,6 @@ test('BRO-9199: live digest probe distinguishes failed, landed and unavailable l
   try {
     assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'unknown');
     fs.mkdirSync(audit, { recursive: true });
-    fs.writeFileSync(path.join(audit, 'reconcile-report.jsonl'), '');
     const write = (event) => fs.writeFileSync(path.join(audit, 'dispatch-ledger.jsonl'), [
       { ts: '2026-12-13T10:00:00Z', event: 'launch', taskId: 'linear:BRO-42', workspaceRef: 'headless:BRO-42' },
       { ts: '2026-12-13T10:10:00Z', event, taskId: 'linear:BRO-42' },
@@ -363,9 +362,17 @@ test('BRO-9199: live digest probe distinguishes failed, landed and unavailable l
     const failed = await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts);
     assert.equal(failed.verdict, 'present');
     assert.match(failed.matched.message, /BRO-42 \(failed\)/);
+    fs.appendFileSync(path.join(audit, 'dispatch-ledger.jsonl'), '\n{bad json');
+    assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'present');
     write('job-done');
     assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'absent');
     fs.writeFileSync(path.join(audit, 'reconcile-report.jsonl'), '{bad json');
-    assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'unknown');
+    assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'absent');
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('BRO-9199: Mac-local row names require live evidence', () => {
+  const { rowRequiresLive } = require('./health-row-check-cmd.js');
+  assert.equal(rowRequiresLive('Autofix: daily canary (dispatch pipeline proof)'), true);
+  assert.equal(rowRequiresLive('Infra: /private/tmp'), true);
 });
