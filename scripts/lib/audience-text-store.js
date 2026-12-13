@@ -136,7 +136,7 @@ function extractShowScoreId(html) {
 
 const NORMALIZERS = { 'show-score': normalizeShowScore, 'broadway-com': normalizeBroadwayCom, theatr: normalizeTheatr, mezzanine: normalizeMezzanine };
 
-/** Dedupe by id (incoming wins: edits), newest first, keep `cap`. */
+/** Dedupe by id (incoming wins), newest first, keep `cap`. Paged sources skip ids already stored, so later edits or deletions on the source are not picked up. */
 function mergeReviews(existing, incoming, cap = DEFAULT_CAP) {
   const byId = new Map();
   for (const r of existing || []) if (r && r.id) byId.set(r.id, r);
@@ -153,6 +153,7 @@ function textFilePath(dir, source, showId) {
 }
 
 function readShowText(dir, source, showId) {
+  if (!dir) return null;
   const p = textFilePath(dir, source, showId);
   if (!fs.existsSync(p)) return null;
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
@@ -163,19 +164,22 @@ function readShowText(dir, source, showId) {
  * meta: { sourceRef, totalOnSource, complete, resumePage }.
  * Returns { added, total }.
  */
-function writeShowText(dir, source, showId, incoming, meta = {}, { cap = DEFAULT_CAP, now = new Date() } = {}) {
+function writeShowText(dir, source, showId, incoming, meta = {}, { cap = DEFAULT_CAP, now = new Date(), replace = false } = {}) {
   const p = textFilePath(dir, source, showId);
-  const prev = readShowText(dir, source, showId);
+  // replace: the source page changed (e.g. a corrected production URL), so the old reviews are not this show's.
+  const prev = replace ? null : readShowText(dir, source, showId);
   const before = new Set((prev && prev.reviews || []).map(r => r.id));
   const reviews = mergeReviews(prev && prev.reviews, incoming, cap);
   const added = reviews.filter(r => !before.has(r.id)).length;
+  // A key given in meta wins even when null (null = cleared); a missing key keeps the stored value.
+  const pick = (k) => (k in meta ? meta[k] : (prev ? prev[k] : null));
   const doc = {
     showId,
     source,
-    sourceRef: meta.sourceRef != null ? meta.sourceRef : (prev && prev.sourceRef) || null,
-    totalOnSource: meta.totalOnSource != null ? meta.totalOnSource : (prev && prev.totalOnSource) || null,
-    complete: meta.complete != null ? !!meta.complete : !!(prev && prev.complete),
-    resumePage: meta.resumePage != null ? meta.resumePage : (prev && prev.resumePage) || null,
+    sourceRef: pick('sourceRef') ?? null,
+    totalOnSource: pick('totalOnSource') ?? null,
+    complete: !!pick('complete'),
+    resumePage: pick('resumePage') ?? null,
     fetchedAt: now.toISOString(),
     count: reviews.length,
     reviews,
@@ -193,7 +197,12 @@ function writeShowText(dir, source, showId, incoming, meta = {}, { cap = DEFAULT
  * stored set is not complete, jumps to resumePage and keeps going toward the
  * cap. Stops at the deadline and records where to resume next run.
  *
- * fetchPage(n) -> { rows: normalized[], total?: number }
+ * fetchPage(n) -> { rows: normalized[], total?: number, more: boolean }
+ *   `more` is false only when the source returned no rows at all (the end).
+ *   A page whose rows all normalized away (rating-only reviews, replies) has
+ *   more: true and rows: [], so it is neither the end nor counted toward the cap.
+ * A page error after page 1 keeps what was collected (error is returned);
+ * an error on page 1 is thrown, since nothing was learned.
  */
 async function collectPaged({ fetchPage, knownIds, storedCount = 0, complete = false, resumePage = null, cap = DEFAULT_CAP, deadline = Infinity, maxPages = 200, now = Date.now }) {
   const got = [];
@@ -203,26 +212,43 @@ async function collectPaged({ fetchPage, knownIds, storedCount = 0, complete = f
   let phase = 'new';
   let done = false;
   let pages = 0;
+  let error = null;
+  let lastSig = null;
   while (pages < maxPages) {
     if (now() > deadline) break;
-    const { rows, total: t } = await fetchPage(page);
+    let res;
+    try {
+      res = await fetchPage(page);
+    } catch (e) {
+      if (pages === 0) throw e;
+      error = e;
+      break;
+    }
     pages++;
-    if (t != null) total = t;
-    if (!rows || rows.length === 0) { done = true; break; }
+    const rows = (res && res.rows) || [];
+    const more = res && res.more !== undefined ? !!res.more : rows.length > 0;
+    if (res && res.total != null) total = res.total;
+    if (!more) { done = true; break; }
+    // A source that ignores the page number returns the same rows forever.
+    const sig = rows.map(r => r.id).join(',');
+    if (rows.length && sig === lastSig) { done = true; break; }
+    lastSig = sig;
     const fresh = rows.filter(r => r && !seen.has(r.id));
     for (const r of fresh) { seen.add(r.id); got.push(r); }
     // A full set of new rows (or a backfill that reached the cap) ends the run.
-    if (got.length >= cap || (phase === 'backfill' && storedCount + got.length >= cap)) { done = true; page++; break; }
+    if (got.length >= cap || (phase === 'backfill' && storedCount + got.length >= cap)) { done = true; break; }
     if (phase === 'new' && fresh.length < rows.length) {
       if (complete) { done = true; break; }
       phase = 'backfill';
-      const jump = resumePage && resumePage > page ? resumePage : page + 1;
-      page = jump;
+      page = resumePage && resumePage > page ? resumePage : page + 1;
       continue;
     }
     page++;
   }
-  return { rows: got, total, complete: done || complete, resumePage: done ? null : page, pages };
+  // Mid-"new" stops (deadline/error) restart at page 1 next run anyway; keep the old backfill point.
+  const firstWalk = !(knownIds || []).length;
+  const nextResume = done ? null : (phase === 'backfill' || firstWalk) ? page : resumePage;
+  return { rows: got, total, complete: done || complete, resumePage: nextResume, pages, error };
 }
 
 module.exports = {

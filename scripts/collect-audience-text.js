@@ -63,12 +63,23 @@ function selectShows(shows, { scope = 'active', only = null, now = new Date() } 
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+/** Stable sort: never-fetched first, then oldest fetchedAt; ties keep the input order. Pure, for tests. */
+function oldestFirst(items, fetchedAtOf) {
+  return items
+    .map((it, i) => ({ it, i, at: fetchedAtOf(it) || '' }))
+    .sort((a, b) => a.at.localeCompare(b.at) || a.i - b.i)
+    .map(x => x.it);
+}
+
 // ---- Show Score: public /api/v2/trusted_reviews, newest first ----
 async function collectShowScore(show, ctx) {
   const url = ctx.showScoreUrls[show.id];
   if (!url) return { skipped: 'no Show Score page' };
-  const prev = store.readShowText(ctx.dir, 'show-score', show.id);
-  let numericId = prev && prev.sourceRef && prev.sourceRef.url === url ? prev.sourceRef.showId : null;
+  const stored = store.readShowText(ctx.dir, 'show-score', show.id);
+  // A changed page URL (e.g. a corrected production match) means the stored reviews are another run's: start over.
+  const replace = !!(stored && stored.sourceRef && stored.sourceRef.url !== url);
+  const prev = replace ? null : stored;
+  let numericId = prev && prev.sourceRef ? prev.sourceRef.showId : null;
   if (!numericId) {
     // The page is plain HTML: try the free direct fetch before the paid chain.
     let html = await ctx.fetchPage(url, { directOnly: true, skipVerify: true }).catch(() => '');
@@ -81,10 +92,9 @@ async function collectShowScore(show, ctx) {
       if (page > 1) await sleep(PAGE_DELAY_MS);
       const api = `https://www.show-score.com/api/v2/trusted_reviews?show_id=${numericId}&page=${page}&per_page=${SHOW_SCORE_PER_PAGE}&sort=newest_first`;
       const data = await ctx.fetchJSON(api);
-      const rows = (data && data.reviews) || [];
-      // Rating-only reviews normalize away; keep the page alive so it is not read as the end.
-      const norm = rows.map(store.normalizeShowScore).filter(Boolean);
-      return { rows: rows.length === 0 ? [] : norm.length ? norm : [{ id: `__empty-page-${page}` }], total: data ? data.totalCount : null };
+      // A response without a reviews array is an error, never "no more reviews".
+      if (!data || !Array.isArray(data.reviews)) throw new Error('Show Score reviews API returned no reviews array');
+      return { rows: data.reviews.map(store.normalizeShowScore).filter(Boolean), more: data.reviews.length > 0, total: data.totalCount ?? null };
     },
     knownIds: (prev && prev.reviews || []).map(r => r.id),
     storedCount: (prev && prev.count) || 0,
@@ -93,8 +103,9 @@ async function collectShowScore(show, ctx) {
     cap: ctx.cap,
     deadline: ctx.deadline,
   });
-  const rows = res.rows.filter(r => !r.id.startsWith('__empty-page-'));
-  return finish(ctx, 'show-score', show, rows, { sourceRef: { url, showId: numericId }, totalOnSource: res.total, complete: res.complete, resumePage: res.resumePage });
+  const out = finish(ctx, 'show-score', show, res.rows, { sourceRef: { url, showId: numericId }, totalOnSource: res.total, complete: res.complete, resumePage: res.resumePage }, { replace });
+  if (res.error) out.warning = `stopped at page ${res.resumePage}: ${res.error.message}`;
+  return out;
 }
 
 // ---- Broadway.com: the newest 10 reviews in the show page's JSON-LD ----
@@ -136,9 +147,9 @@ function describeFields(rows) {
   return out;
 }
 
-function finish(ctx, source, show, rows, meta) {
+function finish(ctx, source, show, rows, meta, { replace = false } = {}) {
   if (ctx.dryRun) return { fetched: rows.length, added: 0, total: null };
-  const { added, total } = store.writeShowText(ctx.dir, source, show.id, rows, meta, { cap: ctx.cap });
+  const { added, total } = store.writeShowText(ctx.dir, source, show.id, rows, meta, { cap: ctx.cap, replace });
   return { fetched: rows.length, added, total, complete: meta.complete };
 }
 
@@ -174,6 +185,9 @@ async function main() {
   ctx.queryParse = (cls, body) => require('./lib/mezzanine-parse-client').queryParse(cls, body);
 
   let list = selectShows(shows, { scope: opts.scope, only: opts.shows });
+  // Least recently collected first (never-collected before all), so a run that hits its
+  // time budget leaves different shows for next week instead of starving the same tail.
+  list = oldestFirst(list, (s) => { const d = store.readShowText(dir, opts.source === 'mezzanine' ? 'show-score' : opts.source, s.id); return d && d.fetchedAt; });
   if (opts.source === 'mezzanine') list = list.filter(s => ctx.buzz[s.id] && ctx.buzz[s.id].sources && ctx.buzz[s.id].sources.mezzanine).slice(0, 3);
   console.log(`${opts.source}: ${list.length} shows (scope=${opts.scope}${opts.dryRun ? ', dry run' : ''}), budget ${opts.budgetMin} min, cap ${opts.cap}`);
 
@@ -191,6 +205,7 @@ async function main() {
         continue;
       }
       sum.added += r.added;
+      if (r.warning) console.log(`  ${show.id}: ${r.warning}`);
       if (r.added || opts.verbose) console.log(`  ${show.id}: fetched ${r.fetched}, +${r.added}${r.total != null ? `, ${r.total} stored` : ''}${r.complete === false && opts.source === 'show-score' ? ' (more next run)' : ''}`);
     } catch (e) {
       sum.errors++;
@@ -209,4 +224,4 @@ if (require.main === module) {
   main().catch(e => { console.error('Fatal:', e); process.exit(1); });
 }
 
-module.exports = { parseArgs, selectShows, describeFields, collectShowScore, collectBroadwayCom };
+module.exports = { parseArgs, selectShows, oldestFirst, describeFields, collectShowScore, collectBroadwayCom };

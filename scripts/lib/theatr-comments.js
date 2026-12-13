@@ -38,6 +38,7 @@ function theatrTextPlan({ dryRun, env = process.env, exists } = {}) {
 async function collectTheatrText({ request, authHeaders, matches, dir, budgetMs = 8 * 60 * 1000, cap = store.DEFAULT_CAP, sleep = (ms) => new Promise(r => setTimeout(r, ms)), log = console.log, now = Date.now }) {
   const deadline = now() + budgetMs;
   const summary = { shows: 0, added: 0, errors: 0, stoppedForTime: false };
+  if (budgetMs <= 0) { summary.stoppedForTime = true; return summary; }
   for (const { theatr, show } of matches) {
     if (now() > deadline) { summary.stoppedForTime = true; break; }
     try {
@@ -58,18 +59,18 @@ async function collectTheatrText({ request, authHeaders, matches, dir, budgetMs 
           },
         });
         if (status !== 200) throw new Error(`comments/query HTTP ${status}`);
-        const content = (data && data.content) || data || {};
-        const records = content.records || content.data || content.comments || content.items || [];
-        return { rows: records.map(store.normalizeTheatr).filter(Boolean), total: content.total != null ? content.total : null, rawCount: records.length };
-      };
-      // Rows the normalizer drops (replies, deleted) still count as a page,
-      // so an empty normalized page is not mistaken for the end.
-      const pager = async (page) => {
-        const r = await fetchPage(page);
-        return { rows: r.rawCount === 0 ? [] : (r.rows.length ? r.rows : [{ id: `__empty-page-${page}` }]), total: r.total };
+        // Same contract as the shows query (theatr-api-response.js): anything but
+        // success with a records array is an error, never "no more comments".
+        const content = data && data.content;
+        if (!data || data.success === false || !content || !Array.isArray(content.records)) {
+          throw new Error('comments/query returned no records array');
+        }
+        const records = content.records;
+        // Replies and deleted comments normalize away; such a page is not the end.
+        return { rows: records.map(store.normalizeTheatr).filter(Boolean), more: records.length > 0, total: content.total != null ? content.total : null };
       };
       const res = await store.collectPaged({
-        fetchPage: pager,
+        fetchPage,
         knownIds: (prev && prev.reviews || []).map(r => r.id),
         storedCount: (prev && prev.count) || 0,
         complete: !!(prev && prev.complete),
@@ -78,13 +79,13 @@ async function collectTheatrText({ request, authHeaders, matches, dir, budgetMs 
         deadline,
         now,
       });
-      const rows = res.rows.filter(r => !r.id.startsWith('__empty-page-'));
-      const { added, total } = store.writeShowText(dir, 'theatr', show.id, rows, {
+      const { added, total } = store.writeShowText(dir, 'theatr', show.id, res.rows, {
         sourceRef: theatr.id, totalOnSource: res.total, complete: res.complete, resumePage: res.resumePage,
       }, { cap });
       summary.shows++;
       summary.added += added;
       if (added > 0) log(`  text ${show.id}: +${added} comments (${total} stored)`);
+      if (res.error) log(`  text ${show.id}: stopped at page ${res.resumePage} (${res.error.message}), resumes next run`);
     } catch (e) {
       summary.errors++;
       log(`  text ${show.id}: skipped (${e.message})`);
@@ -93,10 +94,30 @@ async function collectTheatrText({ request, authHeaders, matches, dir, budgetMs 
   return summary;
 }
 
-/** Running shows first, so a tight time budget is spent where the Take shows. */
+/**
+ * Running shows first (a tight budget is spent where the Take shows), then
+ * least recently collected first, so a run that stops at its budget leaves
+ * different shows for next time instead of starving the same tail.
+ */
 const STATUS_RANK = { open: 0, previews: 1 };
-function orderForText(matches) {
-  return [...matches].sort((a, b) => (STATUS_RANK[a.show.status] ?? 2) - (STATUS_RANK[b.show.status] ?? 2));
+function orderForText(matches, dir = null) {
+  const at = (m) => { const d = dir ? store.readShowText(dir, 'theatr', m.show.id) : null; return (d && d.fetchedAt) || ''; };
+  return matches
+    .map((m, i) => ({ m, i, rank: STATUS_RANK[m.show.status] ?? 2, at: at(m) }))
+    .sort((a, b) => a.rank - b.rank || a.at.localeCompare(b.at) || a.i - b.i)
+    .map(x => x.m);
 }
 
-module.exports = { theatrTextPlan, collectTheatrText, orderForText, PAGE_SIZE };
+/**
+ * Time left for comments. update-theatr.yml's job times out at 45 min and the
+ * steps after the scraper (saving the rotated single-use refresh token, the
+ * core-data push) must still run, so comments stop by minute 33 of the scraper
+ * whatever the score phase took, and never take more than 8 minutes.
+ */
+const TEXT_MAX_MS = 8 * 60 * 1000;
+const SCRAPER_HARD_STOP_MS = 33 * 60 * 1000;
+function textBudgetMs(startedAt, now = Date.now()) {
+  return Math.max(0, Math.min(TEXT_MAX_MS, SCRAPER_HARD_STOP_MS - (now - startedAt)));
+}
+
+module.exports = { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs, PAGE_SIZE };

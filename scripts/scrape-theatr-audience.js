@@ -30,7 +30,8 @@ const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-writ
 const { buildTheatrCoverageFlags } = require('./lib/theatr-coverage-audit');
 const { assertShowsQuerySuccess } = require('./lib/theatr-api-response');
 const { mergeTheatrShows, fetchExtraBroadwayShows } = require('./lib/theatr-genre-merge');
-const { theatrTextPlan, collectTheatrText, orderForText } = require('./lib/theatr-comments');
+const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./lib/theatr-comments');
+const RUN_STARTED_AT = Date.now();
 
 // Parse command line args
 const args = process.argv.slice(2);
@@ -581,7 +582,7 @@ async function main() {
   const textPlan = theatrTextPlan({ dryRun });
   if (textPlan.collect) {
     console.log(`\nCollecting written comments (${toProcess.length} shows)...`);
-    const t = await collectTheatrText({ request: httpsRequest, authHeaders, matches: orderForText(toProcess), dir: textPlan.dir });
+    const t = await collectTheatrText({ request: httpsRequest, authHeaders, matches: orderForText(toProcess, textPlan.dir), dir: textPlan.dir, budgetMs: textBudgetMs(RUN_STARTED_AT) });
     console.log(`Comments: ${t.shows} shows checked, ${t.added} new, ${t.errors} errors${t.stoppedForTime ? ' (stopped at time budget, resumes next run)' : ''}`);
   } else if (verbose) {
     console.log(`Skipping written comments: ${textPlan.reason}`);

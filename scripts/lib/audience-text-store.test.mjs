@@ -10,8 +10,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const store = require('./audience-text-store.js');
-const { theatrTextPlan, collectTheatrText, orderForText } = require('./theatr-comments.js');
-const { selectShows, describeFields } = require('../collect-audience-text.js');
+const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./theatr-comments.js');
+const { selectShows, oldestFirst, describeFields } = require('../collect-audience-text.js');
 
 const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'atext-'));
 
@@ -195,4 +195,87 @@ test('the Mezzanine probe reports field names and types, never values', () => {
   assert.equal(out.user.type, 'Pointer');
   assert.ok(!JSON.stringify(out).includes('private thoughts'));
   assert.ok(!JSON.stringify(out).includes('x1'));
+});
+
+// ---- Review fixes (ship-check, BRO-9266) ----
+
+test('pages of rating-only reviews are not the end and do not count toward the cap', async () => {
+  // 280 stored; pages 2-4 hold only rating-only reviews (rows [] but more: true); page 5 has 10 real ones.
+  const known = Array.from({ length: 280 }, (_, i) => `k${i}`);
+  const pagesSeen = [];
+  const fetchPage = async (p) => {
+    pagesSeen.push(p);
+    if (p === 1) return { rows: [{ id: 'k0' }], more: true };
+    if (p <= 4) return { rows: [], more: true };
+    if (p === 5) return { rows: Array.from({ length: 10 }, (_, i) => ({ id: `n${i}` })), more: true };
+    return { rows: [], more: false };
+  };
+  const res = await store.collectPaged({ fetchPage, knownIds: known, storedCount: 280, complete: false, cap: 300 });
+  assert.equal(res.rows.length, 10);
+  assert.ok(res.rows.every(r => !String(r.id).startsWith('__')));
+  assert.deepEqual(pagesSeen, [1, 2, 3, 4, 5, 6]);
+  assert.equal(res.complete, true);
+});
+
+test('a page error keeps what was collected and resumes at the failed page', async () => {
+  const fetchPage = async (p) => {
+    if (p <= 3) return { rows: [{ id: `p${p}a` }, { id: `p${p}b` }], more: true };
+    throw new Error('HTTP 500');
+  };
+  const res = await store.collectPaged({ fetchPage, knownIds: [], cap: 300 });
+  assert.equal(res.rows.length, 6);
+  assert.equal(res.complete, false);
+  assert.equal(res.resumePage, 4);
+  assert.match(res.error.message, /500/);
+  await assert.rejects(store.collectPaged({ fetchPage: async () => { throw new Error('down'); }, knownIds: [] }), /down/);
+});
+
+test('a source that ignores the page number does not loop to maxPages', async () => {
+  let calls = 0;
+  const res = await store.collectPaged({ fetchPage: async () => { calls++; return { rows: [{ id: 'a' }, { id: 'b' }], more: true }; }, knownIds: [], cap: 300 });
+  assert.equal(calls, 2);
+  assert.equal(res.rows.length, 2);
+});
+
+test('writeShowText clears resumePage when told null, and replace drops the old reviews', () => {
+  const dir = tmpDir();
+  const mk = (id) => ({ id, rating: null, date: '2026-12-01T00:00:00.000Z', text: 'x', title: null });
+  store.writeShowText(dir, 'show-score', 'a-2026', [mk('1')], { complete: false, resumePage: 7, sourceRef: { url: 'old' } });
+  store.writeShowText(dir, 'show-score', 'a-2026', [], { complete: true, resumePage: null });
+  assert.equal(store.readShowText(dir, 'show-score', 'a-2026').resumePage, null);
+  assert.deepEqual(store.readShowText(dir, 'show-score', 'a-2026').sourceRef, { url: 'old' }, 'missing key keeps stored value');
+  store.writeShowText(dir, 'show-score', 'a-2026', [mk('2')], { sourceRef: { url: 'new' } }, { replace: true });
+  assert.deepEqual(store.readShowText(dir, 'show-score', 'a-2026').reviews.map(r => r.id), ['2']);
+  assert.equal(store.readShowText(null, 'show-score', 'a-2026'), null, 'dry run without a dir reads nothing');
+});
+
+test('Theatr: a 200 without a records array is an error, and the budget leaves room for the token save', async () => {
+  const dir = tmpDir();
+  const sum = await collectTheatrText({
+    request: async () => ({ status: 200, data: { success: false, message: 'expired' } }),
+    authHeaders: () => ({}), dir, sleep: async () => {}, log: () => {},
+    matches: [{ theatr: { id: 'abc' }, show: { id: 'x-2026' } }],
+  });
+  assert.equal(sum.errors, 1);
+  assert.equal(store.readShowText(dir, 'theatr', 'x-2026'), null, 'nothing written, so it is not marked complete');
+  const t0 = 1_000_000;
+  assert.equal(textBudgetMs(t0, t0 + 60_000), 8 * 60_000);
+  assert.equal(textBudgetMs(t0, t0 + 30 * 60_000), 3 * 60_000);
+  assert.equal(textBudgetMs(t0, t0 + 40 * 60_000), 0);
+  const none = await collectTheatrText({ request: async () => { throw new Error('should not run'); }, authHeaders: () => ({}), dir, budgetMs: 0, matches: [{ theatr: { id: 'a' }, show: { id: 'y-2026' } }] });
+  assert.equal(none.stoppedForTime, true);
+  assert.equal(none.shows, 0);
+});
+
+test('least recently collected shows go first, so a budget stop rotates', () => {
+  const at = { a: '2026-12-01', b: null, c: '2026-11-01' };
+  assert.deepEqual(oldestFirst(['a', 'b', 'c'], (x) => at[x]), ['b', 'c', 'a']);
+  const dir = tmpDir();
+  store.writeShowText(dir, 'theatr', 'old-2026', [], {}, { now: new Date('2026-11-01T00:00:00Z') });
+  store.writeShowText(dir, 'theatr', 'new-2026', [], {}, { now: new Date('2026-12-01T00:00:00Z') });
+  const m = [
+    { show: { id: 'new-2026', status: 'open' } }, { show: { id: 'never-2026', status: 'open' } },
+    { show: { id: 'old-2026', status: 'open' } }, { show: { id: 'closed-2020', status: 'closed' } },
+  ];
+  assert.deepEqual(orderForText(m, dir).map(x => x.show.id), ['never-2026', 'old-2026', 'new-2026', 'closed-2020']);
 });
