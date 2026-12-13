@@ -1,11 +1,10 @@
 {
-  "generatedAt": "2026-12-12T20:58:24.713Z",
-  "total": 309,
-  "armedCount": 298,
-  "refusedCount": 11,
+  "generatedAt": "2026-12-13T20:11:06.387Z",
+  "total": 301,
+  "armedCount": 291,
+  "refusedCount": 10,
   "byKind": {
-    "shape": 10,
-    "no-section": 1
+    "shape": 10
   },
   "refused": [
     {
@@ -16,15 +15,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/linear-brain.js get BRO-9214)",
       "kind": "shape",
       "createdAt": "2026-12-12T16:28:03.707Z"
-    },
-    {
-      "id": "BRO-9172",
-      "name": "Show Score: page validator refuses the right page for Tina, Paramour, Shuffle Along, Wolf Hall",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9172/show-score-page-validator-refuses-the-right-page-for-tina-paramour",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-11T03:43:44.205Z"
     },
     {
       "id": "BRO-9166",
@@ -76,7 +66,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=38ae92fbd6,c022c295e0,f50e00ed79,a13b83ff52,68d6ab7b6e,02b10f6)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=aa74c1ee4c,f96c2d1f4c,78247515a3,0aaead9287,25e3ed129b,bedd954)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
     },
@@ -109,37 +99,46 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 126,
-    "checked": 126,
+    "total": 120,
+    "checked": 120,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-9260",
-      "name": "Add Grammy Best Musical Theater Album to Awards Scorecard (reader request)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9260/add-grammy-best-musical-theater-album-to-awards-scorecard-reader",
-      "cmd": "node --test tests/unit/grammy-musical-theater-album.test.mjs",
+      "id": "BRO-9275",
+      "name": "Build iOS releases on the Mac Studio, Expo cloud only as fallback",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9275/build-ios-releases-on-the-mac-studio-expo-cloud-only-as-fallback",
+      "cmd": "node --test scripts/ship.test.mjs",
       "missingPaths": [
-        "tests/unit/grammy-musical-theater-album.test.mjs"
+        "scripts/ship.test.mjs"
       ]
     },
     {
-      "id": "BRO-9258",
-      "name": "Fix Rope's 5-hour runtime; root-cause Show Score runtime parser; flag runtimes over 3.5h",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9258/fix-ropes-5-hour-runtime-root-cause-show-score-runtime-parser-flag",
-      "cmd": "node --test scripts/lib/show-score-runtime-parser.test.mjs",
+      "id": "BRO-9266",
+      "name": "Plan an Audience Take for show pages (summary of audience review text)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9266/plan-an-audience-take-for-show-pages-summary-of-audience-review-text",
+      "cmd": "test -f docs/audience-take-plan.md",
       "missingPaths": [
-        "scripts/lib/show-score-runtime-parser.test.mjs"
+        "docs/audience-take-plan.md"
       ]
     },
     {
-      "id": "BRO-9257",
-      "name": "Submission auto-reply: say plainly when a link is a social post we cannot verify",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9257/submission-auto-reply-say-plainly-when-a-link-is-a-social-post-we",
-      "cmd": "node --test scripts/lib/submission-social-reject.test.mjs",
+      "id": "BRO-9264",
+      "name": "Move the iOS app's Apple Developer account under Broadway Scorecard LLC",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9264/move-the-ios-apps-apple-developer-account-under-broadway-scorecard-llc",
+      "cmd": "test -f memory/apple-developer-account-transfer.md",
       "missingPaths": [
-        "scripts/lib/submission-social-reject.test.mjs"
+        "memory/apple-developer-account-transfer.md"
+      ]
+    },
+    {
+      "id": "BRO-9262",
+      "name": "Award Score: app (JS) and site (TS) disagree on WhatsOnStage 'Best West End Show'",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9262/award-score-app-js-and-site-ts-disagree-on-whatsonstage-best-west-end",
+      "cmd": "node --test tests/unit/award-score-parity.test.mjs",
+      "missingPaths": [
+        "tests/unit/award-score-parity.test.mjs"
       ]
     },
     {
@@ -158,15 +157,6 @@
       "cmd": "test -f scripts/measure-ios-app.test.mjs",
       "missingPaths": [
         "scripts/measure-ios-app.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9228",
-      "name": "Sentry error: UgcError: UGC insert seen_unrated failed (XX000)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9228/sentry-error-ugcerror-ugc-insert-seen-unrated-failed-xx000",
-      "cmd": "npx tsx --test tests/unit/sentry-7890961636.test.mjs",
-      "missingPaths": [
-        "tests/unit/sentry-7890961636.test.mjs"
       ]
     },
     {
@@ -293,24 +283,6 @@
       "cmd": "test -f scripts/lib/isabella-weekly-job.test.mjs",
       "missingPaths": [
         "scripts/lib/isabella-weekly-job.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8011",
-      "name": "GitHub Actions overage: cap Mac E2E runs (app repo) + throttle IndexNow push workflow (data repo)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8011/github-actions-overage-cap-mac-e2e-runs-app-repo-throttle-indexnow",
-      "cmd": "node --test scripts/e2e-gate.test.mjs",
-      "missingPaths": [
-        "scripts/e2e-gate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7940",
-      "name": "iOS: bundled seed data is from March 2026 and has no UK Regional rows",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7940/ios-bundled-seed-data-is-from-march-2026-and-has-no-uk-regional-rows",
-      "cmd": "node --test scripts/seed-data-freshness.test.mjs",
-      "missingPaths": [
-        "scripts/seed-data-freshness.test.mjs"
       ]
     },
     {
@@ -503,18 +475,5 @@
       ]
     }
   ],
-  "vacuousChecks": [
-    {
-      "id": "BRO-9209",
-      "name": "Plan: list Off-Off-Broadway shows (posters, no scores) on the site",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9209/plan-list-off-off-broadway-shows-posters-no-scores-on-the-site",
-      "cmd": "test -f docs/specs/off-off-broadway-plan.md",
-      "kind": "test-f-satisfied",
-      "polarity": "never-fails",
-      "paths": [
-        "docs/specs/off-off-broadway-plan.md"
-      ],
-      "reason": "`test -f docs/specs/off-off-broadway-plan.md` already passes on origin/main, so re-running it at Done time cannot distinguish finished work from untouched work"
-    }
-  ]
+  "vacuousChecks": []
 }
