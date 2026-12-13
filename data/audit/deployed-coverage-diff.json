@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-13T01:15:14.690Z",
+  "generatedAt": "2026-12-13T02:59:20.550Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 402,
-  "clean": 401,
-  "defective": 1,
-  "byType": {
-    "unreachable": 1
-  },
-  "shows": [
-    {
-      "showId": "trilogies-triathlon-off-broadway-2026",
-      "title": "Trilogies: Triathlon",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-13T01:15:04.053Z"
-    }
-  ],
+  "clean": 402,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
