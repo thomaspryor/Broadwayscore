@@ -55,7 +55,7 @@ export function buildBadgeUrl({ tier, score, size, fontSize, radius }) {
 // a screen reader.
 export function badgeImg({ tier, score, size, fontSize, radius, shadow }) {
   const url = buildBadgeUrl({ tier, score, size, fontSize, radius });
-  const alt = tier ? `${score} — ${tier.label}` : 'TBD';
+  const alt = tier ? `${score}, ${tier.label}` : 'TBD'; // no em dash: owner rule, and alt text shows when images are off
   const shadowStyle = shadow ? `box-shadow:${shadow};` : '';
   // display:inline-block (not block) — the old <div> this replaces was
   // inline-block, and several callers center it via the parent <td>'s
@@ -107,6 +107,6 @@ export function buildAwardBadgeUrl({ tierId, score, size, fontSize }) {
 
 export function awardBadgeImg({ tierId, score, size, fontSize }) {
   const url = buildAwardBadgeUrl({ tierId, score, size, fontSize });
-  const display = score > 0 ? score : '—';
+  const display = score > 0 ? score : 'n/a';
   return `<img src="${url}" width="${size}" height="${size}" alt="Award score ${display}" style="display:inline-block;width:${size}px;height:${size}px;border-radius:50%;border:0;">`;
 }

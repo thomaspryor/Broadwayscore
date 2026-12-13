@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { implausibleAudienceEntry, unexplainedAudienceSwing } from './audience-mover-guard.mjs';
 import { badgeImg, rankBadgeImg, awardBadgeImg } from './badge-render.mjs';
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
@@ -642,7 +643,7 @@ function thumb(show, size = 64) {
   const url = getImage(show);
   const inner = url
     ? `<img src="${url}" alt="${show.title}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;object-fit:cover;border-radius:8px;background:#2a2a38;">`
-    : `<div style="width:${size}px;height:${size}px;border-radius:8px;background:#2a2a38;text-align:center;line-height:${size}px;font-size:24px;color:#6b7280;">🎭</div>`;
+    : `<div style="width:${size}px;height:${size}px;border-radius:8px;background:#2a2a38;">&nbsp;</div>`; // neutral tile: the owner bans the theater masks emoji (BRO-9282)
   // Wrap in an anchor so the thumbnail itself is tappable — every show
   // mention in the email leads to its show page.
   return show && show.slug
@@ -1178,6 +1179,10 @@ function biggestMoverSection() {
       // is data churn — reviews removed/recategorized in a snapshot — not a real
       // audience move. A genuine mover gained reviews and those moved the grade.
       if (nReviews <= bReviews) return;
+      // BRO-9282: a broken snapshot (star-scale Show Score on 2026-12-07) or a
+      // swing no new reviews can explain is a data change, not an audience move.
+      if (implausibleAudienceEntry(b, show) || implausibleAudienceEntry(n, show)) return;
+      if (unexplainedAudienceSwing({ beforeScore: b.combinedScore, afterScore: n.combinedScore, beforeReviews: bReviews, afterReviews: nReviews })) return;
       const bg = grade(b.combinedScore);
       const ng = grade(n.combinedScore);
       if (!bg || !ng || bg === ng) return;
@@ -2331,7 +2336,7 @@ function seasonStandingFor(openedShow, isReopening) {
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows}</table>
     </td></tr>
   </table>`;
-  return sectionWrap(sectionHeading(`${seasonLabel} — How ${openedShow.title} stacks up`), body);
+  return sectionWrap(sectionHeading(`${seasonLabel}: how ${openedShow.title} stacks up`), body);
 }
 
 // Tracks whether London Openings contains a Critical Gold show this week.
@@ -3136,7 +3141,7 @@ function _closingCtx(usedKinds) {
   const n = _closingLede.count;
   return {
     tag: 'Last chance',
-    text: `Last chance for ${_closingLede.title}, which plays its final performance ${when}${n > 1 ? ` — one of ${n} productions in their final week` : ''}.`,
+    text: `Last chance for ${_closingLede.title}, which plays its final performance ${when}${n > 1 ? `, one of ${n} productions in their final week` : ''}.`,
     brief: `${_closingLede.title} plays its final performance ${when}${n > 1 ? ` (one of ${n} closing)` : ''}`,
     showRef: { id: _closingLede.id, slug: _closingLede.slug, title: _closingLede.title },
   };

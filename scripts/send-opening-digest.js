@@ -760,7 +760,7 @@ function buildSubject(sections) {
 const REGION_BRAND = {
   nyc:      { label: '🗽 NYC',    color: '#d4a574', subtitle: 'Broadway · Off-Broadway', alwaysShow: true },
   london:   { label: '🇬🇧 London', color: '#f472b6', subtitle: 'West End · Off-West-End', alwaysShow: true },
-  regional: { label: '🎭 Pre-Broadway & Regional', color: '#a78bfa', subtitle: 'Tryouts · Regional' },
+  regional: { label: 'Pre-Broadway & Regional', color: '#a78bfa', subtitle: 'Tryouts · Regional' },
   chicago:  { label: 'Chicago',   color: '#60a5fa', subtitle: 'Tryouts · Local', hub: 'chicago-il' },
   dc:       { label: 'Washington DC', color: '#f87171', subtitle: 'Tryouts · Local', hub: 'washington-dc' },
   la:       { label: 'Los Angeles', color: '#fbbf24', subtitle: 'Tryouts · Local', hub: 'los-angeles-ca' },

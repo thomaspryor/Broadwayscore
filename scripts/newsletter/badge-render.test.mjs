@@ -56,7 +56,7 @@ test('badgeImg stays inline-block so parent text-align:center still centers it',
 
 test('badgeImg alt text carries score + tier label for blocked-image / screen-reader fallback', () => {
   const html = badgeImg({ tier: goldTier, score: 94, size: 64, fontSize: 30, radius: 12 });
-  assert.match(html, /alt="94 — Critical Gold"/);
+  assert.match(html, /alt="94, Critical Gold"/);
 });
 
 test('badgeImg falls back to a plain "TBD" alt for an unscored show', () => {
@@ -103,7 +103,7 @@ test('awardBadgeImg renders a circular <img> and falls back to an em dash for a 
   const html = awardBadgeImg({ tierId: 'nominated', score: 0, size: 40, fontSize: 14 });
   assert.match(html, /<img /);
   assert.match(html, /border-radius:50%/);
-  assert.match(html, /alt="Award score —"/);
+  assert.match(html, /alt="Award score n\/a"/);
 });
 
 // The route serves `cache-control: public, immutable, max-age=31536000` and

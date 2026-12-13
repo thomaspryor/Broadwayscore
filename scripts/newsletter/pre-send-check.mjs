@@ -35,6 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { findCopyBanViolations } from './copy-bans.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require_ = createRequire(import.meta.url);
@@ -287,6 +288,15 @@ if (meta.ledeShows?.length && !html.includes(BODY_MARKER)) {
 } else {
   const bodyOnly = html.includes(BODY_MARKER) ? html.slice(html.indexOf(BODY_MARKER)) : html;
   for (const v of findLedeBodyViolations(meta.ledeShows, bodyOnly)) hardFailures.push(v);
+}
+
+// ── HARD: owner copy bans (BRO-9282) ─────────────────────────────────────────
+// Theater masks emoji anywhere, and em dashes in text we write (alt text
+// included). Critic quotes with their own em dash are soft notes only.
+{
+  const bans = findCopyBanViolations(html);
+  for (const v of bans.hard) hardFailures.push(v);
+  for (const v of bans.soft) softIssues.push(v);
 }
 
 // ── HARD: featured-opening images (task #823/#714) ────────────────────────────
