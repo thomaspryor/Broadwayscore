@@ -199,8 +199,8 @@ test('F scoreOutsideBand: outlet rating binds, a relay alone does not, a queued 
   assert.equal(h.scoreOutsideBand({ ...d, needsRescore: true }, 92).queued, true);
 });
 
-test('sweep joins the published row loosely for F and marks recent shows; needsPerson keeps B and unqueued F', async () => {
-  const { needsPerson } = require('../../scripts/audit-coverage-holes.js');
+test('sweep joins the published row loosely for F and marks recent shows; unsettledRows keeps B and unqueued F', async () => {
+  const { unsettledRows, settlerStuck } = require('../../scripts/audit-coverage-holes.js');
   const recentShow = { ...SHOW, openingDate: '2026-10-01' };
   const c = corpus({
     'f.json': base({ outletId: 'guardian', originalScore: '2/5 stars', originalScoreSource: 'guardian-star-svg', fullText: longText, contentTier: 'complete', url: 'https://www.theguardian.com/stage/fixture-review' }),
@@ -211,7 +211,8 @@ test('sweep joins the published row loosely for F and marks recent shows; needsP
     assert.deepEqual(out.recentShows, [SHOW.id]);
     assert.equal(out.F.length, 1);
     assert.equal(out.F[0].recent, true);
-    assert.deepEqual(needsPerson(out, SHOW.id).map((r) => r.cls).sort(), ['B', 'F']);
+    assert.deepEqual(unsettledRows(out, SHOW.id).map((r) => r.cls).sort(), ['B', 'F']);
+    assert.deepEqual(settlerStuck(out, SHOW.id), [], 'BRO-9070: rows the settler has not failed on are never routed');
     assert.match(summary(out), /F scoreOutsideBand=1 \(recent 1\) queued=0/);
   } finally { c.cleanup(); }
 });
@@ -219,8 +220,8 @@ test('sweep joins the published row loosely for F and marks recent shows; needsP
 // BRO-4849: the decisions ledger (data/audit/coverage-holes-decisions.json) explains rows a person decided to leave,
 // the C `scorer` field says whether the scorer will ever pick a row up, and F is judged only on the file that owns the
 // published score.
-test('decisions ledger: an entry with a reason explains its row until recheckAfter; needsPerson skips it; gone rows are stale', () => {
-  const { needsPerson, LEDGER } = require('../../scripts/audit-coverage-holes.js');
+test('decisions ledger: an entry with a reason explains its row until recheckAfter; unsettledRows skips it; gone rows are stale', () => {
+  const { unsettledRows, LEDGER } = require('../../scripts/audit-coverage-holes.js');
   const recentShow = { ...SHOW, openingDate: '2026-10-01' };
   const c = corpus({
     'b1.json': base({ rejectionReason: 'not_a_review', contentVerification: cv(), criticName: 'B1', url: 'https://variety.com/b1' }),
@@ -241,7 +242,7 @@ test('decisions ledger: an entry with a reason explains its row until recheckAft
     assert.deepEqual(out.B.filter((r) => r.decision).map((r) => r.file), [`${SHOW.id}/b1.json`]);
     assert.equal(out.B.find((r) => r.decision).reason, 'multi-show page');
     assert.match(summary(out), /explained=1 unexplained=2/);
-    assert.deepEqual(needsPerson(out, SHOW.id).map((r) => r.criticName || r.file).length, 2, 'a decided row is not routed to the owner');
+    assert.deepEqual(unsettledRows(out, SHOW.id).map((r) => r.criticName || r.file).length, 2, 'a decided row is not left unsettled');
     assert.deepEqual(out.staleDecisions, [{ class: 'B', file: `${SHOW.id}/gone.json` }]);
     assert.match(summary(out), /stale decisions .*: 1/);
   } finally { c.cleanup(); }

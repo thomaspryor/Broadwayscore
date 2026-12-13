@@ -59,7 +59,8 @@ function cvSaysReview(d) {
  * never trusted, and a legacy stamp with no boundTo is not either: it could still be hiding a refetched real review.
  */
 function isBoundManualVerdict(d) {
-  if (!/^manual \(not a review/i.test(String(d.isNonReviewReason || '')) || d.isNonReview !== true) return false;
+  // BRO-9070: the automatic settler records its teaser exclusions the same way, as "auto (not a review): ...".
+  if (!/^(manual|auto) \(not a review/i.test(String(d.isNonReviewReason || '')) || d.isNonReview !== true) return false;
   const { approvedFixStillBound } = require('./approved-fix-flag');
   return Array.isArray(d.approvedFixes) && d.approvedFixes.some((f) => f && f.field === 'isNonReview' && f.newValue === true && f.boundTo && approvedFixStillBound(f, d));
 }

@@ -162,6 +162,7 @@ gh workflow run "Rebuild Reviews Data" -f reason="Post bulk import sync"
 - **Manual trigger:** `gh workflow run "Enrich Reviews"`
 - **Requires:** `GEMINI_API_KEY` (3 of 4 steps), `BRIGHTDATA_TOKEN`+`BRIGHTDATA_ZONE`+`SCRAPINGBEE_API_KEY` (backfill-unknown-critics), `REVIEW_TEXTS_TOKEN` (push)
 - **All steps `continue-on-error: true`** — partial failure does not stop later enrichers, and the `if: always()` push step at the end commits whatever flags landed.
+- **Review dispute settler (BRO-9070, owner 2026-12-13: no human review-of-reviews step):** `scripts/settle-coverage-holes.js --apply` settles the coverage-holes rows that used to go to a person: B (excluded as not-a-review while the content check says review) gets a Claude + OpenAI + Gemini vote, 2+ agreeing "review" restores it, a split keeps it excluded and re-votes after 30 days; G teasers are excluded; unqueued F rows are queued for an anchored re-score. Verdicts are stamped on the file (`coverageHoleSettlement`, protected, bound to the text) and recorded as bound `approvedFixes`. Spend cap $2/run, 40 rows. `audit-coverage-holes.js --alert` only files a worker card for a row the settler failed on 3 times (fix the settler, never settle by hand, never ask the owner). Needs `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (a missing key drops that voter).
 
 ## `rebuild-reviews.yml`
 - **Runs:** Daily at 4 AM UTC (11 PM EST), auto-triggered via `workflow_run` when "Collect Review Texts" completes successfully, or manually triggered

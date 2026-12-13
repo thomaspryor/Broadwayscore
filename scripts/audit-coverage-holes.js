@@ -10,9 +10,9 @@
  * Advisory by default (exit 0). --strict exits 1 when A, B, C or a PUBLISHED D row (or an unreadable file) exists (arm only after the backlog is triaged,
  * CLAUDE.md section 19: new gates land advisory first).
  *
- * --alert (data-health-check.yml, daily): for shows opened within --recent-days, route the rows that need a person
- * (B: a review rejected although its verification says review; F: a published score outside the critic's band that
- * no re-score is queued for) to the owner digest, keyed per show so each show's line clears on its own. C, D and E
+ * --alert (data-health-check.yml, daily): for shows opened within --recent-days, route only the rows the automatic settler
+ * (scripts/settle-coverage-holes.js, BRO-9070) is stuck on to a worker card, keyed per show so each show's line clears
+ * on its own. B, unqueued F and G rows are settled by a model vote or a safe default, never by a person. C, D and E
  * are counted in the step summary only: their remedies are automatic (the nightly scorer, the rebuild's runtime block,
  * the enrich-reviews star capture) or need a URL nobody has yet. A rows (fetch abandoned) do NOT heal on their own:
  * nothing re-fetches an abandoned file. scripts/rescue-abandoned-reviews.js (BRO-7131) retries recent tier 3+ A rows
@@ -31,12 +31,13 @@
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage:\n  node scripts/audit-coverage-holes.js [--json=PATH] [--days=120] [--show=ID] [--strict] [--list=A|B|C|D|E|F] [--recent-days=14] [--alert] [--counts=PATH]\n  --counts       write counts-only JSON (classes A-D, no file names) for the health digest row\n  --strict       exit 1 on any A, B or C row, a published D row, or an unreadable file (advisory by default)\n  --list=X       print every row of one class\n  --recent-days  window for the --alert rows (default 14)\n  --alert        route B and unqueued F rows of recently opened shows to the owner digest, per show');
+  console.log('Usage:\n  node scripts/audit-coverage-holes.js [--json=PATH] [--days=120] [--show=ID] [--strict] [--list=A|B|C|D|E|F] [--recent-days=14] [--alert] [--counts=PATH]\n  --counts       write counts-only JSON (classes A-D, no file names) for the health digest row\n  --strict       exit 1 on any A, B or C row, a published D row, or an unreadable file (advisory by default)\n  --list=X       print every row of one class\n  --recent-days  window for the --alert rows (default 14)\n  --alert        file a worker card for rows of recently opened shows the automatic settler is stuck on, per show');
   process.exit(0);
 }
 const fs = require('fs');
 const path = require('path');
 const holes = require('./lib/coverage-holes');
+const settlement = require('./lib/coverage-hole-settlement');
 
 const ROOT = path.join(__dirname, '..');
 const LEDGER = path.join('data', 'audit', 'coverage-holes-decisions.json');
@@ -121,8 +122,12 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       if (c.C) c.C = { ...c.C, scorer: scorerVerdict(d, show, filePath) };
       for (const [k, v] of Object.entries(c)) {
         const file = `${show.id}/${f}`;
-        const decision = decisions.get(`${k}|${file}`);
-        out[k].push({ file, show: show.id, outletId: d.outletId || null, recent, ...v, ...(decision ? { decision: decision.verdict || 'decided', reason: decision.reason } : {}) });
+        // BRO-9070: a verdict the automatic settler stamped on the file (bound to its current text) explains the row
+        // exactly like a ledger decision; the ledger keeps the older verdicts sessions recorded by hand.
+        const settled = settlement.liveSettlement(d, k, now);
+        const decision = decisions.get(`${k}|${file}`) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null);
+        const failures = decision ? 0 : settlement.failureCount(d, k);
+        out[k].push({ file, show: show.id, outletId: d.outletId || null, recent, ...v, ...(decision ? { decision: decision.verdict || 'decided', reason: decision.reason } : {}), ...(failures ? { settlerFailures: failures } : {}) });
         affected.add(show.id);
       }
     }
@@ -136,13 +141,25 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
   return out;
 }
 
-/** Rows a person has to act on for one show: B, and F with no re-score queued, unless a live decision explains them. */
-function needsPerson(out, showId) {
+/**
+ * B, unqueued F and G rows that no decision or settler verdict explains. scripts/settle-coverage-holes.js settles these
+ * automatically (enrich-reviews.yml, every 6h); none of it is a person's job (owner 2026-12-13, BRO-9070).
+ */
+function unsettledRows(out, showId) {
   return [
     ...out.B.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'B', ...r })),
     ...out.F.filter((r) => r.show === showId && !r.queued && !r.decision).map((r) => ({ cls: 'F', ...r })),
     ...out.G.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'G', ...r })),
   ];
+}
+
+/**
+ * Rows the automatic settler has failed on MAX_FAILURES times running (its model calls are not answering). These, and
+ * only these, file a worker card: the fix is the settler, never a person reading the text. A row the settler has not
+ * reached yet waits for its next run.
+ */
+function settlerStuck(out, showId) {
+  return unsettledRows(out, showId).filter((r) => (r.settlerFailures || 0) >= settlement.MAX_FAILURES);
 }
 
 function summary(out) {
@@ -212,19 +229,15 @@ async function alert(out, { only } = {}) {
   }
   for (const showId of out.recentShows) {
     const key = `coverage-holes:${showId}`;
-    const rows = needsPerson(out, showId);
+    const rows = settlerStuck(out, showId);
     // One show's router failure (Linear, Resend) must not skip the shows after it.
     try {
-      if (!rows.length) { resolveCondition(key, { reason: 'no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser' }); continue; }
-      const lines = rows.map((r) => (r.cls === 'B'
-        ? `- rejected as not-a-review, verification says review: ${r.file}${r.urlOtherShow ? ' (stored URL looks like another show: repair the URL)' : ''}`
-        : r.cls === 'G'
-          ? `- teaser pointing to the same critic's full review, both counted: ${r.file} (full review: ${r.twin})`
-          : `- published ${r.score} outside the critic's band ${r.band} (${r.rating}): ${r.file}`));
+      if (!rows.length) { resolveCondition(key, { reason: 'nothing the automatic settler is stuck on' }); continue; }
+      const lines = rows.map((r) => `- ${r.cls} ${r.file}: ${r.settlerFailures} failed settler attempts`);
       await routeAlert({
         conditionKey: key,
-        title: `${showId}: ${rows.length} review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)`,
-        description: `${lines.join('\n')}\n\nRead each text. Genuine review: clear isNonReview / rejectionReason (and rejectedAt/rejectedBy from the same verdict) with nonReviewManualClear via data/pending-fixes (model: bro-4838-b.json). Out-of-band score: store the outlet's own rating as originalScore if it is real, else correct the rating. Teaser: confirm the text only points to the full review, then set isNonReviewReason "manual (not a review): teaser linking to <twin>" and isNonReview true (model: bro-7131c.json).`,
+        title: `${showId}: ${rows.length} review(s) the automatic settler cannot settle`,
+        description: `${lines.join('\n')}\n\nscripts/settle-coverage-holes.js (enrich-reviews.yml step "Settle review disputes") failed on these ${settlement.MAX_FAILURES} times running: its model calls are not answering. Fix the settler (keys, model ids, quota), then run node scripts/settle-coverage-holes.js --show=${showId} --apply. Do not settle the rows by hand and do not ask the owner (BRO-9070).`,
         severity: 'warning',
         disposition: 'digest',
         cooldownHours: 20,
@@ -239,7 +252,7 @@ async function alert(out, { only } = {}) {
   return raised;
 }
 
-module.exports = { alert, agedOutResolvable, sweep, summary, countsReport, needsPerson, normUrl, loadDecisions, scorerVerdict, LEDGER };
+module.exports = { alert, agedOutResolvable, sweep, summary, countsReport, settlerStuck, unsettledRows, normUrl, loadDecisions, scorerVerdict, LEDGER };
 
 if (require.main === module) {
   (async () => {

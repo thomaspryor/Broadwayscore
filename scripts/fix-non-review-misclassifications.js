@@ -87,7 +87,9 @@ for (const showDir of showDirs) {
     // Only look at isNonReview:true files
     if (data.isNonReview !== true) continue;
     // BRO-7593: the publisher's own label (and a human flag) is not a misclassification.
-    if (require('./lib/guardian-publication').isPublisherTaggedNonReview(data) || /^manual \(not a review\)/i.test(String(data.isNonReviewReason || ''))) continue;
+    // BRO-9070: the review-dispute settler's verdicts ('auto (not a review): ...', bound approvedFixes) are not misclassifications either.
+    if (require('./lib/guardian-publication').isPublisherTaggedNonReview(data) || /^(manual|auto) \(not a review\)/i.test(String(data.isNonReviewReason || ''))
+      || require('./lib/approved-fix-flag').hasApprovedFlag(data, 'isNonReview')) continue;
 
     // Build confidence signals
     const signals = [];

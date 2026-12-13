@@ -204,7 +204,7 @@ const ON_SHOW_SUFFIX_RE = /^(.+?) on (.+)$/;
 // BRO-5486: per-show rows that do NOT use the " on <show>" shape. Measured
 // 2026-10-16: audit-show-review-gap.js queues `Review gap — "<show>" missing N
 // cited review(s)` once per show (13 cards in one pass) and audit-coverage-
-// holes.js queues `<show-id>: N review(s) need a decision (...)`. Each embeds
+// holes.js queues `<show-id>: N review(s) the automatic settler cannot settle` (before BRO-9070: `... need a decision (...)`). Each embeds
 // the show AND a count in the title, so the exact-title dedup could never
 // reattach them and every show minted its own card. These patterns fold them
 // onto ONE stable-titled card per kind exactly like the " on " rows (cap and
@@ -212,6 +212,9 @@ const ON_SHOW_SUFFIX_RE = /^(.+?) on (.+)$/;
 // show; the title must stay free of counts so the card identity is stable.
 const PER_SHOW_KIND_PATTERNS = [
   { re: /^Review gap — "(.+)" missing \d+ cited review\(s\)$/, condition: 'Review gaps (cited reviews not yet collected)' },
+  // BRO-9070: the settler took over these rows; only a stuck settler is reported now. The old title stays matched so
+  // rows queued before the change fold onto the same card until they clear.
+  { re: /^([a-z0-9][a-z0-9-]*): \d+ review\(s\) the automatic settler cannot settle$/, condition: 'Review settler stuck (model votes not answering)' },
   { re: /^([a-z0-9][a-z0-9-]*): \d+ review\(s\) need a decision\b/, condition: 'Reviews need a decision (rejected real review or score outside rating)' },
   // BRO-6338: replay-pending-bylines.js files one card per show (conditionKey pending-unrecoverable:<show>); 4 of 23 digest cards in 72h.
   { re: /^\d+ review\(s\) for ([a-z0-9][a-z0-9-]*) stuck in _pending with no text and no byline$/, condition: 'Reviews stuck in _pending with no text and no byline' },

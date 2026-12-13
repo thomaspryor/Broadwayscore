@@ -243,6 +243,9 @@ const PROTECTED_FIELDS = [
   // isNonReview=false (+ reason null), which CLEAR_BREADCRUMBS honors below.
   'isNonReview',
   'isNonReviewReason',
+  // BRO-9070: the automatic coverage-holes settler's no-edit verdicts and failure counter. Lost on a rebase, the
+  // settler would pay for the same model vote again and its stuck-counter would restart.
+  'coverageHoleSettlement',
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',
