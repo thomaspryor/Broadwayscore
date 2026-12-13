@@ -157,6 +157,7 @@ const PLAYWRIGHT_FIRST_DOMAINS = new Set([
   'stagebuddy.com',     // WordPress blog — free Playwright works reliably
   'londontheatre.co.uk', // React SPA (Material-UI) — BD returns empty, Playwright renders JS
   'bachtrack.com',      // review body (.pcm-walled-full) renders only in a real browser; BD/SB (even render_js) get a shell with meta description only. Verified Playwright renders full body 2026-07-13 (Met opera backfill)
+  'sfchronicle.com',    // F5 "Client Challenge" wall answers SD/BD/SB with a 3KB JS page (BRO-9103); Playwright renders the full review (verified 2026-12-13)
   'todaytix.com',       // Public server-rendered show pages (run time, metadata) — no anti-bot; keeps bulk runtime audits off BD/SB credits
 ]);
 
@@ -201,6 +202,11 @@ function _isChallengeOrGarbage(content) {
   // the review was saved with no text. Title plus one page marker, so size-independent.
   if (content && /<title[^>]*>\s*One moment, please(?:\.\.\.|…)?\s*<\/title>/i.test(content)
     && (content.includes('wsidchk') || /request is being verified/i.test(content))) return true;
+  // BRO-9103: an F5 "Client Challenge" bot wall (sfchronicle.com, 2026-12). Scrapingdog,
+  // Bright Data and ScrapingBee all answered with this 3KB page as a 200 "Success", so
+  // ingest saved 0 chars ("pattern may be missing") on 8 SF Chronicle reviews. Title plus
+  // its /_fs-ch- asset path, so size-independent; Playwright renders the real article.
+  if (content && /<title[^>]*>\s*Client Challenge\s*<\/title>/i.test(content) && content.includes('/_fs-ch-')) return true;
   // BRO-5874: a rendered HTML shell with almost no text (bachtrack.com served CI runners a
   // 175-char page that Playwright reported as Success, so the chain stopped before BD/SB).
   if (isNearEmptyHtmlShell(content)) return true;
@@ -2652,6 +2658,7 @@ module.exports = {
   __setChromiumForTest,
   __resetRunMemoForTest,
   isChallengeOrGarbage: _isChallengeOrGarbage,
+  isPlaywrightFirstDomain: _isPlaywrightFirstDomain,
   isProviderChallengeJson,
   isNearEmptyHtmlShell,
   isTollbitGate,
