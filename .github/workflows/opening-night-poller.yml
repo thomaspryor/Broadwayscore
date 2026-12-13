@@ -1366,7 +1366,9 @@ jobs:
         # killed about half the runs mid-rebuild and the retry branch above could
         # never finish. 15 = two rebuilds plus the re-clone, with headroom.
         # audit-workflow-hygiene.js rule (y) enforces the floor.
-        timeout-minutes: 15
+        # BRO-9270: 15 -> 25. A cold rebuild now takes 14-15 min on CI (rebuild-fast
+        # takes 9-13), so a row-cache miss must still finish; the job cap is 84 min.
+        timeout-minutes: 25
 
       # Stale-checkout race guard, post-rebuild (BRO-3162): advisory first
       # (CLAUDE.md rule 19), so it flags a dropped show without blocking.

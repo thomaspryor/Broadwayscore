@@ -33,3 +33,8 @@ test('poller never saves the row cache', () => {
     if (/actions\/cache\/save/.test(s.uses || '')) assert.doesNotMatch(String(s.with?.path), /rebuild-row-cache/);
   }
 });
+
+test('fast_path rebuild step timeout survives a cold (row-cache miss) rebuild', () => {
+  const rebuild = steps[idx('Rebuild reviews.json (fast_path)')];
+  assert.ok(rebuild['timeout-minutes'] >= 25, 'cold rebuild takes 14-15 min on CI; 15 timed out twice');
+});
