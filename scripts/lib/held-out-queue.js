@@ -6,7 +6,7 @@
  * automated rule found real reviews under cvWrongArticleHighConfidence (3 of 6),
  * wrongShow (1 of 6) and the nonReview classifier (two false positives, "died
  * aged" obituary and "first look at" preview patterns). This module picks the
- * held-out files worth a person's read: held by one of those rules, no human
+ * held-out files worth a second look (since BRO-9281 a model vote, never a person): held by one of those rules, no human
  * ever ruled on them, and the stored text looks like a finished review of this
  * show (content tier complete, names the show's cast, carries a score), on a
  * show that opened recently.
@@ -63,6 +63,11 @@ function queueCandidate(data, show, filePath, opts = {}) {
   const explain = opts.explain || require('./review-guards').explainExclusion;
   const evidence = opts.ownShowEvidence || require('./own-show-text-evidence').ownShowTextEvidence;
   if (!data || !show || humanRuled(data)) return null;
+  // BRO-9281: the model vote already ruled on this body (flag stands, split, or released); asked again only after a
+  // refetch or its recheck date.
+  // A live verdict from either class settles it (an X hold must not be re-voted as H, BRO-9281).
+  const { liveSettlement } = require('./held-out-settlement');
+  if (liveSettlement(data, 'H', today.getTime()) || liveSettlement(data, 'X', today.getTime())) return null;
   if (!isRecentShow(show, today, recentDays)) return null;
   const rule = explain(data, show, filePath);
   if (!rule || !QUEUE_RULES.includes(rule)) return null;

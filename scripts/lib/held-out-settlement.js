@@ -1,0 +1,240 @@
+'use strict';
+/**
+ * held-out-settlement.js (BRO-9281): the pure half of the settler for the two review queues that used to end in
+ * "Read each text" for a worker. Owner 2026-12-13: the review pipeline is fully automated; disputes are settled by a
+ * vote of the models we already run (the BRO-9070 coverage-holes settler), never by a person.
+ *
+ *   X  cross-show URL flag   audit-cross-show-url-flags.js: a "Same URL correctly belongs in <other>" wrongProduction
+ *                            flag that the file's own date or title contradicts.
+ *   H  held-out review       audit-excluded-with-own-show-evidence.js --queue: a recent review held off the site by an
+ *                            automated rule (QUEUE_RULES in held-out-queue.js) whose text looks like a finished,
+ *                            scored review naming the show's own cast.
+ *
+ * Both ask the same question as the coverage-holes B vote: is the stored text a review of THIS production? Up to three
+ * models (Claude, OpenAI, Gemini) answer; 2 agreeing decide (with exactly 2 answers both must agree):
+ *   review (every answer)         -> release: clear the one rule that holds the file, with the marker that rule
+ *                                    honours (RELEASE_EDITS), recorded as an approvedFixes entry bound to the body
+ *   not_review / other_production -> the flag stands; stamped so the queue stops listing it
+ *   split, or review not unanimous -> safe default: keep it held (what the site shows today), vote again after 30 days
+ *   no quorum                     -> a failure; MAX_FAILURES in a row on the same body reach a worker card, which
+ *                                    fixes the settler (keys, quota). Nobody settles a row by hand.
+ *
+ * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
+ * Pure (CLAUDE.md §15): the CLI (scripts/settle-held-out-reviews.js) reads files and casts votes.
+ */
+const { approvedFixBinding } = require('./approved-fix-flag');
+const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./coverage-hole-settlement');
+
+const STAMP = 'heldOutSettlement';
+const SETTLER = 'held-out-settler';
+const SPLIT_RECHECK_DAYS = 30;
+const MAX_FAILURES = 3;
+const CLASSES = Object.freeze(['X', 'H']);
+
+const REJECTION_CLEAR = Object.freeze({
+  rejectedAt: null, rejectedBy: null, rejectionReason: null, rejectionReasoning: null, rejectionAgreeCount: null,
+});
+// The marker each ensemble rejection reason honours (human-cleared-rejection.js), so the scorer does not re-stamp it.
+const REJECTION_MARKER = Object.freeze({
+  not_a_review: { nonReviewManualClear: true },
+  wrong_production: { wrongProductionManualClear: true },
+  wrong_show: { wrongShowManualClear: true },
+});
+
+/**
+ * The edits that lift one explainExclusion rule, using the clear marker that rule already honours (the same fields a
+ * hand-applied fix plan set, review-field-edit.js). null means "this rule is not the vote's to lift". The CLI re-runs
+ * explainExclusion after the edits and refuses a release that did not lift the rule (no write, counted as a failure).
+ */
+function releaseEdits(rule, d) {
+  switch (rule) {
+    case 'wrongProduction': return { wrongProduction: false, wrongProductionManualClear: true };
+    case 'wrongShow': return { wrongShow: false, wrongShowManualClear: true };
+    case 'cvWrongArticleHighConfidence': return { wrongArticleManualClear: true };
+    case 'nonReview': return {
+      isNonReview: false, isNonReviewReason: null, nonReviewManualClear: true,
+      ...(d && d.rejectionReason === 'not_a_review' ? REJECTION_CLEAR : {}),
+    };
+    case 'rejectionReason': {
+      const marker = REJECTION_MARKER[d && d.rejectionReason];
+      return marker ? { ...REJECTION_CLEAR, ...marker } : null; // a garbage-text or other rejection is not the vote's
+    }
+    default: return null;
+  }
+}
+
+function binding(d) {
+  const b = approvedFixBinding(d);
+  return `${b.url}|${b.contentHash}`;
+}
+
+/** The live verdict for one class, or null (none, judged other content, a failure, or past its recheck). */
+function liveSettlement(d, cls, now = Date.now()) {
+  const s = d && d[STAMP] && d[STAMP][cls];
+  if (!s || typeof s !== 'object' || !s.verdict) return null;
+  if (s.boundTo !== binding(d)) return null;
+  if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
+  return s;
+}
+
+/** Consecutive failed attempts on the current body. */
+function failureCount(d, cls) {
+  const s = d && d[STAMP] && d[STAMP][cls];
+  if (!s || s.verdict || s.boundTo !== binding(d)) return 0;
+  return Number(s.failures) || 0;
+}
+
+function stampOf(d, cls, fields, now) {
+  return { [cls]: { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() } };
+}
+
+const recheck = (now) => new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString();
+
+/**
+ * What the settler does with one row.
+ * @param {{cls:'X'|'H', rule:string}} row  rule: explainExclusion's answer for the file now
+ * @param {object} d  the review record
+ * @param {{tally?:object, now?:number}} [opts]  tally: tallyVotes() output, once the vote is cast
+ * @returns {{action:string, needsVote?:boolean, edits?:object, approvedFix?:object, stamp?:object, votes?:object}}
+ */
+/**
+ * The vote's decision under the held-out rule, shared by planRow and the backtest so the accuracy check replays the
+ * deployed rule: 'release' only when every model that answered (at least 2) said review.
+ * @returns {'no-quorum'|'split'|'not-unanimous'|'release'|'stands'}
+ */
+function releaseDecision(tally) {
+  if (!tally || tally.outcome === 'no-quorum') return 'no-quorum';
+  if (tally.outcome === 'split') return 'split';
+  if (tally.verdict === 'review') return (tally.counts || {}).review === tally.answered ? 'release' : 'not-unanimous';
+  return 'stands';
+}
+
+function planRow(row, d, { tally = null, now = Date.now() } = {}) {
+  if (!row || !CLASSES.includes(row.cls)) return { action: 'skip' };
+  // A locked record is hand-curated: the write guard reverts protected fields on it, so an edit would half-apply.
+  if (d && d._locked === true) {
+    return { action: 'kept-locked', stamp: stampOf(d, row.cls, { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
+  }
+  const edits = releaseEdits(row.rule, d);
+  if (!edits) {
+    return { action: 'kept-other-rule', stamp: stampOf(d, row.cls, { verdict: 'blocked-by-other-rule', reason: `held by ${row.rule || 'no rule'}, which a review verdict does not lift`, recheckAfter: recheck(now) }, now) };
+  }
+  if (!tally) return { action: 'vote', needsVote: true };
+  const votes = tally.counts || {};
+  const decision = releaseDecision(tally);
+  if (decision === 'no-quorum') {
+    return { action: 'failed', stamp: stampOf(d, row.cls, { verdict: null, failures: failureCount(d, row.cls) + 1, answered: tally.answered }, now) };
+  }
+  if (decision === 'split') {
+    return { action: 'split-kept-held', stamp: stampOf(d, row.cls, { verdict: 'split-kept-held', votes, rule: row.rule, reason: 'models disagreed; kept held (safe default)', recheckAfter: recheck(now) }, now) };
+  }
+  // Release needs every model that answered to say review (stricter than the coverage-holes 2-of-3): a wrong release
+  // puts a non-review into live Critic Scores, a wrong hold only keeps today's site. Backtest: BRO-9281 card.
+  if (decision === 'not-unanimous') {
+    return { action: 'split-kept-held', stamp: stampOf(d, row.cls, { verdict: 'split-kept-held', votes, rule: row.rule, reason: 'not every model said review; kept held (safe default)', recheckAfter: recheck(now) }, now) };
+  }
+  if (decision === 'release') {
+    return {
+      action: 'release',
+      edits,
+      approvedFix: { rule: row.rule },
+      stamp: stampOf(d, row.cls, { verdict: 'review', votes, released: [row.rule] }, now),
+      votes,
+    };
+  }
+  return {
+    action: 'flag-stands',
+    stamp: stampOf(d, row.cls, { verdict: tally.verdict, votes, rule: row.rule, reason: tally.verdict === 'other_production' ? 'models agreed it reviews another production' : 'models agreed it is not a review' }, now),
+  };
+}
+
+/**
+ * Apply a plan to a record (mutates and returns it). The stamp is bound to the record AFTER the edits (none of the
+ * edits touch the url or body, so it matches the body judged). null is written as null, never deleted: the push
+ * restore (review-write-guard.js) honours an explicit clear; a missing field it may restore.
+ */
+function applyPlan(d, plan, now = Date.now()) {
+  for (const [k, v] of Object.entries(plan.edits || {})) {
+    if (v === null && !(k in d)) continue;
+    d[k] = v;
+  }
+  if (plan.approvedFix) {
+    // One entry per edited field, like execute-approved-fix.js stamps a plan: the push restore
+    // (restore-protected-fields.js) re-applies a fix all-or-none per fixId, so every field must be on record.
+    const at = new Date(now).toISOString();
+    const entries = Object.entries(plan.edits || {}).map(([field, newValue]) => ({
+      fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
+      reason: `model vote: a review of this production (released ${plan.approvedFix.rule})`, ...(plan.votes ? { votes: plan.votes } : {}),
+      boundTo: approvedFixBinding(d),
+    }));
+    d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
+  }
+  if (plan.stamp) d[STAMP] = { ...(d[STAMP] || {}), ...plan.stamp };
+  return d;
+}
+
+const MAX_RELEASE_STEPS = 4; // rules one "review" verdict may lift in turn (e.g. wrongProduction, then rejectionReason)
+
+/**
+ * Settle one row against one record. `explain` is explainExclusion; `castVote(prompt)` returns [{ model, verdict }].
+ * Returns { action, next, changed, votes }; `next` is the record to write when `changed`. The input is not mutated.
+ * A release is re-checked with `explain`: it must lift the rule it targeted, or no edit is written and the attempt
+ * counts as a failure (a release that silently changes nothing would re-bill every run and never reach a card).
+ * The same verdict ("a review of this production") then lifts the next releasable rule, if one now holds the file.
+ */
+async function settleRecord(row, d, { show, filePath, explain, castVote, prompt, voterCount, now = Date.now() }) {
+  const rule = explain(d, show, filePath);
+  if (!rule) return { action: 'already-included', changed: false, next: d };
+  let plan = planRow({ cls: row.cls, rule }, d, { now });
+  let votes = null;
+  if (plan.needsVote) {
+    // Under two voters no vote can reach quorum: count the failure without paying for a call.
+    votes = voterCount >= 2 ? await castVote(prompt()) : [];
+    plan = planRow({ cls: row.cls, rule }, d, { tally: tallyVotes(votes), now });
+  }
+  let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
+  if (plan.action !== 'release') return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
+  let still = explain(next, show, filePath);
+  if (still === rule) {
+    const fail = planRow({ cls: row.cls, rule }, d, { tally: { outcome: 'no-quorum', answered: 0 }, now });
+    next = applyPlan(JSON.parse(JSON.stringify(d)), fail, now);
+    return { action: `release-ineffective (${rule} still holds)`, changed: true, next, votes };
+  }
+  const released = [rule];
+  for (let i = 1; still && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
+    const before = JSON.parse(JSON.stringify(next));
+    next = applyPlan(next, { edits: releaseEdits(still, next), approvedFix: { rule: still }, votes: plan.votes }, now);
+    const after = explain(next, show, filePath);
+    if (after === still) { next = before; break; } // that marker did not lift it: keep only what worked
+    released.push(still);
+    still = after;
+  }
+  next[STAMP][row.cls].released = released;
+  return { action: `release ${released.join('+')}${still ? ` (still excluded by ${still})` : ''}`, changed: true, next, votes };
+}
+
+/**
+ * Other shows.json productions with the same title as `show` (for the prompt), nearest opening first.
+ * @param {object} show
+ * @param {Array<object>} allShows
+ */
+function siblingProductions(show, allShows) {
+  if (!show) return [];
+  const { sameShowTitle } = require('./url-cross-production');
+  const t = Date.parse(show.openingDate) || 0;
+  return (allShows || [])
+    .filter((o) => o && o.id && o.id !== show.id && sameShowTitle(show, o) === true)
+    .sort((a, b) => Math.abs((Date.parse(a.openingDate) || 0) - t) - Math.abs((Date.parse(b.openingDate) || 0) - t))
+    .slice(0, 4);
+}
+
+/** The vote prompt: the coverage-holes question, with the other productions of the title listed. */
+function buildPrompt(show, d, siblings) {
+  return buildDisputePrompt(show, d, { siblings });
+}
+
+module.exports = {
+  STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, CLASSES, VERDICTS,
+  releaseEdits, releaseDecision, binding, liveSettlement, failureCount, planRow, applyPlan, settleRecord, siblingProductions, buildPrompt,
+  tallyVotes, parseVerdict,
+};

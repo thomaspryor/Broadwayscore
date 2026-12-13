@@ -6502,7 +6502,11 @@ function explainExclusion(data, show, filePath, opts) {
   // star IS the critic's published verdict — authoritative for KNOWN_STAR_OUTLETS. Allow
   // inclusion so the P0.5 path in getBestScore can use the structured-data score.
   if (isRejectedByReasonExclusion(data, opts) && !laneOk('wrongProduction')) return 'rejectionReason';
-  if (data.rejectedBy && Array.isArray(data.rejectedBy) && data.rejectedBy.length >= 2 && !laneOk('wrongProduction')) return 'rejectedByMultipleModels';
+  // BRO-9281: the same human/settler clear that lifts the rejectionReason rule (human-cleared-rejection.js) lifts this
+  // vote count too. Without it a stale writer's rebase restored rejectedBy beside the kept clear marker and the review
+  // fell out again under this rule (the held-out settler's restore test caught it; 0 files hit it on 2026-12-13).
+  if (data.rejectedBy && Array.isArray(data.rejectedBy) && data.rejectedBy.length >= 2 && !laneOk('wrongProduction')
+    && !(data.rejectionReason && require('./human-cleared-rejection').humanClearOverridingRejection(data, data.rejectionReason))) return 'rejectedByMultipleModels';
   // Canonical exclusion signal: rejectedAt timestamp is set by llm-scoring when the ensemble
   // rejects a review (wrong_production, wrong_show, not_a_review, garbage_text). It is only
   // cleared by a re-scrape (collect-review-texts.js line 4247) or explicit manual reset.

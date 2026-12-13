@@ -26,35 +26,12 @@ const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`))
 const APPLY = process.argv.includes('--apply');
 const LIMIT = Number(arg('limit') || 40);
 const MAX_USD = Number(arg('max-usd') || 2);
-const CLAUDE_PRICE = { in: 3e-6, out: 15e-6 }; // Sonnet-class list price, for the spend cap only
+const { buildVoters: buildSharedVoters, castVote: castSharedVote } = require('./lib/model-vote');
 
-/** The voters this run can use, each `(prompt) => Promise<string>`. A missing key drops that voter. */
-function buildVoters(spend) {
-  const voters = [];
-  const dual = (process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY) ? require('./lib/dual-model-client') : null;
-  if (dual) dual.spend.maxUsd = MAX_USD;
-  if (process.env.ANTHROPIC_API_KEY) {
-    const Anthropic = require('@anthropic-ai/sdk');
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-    const model = require('./lib/models').ADJUDICATE_SONNET;
-    voters.push({ model: 'claude', ask: async (prompt) => {
-      if (spend.claude + (dual ? dual.spend.usd : 0) >= MAX_USD) throw new Error('spend cap reached');
-      const r = await client.messages.create({ model, max_tokens: 300, temperature: 0, messages: [{ role: 'user', content: prompt }] });
-      const u = r.usage || {};
-      spend.claude += (u.input_tokens || 0) * CLAUDE_PRICE.in + (u.output_tokens || 0) * CLAUDE_PRICE.out;
-      return (r.content || []).map((c) => c.text || '').join('');
-    } });
-  }
-  if (process.env.OPENAI_API_KEY) voters.push({ model: 'openai', ask: (p) => dual.askOpenAI(p) });
-  if (process.env.GEMINI_API_KEY) voters.push({ model: 'gemini', ask: (p) => dual.askGemini(p) });
-  return { voters, totalUsd: () => spend.claude + (dual ? dual.spend.usd : 0) };
-}
+/** The voters this run can use (scripts/lib/model-vote.js, shared with settle-held-out-reviews.js since BRO-9281). */
+function buildVoters() { return buildSharedVoters({ maxUsd: MAX_USD }); }
 
-async function castVote(voters, prompt) {
-  return Promise.all(voters.map(async (v) => {
-    try { return { model: v.model, verdict: S.parseVerdict(await v.ask(prompt)) }; } catch (err) { return { model: v.model, verdict: null, error: String(err.message || err).slice(0, 120) }; }
-  }));
-}
+function castVote(voters, prompt) { return castSharedVote(voters, prompt, S.parseVerdict); }
 
 /**
  * The rows this run settles: rows with fewer failed attempts first (so a few rows the models keep failing on cannot
@@ -87,8 +64,7 @@ async function main() {
 
   const out = sweep({ days: Number(arg('days') || 120), only: arg('show') });
   const rows = pickRows(out);
-  const spend = { claude: 0 };
-  const { voters, totalUsd } = buildVoters(spend);
+  const { voters, totalUsd } = buildVoters();
   console.log(`[settle] ${rows.length} unsettled row(s) (B ${rows.filter((r) => r.cls === 'B').length}, F ${rows.filter((r) => r.cls === 'F').length}, G ${rows.filter((r) => r.cls === 'G').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const results = [];

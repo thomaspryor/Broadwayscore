@@ -100,7 +100,7 @@ jobs:
   enrich:
     name: LLM enrichment of review-texts
     runs-on: ubuntu-latest
-    timeout-minutes: 110  # BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step
+    timeout-minutes: 120  # BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step
 
     steps:
       - name: Checkout repository
@@ -203,6 +203,26 @@ jobs:
         # audit-secret-gap-ok: LINEAR_API_KEY (reached only through the audit's alert path, which the settler never calls)
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
         run: node scripts/settle-coverage-holes.js --apply 2>&1 | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 8
+
+      # BRO-9281: the same vote for the two queues that used to end in "Read each text":
+      # contradicted cross-show URL flags and recent reviews held off the site by an
+      # automated rule. Release needs every model that answered to say "review"; anything
+      # else keeps the file held (today's site). Logs file names, rules and vote counts
+      # only, never review text. Runs before the review-texts push below.
+      - name: Settle held-out reviews (cross-model vote)
+        id: settle-held-out
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # audit-secret-gap-ok: RESEND_API_KEY (reached only through the audits' alert path, which the settler never calls)
+        # audit-secret-gap-ok: OWNER_EMAIL (reached only through the audits' alert path, which the settler never calls)
+        # audit-secret-gap-ok: LINEAR_API_KEY (reached only through the audits' alert path, which the settler never calls)
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-held-out-reviews.js --apply 2>&1 | tee -a /tmp/locked-skip.log
         continue-on-error: true
         timeout-minutes: 8
 
@@ -440,6 +460,7 @@ jobs:
             classify-wrong-production=${{ steps.classify-wrong-production.outcome }}
             classify-wrong-show=${{ steps.classify-wrong-show.outcome }}
             settle-coverage-holes=${{ steps.settle-coverage-holes.outcome }}
+            settle-held-out=${{ steps.settle-held-out.outcome }}
         run: |
           crashed=""
           for kv in $OUTCOMES; do

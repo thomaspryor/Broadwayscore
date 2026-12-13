@@ -13,6 +13,9 @@ on:
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
       - 'scripts/settle-coverage-holes.js' # BRO-9070: tests/unit/settle-coverage-holes.test.mjs covers it
+      - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
+      - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan
+      - 'scripts/backtest-held-out-settler.js' # BRO-9281: replays the vote on past human rulings (manual)
       - 'scripts/add-requested-show.js' # BRO-5678: tests/unit/playbill-add-show-plan.test.mjs covers it
       - 'scripts/owner-voice-capture.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/owner-voice-sink.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it

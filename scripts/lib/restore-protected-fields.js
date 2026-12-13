@@ -66,6 +66,11 @@ const MANUAL_FIELDS = [
   // BRO-8691: the hash-bound corroborated-complete verdict classifyContentTier reads; lost on a rebase, the tier flips back.
   'corroboratedComplete',
   'corroboratedCompleteClearReason',
+  // Model-vote settler verdicts + failure counters (BRO-9070 coverage holes, BRO-9281 held-out reviews). In the
+  // guard's PROTECTED_FIELDS already; without them here a rebase from a stale writer dropped the stamp and the next
+  // run paid for the same vote again (the BRO-9281 guard test caught it).
+  'coverageHoleSettlement',
+  'heldOutSettlement',
   'wrongProductionManualClear',
   'wrongArticleManualClear',
   'wrongShowManualClear',

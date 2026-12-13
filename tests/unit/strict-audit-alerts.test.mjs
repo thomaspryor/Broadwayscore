@@ -217,10 +217,13 @@ test('applied fix plans: no rebuild lists means nothing was checked, so no decis
   assert.deepEqual(A.decideAppliedFixPlansAlert({ reported: [], plansRead: 0, sawRebuild: true }), []);
 });
 
-test('cross-show URL flags (BRO-7815): unreviewed suspects route, none resolve, empty scan decides nothing', () => {
-  const items = [{ file: 'les-liaisons-dangereuses-2016/wnyc--x.json', otherShowId: 'les-liaisons-dangereuses-west-end-2026', reasons: ['own-date-fits-own-run'] }];
+test('cross-show URL flags (BRO-7815, BRO-9281): rows the vote is stuck on route, none resolve, empty scan decides nothing', () => {
+  const items = [{ file: 'les-liaisons-dangereuses-2016/wnyc--x.json', otherShowId: 'les-liaisons-dangereuses-west-end-2026', reasons: ['own-date-fits-own-run'], settlerFailures: 3 }];
   const alert = assertRoute(A.decideCrossShowUrlFlagAlert({ scanned: 30000, items }), A.KEYS.crossShowUrlFlags, 1);
-  assert.match(alert.description, /wnyc--x\.json: flagged as belonging to les-liaisons-dangereuses-west-end-2026 \(own-date-fits-own-run\)/);
+  assert.match(alert.description, /wnyc--x\.json: flagged as belonging to les-liaisons-dangereuses-west-end-2026; the model vote failed 3 times running/);
+  // BRO-9281: the card fixes the settler; it never sends anyone to read texts.
+  assert.doesNotMatch(alert.description, /Read each text/);
+  assert.match(alert.description, /settle-held-out-reviews\.js/);
   assertResolve(A.decideCrossShowUrlFlagAlert({ scanned: 30000, items: [] }), A.KEYS.crossShowUrlFlags);
   assert.deepEqual(A.decideCrossShowUrlFlagAlert({ scanned: 0, items: [] }), []);
 });

@@ -94,8 +94,10 @@ function parseVerdict(text) {
 }
 
 /** The question each model answers for a B row. Review text goes to the model only; it is never logged or stored. */
-function buildDisputePrompt(show, d) {
+function buildDisputePrompt(show, d, { siblings = [] } = {}) {
   const sh = show || {};
+  // BRO-9281: other productions of the same title, so "this production" vs a transfer, revival or tour is answerable.
+  const others = (siblings || []).filter(Boolean).slice(0, 4).map((o) => `- ${o.title || 'unknown'} at ${o.venue || o.theater || 'unknown venue'}, ${[o.market, o.category].filter(Boolean).join(' / ') || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
   const text = String(d.fullText || '').slice(0, MAX_TEXT_CHARS).replace(/"""/g, '"');
   return [
     'You check whether a saved web page is a critic\'s review of one specific theatre production.',
@@ -106,18 +108,23 @@ function buildDisputePrompt(show, d) {
     `- Venue: ${sh.venue || sh.theater || 'unknown'}`,
     `- Market/category: ${[sh.market, sh.category].filter(Boolean).join(' / ') || 'unknown'}`,
     `- Opening date: ${sh.openingDate || 'unknown'}`,
+    ...(others.length ? ['', 'Other productions with the same title (a review of one of these is "other_production"):', ...others] : []),
     '',
     'The saved page:',
     `- Outlet id: ${d.outletId || 'unknown'}; critic: ${d.criticName || 'unknown'}; published: ${d.publishDate || 'unknown'}`,
     `- URL: ${d.url || 'unknown'}`,
     '',
     'Answer with one verdict:',
-    '- "review": an evaluative review (the writer judges the show: performances, staging, writing) of THIS production.',
-    '  A short review, a blog review, or a review that also mentions other shows still counts if this production is',
-    '  judged on its own.',
+    '- "review": a critic\'s review of THIS production: its main purpose is to assess the show the writer saw',
+    '  (performances, staging, writing) and give a verdict. A short review, a blog review, or a review that also',
+    '  covers other shows still counts if this production gets its own verdict.',
     '- "other_production": a review, but of a different production or show (another city, year, tour, a film, an album).',
-    '- "not_review": anything else: news, interview, preview or feature with no verdict, listings, a round-up quoting',
-    '  other critics, an aggregator page, a teaser that only links to a review elsewhere.',
+    '- "not_review": anything else, even when it praises or criticises the show: news (casting, closing, box office),',
+    '  a feature, profile or interview, a gossip or opinion column, a think-piece, a "first look" or preview, a seating',
+    '  or ticket guide, listings, a round-up quoting other critics, an aggregator page, a teaser linking elsewhere.',
+    '  Reader or audience comments, star ratings from the public, and a column that is mostly about a person or',
+    '  another show are "not_review". If it reads like a feature or news story that mentions how good the show is,',
+    '  it is "not_review".',
     '',
     'Reply with JSON only: {"verdict": "review" | "other_production" | "not_review", "why": "<under 20 words, no quotes from the text>"}',
     '',

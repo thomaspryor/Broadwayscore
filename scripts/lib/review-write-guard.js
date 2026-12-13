@@ -246,6 +246,8 @@ const PROTECTED_FIELDS = [
   // BRO-9070: the automatic coverage-holes settler's no-edit verdicts and failure counter. Lost on a rebase, the
   // settler would pay for the same model vote again and its stuck-counter would restart.
   'coverageHoleSettlement',
+  // BRO-9281: the held-out settler's verdicts (cross-show URL flags, held-out queue) and failure counter, same reason.
+  'heldOutSettlement',
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',

@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * settle-held-out-reviews.js (BRO-9281): settles the two review queues that used to end in "Read each text" for a
+ * worker, by the same Claude/OpenAI/Gemini vote as settle-coverage-holes.js (owner 2026-12-13: the pipeline is fully
+ * automated; models settle disputes, nobody reads them by hand).
+ *   X  contradicted cross-show URL flags   (audit-cross-show-url-flags.js)
+ *   H  the held-out review queue           (audit-excluded-with-own-show-evidence.js --queue)
+ * Rules and verdicts: scripts/lib/held-out-settlement.js. Runs in enrich-reviews.yml every 6h, after the coverage-holes
+ * settler and before the review-texts push.
+ *
+ *   node scripts/settle-held-out-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=2] [--recent-days=45] [--json=PATH]
+ *
+ * Dry run by default (votes are still cast; nothing is written). Prints file names, rules, actions and vote counts
+ * only, never review text (public CI logs). Exit 1 only when a write was refused or reverted; failed votes are counted
+ * on each file and reach a worker card after 3 (the audits' --alert), which fixes the settler.
+ */
+require('./lib/llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
+  console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0]);
+  process.exit(0);
+}
+const fs = require('fs');
+const path = require('path');
+const S = require('./lib/held-out-settlement');
+
+const ROOT = path.join(__dirname, '..');
+/** X rows (not kept by hand, no live verdict), then H rows not already in X. Fewer failed attempts first. */
+function collectRows({ only, recentDays }) {
+  const { scanCrossShowUrlFlags } = require('./audit-cross-show-url-flags');
+  const { collectHeldOutQueue } = require('./audit-excluded-with-own-show-evidence');
+  const { listShowDirs } = require('./lib/list-show-dirs');
+  const reviewDir = path.join(ROOT, 'data', 'review-texts');
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+  const shows = Array.isArray(raw) ? raw : raw.shows || [];
+  const showsById = Object.fromEntries(shows.map((s) => [s.id, s]));
+  const x = scanCrossShowUrlFlags({ root: reviewDir, onlyShows: only ? new Set([only]) : null });
+  const showDirs = listShowDirs(reviewDir, { silent: true });
+  const h = collectHeldOutQueue({ showsById, showDirs, reviewDir, only, recentDays });
+  const xRows = x.suspects.filter((s) => !s.reviewed && !s.settled)
+    .map((s) => ({ cls: 'X', show: s.show, file: s.file, settlerFailures: s.settlerFailures || 0 }));
+  // Every cross-show suspect, also one kept by hand or already voted on, stays out of H: a second, independent vote
+  // must not undo a hold (a split or a hand keep) the cross-show class already made.
+  const seen = new Set(x.suspects.map((s) => s.file));
+  const hRows = h.map((r) => ({ cls: 'H', show: r.showId, file: `${r.showId}/${r.file}`, settlerFailures: r.settlerFailures || 0 }))
+    .filter((r) => !seen.has(r.file));
+  return { rows: orderRows(xRows, hRows), shows, showsById, scanned: x.scanned, showDirs: showDirs.length };
+}
+
+/**
+ * Fewer failed attempts first; within that, the two queues alternate, so a backlog in one never uses the whole per-run
+ * limit and lets the other's recent reviews age out of their 45-day window unvoted.
+ */
+function orderRows(xRows, hRows) {
+  const ranked = (rows) => rows.map((r, i) => ({ r, i }));
+  const all = [...ranked(xRows), ...ranked(hRows)];
+  return all.sort((a, b) => (a.r.settlerFailures - b.r.settlerFailures) || (a.i - b.i) || (a.r.cls === 'X' ? -1 : 1)).map((e) => e.r);
+}
+
+async function main() {
+  const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
+  const APPLY = process.argv.includes('--apply');
+  const LIMIT = Number(arg('limit') || 30);
+  const MAX_USD = Number(arg('max-usd') || 2);
+  const { explainExclusion } = require('./lib/review-guards');
+  const { safeWriteReview } = require('./lib/review-write-guard');
+  const { editsThatDidNotStick } = require('./settle-coverage-holes');
+  const { buildVoters, castVote } = require('./lib/model-vote');
+  const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
+
+  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 45) });
+  assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
+  const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
+  console.log(`[settle-held-out] ${rows.length} row(s) (cross-show ${rows.filter((r) => r.cls === 'X').length}, held-out ${rows.filter((r) => r.cls === 'H').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+
+  const results = [];
+  let writeProblems = 0;
+  for (const row of rows.slice(0, LIMIT)) {
+    if (totalUsd() >= MAX_USD) { results.push({ ...row, action: 'deferred (spend cap)' }); continue; }
+    const filePath = path.join(ROOT, 'data', 'review-texts', row.file);
+    let d;
+    try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
+    const show = showsById[row.show];
+    const r = await S.settleRecord(row, d, {
+      show, filePath, explain: explainExclusion, voterCount: voters.length,
+      prompt: () => S.buildPrompt(show, d, S.siblingProductions(show, shows)),
+      castVote: (p) => castVote(voters, p, S.parseVerdict),
+    });
+    let action = r.action;
+    if (APPLY && r.changed) {
+      const w = safeWriteReview(filePath, r.next);
+      if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
+      else {
+        const intended = Object.fromEntries(Object.keys(r.next).filter((k) => JSON.stringify(r.next[k]) !== JSON.stringify(d[k]) && (r.next[k] === null || typeof r.next[k] !== 'object')).map((k) => [k, r.next[k]]));
+        const lost = editsThatDidNotStick(filePath, intended);
+        // The stamp is an object, so the check above skips it; a dropped stamp would re-bill this row every run.
+        try {
+          const back = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+          const want = r.next[S.STAMP] && r.next[S.STAMP][row.cls];
+          const got = back[S.STAMP] && back[S.STAMP][row.cls];
+          if (want && JSON.stringify(got) !== JSON.stringify(want)) lost.push(`${S.STAMP}.${row.cls}`);
+        } catch { lost.push(`${S.STAMP} (unreadable after write)`); }
+        if (lost.length) { action += ` [write reverted: ${lost.join(', ')}]`; writeProblems++; }
+      }
+    }
+    const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
+    results.push({ file: row.file, cls: row.cls, action, votes: tally || undefined });
+    console.log(`[settle-held-out] ${row.cls} ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
+  }
+  if (rows.length > LIMIT) console.log(`[settle-held-out] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
+  console.log(`[settle-held-out] model spend ~$${totalUsd().toFixed(3)}`);
+  if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ apply: APPLY, results, usd: totalUsd() }, null, 2));
+  if (writeProblems) { console.error(`[settle-held-out] ${writeProblems} write(s) refused or reverted; see the lines above`); process.exitCode = 1; }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = results.map((x) => `- ${x.cls} ${x.file}: ${x.action}${x.votes ? ` (${x.votes})` : ''}`);
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Held-out reviews settled by model vote (BRO-9281)\n${lines.join('\n') || 'Nothing to settle.'}\n`); } catch { /* cosmetic */ }
+  }
+}
+
+module.exports = { collectRows, orderRows };
+
+if (require.main === module) {
+  main().catch((err) => { console.error(`[settle-held-out] ${err.stack || err.message}`); process.exitCode = 1; });
+}

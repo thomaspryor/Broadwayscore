@@ -20,7 +20,8 @@
  *       BRO-7999 R3: recent reviews held out by an automated rule (cvWrongArticleHighConfidence,
  *       wrongShow, wrongProduction, nonReview, rejectionReason) that no person ruled on and whose
  *       text looks like a finished review (complete tier, names the cast, has a score).
- *       Advisory, exit 0. --alert files one worker card (ids and rule names only).
+ *       Advisory, exit 0. Since BRO-9281 scripts/settle-held-out-reviews.js settles every row by model
+ *       vote; --alert files one worker card only for rows that vote failed on 3 times running.
  */
 
 'use strict';
@@ -43,12 +44,14 @@ function flagged(data) {
   return out;
 }
 
-function runQueue({ argv, val, showsById, showDirs, reviewDir, only, json }) {
+/**
+ * The held-out queue rows (BRO-7999 R3), exported for scripts/settle-held-out-reviews.js. Rows carry ids, rule names,
+ * signal names and the settler's failure count only, never review text.
+ */
+function collectHeldOutQueue({ showsById, showDirs, reviewDir, only = null, recentDays = 45, minSignals = 3, today = new Date() }) {
   const { queueCandidate, sortQueue } = require('./lib/held-out-queue.js');
   const { explainExclusion } = require('./lib/review-guards.js');
-  const recentDays = Number(val('recent-days') || 45);
-  const minSignals = Number(val('min-signals') || 3);
-  const today = new Date();
+  const { failureCount } = require('./lib/held-out-settlement.js');
   const rows = [];
   for (const showId of showDirs) {
     if (only && showId !== only) continue;
@@ -61,20 +64,32 @@ function runQueue({ argv, val, showsById, showDirs, reviewDir, only, json }) {
       let data;
       try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
       const c = queueCandidate(data, show, path.join(dir, file), { today, recentDays, minSignals, explain: explainExclusion });
-      if (c) rows.push({ showId, file, rule: c.rule, signals: c.signals, signalCount: c.signalCount });
+      if (!c) continue;
+      const failures = failureCount(data, 'H');
+      rows.push({ showId, file, rule: c.rule, signals: c.signals, signalCount: c.signalCount, ...(failures ? { settlerFailures: failures } : {}) });
     }
   }
-  const sorted = sortQueue(rows);
-  if (json) console.log(JSON.stringify({ scanned: showDirs.length, count: sorted.length, rows: sorted }, null, 2));
+  return sortQueue(rows);
+}
+
+function runQueue({ argv, val, showsById, showDirs, reviewDir, only, json }) {
+  const { MAX_FAILURES } = require('./lib/held-out-settlement.js');
+  const recentDays = Number(val('recent-days') || 45);
+  const minSignals = Number(val('min-signals') || 3);
+  const sorted = collectHeldOutQueue({ showsById, showDirs, reviewDir, only, recentDays, minSignals });
+  // The settler (scripts/settle-held-out-reviews.js, enrich-reviews.yml every 6h) votes on every row; only rows it has
+  // failed on MAX_FAILURES times running reach a card, and that card fixes the settler (BRO-9281).
+  const stuck = sorted.filter((r) => (r.settlerFailures || 0) >= MAX_FAILURES);
+  if (json) console.log(JSON.stringify({ scanned: showDirs.length, count: sorted.length, stuck: stuck.length, rows: sorted }, null, 2));
   else {
-    console.log(`Held-out review queue: ${showDirs.length} shows scanned, ${sorted.length} row(s) (recent ${recentDays}d, >=${minSignals} signals).`);
-    for (const r of sorted) console.log(`  [${r.rule}] ${r.showId}/${r.file}  ${r.signals.join('+')}`);
-    if (sorted.length) console.log('Read each text. Wrong flag: node scripts/new-fix-plan.js --review-edit=<file>:<field>=false, then scoring-delta and execute-approved-fix.yml.');
+    console.log(`Held-out review queue: ${showDirs.length} shows scanned, ${sorted.length} row(s) waiting for the model vote, ${stuck.length} it keeps failing on (recent ${recentDays}d, >=${minSignals} signals).`);
+    for (const r of sorted) console.log(`  [${r.rule}] ${r.showId}/${r.file}  ${r.signals.join('+')}${r.settlerFailures ? `  (vote failed ${r.settlerFailures}x)` : ''}`);
+    if (sorted.length) console.log('The model-vote settler (scripts/settle-held-out-reviews.js) decides these. Nobody reads them by hand (BRO-9281).');
   }
   if (argv.includes('--alert') && !only) {
     const { decideHeldOutQueueAlert } = require('./lib/strict-audit-alerts.js');
     const { routeAuditDecisions } = require('./lib/audit-alert.js');
-    return routeAuditDecisions(decideHeldOutQueueAlert({ scanned: showDirs.length, rows: sorted }), 'audit-excluded-with-own-show-evidence')
+    return routeAuditDecisions(decideHeldOutQueueAlert({ scanned: showDirs.length, rows: stuck }), 'audit-excluded-with-own-show-evidence')
       .catch((e) => { console.error(`alert routing failed: ${e && e.message}`); });
   }
 }
@@ -148,4 +163,6 @@ function main() {
   }
 }
 
-main();
+module.exports = { collectHeldOutQueue };
+
+if (require.main === module) main();

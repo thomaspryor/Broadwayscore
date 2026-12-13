@@ -1,0 +1,296 @@
+// BRO-9281: the held-out settler (scripts/lib/held-out-settlement.js + scripts/settle-held-out-reviews.js) replaced the
+// two "Read each text" worker steps (cross-show URL flags, the held-out queue) with a model vote. These tests pin:
+// every queue rule has a release that the REAL explainExclusion honours, release needs every model to agree, a split or
+// failure keeps today's site, a release that changes nothing is never written, and the audits stop listing settled rows.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+
+const S = require('../../scripts/lib/held-out-settlement.js');
+const { explainExclusion } = require('../../scripts/lib/review-guards.js');
+const { QUEUE_RULES, queueCandidate } = require('../../scripts/lib/held-out-queue.js');
+const { settleRecord } = S;
+
+const NOW = Date.parse('2026-12-13T12:00:00Z');
+const show = { id: 'test-show-2025', title: 'Test Show', openingDate: '2025-03-01', status: 'open', category: 'broadway', venue: 'Imperial Theatre' };
+const FP = '/tmp/held-out-settler/test-show-2025/nytimes--jane-critic.json';
+const base = () => ({
+  showId: 'test-show-2025', outletId: 'nytimes', outlet: 'The New York Times', criticName: 'Jane Critic',
+  url: 'https://www.nytimes.com/2025/03/02/theater/test-show-review.html', publishDate: '2025-03-02',
+  fullText: 'Test Show at the Imperial Theatre is a triumph. '.repeat(60), contentTier: 'complete', llmScore: { score: 80 },
+});
+// One record per queue rule, each held by exactly that rule today.
+const HELD = {
+  wrongProduction: { wrongProduction: true, wrongProductionReason: 'auto: other production' },
+  wrongShow: { wrongShow: true, wrongShowReason: 'auto', url: 'https://www.nytimes.com/2025/03/02/theater/other-thing.html', publishDate: '2023-01-01' },
+  cvWrongArticleHighConfidence: { contentVerification: { wrongArticle: true, confidence: 'high', articleType: 'news' } },
+  nonReview: { isNonReview: true, isNonReviewReason: 'auto (not a review): news' },
+  rejectionReason: { rejectionReason: 'not_a_review', rejectedAt: '2025-04-01', rejectedBy: ['a', 'b'], rejectionReasoning: 'x' },
+};
+const held = (rule) => ({ ...base(), ...HELD[rule] });
+const unanimous = (n = 3) => ({ outcome: 'decided', verdict: 'review', counts: { review: n }, answered: n });
+
+test('fixture: the base record is included and each held record is held by its own rule', () => {
+  assert.equal(explainExclusion(base(), show, FP), null);
+  for (const rule of Object.keys(HELD)) assert.equal(explainExclusion(held(rule), show, FP), rule, rule);
+});
+
+test('class guard: every queue rule has a release, and the real explainExclusion stops holding the file after it', () => {
+  for (const rule of QUEUE_RULES) {
+    const d = held(rule);
+    const edits = S.releaseEdits(rule, d);
+    assert.ok(edits, `no release edits for queue rule ${rule}`);
+    assert.equal(explainExclusion({ ...d, ...edits }, show, FP), null, `${rule} still holds after its release`);
+  }
+});
+
+test('rejectionReason: wrong_production and wrong_show lift with their own markers; other rejection reasons are not the vote\'s', () => {
+  for (const reason of ['wrong_production', 'wrong_show']) {
+    const d = { ...base(), rejectionReason: reason, rejectedAt: '2025-04-01', rejectionReasoning: 'x' };
+    assert.equal(explainExclusion(d, show, FP), 'rejectionReason');
+    assert.equal(explainExclusion({ ...d, ...S.releaseEdits('rejectionReason', d) }, show, FP), null, reason);
+  }
+  assert.equal(S.releaseEdits('rejectionReason', { rejectionReason: 'garbage_text' }), null);
+  const plan = S.planRow({ cls: 'H', rule: 'rejectionReason' }, { ...base(), rejectionReason: 'garbage_text' }, { now: NOW });
+  assert.equal(plan.action, 'kept-other-rule');
+  assert.equal(S.releaseEdits('duplicateOf', base()), null);
+});
+
+test('planRow: release needs every answering model to say review; anything less keeps the file held', () => {
+  const d = held('nonReview');
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { now: NOW }).action, 'vote');
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: unanimous(3), now: NOW }).action, 'release');
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: unanimous(2), now: NOW }).action, 'release');
+  // 2 of 3 is a decided "review" for the coverage-holes vote, but not enough to release a held review.
+  const twoOfThree = S.tallyVotes([{ verdict: 'review' }, { verdict: 'review' }, { verdict: 'not_review' }]);
+  assert.equal(twoOfThree.outcome, 'decided');
+  const p = S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: twoOfThree, now: NOW });
+  assert.equal(p.action, 'split-kept-held');
+  assert.equal(p.edits, undefined);
+  assert.ok(Date.parse(p.stamp.H.recheckAfter) > NOW);
+  const split = S.tallyVotes([{ verdict: 'review' }, { verdict: 'not_review' }]);
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: split, now: NOW }).action, 'split-kept-held');
+  const stands = S.tallyVotes([{ verdict: 'other_production' }, { verdict: 'other_production' }, { verdict: 'review' }]);
+  const fs2 = S.planRow({ cls: 'X', rule: 'wrongProduction' }, held('wrongProduction'), { tally: stands, now: NOW });
+  assert.equal(fs2.action, 'flag-stands');
+  assert.equal(fs2.stamp.X.verdict, 'other_production');
+});
+
+test('planRow: no quorum counts failures on the same body; a locked record is left alone', () => {
+  let d = held('nonReview');
+  for (let i = 1; i <= S.MAX_FAILURES; i++) {
+    const p = S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: S.tallyVotes([{ verdict: null }]), now: NOW });
+    assert.equal(p.action, 'failed');
+    d = S.applyPlan(d, p, NOW);
+    assert.equal(S.failureCount(d, 'H'), i);
+    assert.equal(S.liveSettlement(d, 'H', NOW), null);
+  }
+  const locked = { ...held('nonReview'), _locked: true };
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, locked, { tally: unanimous(), now: NOW }).action, 'kept-locked');
+});
+
+test('a verdict is bound to the body judged: a refetched body reopens the question', () => {
+  const d = held('wrongProduction');
+  const p = S.planRow({ cls: 'X', rule: 'wrongProduction' }, d, { tally: S.tallyVotes([{ verdict: 'not_review' }, { verdict: 'not_review' }]), now: NOW });
+  const settled = S.applyPlan(JSON.parse(JSON.stringify(d)), p, NOW);
+  assert.ok(S.liveSettlement(settled, 'X', NOW));
+  assert.equal(S.liveSettlement({ ...settled, fullText: `${settled.fullText} New paragraph from a refetch.` }, 'X', NOW), null);
+});
+
+test('settleRecord: a unanimous review releases the rule, records an approvedFixes entry and a stamp', async () => {
+  const d = held('cvWrongArticleHighConfidence');
+  let prompts = 0;
+  const r = await settleRecord({ cls: 'H' }, d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW,
+    prompt: () => { prompts++; return 'p'; },
+    castVote: async () => [{ model: 'claude', verdict: 'review' }, { model: 'openai', verdict: 'review' }, { model: 'gemini', verdict: 'review' }],
+  });
+  assert.equal(prompts, 1);
+  assert.equal(r.action, 'release cvWrongArticleHighConfidence');
+  assert.equal(r.changed, true);
+  assert.equal(explainExclusion(r.next, show, FP), null);
+  const fix = r.next.approvedFixes.at(-1);
+  assert.equal(fix.by, S.SETTLER);
+  assert.deepEqual(fix.votes, { review: 3 });
+  assert.equal(r.next[S.STAMP].H.verdict, 'review');
+  assert.deepEqual(r.next[S.STAMP].H.released, ['cvWrongArticleHighConfidence']);
+  assert.equal(d.wrongArticleManualClear, undefined, 'the input record is not mutated');
+});
+
+test('settleRecord: one review verdict lifts each releasable rule in turn (wrongProduction, then the rejection)', async () => {
+  const d = { ...held('wrongProduction'), rejectionReason: 'wrong_production', rejectedAt: '2025-04-01', rejectionReasoning: 'x' };
+  assert.equal(explainExclusion(d, show, FP), 'wrongProduction');
+  const r = await settleRecord({ cls: 'X' }, d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 2, now: NOW, prompt: () => 'p',
+    castVote: async () => [{ model: 'openai', verdict: 'review' }, { model: 'gemini', verdict: 'review' }],
+  });
+  assert.equal(explainExclusion(r.next, show, FP), null, r.action);
+  assert.match(r.action, /^release wrongProduction/);
+});
+
+test('settleRecord: a release that does not lift the rule writes no edit and counts a failure', async () => {
+  const d = held('nonReview');
+  const r = await settleRecord({ cls: 'H' }, d, {
+    show, filePath: FP, explain: () => 'nonReview', voterCount: 3, now: NOW, prompt: () => 'p',
+    castVote: async () => [{ model: 'a', verdict: 'review' }, { model: 'b', verdict: 'review' }, { model: 'c', verdict: 'review' }],
+  });
+  assert.match(r.action, /^release-ineffective/);
+  assert.equal(r.next.isNonReview, true);
+  assert.equal(r.next.nonReviewManualClear, undefined);
+  assert.equal(r.next.approvedFixes, undefined);
+  assert.equal(S.failureCount(r.next, 'H'), 1);
+});
+
+test('settleRecord: under two voters nothing is paid for and the attempt counts as a failure', async () => {
+  let called = false;
+  const r = await settleRecord({ cls: 'H' }, held('nonReview'), {
+    show, filePath: FP, explain: explainExclusion, voterCount: 1, now: NOW, prompt: () => 'p',
+    castVote: async () => { called = true; return []; },
+  });
+  assert.equal(called, false);
+  assert.equal(r.action, 'failed');
+  assert.equal(S.failureCount(r.next, 'H'), 1);
+});
+
+test('settleRecord: a file another rule now includes is left as it is', async () => {
+  const r = await settleRecord({ cls: 'H' }, base(), { show, filePath: FP, explain: explainExclusion, voterCount: 3, prompt: () => 'p', castVote: async () => { throw new Error('no vote'); } });
+  assert.equal(r.action, 'already-included');
+  assert.equal(r.changed, false);
+});
+
+test('held-out queue: a file with a live model verdict leaves the queue; a refetch brings it back', () => {
+  const qShow = { id: 's', openingDate: '2026-11-03', cast: [{ name: 'Ann Lee' }, { name: 'Bob Ray' }, { name: 'Cy Doe' }] };
+  const today = new Date('2026-11-21T00:00:00Z');
+  const rec = { contentTier: 'complete', assignedScore: 70, fullText: 'Ann Lee and Bob Ray and Cy Doe shine.', url: 'https://x.test/r' };
+  const opts = { today, explain: () => 'nonReview' };
+  assert.ok(queueCandidate(rec, qShow, 'f.json', opts));
+  const p = S.planRow({ cls: 'H', rule: 'nonReview' }, rec, { tally: S.tallyVotes([{ verdict: 'not_review' }, { verdict: 'not_review' }]), now: today.getTime() });
+  const settled = S.applyPlan(JSON.parse(JSON.stringify(rec)), p, today.getTime());
+  assert.equal(queueCandidate(settled, qShow, 'f.json', opts), null);
+  assert.ok(queueCandidate({ ...settled, fullText: `${settled.fullText} Cy Doe again.` }, qShow, 'f.json', opts));
+});
+
+test('cross-show audit: kept-by-hand and vote-settled suspects are not open; failures are reported', (t) => {
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const { scanCrossShowUrlFlags } = require('../../scripts/audit-cross-show-url-flags.js');
+  const dir = makeTmpDir(t, 'xshow-');
+  const shows = [
+    { id: 'play-2010', title: 'The Play', openingDate: '2010-04-01', closingDate: '2010-09-01' },
+    { id: 'play-west-end-2020', title: 'The Play', openingDate: '2020-04-01', closingDate: '2020-09-01' },
+  ];
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify(shows));
+  fs.mkdirSync(path.join(dir, 'rt', 'play-2010'), { recursive: true });
+  const flagged = (extra) => ({ showId: 'play-2010', url: 'https://x.test/a', fullText: 'The Play is fine.', publishDate: '2010-04-05', wrongProduction: true, wrongProductionNote: 'Same URL correctly belongs in play-west-end-2020', ...extra });
+  const settledRec = (() => { const d = flagged({ url: 'https://x.test/b' }); return S.applyPlan(d, S.planRow({ cls: 'X', rule: 'wrongProduction' }, d, { tally: S.tallyVotes([{ verdict: 'not_review' }, { verdict: 'not_review' }]), now: NOW }), NOW); })();
+  const failedRec = (() => { const d = flagged({ url: 'https://x.test/c' }); return S.applyPlan(d, S.planRow({ cls: 'X', rule: 'wrongProduction' }, d, { tally: S.tallyVotes([]), now: NOW }), NOW); })();
+  fs.writeFileSync(path.join(dir, 'rt', 'play-2010', 'open--a.json'), JSON.stringify(flagged()));
+  fs.writeFileSync(path.join(dir, 'rt', 'play-2010', 'settled--b.json'), JSON.stringify(settledRec));
+  fs.writeFileSync(path.join(dir, 'rt', 'play-2010', 'failed--c.json'), JSON.stringify(failedRec));
+  fs.writeFileSync(path.join(dir, 'rt', 'play-2010', 'kept--d.json'), JSON.stringify(flagged({ url: 'https://x.test/d' })));
+  fs.writeFileSync(path.join(dir, 'reviewed.json'), JSON.stringify({ 'play-2010/kept--d.json': 'flag stands' }));
+  const out = scanCrossShowUrlFlags({ root: path.join(dir, 'rt'), showsPath: path.join(dir, 'shows.json'), reviewedPath: path.join(dir, 'reviewed.json'), now: NOW });
+  const by = Object.fromEntries(out.suspects.map((s) => [s.file.split('/')[1], s]));
+  assert.equal(out.suspects.length, 4);
+  assert.equal(by['open--a.json'].settled, false);
+  assert.equal(by['settled--b.json'].settled, true);
+  assert.equal(by['failed--c.json'].settlerFailures, 1);
+  assert.equal(by['kept--d.json'].reviewed, true);
+});
+
+test('the vote prompt names the other productions of the title and never carries a verdict from the file', () => {
+  const sibs = S.siblingProductions(show, [show, { id: 'test-show-west-end-2027', title: 'Test Show', venue: 'Palace', market: 'west-end', openingDate: '2027-01-01' }, { id: 'other', title: 'Other' }]);
+  assert.deepEqual(sibs.map((s) => s.id), ['test-show-west-end-2027']);
+  const prompt = S.buildPrompt(show, held('nonReview'), sibs);
+  assert.match(prompt, /Other productions with the same title/);
+  assert.match(prompt, /Palace/);
+  assert.doesNotMatch(prompt, /auto \(not a review\)/);
+});
+
+// Ship-review (BRO-9281): the release must survive the REAL write guard and the push-time restore, or the next run
+// re-votes and re-bills. A stale writer (built before the release) must not put the exclusion back.
+test('real write guard + push restore: each release sticks and a stale writer cannot undo it', async (t) => {
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const { safeWriteReview } = require('../../scripts/lib/review-write-guard.js');
+  const { reconcileProtectedFields } = require('../../scripts/lib/restore-protected-fields.js');
+  for (const rule of Object.keys(HELD)) {
+    // One folder per record: siblings with the same url and text would read as duplicates of each other.
+    const dir = path.join(makeTmpDir(t, `held-out-guard-${rule}-`), 'test-show-2025');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'nytimes--jane-critic.json');
+    const d = held(rule);
+    fs.writeFileSync(file, JSON.stringify(d, null, 2));
+    const r = await settleRecord({ cls: 'H' }, d, {
+      show, filePath: file, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+      castVote: async () => [{ model: 'a', verdict: 'review' }, { model: 'b', verdict: 'review' }, { model: 'c', verdict: 'review' }],
+    });
+    assert.match(r.action, /^release/, `${rule}: ${r.action}`);
+    const w = safeWriteReview(file, r.next);
+    assert.notEqual(w && w.wrote, false, `${rule}: write refused (${w && w.skipped})`);
+    const written = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(explainExclusion(written, show, file), null, `${rule}: still excluded after the real write`);
+    assert.equal(written[S.STAMP].H.verdict, 'review', `${rule}: stamp lost`);
+    // A stale CI writer pushes the pre-release copy over it; the restore must keep the release.
+    const stale = JSON.parse(JSON.stringify(d));
+    reconcileProtectedFields(stale, written, written);
+    assert.equal(explainExclusion(stale, show, file), null, `${rule}: a stale writer put the exclusion back (${explainExclusion(stale, show, file)}) ${JSON.stringify({ nmc: stale.nonReviewManualClear, rr: stale.rejectionReason })}`);
+    assert.ok(stale[S.STAMP] && stale[S.STAMP].H, `${rule}: the push restore dropped the settler stamp`);
+  }
+});
+
+test('class guard: the settler stamp is a protected field, like the coverage-holes one', () => {
+  const { PROTECTED_FIELDS } = require('../../scripts/lib/review-write-guard.js');
+  const list = Array.isArray(PROTECTED_FIELDS) ? PROTECTED_FIELDS : [...PROTECTED_FIELDS];
+  assert.ok(list.includes(S.STAMP));
+  assert.ok(list.includes('coverageHoleSettlement'));
+});
+
+test('held-out queue: a live cross-show (X) verdict also keeps the file out of H, so it is never voted on twice', () => {
+  const qShow = { id: 's', openingDate: '2026-11-03', cast: [{ name: 'Ann Lee' }, { name: 'Bob Ray' }, { name: 'Cy Doe' }] };
+  const today = new Date('2026-11-21T00:00:00Z');
+  const rec = { contentTier: 'complete', assignedScore: 70, fullText: 'Ann Lee and Bob Ray and Cy Doe shine.', url: 'https://x.test/r' };
+  const opts = { today, explain: () => 'wrongProduction' };
+  const tally = S.tallyVotes([{ verdict: 'review' }, { verdict: 'not_review' }]);
+  const p = S.planRow({ cls: 'X', rule: 'wrongProduction' }, rec, { tally, now: today.getTime() });
+  assert.equal(p.action, 'split-kept-held');
+  const held = S.applyPlan(JSON.parse(JSON.stringify(rec)), p, today.getTime());
+  assert.equal(queueCandidate(held, qShow, 'f.json', opts), null);
+});
+
+test('orderRows: fewer failures first, and the two queues alternate so neither can starve the other', () => {
+  const { orderRows } = require('../../scripts/settle-held-out-reviews.js');
+  const xs = [1, 2, 3].map((i) => ({ cls: 'X', file: `x${i}`, settlerFailures: 0 }));
+  const hs = [1, 2].map((i) => ({ cls: 'H', file: `h${i}`, settlerFailures: 0 }));
+  hs.push({ cls: 'H', file: 'h-stuck', settlerFailures: 2 });
+  assert.deepEqual(orderRows(xs, hs).map((r) => r.file), ['x1', 'h1', 'x2', 'h2', 'x3', 'h-stuck']);
+});
+
+test('releaseDecision: the backtest and planRow share one rule; 2-1 for review is not a release', () => {
+  const t = (vs) => S.releaseDecision(S.tallyVotes(vs.map((verdict) => ({ verdict }))));
+  assert.equal(t(['review', 'review', 'review']), 'release');
+  assert.equal(t(['review', 'review']), 'release');
+  assert.equal(t(['review', 'review', 'not_review']), 'not-unanimous');
+  assert.equal(t(['review', 'not_review']), 'split');
+  assert.equal(t(['not_review', 'not_review', 'review']), 'stands');
+  assert.equal(t(['review']), 'no-quorum');
+});
+
+test('real write guard: a locked record keeps its kept-locked stamp (it never re-enters every run)', async (t) => {
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const { safeWriteReview } = require('../../scripts/lib/review-write-guard.js');
+  const dir = path.join(makeTmpDir(t, 'held-out-locked-'), 'test-show-2025');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'nytimes--jane-critic.json');
+  const d = { ...held('wrongProduction'), _locked: true };
+  fs.writeFileSync(file, JSON.stringify(d, null, 2));
+  const r = await settleRecord({ cls: 'H' }, d, { show, filePath: file, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p', castVote: async () => { throw new Error('no vote on a locked record'); } });
+  assert.equal(r.action, 'kept-locked');
+  safeWriteReview(file, r.next);
+  const written = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(written[S.STAMP].H.verdict, 'locked');
+  assert.equal(written.wrongProduction, true);
+});

@@ -130,37 +130,38 @@ function decideAppliedFixPlansAlert(out) {
 }
 
 /**
- * audit-cross-show-url-flags.js (BRO-7815). --strict fails on unreviewed suspects:
- * gather "Same URL correctly belongs in" flags the file's own date/title contradicts.
- * @param {{scanned:number, items:Array<{file,otherShowId,reasons}>}} out
+ * audit-cross-show-url-flags.js (BRO-7815): contradicted "Same URL correctly belongs in" flags.
+ * Since BRO-9281 `items` are only the ones the model-vote settler failed on MAX_FAILURES times running.
+ * @param {{scanned:number, items:Array<{file,otherShowId,settlerFailures}>}} out
  */
 function decideCrossShowUrlFlagAlert(out) {
   if (!out || !(out.scanned > 0)) return [];
   return [buildAuditAlert({
     conditionKey: KEYS.crossShowUrlFlags,
-    rows: (out.items || []).map((s) => `${s.file}: flagged as belonging to ${s.otherShowId} (${(s.reasons || []).join(', ')})`),
-    title: (n) => `${plural(n, 'review', 'reviews')} hidden by a cross-show URL flag the file itself contradicts`,
-    intro: 'The daily corpus-drift run found reviews flagged wrongProduction ("Same URL correctly belongs in") whose own date or title points back at the show they sit in.',
-    hint: 'Read each text. Wrong flag: clear it with scripts/new-fix-plan.js --review-edit=<file>:wrongProduction=false and run execute-approved-fix.yml. Flag stands: add it to data/audit/cross-show-url-flags-reviewed.json. Done when node scripts/audit-cross-show-url-flags.js --strict exits 0.',
-    resolveReason: 'no unreviewed contradicted cross-show URL flags',
+    rows: (out.items || []).map((s) => `${s.file}: flagged as belonging to ${s.otherShowId}; the model vote failed ${s.settlerFailures || 0} times running`),
+    title: (n) => `The model vote keeps failing on ${plural(n, 'cross-show URL flag', 'cross-show URL flags')}`,
+    intro: 'scripts/settle-held-out-reviews.js (enrich-reviews.yml, every 6 hours) settles contradicted "Same URL correctly belongs in" flags by a Claude/OpenAI/Gemini vote (BRO-9281). It failed on these 3 times running: its model calls are not answering.',
+    hint: 'Fix the settler (API keys, model ids, quota), then run node scripts/settle-held-out-reviews.js --apply. Do not read the texts or settle the rows by hand, and do not ask the owner (BRO-9281). Done when node scripts/audit-cross-show-url-flags.js --strict exits 0.',
+    resolveReason: 'the model vote settled every contradicted cross-show URL flag',
   })];
 }
 
 /**
  * audit-excluded-with-own-show-evidence.js --queue (BRO-7999 R3): recent reviews held off
- * the site by an automated rule that nobody has read and whose text looks like a finished
- * review of the show. Rows are ids and rule names only, never review text.
- * @param {{scanned:number, rows:Array<{showId,file,rule,signalCount}>}} out
+ * the site by an automated rule whose text looks like a finished review of the show. Since
+ * BRO-9281 `rows` are only the ones the model-vote settler failed on MAX_FAILURES times running.
+ * Rows are ids and rule names only, never review text.
+ * @param {{scanned:number, rows:Array<{showId,file,rule,settlerFailures}>}} out
  */
 function decideHeldOutQueueAlert(out) {
   if (!out || !(out.scanned > 0)) return [];
   return [buildAuditAlert({
     conditionKey: KEYS.heldOutQueue,
-    rows: (out.rows || []).map((r) => `${r.showId}/${r.file}: held out by ${r.rule}, ${r.signalCount} of 3 real-review signals`),
-    title: (n) => `${plural(n, 'recent review is', 'recent reviews are')} held off the site by an automated rule and nobody has read ${n === 1 ? 'it' : 'them'}`,
-    intro: 'The daily corpus-drift run found recent reviews that an automated rule excludes but whose stored text is a complete, scored review naming the show\'s own cast. Sampling (BRO-7999) found real reviews held out this way.',
-    hint: 'Read each text. If the flag is wrong, clear that one flag with node scripts/new-fix-plan.js --review-edit=<file>:<field>=false, run node scripts/scoring-delta.js, then run execute-approved-fix.yml. If the flag is right, set heldOutFlagStands=true on that file through a fix plan so it leaves this queue (a manual-clear field would release the exclusion, so never use one for that). Never bulk-clear. Done when node scripts/audit-excluded-with-own-show-evidence.js --queue shows no rows.',
-    resolveReason: 'no unread held-out review looks like a real one',
+    rows: (out.rows || []).map((r) => `${r.showId}/${r.file}: held out by ${r.rule}; the model vote failed ${r.settlerFailures || 0} times running`),
+    title: (n) => `The model vote keeps failing on ${plural(n, 'held-out review', 'held-out reviews')}`,
+    intro: 'scripts/settle-held-out-reviews.js (enrich-reviews.yml, every 6 hours) settles recent reviews held off the site by an automated rule by a Claude/OpenAI/Gemini vote (BRO-9281). It failed on these 3 times running: its model calls are not answering.',
+    hint: 'Fix the settler (API keys, model ids, quota), then run node scripts/settle-held-out-reviews.js --apply. Do not read the texts or settle the rows by hand, and do not ask the owner (BRO-9281). Done when node scripts/audit-excluded-with-own-show-evidence.js --queue shows no row the vote keeps failing on.',
+    resolveReason: 'the model vote settled every held-out review in the queue',
   })];
 }
 

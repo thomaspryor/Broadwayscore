@@ -349,6 +349,12 @@ function reachedName(absPath, exportName, acorn, memo, stack, trackedTargets, op
     return true;
   }
 
+  // A required JSON file (resolved as `x.json.js`) exports no function: never open it. Opening it read live data
+  // files from every test that runs this lint, which the live-data lane then counted against them (BRO-9281).
+  if (/\.json(\.js)?$/.test(absPath)) {
+    memo.set(key, false);
+    return false;
+  }
   const ast = parseFileCached(absPath, acorn);
   if (!ast) {
     memo.set(key, false);
