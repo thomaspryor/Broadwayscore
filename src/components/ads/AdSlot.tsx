@@ -10,6 +10,8 @@ import {
   ADSENSE_CLIENT,
   ADS_FLAG,
   ADS_FLAG_WAIT_MS,
+  AD_LOAD_AHEAD_PX,
+  isBelowScreen,
   AD_SLOTS,
   type AdRegion,
   type AdSlotName,
@@ -34,9 +36,15 @@ declare global {
  * "Advertisement" box. Placement is the caller's choice.
  */
 export default function AdSlot({ slot }: { slot: AdSlotName }) {
+  // Fresh gate state per page: client-side navigation to another show must
+  // wait for its own scroll and below-screen check, not reuse the last one.
+  const pathname = usePathname();
+  return <AdSlotForPage key={pathname} slot={slot} pathname={pathname} />;
+}
+
+function AdSlotForPage({ slot, pathname }: { slot: AdSlotName; pathname: string }) {
   const config = AD_SLOTS[slot];
   const { loading: authLoading, isAuthenticated } = useAuth();
-  const pathname = usePathname();
 
   // Browser-only signals; start as "no ads" so SSR and first paint match.
   const [env, setEnv] = useState<{ automated: boolean; region: AdRegion | undefined }>({
@@ -87,7 +95,7 @@ export default function AdSlot({ slot }: { slot: AdSlotName }) {
     // Only ever insert the box while it is still below the screen, so the
     // reader never sees content jump. If the slot is already on screen (a
     // short page, or a fast scroll past it), skip the ad for this page view.
-    const belowScreen = () => el.getBoundingClientRect().top >= window.innerHeight;
+    const belowScreen = () => isBelowScreen(el.getBoundingClientRect().top, window.innerHeight);
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -97,7 +105,9 @@ export default function AdSlot({ slot }: { slot: AdSlotName }) {
           if (!cancelled && ok && belowScreen()) setScriptReady(true);
         });
       },
-      { rootMargin: '400px' },
+      // Start fetching the script well ahead (~1.5 phone screens) so it is
+      // usually ready before the slot reaches the screen on slow connections.
+      { rootMargin: `${AD_LOAD_AHEAD_PX}px` },
     );
     io.observe(el);
     return () => {

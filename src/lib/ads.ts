@@ -62,7 +62,7 @@ const AUTOMATION_UA_RE = /HeadlessChrome|Lighthouse|PageSpeed|Chrome-Lighthouse|
  * Ad gating only: kept out
  * of isRobotSignals so Sentry still hears about real errors bots hit.
  */
-const CRAWLER_UA_RE = /[a-z]bot[/;\-]|crawler|spider|slurp|facebookexternalhit|embedly|python-requests|curl\/|wget\/|\+https?:\/\//i;
+const CRAWLER_UA_RE = /[a-z]bot[/;\-]|crawler|spider|slurp|facebookexternalhit|embedly|bingpreview|google-inspectiontool|google-read-aloud|chatgpt-user|perplexity-user|claude-user|python-requests|curl\/|wget\/|\+https?:\/\//i;
 
 export interface AutomationSignals {
   webdriver?: boolean;
@@ -169,6 +169,18 @@ export function decideAdRender({
 export function wantsRestrictedProcessing(globalPrivacyControl: unknown): boolean {
   return globalPrivacyControl === true;
 }
+
+/**
+ * Pure: is a slot whose top edge sits at `top` (viewport px) still fully
+ * below the screen? AdSlot only inserts the box then, so content never jumps
+ * while the reader is looking at it.
+ */
+export function isBelowScreen(top: number, viewportHeight: number): boolean {
+  return top >= viewportHeight;
+}
+
+/** How far below the screen AdSlot starts fetching the AdSense script. */
+export const AD_LOAD_AHEAD_PX = 1200;
 
 /** How long AdSlot waits for PostHog to resolve the `ads` flag. */
 export const ADS_FLAG_WAIT_MS = 15000;

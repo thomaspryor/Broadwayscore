@@ -19,6 +19,7 @@ import {
   readCookie,
   wantsRestrictedProcessing,
   ADS_FLAG_WAIT_MS,
+  isBelowScreen,
 } from '../../src/lib/ads';
 import { middleware } from '../../src/middleware';
 
@@ -218,6 +219,9 @@ test('automation: self-declared crawlers get no ads', () => {
     'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
     'python-requests/2.31.0',
     'curl/8.4.0',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) BingPreview/1.0b',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)',
+    'Mozilla/5.0 (compatible; Google-InspectionTool/1.0)',
   ]) {
     assert.equal(isAutomatedSignals({ userAgent: ua }), true, ua);
   }
@@ -247,4 +251,11 @@ test('Global Privacy Control turns on restricted data processing', () => {
 
 test('ads flag waits longer than the 5s default for slow PostHog loads', () => {
   assert.ok(ADS_FLAG_WAIT_MS >= 10000);
+});
+
+test('ad box is inserted only while the slot is still below the screen', () => {
+  assert.equal(isBelowScreen(900, 844), true);
+  assert.equal(isBelowScreen(844, 844), true);
+  assert.equal(isBelowScreen(843, 844), false);
+  assert.equal(isBelowScreen(-300, 844), false);
 });
