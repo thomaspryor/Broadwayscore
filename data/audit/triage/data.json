@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-12T17:00:19.398Z",
+  "lastChecked": "2026-12-13T16:03:31.411Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "3 of 302 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8926 Arm the press-window landing hold (LAND_PRESS_HOLD=enforce) after one advisory press night"
+      "message": "5 of 309 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9109 Check Theater Life reviews all dated 2007-01-18 (possible scrape-day cousin of BRO-9105)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-11"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-12"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 9 review(s) with no usable text, 4 rejected although verified as a review, 0 never scored; 22 with a blocked URL (0 published on the site), across 880 current shows"
+      "message": "Unexplained: 9 review(s) with no usable text, 1 rejected although verified as a review, 7 never scored; 22 with a blocked URL (0 published on the site), across 876 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (54146 checked)"
+      "message": "No published review score contradicts the critic's rating (54222 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "15 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
+      "message": "21 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 5939 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 5952 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
