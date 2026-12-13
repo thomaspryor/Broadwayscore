@@ -199,11 +199,18 @@ export async function supabaseRestInsert<T = Record<string, unknown>>(
   const accessToken = await getAccessToken(`insert ${table}`);
   if (typeof accessToken !== 'string') return accessToken;
 
-  const res = await sendWithProfileHeal(`insert ${table}`, accessToken, () => instrumentedFetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+  const send = () => instrumentedFetch(`${SUPABASE_URL}/rest/v1/${table}`, {
     method: 'POST',
     headers: headers(accessToken, `return=${opts.returning ?? 'representation'}`),
     body: JSON.stringify(row),
-  }));
+  });
+  let res = await sendWithProfileHeal(`insert ${table}`, accessToken, send);
+  // An internal Postgres error aborts the transaction. Retry this welcome pick
+  // once in case the failure was transient; instrumentedFetch still reports it.
+  if (table === 'seen_unrated' && res.status === 500) {
+    const body = await res.clone().json().catch(() => ({}));
+    if (body.code === 'XX000') res = await sendWithProfileHeal(`insert ${table}`, accessToken, send);
+  }
 
   if (!res.ok) {
     return restError(res, `insert ${table}`);
