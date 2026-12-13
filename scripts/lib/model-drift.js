@@ -42,6 +42,10 @@ function liveModelRun(show, comm, lookup, opts = {}) {
 // A run on the same inputs reproduces the stored central to the decimal
 // stored; 0.5 points allows for the clock (a running show gains a week).
 const SAME_DAY_TOLERANCE = 0.5;
+// A flat 0.5 points is far too tight for a high percentage: a running show at
+// 1172% moves 0.8% when a week of grosses lands after the run (oh-mary,
+// maybe-happy-ending, BRO-9271). Allow 1% of the stored value as well.
+const SAME_DAY_RELATIVE = 0.01;
 // Between runs a new week of grosses moves a running show a little. Flag a
 // move a reader would notice: 5 points and 10% of the stored value.
 const DRIFT_POINTS = 5;
@@ -67,7 +71,7 @@ function modelDrift(comm, fresh, today) {
   if (typeof stored !== 'number' || typeof now !== 'number') return null;
   const diff = Math.abs(now - stored);
   if (comm.modelLastRun === today) {
-    return diff > SAME_DAY_TOLERANCE
+    return diff > Math.max(SAME_DAY_TOLERANCE, SAME_DAY_RELATIVE * Math.abs(stored))
       ? { kind: 'same-day', stored, fresh: now, detail: `run ${today} stored ${stored}%, same inputs give ${now}%` }
       : null;
   }
@@ -103,4 +107,4 @@ function scanModelDrift(shows, commercialShows, lookup, today) {
   return { checked, flagged, summary: { checked, sameDay: count('same-day'), drift: count('drift'), method: count('method') } };
 }
 
-module.exports = { liveModelRun, modelDrift, scanModelDrift, SAME_DAY_TOLERANCE, DRIFT_POINTS, DRIFT_RELATIVE };
+module.exports = { liveModelRun, modelDrift, scanModelDrift, SAME_DAY_TOLERANCE, SAME_DAY_RELATIVE, DRIFT_POINTS, DRIFT_RELATIVE };

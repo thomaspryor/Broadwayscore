@@ -59,6 +59,14 @@ describe('modelDrift', () => {
     assert.equal(d.kind, 'same-day');
   });
 
+  test('same day: a sub-1% move on a high percentage is not flagged (BRO-9271)', () => {
+    const stored = storedAfterRun(base, '2026-10-10');
+    const fresh = liveModelRun(show, stored, lookup);
+    const hi = { ...stored, modelRecoupmentPct: [0, 1172.6, 0] };
+    assert.equal(modelDrift(hi, { tier: fresh.tier, result: { recoupmentPctCentral: 1181.5 } }, '2026-10-10'), null);
+    assert.equal(modelDrift(hi, { tier: fresh.tier, result: { recoupmentPctCentral: 1200 } }, '2026-10-10').kind, 'same-day');
+  });
+
   test('small moves between runs are not flagged', () => {
     const stored = storedAfterRun(base, '2026-10-05');
     const nudged = { ...stored, modelRecoupmentPct: stored.modelRecoupmentPct.map((v) => v + 2) };
