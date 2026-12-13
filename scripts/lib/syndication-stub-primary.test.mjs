@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([])); // tests carry their own show records
 const synd = require('./syndication-pairs.js');
 const guards = require('./review-guards.js');
 const { isScoreable } = require('./is-scoreable.js');
