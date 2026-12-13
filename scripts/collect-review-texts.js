@@ -6596,9 +6596,7 @@ function findReviewsToProcess() {
             try { return JSON.parse(fs.readFileSync(path.join(CONFIG.reviewTextsDir, rid), 'utf8')); } catch { return null; }
           });
           if (removed.length) {
-            const tmp = `${failedPath}.${process.pid}.tmp`;
-            fs.writeFileSync(tmp, JSON.stringify(kept, null, 2));
-            fs.renameSync(tmp, failedPath);
+            fs.writeFileSync(failedPath, JSON.stringify(kept, null, 2));
             failed = kept;
             console.log(`  Pruned ${removed.length} failed-fetches rows superseded by a later successful fetch (BRO-9159)`);
           }
