@@ -139,7 +139,8 @@ jobs:
     # restore step; (9120*0.85+300+120)/0.85 = ~9610s, so 160min = 9600s+.
     # 160->167 (BRO-7117): the 6-min "Push collect checkpoint" step; (9600*0.85+360)/0.85 = ~10024s.
     # 167->173 (BRO-8286): the NYT-pick step 10->15 min for the review-page pass; (10020*0.85+300)/0.85 = ~10373s.
-    timeout-minutes: 173
+    # 173->190 (BRO-9270): fast_path rebuild step 15->25 adds 600s to the summed step budgets; (10380*0.85+600)/0.85 = ~11090s.
+    timeout-minutes: 190
     steps:
       # BRO-4231: this job checks out a blobless partial clone (filter: blob:none
       # on the checkout below), so rebase/diff/show fetch missing blobs over the
