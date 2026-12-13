@@ -190,6 +190,12 @@ function excerptOnlyQuoted(text, normExcerpt) {
   return found > 0;
 }
 
+/** A credit that names no person: "Unknown", "Uncredited", "Staff", "The Times". */
+function isGenericCritic(name) {
+  const n = String(name || '').trim();
+  return !n || /^(?:unknown|uncredited|unattributed|anonymous|staff|various|n\/?a)\b/i.test(n) || /^the\s/i.test(n);
+}
+
 function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** Is `name` in `text` as a whole word (accents and case ignored; not "als" inside "musicals")? */
@@ -202,7 +208,7 @@ function nameWordIn(text, name) {
 // How far into the cleaned text an author credit may sit ("Review By Jonathan Marshall /
 // September 14, 2024", "By Joe Dziemianowicz PUBLISHED: ..." after share-button chrome),
 // and how close to the end a sign-off may sit ("-- Joe Dziemianowicz").
-const AUTHOR_CREDIT_HEAD_CHARS = 1500;
+const AUTHOR_CREDIT_HEAD_CHARS = 2500;
 const AUTHOR_SIGNOFF_TAIL_CHARS = 400;
 
 /**
@@ -213,7 +219,9 @@ const AUTHOR_SIGNOFF_TAIL_CHARS = 400;
  * @returns {{ok:boolean, via?:string, why?:string}}
  */
 function criticAuthorship(text, surname, pageBylineValue) {
-  const byline = pageBylineValue ? String(pageBylineValue).trim() : '';
+  // A desk credit ("Editorial Staff", migrated WhatsOnStage archive pages) names no person: no byline.
+  const raw = pageBylineValue ? String(pageBylineValue).trim() : '';
+  const byline = raw && !/^(?:editorial|staff|news|web|digital|admin|editor|team)\b|\b(?:staff|team|desk|editors?)$/i.test(raw) ? raw : '';
   if (byline) {
     if (nameWordIn(byline, surname)) return { ok: true, via: `page byline "${byline}"` };
     return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
@@ -222,9 +230,13 @@ function criticAuthorship(text, surname, pageBylineValue) {
   const sur = escapeRe(stripMarks(surname));
   const head = stripMarks(s.slice(0, AUTHOR_CREDIT_HEAD_CHARS));
   // "by" (or "review by", "words by", "critic:") then up to four name words, the last one the surname.
-  const credit = new RegExp(`(?<![a-z0-9])(?:by|critic|reviewer)\\s*[:\\-–—]?\\s*(?:[a-z][a-z.'’-]*\\s+){0,3}${sur}(?![a-z0-9])`);
+  const credit = new RegExp(`(?<![a-z0-9])(?:by|critic|reviewer|author)\\s*[:\\-–—]?\\s*(?:[a-z][a-z.'’-]*\\s+){0,4}${sur}(?![a-z0-9])`);
   if (credit.test(head)) return { ok: true, via: 'author credit in text' };
   const tail = stripMarks(s.slice(-AUTHOR_SIGNOFF_TAIL_CHARS));
+  // A credit at the foot ("By Time Out reader Camilla Summerfield, for our reader takeover issue")
+  // or a contact line ("Don Aucoin can be reached at aucoin@globe.com").
+  if (credit.test(tail)) return { ok: true, via: 'author credit at the foot' };
+  if (new RegExp(`${sur}\\s+(?:can be reached|may be reached|can be contacted|is (?:the |a |our )?[a-z ]{0,30}(?:critic|reviewer|writer|editor))`).test(tail)) return { ok: true, via: 'contact line at the foot' };
   const signoff = new RegExp(`(?:^|\\n|[-–—]\\s*)(?:[a-z][a-z.'’-]*\\s+){0,3}${sur}\\s*$`);
   if (signoff.test(tail.trim())) return { ok: true, via: 'sign-off in text' };
   return { ok: false, why: `critic "${surname}" is named but not credited as the author (no byline, no "By ${surname}" credit)` };
@@ -287,8 +299,11 @@ function proveIdentity(existing, cleaned, newUrl, ctx) {
   // "Green" inside "Greenwich"), and the critic must be the page's AUTHOR, not a name the page
   // quotes: a weekly roundup quoting "senior editor Thom Geier" under "By Jason Clark", or a
   // reviews roundup greeting "Mark Kennedy, theater critic for the AP", named the critic too.
-  const named = !!surname && nameWordIn(cleaned, surname);
-  const author = named ? criticAuthorship(cleaned, surname, ctx.pageByline) : { ok: false };
+  // A generic credit ("Unknown", "Uncredited", "The Times") names no author to check: old rule.
+  const generic = isGenericCritic(existing.criticName);
+  const bylineNames = !!surname && !!ctx.pageByline && nameWordIn(String(ctx.pageByline), surname);
+  const named = !!surname && (generic ? stripMarks(cleaned).includes(stripMarks(surname)) : (nameWordIn(cleaned, surname) || bylineNames));
+  const author = !named ? { ok: false } : generic ? { ok: true, via: 'generic credit, not checked' } : criticAuthorship(cleaned, surname, ctx.pageByline);
   const llm = ctx.llmIdentityVerified === true;
   if (onOutletDomain && named && author.ok && owners.length === 0 && llm) {
     return { proven: true, via: `outlet domain + critic is the author (${author.via}) + no cross-show owner + LLM verified` };
@@ -1060,7 +1075,7 @@ module.exports = {
   sectionRecordKind,
   fabricatedFlagClearDecision,
   surnameOf,
-  nameWordIn, criticAuthorship, excerptOnlyQuoted, newsHeadline, DAYS_IMPLAUSIBLE_BEFORE_OPENING,
+  nameWordIn, criticAuthorship, isGenericCritic, excerptOnlyQuoted, newsHeadline, DAYS_IMPLAUSIBLE_BEFORE_OPENING,
   pagePublishDate,
   pageByline,
   pageDateRefusal,
