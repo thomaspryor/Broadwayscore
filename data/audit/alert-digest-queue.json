@@ -835,5 +835,19 @@
       }
     ],
     "queuedAt": "2026-12-13T08:17:29.973Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site",
+    "description": "/show/[slug]: 80 different missing addresses (e.g. /show/step-into-christmas-west-end, /show/my-first-nutcracker, /show/kevin)\n/critics/[slug]: 67 different missing addresses (e.g. /critics/fairypoweredproductions, /critics/alison-brinkworth, /critics/alex-gale)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49089532569",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-13T08:55:43.290Z"
   }
 ]
