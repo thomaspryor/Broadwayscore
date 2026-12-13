@@ -572,5 +572,19 @@
       }
     ],
     "queuedAt": "2026-12-13T03:10:19.328Z"
+  },
+  {
+    "conditionKey": "cookie-renew:confirm-failed:thestage",
+    "title": "Cookie renew: thestage CI health check still failing",
+    "description": "Cookies were renewed and pushed, but check-cookie-health did not report thestage logged in.",
+    "severity": "error",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49059474158",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-13T03:05:58.525Z"
   }
 ]
