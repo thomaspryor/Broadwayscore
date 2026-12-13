@@ -6590,15 +6590,20 @@ function findReviewsToProcess() {
       let failed = JSON.parse(fs.readFileSync(failedPath, 'utf8'));
       // BRO-9159: rows a later successful fetch superseded on complete reviews are dead weight (never retried).
       // Drop them here, in the one writer that already owns the ledger, so non-collector healers cannot pile them up.
-      {
-        const { kept, removed } = splitSupersededFailures(failed, (rid) => {
-          try { return JSON.parse(fs.readFileSync(path.join(CONFIG.reviewTextsDir, rid), 'utf8')); } catch { return null; }
-        });
-        if (removed.length) {
-          fs.writeFileSync(`${failedPath}.tmp`, JSON.stringify(kept, null, 2));
-          fs.renameSync(`${failedPath}.tmp`, failedPath);
-          failed = kept;
-          console.log(`  Pruned ${removed.length} failed-fetches rows superseded by a later successful fetch (BRO-9159)`);
+      if (!CONFIG.reviewFilter || !CONFIG.reviewFilter.size) {
+        try {
+          const { kept, removed } = splitSupersededFailures(failed, (rid) => {
+            try { return JSON.parse(fs.readFileSync(path.join(CONFIG.reviewTextsDir, rid), 'utf8')); } catch { return null; }
+          });
+          if (removed.length) {
+            const tmp = `${failedPath}.${process.pid}.tmp`;
+            fs.writeFileSync(tmp, JSON.stringify(kept, null, 2));
+            fs.renameSync(tmp, failedPath);
+            failed = kept;
+            console.log(`  Pruned ${removed.length} failed-fetches rows superseded by a later successful fetch (BRO-9159)`);
+          }
+        } catch (pruneErr) {
+          console.warn(`  failed-fetches prune skipped (ledger kept as is): ${pruneErr.message}`);
         }
       }
       for (const f of failed) {
