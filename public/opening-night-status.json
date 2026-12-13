@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:14:38.894Z",
+  "generatedAt": "2026-12-13T22:18:52.140Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2038,23 +2038,23 @@
       "status": "open",
       "slug": "the-rise-and-fall-of-little-voice-west-end",
       "thumbnail": "/images/shows/the-rise-and-fall-of-little-voice-west-end-2026/thumbnail.webp",
-      "siteScore": 84.75,
-      "liveScore": 85,
-      "scoreDrift": 0.25,
+      "siteScore": 84.45,
+      "liveScore": 84,
+      "scoreDrift": -0.45000000000000284,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 23,
+      "total": 24,
       "t1": 6,
       "t2": 8,
-      "t3": 9,
+      "t3": 10,
       "positive": 22,
-      "mixed": 1,
+      "mixed": 2,
       "negative": 0,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 23,
+        "highConfidence": 24,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2348,6 +2348,18 @@
           "t3": 9,
           "p": 22,
           "m": 1,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-13T22:18:52.140Z",
+          "rc": 24,
+          "s": 84.45,
+          "t1": 6,
+          "t2": 8,
+          "t3": 10,
+          "p": 22,
+          "m": 2,
           "n": 0,
           "bc": "waiting"
         }
