@@ -28,7 +28,7 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="text-center mb-10">
         <h1 className="text-4xl sm:text-5xl font-extrabold text-white">Privacy Policy</h1>
-        <p className="text-gray-400 mt-3">Last updated: October 25, 2026</p>
+        <p className="text-gray-400 mt-3">Last updated: December 13, 2026</p>
       </div>
 
       <div className="card p-6 sm:p-8 space-y-6">
@@ -154,8 +154,11 @@ export default function PrivacyPage() {
             We may show ads from Google AdSense on some pages. If we do, Google and its partners may use cookies
             or device identifiers to serve and measure ads. We don&apos;t show ads to visitors in the UK, the EEA
             or Switzerland. To decide, we check which country your connection comes from (never your precise
-            location) and remember only the yes/no answer in a cookie for a day. You can opt out of personalized
-            ads. Signed-in members don&apos;t see ads. Learn more about{' '}
+            location) and remember only the yes/no answer in a cookie for a day. Signed-in members don&apos;t see
+            ads. In California and some other US states, personalized ads can count as &ldquo;sharing&rdquo;
+            personal information. You can opt out with the &ldquo;Do Not Sell or Share&rdquo; link shown on pages
+            with ads, and if your browser sends a Global Privacy Control signal, we ask Google for
+            non-personalized ads only. Learn more about{' '}
             <a
               href="https://policies.google.com/technologies/partner-sites"
               target="_blank"
@@ -180,7 +183,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className={h2}>What We Don&apos;t Do</h2>
           <ul className="list-disc pl-5 space-y-2 text-gray-300">
-            <li>We don&apos;t sell or rent your personal information.</li>
+            <li>We don&apos;t sell or rent your personal information. (Ads are covered under Advertising above.)</li>
             <li>We don&apos;t collect your precise location or your contacts.</li>
           </ul>
         </section>

@@ -9,6 +9,7 @@ import { gaEvent } from '@/lib/analytics/ga-event';
 import {
   ADSENSE_CLIENT,
   ADS_FLAG,
+  ADS_FLAG_WAIT_MS,
   AD_SLOTS,
   type AdRegion,
   type AdSlotName,
@@ -16,6 +17,7 @@ import {
   isAutomatedBrowser,
   loadAdSense,
   readAdRegion,
+  wantsRestrictedProcessing,
 } from '@/lib/ads';
 
 declare global {
@@ -54,23 +56,45 @@ export default function AdSlot({ slot }: { slot: AdSlotName }) {
     region: env.region,
   };
   const exposable = decideAdRender({ ...gates, variant: 'ads' });
-  const variant = usePostHogFlag(ADS_FLAG, exposable);
+  const variant = usePostHogFlag(ADS_FLAG, exposable, ADS_FLAG_WAIT_MS);
   const eligible = decideAdRender({ ...gates, variant });
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
 
+  // Wait for the reader's first scroll before even watching the slot. On
+  // shows without reviews the slot sits just below the fold, inside the
+  // 400px margin, so without this the ad loaded with no interaction at all,
+  // and data-center bots that open a page and leave (most of our non-human
+  // traffic) would have loaded real ads, which AdSense treats as invalid.
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    if (!eligible || scriptReady) return;
+    if (!eligible || scrolled) return;
+    if (window.scrollY > 0) {
+      setScrolled(true);
+      return;
+    }
+    const onScroll = () => setScrolled(true);
+    window.addEventListener('scroll', onScroll, { passive: true, once: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [eligible, scrolled]);
+
+  useEffect(() => {
+    if (!eligible || !scrolled || scriptReady) return;
     const el = sentinelRef.current;
     if (!el) return;
     let cancelled = false;
+    // Only ever insert the box while it is still below the screen, so the
+    // reader never sees content jump. If the slot is already on screen (a
+    // short page, or a fast scroll past it), skip the ad for this page view.
+    const belowScreen = () => el.getBoundingClientRect().top >= window.innerHeight;
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
+        if (!belowScreen()) return;
         loadAdSense().then((ok) => {
-          if (!cancelled && ok) setScriptReady(true);
+          if (!cancelled && ok && belowScreen()) setScriptReady(true);
         });
       },
       { rootMargin: '400px' },
@@ -80,7 +104,7 @@ export default function AdSlot({ slot }: { slot: AdSlotName }) {
       cancelled = true;
       io.disconnect();
     };
-  }, [eligible, scriptReady]);
+  }, [eligible, scrolled, scriptReady]);
 
   if (!eligible) return null;
   if (!scriptReady) return <div ref={sentinelRef} aria-hidden="true" />;
@@ -94,6 +118,11 @@ function AdUnit({ slot, client }: { slot: AdSlotName; client: string }) {
   const { id, width, height } = AD_SLOTS[slot];
   const insRef = useRef<HTMLModElement>(null);
   const [unfilled, setUnfilled] = useState(false);
+  // Read once on mount (AdUnit only renders client-side, after the script
+  // loaded), so the attribute is on the <ins> before the push below.
+  const [restricted] = useState(() =>
+    wantsRestrictedProcessing((navigator as Navigator & { globalPrivacyControl?: unknown }).globalPrivacyControl),
+  );
 
   useEffect(() => {
     const ins = insRef.current;
@@ -150,6 +179,7 @@ function AdUnit({ slot, client }: { slot: AdSlotName; client: string }) {
         style={{ display: 'inline-block', width, height, maxWidth: '100%' }}
         data-ad-client={client}
         data-ad-slot={id}
+        {...(restricted ? { 'data-restrict-data-processing': '1' } : {})}
       />
     </aside>
   );

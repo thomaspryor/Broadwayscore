@@ -54,6 +54,16 @@ export function adRegionForCountry(code: string | null | undefined): AdRegion {
 
 const AUTOMATION_UA_RE = /HeadlessChrome|Lighthouse|PageSpeed|Chrome-Lighthouse|GTmetrix|Playwright/i;
 
+/**
+ * Self-declared crawlers and link-preview fetchers. Some render JavaScript
+ * (Googlebot, Bingbot, AI crawlers), and an ad they load is an impression no
+ * person saw, which AdSense counts as invalid traffic. Phone models named
+ * "…bot" (CUBOT) must not match, hence `bot` followed by `/`, `;` or `-`.
+ * Ad gating only: kept out
+ * of isRobotSignals so Sentry still hears about real errors bots hit.
+ */
+const CRAWLER_UA_RE = /[a-z]bot[/;\-]|crawler|spider|slurp|facebookexternalhit|embedly|python-requests|curl\/|wget\/|\+https?:\/\//i;
+
 export interface AutomationSignals {
   webdriver?: boolean;
   userAgent?: string;
@@ -77,6 +87,7 @@ export function isRobotSignals({ webdriver, userAgent }: Pick<AutomationSignals,
 export function isAutomatedSignals({ webdriver, userAgent, search, cookie }: AutomationSignals): boolean {
   if (webdriver === true) return true;
   if (userAgent && AUTOMATION_UA_RE.test(userAgent)) return true;
+  if (userAgent && CRAWLER_UA_RE.test(userAgent)) return true;
   if (search && new URLSearchParams(search).get('noads') === '1') return true;
   if (cookie && readCookie(cookie, NO_ADS_COOKIE) === '1') return true;
   return false;
@@ -147,6 +158,20 @@ export function decideAdRender({
     region === 'ads-ok'
   );
 }
+
+/**
+ * Pure: should this ad request be tagged for restricted data processing?
+ * True when the browser sends a Global Privacy Control signal, which
+ * California and several other US states treat as an opt-out of the "sale or
+ * sharing" of personal information for targeted ads. Google then serves only
+ * non-personalized ads for that request (`data-restrict-data-processing`).
+ */
+export function wantsRestrictedProcessing(globalPrivacyControl: unknown): boolean {
+  return globalPrivacyControl === true;
+}
+
+/** How long AdSlot waits for PostHog to resolve the `ads` flag. */
+export const ADS_FLAG_WAIT_MS = 15000;
 
 let adsenseLoading: Promise<boolean> | null = null;
 
