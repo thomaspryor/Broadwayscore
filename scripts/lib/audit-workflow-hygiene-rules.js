@@ -1644,6 +1644,85 @@ function findSparseFileRecheckouts(raw) {
 }
 
 /**
+ * BRO-9288: a sparse checkout must hold the code its `node scripts/X.js` steps load. The hourly reclaim job
+ * (land-retry-cancelled.yml) checked out only `scripts` and `.github/actions`; once a scripts/lib module began
+ * requiring src/lib, every run died on "Cannot find module" (Dec 11-13) and 16 cards abandoned by dead sessions
+ * sat In Progress for days. Static walk of relative require('...') literals, lazy ones included (a lazy require
+ * is how this hides). Code files only (.js/.cjs/.mjs): data JSON is usually read in a guarded or main-only path.
+ * A job with any full (non-sparse) checkout is skipped. Exempt: `# hygiene-sparse-deps-ok: <reason>` in the job.
+ * Returns [{ job, script, missing }]; `sparseJobs` counts jobs checked so a sweep can assert the parser ran.
+ */
+const SPARSE_DEPS_OK_RE = /hygiene-sparse-deps-ok:/;
+function sparseEntriesOf(stepLines) {
+  const entries = [];
+  for (let i = 0; i < stepLines.length; i++) {
+    const m = /^(\s+)sparse-checkout\s*:\s*(.*)$/.exec(stepLines[i]);
+    if (!m) continue;
+    const inline = m[2].replace(/\s+#.*$|^#.*$/, '').trim();
+    if (inline && !/^[|>][+-]?\d*[+-]?$/.test(inline)) entries.push(unquote(inline));
+    else {
+      for (let j = i + 1; j < stepLines.length; j++) {
+        const l = stepLines[j];
+        if (l.trim() === '') continue;
+        if (indentOf(l) <= m[1].length) break;
+        if (!l.trimStart().startsWith('#')) entries.push(unquote(l.trim()));
+      }
+    }
+  }
+  return entries.map((e) => e.replace(/^\/+|\/+$/g, ''));
+}
+
+function relativeRequireGraph(entryAbs, fs, path) {
+  const seen = new Set();
+  const stack = [entryAbs];
+  while (stack.length) {
+    const file = stack.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    let src;
+    try { src = fs.readFileSync(file, 'utf8'); } catch { continue; }
+    const re = /require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
+    let m;
+    while ((m = re.exec(src))) {
+      const base = path.resolve(path.dirname(file), m[1]);
+      const hit = [base, `${base}.js`, `${base}.cjs`, path.join(base, 'index.js')]
+        .find((c) => /\.(?:c|m)?js$/.test(c) && fs.existsSync(c) && fs.statSync(c).isFile());
+      if (hit) stack.push(hit);
+    }
+  }
+  return seen;
+}
+
+function findSparseCheckoutMissingDeps(raw, root) {
+  const fs = require('fs');
+  const path = require('path');
+  const hits = [];
+  let sparseJobs = 0;
+  const text = raw.replace(/\r\n?/g, '\n');
+  for (const [job, jobLines] of Object.entries(readWorkflowJobBlocks(text))) {
+    if (jobLines.some((l) => SPARSE_DEPS_OK_RE.test(l))) continue;
+    const steps = splitWorkflowSteps(jobLines.join('\n'));
+    const checkouts = steps.filter((st) => /^\s*(?:-\s+)?uses\s*:\s*['"]?actions\/checkout@/m.test(st.lines.join('\n')));
+    if (!checkouts.length) continue;
+    const sparseSets = checkouts.map((st) => sparseEntriesOf(st.lines));
+    if (sparseSets.some((e) => !e.length)) continue; // a full checkout holds everything
+    const entries = sparseSets.flat();
+    sparseJobs++;
+    const scripts = new Set();
+    for (const l of jobLines) for (const m of l.matchAll(/\bnode\s+(scripts\/[\w./-]+\.(?:c|m)?js)\b/g)) scripts.add(m[1]);
+    for (const script of scripts) {
+      const abs = path.join(root, script);
+      if (!fs.existsSync(abs)) continue;
+      const missing = [...relativeRequireGraph(abs, fs, path)].map((f) => path.relative(root, f).split(path.sep).join('/'))
+        .filter((f) => !entries.some((e) => f === e || f.startsWith(`${e}/`)));
+      if (missing.length) hits.push({ job, script, missing });
+    }
+  }
+  hits.sparseJobs = sparseJobs;
+  return hits;
+}
+
+/**
  * Rule (ae), BRO-7306: a `run:` block that contains any `${{ }}` is evaluated
  * by GitHub as ONE expression, `format('<whole script>', <each expression>)`,
  * and an expression has a hard size cap ("Exceeded max expression length
@@ -1726,6 +1805,7 @@ module.exports = {
   EXPRESSION_MAX_LENGTH,
   EXPRESSION_BLOCK_WARN_BYTES,
   findSparseFileRecheckouts,
+  findSparseCheckoutMissingDeps,
   findMissingTopLevelPermissions,
   findUnpinnedActionUses,
   findUnpinnedSupabaseCli,
