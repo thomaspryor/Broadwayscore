@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:21:30.266Z",
+  "generatedAt": "2026-12-13T16:03:33.102Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -27,6 +27,11 @@
       "id": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
       "openingDate": "2026-12-13"
+    },
+    {
+      "id": "anthony-devito-jersey-boy-off-broadway-2026",
+      "title": "Anthony DeVito: Jersey Boy",
+      "openingDate": "2026-12-09"
     },
     {
       "id": "penelope-an-epic-new-musical-off-broadway-2026",
@@ -136,10 +141,6 @@
   ],
   "skipped": [
     {
-      "showId": "anthony-devito-jersey-boy-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "wild-rose-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -155,10 +156,6 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -173,15 +170,11 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1151,
-  "matchedGaps": 16,
-  "possibleGaps": 8,
+  "itemsScanned": 1169,
+  "matchedGaps": 17,
+  "possibleGaps": 7,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -254,6 +247,15 @@
       "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
       "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -380,15 +382,6 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "rent-san-regional-2026",
-      "title": "Rent",
-      "level": "possible",
-      "outletId": "fairypoweredproductions",
-      "url": "https://fairypoweredproductions.com/nominations-announced-for-the-27th-annual-whatsonstage-awards/",
-      "headline": "NOMINATIONS ANNOUNCED FOR THE 27TH ANNUAL WHATSONSTAGE AWARDS",
-      "publishDate": "2026-12-10"
     },
     {
       "showId": "saigon-off-broadway-2026",
