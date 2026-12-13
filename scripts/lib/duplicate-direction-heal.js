@@ -224,7 +224,36 @@ function findDirectionFlips(records) {
   return out;
 }
 
+/**
+ * BRO-9286: a named copy stamped duplicateOf an Unknown-byline copy of the same URL, where the ONLY thing stopping the
+ * direction heal is that the named copy has no score yet. Duplicates are never scored, so without help it stays
+ * hidden forever and the site shows "Unknown" (Hole! NYT, Dec 9 2026; 30 such pairs corpus-wide on Dec 13). The
+ * scorer scores these copies (scripts/llm-scoring/index.ts); once scored, findDirectionFlips flips the pair with no
+ * score gap. The 'loser-unscored' veto itself stays: a flip must never drop the pair's only score.
+ */
+function isBylineUpgradeCandidate(loser, winner) {
+  if (!loser || !winner || !loser.duplicateOf || winner.duplicateOf) return false;
+  if (explainFlipVeto(loser, winner) !== 'loser-unscored') return false;
+  const { canonicalizeUrlForDedup } = require('./review-guards');
+  const lu = canonicalizeUrlForDedup(loser.url || ''), wu = canonicalizeUrlForDedup(winner.url || '');
+  if (!lu || lu !== wu) return false;
+  return explainFlipVeto({ ...loser, assignedScore: 50 }, winner) === null;
+}
+
+/** File form of isBylineUpgradeCandidate: reads the duplicateOf target from the same show directory. */
+function isBylineUpgradeCandidateFile(filePath, data) {
+  if (!data || !data.duplicateOf || !filePath) return false;
+  const fs = require('fs');
+  const path = require('path');
+  try {
+    const winner = JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), path.basename(String(data.duplicateOf))), 'utf8'));
+    return isBylineUpgradeCandidate(data, winner);
+  } catch { return false; }
+}
+
 module.exports = {
+  isBylineUpgradeCandidate,
+  isBylineUpgradeCandidateFile,
   hasAnchoredBand,
   hasUsableScore,
   isFlaggedRecord,

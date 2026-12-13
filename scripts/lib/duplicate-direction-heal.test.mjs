@@ -196,3 +196,28 @@ test('shouldFlipDuplicateDirection: both unscored still flips on byline alone', 
   const winner = { criticName: 'Unknown', fullText: 'x'.repeat(4964) };
   assert.equal(shouldFlipDuplicateDirection(loser, winner), true);
 });
+
+test('BRO-9286: a named copy hidden behind an Unknown same-URL copy is a byline-upgrade candidate until scored, then flips (Hole! NYT)', () => {
+  const H = require('./duplicate-direction-heal.js');
+  const url = 'https://www.nytimes.com/2026/12/08/theater/hole-review.html';
+  const body = 'Hole is a strange and moving piece of theater with a fierce central performance and a design that keeps surprising. '.repeat(40);
+  const winner = { criticName: 'Unknown', url, fullText: body, contentTier: 'complete', assignedScore: 87, llmScore: { score: 87 } };
+  const loser = { criticName: 'Laura Collins-Hughes', url, fullText: body, contentTier: 'complete', duplicateOf: 'nytimes--unknown.json', duplicateReason: 'url-collision-detected-at-write' };
+  assert.equal(H.explainFlipVeto(loser, winner), 'loser-unscored', 'the deadlock: unscored and never scored as a duplicate');
+  assert.equal(H.isBylineUpgradeCandidate(loser, winner), true, 'scorer may score it');
+  const scored = { ...loser, assignedScore: 86, llmScore: { score: 86 } };
+  assert.equal(H.isBylineUpgradeCandidate(scored, winner), false, 'scored: no longer a candidate');
+  assert.equal(H.shouldFlipDuplicateDirection(scored, winner), true, 'scored: the heal flips it');
+  // Not candidates: a different URL, a flagged copy, an unnamed copy, a named winner.
+  assert.equal(H.isBylineUpgradeCandidate({ ...loser, url: url.replace('hole-review', 'other-review') }, winner), false);
+  assert.equal(H.isBylineUpgradeCandidate({ ...loser, wrongProduction: true }, winner), false);
+  assert.equal(H.isBylineUpgradeCandidate({ ...loser, criticName: 'Unknown' }, winner), false);
+  assert.equal(H.isBylineUpgradeCandidate(loser, { ...winner, criticName: 'Ben Brantley' }), false);
+});
+
+test('BRO-9286: the scorer scores byline-upgrade candidates as if canonical (else the pair never flips)', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../llm-scoring/index.ts', import.meta.url), 'utf8');
+  assert.match(src, /isBylineUpgradeCandidateFile\(f\.path, d\)/);
+  assert.match(src, /isScoreable\(bylineUpgrade \? \{ \.\.\.d, duplicateOf: null \} : d/);
+});

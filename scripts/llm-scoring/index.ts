@@ -1324,7 +1324,10 @@ async function main(): Promise<void> {
       starRatingSkipped++;
       return false;
     }
-    if (!isScoreable(d, showFor(d), f.path)) {
+    // BRO-9286: a named copy hidden as duplicateOf an Unknown-byline copy of the same URL is scored as if canonical,
+    // so the direction heal (heal-duplicate-of-direction.js) can flip the pair without dropping its only score.
+    const bylineUpgrade = !!d.duplicateOf && require('../lib/duplicate-direction-heal').isBylineUpgradeCandidateFile(f.path, d);
+    if (!isScoreable(bylineUpgrade ? { ...d, duplicateOf: null } : d, showFor(d), f.path)) {
       dataQualitySkipped++;
       // Log the specific reason for rejection
       const reasons: string[] = [];
