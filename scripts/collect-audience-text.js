@@ -130,6 +130,8 @@ async function collectBroadwayCom(show, ctx) {
 
 // ---- Mezzanine: Parse DiaryEntry rows with a public written review ----
 const MEZZANINE_PAGE = 100;
+// Only the public fields; the member's private `notes` diary is never requested.
+const MEZZANINE_KEYS = 'objectId,review,rating,reviewAdded,createdAt,isPrivate,reviewIsPrivate';
 function mezzanineProdIds(show, ctx) {
   const mz = ctx.buzz[show.id] && ctx.buzz[show.id].sources && ctx.buzz[show.id].sources.mezzanine;
   return mz && Array.isArray(mz.prodIds) ? mz.prodIds.filter(Boolean) : [];
@@ -147,27 +149,35 @@ async function collectMezzanine(show, ctx) {
   const prodIds = mezzanineProdIds(show, ctx);
   if (!prodIds.length) return { skipped: 'no Mezzanine production' };
   const prev = store.readShowText(ctx.dir, 'mezzanine', show.id);
-  // Several productions can feed one show; a changed set means the stored reviews may be another run's.
   const ref = prodIds.slice().sort().join(',');
-  const replace = !!(prev && prev.sourceRef && prev.sourceRef.prodIds !== ref);
-  const base = replace ? null : prev;
+  // Privacy: every run walks the current public set from the top. A finished walk replaces
+  // what we hold, so a review the member later deletes or marks private drops out too.
+  // Mezzanine has few written reviews per show (a few pages of 100), so this stays cheap.
   const res = await store.collectPaged({
     fetchPage: async (page) => {
       if (page > 1) await sleep(PAGE_DELAY_MS);
       const data = await ctx.queryParse('DiaryEntry', {
-        where: mezzanineWhere(prodIds), order: '-createdAt', limit: MEZZANINE_PAGE, skip: (page - 1) * MEZZANINE_PAGE, _method: 'GET',
+        where: mezzanineWhere(prodIds), keys: MEZZANINE_KEYS, order: '-createdAt',
+        limit: MEZZANINE_PAGE, skip: (page - 1) * MEZZANINE_PAGE, _method: 'GET',
       });
       if (!data || !Array.isArray(data.results)) throw new Error('Mezzanine query returned no results array');
       return { rows: data.results.map(store.normalizeMezzanine).filter(Boolean), more: data.results.length > 0 };
     },
-    knownIds: (base && base.reviews || []).map(r => r.id),
-    storedCount: (base && base.count) || 0,
-    complete: !!(base && base.complete),
-    resumePage: base && base.resumePage,
+    knownIds: [],
     cap: ctx.cap,
     deadline: ctx.deadline,
   });
-  const out = finish(ctx, 'mezzanine', show, res.rows, { sourceRef: { prodIds: ref }, totalOnSource: null, complete: res.complete, resumePage: res.resumePage }, { replace });
+  const finished = !res.error && res.resumePage == null;
+  // An unfinished walk only adds; a changed production set must not keep another run's reviews.
+  const replace = finished || !!(prev && prev.sourceRef && prev.sourceRef.prodIds !== ref);
+  const out = finish(ctx, 'mezzanine', show, res.rows, { sourceRef: { prodIds: ref }, totalOnSource: null, complete: finished, resumePage: null }, { replace });
+  if (finished && prev && !ctx.dryRun) {
+    // writeShowText counts every row as new on a replace; report the real change instead.
+    const before = new Set((prev.reviews || []).map(r => r.id));
+    const after = new Set(store.readShowText(ctx.dir, 'mezzanine', show.id).reviews.map(r => r.id));
+    out.added = [...after].filter(id => !before.has(id)).length;
+    out.removed = [...before].filter(id => !after.has(id)).length;
+  }
   if (res.error) out.warning = `stopped at page ${res.resumePage}: ${res.error.message}`;
   return out;
 }

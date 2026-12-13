@@ -325,4 +325,50 @@ test('Mezzanine: queries only public reviews and stores the review field only', 
   assert.equal(doc.reviews[0].rating, 90);
   assert.ok(!JSON.stringify(doc).includes('private diary'));
   assert.equal(queries[0].where.review.$exists, true);
+  assert.equal(queries[0].skip, 0);
+  assert.equal(queries[0].order, '-createdAt');
+  assert.ok(!queries[0].keys.split(',').includes('notes'), 'never requests the private notes field');
+  assert.ok(queries[0].keys.split(',').includes('review'));
+});
+
+test('Mezzanine: a finished walk drops reviews that were deleted or made private', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
+  let rows = [
+    { objectId: 'a', review: 'Great dancing all night.', rating: 4, createdAt: '2026-12-02T00:00:00Z' },
+    { objectId: 'b', review: 'Lovely score, slow start.', rating: 3, createdAt: '2026-12-01T00:00:00Z' },
+  ];
+  const ctx = {
+    dir, cap: 300, dryRun: false,
+    buzz: { 'z-2026': { sources: { mezzanine: { prodIds: ['p1'] } } } },
+    queryParse: async (cls, body) => ({ results: body.skip > 0 ? [] : rows }),
+  };
+  await collectMezzanine({ id: 'z-2026' }, ctx);
+  assert.equal(store.readShowText(dir, 'mezzanine', 'z-2026').count, 2);
+  // Member makes review b private; a new review c arrives.
+  rows = [{ objectId: 'c', review: 'Best night out this year.', rating: 5, createdAt: '2026-12-03T00:00:00Z' }, rows[0]];
+  const r = await collectMezzanine({ id: 'z-2026' }, ctx);
+  const doc = store.readShowText(dir, 'mezzanine', 'z-2026');
+  assert.deepEqual(doc.reviews.map(x => x.id).sort(), ['a', 'c']);
+  assert.equal(r.added, 1);
+  assert.equal(r.removed, 1);
+});
+
+test('Mezzanine: a walk cut short by an error keeps what is stored', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
+  const page1 = Array.from({ length: 100 }, (_, i) => ({ objectId: `r${i}`, review: `Review number ${i} text.`, rating: 4, createdAt: '2026-12-01T00:00:00Z' }));
+  let fail = false;
+  const ctx = {
+    dir, cap: 300, dryRun: false,
+    buzz: { 'z-2026': { sources: { mezzanine: { prodIds: ['p1'] } } } },
+    queryParse: async (cls, body) => {
+      if (body.skip === 0) return { results: fail ? page1.slice(0, 10) : page1 };
+      if (fail) throw new Error('network');
+      return { results: body.skip === 100 ? [{ objectId: 'old', review: 'An older review here.', rating: 2 }] : [] };
+    },
+  };
+  await collectMezzanine({ id: 'z-2026' }, ctx);
+  assert.equal(store.readShowText(dir, 'mezzanine', 'z-2026').count, 101);
+  fail = true;
+  await collectMezzanine({ id: 'z-2026' }, ctx);
+  assert.equal(store.readShowText(dir, 'mezzanine', 'z-2026').count, 101, 'partial walk must not delete');
 });
