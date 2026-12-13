@@ -1,16 +1,16 @@
 {
  "city": "boston",
- "today": "2026-12-12",
+ "today": "2026-12-13",
  "read": {
-  "bww": 16,
-  "pages": 18
+  "bww": 15,
+  "pages": 20
  },
  "pageStats": [
   {
    "theatre": "Huntington Theatre Company",
    "url": "https://www.huntingtontheatre.org/season/",
-   "read": 2,
-   "kept": 2
+   "read": 3,
+   "kept": 3
   },
   {
    "theatre": "American Repertory Theater",
@@ -39,7 +39,7 @@
   {
    "theatre": "ArtsEmerson",
    "url": "https://artsemerson.org/whats-on/",
-   "read": 4,
+   "read": 2,
    "kept": 0
   },
   {
@@ -83,7 +83,7 @@
    "theatre": "The Company Theatre",
    "url": "https://www.companytheatre.com/shows",
    "read": 4,
-   "kept": 3
+   "kept": 4
   },
   {
    "theatre": "Gloucester Stage Company",
@@ -94,35 +94,11 @@
   {
    "theatre": "Wheelock Family Theatre",
    "url": "https://www.wheelockfamilytheatre.org/",
-   "read": 1,
+   "read": 0,
    "kept": 0
   }
  ],
- "added": [
-  {
-   "id": "titans-a-city-symphony-regional-2027",
-   "title": "Titans: A City Symphony",
-   "theatre": "Company One Theatre",
-   "venue": "Company One Theatre, Boston, MA",
-   "start": "2027-01-15",
-   "end": "2027-02-27",
-   "sources": [
-    "theatre-season-page"
-   ]
-  },
-  {
-   "id": "king-james-regional-2027",
-   "title": "King James",
-   "theatre": "Lyric Stage Company of Boston",
-   "venue": "Lyric Stage Company of Boston, Boston, MA",
-   "start": "2027-03-19",
-   "end": "2027-04-11",
-   "sources": [
-    "broadwayworld-regional-listing",
-    "theatre-season-page"
-   ]
-  }
- ],
+ "added": [],
  "existing": [
   "Disney's Finding Nemo:a 60-minute Family M (disneys-finding-nemo-a-60-minute-family-m-regional-2026)",
   "Adia & Clora Snatch Joy (adia-and-clora-snatch-joy-regional-2026)",
@@ -136,6 +112,7 @@
   "King Philip's Head Is Still On That Pike Just Down The Road (king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026)",
   "Peter Pan Goes Wrong (peter-pan-goes-wrong-regional-2026)",
   "Don’t Let The Pigeon Drive The Bus! The Musical! (dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027)",
+  "Titans: A City Symphony (titans-a-city-symphony-regional-2027)",
   "Alfred HitchC*CK's North by Northwest (alfred-hitchc-cks-north-by-northwest-regional-2027)",
   "North by Northwest (north-by-northwest-regional-2027)",
   "The 25th Annual Putnam County Spelling Bee (the-25th-annual-putnam-county-spelling-bee-company-regional-2027)",
@@ -145,28 +122,30 @@
   "The Mirror Crack’d (the-mirror-crackd-regional-2027)",
   "The Cherry Orchard (the-cherry-orchard-regional-2027)",
   "Meet the Cartozians (meet-the-cartozians-regional-2027)",
+  "The Legend of John Lally (the-legend-of-john-lally-regional-2027)",
   "Reduced Shakespeare Company All the Great Books, abridged (reduced-shakespeare-company-all-the-great-books-abridged-regional-2027)",
   "Webster’s Bitch (websters-bitch-regional-2027)",
   "Teatro La Plaza's Hamlet (teatro-la-plazas-hamlet-regional-2027)",
-  "Finding Neverland (finding-neverland-regional-2027)"
+  "Finding Neverland (finding-neverland-regional-2027)",
+  "King James (king-james-regional-2027)"
  ],
  "skipped": [],
  "log": [
-  "Huntington Theatre Company: 2 read, 2 kept",
+  "Huntington Theatre Company: 3 read, 3 kept",
   "American Repertory Theater: 1 read, 1 kept",
   "Lyric Stage Company of Boston: 3 read, 3 kept",
   "SpeakEasy Stage Company: 1 read, 0 kept",
   "Central Square Theater: 1 read, 1 kept",
-  "ArtsEmerson: 4 read, 0 kept",
+  "ArtsEmerson: 2 read, 0 kept",
   "Greater Boston Stage Company: 2 read, 2 kept",
   "North Shore Music Theatre: 1 read, 1 kept",
   "Merrimack Repertory Theatre: 3 read, 3 kept",
   "page too short: Actors' Shakespeare Project https://actorsshakespeareproject.org/",
   "Commonwealth Shakespeare Company: 1 read, 1 kept",
   "Company One Theatre: 1 read, 1 kept",
-  "The Company Theatre: 4 read, 3 kept",
+  "The Company Theatre: 4 read, 4 kept",
   "Gloucester Stage Company: 0 read, 0 kept",
-  "Wheelock Family Theatre: 1 read, 0 kept",
+  "Wheelock Family Theatre: 0 read, 0 kept",
   "Charles Dickens’ “A Christmas Carol”: production page run 2026-12-13..2026-12-20 replaces 2026-12-11..2026-12-20"
  ]
 }
