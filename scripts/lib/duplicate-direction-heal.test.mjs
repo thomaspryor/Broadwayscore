@@ -223,12 +223,11 @@ test('BRO-9286: the scorer scores byline-upgrade candidates as if canonical (els
   assert.match(src, /isScoreable\(bylineUpgrade \? \{ \.\.\.d, duplicateOf: null \} : d/);
 });
 
-test('BRO-9286: the default scoring queue keeps a byline-upgrade candidate (shared predicate, not only index.ts)', async () => {
+test('BRO-9286: the default scoring queue keeps a byline-upgrade candidate (shared predicate, not only index.ts)', async (t) => {
   const fs = await import('node:fs');
-  const os = await import('node:os');
   const path = await import('node:path');
   const { unscoredSkipReason, UNSCORED_SKIP } = require('./scoring-queue-counts.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'byline-upgrade-'));
+  const dir = require('./tmpdir-for-tests.js').makeTmpDir(t, 'byline-upgrade-');
   const url = 'https://www.nytimes.com/2026/12/08/theater/hole-review.html';
   const body = 'Hole is a strange and moving piece of theater with a fierce central performance and a design that keeps surprising. '.repeat(40);
   const winner = { showId: 'hole-2026', outletId: 'nytimes', criticName: 'Unknown', url, fullText: body, contentTier: 'complete', assignedScore: 87, llmScore: { score: 87 } };
