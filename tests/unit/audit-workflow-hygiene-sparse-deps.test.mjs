@@ -42,3 +42,18 @@ test('every sparse workflow job holds the code its scripts load', () => {
   assert.ok(jobs > 5, `parser found only ${jobs} sparse jobs`);
   assert.deepEqual(offenders, [], offenders.join('\n'));
 });
+
+test('flag, ./ and quoted invocation forms are seen; commented-out ones are not', () => {
+  for (const run of ['node --max-old-space-size=4096 scripts/linear-reclaim-abandoned.js', 'node ./scripts/linear-reclaim-abandoned.js', 'node "scripts/linear-reclaim-abandoned.js"']) {
+    assert.equal(findSparseCheckoutMissingDeps(job(['scripts'], run), ROOT).length, 1, run);
+  }
+  assert.equal(findSparseCheckoutMissingDeps(job(['scripts'], 'echo hi\n        # node scripts/linear-reclaim-abandoned.js'), ROOT).length, 0);
+});
+
+test('a second repo checked out into a subdir neither supplies nor hides the root deps', () => {
+  const other = (sparse) => `      - uses: actions/checkout@abc\n        with:\n          repository: o/other\n          path: other\n${sparse ? '          sparse-checkout: |\n            src/lib\n' : ''}`;
+  for (const sparse of [true, false]) {
+    const hits = findSparseCheckoutMissingDeps(job(['scripts'], 'node scripts/linear-reclaim-abandoned.js', other(sparse)), ROOT);
+    assert.equal(hits.length, 1, `second repo sparse=${sparse}`);
+  }
+});

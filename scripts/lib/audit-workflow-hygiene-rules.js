@@ -1681,11 +1681,12 @@ function relativeRequireGraph(entryAbs, fs, path) {
     seen.add(file);
     let src;
     try { src = fs.readFileSync(file, 'utf8'); } catch { continue; }
-    const re = /require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
+    // require('./x'), import('./x'), import ... from './x', export ... from './x'
+    const re = /(?:require|import)\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)|\bfrom\s+['"](\.{1,2}\/[^'"]+)['"]|^\s*import\s+['"](\.{1,2}\/[^'"]+)['"]/gm;
     let m;
     while ((m = re.exec(src))) {
-      const base = path.resolve(path.dirname(file), m[1]);
-      const hit = [base, `${base}.js`, `${base}.cjs`, path.join(base, 'index.js')]
+      const base = path.resolve(path.dirname(file), m[1] || m[2] || m[3]);
+      const hit = [base, `${base}.js`, `${base}.cjs`, `${base}.mjs`, path.join(base, 'index.js')]
         .find((c) => /\.(?:c|m)?js$/.test(c) && fs.existsSync(c) && fs.statSync(c).isFile());
       if (hit) stack.push(hit);
     }
@@ -1702,14 +1703,24 @@ function findSparseCheckoutMissingDeps(raw, root) {
   for (const [job, jobLines] of Object.entries(readWorkflowJobBlocks(text))) {
     if (jobLines.some((l) => SPARSE_DEPS_OK_RE.test(l))) continue;
     const steps = splitWorkflowSteps(jobLines.join('\n'));
-    const checkouts = steps.filter((st) => /^\s*(?:-\s+)?uses\s*:\s*['"]?actions\/checkout@/m.test(st.lines.join('\n')));
+    // Only checkouts of this repo into the workspace root: another repo or a `path:` subdir does not supply scripts/'s deps.
+    const checkouts = steps.filter((st) => {
+      const t = st.lines.join('\n');
+      if (!/^\s*(?:-\s+)?uses\s*:\s*['"]?actions\/checkout@/m.test(t) || /^\s+repository\s*:/m.test(t)) return false;
+      const pm = /^\s+path\s*:\s*(.+)$/m.exec(t);
+      return !pm || /^['"]?(?:\.\/?)?['"]?$/.test(pm[1].replace(/\s+#.*$/, '').trim());
+    });
     if (!checkouts.length) continue;
     const sparseSets = checkouts.map((st) => sparseEntriesOf(st.lines));
     if (sparseSets.some((e) => !e.length)) continue; // a full checkout holds everything
     const entries = sparseSets.flat();
     sparseJobs++;
     const scripts = new Set();
-    for (const l of jobLines) for (const m of l.matchAll(/\bnode\s+(scripts\/[\w./-]+\.(?:c|m)?js)\b/g)) scripts.add(m[1]);
+    // node [flags] [./]scripts/x.js, quoted or not; commented-out lines do not count.
+    for (const l of jobLines) {
+      if (l.trimStart().startsWith('#')) continue;
+      for (const m of l.matchAll(/\bnode\s+(?:--?[\w-]+(?:=\S+)?\s+)*['"]?(?:\.\/)?(scripts\/[\w./-]+\.(?:c|m)?js)\b/g)) scripts.add(m[1]);
+    }
     for (const script of scripts) {
       const abs = path.join(root, script);
       if (!fs.existsSync(abs)) continue;
