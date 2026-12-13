@@ -83,6 +83,7 @@ function directGet(url, timeoutMs = 15000) {
       res.setEncoding('utf8');
       res.on('data', (c) => { body += c; });
       res.on('end', () => resolve({ status: res.statusCode, body }));
+      res.on('error', reject);
     });
     req.on('timeout', () => req.destroy(new Error('timeout')));
     req.on('error', reject);
@@ -92,7 +93,7 @@ function directGet(url, timeoutMs = 15000) {
 async function showScoreJSON(url, { get = directGet, fallback } = {}) {
   try {
     const r = await get(url);
-    if (r.status === 204) return { reviews: [], totalCount: 0 };
+    if (r.status === 204) return { reviews: [], totalCount: 0, noContent: true };
     if (r.status === 200) return JSON.parse(r.body);
   } catch { /* direct blocked or bad body: use the scraper chain */ }
   return fallback(url);
@@ -118,6 +119,9 @@ async function collectShowScore(show, ctx) {
       if (page > 1) await sleep(PAGE_DELAY_MS);
       const api = `https://www.show-score.com/api/v2/trusted_reviews?show_id=${numericId}&page=${page}&per_page=${SHOW_SCORE_PER_PAGE}&sort=newest_first`;
       const data = await (ctx.showScoreJSON || ctx.fetchJSON)(api);
+      // Past the last page the API answers 200 with an empty list; 204 means the show has none at all.
+      // A 204 mid-walk is a glitch, so keep the resume point instead of marking the show complete.
+      if (data && data.noContent && page > 1) throw new Error('Show Score answered 204 mid-walk');
       // A response without a reviews array is an error, never "no more reviews".
       if (!data || !Array.isArray(data.reviews)) throw new Error('Show Score reviews API returned no reviews array');
       return { rows: data.reviews.map(store.normalizeShowScore).filter(Boolean), more: data.reviews.length > 0, total: data.totalCount ?? null };

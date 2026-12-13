@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const store = require('./audience-text-store.js');
 const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./theatr-comments.js');
-const { selectShows, oldestFirst, describeFields, collectBroadwayCom, collectMezzanine, mezzanineWhere, showScoreJSON } = require('../collect-audience-text.js');
+const { selectShows, oldestFirst, describeFields, collectBroadwayCom, collectShowScore, collectMezzanine, mezzanineWhere, showScoreJSON } = require('../collect-audience-text.js');
 
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
@@ -376,11 +376,29 @@ test('Mezzanine: a walk cut short by an error keeps what is stored', async (t) =
 test('Show Score: 204 (no reviews yet) is an empty page, not a trip through the paid chain', async () => {
   let fellBack = 0;
   const fallback = async () => { fellBack++; return { reviews: [{ id: 'x' }] }; };
-  assert.deepEqual(await showScoreJSON('u', { get: async () => ({ status: 204, body: '' }), fallback }), { reviews: [], totalCount: 0 });
+  assert.deepEqual(await showScoreJSON('u', { get: async () => ({ status: 204, body: '' }), fallback }), { reviews: [], totalCount: 0, noContent: true });
   assert.deepEqual(await showScoreJSON('u', { get: async () => ({ status: 200, body: '{"reviews":[],"totalCount":3}' }), fallback }), { reviews: [], totalCount: 3 });
   assert.equal(fellBack, 0);
   await showScoreJSON('u', { get: async () => ({ status: 403, body: 'blocked' }), fallback });
   await showScoreJSON('u', { get: async () => { throw new Error('tls'); }, fallback });
   await showScoreJSON('u', { get: async () => ({ status: 200, body: '<html>' }), fallback });
   assert.equal(fellBack, 3);
+});
+
+test('Show Score: a 204 mid-walk keeps the resume point instead of marking the show complete', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
+  const url = 'https://www.show-score.com/broadway-shows/x';
+  store.writeShowText(dir, 'show-score', 'x-2026', [], { sourceRef: { url, showId: 9 } });
+  const page1 = Array.from({ length: 50 }, (_, i) => ({ ...SHOW_SCORE_ROW, id: `s${i}` }));
+  const ctx = {
+    dir, cap: 300, dryRun: false, deadline: Infinity,
+    showScoreUrls: { 'x-2026': url },
+    showScoreJSON: async (api) => (/page=1&/.test(api) ? { reviews: page1, totalCount: 500 } : { reviews: [], totalCount: 0, noContent: true }),
+  };
+  const r = await collectShowScore({ id: 'x-2026' }, ctx);
+  const doc = store.readShowText(dir, 'show-score', 'x-2026');
+  assert.equal(doc.count, 50);
+  assert.equal(doc.complete, false);
+  assert.equal(doc.resumePage, 2);
+  assert.match(r.warning, /204 mid-walk/);
 });
