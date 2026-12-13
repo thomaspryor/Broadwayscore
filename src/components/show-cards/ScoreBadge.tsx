@@ -103,13 +103,25 @@ function MustSeeCrown({ size }: { size: 'sm' | 'md' | 'lg' | 'mini' }) {
 
 export { MustSeeCrown };
 
+/**
+ * Box size per badge size. Shared with AudienceGradeTile so a critic badge and an
+ * audience grade shown together are the same size (BRO-9211).
+ */
+export const SCORE_BOX_SIZE_CLASSES = {
+  xs: 'w-10 h-10 text-base rounded-lg flex-shrink-0 tabular-nums',
+  sm: 'w-11 h-11 text-lg lg:w-[68px] lg:h-[68px] lg:text-3xl rounded-lg',
+  md: 'w-14 h-14 text-2xl lg:w-[68px] lg:h-[68px] lg:text-3xl rounded-xl',
+  lg: 'w-16 h-16 sm:w-20 sm:h-20 text-3xl rounded-xl',
+} as const;
+export type ScoreBoxSize = keyof typeof SCORE_BOX_SIZE_CLASSES;
+
 export interface ScoreBadgeProps {
   score?: number | null;
   /**
    * xs: fixed 40px at every breakpoint, for dense list rows (Stats drill-down,
    * contrarian picks). sm/md grow to 68px at lg, which swamps a ~52px row.
    */
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: ScoreBoxSize;
   reviewCount?: number;
   status?: string;
   showCrown?: boolean;
@@ -140,12 +152,7 @@ function TbdBadge({ sizeClass, labelTbd, caption }: { sizeClass: string; labelTb
 }
 
 export function ScoreBadge({ score, size = 'md', reviewCount, status, showCrown, category, tier1And2Count, isCuratedHistorical, labelTbd }: ScoreBadgeProps) {
-  const sizeClass = {
-    xs: 'w-10 h-10 text-base rounded-lg flex-shrink-0 tabular-nums',
-    sm: 'w-11 h-11 text-lg lg:w-[68px] lg:h-[68px] lg:text-3xl rounded-lg',
-    md: 'w-14 h-14 text-2xl lg:w-[68px] lg:h-[68px] lg:text-3xl rounded-xl',
-    lg: 'w-16 h-16 sm:w-20 sm:h-20 text-3xl rounded-xl',
-  }[size];
+  const sizeClass = SCORE_BOX_SIZE_CLASSES[size];
 
   // Show TBD for previews/upcoming shows
   if (status === 'previews' || status === 'upcoming') {
