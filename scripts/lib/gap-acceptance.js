@@ -910,7 +910,7 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
  * @returns {{ok: boolean, code: string, reason: string, newLen?: number, decision: object, write?: object}}
  */
 // Stamps recoverReviewText writes that describe the recovered text or the url move (BRO-9269).
-const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod']);
+const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod', 'urlCorrectedFrom']);
 
 function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
   const { withReviewTextsLock } = require('./review-texts-lock');
@@ -940,7 +940,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     // still be STORED: kept as-is, the write guard blanks it and the text lands with no url
     // (all-my-sons-west-end-2019 / mary-page-marlowe-west-end-2025 BWW, 2026-12-13).
     const repairUrl = !moveUrl && !route.keepPinned && !!data.url && !/^https?:\/\//i.test(data.url)
-      && /^https?:\/\//i.test(url || '') && !decision.urlChanged;
+      && /^https?:\/\//i.test(url || '') && !/\s/.test(url) && !url.includes('undefined') && !decision.urlChanged;
     if (!decision.accept || dryRun) {
       return { ok: decision.accept, code: decision.code, reason: decision.reason, newLen: decision.cleanedText && decision.cleanedText.length, decision, dryRun };
     }
