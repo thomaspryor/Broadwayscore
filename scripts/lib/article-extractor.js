@@ -1863,7 +1863,12 @@ function talkinBroadwayTitleDate(html, url) {
   // A "Past Reviews" page stacks several runs' reviews under one URL (task #1887); its title date is
   // the newest run's, so it dates none of the older ones. Single-review pages only.
   if ((String(html).replace(/<[^>]*>/g, ' ').match(/\bReview by\b/g) || []).length > 1) return null;
-  const m = titles[0][1].replace(/\s+/g, ' ').trim().match(/["“][^"”]{2,160}["”]\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  // A live <title> may carry the quotes as entities (&quot; &#34; &#8220; &ldquo;).
+  const titleText = titles[0][1]
+    .replace(/&(?:quot|#0*34|#x0*22);/gi, '"')
+    .replace(/&(?:ldquo|rdquo|#0*8220|#0*8221|#x0*201[cd]);/gi, '"')
+    .replace(/&amp;/gi, '&');
+  const m = titleText.replace(/\s+/g, ' ').trim().match(/["“][^"”]{2,160}["”]\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
   if (!m) return null;
   const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
   const date = `${y}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`;

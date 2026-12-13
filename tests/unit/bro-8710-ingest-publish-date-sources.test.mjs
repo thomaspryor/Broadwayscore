@@ -66,6 +66,7 @@ test('TB regional page: the <title> date fills publishDate', () => {
   // Live title shape, recorded by the bro-8710-tb2 plan (2026-12-09): `Chicago - "Constellations" - 11/21/26`.
   assert.equal(extractPublishDate(tbHtml('Chicago - "Constellations" - 11/21/26'), 'https://www.talkinbroadway.com/page/regional/chicago/ch952.html'), '2026-11-21');
   assert.equal(extractPublishDate(tbHtml('Talkin\' Broadway Off-Broadway - "Good Time Charlie" - 10/9/26'), 'https://www.talkinbroadway.com/page/ob/goodtime.html'), '2026-10-09');
+  assert.equal(extractPublishDate(tbHtml('Chicago - &quot;Constellations&quot; - 11/21/26'), 'https://www.talkinbroadway.com/page/regional/chicago/ch952.html'), '2026-11-21');
 });
 
 test('TB title date is not read on other hosts, without a quoted show, or when impossible', () => {
