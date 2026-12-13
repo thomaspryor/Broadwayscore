@@ -46,7 +46,7 @@ function greetingFor(name) {
 
 /**
  * Plain-text reply for a reader.
- * @param {'fixed'|'reviews-added'|'acknowledged'|'praise'|'feature'|'content'} type
+ * @param {'fixed'|'reviews-added'|'show-added'|'acknowledged'|'praise'|'feature'|'content'} type
  * @param {string} [name] reader's first name
  * @param {string} [show] show title
  * @param {{url?: string}} [opts] url: live show page link (fixed, reviews-added)
@@ -67,6 +67,10 @@ function buildReplyText(type, name, show, opts = {}) {
     case 'reviews-added':
       subject = show ? `Re: ${show}` : 'Re: your request';
       body = `${hi}\n\nThanks for asking about${show ? ` ${show}` : ' that show'}. The reviews are on the site now.${link}\n\nIf anything still looks off, just reply and I'll take a look.`;
+      break;
+    case 'show-added':
+      subject = show ? `Re: ${show}` : 'Re: your request';
+      body = `${hi}\n\nThanks for asking about${show ? ` ${show}` : ' that show'}. The show is on the site now.${link}`;
       break;
     case 'praise':
       subject = name && name !== 'Anonymous' ? `Thanks ${name}!` : 'Thank you!';
@@ -226,29 +230,27 @@ function markReplyDrafted(issueNumber, { token, repo = 'thomaspryor/Broadwayscor
 }
 
 /**
- * "The reviews are now on the site" drafts for requests that just went live
- * (BRO-7693). Only missing-reviews entries; each gets ONE draft to the owner
- * (never the reader unless the owner listed 'missing-reviews' in
- * FEEDBACK_AUTO_REPLY_KINDS). Sets entry.replyDraftedAt so a re-run never
- * drafts twice.
+ * Draft replies for show and review requests that went live. The caller
+ * forces owner-only delivery. Sets entry.replyDraftedAt after delivery so a
+ * re-run does not draft twice.
  *
  * @param {Array<{entry: object, url?: string}>} nowLive
  * @param {{lookupReader: (submissionId: string) => ({name?: string, email?: string, show?: string, message?: string}|null), transport: Function, env?: object, now?: () => string}} deps
  * @returns {Promise<Array<{key: string, status: 'drafted'|'skipped'|'failed', reason?: string}>>}
  */
-async function draftReviewsAddedReplies(nowLive, { lookupReader, transport, env = process.env, now = () => new Date().toISOString() }) {
+async function draftLiveRequestReplies(nowLive, { lookupReader, transport, env = process.env, now = () => new Date().toISOString() }) {
   const out = [];
   for (const r of nowLive || []) {
     const entry = r && r.entry;
-    if (!entry || entry.kind !== 'missing-reviews') continue;
+    if (!entry || !['missing-reviews', 'missing-show'].includes(entry.kind)) continue;
     const key = entry.key || entry.submissionId || '?';
     if (entry.replyDraftedAt) { out.push({ key, status: 'skipped', reason: 'already-drafted' }); continue; }
     const stored = entry.submissionId ? lookupReader(entry.submissionId) : null;
     if (!stored || !stored.email) { out.push({ key, status: 'skipped', reason: 'no-reader-email' }); continue; }
     try {
       const res = await sendReplyOrDraft({
-        kind: 'missing-reviews',
-        type: 'reviews-added',
+        kind: entry.kind,
+        type: entry.kind === 'missing-show' ? 'show-added' : 'reviews-added',
         reader: { name: stored.name, email: stored.email, show: stored.show || entry.title },
         originalMessage: stored.message,
         url: r.url,
@@ -272,7 +274,8 @@ async function draftReviewsAddedReplies(nowLive, { lookupReader, transport, env 
 }
 
 module.exports = {
-  draftReviewsAddedReplies,
+  draftLiveRequestReplies,
+  draftReviewsAddedReplies: (nowLive, deps) => draftLiveRequestReplies((nowLive || []).filter((r) => r && r.entry && r.entry.kind === 'missing-reviews'), deps),
   DRAFTED_LABEL,
   markReplyDrafted,
   REPLY_KINDS_ENV,

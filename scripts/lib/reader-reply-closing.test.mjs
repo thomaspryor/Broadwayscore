@@ -13,7 +13,7 @@ const endsWithClosing = (text, signOff) =>
   assert.ok(text.endsWith(`${READER_REPLY_CLOSING_LINE}\n\n${signOff}`), `missing closing line:\n${text}`);
 
 test('every feedback reply type ends with the closing line', () => {
-  for (const type of ['fixed', 'reviews-added', 'praise', 'content', 'feature', 'acknowledged']) {
+  for (const type of ['fixed', 'reviews-added', 'show-added', 'praise', 'content', 'feature', 'acknowledged']) {
     const { text } = drafts.buildReplyText(type, 'Sam', 'Hamilton', { url: 'https://broadwayscorecard.com/show/x' });
     endsWithClosing(text, 'Tom');
   }
