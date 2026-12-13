@@ -77,6 +77,14 @@ describe('modelDrift', () => {
     assert.notEqual(modelDrift(stored, fresh, '2026-10-10')?.kind, 'same-day');
   });
 
+  test('post-run bookkeeping (designation resize, sources, lastUpdated) does not move the key', () => {
+    const stored = storedAfterRun({ ...base, designation: 'Trickle', sources: [], lastUpdated: '2026-10-01' }, '2026-10-10');
+    const touched = { ...stored, designation: 'Fizzle', sources: [{ url: 'u' }], lastUpdated: '2026-10-10', notes: 'n' };
+    assert.equal(liveModelRun(show, touched, lookup).inputsKey, stored.modelInputsKey);
+    const lost = { ...touched, modelRecoupmentPct: stored.modelRecoupmentPct.map((v) => v + 8) };
+    assert.equal(modelDrift(lost, liveModelRun(show, lost, lookup), '2026-10-10').kind, 'same-day');
+  });
+
   test('modelInputsKey ignores model* fields and is stable', () => {
     const stored = storedAfterRun(base, '2026-10-10');
     assert.equal(liveModelRun(show, stored, lookup).inputsKey, stored.modelInputsKey);

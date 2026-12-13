@@ -31,9 +31,14 @@ const { optsWithCapEstimate, makeCapEstimator } = require('./cap-comparables');
  * failed run. Three cards (BRO-8247, 8991, 9271) each widened the same-day
  * tolerance for one such case; the tolerance was guessing at what this knows.
  */
+// Fields the model never reads and that change after a run without moving it: the run's
+// own output, the write guard's stamp, text, and the post-run designation resize and
+// source normalization in merge-model-recoupment.js (a key taken before those would never match).
+const BOOKKEEPING_FIELD = /^(model|lastUpdated$|designation$|sources$|notes$)/;
+
 function modelInputsKey(show, comm, allTime, weeklyData, opts = {}) {
   const inputs = {};
-  for (const k of Object.keys(comm || {}).sort()) if (!k.startsWith('model')) inputs[k] = comm[k];
+  for (const k of Object.keys(comm || {}).sort()) if (!BOOKKEEPING_FIELD.test(k)) inputs[k] = comm[k];
   const est = opts.capEstimate || null;
   const payload = JSON.stringify([inputs, show && [show.type, show.openingDate, show.closingDate, show.previewsStartDate], allTime || null, weeklyData || null, est && (est.value ?? est), !!opts.sourcedStarDeals]);
   return crypto.createHash('sha1').update(payload).digest('hex').slice(0, 16);
