@@ -96,20 +96,17 @@ function normalizeTheatr(c) {
 }
 
 /**
- * Mezzanine Parse row. The text field name is not confirmed yet (BRO-9266
- * probe), so the candidates are listed; a row marked private is skipped.
+ * Mezzanine DiaryEntry row (fields confirmed by the Dec 2026 probe).
+ * Only `review` is public review text. `notes` is the member's private diary
+ * and is never read. Rows flagged reviewIsPrivate or isPrivate are skipped.
+ * rating is 0.5-5 stars; 0 means not rated.
  */
-const MEZZANINE_TEXT_FIELDS = ['review', 'reviewText', 'notes', 'note', 'text', 'comment', 'body'];
-const MEZZANINE_RATING_FIELDS = ['rating', 'stars', 'starRating'];
-const MEZZANINE_PRIVATE_FIELDS = ['isPrivate', 'private', 'hidden'];
 function normalizeMezzanine(row) {
-  if (!row) return null;
-  if (MEZZANINE_PRIVATE_FIELDS.some(f => row[f] === true)) return null;
-  if (row.isPublic === false) return null;
-  const textField = MEZZANINE_TEXT_FIELDS.find(f => typeof row[f] === 'string' && row[f].trim());
-  const ratingField = MEZZANINE_RATING_FIELDS.find(f => typeof row[f] === 'number' ? Number.isFinite(row[f]) : typeof row[f] === 'string' && row[f].trim() !== '' && Number.isFinite(Number(row[f])));
-  const stars = ratingField ? Number(row[ratingField]) : null;
-  return normalizeReview({ id: row.objectId, rating: stars == null ? null : (stars / 5) * 100, date: row.date || row.watchedAt || row.createdAt, text: textField ? row[textField] : null });
+  if (!row || row.isPrivate === true || row.reviewIsPrivate === true) return null;
+  if (typeof row.review !== 'string') return null;
+  const stars = typeof row.rating === 'number' && Number.isFinite(row.rating) && row.rating > 0 ? row.rating : null;
+  const date = row.reviewAdded || row.createdAt;
+  return normalizeReview({ id: row.objectId, rating: stars == null ? null : (stars / 5) * 100, date, text: row.review });
 }
 
 /** Every Review object in a page's JSON-LD blocks (Broadway.com lists the newest 10). */

@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const store = require('./audience-text-store.js');
 const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./theatr-comments.js');
-const { selectShows, oldestFirst, describeFields, collectBroadwayCom } = require('../collect-audience-text.js');
+const { selectShows, oldestFirst, describeFields, collectBroadwayCom, collectMezzanine, mezzanineWhere } = require('../collect-audience-text.js');
 
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
@@ -42,11 +42,11 @@ test('normalizers keep text, rating, date and never an author', (t) => {
   assert.equal(bc.rating, 90);
   assert.equal(bc.title, 'Thought provoking');
   assert.equal(bc.date, '2026-12-07T01:25:23.336Z');
-  const mz = store.normalizeMezzanine({ objectId: 'm1', notes: 'Fun night out.', rating: 4, createdAt: '2026-11-01T00:00:00Z', user: { objectId: 'u9' } });
+  const mz = store.normalizeMezzanine({ objectId: 'm1', review: 'Fun night out.', notes: 'my private diary', rating: 4, reviewIsPrivate: false, isPrivate: false, createdAt: '2026-11-01T00:00:00Z', user: { objectId: 'u9' } });
   assert.equal(mz.rating, 80);
   for (const r of [ss, th, bc, mz]) {
     const json = JSON.stringify(r);
-    for (const bad of ['Jane', 'Jed', 'Pat', 'u1', 'u9', 'profile', 'avatar', 'author', 'user']) {
+    for (const bad of ['Jane', 'Jed', 'Pat', 'u1', 'u9', 'profile', 'avatar', 'author', 'user', 'diary']) {
       assert.ok(!json.includes(bad), `normalized row leaked "${bad}": ${json}`);
     }
   }
@@ -58,7 +58,9 @@ test('normalizers drop rows that are not usable reviews', (t) => {
   assert.equal(store.normalizeTheatr({ ...THEATR_ROW, deleted: 1 }), null, 'deleted');
   assert.equal(store.normalizeTheatr({ ...THEATR_ROW, status: 'inactive' }), null, 'inactive');
   assert.equal(store.normalizeBroadwayCom({ ...BWAY_COM_REVIEW, '@type': 'Product' }), null);
-  assert.equal(store.normalizeMezzanine({ objectId: 'm2', notes: 'secret', isPrivate: true }), null, 'private entry');
+  assert.equal(store.normalizeMezzanine({ objectId: 'm2', review: 'a public line', isPrivate: true }), null, 'private entry');
+  assert.equal(store.normalizeMezzanine({ objectId: 'm3', review: 'a public line', reviewIsPrivate: true }), null, 'private review');
+  assert.equal(store.normalizeMezzanine({ objectId: 'm4', notes: 'only private notes here', rating: 4 }), null, 'diary notes are never stored');
 });
 
 test('JSON-LD reviews and the Show Score id are read from page HTML', (t) => {
@@ -293,6 +295,34 @@ test('Broadway.com: a blocked page is an error, a changed URL starts fresh, blan
   const doc = store.readShowText(dir, 'broadway-com', 'x-2026');
   assert.equal(r2.total, 1, 'old production reviews dropped');
   assert.equal(doc.reviews[0].rating, null);
-  assert.equal(store.normalizeMezzanine({ objectId: 'm', notes: 'fine night', rating: '' }).rating, null);
-  assert.equal(store.normalizeMezzanine({ objectId: 'm', notes: 'fine night', rating: true }).rating, null);
+  assert.equal(store.normalizeMezzanine({ objectId: 'm', review: 'fine night', rating: 0 }).rating, null, '0 = not rated');
+  assert.equal(store.normalizeMezzanine({ objectId: 'm', review: 'fine night', rating: true }).rating, null);
+});
+
+test('Mezzanine: queries only public reviews and stores the review field only', async (t) => {
+  const dir = makeTmpDir(t, 'atext-');
+  const w = mezzanineWhere(['p1', 'p2']);
+  assert.deepEqual(w.review, { $exists: true });
+  assert.deepEqual(w.reviewIsPrivate, { $ne: true });
+  assert.deepEqual(w.isPrivate, { $ne: true });
+  assert.equal(w.production.$in.length, 2);
+  const queries = [];
+  const ctx = {
+    dir, cap: 300, dryRun: false,
+    buzz: { 'z-2026': { sources: { mezzanine: { prodIds: ['p1'] } } } },
+    queryParse: async (cls, body) => {
+      queries.push(body);
+      if (body.skip > 0) return { results: [] };
+      return { results: [
+        { objectId: 'a', review: 'Great dancing all night.', notes: 'private diary text', rating: 4.5, createdAt: '2026-12-01T00:00:00Z' },
+        { objectId: 'b', review: 'Hidden one.', reviewIsPrivate: true, rating: 2 },
+      ] };
+    },
+  };
+  const r = await collectMezzanine({ id: 'z-2026' }, ctx);
+  assert.equal(r.added, 1);
+  const doc = store.readShowText(dir, 'mezzanine', 'z-2026');
+  assert.equal(doc.reviews[0].rating, 90);
+  assert.ok(!JSON.stringify(doc).includes('private diary'));
+  assert.equal(queries[0].where.review.$exists, true);
 });

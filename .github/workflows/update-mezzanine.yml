@@ -39,6 +39,14 @@ on:
         required: false
         type: boolean
         default: false
+      text_scope:
+        # BRO-9266: public written reviews for the Audience Take. Scheduled runs use 'active';
+        # dispatch 'all' to backfill every show (resumes where the last run stopped).
+        description: 'Collect written reviews: none, active (running shows) or all (backfill)'
+        required: false
+        type: choice
+        options: [none, active, all]
+        default: none
   # Also trigger when new shows open
   repository_dispatch:
     types: [show-opened]
@@ -138,15 +146,19 @@ jobs:
           fi
           exit $rc
 
-      - name: Probe Mezzanine diary-entry fields (Audience Take)
-        # BRO-9266: prints field names and types only (never values) for 3 shows, so the
-        # written-review field can be confirmed before any Mezzanine text is stored.
-        if: success() && (github.event_name == 'schedule' || inputs.show == '' && inputs.shows == '')
+      - name: Collect Mezzanine written reviews (Audience Take)
+        # BRO-9266: stores only the public `review` field (never the private `notes` diary,
+        # never rows marked private) under core-data audience-text/mezzanine/. Pushed by
+        # push-core-data below. Budget 6 min keeps the job well inside its 15-min limit.
+        if: always() && inputs.dry_run != true && (github.event_name == 'schedule' || (inputs.text_scope != '' && inputs.text_scope != 'none'))
         continue-on-error: true
         env:
           MEZZANINE_APP_ID: ${{ secrets.MEZZANINE_APP_ID }}
           MEZZANINE_SESSION_TOKEN: ${{ secrets.MEZZANINE_SESSION_TOKEN }}
-        run: timeout 120 node scripts/collect-audience-text.js --source=mezzanine
+          TEXT_SCOPE: ${{ inputs.text_scope || 'active' }}
+        run: |
+          [ "$TEXT_SCOPE" = "none" ] && TEXT_SCOPE=active
+          timeout 420 node scripts/collect-audience-text.js --source=mezzanine --scope="$TEXT_SCOPE" --budget-min=6
 
       - name: Resolve Mezzanine token-expiry condition on success
         # Lets the NEXT auth failure page immediately instead of silently

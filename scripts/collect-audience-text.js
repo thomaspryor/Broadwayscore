@@ -12,13 +12,13 @@
  * Usage:
  *   node scripts/collect-audience-text.js --source=show-score|broadway-com|mezzanine
  *        [--scope=active|all] [--shows=a,b] [--budget-min=40] [--cap=300]
- *        [--dry-run] [--verbose]
+ *        [--dry-run] [--probe] [--verbose]
  *
  *   --scope=active  open and in-previews shows, plus shows closed in the last 60 days (default)
  *   --scope=all     every show the source has a page for (backfill)
  *   --dry-run       fetch and count, write nothing
- *   mezzanine       probe only for now: prints the entry field names and types
- *                   (never values) so the text field can be confirmed
+ *   --probe         mezzanine only: print diary-entry field names and types
+ *                   (never values) for 3 shows and store nothing
  *
  * Env: AUDIENCE_TEXT_DIR (local runs; CI uses /tmp/core-data-checkout),
  *      MEZZANINE_APP_ID + MEZZANINE_SESSION_TOKEN (mezzanine).
@@ -44,6 +44,7 @@ function parseArgs(argv) {
     budgetMin: Number(get('budget-min') || 40),
     cap: Number(get('cap') || store.DEFAULT_CAP),
     dryRun: argv.includes('--dry-run'),
+    probe: argv.includes('--probe'),
     verbose: argv.includes('--verbose'),
   };
 }
@@ -127,13 +128,55 @@ async function collectBroadwayCom(show, ctx) {
   return finish(ctx, 'broadway-com', show, rows, { sourceRef: { url }, totalOnSource: bc.reviewCount || null, complete: false }, { replace });
 }
 
-// ---- Mezzanine: probe the DiaryEntry schema (names and types only) ----
-async function probeMezzanine(show, ctx) {
+// ---- Mezzanine: Parse DiaryEntry rows with a public written review ----
+const MEZZANINE_PAGE = 100;
+function mezzanineProdIds(show, ctx) {
   const mz = ctx.buzz[show.id] && ctx.buzz[show.id].sources && ctx.buzz[show.id].sources.mezzanine;
-  const prodId = mz && Array.isArray(mz.prodIds) && mz.prodIds[0];
-  if (!prodId) return { skipped: 'no Mezzanine production' };
+  return mz && Array.isArray(mz.prodIds) ? mz.prodIds.filter(Boolean) : [];
+}
+function mezzanineWhere(prodIds) {
+  return {
+    production: { $in: prodIds.map(objectId => ({ __type: 'Pointer', className: 'Production', objectId })) },
+    review: { $exists: true },
+    reviewIsPrivate: { $ne: true },
+    isPrivate: { $ne: true },
+  };
+}
+
+async function collectMezzanine(show, ctx) {
+  const prodIds = mezzanineProdIds(show, ctx);
+  if (!prodIds.length) return { skipped: 'no Mezzanine production' };
+  const prev = store.readShowText(ctx.dir, 'mezzanine', show.id);
+  // Several productions can feed one show; a changed set means the stored reviews may be another run's.
+  const ref = prodIds.slice().sort().join(',');
+  const replace = !!(prev && prev.sourceRef && prev.sourceRef.prodIds !== ref);
+  const base = replace ? null : prev;
+  const res = await store.collectPaged({
+    fetchPage: async (page) => {
+      if (page > 1) await sleep(PAGE_DELAY_MS);
+      const data = await ctx.queryParse('DiaryEntry', {
+        where: mezzanineWhere(prodIds), order: '-createdAt', limit: MEZZANINE_PAGE, skip: (page - 1) * MEZZANINE_PAGE, _method: 'GET',
+      });
+      if (!data || !Array.isArray(data.results)) throw new Error('Mezzanine query returned no results array');
+      return { rows: data.results.map(store.normalizeMezzanine).filter(Boolean), more: data.results.length > 0 };
+    },
+    knownIds: (base && base.reviews || []).map(r => r.id),
+    storedCount: (base && base.count) || 0,
+    complete: !!(base && base.complete),
+    resumePage: base && base.resumePage,
+    cap: ctx.cap,
+    deadline: ctx.deadline,
+  });
+  const out = finish(ctx, 'mezzanine', show, res.rows, { sourceRef: { prodIds: ref }, totalOnSource: null, complete: res.complete, resumePage: res.resumePage }, { replace });
+  if (res.error) out.warning = `stopped at page ${res.resumePage}: ${res.error.message}`;
+  return out;
+}
+
+async function probeMezzanine(show, ctx) {
+  const prodIds = mezzanineProdIds(show, ctx);
+  if (!prodIds.length) return { skipped: 'no Mezzanine production' };
   const res = await ctx.queryParse('DiaryEntry', {
-    where: { production: { __type: 'Pointer', className: 'Production', objectId: prodId } },
+    where: { production: { __type: 'Pointer', className: 'Production', objectId: prodIds[0] } },
     order: '-createdAt', limit: 20, _method: 'GET',
   });
   const rows = (res && res.results) || [];
@@ -161,7 +204,7 @@ function finish(ctx, source, show, rows, meta, { replace = false } = {}) {
   return { fetched: rows.length, added, total, complete: meta.complete };
 }
 
-const COLLECTORS = { 'show-score': collectShowScore, 'broadway-com': collectBroadwayCom, mezzanine: probeMezzanine };
+const COLLECTORS = { 'show-score': collectShowScore, 'broadway-com': collectBroadwayCom, mezzanine: collectMezzanine };
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
@@ -170,7 +213,7 @@ async function main() {
     process.exit(1);
   }
   const dir = store.resolveTextDir();
-  if (!dir && !opts.dryRun && opts.source !== 'mezzanine') {
+  if (!dir && !opts.dryRun && !opts.probe) {
     console.error('No private text dir: set AUDIENCE_TEXT_DIR, or run in CI with the core-data checkout. Use --dry-run to only fetch.');
     process.exit(1);
   }
@@ -196,8 +239,10 @@ async function main() {
   let list = selectShows(shows, { scope: opts.scope, only: opts.shows });
   // Least recently collected first (never-collected before all), so a run that hits its
   // time budget leaves different shows for next week instead of starving the same tail.
-  list = oldestFirst(list, (s) => { const d = store.readShowText(dir, opts.source === 'mezzanine' ? 'show-score' : opts.source, s.id); return d && d.fetchedAt; });
-  if (opts.source === 'mezzanine') list = list.filter(s => ctx.buzz[s.id] && ctx.buzz[s.id].sources && ctx.buzz[s.id].sources.mezzanine).slice(0, 3);
+  list = oldestFirst(list, (s) => { const d = store.readShowText(dir, opts.source, s.id); return d && d.fetchedAt; });
+  if (opts.source === 'mezzanine') list = list.filter(s => mezzanineProdIds(s, ctx).length);
+  if (opts.probe) list = list.slice(0, 3);
+  const collect = opts.probe ? probeMezzanine : COLLECTORS[opts.source];
   console.log(`${opts.source}: ${list.length} shows (scope=${opts.scope}${opts.dryRun ? ', dry run' : ''}), budget ${opts.budgetMin} min, cap ${opts.cap}`);
 
   const sum = { visited: 0, added: 0, errors: 0, skipped: 0, stoppedForTime: false };
@@ -205,7 +250,7 @@ async function main() {
   for (const show of list) {
     if (Date.now() > ctx.deadline) { sum.stoppedForTime = true; break; }
     try {
-      const r = await COLLECTORS[opts.source](show, ctx);
+      const r = await collect(show, ctx);
       if (r.skipped) { sum.skipped++; if (opts.verbose) console.log(`  skip ${show.id}: ${r.skipped}`); continue; }
       sum.visited++;
       if (r.probe) {
@@ -233,4 +278,4 @@ if (require.main === module) {
   main().catch(e => { console.error('Fatal:', e); process.exit(1); });
 }
 
-module.exports = { parseArgs, selectShows, oldestFirst, describeFields, collectShowScore, collectBroadwayCom };
+module.exports = { parseArgs, selectShows, oldestFirst, describeFields, mezzanineWhere, collectShowScore, collectBroadwayCom, collectMezzanine };
