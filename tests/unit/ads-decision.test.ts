@@ -20,6 +20,8 @@ import {
   wantsRestrictedProcessing,
   ADS_FLAG_WAIT_MS,
   isBelowScreen,
+  shouldStartAdLoad,
+  AD_LOAD_AHEAD_PX,
 } from '../../src/lib/ads';
 import { middleware } from '../../src/middleware';
 
@@ -258,4 +260,12 @@ test('ad box is inserted only while the slot is still below the screen', () => {
   assert.equal(isBelowScreen(844, 844), true);
   assert.equal(isBelowScreen(843, 844), false);
   assert.equal(isBelowScreen(-300, 844), false);
+});
+
+test('script load starts only when the slot is within reach below the screen', () => {
+  assert.equal(shouldStartAdLoad(900, 844, AD_LOAD_AHEAD_PX), true);
+  assert.equal(shouldStartAdLoad(844 + AD_LOAD_AHEAD_PX, 844, AD_LOAD_AHEAD_PX), true);
+  assert.equal(shouldStartAdLoad(844 + AD_LOAD_AHEAD_PX + 1, 844, AD_LOAD_AHEAD_PX), false);
+  assert.equal(shouldStartAdLoad(500, 844, AD_LOAD_AHEAD_PX), false); // on screen
+  assert.equal(shouldStartAdLoad(-200, 844, AD_LOAD_AHEAD_PX), false); // scrolled past
 });

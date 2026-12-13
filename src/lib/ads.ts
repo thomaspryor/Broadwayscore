@@ -179,6 +179,14 @@ export function isBelowScreen(top: number, viewportHeight: number): boolean {
   return top >= viewportHeight;
 }
 
+/**
+ * Pure: on a scroll, should AdSlot start loading? Only when the slot is still
+ * below the screen and no more than `aheadPx` below it.
+ */
+export function shouldStartAdLoad(top: number, viewportHeight: number, aheadPx: number): boolean {
+  return isBelowScreen(top, viewportHeight) && top <= viewportHeight + aheadPx;
+}
+
 /** How far below the screen AdSlot starts fetching the AdSense script. */
 export const AD_LOAD_AHEAD_PX = 1200;
 

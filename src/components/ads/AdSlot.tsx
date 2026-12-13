@@ -12,6 +12,7 @@ import {
   ADS_FLAG_WAIT_MS,
   AD_LOAD_AHEAD_PX,
   isBelowScreen,
+  shouldStartAdLoad,
   AD_SLOTS,
   type AdRegion,
   type AdSlotName,
@@ -70,51 +71,48 @@ function AdSlotForPage({ slot, pathname }: { slot: AdSlotName; pathname: string 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
 
-  // Wait for the reader's first scroll before even watching the slot. On
-  // shows without reviews the slot sits just below the fold, inside the
-  // 400px margin, so without this the ad loaded with no interaction at all,
-  // and data-center bots that open a page and leave (most of our non-human
-  // traffic) would have loaded real ads, which AdSense treats as invalid.
-  const [scrolled, setScrolled] = useState(false);
+  // Driven by the reader's own scrolling, checked on each scroll frame:
+  // - Nothing loads until a scroll, so a visitor (or data-center bot) that
+  //   opens a page and leaves never loads an ad. On shows without reviews the
+  //   slot sits just below the fold, so a load-time check would have fired.
+  // - The script starts loading once the slot is within AD_LOAD_AHEAD_PX below
+  //   the screen, and the box is inserted only while the slot is still below
+  //   the screen, so content never jumps in front of the reader.
+  // - A slot already on screen (short page, fast scroll, client-side nav
+  //   before the scroll reset) is simply re-checked on later scrolls.
   useEffect(() => {
-    if (!eligible || scrolled) return;
-    if (window.scrollY > 0) {
-      setScrolled(true);
-      return;
-    }
-    const onScroll = () => setScrolled(true);
-    window.addEventListener('scroll', onScroll, { passive: true, once: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [eligible, scrolled]);
-
-  useEffect(() => {
-    if (!eligible || !scrolled || scriptReady) return;
+    if (!eligible || scriptReady) return;
     const el = sentinelRef.current;
     if (!el) return;
     let cancelled = false;
-    // Only ever insert the box while it is still below the screen, so the
-    // reader never sees content jump. If the slot is already on screen (a
-    // short page, or a fast scroll past it), skip the ad for this page view.
-    const belowScreen = () => isBelowScreen(el.getBoundingClientRect().top, window.innerHeight);
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        if (!belowScreen()) return;
-        loadAdSense().then((ok) => {
-          if (!cancelled && ok && belowScreen()) setScriptReady(true);
-        });
-      },
-      // Start fetching the script well ahead (~1.5 phone screens) so it is
-      // usually ready before the slot reaches the screen on slow connections.
-      { rootMargin: `${AD_LOAD_AHEAD_PX}px` },
-    );
-    io.observe(el);
+    let loading = false;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      if (loading || cancelled) return;
+      if (!shouldStartAdLoad(el.getBoundingClientRect().top, window.innerHeight, AD_LOAD_AHEAD_PX)) return;
+      loading = true;
+      loadAdSense().then((ok) => {
+        if (cancelled) return;
+        if (!ok) {
+          // Blocked or failed: stop listening (no reload loop for ad blockers).
+          window.removeEventListener('scroll', onScroll);
+          return;
+        }
+        if (isBelowScreen(el.getBoundingClientRect().top, window.innerHeight)) setScriptReady(true);
+        else loading = false; // on screen by now: wait for a later scroll
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       cancelled = true;
-      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [eligible, scrolled, scriptReady]);
+  }, [eligible, scriptReady]);
 
   if (!eligible) return null;
   if (!scriptReady) return <div ref={sentinelRef} aria-hidden="true" />;
