@@ -1,0 +1,33 @@
+'use strict';
+/**
+ * failed-fetch-prune (BRO-9159): drop failed-fetches.json rows that a later successful fetch already superseded.
+ *
+ * Writers that heal a review file outside the collector (ingest-review-from-url, gap recovery, subscriber sessions)
+ * never remove its ledger row, so the ledger keeps rows for files whose text was fetched AFTER the last failure
+ * (2361 of 8189 on 2026-12-13, 1866 of them on complete reviews).
+ *
+ * Scope is deliberately the complete tier only: a complete file is never re-fetched on its failure count
+ * (collect-review-texts.js skips it), so dropping its row does not change retry, abandonment or paid-fetch decisions.
+ * Accepted edge: a complete file forced back through the gate (garbage text, corrected URL, dateless retry) restarts its
+ * failure count, which is intended because the old failures predate the text now on file.
+ * Rows on truncated/invalid/stub files are kept: their failureCount still feeds the retry and abandon gates.
+ * Rows whose review file is gone, unreadable or lacks timestamps are kept (positive evidence only).
+ */
+const { failureSupersededByFetch } = require('./incomplete-reason');
+
+/** reviewId is `<showId>/<file>.json`; `readReview(reviewId)` returns the parsed review or null. */
+function splitSupersededFailures(entries, readReview) {
+  const kept = [];
+  const removed = [];
+  for (const e of Array.isArray(entries) ? entries : []) {
+    let drop = false;
+    if (e && e.reviewId) {
+      const review = readReview(e.reviewId);
+      drop = !!review && review.contentTier === 'complete' && failureSupersededByFetch(review, e);
+    }
+    (drop ? removed : kept).push(e);
+  }
+  return { kept, removed };
+}
+
+module.exports = { splitSupersededFailures };

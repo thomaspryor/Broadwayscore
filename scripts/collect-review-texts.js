@@ -145,6 +145,7 @@ const { setExtractedScore, AGGREGATOR_SCORE_SOURCES } = require('./lib/score-rou
 const { discardNoRatingOutletScore } = require('./lib/no-rating-outlet-score');
 const { runScoreExtractorPrePass } = require('./lib/score-extractor-prepass');
 const { classifyIncompleteReason, applyIncompleteReason } = require('./lib/incomplete-reason');
+const { splitSupersededFailures } = require('./lib/failed-fetch-prune');
 const { isTourReviewExcerpt, tourContextForShow, isFilmTvReview } = require('./lib/excerpt-validation');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 const { shouldFlagWrongCityHub, WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
@@ -6586,7 +6587,20 @@ function findReviewsToProcess() {
   const failedPath = path.join(CONFIG.reviewTextsDir, 'failed-fetches.json');
   if (fs.existsSync(failedPath)) {
     try {
-      const failed = JSON.parse(fs.readFileSync(failedPath, 'utf8'));
+      let failed = JSON.parse(fs.readFileSync(failedPath, 'utf8'));
+      // BRO-9159: rows a later successful fetch superseded on complete reviews are dead weight (never retried).
+      // Drop them here, in the one writer that already owns the ledger, so non-collector healers cannot pile them up.
+      {
+        const { kept, removed } = splitSupersededFailures(failed, (rid) => {
+          try { return JSON.parse(fs.readFileSync(path.join(CONFIG.reviewTextsDir, rid), 'utf8')); } catch { return null; }
+        });
+        if (removed.length) {
+          fs.writeFileSync(`${failedPath}.tmp`, JSON.stringify(kept, null, 2));
+          fs.renameSync(`${failedPath}.tmp`, failedPath);
+          failed = kept;
+          console.log(`  Pruned ${removed.length} failed-fetches rows superseded by a later successful fetch (BRO-9159)`);
+        }
+      }
       for (const f of failed) {
         const id = f.reviewId || `${f.showId}/${f.file}`;
         const entry = { failureReason: effectiveFailureReason(f), failureCount: f.failureCount || 1, url: f.url || null, lastFailedAt: f.lastFailedAt || null, lastCappedAt: f.lastCappedAt || null };
