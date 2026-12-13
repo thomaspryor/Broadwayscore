@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-11"
+    "lastUpdated": "2026-12-13"
   },
   "collections": {
     "best-of-2026": {
@@ -414,6 +414,116 @@
             }
           ],
           "rankingNote": "Unnumbered: picks grouped under themed headings."
+        },
+        {
+          "id": "ut-patrick-ryan-moises-mendez-ii-morgan-evans",
+          "outlet": "USA TODAY",
+          "outletShort": "UT",
+          "critic": "Patrick Ryan, Moises Mendez II, Morgan Evans",
+          "url": "https://www.usatoday.com/story/entertainment/music/2026/12/12/best-broadway-musicals-plays-2026/93135307007/",
+          "publishedDate": "2026-12-12",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-13",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "The Fantasticks",
+              "showId": "the-fantasticks-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "School Girls; Or, The African Mean Girls Play",
+              "showId": "school-girls-or-the-african-mean-girls-play-2026"
+            },
+            {
+              "title": "Bug",
+              "showId": "bug-2026"
+            },
+            {
+              "title": "A Few Good Men",
+              "showId": "a-few-good-men-2026"
+            },
+            {
+              "title": "Every Brilliant Thing",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "Inter Alia",
+              "showId": "inter-alia-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            }
+          ]
+        },
+        {
+          "id": "sauce-thom-geier",
+          "outlet": "Culture Sauce",
+          "outletShort": "SAUCE",
+          "critic": "Thom Geier",
+          "url": "https://culturesauce.com/best-theater-2026-broadway-off-broadway",
+          "publishedDate": "2026-12-11",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-13",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "BIRTHRIGHT",
+              "showId": "birthright-off-broadway-2026"
+            },
+            {
+              "title": "DOWNSTATE",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "DEGENERATES",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "I BECAME WE",
+              "showId": "i-became-we-off-broadway-2026"
+            },
+            {
+              "title": "PRE-EXISTING CONDITION",
+              "showId": "pre-existing-condition-off-broadway-2026"
+            },
+            {
+              "title": "THE CHERRY ORCHARD",
+              "showId": "the-cherry-orchard-park-avenue-armory-off-broadway-2026"
+            },
+            {
+              "title": "EVERY BRILLIANT THING",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "JESA",
+              "showId": "jesa-off-broadway-2026"
+            },
+            {
+              "title": "SEVEN GUITARS",
+              "showId": "seven-guitars-off-broadway-2026"
+            },
+            {
+              "title": "GOOD TIME CHARLIE",
+              "showId": "good-time-charlie-off-broadway-2026"
+            }
+          ]
         }
       ]
     }
