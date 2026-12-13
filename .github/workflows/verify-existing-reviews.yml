@@ -1,4 +1,5 @@
 name: Verify Existing Reviews (LLM)
+# never-run-ok: manual-only retroactive LLM re-verification of every review, costs real money per run, meant to sit idle until pressed (BRO-9200)
 
 on:
   workflow_dispatch:
