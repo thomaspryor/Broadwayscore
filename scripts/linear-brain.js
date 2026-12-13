@@ -545,6 +545,22 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           });
           if (lvWarn) console.error(`⚠️  recheck-level (advisory) — ${issue.identifier}: ${lvWarn}`);
         } catch { /* advisory only */ }
+        // BRO-9290 (advisory, never blocks): work finished here can settle an ask to the owner that sits on
+        // ANOTHER card (BRO-9222 did BRO-8284's ask and nobody closed it, so the owner was asked again).
+        if (process.env.ASK_SETTLED_ADVISORY_DISABLED !== '1') {
+          try {
+            const S = require('./lib/ask-settled-elsewhere.js');
+            // Bounded: an advisory must never hold up a close.
+            const open = await Promise.race([require('./lib/owner-decision-fetch.js').fetchOpenIssues(),
+              new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000).unref())]);
+            const { openOwnerDecisions } = require('./lib/owner-decision-notify.js');
+            const hits = S.asksThisWorkMaySettle(issue, openOwnerDecisions(open, { secret: null }), S.documentFrequency(open));
+            for (const h of hits) {
+              console.error(`⚠️  open ask to the owner may be settled by this work — ${h.identifier} (${h.why}): ${String(h.question || h.title).slice(0, 160)}`);
+            }
+            if (hits.length) console.error('   If this work did it, record that on THAT card now: node scripts/linear-brain.js update <BRO-N> --comment "OWNER-CLEARED: done under ' + issue.identifier + ' (<what was done>)". If not, ignore this. (The hourly check-asks-settled.js run catches what is missed.)');
+          } catch { /* advisory only */ }
+        }
       }
       if (target && target.type === 'completed') {
         const bypassReason =

@@ -103,4 +103,4 @@ async function createGmailDraft({ to, subject, text, repliedSinceIso = null, env
   }
 }
 
-module.exports = { buildRawMessage, encodeHeader, isPlainAddress, createGmailDraft, DRAFTS_URL, MESSAGES_URL, TOKEN_URL };
+module.exports = { accessToken, buildRawMessage, encodeHeader, isPlainAddress, createGmailDraft, DRAFTS_URL, MESSAGES_URL, TOKEN_URL };

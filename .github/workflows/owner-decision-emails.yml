@@ -47,7 +47,7 @@ permissions:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -56,6 +56,33 @@ jobs:
 
       - name: Setup Node.js
         uses: ./.github/actions/setup-node
+
+      # BRO-9290: take asks off the owner's list once they are already done (finished work on another
+      # card, or the owner's own mail). About hourly and on a manual run; never on the roundup
+      # tick or an --only run. Advisory: its own timeout, and a failure never stops the emails below.
+      - name: Clear asks already done elsewhere
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.only == '' && github.event.inputs.roundup != 'true') || github.event.schedule == '7,27,47 * * * *' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          EVENT: ${{ github.event_name }}
+          REDISPATCHED: ${{ inputs.redispatched }}
+          ASK_SETTLED_CHECK_DISABLED: ${{ vars.ASK_SETTLED_CHECK_DISABLED }}
+        run: |
+          # About one 20-minute tick in three (GitHub starts crons late, so a clock-minute test would skip hours).
+          # A redispatched run stands in for a dropped tick, so it is throttled the same way.
+          if { [ "$EVENT" = "schedule" ] || [ "$REDISPATCHED" = "true" ]; } && [ $(( $(date -u +%s) / 1200 % 3 )) -ne 0 ]; then echo "not this tick"; exit 0; fi
+          args=""
+          if [ "$DRY_RUN" = "true" ]; then args="--dry-run"; fi
+          timeout 270 node scripts/check-asks-settled.js $args
 
       - name: Send decision emails
         env:
