@@ -38,7 +38,7 @@ const { findMatchingShows: findMatchingShowsIn, preferProductionByDate } = submi
 const { extractDateFromUrl } = urlDate;
 const { parseIssueBody } = reviewSubmissionIssue;
 const { submissionNonReviewReason } = nonReviewUrlPatterns;
-const { alreadyListedResult, finalizeLlmRecommendation, approveDeclaredRunReview, rejectKind, ALREADY_LISTED } = submissionDecision;
+const { alreadyListedResult, finalizeLlmRecommendation, approveDeclaredRunReview, blockedSubmissionRejectKind, rejectKind, ALREADY_LISTED } = submissionDecision;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -160,7 +160,7 @@ async function validateSubmission(issueBody) {
       isValid: false,
       error: 'This URL is on a known non-review domain (ticket/listing/social/reference/venue/PR-firm site), not a theater review outlet.',
       recommendation: 'reject',
-      rejectKind: 'not-a-review-page',
+      rejectKind: blockedSubmissionRejectKind(submissionData.reviewUrl),
       submissionData,
     };
   }
@@ -176,7 +176,7 @@ async function validateSubmission(issueBody) {
       isValid: false,
       error: `This URL is not a review page (${nonReviewReason}): it looks like a listing, database, ticketing or press page.`,
       recommendation: 'reject',
-      rejectKind: 'not-a-review-page',
+      rejectKind: blockedSubmissionRejectKind(submissionData.reviewUrl),
       submissionData,
     };
   }

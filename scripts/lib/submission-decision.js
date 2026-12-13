@@ -13,6 +13,7 @@
 
 const { urlFor } = require('./new-show-types');
 const { isLocalOnlyShow } = require('./local-market');
+const { isSocialMediaUrl } = require('./domain-filters');
 
 const ALREADY_LISTED = 'already-listed';
 
@@ -98,6 +99,10 @@ function approveDeclaredRunReview(llm, candidates, reviewDate) {
 // can describe truthfully. The old email listed three generic "common
 // reasons", one of which ("an outlet we do not currently track") a critic
 // from a tracked outlet received (#1180).
+function blockedSubmissionRejectKind(url) {
+  return isSocialMediaUrl(url) ? 'social-post' : 'not-a-review-page';
+}
+
 function rejectKind(result) {
   if (!result || result.recommendation !== 'reject') return '';
   if (result.rejectKind) return result.rejectKind;
@@ -123,6 +128,7 @@ function approvedEmailText(reviewUrl) {
 function rejectEmailText(kind, reviewUrl) {
   const why = {
     'no-url': 'we could not find a link in the submission.',
+    'social-post': 'we cannot automatically verify or archive posts on social platforms, so we do not add them. If it is a full review, reply with the reviewer or publication and we will take a look.',
     'not-a-review-page': 'the link does not look like a review page to us (it looks like a listing, ticketing, database, news or press page). If it is a review, reply and we will take another look.',
     'outside-market': 'it looks like a review of a production outside the New York and London theater we cover. If that is wrong, reply and we will take another look.',
     'untracked-outlet': 'the publication is not one we currently include. We add publications from time to time, so if you think this one belongs, reply and tell us a little about it.',
@@ -141,6 +147,7 @@ module.exports = {
   finalizeLlmRecommendation,
   declaredRunsNote,
   approveDeclaredRunReview,
+  blockedSubmissionRejectKind,
   rejectKind,
   approvedEmailText,
   rejectEmailText,
