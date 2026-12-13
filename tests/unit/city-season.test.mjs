@@ -155,3 +155,13 @@ test('class 6: opening comes from the page\'s own opening line, else the day aft
     assert.deepEqual([r.first, r.opening], [first, opening], t);
   }
 });
+
+// BRO-9052: a BWW listing row has no type; "Rent" at SF Playhouse was added as a play by a 3-word fallback regex.
+test('buildShow: untyped row uses the shared musical title list', () => {
+  const build = (r) => S.buildShow({ theatre: 'San Francisco Playhouse', start: '2026-12-11', end: '2027-02-06', source: 'broadwayworld-regional-listing', ...r }, { id: 'x-regional-2026', hubSlug: 'san-francisco-ca', hub: { discoverySource: 'cityfinder-sf-bay-area' }, city: { defaultCity: 'San Francisco', state: 'CA' }, today: '2026-12-12' });
+  assert.equal(build({ title: 'Rent' }).type, 'musical');
+  assert.equal(build({ title: 'Little Shop of Horrors' }).type, 'musical');
+  assert.equal(build({ title: 'Cinderella' }).type, 'musical');
+  assert.equal(build({ title: 'King James' }).type, 'play');
+  assert.equal(build({ title: 'Rent', type: 'play' }).type, 'play'); // a source-given type still wins
+});

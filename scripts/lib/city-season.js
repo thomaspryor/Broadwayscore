@@ -16,6 +16,7 @@ const { norm, hasPhrase, addDays } = require('./city-review-finder');
 const { SEASON_SOURCES, MULTI_HOUSE_COMPANIES, companyVenueNames } = require('./city-finder-config');
 const { sanitizeVenueForWrite } = require('./venue-classification');
 const { isShoutedTitle } = require('./title-display-case');
+const { typeForTitle } = require('./city-finder-emit');
 
 const HORIZON_DAYS = 100; // "the next ~3 months"
 const MAX_RUN_DAYS = 200; // a longer "run" is a season banner, not a production
@@ -379,7 +380,8 @@ function buildShow(row, { id, hubSlug, hub, city, today }) {
     id, title: row.title, slug: id,
     venue: sanitizeVenueForWrite(`${place}, ${row.city || city.defaultCity}, ${city.state}`),
     status: row.start > today ? 'upcoming' : 'open',
-    type: row.type === 'musical' || row.type === 'play' ? row.type : (/\b(musical|cabaret|cinderella)\b/i.test(row.title) ? 'musical' : 'play'),
+    // BRO-9052: BWW listing rows carry no type; use the shared emit musical list (Rent was typed play).
+    type: row.type === 'musical' || row.type === 'play' ? row.type : (/\b(cabaret|cinderella)\b/i.test(row.title) ? 'musical' : typeForTitle(row.title)),
     category: 'regional', market: 'regional',
     openingDate: row.start, openingDateSource: row.dateNote || row.source,
     closingDate: row.end, closingDateSource: row.dateNote || row.source,
