@@ -421,3 +421,14 @@ test('BRO-9286: the nightly corroborated-complete closer is automation, not hand
   const hand = og.gradeOpening({ show, files: [], commits: [{ ...c, subject: 'fix: re-credit the 100 word review' }], nowMs: emb + 24 * 3600000 });
   assert.ok((hand.signals || []).some((s) => s.kind === 'hand-commit'), 'a person\'s commit must still count');
 });
+
+test('BRO-9286: a model-vote settler\'s approvedFixes entry is automation; a hand fix plan still counts', () => {
+  const show = { id: 'jack-test-off-west-end-2026', title: 'Jack and The Beanstalk', category: 'off-west-end', openingDate: '2026-12-03' };
+  const emb = og.estimateEmbargoMs(show.openingDate, show.category);
+  const at = new Date(emb + 24 * 3600000).toISOString();
+  const file = (by) => ({ _file: `${show.id}/south-london--michael-holland.json`, firstSeenAt: new Date(emb - 86400000).toISOString(), approvedFixes: [{ field: 'wrongProduction', newValue: true, at, by }] });
+  const auto = og.gradeOpening({ show, files: [file('live-wrong-production-settler')], commits: [], nowMs: emb + 48 * 3600000 });
+  assert.ok(!(auto.signals || []).some((s) => s.kind === 'approved-fix'), JSON.stringify(auto.signals));
+  const hand = og.gradeOpening({ show, files: [file('fix-plan-2026-12-05')], commits: [], nowMs: emb + 48 * 3600000 });
+  assert.ok((hand.signals || []).some((s) => s.kind === 'approved-fix'), 'a hand fix plan must still count');
+});

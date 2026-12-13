@@ -147,6 +147,10 @@ function isAutomatedRecoveryCommit(c) { return AUTOMATED_RECOVERY_SUBJECT.test(S
 // (no review added, no text recovered), so it is neither hand work nor a first-pass miss. The Conversation
 // (2026-12-07) graded needed-hands on two of these nightly commits.
 const AUTOMATED_MAINTENANCE_SUBJECT = /^data: close \d+ \/ revoke \d+ corroborated-complete review texts \(BRO-8691\)$/;
+// BRO-9286: approvedFixes written by a model-vote settler (owner 2026-12-13: disputes are settled by the models, never
+// a person) are automation, so they never grade an opening as needing hands. Parity with each settler's SETTLER
+// constant is pinned in opening-grade.test.mjs.
+const MODEL_VOTE_SETTLERS = new Set(['coverage-holes-settler', 'held-out-settler', 'live-wrong-production-settler']);
 function isAutomatedMaintenanceCommit(c) { return AUTOMATED_MAINTENANCE_SUBJECT.test(String((c && c.subject) || '').trim()); }
 
 /** Embargo and hand-evidence window bounds for an opening (shared with grade-openings.js). */
@@ -399,7 +403,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
       signals.push({ kind: 'hand-created-file', at: f.firstSeenAt, file: f._file || null, outletId: outletOfFile(f), cause: 'discovery-gap', by: f.ingestOriginBy || null, ...(isExcludedFile(f) ? { excludedReview: true } : {}) });
       continue;
     }
-    const fixes = (Array.isArray(f.approvedFixes) ? f.approvedFixes : []).filter((x) => x && GATING_FIX_FIELDS.has(x.field) && inWin(toMs(x.at)));
+    const fixes = (Array.isArray(f.approvedFixes) ? f.approvedFixes : []).filter((x) => x && GATING_FIX_FIELDS.has(x.field) && !MODEL_VOTE_SETTLERS.has(x.by) && inWin(toMs(x.at)));
     if (fixes.length) { signals.push({ kind: 'approved-fix', at: fixes[0].at, file: f._file || null, outletId: outletOfFile(f), cause: causeOfFields(fixes.map((x) => x.field)), fields: fixes.map((x) => x.field) }); continue; }
     if (inWin(created)) {
       const gating = handSteps({ ...f, approvedFixes: [] }).gating;
@@ -800,6 +804,6 @@ function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now
 }
 
 module.exports = {
-  MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, isAutomatedMaintenanceCommit, openingWindow,
+  MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, isAutomatedMaintenanceCommit, MODEL_VOTE_SETTLERS, openingWindow,
   estimateEmbargoMs, selectOpenings, CAUSE_LABEL, causeOfFields, causeOfSubject, causeOfSignal, firstPassMisses, mergeMissHistory, MISS_HISTORY_DAYS, outletOfFile, causeSummary, pickPressNight, showsTouched, isExcludedFile, gradeOpening, gradeLine, summarize, tallyLine, renderOpeningGradesBlock, ATTACHED_REPORT_POINTER,
 };

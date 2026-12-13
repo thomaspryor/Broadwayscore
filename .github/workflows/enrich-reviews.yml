@@ -105,7 +105,7 @@ jobs:
   enrich:
     name: LLM enrichment of review-texts
     runs-on: ubuntu-latest
-    timeout-minutes: 120  # BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step
+    timeout-minutes: 130  # BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step
 
     steps:
       - name: Checkout repository
@@ -249,6 +249,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # audit-secret-gap-ok: RESEND_API_KEY (reached only through the --stuck --alert path, which runs in check-corpus-drift.yml)
+        # audit-secret-gap-ok: OWNER_EMAIL (reached only through the --stuck --alert path, which runs in check-corpus-drift.yml)
+        # audit-secret-gap-ok: LINEAR_API_KEY (reached only through the --stuck --alert path, which runs in check-corpus-drift.yml)
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
         run: node scripts/settle-live-wrong-production.js --apply 2>&1 | tee -a /tmp/locked-skip.log
         continue-on-error: true

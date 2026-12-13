@@ -18,6 +18,7 @@
  *                                                             vote again after SPLIT_RECHECK_DAYS
  *   no quorum                                             -> a failure; MAX_FAILURES in a row on the same body reach
  *                                                             a worker card that fixes the settler, never the owner
+ *                                                             (--stuck --alert, check-corpus-drift.yml)
  *
  * Overriding the rebuild on purpose: 'cv-advisory' and 'own-cast-evidence' are the rebuild declining to act on ONE
  * low-confidence model's word. This settler replaces that single verdict with a unanimous 2-3 model vote, which is the
@@ -36,7 +37,8 @@ const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./co
 const STAMP = 'liveWrongProductionSettlement';
 const SETTLER = 'live-wrong-production-settler';
 const SPLIT_RECHECK_DAYS = 30;
-const KEEP_RECHECK_DAYS = 180;
+const KEEP_RECHECK_DAYS = 45;
+const STUCK_ALERT_KEY = 'live-wrong-production:settler-stuck';
 const MAX_FAILURES = 3;
 // cvWrongProductionPromotion() reasons that leave a cv.wrongProduction=true verdict advisory on a live review. The
 // others ('skip-audit', 'prior-run', 'tour-leg', 'allow-early-date', 'venue-carveout') are deliberate carve-outs by
@@ -137,6 +139,9 @@ function planRow(d, { tally = null, now = Date.now() } = {}) {
  */
 function applyPlan(d, plan, now = Date.now()) {
   for (const [k, v] of Object.entries(plan.edits || {})) d[k] = v;
+  // Every writer that sets wrongProduction=true retracts a fresh auto-clear breadcrumb, or the push-time restore can
+  // read the flag as a clear to undo (review-write-guard.js invalidateWrongProductionAutoClear, BRO-2708).
+  if (plan.edits && plan.edits.wrongProduction === true) require('./review-write-guard').invalidateWrongProductionAutoClear(d);
   if (plan.edits) {
     const at = new Date(now).toISOString();
     const boundTo = approvedFixBinding(d);
@@ -148,6 +153,23 @@ function applyPlan(d, plan, now = Date.now()) {
   }
   if (plan.stamp) d[STAMP] = plan.stamp;
   return d;
+}
+
+/**
+ * The stuck-settler alert (audit side): rows the vote failed on MAX_FAILURES times running. Ids and counts only.
+ * @param {{scanned:number, rows:Array<{file:string, failures:number}>}} out
+ */
+function decideStuckAlert(out) {
+  const { buildAuditAlert } = require('./audit-alert');
+  if (!out || !(out.scanned > 0)) return [];
+  return [buildAuditAlert({
+    conditionKey: STUCK_ALERT_KEY,
+    rows: (out.rows || []).map((r) => `${r.file}: live; the model vote failed ${r.failures} times running`),
+    title: (n) => `The model vote keeps failing on ${n} live wrong-production ${n === 1 ? 'review' : 'reviews'}`,
+    intro: 'scripts/settle-live-wrong-production.js (enrich-reviews.yml, every 6 hours) settles live reviews the content check calls another production by a Claude/OpenAI/Gemini vote (BRO-9286). It failed on these 3 times running: its model calls are not answering.',
+    hint: 'Fix the settler (API keys, model ids, quota), then run node scripts/settle-live-wrong-production.js --apply. Do not read the texts or settle the rows by hand, and do not ask the owner. Done when node scripts/settle-live-wrong-production.js --stuck reports 0.',
+    resolveReason: 'the model vote settled every live wrong-production review',
+  })];
 }
 
 /**
@@ -174,6 +196,6 @@ function buildPrompt(show, d, siblings) {
 }
 
 module.exports = {
-  STAMP, SETTLER, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
+  STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
   binding, liveSettlement, failureCount, whyNotRow, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };

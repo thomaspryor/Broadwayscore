@@ -148,3 +148,43 @@ test('collectRows passes the lane predicate: a lane-bypassed review is never vot
   assert.match(src, /laneBypasses\(d, 'wrongProduction', show\)/);
   assert.equal(S.whyNotRow(base(), { live: true, promotion: { promote: false, reason: 'lane' }, now: NOW }), 'carve-out:lane');
 });
+
+test('a flag retracts a fresh auto-clear breadcrumb so the restore cannot read it as a clear to undo', () => {
+  const d = { ...base(), wrongProductionAutoCleared: true, wrongProductionAutoClearedAt: '2026-12-12T00:00:00Z' };
+  const out = S.applyPlan(d, S.planRow(d, { tally: unanimous('other_production'), now: NOW }), NOW);
+  assert.equal(out.wrongProduction, true);
+  assert.ok(!out.wrongProductionAutoCleared && !out.wrongProductionAutoClearedAt, 'breadcrumb retracted');
+});
+
+test('the held-out queue skip lasts only while our flag is on (a later hand clear re-opens the queue)', () => {
+  const { queueCandidate } = require('../../scripts/lib/held-out-queue.js');
+  const flagged = S.applyPlan(base(), S.planRow(base(), { tally: unanimous('other_production'), now: NOW }), NOW);
+  const opts = { today: new Date(NOW), explain: () => 'wrongShow', ownShowEvidence: () => ({ strong: true }) };
+  const cleared = { ...flagged, wrongProduction: false };
+  assert.ok(queueCandidate(cleared, show, FP, opts), 'flag off: our stamp no longer hides it');
+});
+
+test('rows the vote failed on 3x are reported as stuck and reach a worker-card alert (ids only)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lwp-stuck-'));
+  const rdir = path.join(dir, 'reviews', show.id);
+  fs.mkdirSync(rdir, { recursive: true });
+  let d = base();
+  for (let i = 0; i < S.MAX_FAILURES; i++) d = S.applyPlan(d, S.planRow(d, { tally: { outcome: 'no-quorum', answered: 1 }, now: NOW }), NOW);
+  fs.writeFileSync(path.join(rdir, 'south-london--michael-holland.json'), JSON.stringify(d));
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([show]));
+  const { collectRows } = require('../../scripts/settle-live-wrong-production.js');
+  const out = collectRows({ now: NOW, reviewDir: path.join(dir, 'reviews'), showsPath: path.join(dir, 'shows.json') });
+  assert.equal(out.rows.length, 0);
+  assert.equal(out.stuck.length, 1);
+  const [alert] = S.decideStuckAlert({ scanned: out.scanned, rows: out.stuck });
+  assert.ok(alert, 'one alert decision');
+  assert.ok(!JSON.stringify(alert).includes('riot of a panto'), 'never carries review text');
+});
+
+test('opening grades never count a model-vote settler fix as hand work (parity with every settler)', () => {
+  const { MODEL_VOTE_SETTLERS } = require('../../scripts/lib/opening-grade.js');
+  for (const lib of ['coverage-hole-settlement', 'held-out-settlement', 'live-wrong-production-settlement']) {
+    const { SETTLER } = require(`../../scripts/lib/${lib}.js`);
+    assert.ok(MODEL_VOTE_SETTLERS.has(SETTLER), `${lib} ${SETTLER}`);
+  }
+});

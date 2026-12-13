@@ -301,6 +301,10 @@ jobs:
           [ "$RC5" != "0" ] && echo "::warning::held-out review queue could not run (exit $RC5)"
           Q5=$(echo "$OUT5" | grep -oE '[0-9]+ it keeps failing on' | head -1 | grep -oE '^[0-9]+' || true)
           [ -n "$Q5" ] && [ "$Q5" != "0" ] && echo "::warning::held-out review queue: the model-vote settler keeps failing on $Q5 row(s). Fix the settler (settle-held-out-reviews, keys and quota), then re-run it with --apply. Nobody reads the texts by hand."
+          # BRO-9286: live reviews the live wrong-production settler (enrich-reviews.yml) failed on 3x; --alert files the worker card.
+          RC6=0; OUT6=$(node scripts/settle-live-wrong-production.js --stuck --alert 2>&1) || RC6=$?
+          echo "$OUT6" | grep -E "^\[settle-live-wp\]|^  " | head -12
+          [ "$RC6" != "0" ] && echo "::warning::live wrong-production stuck check could not run (exit $RC6)"
           exit 0
 
       - name: Audit isNonReview content-type/wrongShow + slug coverage (BRO-3862)

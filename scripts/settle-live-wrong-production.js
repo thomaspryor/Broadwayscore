@@ -8,6 +8,7 @@
  *
  *   node scripts/settle-live-wrong-production.js [--apply] [--show=ID] [--limit=30] [--max-usd=2]
  *        [--recent-days=90] [--all] [--json=PATH]
+ *   node scripts/settle-live-wrong-production.js --stuck [--alert]   rows the vote failed on 3x (no votes; the audit)
  *
  * Scope: shows that opened in the last --recent-days days, or have not opened yet (--all: every show). Dry run by
  * default (votes are still cast; nothing is written). Prints file names, actions and vote counts only, never review
@@ -36,7 +37,7 @@ function inScope(show, { recentDays, all, now = Date.now() }) {
 
 /**
  * The settler's rows: live advisory wrong-production reviews in scope, fewer failed attempts first, newest show first.
- * @returns {{rows:Array<{show:string,file:string,failures:number}>, showsById:object, shows:Array, scanned:number}}
+ * @returns {{rows:Array<{show:string,file:string,failures:number}>, stuck:Array<{show:string,file:string,failures:number}>, showsById:object, shows:Array, scanned:number}}
  */
 function collectRows({ only = null, recentDays = 90, all = false, now = Date.now(), reviewDir = path.join(ROOT, 'data', 'review-texts'), showsPath = path.join(ROOT, 'data', 'shows.json') } = {}) {
   const { explainExclusion } = require('./lib/review-guards');
@@ -47,6 +48,7 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
   const shows = Array.isArray(raw) ? raw : raw.shows || [];
   const showsById = Object.fromEntries(shows.filter((s) => s && s.id).map((s) => [s.id, s]));
   const rows = [];
+  const stuck = [];
   let scanned = 0;
   let dirs = [];
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
@@ -73,12 +75,14 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
       let laneHolds = false;
       try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
       try { promotion = cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }); } catch { promotion = null; }
-      if (S.whyNotRow(d, { live, promotion, now }) !== null) continue;
+      const why = S.whyNotRow(d, { live, promotion, now });
+      if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
+      if (why !== null) continue;
       rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '' });
     }
   }
   rows.sort((a, b) => (a.failures - b.failures) || String(b.opening).localeCompare(String(a.opening)) || a.file.localeCompare(b.file));
-  return { rows, shows, showsById, scanned };
+  return { rows, stuck, shows, showsById, scanned };
 }
 
 async function main() {
@@ -92,6 +96,19 @@ async function main() {
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { siblingProductions } = require('./lib/held-out-settlement');
   const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
+  if (process.argv.includes('--stuck')) {
+    // Audit mode (check-corpus-drift.yml): no votes, only the rows the settler keeps failing on. Exit 0 once it ran.
+    const { stuck, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
+    assertCorpusScanned(scanned, { gate: !arg('show') });
+    console.log(`[settle-live-wp] ${stuck.length} live review(s) the model vote keeps failing on`);
+    for (const r of stuck) console.log(`  ${r.file}  (vote failed ${r.failures}x)`);
+    if (process.argv.includes('--alert') && !arg('show')) {
+      const { routeAuditDecisions } = require('./lib/audit-alert');
+      await routeAuditDecisions(S.decideStuckAlert({ scanned, rows: stuck }), 'settle-live-wrong-production')
+        .catch((e) => { console.error(`alert routing failed: ${e && e.message}`); });
+    }
+    return;
+  }
 
   const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
