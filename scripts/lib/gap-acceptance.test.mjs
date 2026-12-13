@@ -834,3 +834,31 @@ test('BRO-9269: a rolled-back write restores the invented-url flag it cleared (o
   assert.equal(onDisk.fabricatedReason, 'URL returns 404, no fullText');
   assert.ok(!onDisk.fabricatedClearedReason, 'no breadcrumb naming a url the record does not hold');
 });
+
+test('BRO-9269: when safeWriteReview keeps the old text, the provenance / flag this run stamped go back (oklahoma-2019 shape)', () => {
+  const c = candidateFile({ dtliExcerpt: GOOD.slice(0, 240), fabricatedEntry: true, fabricatedReason: 'URL returns 404' });
+  const before = JSON.parse(fs.readFileSync(c.filePath, 'utf8'));
+  const psr = require('./persist-review-snapshot');
+  const real = psr.persistReviewViaSafeWrite;
+  let calls = 0;
+  // First call = the recovery write: it lands, then the guard rolls the text and url back
+  // (what the regressed-swap path does while still returning wrote:true).
+  psr.persistReviewViaSafeWrite = (review, opts) => {
+    const w = real(review, opts);
+    if (++calls === 1) {
+      const d = JSON.parse(fs.readFileSync(review.filePath, 'utf8'));
+      d.fullText = before.fullText; d.url = before.url;
+      fs.writeFileSync(review.filePath, JSON.stringify(d, null, 2) + '\n');
+    }
+    return w;
+  };
+  let r;
+  try {
+    r = gate.recoverReviewText({ filePath: c.filePath, rawText: GOOD, url: c.url.replace(/\.html$/, '/'), expectUrl: c.url, labels: LABELS });
+  } finally { psr.persistReviewViaSafeWrite = real; }
+  assert.equal(r.code, 'write_rolled_back', r.reason);
+  const onDisk = JSON.parse(fs.readFileSync(c.filePath, 'utf8'));
+  assert.equal(onDisk.fabricatedEntry, true);
+  assert.ok(!onDisk.textRecoveryProvenance, 'no provenance for a text that is not on disk');
+  assert.ok(!onDisk.fabricatedClearedReason);
+});

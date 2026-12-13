@@ -909,6 +909,9 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
  * @param {(data: object, decision: object) => void} [args.beforeWrite] add score fields etc.
  * @returns {{ok: boolean, code: string, reason: string, newLen?: number, decision: object, write?: object}}
  */
+// Stamps recoverReviewText writes that describe the recovered text or the url move (BRO-9269).
+const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod']);
+
 function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
   const { withReviewTextsLock } = require('./review-texts-lock');
   const run = () => {
@@ -937,6 +940,8 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     }
     const at = new Date().toISOString();
     const text = decision.cleanedText;
+    // BRO-9269: what this run stamps, as it was, so a rolled-back write can put it back.
+    const priorRecoveryMeta = Object.fromEntries(RECOVERY_META_FIELDS.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
     data.textRecoveryProvenance = {
       priorFullTextHash: data.fullText ? sha256(data.fullText) : null,
       priorTextLength: (data.fullText || '').length,
@@ -1007,17 +1012,28 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const verdict = landedAsRecovered(landed, { text, url: storedUrl }, write);
     if (!verdict.ok) {
       if (tracker && tracker.expected) tracker.expected.delete(path.resolve(filePath));
-      // BRO-9269: the invented-url flag was cleared for THIS recovery; it did not land, so
-      // the flag comes back (oklahoma-2019 / avenue-q-2003 stayed unflagged on
-      // their invented url after a rollback, with a breadcrumb naming a url they never held).
+      // BRO-9269: what this run stamped for a recovery that did not land goes back. The
+      // invented-url flag first (oklahoma-2019 / avenue-q-2003 stayed unflagged on their
+      // invented url after a rollback, with a breadcrumb naming a url they never held); and,
+      // when our text is not on disk, the provenance / url-move stamps describing it.
+      const fix = readReviewForUpdate(filePath);
+      let restore = false;
       if (fabricatedCleared && landed.fabricatedEntry === false && landed.fabricatedClearedReason === data.fabricatedClearedReason) {
-        const fix = readReviewForUpdate(filePath);
         fix.fabricatedEntry = true;
         fix.fabricatedReason = fabricatedCleared.reason;
         fix.fabricatedClearedReason = null; // a delete is merged back from disk
-        persistReviewViaSafeWrite({ filePath, data: fix, trailingNewline: true });
+        restore = true;
       }
-      return { ok: false, code: 'write_rolled_back', reason: `write landed but ${verdict.why}`, decision, write };
+      if (landed.fullText !== text && landed.textRecoveryProvenance && landed.textRecoveryProvenance.at === at) {
+        for (const k of RECOVERY_META_FIELDS) fix[k] = priorRecoveryMeta[k];
+        restore = true;
+      }
+      let restoreNote = '';
+      if (restore) {
+        const w = persistReviewViaSafeWrite({ filePath, data: fix, trailingNewline: true });
+        if (!w.wrote) restoreNote = `; restoring the pre-run flag/provenance was refused (${w.skipped || 'unknown'})`;
+      }
+      return { ok: false, code: 'write_rolled_back', reason: `write landed but ${verdict.why}${restoreNote}`, decision, write };
     }
     // The checkpoint confirms THIS text + url reached origin/main, not whatever
     // another writer left in the file by commit time.
