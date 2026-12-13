@@ -34,10 +34,10 @@ describe('findShortRebuildTimeoutSteps', () => {
         timeout-minutes: 5
 `));
     assert.strictEqual(hits.length, 1);
-    assert.strictEqual(hits[0].requiredMin, 10);
+    assert.strictEqual(hits[0].requiredMin, 20);
   });
 
-  test('a step that retries the rebuild needs 15, so 10 is flagged', () => {
+  test('a step that retries the rebuild needs 25, so 20 is flagged', () => {
     const hits = findShortRebuildTimeoutSteps(synthetic(`
       - name: Rebuild with retry
         run: |
@@ -46,20 +46,36 @@ describe('findShortRebuildTimeoutSteps', () => {
           else
             node scripts/rebuild-all-reviews.js
           fi
-        timeout-minutes: 10
+        timeout-minutes: 20
 `));
     assert.strictEqual(hits.length, 1);
     assert.strictEqual(hits[0].calls, 2);
-    assert.strictEqual(hits[0].requiredMin, 15);
+    assert.strictEqual(hits[0].requiredMin, 25);
   });
 
   test('passes at the required floor', () => {
     const hits = findShortRebuildTimeoutSteps(synthetic(`
       - name: Rebuild
         run: node scripts/rebuild-all-reviews.js
-        timeout-minutes: 10
+        timeout-minutes: 20
 `));
     assert.deepStrictEqual(hits, []);
+  });
+
+  test('flags 15 minutes: a cold rebuild took 14-19 min on CI (BRO-7117, 2026-12-13)', () => {
+    const hits = findShortRebuildTimeoutSteps(synthetic(`
+      - name: Rebuild
+        run: node scripts/rebuild-all-reviews.js
+        timeout-minutes: 15
+`));
+    assert.strictEqual(hits.length, 1);
+    assert.strictEqual(hits[0].requiredMin, 20);
+  });
+
+  test('the real poller workflow has no short rebuild step', async () => {
+    const fs = await import('node:fs');
+    const raw = fs.readFileSync(new URL('../../.github/workflows/opening-night-poller.yml', import.meta.url), 'utf8');
+    assert.deepStrictEqual(findShortRebuildTimeoutSteps(raw), []);
   });
 
   test('ignores a step with no explicit timeout (job timeout bounds it)', () => {

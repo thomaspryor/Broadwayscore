@@ -1682,7 +1682,9 @@ jobs:
           BSC_STAGE_LATENCY_MUTE: '1'
         run: node scripts/rebuild-all-reviews.js 2>&1 | tail -5
         continue-on-error: true
-        timeout-minutes: 15
+        # BRO-7117: 15 -> 25. A cold rebuild takes 14-19 min on CI (same cap killed
+        # the fast_path rebuild twice on 2026-12-13); audit-workflow-hygiene rule (y).
+        timeout-minutes: 25
 
       - name: Check readiness and trigger broadcast
         if: steps.find.outputs.has_shows == 'true' && steps.poll.outputs.any_action == 'true'

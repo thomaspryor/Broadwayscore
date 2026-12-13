@@ -542,8 +542,8 @@ function findShortPushTimeoutSteps(raw) {
  * `timeout-minutes:` too small for the rebuild (BRO-5426). One rebuild takes
  * 3.5-5 min on CI (2026-10-15); the poller's fast_path step sat at 5 and failed
  * about half its runs mid-rebuild, paging the owner once per failure streak.
- * Requires 5 min of slack plus 5 min per rebuild call in the step (a step that
- * retries the rebuild needs 15). Steps with no explicit timeout inherit the job
+ * Requires 20 min for one rebuild call and 5 + 10 per call beyond that (a step
+ * that retries the rebuild needs 25): a cold rebuild takes 14-19 min (BRO-7117). Steps with no explicit timeout inherit the job
  * timeout and are not flagged. Only real (non-comment) `node ...rebuild-all-reviews.js`
  * invocations count, so `paths:` lists and alert text that name the file do not.
  */
@@ -568,7 +568,10 @@ function findShortRebuildTimeoutSteps(raw) {
     const timeoutMatch = bodyLines.join('\n').match(/^ {8}timeout-minutes:\s*['"]?(\d+)['"]?\s*(?:#.*)?$/m);
     if (!timeoutMatch) continue;
     const timeoutMin = parseInt(timeoutMatch[1], 10);
-    const requiredMin = 5 + 5 * calls;
+    // BRO-7117: a cold rebuild (row cache invalidated by any code change in its
+    // require graph) took 14-19 min on CI on 2026-12-13 and killed two poller runs at
+    // a 15-min cap. Floor: 20 min for one call, 5 + 10 per call after that.
+    const requiredMin = Math.max(20, 5 + 10 * calls);
     if (timeoutMin < requiredMin) {
       violations.push({ name, lineNum: startLine + 1, timeoutMin, requiredMin, calls });
     }
