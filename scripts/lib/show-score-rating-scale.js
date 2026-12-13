@@ -78,4 +78,24 @@ function isPlausibleShowScorePercent(score) {
   return typeof score === 'number' && Number.isFinite(score) && score >= MIN_PLAUSIBLE_PERCENT && score <= 100;
 }
 
-module.exports = { MIN_PLAUSIBLE_PERCENT, normalizeAggregateRating, ratingFromJsonLd, isPlausibleShowScorePercent };
+/**
+ * Audience sources stored on a 0-100 scale. A score below MIN_PLAUSIBLE_PERCENT
+ * with reviews behind it can only be a star rating stored as a percent (the
+ * 2026-12-07 Show Score leak: 4.4 stored for an 83% show).
+ */
+const PERCENT_SCALE_AUDIENCE_SOURCES = Object.freeze(['showScore', 'mezzanine', 'broadwayCom']);
+
+/**
+ * True when an audience-buzz source entry looks like a star rating stored as a
+ * percent. Shared by the weekly audience-history snapshot (BRO-9285) and the
+ * newsletter movers guard (BRO-9282) so both read "mis-scaled" the same way.
+ * @param {string} key source key in audience-buzz (showScore, mezzanine, ...)
+ * @param {{score?: number, reviewCount?: number}|null|undefined} src
+ */
+function isStarScaleLeak(key, src) {
+  if (!PERCENT_SCALE_AUDIENCE_SOURCES.includes(key)) return false;
+  if (!src || typeof src.score !== 'number' || !Number.isFinite(src.score)) return false;
+  return (src.reviewCount || 0) > 0 && src.score < MIN_PLAUSIBLE_PERCENT;
+}
+
+module.exports = { MIN_PLAUSIBLE_PERCENT, PERCENT_SCALE_AUDIENCE_SOURCES, normalizeAggregateRating, ratingFromJsonLd, isPlausibleShowScorePercent, isStarScaleLeak };

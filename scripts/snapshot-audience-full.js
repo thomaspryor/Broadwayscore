@@ -39,6 +39,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const { isStarScaleLeak } = require('./lib/show-score-rating-scale.js');
 
 /**
  * Pure transform: parsed audience-buzz object -> snapshot object. No I/O, no
@@ -50,6 +51,7 @@ function buildSnapshot(buzzObj, date) {
   const shows = (buzzObj && buzzObj.shows) || {};
   const snapshotShows = {};
   const sourceCoverage = {};
+  let scaleSuspectShows = 0;
   for (const showId of Object.keys(shows)) {
     const sh = shows[showId] || {};
     const entry = {
@@ -64,11 +66,21 @@ function buildSnapshot(buzzObj, date) {
       for (const [field, val] of Object.entries(srcVal)) {
         if (typeof val === 'number' && Number.isFinite(val)) numericFields[field] = val;
       }
+      // A star rating stored as a percent (Show Score served 4.4 for an 83%
+      // show on 2026-12-07) must not enter history: one bad week read as an
+      // F-to-B+ "mover" in the newsletter (BRO-9282/9285). Drop that score,
+      // and the combined score built from it, and say so on the entry.
+      if (isStarScaleLeak(srcKey, numericFields)) {
+        delete numericFields.score;
+        (entry.scaleSuspect = entry.scaleSuspect || []).push(srcKey);
+        entry.combinedScore = null;
+      }
       if (Object.keys(numericFields).length > 0) {
         entry.sources[srcKey] = numericFields;
         sourceCoverage[srcKey] = (sourceCoverage[srcKey] || 0) + 1;
       }
     }
+    if (entry.scaleSuspect) scaleSuspectShows++;
     snapshotShows[showId] = entry;
   }
   return {
@@ -77,6 +89,7 @@ function buildSnapshot(buzzObj, date) {
       sourceLastUpdated: (buzzObj && buzzObj._meta && buzzObj._meta.lastUpdated) || null,
       totalShows: Object.keys(shows).length,
       sourceCoverage,
+      scaleSuspectShows,
       // Authoritative list of sources actually present in the data. NOT
       // buzz._meta.sources — that list is hand-maintained and stale (it omits
       // seatplan/lbo/ltd as of 2026-06), which would understate coverage.

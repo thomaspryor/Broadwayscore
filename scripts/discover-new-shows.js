@@ -39,6 +39,7 @@ const { JSDOM } = require('jsdom');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const { parseShortDate, venueFromShowScoreDoc } = require('./lib/show-score-status');
 const { checkKnownShow, detectPlayFromTitle } = require('./lib/known-shows');
+const { cardHeadingTitle, hrefSlug, slugTokens } = require('./lib/venue-card-title');
 const { newRowDuplicate } = require('./lib/add-show-action');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { applyTmFill } = require('./lib/tm-ob-fill');
@@ -1379,7 +1380,7 @@ const VENUE_LISTING_PAGES = [
   // (found 2026-09-30, BRO-4398: the old pattern had matched nothing).
   { name: 'Hampstead Theatre', url: 'https://www.hampsteadtheatre.com/whats-on/', linkPattern: /\/production\/[a-z0-9-]+\/?$/, titleFromSlug: true, category: 'off-west-end' },
   { name: 'Kiln Theatre', url: 'https://kilntheatre.com/whats-on/', linkPattern: /\/whats-on\/[^/]+/, titleFromSlug: true, category: 'off-west-end' },
-  { name: 'Southwark Playhouse', url: 'https://southwarkplayhouse.co.uk/', linkPattern: /\/productions\/[^/]+/, titleFromSlug: true, category: 'off-west-end' },
+  { name: 'Southwark Playhouse', url: 'https://southwarkplayhouse.co.uk/', linkPattern: /\/productions\/[^/]+/, titleFromSlug: true, titleSelector: '.wpgb-block-1', category: 'off-west-end' },
   // Added 2026-07-31 (Space Dogs miss, owner-reported): short-run Studio shows never
   // reach TodayTix/OLT/londontheatre, so the venue's own page is the only listing.
   // Show links are absolute single-segment slugs (https://theotherpalace.co.uk/<slug>/);
@@ -1687,11 +1688,29 @@ function parseVenueListingPage(venue, html) {
     // Skip navigation/category pages and online/virtual content
     if (/\/(past-shows|access|participation|account|login|logout|search|tag|category|page\/|online|virtual|digital)/i.test(href)) continue;
 
-    // For venues with noisy link text (cards with concatenated content), extract title from URL slug or heading
+    // For venues with noisy link text (cards with concatenated content), read
+    // the card's own heading (BRO-9285). The URL slug is only a last resort
+    // and the row says so (titleFromUrl), because slugs drop or reword words:
+    // /events/dickens-of-a-christmas/ became "Dickens' Christmas" for a show
+    // called "A Dickens of a Christmas".
     let title;
+    let titleFromUrl = false;
     if (venue.titleFromSlug) {
-      const slug = href.split('#')[0].split('/').filter(Boolean).pop() || '';
-      title = slug.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase()).replace(/ \w/g, c => c.toUpperCase());
+      const heading = cardHeadingTitle(link, venue.titleSelector);
+      if (heading) {
+        // cleanVenueTitle strips "at <venue>" style suffixes meant for noisy
+        // link text; on a real heading that can eat the title ("Miss Bennet:
+        // Christmas at Pemberley"). Keep the plain heading when cleaning drops
+        // words the link itself names.
+        const cleaned = cleanVenueTitle(heading);
+        const plain = heading.replace(/\s+/g, ' ').trim();
+        const kept = (t) => slugTokens(hrefSlug(href)).filter(w => slugTokens(t).includes(w)).length;
+        title = kept(cleaned) < kept(plain) ? plain : cleaned;
+      } else {
+        const slug = hrefSlug(href);
+        title = slug.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase()).replace(/ \w/g, c => c.toUpperCase());
+        titleFromUrl = true;
+      }
     } else {
       title = cleanVenueTitle(link.textContent || '');
     }
@@ -1715,6 +1734,7 @@ function parseVenueListingPage(venue, html) {
       // validate-show-venue.js --all-provisional (CLAUDE.md rule 3).
       provisional: true,
       discoverySource: `venue-page:${venue.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      ...(titleFromUrl ? { titleFromUrl: true } : {}),
     });
   }
 
@@ -3484,6 +3504,8 @@ async function discoverShows() {
         // those rows. Same for the quarantined TodayTix start date.
         ...(show.provisional === true ? { provisional: true } : {}),
         ...(show.discoverySource ? { discoverySource: show.discoverySource } : {}),
+        // BRO-9285: a title guessed from a URL slug stays findable for a fix.
+        ...(show.titleFromUrl ? { titleFromUrl: true } : {}),
         ...(show.unconfirmedStartDate ? { unconfirmedStartDate: show.unconfirmedStartDate } : {}),
       };
       // BRO-4856: provenance, only when the gate kept the producer copy.

@@ -11,11 +11,9 @@
 // Pure: no I/O (CLAUDE.md §15). Tests: audience-mover-guard.test.mjs.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { MIN_PLAUSIBLE_PERCENT } = require('../lib/show-score-rating-scale.js');
+const { PERCENT_SCALE_AUDIENCE_SOURCES, isStarScaleLeak } = require('../lib/show-score-rating-scale.js');
 const { isSourceActive } = require('../lib/audience-weighting.js');
 
-/** Sources stored on a 0-100 scale whose values at or below 5 can only be a mis-scaled star rating. */
-const PERCENT_SOURCES = ['showScore', 'mezzanine', 'broadwayCom'];
 
 /**
  * Only sources that count toward the grade (isSourceActive) are checked, so a
@@ -26,11 +24,11 @@ const PERCENT_SOURCES = ['showScore', 'mezzanine', 'broadwayCom'];
  */
 export function implausibleAudienceEntry(entry, show) {
   const sources = (entry && entry.sources) || {};
-  for (const key of PERCENT_SOURCES) {
+  for (const key of PERCENT_SCALE_AUDIENCE_SOURCES) {
     const s = sources[key];
-    if (!s || typeof s.score !== 'number') continue;
+    if (!isStarScaleLeak(key, s)) continue;
     if (!isSourceActive(key, s, show)) continue;
-    if ((s.reviewCount || 0) > 0 && s.score < MIN_PLAUSIBLE_PERCENT) return `${key} score ${s.score} looks like a star rating, not a percent`;
+    return `${key} score ${s.score} looks like a star rating, not a percent`;
   }
   return null;
 }

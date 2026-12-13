@@ -68,3 +68,21 @@ export function findCopyBanViolations(html) {
   }
   return { hard, soft };
 }
+
+/**
+ * Shows that render the blank no-picture tile (generate.mjs noImageTile marks
+ * them with data-no-image). BRO-9285: the Sunday review only checked featured
+ * openings for pictures, so a Coming Up row with no picture went unnoticed.
+ * @param {string} html
+ * @returns {string[]} distinct show titles, in order of appearance
+ */
+export function findBlankImageTiles(html) {
+  const out = [];
+  const re = /data-no-image="([^"]*)"/g;
+  let m;
+  while ((m = re.exec(String(html || '')))) {
+    const name = decodeEntities(m[1]).trim() || '(untitled show)';
+    if (!out.includes(name)) out.push(name);
+  }
+  return out;
+}

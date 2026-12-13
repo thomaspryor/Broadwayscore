@@ -89,11 +89,30 @@ For each edition that has a draft, read the generated HTML file and check:
   `closingDate` has already passed without it actually being closed
   (`status` field); no West End show leaking into the Broadway edition's
   Trending/Movers or vice versa (market field check).
+- **Week-over-week claims** (Biggest Movers, "up N grades", "jumped N
+  points"): a matching score today does not prove the move. Check the
+  "before" value against the previous audience-history snapshot and ask
+  whether enough new reviews arrived to explain it. A big swing on a handful
+  of new reviews is a data error, not news. Born 2026-12-13 (BRO-9282): the
+  review blessed "Now You See Me Live, F to B+, up 7 grades" because the
+  current B+ was right; the F came from a week when Show Score star ratings
+  (4.4 of 5) were stored as percents. The generator now refuses such moves
+  (audience-mover-guard.mjs) and the snapshot refuses such values, but a new
+  bad source can still slip through, so read every mover with suspicion.
+- **Every soft note is a work item.** The yellow banner is not only
+  "missing reviews". It also lists every show drawn as a blank tile because
+  it has no picture (any section, not just featured openings) and any em
+  dash in our copy. For a missing picture, first check the show's title is
+  right (a wrong title is the usual reason the image search fails), then fix
+  the title or find the poster through the image pipeline. Say in line 2 of
+  the email what you did about each one.
+- **Owner copy rules** (enforced by pre-send-check, hard for the masks
+  emoji): no theater masks emoji anywhere, no em dashes in text we wrote.
 - **Mobile render**: `overflow-check.mjs` (run as part of refresh-drafts.sh)
   already gates this at 375px — if it passed, don't re-derive it by hand.
 - **Featured-image + review-completeness hard gates** (task #823, born
   2026-08-02 when the owner caught both by hand): pre-send-check now hard-fails
-  when a featured opening has no image (🎭 placeholder) or when the gap audit
+  when a featured opening has no image (blank placeholder tile) or when the gap audit
   shows uncollected aggregator-cited reviews behind its score. If
   refresh-drafts.sh dies on one of these, that failure IS your work item:
   fix the image / collect the missing reviews (the failure message prints the

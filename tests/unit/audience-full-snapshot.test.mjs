@@ -67,3 +67,41 @@ test('handles empty/missing shows without throwing', () => {
   assert.equal(buildSnapshot({ shows: {} }, '2026-06-21')._meta.totalShows, 0);
   assert.equal(buildSnapshot({}, '2026-06-21')._meta.totalShows, 0);
 });
+
+// BRO-9285: on 2026-12-07 Show Score served star ratings (4.4 of 5) that were
+// stored as percents; the weekly snapshot archived them and the newsletter read
+// Now You See Me Live as an F a week ago. Real values from that snapshot.
+test('drops a star-scale score stored as a percent and nulls the combined score', () => {
+  const buzz = {
+    shows: {
+      'now-you-see-me-live-2026': {
+        title: 'Now You See Me Live',
+        combinedScore: 16.8,
+        sources: {
+          showScore: { score: 4.4, reviewCount: 31 },
+          mezzanine: { score: 85, reviewCount: 40 },
+        },
+      },
+      healthy: { combinedScore: 83, sources: { showScore: { score: 83, reviewCount: 120 } } },
+      tiny: { combinedScore: 40, sources: { showScore: { score: 3, reviewCount: 0 } } },
+    },
+  };
+  const snap = buildSnapshot(buzz, '2026-12-07');
+  const n = snap.shows['now-you-see-me-live-2026'];
+  assert.deepEqual(n.sources.showScore, { reviewCount: 31 });
+  assert.deepEqual(n.sources.mezzanine, { score: 85, reviewCount: 40 });
+  assert.deepEqual(n.scaleSuspect, ['showScore']);
+  assert.equal(n.combinedScore, null);
+  assert.equal(snap.shows.healthy.combinedScore, 83);
+  assert.equal(snap.shows.healthy.scaleSuspect, undefined);
+  // No reviews behind it: not evidence of a scale leak.
+  assert.equal(snap.shows.tiny.sources.showScore.score, 3);
+  assert.equal(snap._meta.scaleSuspectShows, 1);
+});
+
+test('a non-percent source with a small score is untouched', () => {
+  const buzz = { shows: { a: { combinedScore: 70, sources: { theatr: { score: 4.5, reviewCount: 9 } } } } };
+  const snap = buildSnapshot(buzz, '2026-12-07');
+  assert.equal(snap.shows.a.sources.theatr.score, 4.5);
+  assert.equal(snap.shows.a.combinedScore, 70);
+});

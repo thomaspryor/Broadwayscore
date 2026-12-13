@@ -42,3 +42,10 @@ test('comments, CSS, the pre-send banner and a lone placeholder dash are ignored
   const html = `<head><style>/* hints — Apple Mail */</style></head><body>${banner}<!-- note — x --><td>$1.2M</td><td>—</td><td>Hamilton</td></body>`;
   assert.deepEqual(findCopyBanViolations(html), { hard: [], soft: [] });
 });
+
+test('findBlankImageTiles lists each show with a blank tile once (BRO-9285)', async () => {
+  const { findBlankImageTiles } = await import('./copy-bans.mjs');
+  const html = `<div data-no-image="Dickens&#39; Christmas" style="x">&nbsp;</div><img src="a.jpg" alt="Hamilton"><div data-no-image="Dickens&#39; Christmas">&nbsp;</div><div data-no-image="Mojo">&nbsp;</div>`;
+  assert.deepEqual(findBlankImageTiles(html), ["Dickens' Christmas", 'Mojo']);
+  assert.deepEqual(findBlankImageTiles('<img src="a.jpg">'), []);
+});

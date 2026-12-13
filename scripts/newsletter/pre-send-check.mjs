@@ -35,7 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { findCopyBanViolations } from './copy-bans.mjs';
+import { findCopyBanViolations, findBlankImageTiles } from './copy-bans.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require_ = createRequire(import.meta.url);
@@ -297,6 +297,11 @@ if (meta.ledeShows?.length && !html.includes(BODY_MARKER)) {
   const bans = findCopyBanViolations(html);
   for (const v of bans.hard) hardFailures.push(v);
   for (const v of bans.soft) softIssues.push(v);
+}
+
+// ── SOFT: every show without a picture, not just featured openings (BRO-9285)
+for (const name of findBlankImageTiles(html)) {
+  softIssues.push(`No picture for "${name}": it shows as a blank tile. Find the show's poster (check its title is right first), or confirm none exists.`);
 }
 
 // ── HARD: featured-opening images (task #823/#714) ────────────────────────────

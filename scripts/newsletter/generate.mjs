@@ -639,11 +639,20 @@ function pill(label, color = '#c084fc', bg = 'rgba(168,85,247,0.15)') {
   return `<span class="gp" style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;vertical-align:middle;margin-right:4px;white-space:nowrap;background:${bg};color:${color}">${label}</span>`;
 }
 
+// Neutral tile for a show with no picture (the owner bans the theater masks
+// emoji, BRO-9282). data-no-image names the show so pre-send-check can list
+// every blank tile as a work item (BRO-9285: the Sunday review missed the
+// Dickens row because only featured openings were checked for images).
+function noImageTile(show, size) {
+  const name = String((show && show.title) || '').replace(/"/g, '&quot;');
+  return `<div data-no-image="${name}" style="width:${size}px;height:${size}px;border-radius:8px;background:#2a2a38;">&nbsp;</div>`;
+}
+
 function thumb(show, size = 64) {
   const url = getImage(show);
   const inner = url
     ? `<img src="${url}" alt="${show.title}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;object-fit:cover;border-radius:8px;background:#2a2a38;">`
-    : `<div style="width:${size}px;height:${size}px;border-radius:8px;background:#2a2a38;">&nbsp;</div>`; // neutral tile: the owner bans the theater masks emoji (BRO-9282)
+    : noImageTile(show, size);
   // Wrap in an anchor so the thumbnail itself is tappable — every show
   // mention in the email leads to its show page.
   return show && show.slug
@@ -2050,7 +2059,7 @@ function boxOfficeSection() {
     const borderStyle = isLast ? '' : 'border-bottom:1px solid rgba(255,255,255,0.05);';
     // Tightened: thumb 40→36, vertical padding 10→7. Each row ~10px shorter.
     return `<tr>
-      <td valign="middle" width="68" style="padding:7px 8px 7px 0;${borderStyle}">${showLink(entry.show, `<img src="${getImage(entry.show) || ''}" alt="${entry.show.title}" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#2a2a38;">`)}</td>
+      <td valign="middle" width="68" style="padding:7px 8px 7px 0;${borderStyle}">${showLink(entry.show, getImage(entry.show) ? `<img src="${getImage(entry.show)}" alt="${entry.show.title}" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#2a2a38;">` : noImageTile(entry.show, 56))}</td>
       <td valign="middle" style="padding:7px 0;${borderStyle}">
         <div style="font-size:10px;color:#d4a574;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">${label}</div>
         <div style="font-size:16px;color:#fff;font-weight:700;margin-top:1px;">${showLink(entry.show, entry.show.title)}</div>
@@ -2310,7 +2319,7 @@ function seasonStandingFor(openedShow, isReopening) {
         <div style="font-size:14px;font-weight:700;color:${isHighlight ? '#d4a574' : '#6b7280'};">${rank}</div>
       </td>
       <td valign="middle" width="48" style="padding:10px 10px 10px 0;${rowBg}">
-        <img src="${getImage(x.s) || ''}" alt="${x.s.title}" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#2a2a38;${isHighlight ? 'box-shadow:0 0 0 2px #d4a574;' : ''}">
+        ${getImage(x.s) ? `<img src="${getImage(x.s)}" alt="${x.s.title}" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#2a2a38;${isHighlight ? 'box-shadow:0 0 0 2px #d4a574;' : ''}">` : noImageTile(x.s, 56)}
       </td>
       <td valign="middle" style="padding:10px 0;${!isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : ''}${rowBg}">
         <div style="font-size:14px;font-weight:${isHighlight ? '700' : '600'};color:${isHighlight ? '#fff' : '#f3f4f6'};line-height:1.3;">${showLink(x.s, x.s.title)}</div>
