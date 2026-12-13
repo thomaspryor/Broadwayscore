@@ -1,4 +1,5 @@
 name: Owner Decision Emails
+# ledger-exempt: contents: read token cannot push the ledger; the settled-asks vote is capped at $0.60 a run and costs about a cent (BRO-9290)
 
 # BRO-6147: one transactional email per owner decision, with tap-to-answer
 # buttons that open the signed confirm page (src/app/api/owner-decision).
