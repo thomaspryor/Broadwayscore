@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261213-r36",
   "planId": "c67741f1-e019-444a-aa25-53b0caa875a0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-13T04:34:53.045Z",
   "submitter": {
     "name": null,
@@ -222,5 +222,49 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-13T04:40:33.250Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tactical-frivolity-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added seven-realms-of-attar-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added deep-blue-sound-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-interestings-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added steve-burns-alive-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-full-monty-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added topdog-underdog-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-crucible-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
