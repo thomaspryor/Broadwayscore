@@ -39,6 +39,7 @@ function unshout(text) {
   const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to']);
   return text.toLowerCase().split(' ').map((w, i) => {
     if (/^(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/.test(w)) return w.toUpperCase();
+    if (/^[^aeiouy]+$/.test(w) && /[a-z]/.test(w)) return w.toUpperCase(); // MJ, NT, RSC
     if (i > 0 && SMALL.has(w)) return w;
     return w.replace(/^([^a-z]*)([a-z])/, (m, pre, c) => pre + c.toUpperCase());
   }).join(' ');
@@ -57,11 +58,9 @@ function cardHeadingTitle(link, titleSelector) {
   if (!link) return null;
   const selector = titleSelector ? `${titleSelector}, ${HEADING_SELECTOR}` : HEADING_SELECTOR;
   const tokens = slugTokens(hrefSlug(link.getAttribute('href')));
-  const matches = (text) => {
-    if (!tokens.length) return false;
+  const coverage = (text) => {
     const words = new Set(norm(text).split(' '));
-    const hit = tokens.filter(t => words.has(t)).length;
-    return hit >= Math.ceil(tokens.length / 2);
+    return tokens.filter(t => words.has(t)).length;
   };
   const headingTexts = (root) => {
     const out = [];
@@ -71,13 +70,39 @@ function cardHeadingTitle(link, titleSelector) {
     }
     return out;
   };
+  if (!tokens.length) return null;
+  // The first level (the link, then each ancestor) that holds any heading
+  // decides; we never climb past it.
+  //  - One heading there: it is this card's, if it shares half the slug's words.
+  //  - Several: either a card with a title and subtitle, or we have climbed
+  //    into the listing because this card has no heading of its own. Only a
+  //    heading holding EVERY slug word is accepted, so a headingless
+  //    /events/hamlet-workshop/ link cannot borrow its neighbour's "Hamlet".
+  const ownSlug = hrefSlug(link.getAttribute('href'));
+  // A heading that another show's link in the same scope matches better is
+  // that show's heading, not ours (the listing level of a headingless card).
+  const claimedByAnother = (node, text, ownFrac) => {
+    for (const a of node.querySelectorAll('a[href]')) {
+      const slug = hrefSlug(a.getAttribute('href'));
+      if (!slug || slug === ownSlug) continue;
+      const theirs = slugTokens(slug);
+      if (!theirs.length) continue;
+      const words = new Set(norm(text).split(' '));
+      if (theirs.filter(t => words.has(t)).length / theirs.length > ownFrac) return true;
+    }
+    return false;
+  };
   let node = link;
   for (let step = 0; node && step <= MAX_ANCESTOR_STEPS; step++, node = node.parentElement) {
     const texts = headingTexts(node);
     if (texts.length === 0) continue;
-    const good = texts.filter(matches);
-    if (good.length === 1) return unshout(good[0]);
-    if (texts.length > 1) return null; // reached the listing: several cards' headings
+    if (texts.length === 1) {
+      const frac = coverage(texts[0]) / tokens.length;
+      if (frac < 0.5 || claimedByAnother(node, texts[0], frac)) return null;
+      return unshout(texts[0]);
+    }
+    const full = texts.filter(t => coverage(t) === tokens.length);
+    return full.length ? unshout(full[0]) : null;
   }
   return null;
 }

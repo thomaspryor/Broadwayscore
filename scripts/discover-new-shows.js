@@ -1681,7 +1681,20 @@ function parseVenueListingPage(venue, html) {
   }
 
   // Strategy 2: Link-based extraction (all venues, including JSON-LD as supplement)
-  const links = doc.querySelectorAll('a[href]');
+  let links = [...doc.querySelectorAll('a[href]')];
+  // BRO-9285: a card often links the same show twice (image + text). Visit
+  // one link per href, preferring a link whose card heading resolves, so the
+  // image link's slug fallback can never add a second row beside the
+  // heading-titled one.
+  if (venue.titleFromSlug) {
+    const byHref = new Map();
+    for (const link of links) {
+      const key = (link.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '');
+      const prev = byHref.get(key);
+      if (!prev || (!cardHeadingTitle(prev, venue.titleSelector) && cardHeadingTitle(link, venue.titleSelector))) byHref.set(key, link);
+    }
+    links = [...byHref.values()];
+  }
   for (const link of links) {
     const href = link.getAttribute('href') || '';
     if (!venue.linkPattern.test(href)) continue;

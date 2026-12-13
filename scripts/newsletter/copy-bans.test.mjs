@@ -49,3 +49,13 @@ test('findBlankImageTiles lists each show with a blank tile once (BRO-9285)', as
   assert.deepEqual(findBlankImageTiles(html), ["Dickens' Christmas", 'Mojo']);
   assert.deepEqual(findBlankImageTiles('<img src="a.jpg">'), []);
 });
+
+test('findBlankImageTiles ignores the injected pre-send banner and decodes escaped titles', async () => {
+  const { findBlankImageTiles } = await import('./copy-bans.mjs');
+  const { buildPreSendBanner } = require('../lib/pre-send-banner.js');
+  const body = `<html><body><div data-no-image="Ben &amp; Jerry&quot;s &lt;Show&gt;">&nbsp;</div></body></html>`;
+  assert.deepEqual(findBlankImageTiles(body), ['Ben & Jerry"s <Show>']);
+  const withBanner = body.replace('<body>', '<body>' + buildPreSendBanner(['No picture for data-no-image="Ghost"']));
+  assert.ok(withBanner.includes('Ghost'));
+  assert.deepEqual(findBlankImageTiles(withBanner), ['Ben & Jerry"s <Show>']);
+});

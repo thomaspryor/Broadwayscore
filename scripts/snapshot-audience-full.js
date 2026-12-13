@@ -71,9 +71,12 @@ function buildSnapshot(buzzObj, date) {
       // F-to-B+ "mover" in the newsletter (BRO-9282/9285). Drop that score,
       // and the combined score built from it, and say so on the entry.
       if (isStarScaleLeak(srcKey, numericFields)) {
+        numericFields.suspectScore = numericFields.score; // kept aside, never lost
         delete numericFields.score;
         (entry.scaleSuspect = entry.scaleSuspect || []).push(srcKey);
+        if (entry.combinedScore !== null) entry.combinedScoreUnverified = entry.combinedScore;
         entry.combinedScore = null;
+        entry.designation = null;
       }
       if (Object.keys(numericFields).length > 0) {
         entry.sources[srcKey] = numericFields;

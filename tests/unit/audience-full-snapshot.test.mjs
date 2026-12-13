@@ -77,6 +77,7 @@ test('drops a star-scale score stored as a percent and nulls the combined score'
       'now-you-see-me-live-2026': {
         title: 'Now You See Me Live',
         combinedScore: 16.8,
+        designation: 'Skip',
         sources: {
           showScore: { score: 4.4, reviewCount: 31 },
           mezzanine: { score: 85, reviewCount: 40 },
@@ -88,10 +89,12 @@ test('drops a star-scale score stored as a percent and nulls the combined score'
   };
   const snap = buildSnapshot(buzz, '2026-12-07');
   const n = snap.shows['now-you-see-me-live-2026'];
-  assert.deepEqual(n.sources.showScore, { reviewCount: 31 });
+  assert.deepEqual(n.sources.showScore, { reviewCount: 31, suspectScore: 4.4 });
   assert.deepEqual(n.sources.mezzanine, { score: 85, reviewCount: 40 });
   assert.deepEqual(n.scaleSuspect, ['showScore']);
   assert.equal(n.combinedScore, null);
+  assert.equal(n.combinedScoreUnverified, 16.8); // kept aside, not lost
+  assert.equal(n.designation, null);
   assert.equal(snap.shows.healthy.combinedScore, 83);
   assert.equal(snap.shows.healthy.scaleSuspect, undefined);
   // No reviews behind it: not evidence of a scale leak.

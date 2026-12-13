@@ -67,3 +67,32 @@ test('an all-capitals heading is title-cased (Kiln "NINE NIGHT")', () => {
   assert.equal(unshout('THE MERCHANT OF VENICE'), 'The Merchant of Venice');
   assert.equal(unshout('Miss Bennet'), 'Miss Bennet');
 });
+
+test('a headingless card cannot borrow a neighbour heading that only half-matches (Codex review)', () => {
+  const html = `<ul><li><article><h3>Hamlet</h3><a href="/events/hamlet/">Book</a></article></li>
+    <li><article><a href="/events/hamlet-workshop/"><img alt=""></a></article></li></ul>`;
+  const doc = new JSDOM(html).window.document;
+  assert.equal(cardHeadingTitle(doc.querySelector('a[href*="hamlet-workshop"]')), null);
+  assert.equal(cardHeadingTitle(doc.querySelector('a[href="/events/hamlet/"]')), 'Hamlet');
+});
+
+test('a card with a title and a subtitle still resolves to the title', () => {
+  const html = `<article><h3>A Dickens of a Christmas</h3><h4 class="subtitle">A Dickens of a Christmas story for all ages</h4>
+    <a href="https://parktheatre.co.uk/events/dickens-of-a-christmas/">Book</a></article>`;
+  const doc = new JSDOM(html).window.document;
+  assert.equal(cardHeadingTitle(doc.querySelector('a')), 'A Dickens of a Christmas');
+});
+
+test('image link and text link to the same show make one row, titled from the heading', () => {
+  const html = `<html><body><ul>
+    <li><a href="https://parktheatre.co.uk/events/dickens-of-a-christmas/"><img alt=""></a></li>
+    <li><article><h3>A Dickens of a Christmas</h3><a href="https://parktheatre.co.uk/events/dickens-of-a-christmas/">More</a></article></li>
+    <li><article><h3>Mojo</h3><a href="https://parktheatre.co.uk/events/mojo/">More</a></article></li>
+  </ul>${PAD}</body></html>`;
+  const rows = parseVenueListingPage(park, html).filter(r => /dickens/i.test(r.title));
+  assert.deepEqual(rows.map(r => [r.title, !!r.titleFromUrl]), [['A Dickens of a Christmas', false]]);
+});
+
+test('unshout keeps vowelless acronyms in capitals', () => {
+  assert.equal(unshout('MJ THE MUSICAL'), 'MJ the Musical');
+});

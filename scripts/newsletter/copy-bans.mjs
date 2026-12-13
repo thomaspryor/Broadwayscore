@@ -20,7 +20,7 @@ const { stripPreSendBanner } = require('../lib/pre-send-banner.js');
 
 export const MASKS = '\u{1F3AD}';
 const EM = '—';
-const NAMED = { mdash: EM, ldquo: '“', rdquo: '”', quot: '"', amp: '&', nbsp: ' ', rsquo: '’', lsquo: '‘' };
+const NAMED = { mdash: EM, ldquo: '“', rdquo: '”', quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ', rsquo: '’', lsquo: '‘' };
 
 export function decodeEntities(s) {
   return String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
@@ -79,8 +79,9 @@ export function findCopyBanViolations(html) {
 export function findBlankImageTiles(html) {
   const out = [];
   const re = /data-no-image="([^"]*)"/g;
+  const shown = stripPreSendBanner(String(html || '')).html; // never re-read our own banner
   let m;
-  while ((m = re.exec(String(html || '')))) {
+  while ((m = re.exec(shown))) {
     const name = decodeEntities(m[1]).trim() || '(untitled show)';
     if (!out.includes(name)) out.push(name);
   }

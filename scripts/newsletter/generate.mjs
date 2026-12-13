@@ -644,7 +644,8 @@ function pill(label, color = '#c084fc', bg = 'rgba(168,85,247,0.15)') {
 // every blank tile as a work item (BRO-9285: the Sunday review missed the
 // Dickens row because only featured openings were checked for images).
 function noImageTile(show, size) {
-  const name = String((show && show.title) || '').replace(/"/g, '&quot;');
+  const name = String((show && show.title) || '')
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return `<div data-no-image="${name}" style="width:${size}px;height:${size}px;border-radius:8px;background:#2a2a38;">&nbsp;</div>`;
 }
 

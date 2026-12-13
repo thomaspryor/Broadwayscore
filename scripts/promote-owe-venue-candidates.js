@@ -833,6 +833,8 @@ function buildOffWestEndVenueShowEntry(candidate, venueVocabulary, options = {})
     // evidenceUrls); validate-show-venue.js --all-provisional keeps checking
     // it, and images/cast/exact dates arrive via later enrichment.
     provisional: true,
+    // BRO-9285: a title guessed from the venue URL slug stays findable.
+    ...(candidate.titleFromUrl ? { titleFromUrl: true } : {}),
     ...(evidenceBacked ? { evidenceUrls: [...new Set(evidence.map(e => e.url))] } : {}),
   };
 }
