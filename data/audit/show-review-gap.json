@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-13T06:22:52.978Z",
+  "generatedAt": "2026-12-13T08:56:53.603Z",
   "windowDays": 1095,
-  "targets": 89,
-  "auditedThisRun": 17,
-  "carriedForward": 3173,
+  "targets": 101,
+  "auditedThisRun": 11,
+  "carriedForward": 3179,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 705,
-    "missingCurrentRun": 1814,
+    "missingCurrentRun": 1813,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 861,
+    "totalFlaggedMisses": 858,
     "totalRecoverable": 43,
     "totalRecovered": 119,
-    "humanExcluded": 64,
-    "automatedExcluded": 916,
-    "automatedExcludedListed": 684,
-    "priorProductionCitations": 9842
+    "humanExcluded": 60,
+    "automatedExcluded": 917,
+    "automatedExcludedListed": 685,
+    "priorProductionCitations": 9818
   },
   "results": [
     {
@@ -104281,7 +104281,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -104301,7 +104301,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -104311,7 +104311,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -104321,7 +104321,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 0,
             "accepted": 0,
             "error": null
           }
@@ -104332,13 +104332,11 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 4,
         "byReason": {
           "non-review-host": 2,
-          "tag-index-page": 2,
-          "roundup-page": 1,
-          "no-review-evidence": 2,
-          "show-hub": 1
+          "no-review-evidence": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -104353,7 +104351,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-13T01:13:03.564Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "charlie-and-the-chocolate-factory-moonlight-regional-2026",
@@ -177469,8 +177467,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -177507,7 +177504,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -177527,7 +177524,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 6,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -177537,7 +177534,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -177547,7 +177544,7 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
@@ -177560,14 +177557,12 @@
       "candidatesRejected": {
         "count": 13,
         "byReason": {
-          "non-review-host": 4,
-          "ticketing-reseller": 1,
-          "ticketing-listing": 2,
+          "non-review-host": 7,
           "venue-production-page": 1,
-          "event-listing": 2,
-          "census-junk-host": 1,
-          "ticket-seller-product-page": 1,
-          "non-review-path": 1
+          "ticketing-listing": 2,
+          "bare-host": 1,
+          "ticketing-reseller": 1,
+          "event-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -177582,7 +177577,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-13T01:13:03.564Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "father-christmas-off-west-end-2026",
@@ -181629,22 +181624,10 @@
         "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
         "https://www.backstage.com/forums/finn-atlantic-theatre-39382"
       ],
-      "dirFiles": 0,
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
-        {
-          "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
-          "host": "theaterscene.net",
-          "knownOutletId": "theater-scene",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
           "host": "backstage.com",
@@ -181659,7 +181642,37 @@
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
+          "host": "theaterscene.net",
+          "knownOutletId": "theater-scene",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "theater-scene--jack-quinn.json",
+              "flag": "clean",
+              "urlInDir": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -181673,8 +181686,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -181683,7 +181696,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -181694,7 +181707,7 @@
             "geo": "us",
             "ok": true,
             "results": 3,
-            "accepted": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -181703,7 +181716,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -181713,43 +181726,30 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 7,
         "byReason": {
-          "aggregator-internal-nav": 3,
           "non-review-host": 2,
-          "tag-index-page": 1
+          "aggregator-internal-nav": 2,
+          "no-review-evidence": 1,
+          "write-path-blocked": 1,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
-          "host": "theaterscene.net",
-          "outletId": "theater-scene",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
           "host": "backstage.com",
@@ -181763,7 +181763,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=backstage.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=backstage.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -181771,35 +181771,35 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "theater-scene",
-            "outlet": "theater-scene",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/"
-          },
-          {
             "outletId": "backstage",
             "outlet": "backstage",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382"
+          },
+          {
+            "outletId": "theater-scene",
+            "outlet": "theater-scene",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
-            "outletId": "theater-scene",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-13T01:13:03.564Z"
-          },
           {
             "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
             "outletId": "backstage",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-12T09:16:32.043Z"
+          },
+          {
+            "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
+            "outletId": "theater-scene",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-13T01:13:03.564Z"
           }
         ],
         "censusSchema": 4,
@@ -181807,7 +181807,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-13T01:13:03.564Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -303232,7 +303232,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -303242,7 +303242,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -303252,7 +303252,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -303272,7 +303272,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
@@ -303283,11 +303283,12 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 7,
         "byReason": {
           "non-review-host": 3,
-          "bare-host": 2,
-          "ticketing-reseller": 1
+          "aggregator-internal-nav": 1,
+          "ticketing-listing": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -303302,7 +303303,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T23:58:53.838Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "light-switch-regional-2024",
@@ -343063,7 +343064,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -343073,7 +343074,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -343083,7 +343084,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -343103,7 +343104,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 6,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
@@ -343114,12 +343115,9 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 9,
+        "count": 4,
         "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 6,
-          "tag-index-page": 1,
-          "census-junk-host": 1
+          "non-review-host": 4
         }
       },
       "dedupedVariants": [],
@@ -343134,7 +343132,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T23:58:53.838Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "monument-upstairs-west-end-2026",
@@ -344370,15 +344368,8 @@
       "status": "previews",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-11",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/02/23/theater/mother-russia-review.html",
-        "https://www.newyorktheatreguide.com/reviews/mother-russia-off-broadway-review",
-        "https://www.theatrely.com/post/lauren-yees-back-with-mother-russia-review",
-        "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
-        "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
         "https://www.timeout.com/london/theatre/mother-russia",
         "https://www.britishtheatreguide.info/reviews/mother-russia-leo-k-theater-24236",
         "https://hitthetheatre.co.uk/london/shows/mother-russia"
@@ -344387,71 +344378,6 @@
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
-        {
-          "url": "https://www.nytimes.com/2026/02/23/theater/mother-russia-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mother-russia-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatrely.com/post/lauren-yees-back-with-mother-russia-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
         {
           "url": "https://www.timeout.com/london/theatre/mother-russia",
           "host": "timeout.com",
@@ -344536,7 +344462,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -344546,7 +344472,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -344556,7 +344482,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 1,
             "error": null
           },
@@ -344566,7 +344492,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 1,
             "error": null
           },
@@ -344576,7 +344502,7 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 7,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
@@ -344587,25 +344513,19 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 295,
+        "count": 14,
         "byReason": {
-          "aggregator-internal-nav": 202,
-          "not-http-url": 47,
-          "aggregator-section-root": 4,
-          "non-review-host": 34,
-          "roundup-page": 4,
-          "stored-date-before-production": 1,
+          "non-review-host": 6,
+          "aggregator-internal-nav": 1,
           "venue-production-page": 2,
-          "non-review-path": 1
+          "guide-article": 1,
+          "roundup-page": 1,
+          "stored-date-before-production": 1,
+          "non-review-path": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223",
-          "publishDate": "2026-02-23"
-        }
-      ],
       "nonReviewCandidates": [
         {
           "url": "https://www.britishtheatreguide.info/reviews/mother-russia-leo-k-theater-24236",
@@ -344619,41 +344539,6 @@
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.nytimes.com/2026/02/23/theater/mother-russia-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mother-russia-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/lauren-yees-back-with-mother-russia-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
-          "host": "theaterpizzazz.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://hitthetheatre.co.uk/london/shows/mother-russia",
           "host": "hitthetheatre.co.uk",
@@ -344726,7 +344611,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-12T23:58:53.838Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -395612,7 +395497,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -395622,7 +395507,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -395632,7 +395517,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -395642,7 +395527,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -395652,7 +395537,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 0,
             "error": null
           }
@@ -395666,8 +395551,8 @@
         "count": 7,
         "byReason": {
           "non-review-host": 5,
-          "podcast-episode": 1,
-          "census-junk-host": 1
+          "aggregator-internal-nav": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -395682,7 +395567,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T23:58:53.838Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -467030,54 +466915,18 @@
       "status": "closed",
       "category": "broadway",
       "previewsStartDate": "2024-09-28",
-      "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-did-critics-think-of-sunset-boulevard-at-the-kennedy-center",
-        "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up",
-        "https://www.broadwayworld.com/article/Review-Roundup-SUNSET-BOULEVARD-Opens-On-Broadway-Updating-Live-20241020",
-        "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.washingtonpost.com/theater-dance/2023/02/03/sunset-boulevard-webber-kennedy-center/",
-        "https://www.theguardian.com/stage/article/2024/may/30/sunset-boulevard-review-sarah-brightman-disappoints-in-andrew-lloyd-webbers-mawkish-musical",
-        "https://www.jwire.com.au/sunset-boulevard/",
-        "https://limelight-arts.com.au/reviews/sunset-boulevard-opera-australia-gwb-entertainment/",
-        "https://www.noise11.com/news/sarah-brightman-makes-a-stunning-return-to-stage-in-melbourne-for-sunset-boulevard-review-20240530",
-        "https://scenestr.com.au/arts/review-sunset-boulevard-princess-theatre-melbourne-20240530",
         "https://www.nytimes.com/2024/10/20/theater/sunset-boulevard-review.html",
-        "https://variety.com/2024/legit/reviews/sunset-boulevard-review-nicole-scherzinger-broadway-1236181291/",
-        "https://www.usatoday.com/story/entertainment/music/2024/10/20/sunset-boulevard-broadway-review/75554784007/",
-        "https://nypost.com/2024/10/20/entertainment/sunset-boulevard-review-nicole-scherzinger-stuns-in-scorching-brilliant-broadway-revival/",
-        "https://ew.com/sunset-boulevard-review-nicole-scherzinger-leads-stunning-2024-revival-8731170",
-        "https://observer.com/2024/10/review-andrew-lloyd-webbers-sunset-boulevard-ready-for-its-uhd-4k-close-up/",
-        "https://www.timeout.com/newyork/theater/sunset-boulevard-broadway-review-revival-nicole-scherzinger-andrew-lloyd-webber",
-        "https://www.amny.com/entertainment/broadway/sunset-boulevard-revival-nicole-scherzinger-review/",
-        "https://www.nysun.com/article/with-a-remarkably-intense-performance-nicole-scherzinger-brings-to-life-the-fictional-star-at-the-center-of-sunset-boulevard-norma-desmond",
         "https://www.newyorktheatreguide.com/reviews/sunset-boulevard-broadway-review-nicole-scherzinger",
-        "https://culturesauce.com/2024/10/20/sunset-boulevard-broadway-review-nicole-scherzinger-jamie-lloyd/",
-        "https://cititour.com/NYC_Broadway/Sunset-Boulevard/1258",
-        "https://www.nytimes.com/2023/10/13/theater/nicole-scherzinger-sunset-boulevard.html",
-        "https://www.washingtonpost.com/entertainment/theater/2023/11/30/sunset-boulevard-scherzinger-jamie-lloyd/",
-        "https://www.dailymail.co.uk/tvshowbiz/article-12625643/pop-star-Nicole-Scherzinger-LUKE-JONES-Sunset-Boulevard.html",
-        "https://www.theguardian.com/stage/2023/oct/12/sunset-boulevard-review-nicole-scherzinger-jamie-lloyd-savoy-theatre",
-        "https://www.whatsonstage.com/news/sunset-boulevard-review-nicole-scherzinger-stars-in-a-revival-like-no-other_1536217/",
-        "https://www.thestage.co.uk/long-reviews/sunset-boulevard-review-savoy-theatre-london-nicole-scherzinger-andrew-lloyd-webber-jamie-lloyd",
-        "https://theatreweekly.com/review-sunset-boulevard-at-the-savoy-theatre/",
-        "https://www.telegraph.co.uk/theatre/what-to-see/sunset-boulevard-savoy-theatre-review-nicole-scherzinger/",
-        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/sunset-boulevard-review-nicole-scherzinger-jamie-lloyd-b2429138.html",
-        "https://www.gaytimes.co.uk/originals/nicole-scherzinger-stars-in-radical-revival-of-sunset-boulevard-review/",
-        "https://theartsdesk.com/theatre/sunset-boulevard-savoy-theatre-review-nicole-scherzinger-stuns-exceptional-production",
-        "https://www.timeout.com/london/theatre/sunset-boulevard-1-review",
-        "https://www.londontheatre.co.uk/reviews/sunset-boulevard-review-savoy-theatre",
-        "https://inews.co.uk/culture/arts/sunset-boulevard-savoy-theatre-review-nicole-scherzinger-2684877",
-        "https://www.attitude.co.uk/culture/sunset-boulevard-review-449951/",
-        "https://www.express.co.uk/entertainment/theatre/1823096/sunset-boulevard-savoy-theatre-review",
-        "https://www.standard.co.uk/culture/theatre/sunset-boulevard-at-the-savoy-theatre-review-ready-for-her-close-up-nicole-scherzinger-smashes-it-b1113277.html",
-        "https://www.cityam.com/sunset-boulevard-review-nicole-scherzinger-roars-but-its-more-star-than-substance/",
-        "https://bnn.network/arts/nicole-scherzinger-soars-in-sunset-boulevard-revival/",
+        "https://www.timeout.com/newyork/theater/sunset-boulevard-broadway-review-revival-nicole-scherzinger-andrew-lloyd-webber",
         "https://www.vulture.com/article/theater-review-nicole-scherzinger-sunset-blvd-broadway.html",
         "https://www.wsj.com/articles/sunset-blvd-review-nicole-scherzingers-norma-desmond-75514e1c",
+        "https://variety.com/2024/legit/reviews/sunset-boulevard-review-nicole-scherzinger-broadway-1236181291/",
         "https://www.hollywoodreporter.com/lifestyle/arts/sunset-blvd-broadway-review-nicole-scherzinger-andrew-lloyd-webber-jamie-lloyd-1236038232/",
+        "https://observer.com/2024/10/review-andrew-lloyd-webbers-sunset-boulevard-ready-for-its-uhd-4k-close-up/",
         "https://www.washingtonpost.com/entertainment/theater/2024/10/20/nicole-scherzinger-sunset-blvd-review/",
+        "https://ew.com/sunset-boulevard-review-nicole-scherzinger-leads-stunning-2024-revival-8731170",
         "https://www.theatermania.com/news/review-nicole-scherzingers-performance-of-a-lifetime-in-jamie-lloyds-staggering-sunset-boulevard_1753346/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=IWDEA6",
         "https://www.talkinbroadway.com/page/world/SunsetBoulevard2024.html",
@@ -467085,183 +466934,20 @@
         "https://www.theatrereviews.com/broadway-review-sunset-blvd-at-the-st-james-theatre-currently-on/",
         "https://newyorktheater.me/2024/10/26/sunset-blvd-broadway-review/",
         "https://theaterlife.com/sunset-blvd/",
+        "https://culturesauce.com/2024/10/20/sunset-boulevard-broadway-review-nicole-scherzinger-jamie-lloyd/",
         "https://pagesonstages.wordpress.com/2024/10/31/sunset-blvd/",
-        "https://www.interestedbystander.com/2024/11/theater-reviews-capsule-reviews-of-drag.html"
+        "https://www.interestedbystander.com/2024/11/theater-reviews-capsule-reviews-of-drag.html",
+        "https://www.usatoday.com/story/entertainment/music/2024/10/20/sunset-boulevard-broadway-review/75554784007/",
+        "https://nypost.com/2024/10/20/entertainment/sunset-boulevard-review-nicole-scherzinger-stuns-in-scorching-brilliant-broadway-revival/",
+        "https://www.amny.com/entertainment/broadway/sunset-boulevard-revival-nicole-scherzinger-review/",
+        "https://www.nysun.com/article/with-a-remarkably-intense-performance-nicole-scherzinger-brings-to-life-the-fictional-star-at-the-center-of-sunset-boulevard-norma-desmond",
+        "https://cititour.com/NYC_Broadway/Sunset-Boulevard/1258",
+        "https://www.cityam.com/sunset-boulevard-review-nicole-scherzinger-roars-but-its-more-star-than-substance/"
       ],
       "dirFiles": 75,
-      "dirClean": 43,
+      "dirClean": 41,
       "inReviewsJson": 42,
-      "missing": [
-        {
-          "url": "https://www.washingtonpost.com/theater-dance/2023/02/03/sunset-boulevard-webber-kennedy-center/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-sunset-boulevard-at-the-kennedy-center"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.jwire.com.au/sunset-boulevard/",
-          "host": "jwire.com.au",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://limelight-arts.com.au/reviews/sunset-boulevard-opera-australia-gwb-entertainment/",
-          "host": "limelight-arts.com.au",
-          "knownOutletId": "limelight-magazine-au",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.noise11.com/news/sarah-brightman-makes-a-stunning-return-to-stage-in-melbourne-for-sunset-boulevard-review-20240530",
-          "host": "noise11.com",
-          "knownOutletId": "noise11",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://scenestr.com.au/arts/review-sunset-boulevard-princess-theatre-melbourne-20240530",
-          "host": "scenestr.com.au",
-          "knownOutletId": "scenestr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2023/10/13/theater/nicole-scherzinger-sunset-boulevard.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2023/11/30/sunset-boulevard-scherzinger-jamie-lloyd/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2023/oct/12/sunset-boulevard-review-nicole-scherzinger-jamie-lloyd-savoy-theatre",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://theatreweekly.com/review-sunset-boulevard-at-the-savoy-theatre/",
-          "host": "theatreweekly.com",
-          "knownOutletId": "theatre-weekly",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.gaytimes.co.uk/originals/nicole-scherzinger-stars-in-radical-revival-of-sunset-boulevard-review/",
-          "host": "gaytimes.co.uk",
-          "knownOutletId": "gay-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://theartsdesk.com/theatre/sunset-boulevard-savoy-theatre-review-nicole-scherzinger-stuns-exceptional-production",
-          "host": "theartsdesk.com",
-          "knownOutletId": "artsdesk",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/sunset-boulevard-review-savoy-theatre",
-          "host": "londontheatre.co.uk",
-          "knownOutletId": "london-theatre",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://bnn.network/arts/nicole-scherzinger-soars-in-sunset-boulevard-revival/",
-          "host": "bnn.network",
-          "knownOutletId": "bnn",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "artsfuse.org",
@@ -467334,306 +467020,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.theguardian.com/stage/article/2024/may/30/sunset-boulevard-review-sarah-brightman-disappoints-in-andrew-lloyd-webbers-mawkish-musical",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "guardian--adrian-horton.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theguardian.com/stage/article/2024/may/30/sunset-boulevard-review-sarah-brightman-disappoints-in-andrew-lloyd-webbers-mawkish-musical"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "unverifiableWebSearchRow"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        },
-        {
-          "url": "https://www.dailymail.co.uk/tvshowbiz/article-12625643/pop-star-Nicole-Scherzinger-LUKE-JONES-Sunset-Boulevard.html",
-          "host": "dailymail.co.uk",
-          "knownOutletId": "mail-on-sunday",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "daily-mail--luke-jones.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.dailymail.co.uk/tvshowbiz/article-12625643/pop-star-Nicole-Scherzinger-LUKE-JONES-Sunset-Boulevard.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.whatsonstage.com/news/sunset-boulevard-review-nicole-scherzinger-stars-in-a-revival-like-no-other_1536217/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "whatsonstage--sarah-crompton.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.whatsonstage.com/news/sunset-boulevard-review-nicole-scherzinger-stars-in-a-revival-like-no-other_1536217/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.thestage.co.uk/long-reviews/sunset-boulevard-review-savoy-theatre-london-nicole-scherzinger-andrew-lloyd-webber-jamie-lloyd",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "thestage--sam-marlowe.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.thestage.co.uk/long-reviews/sunset-boulevard-review-savoy-theatre-london-nicole-scherzinger-andrew-lloyd-webber-jamie-lloyd"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/sunset-boulevard-savoy-theatre-review-nicole-scherzinger/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "telegraph--dominic-cavendish.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.telegraph.co.uk/theatre/what-to-see/sunset-boulevard-savoy-theatre-review-nicole-scherzinger/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/sunset-boulevard-review-nicole-scherzinger-jamie-lloyd-b2429138.html",
-          "host": "independent.co.uk",
-          "knownOutletId": "independent",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "independent--alice-saville.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/sunset-boulevard-review-nicole-scherzinger-jamie-lloyd-b2429138.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.timeout.com/london/theatre/sunset-boulevard-1-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout-london--andrzej-lukowski.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.timeout.com/london/theatre/sunset-boulevard-1-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://inews.co.uk/culture/arts/sunset-boulevard-savoy-theatre-review-nicole-scherzinger-2684877",
-          "host": "inews.co.uk",
-          "knownOutletId": "i-paper",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "i-paper--fiona-mountford.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://inews.co.uk/culture/arts/sunset-boulevard-savoy-theatre-review-nicole-scherzinger-2684877"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.express.co.uk/entertainment/theatre/1823096/sunset-boulevard-savoy-theatre-review",
-          "host": "express.co.uk",
-          "knownOutletId": "sunday-express",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "express-uk--neil-norman.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.express.co.uk/entertainment/theatre/1823096/sunset-boulevard-savoy-theatre-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/sunset-boulevard-at-the-savoy-theatre-review-ready-for-her-close-up-nicole-scherzinger-smashes-it-b1113277.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "standard--nick-curtis.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.standard.co.uk/culture/theatre/sunset-boulevard-at-the-savoy-theatre-review-ready-for-her-close-up-nicole-scherzinger-smashes-it-b1113277.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012"
-            }
-          ],
-          "reverify": false
-        },
-        {
           "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=IWDEA6",
           "host": "lightingandsoundamerica.com",
           "knownOutletId": "lighting-and-sound-america",
@@ -467693,6 +467079,37 @@
           "listingDate": "2024-12-11",
           "listingSource": "show-score",
           "reverify": false
+        },
+        {
+          "url": "https://www.cityam.com/sunset-boulevard-review-nicole-scherzinger-roars-but-its-more-star-than-substance/",
+          "host": "cityam.com",
+          "knownOutletId": "city-am",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "city-am--adam-bloodworth.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.cityam.com/sunset-boulevard-review-nicole-scherzinger-roars-but-its-more-star-than-substance/"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2023-10-13",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -467702,17 +467119,9 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 917,
+        "count": 1,
         "byReason": {
-          "non-review-host": 95,
-          "not-http-url": 154,
-          "aggregator-internal-nav": 536,
-          "aggregator-section-root": 16,
-          "non-stage-review": 2,
-          "podcast-episode": 24,
-          "production-database-listing": 85,
-          "bare-host": 1,
-          "roundup-page": 4
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [
@@ -467724,117 +467133,8 @@
           "reason": "same outlet \"pages-on-stages\" already held at pagesonstages.com; pagesonstages.wordpress.com is a registered alias of it"
         }
       ],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/reviews-what-did-critics-think-of-sunset-boulevard-at-the-kennedy-center",
-          "publishDate": "2023-02-04"
-        },
-        {
-          "url": "https://playbill.com/article/reviews-do-critics-think-australias-sarah-brightman-led-sunset-boulevard-is-ready-for-its-close-up",
-          "publishDate": "2024-05-30"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Nicole-Schezinger-Stars-In-SUNSET-BOULEVARD-20231012",
-          "publishDate": "2023-10-12"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.washingtonpost.com/theater-dance/2023/02/03/sunset-boulevard-webber-kennedy-center/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.jwire.com.au/sunset-boulevard/",
-          "host": "jwire.com.au",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://limelight-arts.com.au/reviews/sunset-boulevard-opera-australia-gwb-entertainment/",
-          "host": "limelight-arts.com.au",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.noise11.com/news/sarah-brightman-makes-a-stunning-return-to-stage-in-melbourne-for-sunset-boulevard-review-20240530",
-          "host": "noise11.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://scenestr.com.au/arts/review-sunset-boulevard-princess-theatre-melbourne-20240530",
-          "host": "scenestr.com.au",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2023/10/13/theater/nicole-scherzinger-sunset-boulevard.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2023/11/30/sunset-boulevard-scherzinger-jamie-lloyd/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2023/oct/12/sunset-boulevard-review-nicole-scherzinger-jamie-lloyd-savoy-theatre",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://theatreweekly.com/review-sunset-boulevard-at-the-savoy-theatre/",
-          "host": "theatreweekly.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.gaytimes.co.uk/originals/nicole-scherzinger-stars-in-radical-revival-of-sunset-boulevard-review/",
-          "host": "gaytimes.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://theartsdesk.com/theatre/sunset-boulevard-savoy-theatre-review-nicole-scherzinger-stuns-exceptional-production",
-          "host": "theartsdesk.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/sunset-boulevard-review-savoy-theatre",
-          "host": "londontheatre.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://bnn.network/arts/nicole-scherzinger-soars-in-sunset-boulevard-revival/",
-          "host": "bnn.network",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -467847,32 +467147,8 @@
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://variety.com/2024/legit/reviews/sunset-boulevard-review-nicole-scherzinger-broadway-1236181291/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://www.usatoday.com/story/entertainment/music/2024/10/20/sunset-boulevard-broadway-review/75554784007/",
-            "outletId": "usatoday.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://nypost.com/2024/10/20/entertainment/sunset-boulevard-review-nicole-scherzinger-stuns-in-scorching-brilliant-broadway-revival/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://ew.com/sunset-boulevard-review-nicole-scherzinger-leads-stunning-2024-revival-8731170",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://observer.com/2024/10/review-andrew-lloyd-webbers-sunset-boulevard-ready-for-its-uhd-4k-close-up/",
-            "outletId": "observer.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/sunset-boulevard-broadway-review-nicole-scherzinger",
+            "outletId": "newyorktheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
@@ -467881,48 +467157,6 @@
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://www.amny.com/entertainment/broadway/sunset-boulevard-revival-nicole-scherzinger-review/",
-            "outletId": "amny.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.nysun.com/article/with-a-remarkably-intense-performance-nicole-scherzinger-brings-to-life-the-fictional-star-at-the-center-of-sunset-boulevard-norma-desmond",
-            "outletId": "nysun.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/sunset-boulevard-broadway-review-nicole-scherzinger",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://culturesauce.com/2024/10/20/sunset-boulevard-broadway-review-nicole-scherzinger-jamie-lloyd/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Sunset-Boulevard/1258",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.attitude.co.uk/culture/sunset-boulevard-review-449951/",
-            "outletId": "attitude.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.cityam.com/sunset-boulevard-review-nicole-scherzinger-roars-but-its-more-star-than-substance/",
-            "outletId": "cityam.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
           {
             "url": "https://www.vulture.com/article/theater-review-nicole-scherzinger-sunset-blvd-broadway.html",
@@ -467937,14 +467171,32 @@
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
+            "url": "https://variety.com/2024/legit/reviews/sunset-boulevard-review-nicole-scherzinger-broadway-1236181291/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
             "url": "https://www.hollywoodreporter.com/lifestyle/arts/sunset-blvd-broadway-review-nicole-scherzinger-andrew-lloyd-webber-jamie-lloyd-1236038232/",
             "outletId": "hollywoodreporter.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
+            "url": "https://observer.com/2024/10/review-andrew-lloyd-webbers-sunset-boulevard-ready-for-its-uhd-4k-close-up/",
+            "outletId": "observer.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
             "url": "https://www.washingtonpost.com/entertainment/theater/2024/10/20/nicole-scherzinger-sunset-blvd-review/",
             "outletId": "washingtonpost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
+            "url": "https://ew.com/sunset-boulevard-review-nicole-scherzinger-leads-stunning-2024-revival-8731170",
+            "outletId": "ew.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
@@ -467979,6 +467231,12 @@
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
+            "url": "https://culturesauce.com/2024/10/20/sunset-boulevard-broadway-review-nicole-scherzinger-jamie-lloyd/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
             "url": "https://pagesonstages.wordpress.com/2024/10/31/sunset-blvd/",
             "outletId": "pagesonstages.wordpress.com",
             "state": "live",
@@ -467989,6 +467247,36 @@
             "outletId": "interestedbystander.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
+            "url": "https://www.usatoday.com/story/entertainment/music/2024/10/20/sunset-boulevard-broadway-review/75554784007/",
+            "outletId": "usatoday.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://nypost.com/2024/10/20/entertainment/sunset-boulevard-review-nicole-scherzinger-stuns-in-scorching-brilliant-broadway-revival/",
+            "outletId": "nypost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://www.amny.com/entertainment/broadway/sunset-boulevard-revival-nicole-scherzinger-review/",
+            "outletId": "amny.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://www.nysun.com/article/with-a-remarkably-intense-performance-nicole-scherzinger-brings-to-life-the-fictional-star-at-the-center-of-sunset-boulevard-norma-desmond",
+            "outletId": "nysun.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Sunset-Boulevard/1258",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
           }
         ],
         "censusSchema": 4,
@@ -468004,10 +467292,10 @@
             "reason": "live-in-reviews"
           }
         ],
-        "liveCount": 25,
-        "candidateCount": 25
+        "liveCount": 23,
+        "candidateCount": 23
       },
-      "computedAt": "2026-11-29T04:43:46.383Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "sunset-boulevard-west-end-2023",
@@ -481957,11 +481245,11 @@
       "previewsStartDate": "2026-12-11",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://oazis.app/en/event/the-animals-come-to-the-table-london",
         "https://oazis.app/en/event/the-animals-come-to-the-table-sam-wanamaker-playhouse-what",
         "https://www.bestoftheatre.co.uk/blog/post/annette-badland-finbar-lynch-the-animals-come-to-the-table",
+        "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table",
         "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
-        "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table"
+        "https://oazis.app/en/event/the-animals-come-to-the-table-london"
       ],
       "dirFiles": 1,
       "dirClean": 0,
@@ -481980,9 +481268,9 @@
           ]
         },
         {
-          "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
-          "host": "hitthetheatre.co.uk",
-          "knownOutletId": null,
+          "url": "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
           "serpCensus": true,
           "sources": [
             {
@@ -481992,9 +481280,9 @@
           ]
         },
         {
-          "url": "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
+          "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
+          "host": "hitthetheatre.co.uk",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -482093,8 +481381,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -482124,7 +481412,7 @@
             "geo": "gb",
             "ok": true,
             "results": 3,
-            "accepted": 1,
+            "accepted": 2,
             "error": null
           },
           {
@@ -482133,7 +481421,7 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           }
@@ -482144,12 +481432,9 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 5,
         "byReason": {
-          "non-review-host": 4,
-          "news-article": 1,
-          "ticketing-listing": 1,
-          "ticketing-reseller": 2
+          "non-review-host": 5
         }
       },
       "dedupedVariants": [],
@@ -482218,18 +481503,18 @@
             "url": "https://oazis.app/en/event/the-animals-come-to-the-table-sam-wanamaker-playhouse-what"
           },
           {
-            "outletId": "hitthetheatre.co.uk",
-            "outlet": "hitthetheatre.co.uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe"
-          },
-          {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table"
+          },
+          {
+            "outletId": "hitthetheatre.co.uk",
+            "outlet": "hitthetheatre.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe"
           },
           {
             "outletId": "oazis",
@@ -482249,18 +481534,18 @@
             "firstSeenAt": "2026-12-11T19:24:11.129Z"
           },
           {
-            "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
-            "outletId": "hitthetheatre.co.uk",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-11T05:35:44.682Z"
-          },
-          {
             "url": "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-12T10:50:22.554Z"
+          },
+          {
+            "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
+            "outletId": "hitthetheatre.co.uk",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
           {
             "url": "https://oazis.app/en/event/the-animals-come-to-the-table-london",
@@ -482281,7 +481566,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-12T23:58:53.838Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -500767,8 +500052,13 @@
           "venue": "American Irish Historical Society"
         }
       ],
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+      ],
       "aggregatorListedUrls": [
+        "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
+        "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
+        "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "https://talkinbroadway.com/page/ob/12_01_26.html",
         "https://pagesonstages.com/2026/12/01/the-dead-1904/",
         "http://www.nytimes.com/2016/12/08/theater/the-dead-1904-review.html",
@@ -500779,12 +500069,9 @@
         "http://www.theatermania.com/off-broadway/reviews/the-dead-1904_83329.html",
         "https://www.theatermania.com/off-broadway/reviews/a-holiday-party-turns-political-in-the-dead-1904_87180.html",
         "http://www.talkinbroadway.com/page/ob/12_09_16.html",
-        "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
         "http://nystagereview.com/2018/11/29/the-dead-1904-dubliner-sisters-invite-you-to-an-immersive-christmas-dinner/",
-        "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
         "https://stagebuddy.com/theater/theater-review/review-dead-1904",
         "https://cititour.com/NYC_Broadway/The-Dead-1904/924",
-        "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "http://www.northjersey.com/story/entertainment/theater/2016/12/09/theater-review-home-dead/95105558/",
         "https://www.theepochtimes.com/theater-review-the-dead-1904_2377184.html",
         "http://www.adriandimanlig.com/the-hangover-report-irish-reps-immersive-the-dead-1904-gently-and-richly-engages-all-the-senses/",
@@ -500794,12 +500081,11 @@
         "https://noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review-8147d416e517",
         "https://stephenkearley.substack.com/tony-marinelli-reviews-the-dead-1904",
         "https://stephenkearley.substack.com/p/tony-marinelli-reviews-the-dead-1904",
-        "https://www.timeout.com/newyork/theater/the-dead-1904",
-        "https://www.theatermania.com/news/a-holiday-party-turns-political-in-the-dead-1904_87180/",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904",
         "https://pagesonstages.com/2026/12/01/the-dead-1904",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904/",
         "https://www.nysun.com/article/the-dead-1904-is-a-feast-for-all-the-senses",
+        "https://www.theatermania.com/news/a-holiday-party-turns-political-in-the-dead-1904_87180/",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
         "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
@@ -501227,14 +500513,16 @@
           ],
           "sources": [
             {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
             },
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -501259,14 +500547,16 @@
           ],
           "sources": [
             {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
             },
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -501291,125 +500581,42 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.timeout.com/newyork/theater/the-dead-1904"
-            }
-          ],
-          "exclusion": "humanExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         }
       ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Dead, 1904\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Dead, 1904\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Dead, 1904\" review american",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Dead, 1904\" Muldoon review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Dead, 1904 American Irish Historical Society review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Dead, 1904 American Irish Historical Society review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Dead, 1904 American Irish Historical Society review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 283,
         "byReason": {
-          "non-review-host": 8,
-          "aggregator-internal-nav": 2,
-          "roundup-page": 1,
-          "event-listing": 1
+          "non-review-host": 28,
+          "not-http-url": 50,
+          "aggregator-internal-nav": 200,
+          "aggregator-section-root": 4,
+          "podcast-episode": 1
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127",
+          "publishDate": "2024-11-27"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -501549,9 +500756,24 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter",
+          "url": "https://www.theatermania.com/news/a-holiday-party-turns-political-in-the-dead-1904_87180/",
+          "host": "theatermania.com",
+          "outletId": "theatermania",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -501561,94 +500783,79 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json (3635d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json"
         },
         {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter",
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail",
           "provisional": false,
           "ok": false,
           "noop": true,
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "pre-opening-non-review",
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/ is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
-        },
-        {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.theatermania.com/news/a-holiday-party-turns-political-in-the-dead-1904_87180/",
-          "host": "theatermania.com",
-          "outletId": "theatermania"
-        },
-        {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "outletId": "newyorker"
-        },
-        {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail"
+          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         },
         {
           "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
           "host": "didtheylikeit.com",
-          "outletId": "dtli"
+          "outletId": "dtli",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/dtli--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/dtli--unknown.json (3634d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/dtli--unknown.json"
         },
         {
           "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
           "host": "newyorker.com",
-          "outletId": "newyorker"
+          "outletId": "newyorker",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--david-kortava.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json (2900d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json"
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter"
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter"
+        },
+        {
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
         }
       ],
       "censusVerdict": {
@@ -501862,32 +501069,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
-            "host": "nystagereview.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
-            "host": "nystagereview.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-            "host": "culturesauce.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
-            "host": "timeout.com",
-            "reason": "collected-and-excluded"
-          }
-        ],
+        "excluded": [],
         "liveCount": 5,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-12T13:32:39.965Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "the-death-of-meyerhold-regional-2026",
@@ -568118,11 +567304,8 @@
         "https://www.timeout.com/london/theatre/the-snowman-3-review",
         "https://thespyinthestalls.com/2026/11/the-snowman-4",
         "https://valentinedsides.com/2026/11/29/the-snowman-peacock-theatre-review",
-        "https://www.afridiziak.com/reviews/the-snowman-sadlers-wells-peacock-theatre/",
-        "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
         "https://valentinedsides.com/2026/11/29/the-snowman-peacock-theatre-review/",
         "https://www.thereviewshub.com/2026-the-snowman-peacock-theatre-london-2/",
-        "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
         "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
         "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre",
         "https://www.londontheatre1.com/reviews/the-snowman-at-the-peacock-theatre",
@@ -568317,100 +567500,14 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Snowman\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Snowman\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 5,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Snowman\" review peacock",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Snowman Peacock Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Snowman Peacock Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Snowman Peacock Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 10,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 3,
-          "stored-date-before-production": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.afridiziak.com/reviews/the-snowman-sadlers-wells-peacock-theatre/",
-          "host": "afridiziak.com",
-          "knownOutletId": "afridiziak-theatre-news",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-12-02"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-11-19"
-        },
-        {
-          "url": "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
-          "host": "timewellspentmag.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-11-23"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -568438,9 +567535,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.abundantart.net/review/the-snowman-sadlers-wells-review",
-          "host": "abundantart.net",
-          "outletId": "abundantart",
+          "url": "https://www.voicemag.uk/review/the-snowman-at-the-peacock-theatre",
+          "host": "voicemag.uk",
+          "outletId": "voice-magazine",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -568450,7 +567547,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=abundantart.net): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         },
         {
           "url": "https://www.theguardian.com/oct/the-snowman-reboot-raging-bull-hot-santa",
@@ -568465,7 +567562,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.islingtontribune.co.uk/article/review-the-snowman-at-peacock-theatre",
@@ -568510,14 +567607,14 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.voicemag.uk/review/the-snowman-at-the-peacock-theatre",
-          "host": "voicemag.uk",
-          "outletId": "voice-magazine"
+          "url": "https://www.abundantart.net/review/the-snowman-sadlers-wells-review",
+          "host": "abundantart.net",
+          "outletId": "abundantart"
         }
       ],
       "censusVerdict": {
@@ -568722,27 +567819,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.afridiziak.com/reviews/the-snowman-sadlers-wells-peacock-theatre/",
-            "host": "afridiziak.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
-            "host": "timewellspentmag.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 11,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-12T13:32:39.965Z"
+      "computedAt": "2026-12-13T08:56:53.603Z"
     },
     {
       "showId": "the-sound-inside-2019",
@@ -633315,27 +632396,26 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-13T06:22:52.977Z",
+    "at": "2026-12-13T08:56:53.602Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "samson-et-dalila-off-broadway-2026",
-      "she-loves-me-regional-2026",
-      "peter-pan-off-west-end-2026"
+      "the-dead-1904-off-broadway-2026",
+      "the-snowman-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-hills-of-california-2024"
+      "sunset-boulevard-2024"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
       "showId": "church-hurt-regional-2026",
       "computedAt": "2026-11-29T01:38:47.351Z",
-      "ageHours": 340.3
+      "ageHours": 342.9
     },
     "oldestDueRowAfterRun": {
       "showId": "church-hurt-regional-2026",
       "computedAt": "2026-11-29T01:38:47.351Z",
-      "ageHours": 340.7
+      "ageHours": 343.3
     }
   }
 }
