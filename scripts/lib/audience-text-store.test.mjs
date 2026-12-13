@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const store = require('./audience-text-store.js');
 const { theatrTextPlan, collectTheatrText, orderForText, textBudgetMs } = require('./theatr-comments.js');
-const { selectShows, oldestFirst, describeFields, collectBroadwayCom, collectMezzanine, mezzanineWhere } = require('../collect-audience-text.js');
+const { selectShows, oldestFirst, describeFields, collectBroadwayCom, collectMezzanine, mezzanineWhere, showScoreJSON } = require('../collect-audience-text.js');
 
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
@@ -371,4 +371,16 @@ test('Mezzanine: a walk cut short by an error keeps what is stored', async (t) =
   fail = true;
   await collectMezzanine({ id: 'z-2026' }, ctx);
   assert.equal(store.readShowText(dir, 'mezzanine', 'z-2026').count, 101, 'partial walk must not delete');
+});
+
+test('Show Score: 204 (no reviews yet) is an empty page, not a trip through the paid chain', async () => {
+  let fellBack = 0;
+  const fallback = async () => { fellBack++; return { reviews: [{ id: 'x' }] }; };
+  assert.deepEqual(await showScoreJSON('u', { get: async () => ({ status: 204, body: '' }), fallback }), { reviews: [], totalCount: 0 });
+  assert.deepEqual(await showScoreJSON('u', { get: async () => ({ status: 200, body: '{"reviews":[],"totalCount":3}' }), fallback }), { reviews: [], totalCount: 3 });
+  assert.equal(fellBack, 0);
+  await showScoreJSON('u', { get: async () => ({ status: 403, body: 'blocked' }), fallback });
+  await showScoreJSON('u', { get: async () => { throw new Error('tls'); }, fallback });
+  await showScoreJSON('u', { get: async () => ({ status: 200, body: '<html>' }), fallback });
+  assert.equal(fellBack, 3);
 });

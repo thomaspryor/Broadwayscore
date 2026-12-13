@@ -74,6 +74,30 @@ function oldestFirst(items, fetchedAtOf) {
 }
 
 // ---- Show Score: public /api/v2/trusted_reviews, newest first ----
+// The API answers 204 No Content for a show with no reviews yet. The scraper chain treats that
+// as a failure and walks every paid tier, so ask directly first and only fall back on a real error.
+function directGet(url, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const req = require('https').get(url, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; BroadwayScorecard/1.0)' }, timeout: timeoutMs }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => resolve({ status: res.statusCode, body }));
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
+async function showScoreJSON(url, { get = directGet, fallback } = {}) {
+  try {
+    const r = await get(url);
+    if (r.status === 204) return { reviews: [], totalCount: 0 };
+    if (r.status === 200) return JSON.parse(r.body);
+  } catch { /* direct blocked or bad body: use the scraper chain */ }
+  return fallback(url);
+}
+
 async function collectShowScore(show, ctx) {
   const url = ctx.showScoreUrls[show.id];
   if (!url) return { skipped: 'no Show Score page' };
@@ -93,7 +117,7 @@ async function collectShowScore(show, ctx) {
     fetchPage: async (page) => {
       if (page > 1) await sleep(PAGE_DELAY_MS);
       const api = `https://www.show-score.com/api/v2/trusted_reviews?show_id=${numericId}&page=${page}&per_page=${SHOW_SCORE_PER_PAGE}&sort=newest_first`;
-      const data = await ctx.fetchJSON(api);
+      const data = await (ctx.showScoreJSON || ctx.fetchJSON)(api);
       // A response without a reviews array is an error, never "no more reviews".
       if (!data || !Array.isArray(data.reviews)) throw new Error('Show Score reviews API returned no reviews array');
       return { rows: data.reviews.map(store.normalizeShowScore).filter(Boolean), more: data.reviews.length > 0, total: data.totalCount ?? null };
@@ -251,6 +275,7 @@ async function main() {
   if (scraper) ctx.fetchPage = (url, o = { renderJs: true }) => withTimeout(scraper.fetchPage(url, o), 60000, { message: `fetchPage timeout: ${url}` })
     .then(r => (typeof r === 'string' ? r : (r && (r.content || r.html)) || ''));
   if (scraper) ctx.fetchJSON = (url) => scraper.fetchJSON(url);
+  if (scraper) ctx.showScoreJSON = (url) => showScoreJSON(url, { fallback: ctx.fetchJSON });
   ctx.queryParse = (cls, body) => require('./lib/mezzanine-parse-client').queryParse(cls, body);
 
   let list = selectShows(shows, { scope: opts.scope, only: opts.shows });
@@ -295,4 +320,4 @@ if (require.main === module) {
   main().catch(e => { console.error('Fatal:', e); process.exit(1); });
 }
 
-module.exports = { parseArgs, selectShows, oldestFirst, describeFields, mezzanineWhere, collectShowScore, collectBroadwayCom, collectMezzanine };
+module.exports = { parseArgs, selectShows, oldestFirst, describeFields, mezzanineWhere, collectShowScore, collectBroadwayCom, collectMezzanine, showScoreJSON };
