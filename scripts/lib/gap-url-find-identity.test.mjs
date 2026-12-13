@@ -141,7 +141,7 @@ test('criticAuthorship: curly apostrophes, publication bylines and bare name lin
   assert.equal(gate.criticAuthorship(`By Jesse Green. ${filler}`, 'Green', 'Entertainment Weekly').ok, true);
   assert.equal(gate.criticAuthorship(`'Tarzan' swings\nJesse Green\n${filler}`, 'Green', null).ok, true);
   // a clearly different person still refuses
-  assert.equal(gate.criticAuthorship(`By Jesse Green. ${filler}`, 'Green', 'Vinson Cunningham').ok, false);
+  assert.equal(gate.criticAuthorship(`${filler} Read the review by Jesse Green. ${filler}`, 'Green', 'Vinson Cunningham').ok, false);
 });
 
 test('isGenericCritic reuses the canonical placeholder list', () => {
@@ -157,4 +157,10 @@ test('excerptOnlyQuoted: an ellipsis-led quotation is still a quotation', () => 
 
 test('pageDateRefusal: no openingDate means no pre-opening refusal', () => {
   assert.equal(gate.pageDateRefusal('March 26, 2006', record(), { ...show, openingDate: null }), null);
+});
+
+test('criticAuthorship: an outlet name in the byline slot never blocks a text credit', () => {
+  assert.equal(gate.criticAuthorship(`Review\nBy Arifa Akbar\n${filler}`, 'Akbar', 'The Guardian').ok, true);
+  assert.equal(gate.criticAuthorship(`By Jesse Green. ${filler}`, 'Green', 'Rolling Stone').ok, true);
+  assert.equal(gate.criticAuthorship(`Did senior editor Thom Geier think it swam? ${filler}`, 'Geier', 'Jason Clark').ok, false);
 });

@@ -218,6 +218,7 @@ const NON_PERSON_BYLINE = /\b(?:staff|desk|team|editors?|editorial|news|magazine
 // and how close to the end a sign-off may sit ("-- Joe Dziemianowicz").
 const AUTHOR_CREDIT_HEAD_CHARS = 2500;
 const AUTHOR_SIGNOFF_TAIL_CHARS = 400;
+const OTHER_BYLINE_CREDIT_CHARS = 400;
 
 /**
  * BRO-9267: is the critic the AUTHOR of this page? The page's own byline, when it
@@ -233,13 +234,20 @@ function criticAuthorship(text, surname, pageBylineValue) {
   if (byline && nameWordIn(byline, surname)) return { ok: true, via: `page byline "${byline}"` };
   // Only a byline that is clearly ANOTHER PERSON refuses outright; a publication name
   // ("Entertainment Weekly", "BroadwayWorld") or an odd extraction falls through to the text.
+  // Checked only after the text credits below fail, so an outlet name the lists miss ("The Guardian",
+  // "Rolling Stone") never blocks a page whose text credits the critic.
   const otherPerson = !!byline && PERSON_BYLINE.test(byline) && !NON_PERSON_BYLINE.test(byline);
-  if (otherPerson) return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
   const s = String(text || '');
   const sur = escapeRe(foldName(surname));
   const head = foldName(s.slice(0, AUTHOR_CREDIT_HEAD_CHARS));
   // "by" (or "review by", "words by", "critic:") then up to four name words, the last one the surname.
   const credit = new RegExp(`(?<![a-z0-9])(?:by|critic|reviewer|author)\\s*[:\\-–—]?\\s*(?:[a-z][a-z.'’-]*\\s+){0,4}${sur}(?![a-z0-9])`);
+  // Against a byline naming someone else, only a credit at the very top of the page counts:
+  // a roundup can say "reviewed by <critic>" anywhere in its body.
+  if (otherPerson) {
+    if (credit.test(head.slice(0, OTHER_BYLINE_CREDIT_CHARS))) return { ok: true, via: 'author credit at the top (byline slot held another name)' };
+    return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
+  }
   if (credit.test(head)) return { ok: true, via: 'author credit in text' };
   // A bare name line ("Jesse Green" on its own line under the headline).
   const nameLine = new RegExp(`^(?:[a-z][a-z.'-]*\\s+){0,3}${sur}\\s*$`);
@@ -251,6 +259,7 @@ function criticAuthorship(text, surname, pageBylineValue) {
   if (new RegExp(`${sur}\\s+(?:can be reached|may be reached|can be contacted|is (?:the |a |our )?[a-z ]{0,30}(?:critic|reviewer|writer|editor))`).test(tail)) return { ok: true, via: 'contact line at the foot' };
   const signoff = new RegExp(`(?:^|\\n|[-–—]\\s*)(?:[a-z][a-z.'’-]*\\s+){0,3}${sur}\\s*$`);
   if (signoff.test(tail.trim())) return { ok: true, via: 'sign-off in text' };
+  if (otherPerson) return { ok: false, why: `page byline "${byline}" is not the critic "${surname}"` };
   return { ok: false, why: `critic "${surname}" is named but not credited as the author (no byline, no "By ${surname}" credit)` };
 }
 
