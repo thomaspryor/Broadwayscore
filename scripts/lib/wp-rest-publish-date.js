@@ -13,7 +13,8 @@
  *   - the record is on the page's own host (an archive.org copy rewrites it, so it is skipped),
  *   - the body's postid-N class, when present, names the same post,
  *   - the record's own `link` is the page we fetched (same path), and its id matches.
- * Never a URL-derived date. One free direct JSON call (scraper.fetchJSON tries direct first).
+ * Never a URL-derived date. One free direct request only (fetchPage directOnly): a site
+ * that refuses it is not retried through the paid tiers.
  */
 
 const WP_JSON_LINK_RE = /<link\b[^>]*>/gi;
@@ -67,16 +68,22 @@ function dateFromWpRecord(record, { postId, pageUrl, now = new Date() } = {}) {
   return date;
 }
 
+/** Free direct GET only: never Scrapingdog/ScrapingBee/Bright Data (scraper.fetchJSON falls through to them). */
+async function freeDirectJSON(apiUrl) {
+  const r = await require('./scraper').fetchPage(apiUrl, { directOnly: true, skipVerify: true });
+  return JSON.parse(r.content);
+}
+
 /**
  * @param {string} html  the fetched page
  * @param {string} pageUrl
- * @param {{fetchJSON?: Function, now?: Date}} [opts]
+ * @param {{fetchJSON?: Function, now?: Date}} [opts] fetchJSON(url) -> parsed record (tests inject it)
  * @returns {Promise<string|null>} YYYY-MM-DD, or null (no REST link, mismatch, fetch failure)
  */
 async function wpRestPublishDate(html, pageUrl, { fetchJSON = null, now = new Date() } = {}) {
   const ref = wpRestPostRef(html, pageUrl);
   if (!ref) return null;
-  const get = fetchJSON || require('./scraper').fetchJSON;
+  const get = fetchJSON || freeDirectJSON;
   let record;
   try { record = await get(`${ref.apiUrl}?_fields=id,date,link`); } catch { return null; }
   return dateFromWpRecord(record, { postId: ref.postId, pageUrl, now });

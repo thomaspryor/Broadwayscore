@@ -73,6 +73,8 @@ test('TB title date is not read on other hosts, without a quoted show, or when i
   assert.equal(extractPublishDate(tbHtml(t), 'https://example.com/review.html'), null);
   assert.equal(extractPublishDate(tbHtml('Talkin\' Broadway Regional - Chicago - 12/9/26'), TB_URL), null);
   assert.equal(extractPublishDate(tbHtml('Talkin\' Broadway - "Show" - 2/30/26'), TB_URL), null);
+  // The OB index page shows whatever TB ran last (BRO-4437): its title dates no one review.
+  assert.equal(extractPublishDate(tbHtml(t), 'https://www.talkinbroadway.com/page/ob/index.html'), null);
 });
 
 test('TB "Past Reviews" page (several stacked reviews) is not dated from its title', () => {

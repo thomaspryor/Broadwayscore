@@ -1856,6 +1856,8 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
 /** BRO-8710: the date at the end of a Talkin' Broadway page's one <title>, as YYYY-MM-DD; null otherwise. */
 function talkinBroadwayTitleDate(html, url) {
   if (!/^https?:\/\/(?:www\.)?talkinbroadway\.com\//i.test(String(url || ''))) return null;
+  // Listing pages (/page/ob/index.html shows whatever TB ran last, BRO-4437) date no one review.
+  if (/\/(?:index|past|archive)\.html?(?:[?#].*)?$/i.test(String(url))) return null;
   const titles = [...String(html || '').matchAll(/<title[^>]*>([^<]*)<\/title>/gi)];
   if (titles.length !== 1) return null;
   // A "Past Reviews" page stacks several runs' reviews under one URL (task #1887); its title date is
