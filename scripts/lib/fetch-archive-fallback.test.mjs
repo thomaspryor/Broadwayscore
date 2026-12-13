@@ -81,6 +81,29 @@ test('a proxy miss keeps the ORIGINAL rate_limited error (non-evidence), marked 
   });
 });
 
+// BRO-9244: Dec 13 nightly, 20/24 ARCHIVE rate_limited rows were theguardian.com / womanaroundtown.com, whose CDX IA
+// refuses with 403 "This type of CDX query requires authorization". The proxy relayed it opaquely as SB's HTTP 500, so the
+// row stayed rate_limited (retry forever). Asked transparently, IA's own 403 is the typed blocked route.
+const IA_AUTH_403 = '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>This type of CDX query requires authorization.</p>';
+test('a refused CDX lookup that IA answers 403 "requires authorization" through the proxy is archive_auth_required, not rate_limited', async () => {
+  await withRefusingArchive(async () => {
+    const opts = [];
+    await assert.rejects(FAF.archiveFetch(CDXQ, { fetchViaProxy: async (u, o) => { opts.push(o); return { content: '', status: 403, targetBody: IA_AUTH_403 }; } }), (e) => e.authRequired === true && !e.rateLimited && /archive_auth_required/.test(e.message));
+    assert.equal(opts.length, 1, 'one ask, no retry');
+    assert.equal(opts[0].transparentStatus, true, 'the index lane asks transparently so IA\'s own status comes back');
+    // a relayed non-auth target status is still a proxy miss: the ORIGINAL rate_limited error stands
+    await assert.rejects(FAF.archiveFetch(CDXQ, { fetchViaProxy: async () => ({ content: '', status: 503, targetBody: 'Service Unavailable' }) }), (e) => e.rateLimited === true && e.proxyTried === true);
+    // the ARCHIVE strategy turns it into the route-exhaustion reason, not the retry-forever one
+    const GS = require('./gap-strategies.js');
+    const RE = require('./gap-route-exhaustion.js');
+    const deps = { ...GS.defaultDeps(), listCaptureTimestamps: (url, o) => FAF.listCaptureTimestamps(url, { ...o, fetchJson: async (u) => { const r = await FAF.archiveFetch(u, { fetchViaProxy: async () => ({ content: '', status: 403, targetBody: IA_AUTH_403 }) }); return JSON.parse(await r.text()); } }) };
+    const out = await GS.archive({ url: 'https://www.theguardian.com/stage/jun/torch-song-trilogy-review' }, deps);
+    assert.equal(out.outcome, 'non_evidence');
+    assert.match(out.reason, /^archive_unavailable: archive_auth_required\b/);
+    assert.ok(RE.ARCHIVE_REFUSED_RE.test(out.reason), 'route exhaustion counts it as a refused archive route');
+  });
+});
+
 test('an exact index lookup relayed with IA\'s upstream_error auth envelope is archive_auth_required, never rows', async () => {
   await withRefusingArchive(async () => {
     const env = '{"code":"upstream_error","message":"status_code=403"}';

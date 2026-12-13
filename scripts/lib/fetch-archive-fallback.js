@@ -76,7 +76,7 @@ async function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers, fetchViaPr
     let body;
     try {
       body = await RL.proxyIndexFetch(u, e, { host: snap ? RL.WAYBACK_SNAPSHOT_LANE : RL.WAYBACK, timeoutMs: Math.min(timeoutMs, 45000), fetchViaProxy: fetchViaProxy || ((x, o) => require('./scraper').fetchWithScrapingBee(x, o)) });
-    } catch (_) { e.proxyTried = true; throw e; }
+    } catch (pe) { if (pe && pe.authRequired) throw pe; e.proxyTried = true; throw e; } // BRO-9244: IA's auth refusal is the answer
     // Ship-check: an empty relayed body is not IA's empty answer (output=json answers "[]"), and a short body or the
     // Wayback chrome on an id_/raw read is IA's error page: both stay the original non-evidence error, never "no capture".
     if (!String(body).trim() || (snap && (String(body).length < 500 || WAYBACK_ERROR_PAGE_RE.test(String(body).slice(0, 4000))))) { e.proxyTried = true; throw e; }

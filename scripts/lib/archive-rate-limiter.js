@@ -357,12 +357,13 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   let got;
   try {
     // BRO-9196: ScrapingBee answers an occasional HTTP 500 that it does not bill; ask once more. Wayback lanes only: on the
+    // (BRO-9244: with transparentStatus a relayed target status resolves as an answer, so errStatus 500 is SB's own.)
     // Common Crawl lane transparentStatus passes the target's own status through, so a 500 there may be the origin's and
     // billed. The retry takes its own cap slot (the spend guard sees every request) and is dropped when no slot or time is left.
     const startedAt = now();
     for (let tryNo = 0; tryNo < 2; tryNo++) {
       let errStatus = null;
-      got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; }, onSbError: (err) => { errStatus = err && err.statusCode; } }), timedOut]);
+      got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc || host === WAYBACK ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; }, onSbError: (err) => { errStatus = err && err.statusCode; } }), timedOut]);
       if (tryNo === 0) reached = !skipped;
       if (got || skipped || isCc || errStatus !== 500 || tryNo === 1 || timeoutMs - (now() - startedAt) < PROXY_MIN_MS) break;
       const b2 = await takeProxyBudget(host, { now, dir, env }).catch(() => ({ ok: false }));
@@ -378,6 +379,14 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
     if (!/no captures found/i.test(String(got.notFoundBody || '')) || /collinfo\.json/.test(String(url))) throw Object.assign(charged('proxy 404 without "No Captures" (not an empty answer)'), { noRetry: true });
     logUse();
     const e = new Error('HTTP 404 (No Captures, via proxy)'); e.status = 404; e.ccNoCaptures = true; e.proxyCharged = true; throw e;
+  }
+  // BRO-9244: the Wayback index lane asks with transparentStatus, so IA's own 403 "This type of CDX query requires
+  // authorization" comes back as an answer (opaque mode relayed it as SB's uncharged HTTP 500, and the caller kept the
+  // direct rate_limited error: 20/24 of the Dec 13 nightly's ARCHIVE rate_limited rows were theguardian.com and
+  // womanaroundtown.com, whose CDX IA refuses without auth). The typed archive_auth_required error is a blocked route.
+  if (host === WAYBACK && got && got.status != null && got.status !== 200) {
+    const AC = require('./archive-cdx');
+    if (AC.classifyArchiveResponse(got.status, got.targetBody)) { logUse(); throw Object.assign(AC.authRequiredError(url), { proxyCharged: true, noRetry: true }); }
   }
   if (!got || typeof got.content !== 'string' || (got.status != null && got.status !== 200)) throw charged('proxy returned nothing');
   logUse();

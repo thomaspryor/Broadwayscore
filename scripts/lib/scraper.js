@@ -412,6 +412,15 @@ function setRegistryDomainAliases(aliases) {
 const _envTopUp = readEnvKeys(['BRIGHTDATA_TOKEN', 'BRIGHTDATA_ZONE', 'SCRAPINGBEE_API_KEY']);
 const BRIGHTDATA_TOKEN = process.env.BRIGHTDATA_TOKEN || _envTopUp.BRIGHTDATA_TOKEN;
 const BRIGHTDATA_ZONE = process.env.BRIGHTDATA_ZONE || _envTopUp.BRIGHTDATA_ZONE || 'web_unlocker2';
+/**
+ * BRO-9244: true when a transparent_status_code ScrapingBee response is the TARGET's own non-200 (SB stamps
+ * spb-initial-status-code on every relayed answer and leaves it off its own errors). Pure.
+ */
+function isTransparentTargetStatus(options, statusCode, headers) {
+  if (!options || !options.transparentStatus || statusCode === 200) return false;
+  const h = headers && headers['spb-initial-status-code'];
+  return h != null && String(h).trim() === String(statusCode);
+}
 const SCRAPINGBEE_KEY = scrapingBeeKey(process.env, _envTopUp.SCRAPINGBEE_API_KEY); // BRO-8330: '' when SCRAPINGBEE_DISABLED=1, also blocks the .env top-up
 
 // Scrapingdog — cheap tier inserted AHEAD of Bright Data. BD Web Unlocker is
@@ -1114,6 +1123,11 @@ async function fetchWithScrapingBee(url, options = {}) {
             resolve(data);
           } else if (options.transparentStatus && res.statusCode === 404) {
             resolve({ notFound: true, body: data }); // BRO-9097: the body says WHY (CC "No Captures" vs a bad collection path)
+          } else if (isTransparentTargetStatus(options, res.statusCode, res.headers)) {
+            // BRO-9244: the TARGET's own non-200 (SB stamps spb-initial-status-code on a relayed answer; its own errors
+            // carry none). An answer, not an SB failure: no breaker trip (a relayed IA 403 read as SB's plan 403 would
+            // stop SB for the whole process), and the caller reads the body (IA's "requires authorization").
+            resolve({ targetStatus: res.statusCode, body: data });
           } else {
             const err = new Error(`ScrapingBee HTTP ${res.statusCode}: ${data.slice(0, 200)}`);
             err.statusCode = res.statusCode;
@@ -1128,6 +1142,7 @@ async function fetchWithScrapingBee(url, options = {}) {
     sbHostCooldown.record(url, true);
     recordSbCall({ url, fn: sbMode, success: true, status: 200, credits: creditCost, fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - startedAt });
     if (response && response.notFound) return { content: '', status: 404, notFoundBody: String(response.body || ''), format: 'html', source: 'scrapingbee' };
+    if (response && response.targetStatus) return { content: '', status: response.targetStatus, targetBody: String(response.body || ''), format: 'html', source: 'scrapingbee' };
     return {
       content: response,
       format: 'html',
@@ -2611,6 +2626,7 @@ function recordUrlMismatch(requestedUrl, actualUrl, source, hostname) {
 
 module.exports = {
   effectiveDomainSkips,
+  isTransparentTargetStatus,
   fetchPage,
   pageChainOrder,
   freeTiersForUrl,

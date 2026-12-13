@@ -404,7 +404,7 @@ function defaultDeps() {
         if (e.rateLimited && RL.proxyLaneApplies(url, { priority })) {
           let body;
           // proxyTried: fetchIndexWithRetry does not retry it (a retry would pay the proxy again for the same miss).
-          try { body = await RL.proxyIndexFetch(url, e, { timeoutMs, fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }); } catch (_) { e.proxyTried = true; throw e; }
+          try { body = await RL.proxyIndexFetch(url, e, { timeoutMs, fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }); } catch (pe) { if (pe && pe.authRequired) throw pe; e.proxyTried = true; throw e; } // BRO-9244
           if (AC.classifyArchiveResponse(200, body)) throw AC.authRequiredError(url);
           return body;
         }

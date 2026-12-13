@@ -363,3 +363,33 @@ test('lane tag sanitizes, and a tag that sanitizes to empty uses the shared coun
   assert.equal(RL.proxyBudgetKey('web.archive.org', {}), 'web.archive.org.proxy');
   assert.equal(RL.proxyBudgetKey('web.archive.org', { ARCHIVE_PROXY_LANE_TAG: 'nightly' }), 'web.archive.org.nightly.proxy');
 });
+
+// BRO-9244: a transparent ScrapingBee answer carrying spb-initial-status-code is the TARGET's status (an answer, no SB
+// breaker trip); SB's own errors carry no such header and stay errors.
+test('isTransparentTargetStatus: only a relayed target non-200 in transparent mode', () => {
+  const { isTransparentTargetStatus: f } = require('./scraper.js');
+  assert.equal(f({ transparentStatus: true }, 403, { 'spb-initial-status-code': '403' }), true);
+  assert.equal(f({ transparentStatus: true }, 500, {}), false, "SB's own 500 (no header) stays an SB error");
+  assert.equal(f({ transparentStatus: true }, 500, { 'spb-initial-status-code': '403' }), false, 'mismatched header is not a relay');
+  assert.equal(f({}, 403, { 'spb-initial-status-code': '403' }), false, 'opaque mode never resolves a non-200');
+  assert.equal(f({ transparentStatus: true }, 200, { 'spb-initial-status-code': '200' }), false);
+});
+
+test('Wayback index proxy: IA 403 auth body is archive_auth_required (charged, no retry); CC and snapshot lanes unchanged', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const env = { ARCHIVE_RATE_DIR: dir, ARCHIVE_PROXY_DAILY_CAP: '5' };
+    const body = '<title>403 Forbidden</title><p>This type of CDX query requires authorization.</p>';
+    const asked = [];
+    await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=x&output=json', new Error('rate_limited: q'), { dir, env, timeoutMs: 10000, fetchViaProxy: async (u, o) => { asked.push(o); return { content: '', status: 403, targetBody: body }; } }),
+      (e) => e.authRequired === true && e.proxyCharged === true && e.noRetry === true);
+    assert.equal(asked.length, 1);
+    assert.equal(asked[0].transparentStatus, true);
+    // a non-auth 403 stays a plain proxy miss
+    await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=y&output=json', new Error('rl'), { dir, env, timeoutMs: 10000, fetchViaProxy: async () => ({ content: '', status: 403, targetBody: 'Forbidden' }) }), (e) => e.kind === 'proxy_unavailable' && !e.authRequired);
+    // the snapshot lane still asks opaquely
+    const snapAsked = [];
+    await RL.proxyIndexFetch('https://web.archive.org/web/20100101000000/https://x.test/a', new Error('rl'), { dir, env: { ...env, ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '5' }, host: RL.WAYBACK_SNAPSHOT_LANE, timeoutMs: 10000, fetchViaProxy: async (u, o) => { snapAsked.push(o); return { content: 'x'.repeat(600), status: 200 }; } });
+    assert.equal(snapAsked[0].transparentStatus, undefined);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
