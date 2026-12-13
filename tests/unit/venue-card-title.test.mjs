@@ -96,3 +96,18 @@ test('image link and text link to the same show make one row, titled from the he
 test('unshout keeps vowelless acronyms in capitals', () => {
   assert.equal(unshout('MJ THE MUSICAL'), 'MJ the Musical');
 });
+
+test('a short-slug headingless card cannot take a longer neighbour heading that contains its word (Gemini review)', () => {
+  const html = `<ul><li><article><h3>Hamlet: The Workshop</h3><a href="/events/hamlet-the-workshop/">Book</a></article></li>
+    <li><article><h3>Other Show</h3><a href="/events/other-show/">Book</a></article></li>
+    <li><article><a href="/events/hamlet/"><img alt=""></a></article></li></ul>`;
+  const doc = new JSDOM(html).window.document;
+  assert.equal(cardHeadingTitle(doc.querySelector('a[href="/events/hamlet/"]')), null);
+});
+
+test('a #fragment link listed first does not hide the canonical show link (Gemini review)', () => {
+  const html = `<html><body><article><h3>Mojo</h3>
+    <a href="https://parktheatre.co.uk/events/mojo/#event-instances">Dates</a>
+    <a href="https://parktheatre.co.uk/events/mojo/">More</a></article>${PAD}</body></html>`;
+  assert.deepEqual(parseVenueListingPage(park, html).map(r => r.title), ['Mojo']);
+});

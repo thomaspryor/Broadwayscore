@@ -1688,7 +1688,7 @@ function parseVenueListingPage(venue, html) {
   // heading-titled one.
   if (venue.titleFromSlug) {
     const byHref = new Map();
-    for (const link of links) {
+    for (const link of links.filter(l => venue.linkPattern.test(l.getAttribute('href') || ''))) {
       const key = (link.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '');
       const prev = byHref.get(key);
       if (!prev || (!cardHeadingTitle(prev, venue.titleSelector) && cardHeadingTitle(link, venue.titleSelector))) byHref.set(key, link);

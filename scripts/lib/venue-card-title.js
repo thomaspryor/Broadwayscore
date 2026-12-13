@@ -101,7 +101,7 @@ function cardHeadingTitle(link, titleSelector) {
       if (frac < 0.5 || claimedByAnother(node, texts[0], frac)) return null;
       return unshout(texts[0]);
     }
-    const full = texts.filter(t => coverage(t) === tokens.length);
+    const full = texts.filter(t => coverage(t) === tokens.length && !claimedByAnother(node, t, 1 - 1e-9));
     return full.length ? unshout(full[0]) : null;
   }
   return null;
