@@ -29,6 +29,8 @@ import { requestWithRefusalRetry, REFUSAL_RETRY_EXCERPT_CHARS } from './lib/crit
 // cancelling each other (56 of 58 lost on 2026-10-04).
 import { parseShowListArg, describeShowFilter } from './lib/parse-show-list-arg.js';
 import reviewNormalization from './lib/review-normalization.js';
+import stripMd from './lib/strip-inline-markdown.js';
+const { stripInlineMarkdown } = stripMd;
 const { normalizeOutlet } = reviewNormalization;
 
 const __filename = fileURLToPath(import.meta.url);
@@ -451,6 +453,9 @@ Write only the concise consensus (max 280 chars), nothing else.`;
       }
 
       // Layer 5b: Output validation — length check (> 280 chars = too long)
+      // Titles come back as *Title* markdown; readers that don't strip (email,
+      // iOS app JSON) render the asterisks literally. Store plain text.
+      consensus = stripInlineMarkdown(consensus);
       let finalText = consensus;
       if (consensus.length > 280) {
         console.warn(`  ⚠️  Generated ${consensus.length} chars (max 280) — truncating at sentence boundary`);
