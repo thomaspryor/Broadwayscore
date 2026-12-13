@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:01:40.303Z",
+  "generatedAt": "2026-12-13T01:15:36.117Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -159,10 +159,6 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "british-theatre",
-      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -179,8 +175,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1138,
-  "matchedGaps": 15,
+  "itemsScanned": 1169,
+  "matchedGaps": 16,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -227,6 +223,15 @@
       "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-jack-studio-theatre/",
       "headline": "A Christmas Carol | Jack Studio Theatre",
       "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
