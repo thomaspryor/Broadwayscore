@@ -8809,15 +8809,15 @@
     "hash": "1d91445dff60",
     "verdict": "unsure",
     "flags": {
-      "isValid": false,
-      "truncated": false,
+      "isValid": true,
+      "truncated": true,
       "wrongArticle": false,
-      "wrongProduction": true,
+      "wrongProduction": false,
       "isFilmTv": false,
-      "confidence": "low"
+      "confidence": "medium"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-06T11:25:24.853Z"
+    "at": "2026-12-13T16:23:04.422Z"
   },
   "a-christmas-carol-west-end-2015/variety--matt-trueman.json": {
     "hash": "4d88ccffe1f1",
@@ -24371,7 +24371,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-05T23:31:47.936Z"
+    "at": "2026-12-13T16:23:09.499Z"
   },
   "when-we-have-sufficiently-tortured-each-other-west-end-2019/islington-gazette--bridget-galton.json": {
     "hash": "cb12039b9ed3",
@@ -24497,7 +24497,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-06T11:24:21.980Z"
+    "at": "2026-12-13T16:22:58.447Z"
   },
   "whos-afraid-of-virginia-woolf-west-end-2017/hampstead-highgate-express--marianka-swain.json": {
     "hash": "027e4acdec9c",
@@ -25296,5 +25296,47 @@
     },
     "model": "claude-opus-4-7",
     "at": "2026-12-12T17:25:06.860Z"
+  },
+  "one-day-the-musical-west-end-2026/thestage--tom-wicker.json": {
+    "hash": "c144fa61cde6",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-13T16:22:46.577Z"
+  },
+  "the-goat-or-who-is-sylvia-west-end-2017/thestage--natasha-tripney.json": {
+    "hash": "03d4e1b5d8fe",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-13T16:22:50.755Z"
+  },
+  "the-visit-or-the-old-lady-comes-to-call-west-end-2020/independent--alexandra-pollard.json": {
+    "hash": "6c94f50ce4f5",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-13T16:22:54.139Z"
   }
 }

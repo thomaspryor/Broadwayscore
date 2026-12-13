@@ -1,32 +1,22 @@
 {
-  "updatedAt": "2026-12-12T17:26:07.930Z",
-  "scanned": 5173,
-  "showsWithViolations": 8,
-  "totalViolations": 8,
-  "newSinceLastRun": 1,
-  "newViolationKeys": [
-    "the-christmas-schooner-regional-2026"
-  ],
-  "actionableViolations": 2,
+  "updatedAt": "2026-12-13T16:23:44.224Z",
+  "scanned": 5178,
+  "showsWithViolations": 6,
+  "totalViolations": 6,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
+  "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
-  "openActionableCount": 2,
-  "actionableOpen": {
-    "a-christmas-carol-regional-2026-goodman-theatre": "2026-12-11T18:33:37.992Z",
-    "its-a-wonderful-life-live-in-chicago-regional-2026": "2026-12-11T18:33:37.992Z"
-  },
-  "actionableKeys": [
-    "a-christmas-carol-regional-2026-goodman-theatre",
-    "its-a-wonderful-life-live-in-chicago-regional-2026"
-  ],
+  "openActionableCount": 0,
+  "actionableOpen": {},
+  "actionableKeys": [],
   "violationKeys": [
     "galileo-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
     "its-a-wonderful-life-off-west-end-2026",
-    "a-christmas-carol-regional-2026-goodman-theatre",
-    "its-a-wonderful-life-live-in-chicago-regional-2026",
     "the-christmas-schooner-regional-2026"
   ],
   "hits": [
@@ -46,11 +36,11 @@
       "showId": "matthew-bournes-cinderella-off-west-end-2026",
       "title": "Matthew Bourne's Cinderella",
       "openingDate": "2026-12-01",
-      "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,
-          "mentionCount": 3
+          "mentionCount": 4
         }
       ]
     },
@@ -87,30 +77,6 @@
         {
           "titleMatch": false,
           "mentionCount": 3
-        }
-      ]
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-23",
-      "message": "a-christmas-carol-regional-2026-goodman-theatre shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": true,
-          "mentionCount": 0
-        }
-      ]
-    },
-    {
-      "showId": "its-a-wonderful-life-live-in-chicago-regional-2026",
-      "title": "It's A Wonderful Life Live in Chicago",
-      "openingDate": "2026-12-02",
-      "message": "its-a-wonderful-life-live-in-chicago-regional-2026 shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": true,
-          "mentionCount": 0
         }
       ]
     },

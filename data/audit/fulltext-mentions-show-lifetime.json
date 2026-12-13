@@ -1,10 +1,14 @@
 {
-  "updatedAt": "2026-12-12T17:24:26.588Z",
-  "scanned": 5173,
-  "showsWithViolations": 508,
+  "updatedAt": "2026-12-13T16:22:17.391Z",
+  "scanned": 5178,
+  "showsWithViolations": 509,
   "totalViolations": 688,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "newSinceLastRun": 3,
+  "newViolationKeys": [
+    "brief-encounter-2010::newyorker--uncredited.json",
+    "bakersfield-mist-west-end-2014::whatsonstage--michael-coveney.json",
+    "sons-of-the-prophet-off-broadway-2011::backstage--david-sheward.json"
+  ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -142,7 +146,6 @@
     "catch-me-if-you-can-2011::wsj--terry-teachout.json",
     "how-to-succeed-in-business-without-really-trying-2011::nydailynews--joe-dziemianowicz.json",
     "how-to-succeed-in-business-without-really-trying-2011::nytheatre--david-gordon.json",
-    "how-to-succeed-in-business-without-really-trying-2011::usatoday--elysa-gardner.json",
     "ghetto-klown-2011::scheckontheater--frank-scheck.json",
     "good-people-2011::backstage--erik-haagensen.json",
     "the-importance-of-being-earnest-2011::hollywood-reporter--david-rooney.json",
@@ -151,9 +154,8 @@
     "driving-miss-daisy-2010::sfgate--mark-kennedy.json",
     "la-bete-2010::hollywood-reporter--david-rooney.json",
     "a-life-in-the-theatre-2010::bloomberg--john-simon.json",
-    "everyday-rapture-2010::backstage--david-sheward.json",
+    "brief-encounter-2010::newyorker--uncredited.json",
     "everyday-rapture-2010::ew--thom-geier.json",
-    "collected-stories-2010::backstage--david-sheward.json",
     "collected-stories-2010::bloomberg--jeremy-gerard.json",
     "collected-stories-2010::variety--charles-isherwood.json",
     "enron-2010::bloomberg--john-simon.json",
@@ -569,6 +571,7 @@
     "the-weir-west-end-2014::observer--emma-john.json",
     "fatal-attraction-west-end-2014::whatsonstage--michael-coveney.json",
     "bakersfield-mist-west-end-2014::guardian--michael-billington.json",
+    "bakersfield-mist-west-end-2014::whatsonstage--michael-coveney.json",
     "the-importance-of-being-earnest-west-end-2014::guardian--michael-billington.json",
     "daytona-west-end-2014::guardian--unknown.json",
     "daytona-west-end-2014::whatsonstage--unknown.json",
@@ -707,6 +710,7 @@
     "maiden-voyage-off-west-end-2025::guardian--unknown.json",
     "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json",
     "interview-off-west-end-2025::thestage--dave-fargnoli.json",
+    "sons-of-the-prophet-off-broadway-2011::backstage--david-sheward.json",
     "sons-of-the-prophet-off-broadway-2011::northjerseycom--robert-feldberg.json",
     "sons-of-the-prophet-off-broadway-2011::ny1--roma-torre.json",
     "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json"
@@ -3388,7 +3392,7 @@
       "showId": "how-to-succeed-in-business-without-really-trying-2011",
       "title": "How to Succeed in Business Without Really Trying",
       "openingDate": "2011-03-27",
-      "message": "nydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'How to Succeed in Business Without Really Trying' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/03/28/2011-03-28_how_to_succeed_in_business_without_really_trying_review_daniel_radcliffe_doesnt_.html?r=entertainment\nnytheatre/David Gordon (nytheatre--david-gordon.json) SHIPPED but fullText never mentions 'How to Succeed in Business Without Really Trying' (807 chars): https://www.nytheatre.com/showpage.aspx?s=howt10804\nusatoday/Elysa Gardner (usatoday--elysa-gardner.json) SHIPPED but fullText never mentions 'How to Succeed in Business Without Really Trying' (303 chars): http://www.usatoday.com/life/theater/reviews/2011-03-28-succeed28_ST_N.htm?csp=34life&utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+usatoday-LifeTopStories+%28Life+-+Top+Stories%29\n⚠️  newsday/Linda Winer (newsday--linda-winer.json) also too short to assess (0 chars): http://www.newsday.com/entertainment/theater/daniel-radcliffe-knows-how-to-succeed-1.2785641",
+      "message": "nydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'How to Succeed in Business Without Really Trying' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/03/28/2011-03-28_how_to_succeed_in_business_without_really_trying_review_daniel_radcliffe_doesnt_.html?r=entertainment\nnytheatre/David Gordon (nytheatre--david-gordon.json) SHIPPED but fullText never mentions 'How to Succeed in Business Without Really Trying' (807 chars): https://www.nytheatre.com/showpage.aspx?s=howt10804\n⚠️  newsday/Linda Winer (newsday--linda-winer.json) also too short to assess (0 chars): http://www.newsday.com/entertainment/theater/daniel-radcliffe-knows-how-to-succeed-1.2785641",
       "violations": [
         {
           "filename": "nydailynews--joe-dziemianowicz.json",
@@ -3412,22 +3416,6 @@
           "outletId": "nytheatre",
           "criticName": "David Gordon",
           "haystackLength": 807,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
-        {
-          "filename": "usatoday--elysa-gardner.json",
-          "url": "http://www.usatoday.com/life/theater/reviews/2011-03-28-succeed28_ST_N.htm?csp=34life&utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+usatoday-LifeTopStories+%28Life+-+Top+Stories%29",
-          "outletId": "usatoday",
-          "criticName": "Elysa Gardner",
-          "haystackLength": 303,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -3625,17 +3613,17 @@
       ]
     },
     {
-      "showId": "everyday-rapture-2010",
-      "title": "Everyday Rapture",
-      "openingDate": "2010-04-29",
-      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'Everyday Rapture' (789 chars, textIssues flag set): https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-everyday-rapture-1004087815.story\new/Thom Geier (ew--thom-geier.json) SHIPPED but fullText never mentions 'Everyday Rapture' (303 chars): http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
+      "showId": "brief-encounter-2010",
+      "title": "Brief Encounter",
+      "openingDate": "2010-09-28",
+      "message": "newyorker/Uncredited (newyorker--uncredited.json) SHIPPED but fullText never mentions 'Brief Encounter' (201 chars, textIssues flag set): https://www.newyorker.com/arts/events/theatre/brief-encounter-studio-54",
       "violations": [
         {
-          "filename": "backstage--david-sheward.json",
-          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-everyday-rapture-1004087815.story",
-          "outletId": "backstage",
-          "criticName": "David Sheward",
-          "haystackLength": 789,
+          "filename": "newyorker--uncredited.json",
+          "url": "https://www.newyorker.com/arts/events/theatre/brief-encounter-studio-54",
+          "outletId": "newyorker",
+          "criticName": "Uncredited",
+          "haystackLength": 201,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "excerpt",
@@ -3645,7 +3633,15 @@
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
-        },
+        }
+      ]
+    },
+    {
+      "showId": "everyday-rapture-2010",
+      "title": "Everyday Rapture",
+      "openingDate": "2010-04-29",
+      "message": "ew/Thom Geier (ew--thom-geier.json) SHIPPED but fullText never mentions 'Everyday Rapture' (303 chars): http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
+      "violations": [
         {
           "filename": "ew--thom-geier.json",
           "url": "http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
@@ -3668,24 +3664,8 @@
       "showId": "collected-stories-2010",
       "title": "Collected Stories",
       "openingDate": "2010-04-28",
-      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'Collected Stories' (638 chars, textIssues flag set): https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-collected-stories-1004087542.story\nbloomberg/Jeremy Gerard (bloomberg--jeremy-gerard.json) SHIPPED but fullText never mentions 'Collected Stories' (344 chars): https://preview.bloomberg.com/news/2010-04-29/linda-lavin-bellows-at-sarah-paulson-s-writer-in-stories-jeremy-gerard.html\nvariety/Marilyn Stasio (variety--charles-isherwood.json) SHIPPED but fullText never mentions 'Collected Stories' (4080 chars, textIssues flag set): https://variety.com/2010/legit/reviews/collected-stories-1117942647/",
+      "message": "bloomberg/Jeremy Gerard (bloomberg--jeremy-gerard.json) SHIPPED but fullText never mentions 'Collected Stories' (344 chars): https://preview.bloomberg.com/news/2010-04-29/linda-lavin-bellows-at-sarah-paulson-s-writer-in-stories-jeremy-gerard.html\nvariety/Marilyn Stasio (variety--charles-isherwood.json) SHIPPED but fullText never mentions 'Collected Stories' (4080 chars, textIssues flag set): https://variety.com/2010/legit/reviews/collected-stories-1117942647/",
       "violations": [
-        {
-          "filename": "backstage--david-sheward.json",
-          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-collected-stories-1004087542.story",
-          "outletId": "backstage",
-          "criticName": "David Sheward",
-          "haystackLength": 638,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "bloomberg--jeremy-gerard.json",
           "url": "https://preview.bloomberg.com/news/2010-04-29/linda-lavin-bellows-at-sarah-paulson-s-writer-in-stories-jeremy-gerard.html",
@@ -7394,9 +7374,9 @@
     },
     {
       "showId": "hole-off-west-end-2026",
-      "title": "Hole!",
+      "title": "HOLE!",
       "openingDate": "2026-07-17",
-      "message": "guardian/Holly O'Mahony (guardian--holly-omahony.json) SHIPPED but fullText never mentions 'Hole!' (2334 chars): https://www.theguardian.com/stage/2026/jul/19/hole-review-soho-theatre-london-edinburgh-fringe",
+      "message": "guardian/Holly O'Mahony (guardian--holly-omahony.json) SHIPPED but fullText never mentions 'HOLE!' (2334 chars): https://www.theguardian.com/stage/2026/jul/19/hole-review-soho-theatre-london-edinburgh-fringe",
       "violations": [
         {
           "filename": "guardian--holly-omahony.json",
@@ -12572,7 +12552,7 @@
       "showId": "bakersfield-mist-west-end-2014",
       "title": "Bakersfield Mist",
       "openingDate": "2014-05-27",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bakersfield Mist' (3285 chars, textIssues flag set): https://www.theguardian.com/stage/2014/may/27/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid-duchess",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bakersfield Mist' (3285 chars, textIssues flag set): https://www.theguardian.com/stage/2014/may/27/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid-duchess\nwhatsonstage/Michael Coveney (whatsonstage--michael-coveney.json) SHIPPED but fullText never mentions 'Bakersfield Mist' (303 chars): https://www.whatsonstage.com/london-theatre/reviews/05-2014/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid_34573.html",
       "violations": [
         {
           "filename": "guardian--michael-billington.json",
@@ -12587,6 +12567,22 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "whatsonstage--michael-coveney.json",
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/05-2014/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid_34573.html",
+          "outletId": "whatsonstage",
+          "criticName": "Michael Coveney",
+          "haystackLength": 303,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -15732,11 +15728,27 @@
       "showId": "sons-of-the-prophet-off-broadway-2011",
       "title": "Sons of the Prophet",
       "openingDate": "2011-10-20",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (214 chars): http://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-\nnydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html",
+      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (722 chars, textIssues flag set): http://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i36b78a4f9d935fbbb11c4a5101abd0cb\nnorthjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): https://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (214 chars): https://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-\nnydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): https://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html",
       "violations": [
         {
+          "filename": "backstage--david-sheward.json",
+          "url": "http://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i36b78a4f9d935fbbb11c4a5101abd0cb",
+          "outletId": "backstage",
+          "criticName": "David Sheward",
+          "haystackLength": 722,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
+        {
           "filename": "northjerseycom--robert-feldberg.json",
-          "url": "http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all",
+          "url": "https://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all",
           "outletId": "northjerseycom",
           "criticName": "Robert Feldberg",
           "haystackLength": 303,
@@ -15752,7 +15764,7 @@
         },
         {
           "filename": "ny1--roma-torre.json",
-          "url": "http://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-",
+          "url": "https://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-",
           "outletId": "ny1",
           "criticName": "Roma Torre",
           "haystackLength": 214,
@@ -15768,7 +15780,7 @@
         },
         {
           "filename": "nydailynews--joe-dziemianowicz.json",
-          "url": "http://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html",
+          "url": "https://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html",
           "outletId": "nydailynews",
           "criticName": "Joe Dziemianowicz",
           "haystackLength": 303,
@@ -15788,10 +15800,10 @@
   "triage": {
     "total": 688,
     "counts": {
-      "excerpt": 116,
+      "excerpt": 115,
       "wrong-production": 9,
       "unresolved": 530,
-      "truncated": 33
+      "truncated": 34
     },
     "outletPlans": [
       {
@@ -16229,9 +16241,10 @@
       },
       {
         "outletId": "backstage",
-        "total": 7,
+        "total": 6,
         "counts": {
-          "excerpt": 7
+          "excerpt": 5,
+          "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -16254,24 +16267,6 @@
             "requiresArticleReview": true
           },
           {
-            "file": "collected-stories-2010/backstage--david-sheward.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "everyday-rapture-2010/backstage--david-sheward.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
             "file": "fela-2012/backstage--david-sheward.json",
             "bucket": "excerpt",
             "evidence": [
@@ -16285,6 +16280,15 @@
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "sons-of-the-prophet-off-broadway-2011/backstage--david-sheward.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
@@ -19181,12 +19185,21 @@
       },
       {
         "outletId": "newyorker",
-        "total": 1,
+        "total": 2,
         "counts": {
-          "excerpt": 1
+          "excerpt": 2
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "brief-encounter-2010/newyorker--uncredited.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
           {
             "file": "in-the-heights-2008/newyorker--hilton-als.json",
             "bucket": "excerpt",
@@ -22518,25 +22531,6 @@
         ]
       },
       {
-        "outletId": "usatoday",
-        "total": 1,
-        "counts": {
-          "excerpt": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "how-to-succeed-in-business-without-really-trying-2011/usatoday--elysa-gardner.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
         "outletId": "variety",
         "total": 6,
         "counts": {
@@ -22766,10 +22760,10 @@
       },
       {
         "outletId": "whatsonstage",
-        "total": 32,
+        "total": 33,
         "counts": {
           "unresolved": 30,
-          "excerpt": 2
+          "excerpt": 3
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -22834,6 +22828,15 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "bakersfield-mist-west-end-2014/whatsonstage--michael-coveney.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
