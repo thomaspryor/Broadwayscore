@@ -218,6 +218,11 @@ async function main() {
     process.exit(1);
   }
 
+  if (opts.source === 'mezzanine' && !(process.env.MEZZANINE_APP_ID && process.env.MEZZANINE_SESSION_TOKEN)) {
+    console.error('MEZZANINE_APP_ID and MEZZANINE_SESSION_TOKEN must be set.');
+    process.exit(1);
+  }
+
   const root = path.join(__dirname, '..');
   const shows = JSON.parse(fs.readFileSync(path.join(root, 'data/shows.json'), 'utf8')).shows;
   const ctx = {
