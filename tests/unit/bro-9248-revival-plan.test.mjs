@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts on the pending-fix plan file itself (the plan is the data under test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
