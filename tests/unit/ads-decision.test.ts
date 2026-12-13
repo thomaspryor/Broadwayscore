@@ -15,7 +15,10 @@ import {
   decideAdRender,
   isAutomatedBrowser,
   isAutomatedSignals,
+  isRobotSignals,
   readCookie,
+  wantsRestrictedProcessing,
+  ADS_FLAG_WAIT_MS,
 } from '../../src/lib/ads';
 import { middleware } from '../../src/middleware';
 
@@ -200,4 +203,48 @@ test('committed AdSense ids', () => {
   assert.equal(ADSENSE_CLIENT, 'ca-pub-5443308376628971');
   assert.equal(ADS_TXT_LINE, 'google.com, pub-5443308376628971, DIRECT, f08c47fec0942fa0');
   assert.equal(AD_SLOTS.showInline.id, '3592344699');
+});
+
+// Crawlers that render JavaScript must not load ads (invalid traffic), but
+// real phones, including models named "...bot", must still be eligible.
+test('automation: self-declared crawlers get no ads', () => {
+  for (const ua of [
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0 Safari/537.36',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot',
+    'Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)',
+    'Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)',
+    'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)',
+    'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+    'python-requests/2.31.0',
+    'curl/8.4.0',
+  ]) {
+    assert.equal(isAutomatedSignals({ userAgent: ua }), true, ua);
+  }
+});
+
+test('automation: real browsers stay eligible', () => {
+  for (const ua of [
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Linux; Android 10; CUBOT X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15',
+  ]) {
+    assert.equal(isAutomatedSignals({ userAgent: ua }), false, ua);
+  }
+});
+
+test('crawler list stays out of the Sentry robot check', () => {
+  assert.equal(isRobotSignals({ userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }), false);
+});
+
+test('Global Privacy Control turns on restricted data processing', () => {
+  assert.equal(wantsRestrictedProcessing(true), true);
+  assert.equal(wantsRestrictedProcessing(false), false);
+  assert.equal(wantsRestrictedProcessing(undefined), false);
+  assert.equal(wantsRestrictedProcessing('1'), false);
+});
+
+test('ads flag waits longer than the 5s default for slow PostHog loads', () => {
+  assert.ok(ADS_FLAG_WAIT_MS >= 10000);
 });
