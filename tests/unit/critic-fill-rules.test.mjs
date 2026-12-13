@@ -6,6 +6,11 @@ const require = createRequire(import.meta.url);
 const { shouldFillDefaultCritic } = require('../../scripts/lib/critic-fill-rules');
 
 describe('shouldFillDefaultCritic', () => {
+  test('New York City Theatre does not assign its rotating bylines to the default critic', () => {
+    const outlet = require('../../data/outlet-registry.json').outlets['new-york-city-theatre'];
+    assert.strictEqual(shouldFillDefaultCritic(outlet), false);
+  });
+
   test('null/undefined outlet entry → false', () => {
     assert.strictEqual(shouldFillDefaultCritic(null), false);
     assert.strictEqual(shouldFillDefaultCritic(undefined), false);
