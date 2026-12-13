@@ -108,6 +108,9 @@ async function main() {
     results.push({ file: row.file, cls: row.cls, action, votes: tally || undefined });
     console.log(`[settle-held-out] ${row.cls} ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
   }
+  const kinds = {};
+  for (const x of results) { const k = String(x.action).split(/[ (]/)[0]; kinds[k] = (kinds[k] || 0) + 1; }
+  console.log(`[settle-held-out] summary: ${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ') || 'nothing to settle'}`);
   if (rows.length > LIMIT) console.log(`[settle-held-out] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
   console.log(`[settle-held-out] model spend ~$${totalUsd().toFixed(3)}`);
   const reportPath = (process.argv.find((v) => v.startsWith('--json=')) || '').slice(7); // a run report, never a review file
