@@ -242,7 +242,7 @@ test('proxyIndexFetch returns the proxied body; skip (refunded), error, non-200,
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async (u, o) => { o.onSkip('sb-breaker'); return null; }, dir, env }), (e) => e.kind === 'proxy_unavailable' && e.direct === direct && /sb-breaker/.test(e.message));
     assert.equal(used(), 1, 'skipped call refunded');
     // a request that was made keeps its slot, whatever it answered
-    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async () => ({ content: '<html>err</html>', status: 503 }), dir, env }), /returned nothing/);
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async () => ({ content: '<html>err</html>', status: 403 }), dir, env }), /returned nothing/); // BRO-9244: a 5xx now gets one retry (tested below)
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async () => { throw new Error('boom'); }, dir, env }), /returned nothing/);
     assert.equal(used(), 3);
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, dir, env }), /daily cap 3\/3/);
@@ -370,7 +370,8 @@ test('isTransparentTargetStatus: only a relayed target non-200 in transparent mo
   const { isTransparentTargetStatus: f } = require('./scraper.js');
   assert.equal(f({ transparentStatus: true }, 403, { 'spb-initial-status-code': '403' }), true);
   assert.equal(f({ transparentStatus: true }, 500, {}), false, "SB's own 500 (no header) stays an SB error");
-  assert.equal(f({ transparentStatus: true }, 500, { 'spb-initial-status-code': '403' }), false, 'mismatched header is not a relay');
+  assert.equal(f({ transparentStatus: true }, 403, { 'spb-initial-status-code': '302' }), true, 'a redirect ending in a 403 is still a relay (header = INITIAL status)');
+  assert.equal(f({ transparentStatus: true }, 500, { 'spb-initial-status-code': '' }), false);
   assert.equal(f({}, 403, { 'spb-initial-status-code': '403' }), false, 'opaque mode never resolves a non-200');
   assert.equal(f({ transparentStatus: true }, 200, { 'spb-initial-status-code': '200' }), false);
 });
@@ -387,6 +388,10 @@ test('Wayback index proxy: IA 403 auth body is archive_auth_required (charged, n
     assert.equal(asked[0].transparentStatus, true);
     // a non-auth 403 stays a plain proxy miss
     await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=y&output=json', new Error('rl'), { dir, env, timeoutMs: 10000, fetchViaProxy: async () => ({ content: '', status: 403, targetBody: 'Forbidden' }) }), (e) => e.kind === 'proxy_unavailable' && !e.authRequired);
+    // a relayed IA 5xx gets the one BRO-9196 retry (its own cap slot); a 200 on the retry is the answer
+    let n = 0;
+    const rows = await RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=z&output=json', new Error('rl'), { dir, env, timeoutMs: 10000, fetchViaProxy: async () => (++n === 1 ? { content: '', status: 503, targetBody: 'Service Unavailable' } : { content: '[["timestamp"]]', status: 200 }) });
+    assert.deepEqual([n, rows], [2, '[["timestamp"]]']);
     // the snapshot lane still asks opaquely
     const snapAsked = [];
     await RL.proxyIndexFetch('https://web.archive.org/web/20100101000000/https://x.test/a', new Error('rl'), { dir, env: { ...env, ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '5' }, host: RL.WAYBACK_SNAPSHOT_LANE, timeoutMs: 10000, fetchViaProxy: async (u, o) => { snapAsked.push(o); return { content: 'x'.repeat(600), status: 200 }; } });

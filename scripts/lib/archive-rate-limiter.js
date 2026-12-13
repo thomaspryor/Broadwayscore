@@ -357,7 +357,6 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   let got;
   try {
     // BRO-9196: ScrapingBee answers an occasional HTTP 500 that it does not bill; ask once more. Wayback lanes only: on the
-    // (BRO-9244: with transparentStatus a relayed target status resolves as an answer, so errStatus 500 is SB's own.)
     // Common Crawl lane transparentStatus passes the target's own status through, so a 500 there may be the origin's and
     // billed. The retry takes its own cap slot (the spend guard sees every request) and is dropped when no slot or time is left.
     const startedAt = now();
@@ -365,7 +364,9 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
       let errStatus = null;
       got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc || host === WAYBACK ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; }, onSbError: (err) => { errStatus = err && err.statusCode; } }), timedOut]);
       if (tryNo === 0) reached = !skipped;
-      if (got || skipped || isCc || errStatus !== 500 || tryNo === 1 || timeoutMs - (now() - startedAt) < PROXY_MIN_MS) break;
+      // BRO-9244: transparent mode relays IA's own 5xx as an answer; it gets the same one retry SB's own 500 did.
+      const transient = (!got && errStatus === 500) || (got && !got.timedOut && got.status >= 500);
+      if (skipped || isCc || !transient || tryNo === 1 || timeoutMs - (now() - startedAt) < PROXY_MIN_MS) break;
       const b2 = await takeProxyBudget(host, { now, dir, env }).catch(() => ({ ok: false }));
       if (!b2.ok) break;
       extraSlot = true;

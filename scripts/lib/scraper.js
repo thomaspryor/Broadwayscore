@@ -418,8 +418,10 @@ const BRIGHTDATA_ZONE = process.env.BRIGHTDATA_ZONE || _envTopUp.BRIGHTDATA_ZONE
  */
 function isTransparentTargetStatus(options, statusCode, headers) {
   if (!options || !options.transparentStatus || statusCode === 200) return false;
+  // Presence, not equality: the header is the target's INITIAL status, and transparent mode returns the status after
+  // redirects, so a redirect ending in a 403 would carry 301/302 here (ship-check, Codex).
   const h = headers && headers['spb-initial-status-code'];
-  return h != null && String(h).trim() === String(statusCode);
+  return h != null && String(h).trim() !== '';
 }
 const SCRAPINGBEE_KEY = scrapingBeeKey(process.env, _envTopUp.SCRAPINGBEE_API_KEY); // BRO-8330: '' when SCRAPINGBEE_DISABLED=1, also blocks the .env top-up
 
@@ -1139,10 +1141,14 @@ async function fetchWithScrapingBee(url, options = {}) {
       req.on('timeout', () => { req.destroy(); reject(new Error('ScrapingBee request timeout')); });
     });
 
+    if (response && response.targetStatus) {
+      // A relayed target non-200 is neither an SB success (no cooldown reset, no 200 in the spend log) nor an SB failure.
+      recordSbCall({ url, fn: sbMode, success: false, status: `target HTTP ${response.targetStatus}`, credits: creditCost, fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - startedAt });
+      return { content: '', status: response.targetStatus, targetBody: String(response.body || ''), format: 'html', source: 'scrapingbee' };
+    }
     sbHostCooldown.record(url, true);
     recordSbCall({ url, fn: sbMode, success: true, status: 200, credits: creditCost, fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - startedAt });
     if (response && response.notFound) return { content: '', status: 404, notFoundBody: String(response.body || ''), format: 'html', source: 'scrapingbee' };
-    if (response && response.targetStatus) return { content: '', status: response.targetStatus, targetBody: String(response.body || ''), format: 'html', source: 'scrapingbee' };
     return {
       content: response,
       format: 'html',
