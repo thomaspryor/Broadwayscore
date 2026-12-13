@@ -974,7 +974,9 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     // An invented-url row (fabricatedEntry) whose real review the gate just
     // proved: the flag (clear-only, review-field-edit) goes false with its
     // breadcrumb, or the rebuild keeps skipping the recovered review.
+    let fabricatedCleared = null;
     if (data.fabricatedEntry === true) {
+      fabricatedCleared = { reason: data.fabricatedReason || null };
       data.fabricatedEntry = false;
       data.fabricatedClearedReason = `real review text accepted at ${data.url} (${labels.sourceMethod}, ${at}); was: ${data.fabricatedReason || 'flagged'}`;
       data.fabricatedReason = null;
@@ -1005,6 +1007,16 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const verdict = landedAsRecovered(landed, { text, url: storedUrl }, write);
     if (!verdict.ok) {
       if (tracker && tracker.expected) tracker.expected.delete(path.resolve(filePath));
+      // BRO-9269: the invented-url flag was cleared for THIS recovery; it did not land, so
+      // the flag comes back (oklahoma-2019 / avenue-q-2003 stayed unflagged on
+      // their invented url after a rollback, with a breadcrumb naming a url they never held).
+      if (fabricatedCleared && landed.fabricatedEntry === false && landed.fabricatedClearedReason === data.fabricatedClearedReason) {
+        const fix = readReviewForUpdate(filePath);
+        fix.fabricatedEntry = true;
+        fix.fabricatedReason = fabricatedCleared.reason;
+        fix.fabricatedClearedReason = null; // a delete is merged back from disk
+        persistReviewViaSafeWrite({ filePath, data: fix, trailingNewline: true });
+      }
       return { ok: false, code: 'write_rolled_back', reason: `write landed but ${verdict.why}`, decision, write };
     }
     // The checkpoint confirms THIS text + url reached origin/main, not whatever

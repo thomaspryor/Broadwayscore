@@ -822,3 +822,15 @@ test('BRO-9259: refuses the ticket pages, show hubs and cast-recording reviews l
     assert.notEqual(d.code, 'non_review_url', u);
   }
 });
+
+test('BRO-9269: a rolled-back write restores the invented-url flag it cleared (oklahoma-2019 / avenue-q-2003 Hilton Als / Brantley)', () => {
+  const c = candidateFile({ urlVerified: true, dtliExcerpt: GOOD.slice(0, 240), fabricatedEntry: true, fabricatedReason: 'URL returns 404, no fullText' });
+  const fixedUrl = 'https://www.nytimes.com/2026/03/17/theater/joe-turner-corrected.html';
+  const r = gate.recoverReviewText({ filePath: c.filePath, rawText: GOOD, url: c.url.replace(/\.html$/, '/'), expectUrl: c.url, labels: LABELS,
+    beforeWrite: () => { const d = JSON.parse(fs.readFileSync(c.filePath, 'utf8')); d.url = fixedUrl; fs.writeFileSync(c.filePath, JSON.stringify(d, null, 2) + '\n'); } });
+  assert.equal(r.code, 'write_rolled_back', r.reason);
+  const onDisk = JSON.parse(fs.readFileSync(c.filePath, 'utf8'));
+  assert.equal(onDisk.fabricatedEntry, true, 'flag cleared for a recovery that did not land must come back');
+  assert.equal(onDisk.fabricatedReason, 'URL returns 404, no fullText');
+  assert.ok(!onDisk.fabricatedClearedReason, 'no breadcrumb naming a url the record does not hold');
+});
