@@ -365,8 +365,8 @@ test('lane tag sanitizes, and a tag that sanitizes to empty uses the shared coun
 });
 
 // BRO-9328: IA's answer for an excluded site (womanaroundtown.com, Dec 14 curl) is 403 with an EMPTY body: a refused route.
-test('Wayback index proxy: a relayed 403 with an empty body is CDX HTTP 403 (indexRefused, charged, no retry); a bodied 403 is still a miss', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+test('Wayback index proxy: a relayed 403 with an empty body is CDX HTTP 403 (indexRefused, charged, no retry); a bodied 403 is still a miss', async (t) => {
+  const dir = require('./tmpdir-for-tests.js').makeTmpDir(t, 'arl-');
   const env = { ARCHIVE_RATE_DIR: dir, ARCHIVE_PROXY_DAILY_CAP: '5' };
   let n = 0;
   await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=www.womanaroundtown.com/x&output=json', new Error('rate_limited: q'), { dir, env, timeoutMs: 10000, fetchViaProxy: async () => { n++; return { content: '', status: 403, targetBody: '' }; } }),

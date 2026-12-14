@@ -430,12 +430,12 @@ test('BRO-8740: a caller mid-retry when another opens the breaker stops, and doe
 
 // BRO-9328: a refused high-priority Wayback CDX lookup asked through the proxy that IA answers 403 with an EMPTY body (an
 // excluded site, womanaroundtown.com) is the same answer as the direct bare 403 ("HTTP 403", status 403), not rate_limited.
-test('BRO-9328: default fetchText reads a relayed bare CDX 403 as HTTP 403, not rate_limited', async () => {
-  const { mkdtempSync } = require('node:fs'); const { tmpdir } = require('node:os'); const path = require('node:path');
+test('BRO-9328: default fetchText reads a relayed bare CDX 403 as HTTP 403, not rate_limited', async (t) => {
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
   const RL = require('./archive-rate-limiter.js'); const SC = require('./scraper.js');
   const realRL = RL.rateLimitedFetch; const realSB = SC.fetchWithScrapingBee;
   const saved = { dir: process.env.ARCHIVE_RATE_DIR, cap: process.env.ARCHIVE_PROXY_DAILY_CAP };
-  process.env.ARCHIVE_RATE_DIR = mkdtempSync(path.join(tmpdir(), 'uf9328-')); process.env.ARCHIVE_PROXY_DAILY_CAP = '5';
+  process.env.ARCHIVE_RATE_DIR = makeTmpDir(t, 'uf9328-'); process.env.ARCHIVE_PROXY_DAILY_CAP = '5';
   let asked = 0;
   RL.rateLimitedFetch = async () => { throw RL.rateLimitedError('web.archive.org', 'queue, 300s to wait', { waitTooLong: true }); };
   SC.fetchWithScrapingBee = async () => { asked++; return { content: '', status: 403, targetBody: '' }; };
