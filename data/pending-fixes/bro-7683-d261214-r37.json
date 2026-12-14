@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261214-r37",
   "planId": "1212ed14-3233-4d98-8ff8-8a765721943c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T04:24:55.069Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T04:29:51.479Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-harman-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
