@@ -8,6 +8,7 @@ import {
   isHomepageNotable,
   isCriticallyAcclaimed,
   isBroadwayTitleRevival,
+  selectNotablePicks,
   notabilityRank,
   NOTABILITY_THRESHOLDS,
   type NotabilitySignals,
@@ -172,4 +173,35 @@ test('Path E — needs 10+ reviews, a revival, and a Broadway title; honours the
   assert.equal(isBroadwayTitleRevival(base({ ...ok, status: 'closed' })), false);
   assert.equal(isBroadwayTitleRevival(base({ ...ok, type: 'opera' })), false);
   assert.equal(isBroadwayTitleRevival(base({ ...ok, homepageExclude: true })), false);
+});
+
+// Selection (BRO-9320): protected Path C stays whole; Path D and Path E each keep
+// at most their own cap; volume-ranked auto picks fill what is left of `limit`.
+function entry(id: string, o: Partial<NotabilitySignals>) {
+  return { show: { id }, signals: base(o) };
+}
+test('selectNotablePicks — Path E keeps only the 4 most-reviewed Broadway-title revivals', () => {
+  const rev = (id: string, rc: number) => entry(id, { isRevival: true, playedBroadway: true, reviewCount: rc, criticScore: 50 });
+  const e = [rev('e10', 10), rev('e30', 30), rev('e12', 12), rev('e20', 20), rev('e11', 11)];
+  const ids = selectNotablePicks(e, NOTABILITY_THRESHOLDS.cap).map(s => s.id);
+  // Protection order is reviewCount desc and Path E's cap is 4.
+  assert.deepEqual(ids.slice(0, 4), ['e30', 'e20', 'e12', 'e11']);
+  // The 5th still competes in the auto (volume) race for leftover slots...
+  assert.ok(ids.includes('e10'));
+  // ...but is not protected: with only 4 slots, the 4 protected picks fill them.
+  assert.deepEqual(selectNotablePicks(e, 4).map(s => s.id), ['e30', 'e20', 'e12', 'e11']);
+});
+test('selectNotablePicks — protected picks beyond the cap squeeze out auto picks, never each other', () => {
+  const manual = entry('manual', { homepageInclude: true });
+  const c = entry('pathC', { isRevival: true, reviewCount: 4, criticScore: 85 });
+  const d = entry('pathD', { reviewCount: 12, criticScore: 90 });
+  const e = entry('pathE', { isRevival: true, playedBroadway: true, reviewCount: 11, criticScore: 55 });
+  const autoA = entry('autoA', { t1Count: 9, reviewCount: 30 });
+  const picks = selectNotablePicks([autoA, e, d, c, manual], 4).map(s => s.id);
+  assert.deepEqual(picks, ['manual', 'pathC', 'pathD', 'pathE']);
+  assert.deepEqual(selectNotablePicks([autoA, e, d, c, manual], 5).map(s => s.id), ['manual', 'pathC', 'pathD', 'pathE', 'autoA']);
+});
+test('selectNotablePicks — a show that is Path C is not double-counted in Path E', () => {
+  const both = entry('both', { isRevival: true, playedBroadway: true, reviewCount: 12, criticScore: 85 });
+  assert.deepEqual(selectNotablePicks([both], 8).map(s => s.id), ['both']);
 });

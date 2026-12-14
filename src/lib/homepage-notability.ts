@@ -172,3 +172,44 @@ export function isAcclaimedKnownPropertyRevival(s: NotabilitySignals): boolean {
 export function notabilityRank(s: NotabilitySignals): number {
   return s.t1Count * 1000 + s.reviewCount * 10 + Math.min(s.curatedAudience, 1_000_000) / 1000;
 }
+
+/**
+ * Choose the homepage picks from shows that already pass isHomepageNotable, in
+ * display order (BRO-9320). Pure, so the protected-path caps are unit-tested;
+ * getNotableOffBroadwayShows (src/lib/data-core.ts) supplies the shows.
+ */
+export function selectNotablePicks<T extends { id: string }>(
+  eligible: Array<{ show: T; signals: NotabilitySignals }>,
+  limit: number = NOTABILITY_THRESHOLDS.cap,
+): T[] {
+  // Protected picks bypass the volume-ranked cap race. Manual homepageInclude and
+  // Path C (acclaimed known-property revivals) are kept whole, as before: they rank
+  // low on review volume and would otherwise lose the cap to higher-volume,
+  // lower-quality shows. Path D (any show at 83+ over 10+ reviews, owner rule
+  // BRO-9320) is protected too, best score first, capped at its own
+  // maxAcclaimedPicks so it can never push out a Path C revival and grows the grid
+  // by at most that many. Owner priority: a D rave outranks the volume-ranked
+  // (Path A/B) picks.
+  const manual = eligible.filter(({ signals }) => signals.homepageInclude);
+  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && isAcclaimedKnownPropertyRevival(signals));
+  const pathD = eligible
+    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && isCriticallyAcclaimed(signals))
+    .sort((a, b) => (b.signals.criticScore ?? 0) - (a.signals.criticScore ?? 0))
+    .slice(0, NOTABILITY_THRESHOLDS.maxAcclaimedPicks);
+  // Path E (a revival of a title that played Broadway, 10+ reviews, any score;
+  // owner rule BRO-9320) is protected too, most-reviewed first, capped at its own
+  // maxBroadwayRevivalPicks so a run of big revivals cannot take over the grid.
+  const takenCD = new Set([...pathC, ...pathD].map(e => e.show.id));
+  const pathE = eligible
+    .filter(({ show, signals }) => !signals.homepageInclude && !takenCD.has(show.id) && isBroadwayTitleRevival(signals))
+    .sort((a, b) => b.signals.reviewCount - a.signals.reviewCount)
+    .slice(0, NOTABILITY_THRESHOLDS.maxBroadwayRevivalPicks);
+  const forced = [...manual, ...pathC, ...pathD, ...pathE];
+  const forcedIds = new Set(forced.map(e => e.show.id));
+  const auto = eligible
+    .filter(({ show }) => !forcedIds.has(show.id))
+    .sort((a, b) => notabilityRank(b.signals) - notabilityRank(a.signals));
+
+  const remaining = Math.max(0, limit - forced.length);
+  return [...forced, ...auto.slice(0, remaining)].map(e => e.show);
+}
