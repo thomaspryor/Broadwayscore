@@ -2,7 +2,7 @@
 // Unscoped, a one-show force_redownload dispatch re-archived every show (~1h)
 // and, under always(), kept running after a cancel, blocking the next run.
 // Fetch and archive must scope to the same normalized list.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,10 +28,11 @@ const fetchStep = () => findStep((s) => /fetch-show-images-auto\.js/.test(s.run 
 const showListLine = (run) => (run.match(/^\s*SHOW_LIST=.*$/m) || [''])[0].trim();
 
 // Run the step's script with `node` stubbed to print one argument per line.
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-scope-'));
+after(() => fs.rmSync(dir, { recursive: true, force: true }));
+fs.writeFileSync(path.join(dir, 'node'), '#!/bin/bash\nshift\nfor a in "$@"; do echo "ARG:$a"; done\n', { mode: 0o755 });
 function archiveArgs(env) {
   const step = archiveStep();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-scope-'));
-  fs.writeFileSync(path.join(dir, 'node'), '#!/bin/bash\nshift\nfor a in "$@"; do echo "ARG:$a"; done\n', { mode: 0o755 });
   const out = execFileSync('bash', ['-eo', 'pipefail', '-c', step.run], {
     env: { PATH: `${dir}:${process.env.PATH}`, INPUT_SHOW_ID: '', INPUT_BAD_IMAGES: 'false', INPUT_FORCE_REDOWNLOAD: 'false', ...env },
     encoding: 'utf8',
