@@ -185,7 +185,7 @@ function openingMessage(current, show) {
   if (current.score == null || !current.reviewCount) return 'Opened officially; critic reviews are on the way';
   const { getScoreTierId, SCORE_TIER_LABELS } = require('./lib/score-tiers');
   const rounded = Math.round(current.score);
-  const label = SCORE_TIER_LABELS[getScoreTierId(rounded, show?.category)];
+  const label = SCORE_TIER_LABELS[getScoreTierId(rounded, require('./lib/market-label').getTierMarket(show))];
   return `Opened: critic score ${rounded} (${label}) from ${current.reviewCount} reviews`;
 }
 

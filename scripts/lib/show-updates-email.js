@@ -15,6 +15,7 @@ const { TOKENS, esc, audienceGrade } = require('./email-components');
 const { escapeHtml, siteNameForMarket } = require('./email-templates');
 const { isLondonMarket } = require('./venue-classification');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
+const { getTierMarket } = require('./market-label');
 const { badgeImg } = require('../newsletter/badge-render.mjs');
 const { applyUtm } = require('./email-utm');
 const { changeRank } = require('./show-updates');
@@ -38,12 +39,12 @@ function link(url) {
 }
 
 /** Critic score badge as a PNG <img>: the rounded number the site shows. */
-function criticBadge(score, category, size = 52) {
+function criticBadge(score, market, size = 52) {
   if (score == null) {
     return badgeImg({ tier: null, score: null, size, fontSize: Math.round(size * 0.24), radius: 12 });
   }
   const rounded = Math.round(score);
-  const tierKey = getScoreTierId(rounded, category);
+  const tierKey = getScoreTierId(rounded, market);
   const tier = { id: BADGE_TIER_ID[tierKey], label: SCORE_TIER_LABELS[tierKey] };
   return badgeImg({ tier, score: rounded, size, fontSize: Math.round(size * 0.47), radius: 12 });
 }
@@ -97,7 +98,7 @@ function showCard(item, idx) {
           <div style="margin-top:4px;font-size:12px;line-height:1.4;color:${TOKENS.textMuted};font-family:${FONT};">${esc(statusLine(show))}</div>
           <div style="margin-top:2px;font-size:11px;line-height:1.4;color:${TOKENS.textDim};font-family:${FONT};">${esc(why)}</div>
         </td>
-        <td width="52" valign="top" align="center" style="width:52px;text-align:center;">${criticBadge(item.score, show.category)}<br>${gradeChip(item.audienceGrade)}</td>
+        <td width="52" valign="top" align="center" style="width:52px;text-align:center;">${criticBadge(item.score, getTierMarket(show))}<br>${gradeChip(item.audienceGrade)}</td>
       </tr></table>
       <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;">${lines}</table>
     </td></tr>
