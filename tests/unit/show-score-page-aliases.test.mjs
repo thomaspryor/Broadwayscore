@@ -124,3 +124,15 @@ test('jsonLdShowName reads the rated show name only', () => {
 });
 
 // Curated-URL presence is live data the scraper rewrites; scripts/check-show-score-aliases.js checks it.
+
+test('BRO-9172: a page name with a production qualifier does not activate the alias', () => {
+  const url = `${SS}/broadway-shows/paramour`;
+  assert.equal(showScoreValidationTitle(PARAMOUR, url, 'Paramour'), 'Paramour');
+  assert.equal(showScoreValidationTitle(PARAMOUR, url, 'Paramour (2029 Revival)'), PARAMOUR.title);
+  assert.equal(showScoreValidationTitle(PARAMOUR, url, 'Paramour (London)'), PARAMOUR.title);
+});
+
+test('BRO-9172: gather-reviews curated-URL HTTP path validates against the alias title', () => {
+  const src = fs.readFileSync(new URL('../../scripts/gather-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /quickTitleCheck\(result\.html, showScoreValidationTitle\(show, curatedUrl, jsonLdShowName\(result\.html\)\)/);
+});

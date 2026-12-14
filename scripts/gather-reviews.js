@@ -1227,7 +1227,7 @@ async function searchShowScore(show) {
     } else {
       const result = await searchAggregator('ShowScore', curatedUrl);
       if (result.found && result.html && result.html.includes('score') &&
-          quickTitleCheck(result.html, show.title, { showId: show.id })) {
+          quickTitleCheck(result.html, showScoreValidationTitle(show, curatedUrl, jsonLdShowName(result.html)), { showId: show.id })) {
         console.log(`    ✓ Found at: ${curatedUrl}`);
         return { url: curatedUrl, html: result.html };
       }

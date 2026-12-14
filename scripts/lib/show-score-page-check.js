@@ -80,7 +80,9 @@ function showScoreValidationTitle(show, url, jsonLdName) {
   const own = show && show.title;
   const alias = pageAliasFor(show, url);
   if (!alias || !jsonLdName) return own;
-  return normalizeTitle(jsonLdName) === normalizeTitle(alias.title) ? alias.title : own;
+  // Strict compare: keep parenthetical qualifiers like "(2029 Revival)", which normalizeTitle strips.
+  const strict = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9()]+/g, ' ').trim();
+  return strict(jsonLdName) === strict(alias.title) ? alias.title : own;
 }
 
 async function checkShowScorePage(html, show, { jsonLdName = null, url = null, allShows = null, validate = validatePageMatchesShow } = {}) {
