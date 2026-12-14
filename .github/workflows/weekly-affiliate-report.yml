@@ -52,7 +52,7 @@ jobs:
           cat /tmp/report-stderr.txt
 
       - name: Send email via Resend
-        # BRO-8715: this email keeps sending. The weekly growth brief runs beside it; only the owner decides if it replaces this one.
+        # BRO-8715: this email keeps sending; only the owner decides if it is ever folded into the Monday traffic email.
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
