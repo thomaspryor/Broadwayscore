@@ -15,7 +15,12 @@
  *   review (every answer)         -> release: clear the one rule that holds the file, with the marker that rule
  *                                    honours (RELEASE_EDITS), recorded as an approvedFixes entry bound to the body
  *   not_review / other_production -> the flag stands; stamped so the queue stops listing it
- *   split, or review not unanimous -> safe default: keep it held (what the site shows today), vote again after 30 days
+ *   split, or review not unanimous -> a second round (2026-12-14, owner: "handle them automatically"): each model sees
+ *                                    the first round's answers and reasons, unnamed, and answers again. Release still
+ *                                    needs every answer to be review; anything else keeps the file held, and that is
+ *                                    final for this body (no 30-day re-vote; a new body re-opens it). Backtest: the 14
+ *                                    2-1 splits of the 2026-12-13 backfill, against Claude's own read of each text.
+ *   stored text is a pingback list -> no vote (nothing to judge): held as bad text until a fetch stores a new body
  *   no quorum                     -> a failure; MAX_FAILURES in a row on the same body reach a worker card, which
  *                                    fixes the settler (keys, quota). Nobody settles a row by hand.
  *
@@ -24,6 +29,7 @@
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./coverage-hole-settlement');
+const { pingbackDump } = require('./pingback-dump');
 
 const STAMP = 'heldOutSettlement';
 const SETTLER = 'held-out-settler';
@@ -80,6 +86,8 @@ function liveSettlement(d, cls, now = Date.now()) {
   if (!s || typeof s !== 'object' || !s.verdict) return null;
   if (s.boundTo !== binding(d)) return null;
   if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
+  // A split stamped before the second round existed (2026-12-13) never had one: re-open it once for it.
+  if (s.verdict === 'split-kept-held' && !s.round) return null;
   return s;
 }
 
@@ -115,7 +123,7 @@ function releaseDecision(tally) {
   return 'stands';
 }
 
-function planRow(row, d, { tally = null, now = Date.now() } = {}) {
+function planRow(row, d, { tally = null, round = 1, now = Date.now() } = {}) {
   if (!row || !CLASSES.includes(row.cls)) return { action: 'skip' };
   // A locked record is hand-curated: the write guard reverts protected fields on it, so an edit would half-apply.
   if (d && d._locked === true) {
@@ -125,32 +133,37 @@ function planRow(row, d, { tally = null, now = Date.now() } = {}) {
   if (!edits) {
     return { action: 'kept-other-rule', stamp: stampOf(d, row.cls, { verdict: 'blocked-by-other-rule', reason: `held by ${row.rule || 'no rule'}, which a review verdict does not lift`, recheckAfter: recheck(now) }, now) };
   }
+  // A pingback list is not the article: there is nothing for a model to judge, so no vote is paid for. Held until a
+  // fetch stores a new body (the stamp is bound to this one).
+  const pb = pingbackDump(d && d.fullText);
+  if (pb.dump) {
+    return { action: 'bad-text-kept-held', stamp: stampOf(d, row.cls, { verdict: 'bad-text', rule: row.rule, reason: `stored text is a comment/pingback list (${pb.markers} snippets), not the article; held until a new fetch` }, now) };
+  }
   if (!tally) return { action: 'vote', needsVote: true };
   const votes = tally.counts || {};
   const decision = releaseDecision(tally);
   if (decision === 'no-quorum') {
     return { action: 'failed', stamp: stampOf(d, row.cls, { verdict: null, failures: failureCount(d, row.cls) + 1, answered: tally.answered }, now) };
   }
-  if (decision === 'split') {
-    return { action: 'split-kept-held', stamp: stampOf(d, row.cls, { verdict: 'split-kept-held', votes, rule: row.rule, reason: 'models disagreed; kept held (safe default)', recheckAfter: recheck(now) }, now) };
-  }
   // Release needs every model that answered to say review (stricter than the coverage-holes 2-of-3): a wrong release
   // puts a non-review into live Critic Scores, a wrong hold only keeps today's site. Backtest: BRO-9281 card.
-  if (decision === 'not-unanimous') {
-    return { action: 'split-kept-held', stamp: stampOf(d, row.cls, { verdict: 'split-kept-held', votes, rule: row.rule, reason: 'not every model said review; kept held (safe default)', recheckAfter: recheck(now) }, now) };
+  // A first-round split or a not-unanimous review goes to a second round; after it the hold is final for this body.
+  if (decision === 'split' || decision === 'not-unanimous') {
+    if (round < 2) return { action: 'deliberate', needsDeliberation: true, votes };
+    return { action: 'kept-after-second-round', stamp: stampOf(d, row.cls, { verdict: 'split-kept-held', round: 2, votes, rule: row.rule, reason: 'models still disagreed after seeing each other\'s reasons; kept held (final for this text)' }, now) };
   }
   if (decision === 'release') {
     return {
       action: 'release',
       edits,
       approvedFix: { rule: row.rule },
-      stamp: stampOf(d, row.cls, { verdict: 'review', votes, released: [row.rule] }, now),
+      stamp: stampOf(d, row.cls, { verdict: 'review', votes, released: [row.rule], ...(round > 1 ? { round } : {}) }, now),
       votes,
     };
   }
   return {
     action: 'flag-stands',
-    stamp: stampOf(d, row.cls, { verdict: tally.verdict, votes, rule: row.rule, reason: tally.verdict === 'other_production' ? 'models agreed it reviews another production' : 'models agreed it is not a review' }, now),
+    stamp: stampOf(d, row.cls, { verdict: tally.verdict, votes, rule: row.rule, ...(round > 1 ? { round } : {}), reason: tally.verdict === 'other_production' ? 'models agreed it reviews another production' : 'models agreed it is not a review' }, now),
   };
 }
 
@@ -195,8 +208,13 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
   let votes = null;
   if (plan.needsVote) {
     // Under two voters no vote can reach quorum: count the failure without paying for a call.
-    votes = voterCount >= 2 ? await castVote(prompt()) : [];
+    const base = prompt();
+    votes = voterCount >= 2 ? await castVote(base) : [];
     plan = planRow({ cls: row.cls, rule }, d, { tally: tallyVotes(votes), now });
+    if (plan.needsDeliberation) {
+      votes = await castVote(buildSecondRoundPrompt(base, votes));
+      plan = planRow({ cls: row.cls, rule }, d, { tally: tallyVotes(votes), round: 2, now });
+    }
   }
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   if (plan.action !== 'release') return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
@@ -239,8 +257,30 @@ function buildPrompt(show, d, siblings) {
   return buildDisputePrompt(show, d, { siblings });
 }
 
+/**
+ * The second-round prompt: the same question, with the first round's answers and reasons attached, unnamed and in a
+ * fixed order (so no model can defer to a brand). The reasons are the models' own words, never stored or logged.
+ * @param {string} basePrompt  the first-round prompt
+ * @param {Array<{verdict:string|null, why?:string}>} firstRound
+ */
+function buildSecondRoundPrompt(basePrompt, firstRound) {
+  const answers = (firstRound || []).filter((v) => v && VERDICTS.includes(v.verdict))
+    .map((v, i) => `- Reviewer ${i + 1}: ${v.verdict}${v.why ? ` (${String(v.why).replace(/\s+/g, ' ').slice(0, 200)})` : ''}`);
+  const marker = 'PAGE TEXT:';
+  const at = basePrompt.lastIndexOf(marker);
+  const note = [
+    'A first round of independent reviewers answered this question and disagreed:',
+    ...answers,
+    'Their reasons may be wrong. Check each one against the page text yourself, then give your own answer.',
+    'Remember: "review" only when this production gets the writer\'s own verdict; a column, feature, interview or',
+    'round-up that mentions the show is "not_review".',
+    '',
+  ].join('\n');
+  return at >= 0 ? `${basePrompt.slice(0, at)}${note}${basePrompt.slice(at)}` : `${basePrompt}\n\n${note}`;
+}
+
 module.exports = {
   STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, CLASSES, VERDICTS,
-  releaseEdits, releaseDecision, binding, liveSettlement, failureCount, planRow, applyPlan, settleRecord, siblingProductions, buildPrompt,
+  releaseEdits, releaseDecision, binding, liveSettlement, failureCount, planRow, applyPlan, settleRecord, siblingProductions, buildPrompt, buildSecondRoundPrompt,
   tallyVotes, parseVerdict,
 };

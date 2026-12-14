@@ -69,12 +69,20 @@ test('planRow: release needs every answering model to say review; anything less 
   // 2 of 3 is a decided "review" for the coverage-holes vote, but not enough to release a held review.
   const twoOfThree = S.tallyVotes([{ verdict: 'review' }, { verdict: 'review' }, { verdict: 'not_review' }]);
   assert.equal(twoOfThree.outcome, 'decided');
-  const p = S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: twoOfThree, now: NOW });
-  assert.equal(p.action, 'split-kept-held');
+  // First round: 2-1 goes to a second round, writing nothing.
+  const p1 = S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: twoOfThree, now: NOW });
+  assert.equal(p1.action, 'deliberate');
+  assert.equal(p1.edits, undefined);
+  assert.equal(p1.stamp, undefined);
+  // Second round: still 2-1 keeps it held, final for this body (no recheck date).
+  const p = S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: twoOfThree, round: 2, now: NOW });
+  assert.equal(p.action, 'kept-after-second-round');
   assert.equal(p.edits, undefined);
-  assert.ok(Date.parse(p.stamp.H.recheckAfter) > NOW);
+  assert.equal(p.stamp.H.recheckAfter, undefined);
+  assert.equal(p.stamp.H.round, 2);
   const split = S.tallyVotes([{ verdict: 'review' }, { verdict: 'not_review' }]);
-  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: split, now: NOW }).action, 'split-kept-held');
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: split, now: NOW }).action, 'deliberate');
+  assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: split, round: 2, now: NOW }).action, 'kept-after-second-round');
   const stands = S.tallyVotes([{ verdict: 'other_production' }, { verdict: 'other_production' }, { verdict: 'review' }]);
   const fs2 = S.planRow({ cls: 'X', rule: 'wrongProduction' }, held('wrongProduction'), { tally: stands, now: NOW });
   assert.equal(fs2.action, 'flag-stands');
@@ -255,8 +263,8 @@ test('held-out queue: a live cross-show (X) verdict also keeps the file out of H
   const rec = { contentTier: 'complete', assignedScore: 70, fullText: 'Ann Lee and Bob Ray and Cy Doe shine.', url: 'https://x.test/r' };
   const opts = { today, explain: () => 'wrongProduction' };
   const tally = S.tallyVotes([{ verdict: 'review' }, { verdict: 'not_review' }]);
-  const p = S.planRow({ cls: 'X', rule: 'wrongProduction' }, rec, { tally, now: today.getTime() });
-  assert.equal(p.action, 'split-kept-held');
+  const p = S.planRow({ cls: 'X', rule: 'wrongProduction' }, rec, { tally, round: 2, now: today.getTime() });
+  assert.equal(p.action, 'kept-after-second-round');
   const held = S.applyPlan(JSON.parse(JSON.stringify(rec)), p, today.getTime());
   assert.equal(queueCandidate(held, qShow, 'f.json', opts), null);
 });
@@ -333,4 +341,70 @@ test('nonReviewContent has no clear a fix plan may set, so the vote leaves it (k
   assert.equal(explainExclusion(d, show, FP), 'nonReview');
   assert.equal(S.releaseEdits('nonReview', d), null);
   assert.equal(S.planRow({ cls: 'H', rule: 'nonReview' }, d, { now: NOW }).action, 'kept-other-rule');
+});
+
+// 2026-12-14 (owner: "figure out how to handle them automatically"): a split no longer waits 30 days for a re-vote.
+const asVotes = (arr) => arr.map((v, i) => ({ model: ['claude', 'openai', 'gemini'][i], verdict: v, why: `reason ${i}` }));
+const settleWith = (rounds, d = held('nonReview')) => {
+  const prompts = [];
+  return settleRecord({ cls: 'H' }, d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW,
+    prompt: () => 'Q\nPAGE TEXT:\n"""\nbody\n"""',
+    castVote: async (p) => { prompts.push(p); return asVotes(rounds[prompts.length - 1]); },
+  }).then((r) => ({ ...r, prompts }));
+};
+
+test('second round: a 2-1 split is asked again with the first answers attached, and a unanimous review releases', async () => {
+  const r = await settleWith([['review', 'review', 'not_review'], ['review', 'review', 'review']]);
+  assert.equal(r.prompts.length, 2);
+  assert.match(r.prompts[1], /Reviewer 1: review \(reason 0\)/);
+  assert.match(r.prompts[1], /Reviewer 3: not_review \(reason 2\)/);
+  assert.ok(r.prompts[1].indexOf('Reviewer 1') < r.prompts[1].indexOf('PAGE TEXT:'), 'answers go before the page text');
+  assert.doesNotMatch(r.prompts[1], /claude|openai|gemini/i, 'models are not named');
+  assert.match(r.action, /^release nonReview/);
+  assert.equal(r.next.heldOutSettlement.H.round, 2);
+  assert.equal(explainExclusion(r.next, show, FP), null);
+});
+
+test('second round: still split keeps the file held, final for this body; the queue stops listing it', async () => {
+  const r = await settleWith([['review', 'review', 'not_review'], ['review', 'review', 'other_production']]);
+  assert.equal(r.action, 'kept-after-second-round');
+  assert.equal(r.prompts.length, 2);
+  assert.equal(explainExclusion(r.next, show, FP), 'nonReview');
+  assert.ok(S.liveSettlement(r.next, 'H', NOW + 400 * 864e5), 'a second-round hold does not expire');
+  assert.equal(S.liveSettlement({ ...r.next, fullText: 'A fresh fetch. '.repeat(80) }, 'H', NOW), null, 'a new body re-opens it');
+});
+
+test('second round: the models agreeing it is not a review in round two settles it as flag-stands', async () => {
+  const r = await settleWith([['review', 'review', 'not_review'], ['not_review', 'not_review', 'not_review']]);
+  assert.equal(r.action, 'flag-stands');
+  assert.equal(r.next.heldOutSettlement.H.round, 2);
+});
+
+test('a unanimous first round never pays for a second', async () => {
+  const r = await settleWith([['review', 'review', 'review']]);
+  assert.equal(r.prompts.length, 1);
+  assert.match(r.action, /^release/);
+});
+
+test('legacy: a split stamped before the second round existed re-opens once; a second-round hold does not', () => {
+  const d = held('nonReview');
+  const legacy = S.applyPlan(JSON.parse(JSON.stringify(d)), { stamp: { H: { verdict: 'split-kept-held', by: S.SETTLER, boundTo: S.binding(d), recheckAfter: new Date(NOW + 30 * 864e5).toISOString() } } });
+  assert.equal(S.liveSettlement(legacy, 'H', NOW), null);
+  const p = S.planRow({ cls: 'H', rule: 'nonReview' }, d, { tally: S.tallyVotes(asVotes(['review', 'review', 'not_review'])), round: 2, now: NOW });
+  const final = S.applyPlan(JSON.parse(JSON.stringify(d)), p, NOW);
+  assert.ok(S.liveSettlement(final, 'H', NOW));
+});
+
+test('a pingback list is not voted on: held as bad text until a new body arrives', async () => {
+  const dump = Array.from({ length: 30 }, (_, i) => `Post ${i} on another show […] a short excerpt about Test Show number ${i} […]`).join(' ');
+  const d = { ...held('nonReview'), fullText: dump };
+  const r = await settleWith([], d);
+  assert.equal(r.prompts.length, 0, 'no model is paid for');
+  assert.equal(r.action, 'bad-text-kept-held');
+  assert.ok(S.liveSettlement(r.next, 'H', NOW + 400 * 864e5));
+  // A real review followed by a pingback list keeps its long run: it is voted on as normal.
+  const tail = { ...held('nonReview'), fullText: `${'Test Show at the Imperial is a triumph of staging and song. '.repeat(40)} ${dump}` };
+  const r2 = await settleWith([['review', 'review', 'review']], tail);
+  assert.equal(r2.prompts.length, 1);
 });
