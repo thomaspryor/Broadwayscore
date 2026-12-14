@@ -60065,7 +60065,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T20:48:30.864Z",
+      "lastSeen": "2026-12-14T20:56:08.271Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60164,7 +60164,7 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
-      "lastSeen": "2026-12-14T20:48:30.902Z",
+      "lastSeen": "2026-12-14T20:56:08.308Z",
       "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
       "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
       "notifyCount": 1,
@@ -60335,7 +60335,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9340-audit-rd": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9340-audit-rd",
       "firstSeen": "2026-12-14T19:55:39.053Z",
@@ -60345,7 +60345,8 @@
       "lastSurfacedAt": "2026-12-14T19:55:39.053Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T20:56:08.127Z"
     },
     "land:land/bro-9336-landq": {
       "status": "open",
