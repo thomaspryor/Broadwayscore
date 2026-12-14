@@ -38,7 +38,8 @@ const AUDIENCE_MAX_AGE_DAYS = 28;
 function parseArgs(argv) {
   const o = { shows: null, max: 80, force: false, dryRun: false };
   for (const a of argv) {
-    if (a.startsWith('--shows=')) o.shows = a.slice(8).split(',').filter(Boolean);
+    // Naming shows means "redo these now": a hand dispatch for one show should not be skipped as not due.
+    if (a.startsWith('--shows=')) { o.shows = a.slice(8).split(',').filter(Boolean); o.force = true; }
     else if (a.startsWith('--max=')) o.max = parseInt(a.slice(6), 10);
     else if (a === '--force') o.force = true;
     else if (a === '--dry-run') o.dryRun = true;
@@ -101,7 +102,13 @@ async function generate(kind, { title, good, items }) {
     console.warn(`  retrying once: ${e.message.slice(0, 160)}`);
     answer = await callModel(SHOW_TAKES_MODEL, prompt);
   }
-  return { ...T.applyRules(answer, { kind, good, items, min }), min };
+  let res = T.applyRules(answer, { kind, good, items, min, cap: false });
+  if (res.loved.length + res.gripes.length + res.split.length) {
+    try { res = T.applyCleanup(res, await callModel(SHOW_TAKES_MODEL, T.buildCleanupPrompt({ title, res, items })), items); } catch (e) {
+      console.warn(`  cleanup skipped: ${e.message.slice(0, 160)}`); // the rule-checked lines still stand
+    }
+  }
+  return { ...T.capLists(res, good), min };
 }
 
 async function main() {

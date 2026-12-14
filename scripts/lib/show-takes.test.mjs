@@ -95,3 +95,25 @@ test('a real split drops the one-sided line on the same topic (Inter Alia, 2026-
   assert.ok(out.dropped.some(d => d.why === 'same topic as a split'));
   assert.equal(T.samePoint('Rosamund Pike performance', 'Similar to Prima Facie'), false);
 });
+
+test('names keep their capitals when reviews do not mention them or use the possessive (live bug 2026-12-14)', () => {
+  assert.equal(T.sentenceCase("Lizzie Clachan's set", 'The set by Lizzie Clachan was huge.'), "Lizzie Clachan's set");
+  assert.equal(T.sentenceCase('Myra Dubois as Ruth', 'no mention here'), 'Myra Dubois as Ruth');
+  assert.equal(T.sentenceCase('Thin Plot', 'the plot is thin'), 'Thin plot');
+});
+
+test('cleanup pass rewrites unclear lines, drops unsupported ones, and keeps a rewrite that breaks the rules as it was', () => {
+  const items = Array.from({ length: 10 }, (_, i) => ({ text: `the cast crawled like dogs ${i}` }));
+  const res = { loved: [{ phrase: 'Cast and vocals', support: 5, who: [0, 1, 2, 3, 4] }],
+    gripes: [{ phrase: 'Dirt and dog staging', support: 5, who: [0, 1, 2, 3, 4] }, { phrase: 'Seat issues', support: 5, who: [5, 6, 7, 8, 9] }],
+    split: [], dropped: [] };
+  const out = T.applyCleanup(res, { lines: [
+    { n: 1, verdict: 'rewrite', phrase: 'An electrifying cast' },
+    { n: 2, verdict: 'rewrite', phrase: 'Cast acting like dogs' },
+    { n: 3, verdict: 'drop' },
+  ] }, items);
+  assert.deepEqual(out.loved.map(r => r.phrase), ['Cast and vocals']);
+  assert.deepEqual(out.gripes.map(r => r.phrase), ['Cast acting like dogs']);
+  assert.equal(out.gripes[0].support, 5);
+  assert.ok(T.buildCleanupPrompt({ title: 'X', res, items }).includes('3. [gripes] "Seat issues"'));
+});

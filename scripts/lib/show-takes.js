@@ -40,7 +40,7 @@ function pickAudienceReviews(bySource, max = AUDIENCE_MAX) {
   return out;
 }
 
-const PHRASE_RULES = `Phrase rules: 2 to 6 words. Concrete and specific: a performer by name, a song, the book, the score, the set, the length, the price of seats. Sentence case: capitalize only the first word and names (people, songs, other shows). No leading "the", no trailing period. Plain words a regular person uses. No praise adjectives (no "electrifying", "stunning", "amazing", "brilliant", "masterful", "tour de force"). No em dashes. Use only what the reviews say.`;
+const PHRASE_RULES = `Phrase rules: 2 to 6 words. Concrete and specific: a performer by name, a song, the book, the score, the set, the length, the price of seats. Sentence case: capitalize only the first word and names (people, songs, other shows). No leading "the", no trailing period. Plain words a regular person uses. Each phrase must make sense to someone who has not seen the show ("Cast acting like dogs", not "Dog staging"), and names ONE thing: never join two different points with "and" or "or" unless the reviews treat them as one. No vague catch-alls ("Seat issues", "Story", "Atmosphere"): say what was good or bad about it. No praise adjectives (no "electrifying", "stunning", "amazing", "brilliant", "masterful", "tour de force"). No em dashes. Use only what the reviews say.`;
 
 function buildPrompt({ kind, title, good, items, min }) {
   const s = slots(good);
@@ -88,10 +88,14 @@ function sentenceCase(p, corpus = '') {
   if (words.length < 2) return p;
   return words.map((w, i) => {
     if (i === 0 || !/^[A-Z][a-z'’]+$/.test(w)) return w;
-    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Look up the bare word: "Clachan's" is written "Clachan" in most reviews.
+    const base = w.replace(/['’]s$/, '');
+    const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const upper = (corpus.match(new RegExp(`\\b${esc}\\b`, 'g')) || []).length;
     const lower = (corpus.match(new RegExp(`\\b${esc.toLowerCase()}\\b`, 'g')) || []).length;
-    return upper > lower ? w : w.toLowerCase();
+    // Unknown to the reviews: keep the model's capital (a name is likelier than a stray capital).
+    if (!upper && !lower) return w;
+    return upper >= lower ? w : w.toLowerCase();
   }).join(' ');
 }
 
@@ -108,7 +112,7 @@ function phraseProblems(p) {
  * Apply the rules to a model answer. ids are turned into item indexes; support is
  * counted by the code. Returns the kept lists plus what was dropped and why.
  */
-function applyRules(answer, { kind, good, items, min }) {
+function applyRules(answer, { kind, good, items, min, cap = true }) {
   const label = kind === 'critic' ? 'R' : 'A';
   const idx = ids => [...new Set((Array.isArray(ids) ? ids : []).map(x => parseInt(String(x).replace(/^\D+/, ''), 10) - 1)
     .filter(i => Number.isInteger(i) && i >= 0 && i < items.length))];
@@ -147,9 +151,62 @@ function applyRules(answer, { kind, good, items, min }) {
     loved = loved.filter(r => !clash(r));
     gripes = gripes.filter(r => !clash(r));
   }
-  loved = loved.slice(0, s.loved);
-  gripes = gripes.slice(0, s.gripes);
-  return { loved, gripes, split, dropped, label };
+  const res = { loved, gripes, split, dropped, label };
+  return cap ? capLists(res, good) : res;
+}
+
+/** Owner 2026-12-13: 7 lines at most, 4 loved + 3 gripes for a good grade, 3 + 4 for a bad one. */
+function capLists(res, good) {
+  const s = slots(good);
+  return { ...res, loved: res.loved.slice(0, s.loved), gripes: res.gripes.slice(0, s.gripes) };
+}
+
+/**
+ * Second pass (owner 2026-12-14, "Dirt and dog staging"): a reader who has not seen the
+ * show must understand every line. The model sees each kept line with a few quotes from
+ * the reviews behind it, and answers keep / rewrite / drop.
+ */
+function buildCleanupPrompt({ title, res, items }) {
+  const rows = cleanupRows(res);
+  const quote = i => (items[i] && items[i].text ? items[i].text : '').slice(0, 220);
+  const block = rows.map(r => `${r.n}. [${r.side}] "${r.phrase}"\n${r.who.slice(0, 3).map(i => `   - ${quote(i)}`).join('\n')}`).join('\n');
+  return `These are short lines for a review summary of "${title}". Each line comes with quotes from reviews that support it.
+For each line decide:
+- "keep" if a reader who has NOT seen the show understands exactly what it means, it names one thing, and it says what was good or bad.
+- "rewrite" with a better "phrase" if the point is real but the wording is unclear, vague ("Seat issues", "Story"), joins two different things with "and"/"or", or is insider shorthand. Use only what the quotes say.
+- "drop" if the quotes do not really support it.
+${PHRASE_RULES}
+Return JSON only: {"lines": [{"n": 1, "verdict": "keep"}, {"n": 2, "verdict": "rewrite", "phrase": "..."}, ...]}
+
+LINES:
+${block}`;
+}
+
+function cleanupRows(res) {
+  const rows = [];
+  for (const side of ['loved', 'gripes']) res[side].forEach((r, i) => rows.push({ n: rows.length + 1, side, i, phrase: r.phrase, who: r.who }));
+  (res.split || []).forEach((t, i) => rows.push({ n: rows.length + 1, side: 'split', i, phrase: t.topic, who: [...t.praised.slice(0, 2), ...t.panned.slice(0, 2)] }));
+  return rows;
+}
+
+/** Apply the cleanup answer. A rewrite that breaks the phrase rules keeps the original line. */
+function applyCleanup(res, answer, items) {
+  const corpus = items.map(it => (it && (it.text || it.body)) || '').join(' ');
+  const verdicts = new Map((Array.isArray(answer && answer.lines) ? answer.lines : []).map(l => [Number(l && l.n), l]));
+  const out = { ...res, loved: [], gripes: [], split: [], dropped: [...res.dropped] };
+  for (const row of cleanupRows(res)) {
+    const src = row.side === 'split' ? res.split[row.i] : res[row.side][row.i];
+    const v = verdicts.get(row.n) || { verdict: 'keep' };
+    if (v.verdict === 'drop') { out.dropped.push({ side: row.side, phrase: row.phrase, support: row.who.length, why: 'cleanup: not supported' }); continue; }
+    let phrase = row.phrase;
+    if (v.verdict === 'rewrite' && v.phrase) {
+      const next = sentenceCase(cleanPhrase(v.phrase), corpus);
+      if (!phraseProblems(next).length) phrase = next;
+    }
+    if (row.side === 'split') out.split.push({ ...src, topic: phrase });
+    else out[row.side].push({ ...src, phrase });
+  }
+  return out;
 }
 
 /** Owner 2026-12-13: show a split only when it is real. Each side clears the bar, and the smaller side is at least a third. */
@@ -158,8 +215,8 @@ function isRealSplit(a, b, min) {
   return a >= min && b >= min && lo * 3 >= (a + b);
 }
 
-/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. */
-const RULES_VERSION = 2;
+/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. */
+const RULES_VERSION = 3;
 
 /** Whether a stored list is due for a redo. prev: the stored list (or undefined). */
 function isDue(kind, prev, cur, now = new Date()) {
@@ -176,4 +233,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup };
