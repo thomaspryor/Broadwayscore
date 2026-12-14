@@ -46,7 +46,10 @@ async function castVote(voters, prompt, parse) {
   return Promise.all(voters.map(async (v) => {
     try {
       const text = await v.ask(prompt);
-      return { model: v.model, verdict: parse(text), why: whyOf(text) };
+      const verdict = parse(text);
+      // A reply with no readable verdict names itself in the run log (2026-12-14: Claude's second-round reply on one
+      // row read as "err" twice with no cause on record).
+      return { model: v.model, verdict, why: whyOf(text), ...(verdict === null ? { error: `unreadable reply (${String(text || '').length} chars)` } : {}) };
     } catch (err) { return { model: v.model, verdict: null, error: String(err.message || err).slice(0, 120) }; }
   }));
 }
