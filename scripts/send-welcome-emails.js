@@ -44,6 +44,7 @@ const { sleep, buildFromAddress, buildReplyToAddress } = require('./lib/email-te
 const { routeAlert, resolveCondition } = require('./lib/owner-alert-router');
 const db = require('./lib/supabase-service-rest');
 const welcome = require('./lib/welcome-email');
+const series = require('./lib/welcome-series');
 
 const USAGE = `send-welcome-emails.js — one-time welcome email for new accounts (BRO-4620).
 
@@ -150,7 +151,10 @@ async function main() {
   console.log(`Sent in the last 24h: ${sentRecent.length}; this run may send ${allowance} (daily cap ${welcome.DAILY_CAP}, per run ${welcome.PER_RUN_CAP})`);
 
   // Fetch one more than the allowance so a backlog beyond the cap is visible.
-  const candidates = await db.rpc('welcome_email_candidates', { p_since: since.toISOString(), p_limit: Math.max(allowance, 0) + 1 });
+  // Once the getting-started series is on (BRO-9316), it sends its own
+  // welcome; this one-time email goes only to the series' control group.
+  const candidates = (await db.rpc('welcome_email_candidates', { p_since: since.toISOString(), p_limit: Math.max(allowance, 0) + 1 }))
+    .filter(u => !series.seriesEligible({ userId: u.id, createdAt: u.created_at }).eligible);
   console.log(`Candidates: ${candidates.length}${candidates.length > allowance ? ` (more than this run's allowance of ${allowance})` : ''}`);
 
   if (dryRun) {
