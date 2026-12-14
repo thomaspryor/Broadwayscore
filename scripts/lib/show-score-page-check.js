@@ -10,6 +10,7 @@ const { validatePageMatchesShow } = require('./page-validator');
 const { checkPageProductionWindow } = require('./show-score-production-window');
 const { subtitleHeadMatch } = require('./show-score-search');
 const { normalizeTitle } = require('./show-score-title-match');
+const { foldDiacritics } = require('./title-match');
 
 /**
  * BRO-9172: reviewed per-show Show Score billing aliases. Show Score bills a few
@@ -81,7 +82,7 @@ function showScoreValidationTitle(show, url, jsonLdName) {
   const alias = pageAliasFor(show, url);
   if (!alias || !jsonLdName) return own;
   // Strict compare: keep parenthetical qualifiers like "(2029 Revival)", which normalizeTitle strips.
-  const strict = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9()]+/g, ' ').trim();
+  const strict = (t) => foldDiacritics(String(t)).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9()]+/g, ' ').trim();
   return strict(jsonLdName) === strict(alias.title) ? alias.title : own;
 }
 
