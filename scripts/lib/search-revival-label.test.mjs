@@ -27,11 +27,21 @@ test('both entry kinds carry the opening date the dropdown prints', () => {
 });
 
 test('HeaderSearch prints the opening-date year, not the ID-guessed year, in both dropdowns', () => {
-  assert.match(ui, /const openingYear = \(show\.od \|\| show\.pd\)\?\.slice\(0, 4\);/);
+  assert.match(ui, /const openingYear = searchResultYear\(show\);/);
   assert.equal((ui.match(/<ResultTitle show=\{show\}/g) || []).length, 2);
   assert.equal((ui.match(/<ResultPlace show=\{show\} \/>/g) || []).length, 2);
 });
 
 test('both entry kinds fall back to the first preview date when there is no opening date', () => {
   assert.equal((gen.match(/else if \(show\.previewsStartDate\) entry\.pd = show\.previewsStartDate;/g) || []).length, 2);
+});
+
+test('every search result list prints the year through searchResultYear, never od alone or the ID year', () => {
+  const helper = fs.readFileSync(path.join(repoRoot, 'src/lib/search-year.ts'), 'utf8');
+  assert.match(helper, /\(show\.od \|\| show\.pd\)\?\.slice\(0, 4\)/);
+  for (const f of ['src/components/HeaderSearch.tsx', 'src/components/show-cards/ShowSearchDropdown.tsx', 'src/components/CompareShowPicker.tsx']) {
+    const src = fs.readFileSync(path.join(repoRoot, f), 'utf8');
+    assert.match(src, /searchResultYear\(show\)/, f);
+    assert.doesNotMatch(src, /show\.od\??\.slice\(0, 4\)|show\.year \|\|/, f);
+  }
 });

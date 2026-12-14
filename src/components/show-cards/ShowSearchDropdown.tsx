@@ -3,6 +3,7 @@
 // for /my-shows list management (adding shows to lists), not public browse search.
 // Search analytics belong in HeaderSearch.tsx.
 
+import { searchResultYear } from '@/lib/search-year';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useShowSearch } from '@/hooks/useShowSearch';
 import { searchPillMarket } from '../../../scripts/lib/market-badge';
@@ -16,6 +17,7 @@ interface SearchShow {
   status: string;
   venue?: string;
   od?: string;
+  pd?: string;
   images?: { thumbnail?: string };
   category?: string;
   /** 'opera' for operas only (search-shows.json, BRO-7313). */
@@ -183,7 +185,7 @@ export default function ShowSearchDropdown({
                        market === 'regional' ? getRegionalLabel(show) :
                        market === 'tour' ? 'Tour' : 'Broadway'}
                     </span>
-                    {show.od && <span className="text-fg-muted">{show.od.slice(0, 4)}</span>}
+                    {searchResultYear(show) && <span className="text-fg-muted">{searchResultYear(show)}</span>}
                     {show.dy && (
                       <span className="px-1 py-0.5 rounded font-medium bg-gray-500/20 text-fg-muted">No critic score</span>
                     )}
