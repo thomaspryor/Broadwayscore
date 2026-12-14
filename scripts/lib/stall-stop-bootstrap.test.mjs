@@ -93,7 +93,7 @@ function stopThroughApp(lastMsg, env = {}, extraLines = [], repeats = 1, appBoot
       input: JSON.stringify({ hook_event_name: 'Stop', cwd: app, transcript_path: tp, session_id: 'bro7194', stop_hook_active: false, last_assistant_message: lastMsg }),
       encoding: 'utf8', timeout: 90000, killSignal: 'SIGKILL',
       cwd: app,
-      env: { ...process.env, BSC_HOOKS_HOME: home, HOME: home, TMPDIR: home, CLAUDE_CODE_REMOTE: 'true', CLAUDE_PROJECT_DIR: app, BOARD_GATE_DISABLED: '1', ...env },
+      env: { ...process.env, BSC_HOOKS_HOME: home, HOME: home, TMPDIR: home, CLAUDE_CODE_REMOTE: 'true', CLAUDE_PROJECT_DIR: app, BOARD_GATE_DISABLED: '1', CLAUDE_CODE_ENTRYPOINT: '', ...env },
     });
     attempts.push({ status: r.status, stderr: r.stderr || '', stdout: r.stdout || '' });
   }
@@ -201,6 +201,10 @@ test('e2e from an app-repo cwd: a closing that trips only non-stall gates passes
   const offer = 'Landed. Want me to run Boston?\n\nSAFE TO ARCHIVE — done';
   const r = stopThroughApp(offer, {}, report);
   assert.equal(r.status, 0, r.stderr + r.stdout);
+  // BRO-9346: a Claude project thread runs the whole chain through the same bootstrap (owner, Dec 14 2026), and
+  // THREAD_FULL_STOP_DISABLED=1 puts it back to stall-only.
+  assert.equal(stopThroughApp(offer, { CLAUDE_CODE_ENTRYPOINT: 'remote_projects' }, report).status, 2);
+  assert.equal(stopThroughApp(offer, { CLAUDE_CODE_ENTRYPOINT: 'remote_projects', THREAD_FULL_STOP_DISABLED: '1' }, report).status, 0);
   // control: the full chain (no VE_ONLY_CODES) does block this closing, so the pass above is the mode's doing
   const d = tmp('bsc-ctl-'); const tp = path.join(d, 't.jsonl');
   fs.writeFileSync(tp, [...lines, ...report].map((l) => JSON.stringify(l)).join('\n') + '\n');

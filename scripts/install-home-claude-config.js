@@ -34,7 +34,9 @@
  * /home/user and $HOME is elsewhere, this also merges the THREAD_HOOKS below into
  * $HOME/.claude/settings.json, each gated on that entrypoint so ordinary sessions (which get them
  * as project settings) never run them twice. Owner decision 2026-12-11: the safety guards on in
- * threads, the Stop chain (verify-edits.sh) and the send_later block off. The file's other
+ * threads and the send_later block off. BRO-9346 (owner, Dec 14 2026): the Stop chain is ON in threads too. It is
+ * not wired here: the setup script's Stop hook (stall-stop-bootstrap.sh) already runs verify-edits.sh, which in a
+ * thread drops its stall-only restriction and reads the thread's closing via scripts/lib/thread-stop-input.mjs. The file's other
  * content (autoMode, the setup script's stall Stop hook) is kept; ours carry THREAD_MARK.
  *
  * Usage: node scripts/install-home-claude-config.js [--target <dir>] [--check | --uninstall] [--adopt-hookless-settings]
@@ -128,6 +130,8 @@ const THREAD_HOOKS = [
   'worktree-enforce.sh', 'pre-push-visual-gate.sh', 'pre-push-review-gate.sh', 'pre-push-land-preflight.sh',
   'pr-write-guard.sh', 'block-resend-broadcasts.sh', 'bulk-dispatch-loop-guard.sh', 'github-main-guard.sh',
   'infra-plan-review-gate.sh', 'infra-post-write-audit.sh',
+  // BRO-9346: images and Artifacts shown to the owner need a live-site side-by-side and an independent review first.
+  'thread-visual-show-gate.sh',
 ];
 const THREAD_OFF = {
   'block-prompting-remote-tools.sh': 'owner 2026-12-11: threads schedule their own check-ins with send_later',

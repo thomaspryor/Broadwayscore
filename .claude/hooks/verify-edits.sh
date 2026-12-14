@@ -2,6 +2,18 @@
 # BRO-7298: a small-fix-lane push owes the owner a live screenshot before closing. Runs BEFORE the self-skip below so the Mac
 # (whose master copy differs) and cloud both enforce it; logic in scripts/lib/visual-small-fix.mjs, kill VISUAL_SMALL_FIX_STOP_DISABLED=1.
 input=$(cat); _vsf="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib/visual-small-fix.mjs"
+# BRO-9346: a Claude project thread runs the WHOLE chain (owner, Dec 14 2026: threads skipped review, /what-else, /wrap-up
+# and the visual checks his own sessions run). Its Stop comes through stall-stop-bootstrap.sh with VE_ONLY_CODES=<stall
+# gates>; that restriction is dropped here, and the input is rewritten so every gate below reads the thread's real
+# closing (its post_message texts, ending SAFE TO ARCHIVE on set_thread_resolved, ACTION NEEDED on a decision card,
+# no verdict mid-work): scripts/lib/thread-stop-input.mjs. Kill switch THREAD_FULL_STOP_DISABLED=1 (stall-only, as before).
+if [ "${CLAUDE_CODE_ENTRYPOINT:-}" = remote_projects ] && [ "${THREAD_FULL_STOP_DISABLED:-0}" != "1" ] && command -v node >/dev/null 2>&1 \
+   && [ -f "$(dirname "$_vsf")/thread-stop-input.mjs" ]; then
+  unset VE_ONLY_CODES
+  _tsi=$(printf '%s' "$input" | timeout 10 node "$(dirname "$_vsf")/thread-stop-input.mjs") && [ -n "$_tsi" ] && input="$_tsi"
+  # A mid-work turn (no resolve, no decision card) has no closing verdict to check; the stall gates still judge its prose.
+  [ "$(printf '%s' "$input" | jq -r '.thread_midwork // false' 2>/dev/null)" = true ] && export SESSION_STATUS_GATE_DISABLE=1
+fi
 if [ "${VISUAL_SMALL_FIX_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-}" ] && [ -f "$_vsf" ] && command -v node >/dev/null 2>&1; then
   _vsf_err=$(printf '%s' "$input" | node "$_vsf" --stop-hook 2>&1 >/dev/null); [ $? -eq 2 ] && { printf '%s\n[VE:SMALLFIXSHOT]\n' "$_vsf_err" >&2; exit 2; }
 fi
