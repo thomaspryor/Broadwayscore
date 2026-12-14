@@ -20,7 +20,7 @@ import { getBroadwayDuration } from '@/lib/date-utils';
 import TheaterDetailClient from '../../../theater/[slug]/TheaterDetailClient';
 import Breadcrumb from '@/components/Breadcrumb';
 import VenueInfoCard from '@/components/VenueInfoCard';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export function generateStaticParams() {
   const slugs = new Set([...getAllOffBroadwayTheaterSlugs(), ...getAllOffBroadwayComplexSlugs()]);
@@ -219,7 +219,7 @@ export default async function OffBroadwayTheaterPage(props: { params: Promise<{ 
                       loading="eager"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center"><span className="text-xl"><TicketGlyph /></span></div>
+                    <PosterPlaceholder />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">

@@ -24,6 +24,7 @@ import { GoldListBadge } from '@/components/gold-list/GoldListBadge';
 import { GoldListNav } from '@/components/gold-list/GoldListNav';
 import Breadcrumb from '@/components/Breadcrumb';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 
@@ -166,9 +167,7 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
                       loading={index < 4 ? 'eager' : 'lazy'}
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-2xl"><TicketGlyph /></span>
-                    </div>
+                    <PosterPlaceholder />
                   )}
                 </div>
 

@@ -13,7 +13,7 @@ import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { formatShowDate } from '@/lib/date-utils';
 import ShowImage from '@/components/ShowImage';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -32,25 +32,14 @@ export function CardLinkOrDiv({ href, className, children, ariaLabel }: { href: 
   return <div className={className}>{children}</div>;
 }
 
-/** Poster image that degrades to the ticket-icon placeholder when the URL is missing
- *  OR fails to load — a stored poster path that 404s otherwise renders as a
+/** Poster image that degrades to the "Image coming soon" placeholder when the URL is
+ *  missing OR fails to load — a stored poster path that 404s otherwise renders as a
  *  broken-image icon in the diary grid (owner report, 2026-07-14). */
-export function Poster({ url, iconClass = 'text-3xl', title, sizes }: { url: string | null | undefined; iconClass?: string; title?: string; sizes?: string }) {
-  function placeholder() {
-    // Grid cards without a printed name pass the title so the placeholder
-    // names the show (UX audit, BRO-3861). List rows and the Upcoming card
-    // already print the title next to / under it.
-    if (title) {
-      return (
-        <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-2 text-fg-muted">
-          <span className={iconClass} aria-hidden="true"><TicketGlyph /></span>
-          <span className="text-xs font-semibold text-gray-300 text-center leading-snug line-clamp-3 break-words">{title}</span>
-        </div>
-      );
-    }
-    return <div className={`w-full h-full flex items-center justify-center text-fg-muted ${iconClass}`}><TicketGlyph /></div>;
-  }
-  return <ShowImage key={url} sources={[url]} alt="" sizes={sizes} className="w-full h-full object-cover" fallback={placeholder()} />;
+export function Poster({ url, title, sizes }: { url: string | null | undefined; title?: string; sizes?: string }) {
+  // Grid cards without a printed name pass the title so the placeholder
+  // names the show (UX audit, BRO-3861); in a short box the name wins over the
+  // words. List rows and the Upcoming card already print the title next to / under it.
+  return <ShowImage key={url} sources={[url]} alt="" sizes={sizes} className="w-full h-full object-cover" fallback={<PosterPlaceholder title={title} />} />;
 }
 
 /** The fields bookabilityLabel reads (a ShowLookup satisfies it). */
@@ -124,7 +113,7 @@ export function PosterGridCard({ href, posterUrl, date, title, ariaLabel, badge,
     <div data-testid="poster-grid-card" className="group/grid flex flex-col min-w-0">
       <CardLinkOrDiv href={href} className="block" ariaLabel={ariaLabel ?? (date ? `View ${title}, ${date}` : `View ${title}`)}>
         <div data-testid="poster-grid-image" className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-overlay">
-          <Poster url={posterUrl} iconClass="text-3xl" sizes="(min-width: 768px) 174px, (min-width: 640px) calc((100vw - 72px) / 4), calc((100vw - 48px) / 3)" />
+          <Poster url={posterUrl} sizes="(min-width: 768px) 174px, (min-width: 640px) calc((100vw - 72px) / 4), calc((100vw - 48px) / 3)" />
           {badge !== undefined && <PosterBadge badge={badge} />}
           {children}
           {date && (
@@ -232,7 +221,7 @@ export function UpcomingListRow({ href, posterUrl, title, venue, plannedDate, no
         </div>
       )}
       <div className="relative z-[1] flex-shrink-0 w-10 h-14 rounded-lg overflow-hidden bg-surface-overlay pointer-events-none">
-        <Poster url={posterUrl} iconClass="text-lg" sizes="40px" />
+        <Poster url={posterUrl} sizes="40px" />
       </div>
       <div className="relative z-[1] flex-1 min-w-0 pointer-events-none">
         <h4 className="font-bold text-white text-base truncate">{title}</h4>

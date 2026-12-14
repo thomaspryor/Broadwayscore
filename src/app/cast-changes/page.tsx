@@ -7,7 +7,7 @@ import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
 import ShowImage from '@/components/ShowImage';
 import { ScoreBadge } from '@/components/show-cards';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export const metadata: Metadata = {
   title: 'Broadway Cast Changes - Upcoming Departures, Arrivals & Limited Engagements',
@@ -159,9 +159,7 @@ function ShowCastCard({ showWithCast, index }: { showWithCast: ShowWithCast; ind
             height={48}
             className="w-full h-full object-cover"
             fallback={
-              <div className="w-full h-full flex items-center justify-center text-fg-muted">
-                <span className="text-lg"><TicketGlyph /></span>
-              </div>
+              <PosterPlaceholder />
             }
           />
         </div>

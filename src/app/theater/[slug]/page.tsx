@@ -17,7 +17,7 @@ import TheaterScorecardCard from '@/components/TheaterScorecardCard';
 import VenueInfoCard from '@/components/VenueInfoCard';
 import SeatingGuidanceCard from '@/components/SeatingGuidanceCard';
 import Breadcrumb from '@/components/Breadcrumb';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export function generateStaticParams() {
   return getAllTheaterSlugs().map((slug) => ({ slug }));
@@ -272,7 +272,7 @@ export default async function TheaterPage(props: { params: Promise<{ slug: strin
                       loading="eager"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center"><span className="text-xl"><TicketGlyph /></span></div>
+                    <PosterPlaceholder />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">

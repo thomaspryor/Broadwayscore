@@ -8,6 +8,7 @@ import { useShowSearch } from '@/hooks/useShowSearch';
 import { searchPillMarket } from '../../../scripts/lib/market-badge';
 import { getRegionalLabel } from '@/lib/market-utils';
 import { searchMezzanineCatalog, MEZZANINE_SEARCH_ERROR_COPY, type MezzanineCandidate } from '@/lib/mezzanine-search';
+import PosterPlaceholder from './PosterPlaceholder';
 
 interface SearchShow {
   id: string;
@@ -155,7 +156,7 @@ export default function ShowSearchDropdown({
                 {show.images?.thumbnail ? (
                   <img src={show.images.thumbnail} alt="" className="w-9 h-9 rounded object-cover flex-shrink-0" />
                 ) : (
-                  <div className="w-9 h-9 rounded bg-white/10 flex-shrink-0" />
+                  <div className="w-9 h-9 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-white truncate">{show.title}</div>
@@ -240,7 +241,7 @@ export default function ShowSearchDropdown({
               {candidate.posterUrl ? (
                 <img src={candidate.posterUrl} alt="" className="w-9 h-9 rounded object-cover flex-shrink-0" />
               ) : (
-                <div className="w-9 h-9 rounded bg-white/10 flex-shrink-0" />
+                <div className="w-9 h-9 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>
               )}
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium text-white truncate">{candidate.title}</div>

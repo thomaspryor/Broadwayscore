@@ -27,6 +27,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { formatClosingLabel } from '@/lib/closing-label';
 import { getShowById } from '@/lib/data-core';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 
@@ -187,9 +188,7 @@ export default async function GoldListSeasonPage(props: { params: Promise<{ list
                       loading={index < 4 ? 'eager' : 'lazy'}
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-2xl"><TicketGlyph /></span>
-                    </div>
+                    <PosterPlaceholder />
                   )}
                 </div>
 

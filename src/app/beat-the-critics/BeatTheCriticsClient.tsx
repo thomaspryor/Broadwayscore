@@ -10,6 +10,7 @@ import { catchEarlyImgError } from '@/lib/img-early-error';
 import { EmailTypoHint } from '@/components/EmailTypoHint';
 import { suggestEmailFix } from '@/lib/email-typo';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 // ─── Types ───
 
@@ -187,7 +188,7 @@ function ShowPoster({ show, size = 'sm' }: { show: SerializedTonyShow; size?: 'x
   const radius = size === 'xs' ? 'rounded-md' : 'rounded-lg';
   const imgPath = getShowImagePath(show);
   if (imgError || !imgPath) {
-    return (<div className={`${dims} ${radius} bg-surface-overlay flex items-center justify-center text-sm font-extrabold text-white/30 flex-shrink-0`}>{show.title.charAt(0)}</div>);
+    return (<div className={`${dims} ${radius} overflow-hidden flex-shrink-0`}><PosterPlaceholder className="bg-surface-overlay" /></div>);
   }
   return (<img src={imgPath} alt={show.title} className={`${dims} ${radius} object-cover flex-shrink-0 bg-surface-overlay`} ref={catchEarlyImgError(() => setImgError(true))} onError={() => setImgError(true)} />);
 }

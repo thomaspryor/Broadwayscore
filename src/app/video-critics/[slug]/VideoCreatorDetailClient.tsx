@@ -10,7 +10,7 @@ import { ToggleBar, StatGrid, ScoreBadge } from '@/components/show-cards';
 import Breadcrumb from '@/components/Breadcrumb';
 import { nestQuotes } from '@/lib/nest-quotes';
 import { getInitials } from '@/lib/name-initials';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 type SortMode = 'recent' | 'highest' | 'lowest';
 
@@ -98,9 +98,7 @@ function ReviewCard({ review, showYear, loading = 'lazy' }: { review: VideoCreat
             loading={loading}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl"><TicketGlyph /></span>
-          </div>
+          <PosterPlaceholder />
         )}
       </Link>
 
