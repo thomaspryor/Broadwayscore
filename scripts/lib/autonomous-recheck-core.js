@@ -690,12 +690,13 @@ function botReceiptMode(env = process.env) {
 function checkClassFixTooRecent(card, verifyCmd, nowMs) {
   const m = /recurrence-detector\.js\b.*--check-class[= ](\S+)/.exec(String(verifyCmd || ''));
   if (!m || !card) return null;
+  const slug = m[1].replace(/^['"]|['"]$/g, '');
   let det;
   try { det = require(require('path').join(__dirname, '..', 'recurrence-detector.js')); } catch { return null; }
   const times = det.fixAttemptTimes({ comments: card.commentRecords || [], state: { type: card.stateType || null }, completedAt: null });
   if (!times.length) return null;
   const landed = times[times.length - 1];
-  const need = det.quietDaysForSlug(m[1]);
+  const need = det.quietDaysForSlug(slug);
   const days = Math.floor((nowMs - landed) / 864e5);
   return days < need ? `fix landed ${days} day(s) ago; its class needs ${need} quiet days after the fix, not just after the last case` : null;
 }
@@ -725,8 +726,6 @@ function decideAutoClose({ card, target, result, now = new Date(), botReceipts =
   if (stamp == null) return no('no RECHECK-AFTER stamp: the author never asked for a re-check');
   // BRO-8797: an L1 card (its own safe check is the whole proof) closes before its date.
   if (stamp > now.getTime() && !isEarlyL1(card, (target && target.verifyCmd) || null)) return no('RECHECK-AFTER date has not arrived yet');
-  const tooSoon = checkClassFixTooRecent(card, target.verifyCmd, now.getTime());
-  if (tooSoon) return no(tooSoon);
   // A stamp comment followed by newer comments means the card was worked or
   // reopened after the pause, so the old stamp no longer vouches for it.
   // BRO-6853: comments that only a script writes (filer refresh, re-arm, tag
@@ -756,6 +755,9 @@ function decideAutoClose({ card, target, result, now = new Date(), botReceipts =
   if (process.env.VERIFY_PREPASS_DONE_GATE !== 'advisory' && require('./verify-prepass-guard.js').isPrepassed(target.verifyCmd, [card.notes, ...(Array.isArray(card.comments) ? card.comments : [])])) {
     return no('VERIFY-PREPASSED: the command already passed before the work, so it is not evidence of the fix');
   }
+  // BRO-9301: after the older refusals, so recheck-handoff.js still sees their reasons first.
+  const tooSoon = checkClassFixTooRecent(card, target.verifyCmd, now.getTime());
+  if (tooSoon) return no(tooSoon);
   if (levelRule && levelRule.mode === 'on') {
     const { levelCloseBlock, levelHandoff } = require('./recheck-level-rules.js');
     const block = levelCloseBlock({ card, cmd: target.verifyCmd, lv: levelRule.lv || null, now: now.getTime() });

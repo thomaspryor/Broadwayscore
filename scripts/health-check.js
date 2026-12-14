@@ -1729,7 +1729,10 @@ function checkQuality() {
       if (age > 48) {
         return { name, status: 'warn', message: `Recurrence detector snapshot is ${formatAge(age)} old (>48h)`, hint: 'Check the "Recurrence detector" step in data-health-check.yml' };
       }
-      return { name, status: 'pass', message: require('./lib/recurrence-classes.js').improvementLine(snap) };
+      // BRO-9301: improvementLine leaves "came back" counts to fixHeldLine once fixOutcomes exists.
+      const rcl = require('./lib/recurrence-classes.js');
+      const held = rcl.fixHeldLine(snap);
+      return { name, status: 'pass', message: [held && held.text, rcl.improvementLine(snap)].filter(Boolean).join(' ') };
     }),
 
     // BRO-7138: of the Done claims the nightly recheck could actually test,

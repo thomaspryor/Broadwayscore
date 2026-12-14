@@ -74,16 +74,44 @@ test('weekly history keeps one point per Monday, newest 8', () => {
   assert.equal(h[h.length - 1].judged, 99);
 });
 
-test('fixHeldLine: denominator, last week, small-sample note, tone', () => {
-  const snap = { fixOutcomes: { judged: 55, held: 16, cameBack: 39, tooEarly: 124 }, fixOutcomesHistory: [{ week: '2026-12-07', judged: 50, held: 15 }, { week: '2026-12-14', judged: 55, held: 16 }] };
-  const l = rc.fixHeldLine(snap);
-  assert.match(l.text, /^Fixes that held: 16 of 55 fixes old enough to judge \(3\+ weeks since they landed\)\. 39 came back\. Last week: 15 of 50\./);
+test('fixHeldLine: denominator, last week by date, small-sample note, tone, stale', () => {
+  const at = '2026-12-14T15:00:00Z';
+  const now = Date.parse('2026-12-15T08:00:00Z');
+  const snap = { fixOutcomes: { judged: 55, held: 16, cameBack: 39, tooEarly: 124, at }, fixOutcomesHistory: [{ week: '2026-12-07', judged: 50, held: 15 }, { week: '2026-12-14', judged: 55, held: 16 }] };
+  const l = rc.fixHeldLine(snap, now);
+  assert.match(l.text, /^Fixes that held: 16 of 55 fixes old enough to judge \(3 to 4 weeks since they landed\)\. 39 came back\. Last week: 15 of 50\./);
   assert.match(l.text, /124 more are too new to judge/);
   assert.equal(l.tone, 'warn');
-  const small = rc.fixHeldLine({ fixOutcomes: { judged: 4, held: 4, cameBack: 0, tooEarly: 0 } });
-  assert.match(small.text, /Weekly trend starts next week\. Small sample, read loosely\./);
+  // A point two weeks back is not "last week".
+  const gap = rc.fixHeldLine({ ...snap, fixOutcomesHistory: [{ week: '2026-11-30', judged: 40, held: 30 }, { week: '2026-12-14', judged: 55, held: 16 }] }, now);
+  assert.match(gap.text, /No reading from last week yet\./);
+  const small = rc.fixHeldLine({ fixOutcomes: { judged: 4, held: 4, cameBack: 0, tooEarly: 0, at } }, now);
+  assert.match(small.text, /Small sample, read loosely\./);
   assert.equal(small.tone, 'good');
+  assert.match(rc.fixHeldLine({ fixOutcomes: { ...snap.fixOutcomes, stale: true } }, now).text, /not measured this morning \(last measured 2026-12-14\)/);
+  assert.match(rc.fixHeldLine(snap, Date.parse('2026-12-20T08:00:00Z')).text, /not measured this morning/);
   assert.equal(rc.fixHeldLine({}), null);
+});
+
+test('an all-markets miss marker stored as \\* is read back as * (BRO-8025)', () => {
+  const now = T0 + 60 * DAY;
+  const card = { identifier: 'BRO-30', description: 'root-cause-class: v1:missed-at-first-pass:\\*:timeout-london', state: { type: 'started' }, comments: [{ createdAt: at(0), body: 'Landed abcdef1234' }] };
+  const r = d.fixOutcomes([card], { lastSeenByKey: {}, missLastSeenByKey: { 'missed-at-first-pass:*:timeout-london': at(20) } }, now);
+  assert.equal(r.cameBack, 1);
+});
+
+test('a fix replaced before its wait ended is superseded, not "too new" forever', () => {
+  const now = T0 + 70 * DAY;
+  const r = d.fixOutcomes([root('BRO-31', 'q', [[0, 'Landed aaaa1111a'], [9, 'Landed bbbb2222b']])], { lastSeenByKey: {}, missLastSeenByKey: {} }, now);
+  assert.deepEqual({ superseded: r.superseded, tooEarly: r.tooEarly, held: r.held }, { superseded: 1, tooEarly: 0, held: 1 });
+});
+
+test('only hashes named as landed count as fixes', () => {
+  const n = (body) => d.fixAttemptTimes({ comments: [{ createdAt: at(0), body }], state: { type: 'started' } }).length;
+  assert.equal(n('Landed 7604b7b8b (https://github.com/o/r/commit/7604b7b8b117641354517c6315fc14db7fa0c867).'), 1);
+  assert.equal(n('Fix d274ca8ae (landed 2026-12-08T16:06Z) is on main'), 1);
+  assert.equal(n('Session report: Landed 4d0bf97 (land run 46990741919).'), 1);
+  assert.equal(n('BRO-9400 landed. Unrelated id deadbeefcafe in prose'), 0);
 });
 
 test('improvementLine drops the filing- and close-dated "came back" counts once fixOutcomes exists', () => {
@@ -101,10 +129,10 @@ const { decideHandoff } = require('./recheck-handoff.js');
 const NOW = Date.parse('2026-12-08T14:00:00Z');
 const cardWith = (landedDaysAgo, slug = 'missed-at-first-pass-off-broadway-one-minute-critic') => {
   const records = [
-    { createdAt: new Date(NOW - landedDaysAgo * DAY).toISOString(), body: `Session report (paused) Landed e9d39791aa. RECHECK-AFTER: 2026-11-30 VERIFY: node scripts/recurrence-detector.js --check-class ${slug} --quiet` },
     { createdAt: null, body: 'an undated note' },
+    { createdAt: new Date(NOW - landedDaysAgo * DAY).toISOString(), body: `Session report (paused) Landed e9d39791aa. RECHECK-AFTER: 2026-11-30 VERIFY: node scripts/recurrence-detector.js --check-class ${slug} --quiet` },
   ];
-  return { card: { stateType: 'started', notes: '', comments: records.map((r) => r.body), commentRecords: records }, target: { verifyCmd: `node scripts/recurrence-detector.js --check-class ${slug} --quiet` } };
+  return { card: { stateType: 'backlog', notes: '', comments: records.map((r) => r.body), commentRecords: records }, target: { verifyCmd: `node scripts/recurrence-detector.js --check-class ${slug} --quiet` } };
 };
 
 test('auto-close refuses a --check-class card whose fix is younger than its quiet days', () => {
@@ -121,4 +149,5 @@ test('the floor lifts once the quiet days have passed since the fix; other comma
   assert.match(core.checkClassFixTooRecent(cardWith(10, 'codex-runner-landing-cards').card, cardWith(10, 'codex-runner-landing-cards').target.verifyCmd, NOW), /needs 21 quiet days/);
   assert.equal(core.checkClassFixTooRecent(cardWith(2).card, 'node scripts/check-health-row-absent.js --row-b64 eA==', NOW), null);
   assert.equal(core.checkClassFixTooRecent({ stateType: 'started', commentRecords: [] }, cardWith(2).target.verifyCmd, NOW), null);
+  assert.match(core.checkClassFixTooRecent(cardWith(25).card, "node scripts/recurrence-detector.js --check-class='missed-at-first-pass-broadway-x' --quiet", NOW), /needs 28 quiet days/);
 });

@@ -900,8 +900,17 @@ function openingsSince(snap, key, lastIso) {
  * caseTimesByKey: class key -> case times (ms); the class's last-seen time is
  * always added. Canceled and duplicate root cards are left out.
  */
-const FIX_CLAIM_RE = /\blanded\b|PR-EVIDENCE:/i;
-const COMMIT_RE = /\b(?=[0-9a-f]*[a-f])[0-9a-f]{9,40}\b/g;
+const FIX_CLAIM_RE = /\blanded\b|PR-EVIDENCE:|\/commit\//i;
+// A hash counts only where it is named as landed: "Landed <sha>", "<sha> (landed ...)",
+// a commit URL, or a PR-EVIDENCE line. Other hex in the comment (another card's sha, ids) does not.
+const HEX = '(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}';
+const LANDED_SHA_RES = [
+  new RegExp(`\\blanded\\b[^\\n.;]{0,40}?\\b(${HEX})\\b`, 'gi'),
+  new RegExp(`\\b(${HEX})\\b\\s*\\(landed`, 'gi'),
+  new RegExp(`/commit/(${HEX})`, 'gi'),
+  new RegExp(`PR-EVIDENCE:[^\\n]*?\\b(${HEX})\\b`, 'gi'),
+];
+const landedShas = (body) => LANDED_SHA_RES.flatMap((re) => [...String(body).matchAll(re)].map((m) => m[1].toLowerCase()));
 /** PURE. Landing times (ms, ascending) of a root card's fix attempts. */
 function fixAttemptTimes(card) {
   const nodes = ((card.comments && card.comments.nodes) || card.comments || []).filter((n) => n && Number.isFinite(Date.parse(n.createdAt)));
@@ -910,8 +919,8 @@ function fixAttemptTimes(card) {
     const body = String(n.body || '');
     if (!FIX_CLAIM_RE.test(body)) continue;
     const t = Date.parse(n.createdAt);
-    for (const h of body.match(COMMIT_RE) || []) {
-      const k = h.slice(0, 9);
+    for (const h of landedShas(body)) {
+      const k = h.slice(0, 7);
       if (!firstMention.has(k) || t < firstMention.get(k)) firstMention.set(k, t);
     }
   }
@@ -928,14 +937,14 @@ function fixAttemptTimes(card) {
 }
 
 function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
-  const out = { judged: 0, held: 0, cameBack: 0, untested: 0, tooEarly: 0, noFix: 0, cameBackIds: [] };
+  const out = { judged: 0, held: 0, cameBack: 0, untested: 0, tooEarly: 0, superseded: 0, noFix: 0, cameBackIds: [] };
   const lastSeen = { ...((snap && snap.missLastSeenByKey) || {}), ...((snap && snap.lastSeenByKey) || {}) };
   for (const c of rootCards || []) {
     const type = c && c.state && c.state.type;
     if (!c || type === 'canceled' || type === 'duplicate') continue;
-    const m = rc.ROOT_CAUSE_MARKER_RE.exec(String(c.description || ''));
-    if (!m) continue;
-    const key = m[2].trim();
+    const marker = rc.rootCauseMarker(c.description);
+    if (!marker) continue;
+    const key = marker.key.trim();
     const attempts = fixAttemptTimes(c);
     if (!attempts.length) { out.noFix++; continue; }
     const cases = [...(caseTimesByKey[key] || []), Date.parse(lastSeen[key])].filter(Number.isFinite);
@@ -944,7 +953,10 @@ function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
       if (cases.some((x) => x > t + DAY && x <= until)) {
         out.cameBack++; out.judged++;
         if (!out.cameBackIds.includes(c.identifier)) out.cameBackIds.push(c.identifier);
-      } else if (until - t < quietDaysFor(key) * DAY) out.tooEarly++;
+      } else if (until - t < quietDaysFor(key) * DAY) {
+        // Replaced by a newer fix before it could prove itself: never judgeable, not "too new".
+        if (i + 1 < attempts.length) out.superseded++; else out.tooEarly++;
+      }
       else if (openingsSince(snap, key, new Date(t).toISOString()) === 0) out.untested++;
       else { out.held++; out.judged++; }
     });
@@ -1109,12 +1121,15 @@ async function main() {
   // BRO-9301: did the fixes hold? Fail-soft: a failed read keeps last run's numbers, marked stale.
   if (!input) {
     try {
-      const fo = fixOutcomes(await fetchRootCardsWithComments(), snap, now, caseTimesFrom(cards, snap));
+      // A hard deadline: --apply has 240s in CI and timed out before (BRO-8426).
+      const roots = await Promise.race([fetchRootCardsWithComments(),
+        new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('took over 45s')), 45000); t.unref(); })]);
+      const fo = fixOutcomes(roots, snap, now, caseTimesFrom(cards, snap));
       snap.fixOutcomes = { ...fo, at: new Date(now).toISOString() };
       snap.fixOutcomesHistory = withFixOutcomesHistory(prev && prev.fixOutcomesHistory, fo, now);
     } catch (e) {
       console.warn(`[recurrence] fix-outcome read failed (${e.message}); keeping the last numbers`);
-      if (prev && prev.fixOutcomes) { snap.fixOutcomes = prev.fixOutcomes; snap.fixOutcomesHistory = prev.fixOutcomesHistory; }
+      if (prev && prev.fixOutcomes) { snap.fixOutcomes = { ...prev.fixOutcomes, stale: true }; snap.fixOutcomesHistory = prev.fixOutcomesHistory; }
     }
   }
 
