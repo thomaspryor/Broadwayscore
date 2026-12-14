@@ -1,4 +1,4 @@
-import { PRIVATE_SHARE_PREFIXES, PRIVATE_SHARE_REDACTED, PRIVATE_SHARE_SEGMENT_SOURCE } from './redact-url';
+import { EMAIL_LINK_PATHS, PRIVATE_SHARE_PREFIXES, PRIVATE_SHARE_REDACTED, PRIVATE_SHARE_SEGMENT_SOURCE } from './redact-url';
 
 /**
  * The inline GA4 bootstrap AnalyticsWrapper renders. A function (not a JSX
@@ -23,6 +23,11 @@ for (var __i = 0; __i < __bwscPriv.length; __i++) {
   if (location.pathname === '/' + __bwscPriv[__i] || location.pathname.indexOf('/' + __bwscPriv[__i] + '/') === 0) window['ga-disable-' + ${id}] = true;
 }
 if (/[?&]invite=/.test(location.search)) window['ga-disable-' + ${id}] = true; // critic invite token (BRO-7087)
+var __bwscMail = ${JSON.stringify(EMAIL_LINK_PATHS)}; // email settings / unsubscribe links carry the reader's address and token (BRO-9347)
+for (var __j = 0; __j < __bwscMail.length; __j++) {
+  if (location.pathname === __bwscMail[__j] || location.pathname.indexOf(__bwscMail[__j] + '/') === 0) window['ga-disable-' + ${id}] = true;
+}
+if (/[?&]email=/.test(location.search) || (/[?&]e=/.test(location.search) && /[?&]t=/.test(location.search))) window['ga-disable-' + ${id}] = true;
 var __bwscCfg = __bwscOwner ? { traffic_type: 'internal' } : {};
 var __bwscRef = document.referrer.replace(new RegExp(${JSON.stringify(PRIVATE_SHARE_SEGMENT_SOURCE)}, 'g'), ${JSON.stringify(PRIVATE_SHARE_REDACTED)});
 if (__bwscRef !== document.referrer) __bwscCfg.page_referrer = __bwscRef;

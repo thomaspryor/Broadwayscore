@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { SUBSCRIBED_KEY, SUBSCRIBED_KEY_PREFIX } from '@/hooks/useFormspreeSubscribed';
@@ -10,7 +10,16 @@ const FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID = process.env.NEXT_PUBLIC_FORMSPREE_W
 
 export default function UnsubscribeClient() {
   const searchParams = useSearchParams();
-  const email = searchParams.get('email') || '';
+  // Keep the address for this page, then take it out of the address bar so it
+  // does not reach analytics, referrers or shared links (BRO-9347).
+  const [email] = useState(() => searchParams.get('email') || '');
+  useEffect(() => {
+    if (!email) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('email')) return;
+    url.searchParams.delete('email');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [email]);
   const market = searchParams.get('market') === 'west-end' ? 'west-end' : 'broadway';
 
   const isWestEnd = market === 'west-end';
