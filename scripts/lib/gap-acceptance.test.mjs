@@ -669,6 +669,8 @@ test('class guard: fabricatedEntry is cleared only behind the identity proof', (
   const ALLOWED = new Map([
     ['lib/gap-acceptance.js', ['data.fabricatedEntry = false;']],
     ['collect-review-texts.js', ['review.fabricatedEntry = false; // prevent re-triggering SERP on retry', 'post.fabricatedEntry = false;']],
+    // BRO-9329: an in-memory "if the real link were found" copy for the gap classifier; never written to disk.
+    ['lib/text-gap-classify.js', ["fabricatedEntry: { kind: 'text', lift: (r) => ({ ...r, fabricatedEntry: false }) },"]],
   ]);
   const CLEAR = /fabricatedEntry\s*:\s*(undefined|false|null)\b|\.fabricatedEntry\s*=\s*(undefined|false|null)\b|delete\s+[\w.[\]'"]+\.fabricatedEntry\b|\[['"]fabricatedEntry['"]\]\s*=\s*(undefined|false|null)\b/;
   const bad = [];
