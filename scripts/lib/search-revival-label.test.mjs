@@ -27,7 +27,11 @@ test('both entry kinds carry the opening date the dropdown prints', () => {
 });
 
 test('HeaderSearch prints the opening-date year, not the ID-guessed year, in both dropdowns', () => {
-  assert.match(ui, /const openingYear = show\.od\?\.slice\(0, 4\);/);
+  assert.match(ui, /const openingYear = \(show\.od \|\| show\.pd\)\?\.slice\(0, 4\);/);
   assert.equal((ui.match(/<ResultTitle show=\{show\}/g) || []).length, 2);
   assert.equal((ui.match(/<ResultPlace show=\{show\} \/>/g) || []).length, 2);
+});
+
+test('both entry kinds fall back to the first preview date when there is no opening date', () => {
+  assert.equal((gen.match(/else if \(show\.previewsStartDate\) entry\.pd = show\.previewsStartDate;/g) || []).length, 2);
 });
