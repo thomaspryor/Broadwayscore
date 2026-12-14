@@ -908,8 +908,8 @@
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
     "unverified:galileo": {
-      "capitalization": 20000000,
-      "capitalizationSource": "SEC Form D (Jun. 30, 2025): \"Total Offering Amount $20000000.\" https://www.sec.gov/Archives/edgar/data/2074445/000207444525000001/xslFormDX08/primary_doc.xml",
+      "capitalization": 23000000,
+      "capitalizationSource": "Broadway Journal (Aug 12, 2026): \"Galileo ($23 million).\" https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -917,34 +917,34 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Verified capitalization is $20 million. The production is still in previews, so recoupment is not yet publicly knowable; no verified weekly running cost was found.",
-      "confidence": "medium",
+      "notes": "A July 10, 2026 SEC Form D/A increased Map the Sky LLC's offering from $20 million to $23 million; a Broadway Equity notice identifies Map the Sky LLC with Galileo. No verified weekly cost or recoupment report was found.",
+      "confidence": "high",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2074445/000207444525000001/xslFormDX08/primary_doc.xml",
-          "date": "2025-06-30"
+          "url": "https://www.sec.gov/Archives/edgar/data/2074445/000207444526000001/0002074445-26-000001-index.htm",
+          "date": "2026-07-10"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayworld.com/equity-audition/GALILEO--Broadway--Map-the-Sky-LLC-2026-50041",
-          "date": "2026-03-11"
+          "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+          "date": "2026-08-12"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadwaynews.com/galileo-starring-raul-esparza-and-joy-woods-completes-broadway-cast/",
-          "date": "2026-09-14"
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/GALILEO--Broadway--Map-the-Sky-LLC-2026-49755",
+          "date": "2026-02-18"
         }
       ],
       "title": "Galileo",
       "slug": "galileo",
       "openingDate": "2026-12-06",
-      "status": "previews",
-      "researchedAt": "2026-11-14T22:38:40.854Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "status": "open",
+      "researchedAt": "2026-12-14T22:34:27.580Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "galileo",
-      "archivedAt": "2026-11-15T09:28:14.893Z",
+      "archivedAt": "2026-12-14T22:57:31.385Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -1126,7 +1126,7 @@
     },
     "unverified:purple-rain": {
       "capitalization": 29500000,
-      "capitalizationSource": "New York Times (Jul 27, 2026): \"It will cost up to $29.5 million to bring Purple Rain to Broadway.\" https://monorepo-sample2.nyt.net/2026/07/27/theater/prince-purple-rain-broadway.html",
+      "capitalizationSource": "The New York Times (Jul 27, 2026): \"It will cost up to $29.5 million to bring ‘Purple Rain’ to Broadway.\" https://www.nytimes.com/2026/07/27/theater/prince-purple-rain-broadway.html",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -1134,7 +1134,7 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public sources verify $29.5M capitalization; no show-specific weekly nut was found; Broadway opening is scheduled for Apr. 12, 2027, so recoupment is not yet determinable. ([sec.gov](https://www.sec.gov/Archives/edgar/data/2037632/000203763224000001/primary_doc.xml?utm_source=openai))",
+      "notes": "PR Musical LLC's September 18, 2024 Form D lists a $29.5 million offering, and trade reporting identifies it as the capitalization for Purple Rain. The production is upcoming, so no recoupment determination is possible.",
       "confidence": "high",
       "sources": [
         {
@@ -1144,24 +1144,24 @@
         },
         {
           "type": "trade",
-          "url": "https://monorepo-sample2.nyt.net/2026/07/27/theater/prince-purple-rain-broadway.html",
+          "url": "https://www.nytimes.com/2026/07/27/theater/prince-purple-rain-broadway.html",
           "date": "2026-07-27"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwaynews.com/purple-rain-will-rock-broadway-in-spring-2027/",
-          "date": "2026-07-27"
+          "url": "https://www.broadwayworld.com/equity-audition/PURPLE-RAIN-PR-Musical-LLC-2026-52008",
+          "date": "2026-08-20"
         }
       ],
       "title": "Purple Rain",
       "slug": "purple-rain",
       "openingDate": "2027-04-12",
       "status": "upcoming",
-      "researchedAt": "2026-11-14T22:51:05.407Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-14T22:42:10.312Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "purple-rain",
-      "archivedAt": "2026-11-15T09:28:14.893Z",
+      "archivedAt": "2026-12-14T22:57:31.385Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -1316,7 +1316,7 @@
     },
     "unverified:paddington-the-musical": {
       "capitalization": 31000000,
-      "capitalizationSource": "Broadway Journal (Aug 12, 2026): \"Already announced for Broadway are Paddington ($31 million)...\" https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+      "capitalizationSource": "Broadway Journal (Aug 12, 2026): “Paddington ($31 million).” https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -1324,34 +1324,29 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public sources show a $31 million capitalization and a Broadway opening scheduled for April 18, 2027 at the Al Hirschfeld Theatre. No verified public exact weekly nut was found; trade press only characterizes the production as likely above $1M/week. Because it has not opened yet, recoupment is not yet assessable.",
-      "confidence": "medium",
+      "notes": "Dramatic Paws on Broadway LP filed a $31 million Form D offering and was identified by Broadway Journal as financing Paddington's Broadway production. The show is upcoming, so no recoupment determination is possible.",
+      "confidence": "high",
       "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2130739/000213073926000001/primary_doc.xml",
+          "date": "2026-06-17"
+        },
         {
           "type": "trade",
           "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
           "date": "2026-08-12"
-        },
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2130739/000213073926000001/primary_doc.xml",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://playbill.com/article/paddington-stage-musical-confirms-2027-broadway-bow",
-          "date": "2026-06-16"
         }
       ],
       "title": "Paddington The Musical",
       "slug": "paddington-the-musical",
       "openingDate": "2027-04-18",
       "status": "upcoming",
-      "researchedAt": "2026-11-21T23:35:22.252Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-14T22:41:37.200Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "paddington-the-musical",
-      "archivedAt": "2026-11-22T09:58:40.622Z",
+      "archivedAt": "2026-12-14T22:57:31.385Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -7328,43 +7323,38 @@
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
     "unverified:dolly-an-original-musical": {
-      "capitalization": 17000000,
-      "capitalizationSource": "New York Post (Jul 22, 2026): \"including $17 million for Broadway.\" https://dobol.click/?url=https%3A%2F%2Fnypost.com%2F2026%2F07%2F22%2Fentertainment%2Ftwo-risky-30-million-musicals-are-battling-on-broadway-dolly-and-paddington%2F",
+      "capitalization": 30000000,
+      "capitalizationSource": "Broadway Journal (Aug 12, 2026): “The Dolly Parton musical Dolly ($30 million)”; the article states that the figure includes the out-of-town tryout. https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
       "weeklyRunningCost": null,
-      "costMethodology": "trade-reported",
+      "costMethodology": null,
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Publicly available financial data is sparse. The clearest figure I found is a trade report putting the Broadway allocation at $17M within a $30M combined Nashville/Broadway package; I could not verify any public weekly nut, and the show is still upcoming. InvestmentBroadway's NYC tax-credit roundup shows no Dolly listing, and its cutoff excludes productions whose first paid performance is after Sept. 15, 2025, so this production appears ineligible for that credit.",
+      "notes": "In previews as of December 14, 2026. The reported $30 million capitalization includes the Nashville tryout; no exact weekly running cost or recoupment announcement was found.",
       "confidence": "medium",
       "sources": [
         {
           "type": "trade",
-          "url": "https://dobol.click/?url=https%3A%2F%2Fnypost.com%2F2026%2F07%2F22%2Fentertainment%2Ftwo-risky-30-million-musicals-are-battling-on-broadway-dolly-and-paddington%2F",
-          "date": "2026-07-22"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwaynews.com/katie-rose-clarke-carrie-st-louis-and-more-set-for-broadways-dolly-a-true-original-musical/",
-          "date": "2026-10-02"
+          "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+          "date": "2026-08-12"
         },
         {
           "type": "manual",
-          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
-          "date": "2025-08-09"
+          "url": "https://playbill.com/production/dolly-a-true-original-musical-broadway-st-james-theatre-2027",
+          "date": null
         }
       ],
       "title": "Dolly: A True Original Musical",
       "slug": "dolly-an-original-musical",
       "openingDate": "2027-01-19",
-      "status": "upcoming",
-      "researchedAt": "2026-11-07T23:08:51.465Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "status": "previews",
+      "researchedAt": "2026-12-14T22:35:58.584Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "dolly-an-original-musical",
-      "archivedAt": "2026-11-12T10:01:11.457Z",
+      "archivedAt": "2026-12-14T22:57:31.385Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -8259,5 +8249,5 @@
       "archivedDetail": "no trusted cited page states the capitalization / weeklyRunningCost figure"
     }
   },
-  "lastUpdated": "2026-12-14T21:11:43.410Z"
+  "lastUpdated": "2026-12-14T22:57:31.385Z"
 }
