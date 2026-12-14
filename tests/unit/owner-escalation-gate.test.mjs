@@ -181,7 +181,7 @@ test('entry point: linear-session report guard (report-owner-question-guard) ref
 const STUB = new Proxy({}, { get: () => () => { throw new Error('STUB-REACHED'); } });
 async function create(args) {
   const { createLinearIssue } = require('../../scripts/lib/linear-issue-create.js');
-  try { await createLinearIssue({ client: STUB, source: 'test', noVerify: 'test', priority: 3, ...args }); return 'created'; } catch (e) { return e.code === 'OWNER_ESCALATION_REFUSED' ? 'refused' : 'passed-gate'; }
+  try { await createLinearIssue({ client: STUB, source: 'session', noVerify: 'test', priority: 3, ...args }); return 'created'; } catch (e) { return e.code === 'OWNER_ESCALATION_REFUSED' ? 'refused' : 'passed-gate'; }
 }
 
 test('entry point: linear-brain create (createLinearIssue) with --park and owner-gated bodies', async () => {
@@ -396,4 +396,37 @@ test('live week 2026-12-07..14: 0 owner asks blocked; frequency words alone are 
   assert.notEqual(c('Switch the ping on?', 'it runs a few times a day').category, 'money');
   assert.equal(c('Add the $5 a month add-on?', 'small').category, 'money', 'a priced recurring charge stays money at any size');
   assert.equal(c('Turn the workflow back on?', 'it costs a few Linux minutes a day').code, 'below-spend-floor');
+});
+
+// Ship-check findings on the arming (2026-12-14). A refused ask must not strand its card: the owner surfaces drop it,
+// so the board must not count it as an owner wait and the picker must hand it to a worker. Automated filers keep
+// their card (only an interactive session is refused at creation).
+test('armed: a refused ask is not an owner wait, does not block a worker, and automated filers keep the card', async () => {
+  const notify = require('../../scripts/lib/owner-decision-notify.js');
+  const { classifyHeadlessDispatchability, BLOCKERS } = require('../../scripts/lib/headless-dispatchability.js');
+  const issue = { identifier: 'BRO-201', title: 'Mac cron', description: TECH, createdAt: '2026-12-01', comments: { nodes: [] } };
+  const d = notify.findOwnerDecisions([issue])[0];
+  assert.equal(notify.ownerDecisionClosedReason(issue, d, { env: {}, secret: 'x' }), 'not-owners');
+  assert.equal(notify.ownerDecisionClosedReason(issue, d, { env: ADVISORY, secret: 'x' }), null, 'advisory: still open');
+  const ownerIssue = { ...issue, identifier: 'BRO-202', description: OWNER };
+  assert.equal(notify.ownerDecisionClosedReason(ownerIssue, notify.findOwnerDecisions([ownerIssue])[0], { env: {}, secret: 'x' }), null);
+  const codes = (notes) => classifyHeadlessDispatchability({ subject: 's', notes }).blockers.map((b) => b.code);
+  await withEnv(ENFORCE, async () => {
+    assert.ok(!codes(TECH).includes(BLOCKERS.OWNER_DECISION_GATE), 'a refused ask does not block the picker');
+    assert.ok(codes(OWNER).includes(BLOCKERS.OWNER_DECISION_GATE), 'a real owner ask still does');
+    const { createLinearIssue } = require('../../scripts/lib/linear-issue-create.js');
+    const r = await createLinearIssue({ client: STUB, source: 'workflow:x', noVerify: 'test', priority: 3, title: 'Mac cron', description: TECH, dispatch: true })
+      .then(() => 'created', (e) => (e.code === 'OWNER_ESCALATION_REFUSED' ? 'refused' : 'passed-gate'));
+    assert.equal(r, 'passed-gate', 'an automated filer is warned, never refused');
+  });
+  // Reviewer probes: unpriced scraper credits stay the owner's; a named product call beats a rule mention;
+  // a period binds to its amount; non-dollar recurring prices are money.
+  const c = (q, why = '') => gate.checkOwnerAsk({ question: q, why }, { env: {} });
+  assert.equal(c('Approve the bulk run?', 'It costs scraper credits; total price has not been estimated.').owner, true);
+  assert.equal(c('Approve the new layout?', 'It changes how the site looks and needs owner approval (rule 5).').category, 'product');
+  assert.notEqual(c('Retry it?', 'a retry costs $1; failure shows up a day later').category, 'money');
+  assert.equal(c('Pay 10 bucks a month for Pro?').category, 'money');
+  assert.equal(c('Stay on the 20 euros per month plan?').category, 'money');
+  assert.equal(c('Scoring costs about $15-20 a day. Raise the line?').category, 'money', 'a price range per day');
+  assert.equal(gate.OWNER_PARK_RE.test('Auto-filed by owner-alert-router; parked for triage'), false);
 });

@@ -499,6 +499,9 @@ function classifyHeadlessDispatchability(card = {}, opts = {}) {
       if (onlyJudgment && ev.cmd && !ev.ownerJudgment) ownerHit = null;
     }
   }
+  // BRO-8930 recheck: a DECISION NEEDED the armed owner-escalation gate refuses is Claude's call, not an owner
+  // wait. The owner surfaces drop it (ownerDecisionClosedReason 'not-owners'), so a worker must be able to take it.
+  if (ownerHit && /DECISION NEEDED/.test(ownerHit) && require('./owner-escalation-gate.js').gateText(notes, { log: () => {} }).refuse) ownerHit = null;
   if (ownerHit) {
     blockers.push({
       code: BLOCKERS.OWNER_DECISION_GATE,

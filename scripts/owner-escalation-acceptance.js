@@ -25,7 +25,8 @@ const QUERY = `query($since: DateTimeOrDuration!, $after: String) {
 /** Pure. Open owner asks in `issues` that the rules flag as not the owner's -> [{identifier, code, question}]. */
 function flaggedAsks(issues, { env = process.env, now = Date.now() } = {}) {
   const notify = require('./lib/owner-decision-notify.js');
-  const open = notify.openOwnerDecisions(issues, { env, now, secret: env.APPROVAL_HMAC_SECRET || null });
+  // Read in advisory mode: armed, the gate closes refused asks ('not-owners') and this count would be trivially 0.
+  const open = notify.openOwnerDecisions(issues, { env: { ...env, OWNER_ESCALATION_ENFORCE: '0' }, now, secret: env.APPROVAL_HMAC_SECRET || null });
   return open.filter((d) => d.notOwners).map((d) => ({ identifier: d.identifier, code: d.notOwners, question: String(d.question || '').slice(0, 120) }));
 }
 

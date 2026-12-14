@@ -298,7 +298,10 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
     const gate = require('./owner-escalation-gate.js').gateText(description || '', {
       parkReason: disposition.mode === 'park' ? disposition.reason : '', source: source || 'linear-issue-create',
     });
-    if (gate.refuse) {
+    // Only an interactive session is refused: it reads the message and decides. An automated filer (a workflow,
+    // the alert router) would lose the card, so it files with a warning; the owner surfaces drop the ask
+    // (ownerDecisionClosedReason 'not-owners') and the picker hands it to a worker.
+    if (gate.refuse && source === 'session') {
       const err = new Error(gate.message);
       err.code = 'OWNER_ESCALATION_REFUSED';
       throw err;

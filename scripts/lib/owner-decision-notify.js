@@ -98,9 +98,14 @@ function bodiesOldestFirst(issue) {
  * digest): before this each applied a different subset, so the board said 19 and the Call Sheet 24.
  *  - 'owner-cleared': a later OWNER-CLEARED / "not an owner decision" comment (commentClearsOwnerGate).
  *  - 'answered': the owner's answer is recorded on the card (holdReason 'answered').
+ *  - 'not-owners': the armed owner-escalation gate refuses the ask (BRO-8930); a worker decides it.
  */
-function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now() } = {}) {
+function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), env = process.env, skipEscalationGate = false } = {}) {
   if (!issue) return null;
+  // BRO-8930 recheck: a question the armed owner-escalation gate refuses is not waiting on the owner. Without this
+  // the emailer dropped it while the board still counted it as an owner wait and the picker refused the card,
+  // so nobody would ever take it. A worker decides it instead.
+  if (!skipEscalationGate && require('./owner-escalation-gate.js').gateText(issue.description || '', { env, log: () => {} }).refuse) return 'not-owners';
   // Lazy: headless-dispatchability pulls in the dispatch stack, which the email-only callers do not need.
   const { commentClearsOwnerGate } = require('./headless-dispatchability.js');
   if (commentClearsOwnerGate(bodiesOldestFirst(issue), issue.description)) return 'owner-cleared';
@@ -122,7 +127,8 @@ function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET,
   const out = [];
   for (const d of findOwnerDecisions(issues)) {
     const issue = byId.get(d.identifier);
-    if (ownerDecisionClosedReason(issue, d, { secret, now: nowMs })) continue;
+    // The gate verdict is kept on the row below (notOwners / notOwnersRefused) so the emailer can log what it drops.
+    if (ownerDecisionClosedReason(issue, d, { secret, now: nowMs, env, skipEscalationGate: true })) continue;
     // BRO-8930: a question the owner-escalation gate says is Claude's (or should not exist). Advisory: kept and
     // logged; the armed gate (default since 2026-12-14; OWNER_ESCALATION_ENFORCE=0 rolls back) drops it from every asking surface (askableOwnerDecisions).
     const gate = require('./owner-escalation-gate.js').gateText(issue.description || '', { env, source: `owner-surface:${d.identifier}`, log: () => {} });

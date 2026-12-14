@@ -56,11 +56,12 @@ const OWNER_RES = {
   irreversible: /\b(?:cannot|can't|can not) be undone\b|\birreversibl[ey]\b|\bpermanent(?:ly)?\b|\bfor good\b|\bno way back\b|\bdrop (?:the )?table\b|\bforce-?push\b/i,
 };
 const SUBSCRIPTION_RE = /\b(?:subscription|subscribe|recurring|\/mo\b|monthly|annual|plan upgrade|paid (?:plan|tier|upgrade|channel upgrade)|upgrade (?:the |our )?plan|cancel(?:s|ling|ing)? (?:a |the |our )?(?:paid )?(?:subscription|plan|premium))\b|\bpremium\b/i;
-// A bare frequency ("a day", "per week", "/day") is a recurring cost only next to a dollar figure: "misses surface a day
-// late" (BRO-9138) and "a few Linux minutes a day" (BRO-8011) were read as paid plans in the 7-day recheck.
-const FREQUENCY_RE = /\b(?:per (?:day|week|month)|a (?:day|week|month))\b|\/(?:day|wk|week)\b/i;
+// A recurring price: an amount (or range, "$15-20 a day") bound to a period ("$19 a month", "10 bucks/week", "20 euros per month"). A bare
+// frequency is not a price: "misses surface a day late" (BRO-9138) and "a few Linux minutes a day" (BRO-8011) were
+// read as paid plans in the 7-day recheck, and "$1 a retry ... a day later" must not join an unrelated amount to it.
+const RECURRING_PRICE_RE = /(?:\$\s?\d[\d,]*(?:\.\d+)?k?(?:\s?(?:-|–|to)\s?\$?\d[\d,]*(?:\.\d+)?k?)?|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars|usd|bucks|euros?|pounds?|gbp|eur))\s?(?:\/\s?|per |a |an |each )(?:day|week|month|mo|wk|year|yr)\b|[£€]\s?\d[\d,]*(?:\.\d+)?\s?(?:\/\s?|per |a |an |each )(?:day|week|month|mo|wk|year|yr)\b/i;
 const MONEY_RE = /\$\s?\d|\b\d+(?:\.\d+)?\s?(?:dollars|usd)\b|\bmoney\b|\bspend(?:s|ing)?\b|\bcosts?\b|\bpaid\b|\bbudget\b|\bcredits?\b|\bcharges?\b|\bbilling\b/i;
-const CREDITS_ONLY_RE = /\b(?:search|serp|voice|scrape|scraper|scraping|api|llm|bright ?data|scrapingbee) credits?\b|\b(?:linux|actions|ci|runner|build) minutes\b|\bcredits? (?:from|in|on) (?:a |the |our )?(?:plan|quota)\b|\balready[- ]paid\b|\bplan (?:you|we) already pay\b/i;
+const CREDITS_ONLY_RE = /\b(?:search|serp|voice|scrape|scraping|api|llm|bright ?data|scrapingbee) credits?\b|\b(?:linux|actions|ci|runner|build) minutes\b|\bcredits? (?:from|in|on) (?:a |the |our )?(?:plan|quota)\b|\balready[- ]paid\b|\bplan (?:you|we) already pay\b/i;
 
 // A new service or vendor is the owner's at any price: the floor covers spend inside a plan already paid for.
 const NEW_VENDOR_RE = /\b(?:sign(?:ing)? up (?:for|with)|new (?:service|vendor|provider|tool subscription)|(?:open|create) (?:a |an )?(?:new )?(?:paid )?account (?:with|on|at))\b/i;
@@ -77,10 +78,9 @@ function dollarAmounts(text) {
 
 /** 'money' | 'below-floor' | null for a text. */
 function moneyVerdict(text) {
-  if (SUBSCRIPTION_RE.test(text) || NEW_VENDOR_RE.test(text)) return 'money';
+  if (SUBSCRIPTION_RE.test(text) || NEW_VENDOR_RE.test(text) || RECURRING_PRICE_RE.test(text)) return 'money';
   if (!MONEY_RE.test(text)) return null;
   const amounts = dollarAmounts(text);
-  if (amounts.length && FREQUENCY_RE.test(text)) return 'money'; // "$10 per month": recurring, any size
   if (amounts.length) return amounts[0] >= SPEND_FLOOR_USD ? 'money' : 'below-floor';
   // Prepaid credits inside a plan already paid for, with no dollar figure: Claude's (spend floor, BRO-8930).
   if (CREDITS_ONLY_RE.test(text)) return 'below-floor';
@@ -121,9 +121,12 @@ function checkOwnerAsk(ask, { env = process.env } = {}) {
   }
   const amounts = dollarAmounts(a.text);
   const hardMoney = SUBSCRIPTION_RE.test(a.text) || NEW_VENDOR_RE.test(a.text) || (amounts[0] || 0) >= SPEND_FLOOR_USD ||
-    (amounts.length > 0 && FREQUENCY_RE.test(a.text));
+    RECURRING_PRICE_RE.test(a.text);
   if (hardMoney) return { owner: true, category: 'money', code: null, explain: null };
   for (const [code, re, explain] of CLAUDE_REASONS) {
+    // "Approve the new layout? It changes how the site looks and needs owner approval (rule 5)": the rule is
+    // mentioned, but the ask names a product call, which stays the owner's (ship-check BRO-8930 recheck).
+    if (code === 'rule-requires-yes' && OWNER_RES.product.test(qw)) continue;
     if (re.test(qw)) return { owner: false, category: null, code, explain };
   }
   for (const cat of ['public', 'product', 'irreversible']) {
@@ -192,7 +195,7 @@ function checkDecisionText(text, opts = {}) {
 }
 
 // Park reasons that hand the card to the owner ("owner call: ...", "a person reads it ...").
-const OWNER_PARK_RE = /\bowner\b|\bthomas\b|\ba person (?:reads|decides|checks)\b|\byour (?:call|answer|yes)\b/i;
+const OWNER_PARK_RE = /\bowner\b(?!-)|\bthomas\b|\ba person (?:reads|decides|checks)\b|\byour (?:call|answer|yes)\b/i;
 
 /**
  * One call for every entry point (BRO-8930). Checks the first DECISION NEEDED block in `text`, or, when
@@ -226,4 +229,4 @@ function defaultLog(line) {
   fs.appendFileSync(file, line);
 }
 
-module.exports = { checkOwnerAskJudged, gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };
+module.exports = { RECURRING_PRICE_RE, checkOwnerAskJudged, gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };
