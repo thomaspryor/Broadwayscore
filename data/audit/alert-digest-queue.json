@@ -625,5 +625,19 @@
       }
     ],
     "queuedAt": "2026-12-14T18:42:18.979Z"
+  },
+  {
+    "conditionKey": "dispatch-launch-refusals",
+    "title": "Dispatch paused: the Mac keeps refusing new workers — escalated after 15 notifications",
+    "description": "Filed BRO-9331 for owner triage after 15 repeats with no tracker.\n\nlaunch refusals: the last 3 launches were all refused by the runner (newest 2026-12-14T18:18:06.526Z: disk-pressure: Storage deferred: 32.3 GiB free, 37.0 GiB needed (3 this job + 19 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9331",
+    "fields": [],
+    "queuedAt": "2026-12-14T18:19:49.302Z"
   }
 ]
