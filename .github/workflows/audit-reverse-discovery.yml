@@ -62,6 +62,9 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
+          # BRO-9340: >20 min job that pushes ledger commits needs depth 300
+          # (push-race-risk.test.mjs / ledger-checkout-depth.js).
+          fetch-depth: 300
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Checkout core data
