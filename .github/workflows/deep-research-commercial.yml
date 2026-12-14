@@ -1,10 +1,16 @@
 name: Deep Research Commercial
 
 on:
+  # BRO-9171 (owner 2026-12-14: "It's within budget! This needs to be automatic. And updated frequently!"):
+  # every day, research the running/upcoming show missing capitalization or weekly cost that waited longest
+  # (scripts/lib/commercial-gap-targets.js). ~1 show x ~$1.2 a day inside the $75 monthly cap, which the
+  # script enforces. Findings publish through commercial-pending-daily.yml (workflow_run, page-verified only).
+  schedule:
+    - cron: '23 6 * * *'
   workflow_dispatch:
     inputs:
       shows:
-        description: 'Comma-separated show slugs, or "all-tbd" (default)'
+        description: 'Comma-separated show slugs, "all-tbd" (default), or "gaps" (shows missing cost figures)'
         required: false
         type: string
         default: 'all-tbd'
@@ -119,7 +125,17 @@ jobs:
         run: |
           ARGS=""
           INPUT_SHOWS="${INPUT_SHOWS}"
-          if [ "$INPUT_SHOWS" = "all-tbd" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$INPUT_SHOWS" ]; then
+            # This workflow's own cron (inputs empty). A workflow_call from a scheduled caller also sees
+            # event_name=schedule but always passes shows (default all-tbd), so it skips this branch.
+            # Set every limit here, never via the || defaults below.
+            echo "Running: node scripts/deep-research-commercial.js --gaps --queue --max-shows=1 --budget=2.5 --time-budget-min=40"
+            node scripts/deep-research-commercial.js --gaps --queue --max-shows=1 --budget=2.5 --time-budget-min=40
+            exit $?
+          fi
+          if [ "$INPUT_SHOWS" = "gaps" ]; then
+            ARGS="$ARGS --gaps --queue"
+          elif [ -z "$INPUT_SHOWS" ] || [ "$INPUT_SHOWS" = "all-tbd" ]; then
             ARGS="$ARGS --all-tbd"
           else
             ARGS="$ARGS --shows=$INPUT_SHOWS"
@@ -161,7 +177,7 @@ jobs:
         env:
           PUSH_RECONCILE_MERGED_JSON: '1'
           INPUT_MODEL: ${{ inputs.model || 'script default' }}
-          INPUT_SHOWS: ${{ inputs.shows }}
+          INPUT_SHOWS: ${{ inputs.shows || 'gaps (scheduled)' }}
         run: |
           # commercial.json is gitignored (core data); push-core-data syncs it to the private repo.
           git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows (BRO-5043)

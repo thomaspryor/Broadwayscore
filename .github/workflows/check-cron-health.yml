@@ -131,6 +131,7 @@ jobs:
             # scripts/audit-cron-health-coverage.js (TIGHT_BY_DESIGN).
             "data-health-check.yml|26|Daily Data Health Check (digest snapshot carrier)"
             "commercial-weekly.yml|192|Commercial Weekly Orchestrator"
+            "deep-research-commercial.yml|36|Deep Research Commercial (daily gaps)"
             # Friday 22:00 UTC weekly. Feeds fresh recoupment data to the Sunday
             # newsletter and carries the S1-T5 strict data gate. 192h = weekly
             # cadence + 24h cron-lag cushion (same as commercial-weekly).
