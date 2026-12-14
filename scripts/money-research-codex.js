@@ -3,6 +3,7 @@
  * Free first-pass money research on the owner's ChatGPT plan (BRO-9171).
  *   node scripts/money-research-codex.js --show=slug[,slug] [--dry-run] [--timeout-min=12]
  *   node scripts/money-research-codex.js --queue [--limit=5]     # shows in data/commercial-research-queue.json
+ *   --rotate     with --queue, move the start point each UTC day so a daily run walks the whole queue
  * Needs the Codex CLI and login (bash scripts/codex/ensure-cli.sh). New facts go to the pending file only.
  */
 const fs = require('fs');
@@ -32,11 +33,47 @@ function runCodex(prompt, timeoutMs) {
   return { status: r.status, text, stderr: ((r.error && r.error.message) || r.stderr || '').slice(-300) };
 }
 
+/**
+ * Merge a Codex row into the show's pending row. Another detector's row keeps its provenance and filled fields,
+ * but Codex's moneyClaims are appended (deduped on field+value) instead of being dropped (BRO-9171 review note).
+ */
+function mergeCodexRow(existing, row) {
+  const ex = existing || {};
+  // Only Codex's own earlier row (or no row) is replaced. deep-research-commercial.js rows carry no detectedBy,
+  // so an empty detectedBy is another detector's row too (BRO-9171 review).
+  if (!Object.keys(ex).length || ex.detectedBy === row.detectedBy) return { ...ex, ...row };
+  // Row-level fields (capitalization, weekly running cost and their sources) are NOT filled in from Codex: the
+  // apply gate reads them at the row's detectedBy/confidence, so a medium-confidence Codex figure would be
+  // applied as the other detector's high-confidence one (BRO-9171 review). Codex facts ride as claims only.
+  const merged = { ...ex };
+  // Each claim keeps its own detector and source: the row's detectedBy/confidence/sourceUrl stay the other
+  // detector's, so a Codex claim must not borrow them (BRO-9171 review).
+  const key = (c) => `${c.field}|${JSON.stringify(c.value)}`;
+  const claims = Array.isArray(ex.moneyClaims) ? ex.moneyClaims.map(c => ({ detectedBy: ex.detectedBy, ...(ex.sourceUrl && !c.sourceUrl ? { sourceUrl: ex.sourceUrl } : {}), ...c })) : [];
+  const seen = new Set(claims.map(key));
+  for (const c of row.moneyClaims || []) {
+    if (seen.has(key(c))) continue;
+    claims.push({ ...c, detectedBy: row.detectedBy, confidence: c.confidence || row.confidence, ...(row.sourceUrl && !c.sourceUrl ? { sourceUrl: row.sourceUrl } : {}) });
+    seen.add(key(c));
+  }
+  if (claims.length) merged.moneyClaims = claims;
+  return merged;
+}
+
+/** `limit` queued slugs; with a date, start at an offset that moves `limit` places a day so a daily run covers the whole queue. */
+function queueSlice(queue, limit, nowIso) {
+  const list = (queue || []).filter(Boolean);
+  if (!nowIso || list.length <= limit) return list.slice(0, limit);
+  const day = Math.floor(Date.parse(nowIso) / 86400000);
+  const start = (day * limit) % list.length;
+  return [...list.slice(start), ...list.slice(0, start)].slice(0, limit);
+}
+
 async function main() {
   const shows = readJson(dataFile('shows.json'), { shows: [] }); const showArr = shows.shows || shows;
   const commercial = readJson(dataFile('commercial.json'), { shows: {} }).shows || {};
   let slugs = (arg('show') || '').split(',').filter(Boolean);
-  if (flag('queue')) slugs = (readJson(dataFile('commercial-research-queue.json'), { shows: [] }).shows || []).slice(0, Number(arg('limit') || 5));
+  if (flag('queue')) slugs = queueSlice(readJson(dataFile('commercial-research-queue.json'), { shows: [] }).shows || [], Number(arg('limit') || 5), flag('rotate') ? new Date().toISOString() : null);
   if (!slugs.length) { console.error('no shows (use --show=slug or --queue)'); return 2; }
   const timeoutMs = Number(arg('timeout-min') || 12) * 60000;
   const pendingPath = dataFile('commercial-pending-review.json', true);
@@ -50,10 +87,7 @@ async function main() {
     const row = buildResearchRow(parseResearchOutput(r.text).claims, { now });
     console.log(`${slug}: codex exit ${r.status} in ${Math.round((Date.now() - t0) / 1000)}s, ${row ? `${row.moneyClaims.length} fact(s): ${row.moneyClaims.map(c => `${c.field}=${c.value}`).join(', ')}` : 'no sourced facts'}${r.status ? ` ${r.stderr}` : ''}`);
     if (row && !flag('dry-run')) {
-      const ex = pending.shows[slug] || {};
-      pending.shows[slug] = carryHumanReviewHold(ex, ex.detectedBy && ex.detectedBy !== row.detectedBy
-        ? { ...ex, ...Object.fromEntries(Object.entries(row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost'].includes(k) && ex[k] == null)) }
-        : { ...ex, ...row });
+      pending.shows[slug] = carryHumanReviewHold(pending.shows[slug], mergeCodexRow(pending.shows[slug], row));
       wrote++;
     }
   }
@@ -61,5 +95,5 @@ async function main() {
   console.log(`wrote ${wrote} pending row(s)${flag('dry-run') ? ' (dry run)' : ''}`);
   return 0;
 }
-module.exports = { main };
+module.exports = { main, mergeCodexRow, queueSlice };
 if (require.main === module) runMain(main);

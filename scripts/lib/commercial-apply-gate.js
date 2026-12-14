@@ -253,6 +253,10 @@ function applyFigureEvidence(result, entry, figureEvidence = {}, existing = null
       const host = new URL(evidence.source.url).hostname.replace(/^www\./, '');
       result[sourceField] = `${host}: "${evidence.quote}"`;
       result.sources = [evidence.source, ...(result.sources || []).filter(s => s.url !== evidence.source.url)];
+      // A Form D tied to the show by another page (BRO-9171): keep that page as a source so the link stays checkable.
+      if (evidence.linkSource && !result.sources.some(s => s.url === evidence.linkSource)) {
+        result.sources.splice(1, 0, { type: 'trade', url: evidence.linkSource, date: null, excerpt: `Names ${evidence.secIssuer || 'the company that filed the Form D'} with the show` });
+      }
       if (field === 'weeklyRunningCost') result.costMethodology = 'trade-reported';
       // BRO-6392: the figure was read from an archive copy because the live page blocks every fetcher.
       setFigureVerifiedVia(result, field, evidence.verifiedVia);

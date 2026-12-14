@@ -33,6 +33,8 @@ const fs = require('fs');
 const path = require('path');
 const { normalizeSources } = require('./lib/commercial-sources');
 const { createRunBudget } = require('./lib/run-budget');
+const { monthToDateSpend, monthlyRunsLeft, readCostLog } = require('./money-research-budget');
+const { MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
 const { missingFigureTargets, GAP_RECHECK_DAYS } = require('./lib/commercial-gap-targets');
 const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
@@ -293,7 +295,7 @@ Try these in order. Move to the next source only if the previous didn't have wha
 1. **NYC tax credits** — check https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit for the show or its production company. The 25% credit ÷ 0.25 = production costs.
 2. **Reddit** — search site:reddit.com/r/Broadway "${title}" capitalization OR budget OR "weekly nut"
 3. **BroadwayWorld forums** — search site:forum.broadwayworld.com "${title}" capitalization OR budget
-4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings
+4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice or producer announcement, search EDGAR for that name, and list that page in sources too (the filing only counts once a cited page names the company with the show)
 5. **Trade press** — "${title}" broadway capitalization OR budget OR recouped
 
 ## Rules
@@ -550,6 +552,14 @@ async function main() {
     console.log(`Weekly spend cap reached ($${currentWeeklySpend.toFixed(2)} >= $${WEEKLY_SPEND_CAP}). Exiting.`);
     process.exit(0);
   }
+  // BRO-9171: owner-approved monthly money-research cap (research-cost.js MONTHLY_RESEARCH_CAP_USD), read from the
+  // cost log so it holds across the weekly, Friday and on-demand callers.
+  const monthCostLog = readCostLog(COST_LOG_PATH);
+  const monthStartSpend = monthToDateSpend(monthCostLog, new Date().toISOString());
+  if (monthlyRunsLeft(monthCostLog, new Date().toISOString()) === 0) {
+    console.log(`Monthly money-research cap reached ($${monthStartSpend.toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Exiting.`);
+    process.exit(0);
+  }
 
   // Load commercial data for attempt tracking
   let commercial;
@@ -788,6 +798,15 @@ async function main() {
   }
 
   const costLog = [];
+  // BRO-9171 review: rows are written after every show, not once at the end, so a run that is killed or
+  // times out still leaves its spend on the log the monthly cap reads.
+  let costLogFlushed = 0;
+  const flushCostLog = () => {
+    if (DRY_RUN || costLog.length <= costLogFlushed) return;
+    const existingLog = readCostLog(COST_LOG_PATH);
+    fs.writeFileSync(COST_LOG_PATH, JSON.stringify([...existingLog, ...costLog.slice(costLogFlushed)], null, 2) + '\n');
+    costLogFlushed = costLog.length;
+  };
   let totalCost = 0;
   let runBudgetRemaining = BUDGET;
   let weeklySpend = currentWeeklySpend;
@@ -821,6 +840,7 @@ async function main() {
   if (!progress.startedAt) progress.startedAt = new Date().toISOString();
 
   for (const slug of targetSlugs) {
+    flushCostLog(); // also catches the previous show's rows when it left the loop body early with `continue`
     // Skip if already completed in this batch
     if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && progress.completed.includes(slug)) {
       console.log(`  ${slug} — already completed this batch`);
@@ -834,6 +854,10 @@ async function main() {
     }
     if (weeklySpend >= WEEKLY_SPEND_CAP) {
       console.log(`\nWeekly spend cap reached ($${weeklySpend.toFixed(2)}). Stopping.`);
+      break;
+    }
+    if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), totalCost) === 0) {
+      console.log(`\nMonthly money-research cap reached ($${(monthStartSpend + totalCost).toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Stopping.`);
       break;
     }
     if (timeBudget.enabled && timeBudget.remainingMs() < MIN_REMAINING_MS_TO_START) {
@@ -1166,18 +1190,15 @@ async function main() {
       writeOutResult(slug, { _error: e.message.slice(0, 300), model: MODEL });
     }
 
+    flushCostLog();
     // Rate limit between shows (longer for deep research)
     if (targetSlugs.indexOf(slug) < targetSlugs.length - 1) {
       await sleep(IS_DEEP_RESEARCH ? 5000 : 2000);
     }
   }
 
-  // Append to cost log (preserve history from previous runs)
-  if (!DRY_RUN && costLog.length > 0) {
-    let existingLog = [];
-    try { existingLog = JSON.parse(fs.readFileSync(COST_LOG_PATH, 'utf8')); } catch (e) { /* first run */ }
-    fs.writeFileSync(COST_LOG_PATH, JSON.stringify([...existingLog, ...costLog], null, 2) + '\n');
-  }
+  // Append any rows not yet written (preserve history from previous runs)
+  flushCostLog();
 
   // Preserve which shows were researched this run (don't wipe progress).
   // startedAt MUST be carried through — it anchors the 48h batch-expiry above.
