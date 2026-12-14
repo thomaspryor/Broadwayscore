@@ -1,13 +1,15 @@
 {
-  "updatedAt": "2026-12-13T16:22:17.391Z",
-  "scanned": 5178,
-  "showsWithViolations": 509,
-  "totalViolations": 688,
-  "newSinceLastRun": 3,
+  "updatedAt": "2026-12-14T17:46:10.480Z",
+  "scanned": 5199,
+  "showsWithViolations": 510,
+  "totalViolations": 690,
+  "newSinceLastRun": 5,
   "newViolationKeys": [
-    "brief-encounter-2010::newyorker--uncredited.json",
-    "bakersfield-mist-west-end-2014::whatsonstage--michael-coveney.json",
-    "sons-of-the-prophet-off-broadway-2011::backstage--david-sheward.json"
+    "arcadia-west-end-2026::telegraph--dominic-cavendish.json",
+    "pre-existing-condition-off-broadway-2026::bobs-theater-blog--unknown.json",
+    "twelfth-night-royal-shakespeare-regional-2025::telegraph--dominic-cavendish.json",
+    "the-real-ones-off-west-end-2024::guardian--arifa-akbar.json",
+    "maiden-voyage-off-west-end-2025::guardian--arifa-akbar.json"
   ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
@@ -237,6 +239,7 @@
     "summerfolk-west-end-2026::thestage--dave-fargnoli.json",
     "john-proctor-is-the-villain-west-end-2026::londontheatre1--chris-omaweng.json",
     "john-proctor-is-the-villain-west-end-2026::standard--nick-curtis.json",
+    "arcadia-west-end-2026::telegraph--dominic-cavendish.json",
     "arcadia-west-end-2026::the-jewish-chronicle--john-nathan.json",
     "arcadia-west-end-2026::thestage--dave-fargnoli.json",
     "man-to-man-west-end-2026::financialtimes--tim-bano.json",
@@ -307,6 +310,7 @@
     "one-day-the-musical-west-end-2026::thestage--dave-fargnoli.json",
     "attention-off-west-end-2026::london-theatre-reviews--ltr.json",
     "attention-off-west-end-2026::thestage--sam-marlowe.json",
+    "pre-existing-condition-off-broadway-2026::bobs-theater-blog--unknown.json",
     "an-oak-tree-off-west-end-2026::thestage--dave-fargnoli.json",
     "the-children-off-west-end-2026::thestage--dave-fargnoli.json",
     "the-imaginary-invalid-2026::bobs-theater-blog--unknown.json",
@@ -645,7 +649,7 @@
     "measure-for-measure-royal-shakespeare-regional-2025::whatsonstage--michael-davies.json",
     "the-new-real-royal-shakespeare-regional-2024::thestage--holly-williams.json",
     "the-winters-tale-royal-shakespeare-regional-2025::thestage--dave-fargnoli.json",
-    "twelfth-night-royal-shakespeare-regional-2025::telegraph--unknown.json",
+    "twelfth-night-royal-shakespeare-regional-2025::telegraph--dominic-cavendish.json",
     "the-last-picture-york-royal-regional-2026::thestage--holly-williams.json",
     "the-penelopiad-york-royal-regional-2026::whatsonstage--jim-keaveney.json",
     "joe-turners-come-and-gone-regional-2024::chicago-theatre-review--colin-douglas.json",
@@ -701,13 +705,13 @@
     "the-double-act-off-west-end-2025::whatsonstage--lucinda-everett.json",
     "second-best-off-west-end-2025::times-uk--clive-davis.json",
     "our-countrys-good-off-west-end-2024::guardian--arifa-akbar.json",
-    "the-real-ones-off-west-end-2024::guardian--unknown.json",
+    "the-real-ones-off-west-end-2024::guardian--arifa-akbar.json",
     "the-real-ones-off-west-end-2024::times-uk--clive-davis.json",
     "the-real-ones-off-west-end-2024::whatsonstage--sarah-crompton.json",
     "marriage-material-off-west-end-2025::standard--nick-curtis.json",
     "marriage-material-off-west-end-2025::sunday-times--clive-davis.json",
     "marriage-material-off-west-end-2025::times-uk--clive-davis.json",
-    "maiden-voyage-off-west-end-2025::guardian--unknown.json",
+    "maiden-voyage-off-west-end-2025::guardian--arifa-akbar.json",
     "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json",
     "interview-off-west-end-2025::thestage--dave-fargnoli.json",
     "sons-of-the-prophet-off-broadway-2011::backstage--david-sheward.json",
@@ -1024,7 +1028,7 @@
       "showId": "here-lies-love-2023",
       "title": "Here Lies Love",
       "openingDate": "2023-07-20",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Here Lies Love' (376 chars): https://www.northjersey.com/arts-and-entertainment/theater/a-life-set-to-a-disco-beat-1.1007620\n⚠️  talkinbroadway/Matthew Murray (talkinbroadway--matthew-murray.json) also too short to assess (0 chars): https://www.talkinbroadway.com/page/world/HereLiesLove.html",
+      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Here Lies Love' (376 chars): https://www.northjersey.com/arts-and-entertainment/theater/a-life-set-to-a-disco-beat-1.1007620",
       "violations": [
         {
           "filename": "northjerseycom--robert-feldberg.json",
@@ -1496,7 +1500,7 @@
       "showId": "the-ferryman-2018",
       "title": "The Ferryman",
       "openingDate": "2018-10-21",
-      "message": "bobs-theater-blog/Robert Sholiton (bobs-theater-blog--robert-sholiton.json) SHIPPED but fullText never mentions 'The Ferryman' (2566 chars, textIssues flag set): https://gotham-playgoer.blogspot.com/2018/11/the-ferryman.html\n⚠️  talkinbroadway/Matthew Murray (talkinbroadway--matthew-murray.json) also too short to assess (0 chars): https://www.talkinbroadway.com/page/world/Ferryman2018.html",
+      "message": "bobs-theater-blog/Robert Sholiton (bobs-theater-blog--robert-sholiton.json) SHIPPED but fullText never mentions 'The Ferryman' (2566 chars, textIssues flag set): https://gotham-playgoer.blogspot.com/2018/11/the-ferryman.html",
       "violations": [
         {
           "filename": "bobs-theater-blog--robert-sholiton.json",
@@ -3704,7 +3708,7 @@
       "showId": "enron-2010",
       "title": "Enron",
       "openingDate": "2010-04-27",
-      "message": "bloomberg/John Simon (bloomberg--john-simon.json) SHIPPED but fullText never mentions 'Enron' (577 chars, textIssues flag set): http://www.bloomberg.com/apps/news?pid=20601088&sid=aoz46PZAOO1E\n⚠️  observer/Rex Reed (observer--rex-reed.json) also too short to assess (0 chars): https://observer.com/2010/culture/there%E2%80%99s-no-business-show-about-business",
+      "message": "bloomberg/John Simon (bloomberg--john-simon.json) SHIPPED but fullText never mentions 'Enron' (577 chars, textIssues flag set): http://www.bloomberg.com/apps/news?pid=20601088&sid=aoz46PZAOO1E",
       "violations": [
         {
           "filename": "bloomberg--john-simon.json",
@@ -4352,7 +4356,7 @@
       "showId": "mj-the-musical-west-end-2024",
       "title": "MJ The Musical",
       "openingDate": "2024-03-26",
-      "message": "whatsonstage/Sarah Crompton (whatsonstage--sarah-crompton.json) SHIPPED but fullText never mentions 'MJ The Musical' (12230 chars): https://www.whatsonstage.com/news/mj-the-musical-west-end-review-an-exhilarating-and-dazzling-show-that-swerves-the-controversies_1588020/\n⚠️  standard/Unknown (standard--unknown.json) also too short to assess (0 chars): https://www.standard.co.uk/culture/theatre/mj-the-musical-prince-edward-theatre-review-michael-jackson-b1148104.html",
+      "message": "whatsonstage/Sarah Crompton (whatsonstage--sarah-crompton.json) SHIPPED but fullText never mentions 'MJ The Musical' (12230 chars): https://www.whatsonstage.com/news/mj-the-musical-west-end-review-an-exhilarating-and-dazzling-show-that-swerves-the-controversies_1588020/",
       "violations": [
         {
           "filename": "whatsonstage--sarah-crompton.json",
@@ -4624,7 +4628,7 @@
       "showId": "shadowlands-west-end-2026",
       "title": "Shadowlands",
       "openingDate": "2026-02-12",
-      "message": "artsdesk/Helen Hawkins (artsdesk--helen-hawkins.json) SHIPPED but fullText never mentions 'Shadowlands' (6744 chars, textIssues flag set): https://theartsdesk.com/theatre/shadowlands-review-more-comedy-manners-tearjerker\nfinancialtimes/Sarah Hemming (financialtimes--sarah-hemming.json) SHIPPED but fullText never mentions 'Shadowlands' (3205 chars): https://www.ft.com/content/8d97790f-df25-4cbf-90c9-61e9d4b7ba95\nsunday-times/Unknown (sunday-times--unknown.json) SHIPPED but fullText never mentions 'Shadowlands' (2928 chars): https://www.thetimes.com/culture/theatre-dance/article/shadowlands-review-hugh-bonneville-l62prfpwp?eafs_enabled=false\nthestage/Holly O'Mahony (thestage--holly-omahony.json) SHIPPED but fullText never mentions 'Shadowlands' (3237 chars): https://www.thestage.co.uk/reviews/shadowlands-review-aldwych-theatre-london-hugh-bonneville-maggie-siff\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/shadowlands-review-aldwych-theatre-london-hugh-bonneville-maggie-siff",
+      "message": "artsdesk/Helen Hawkins (artsdesk--helen-hawkins.json) SHIPPED but fullText never mentions 'Shadowlands' (6744 chars, textIssues flag set): https://theartsdesk.com/theatre/shadowlands-review-more-comedy-manners-tearjerker\nfinancialtimes/Sarah Hemming (financialtimes--sarah-hemming.json) SHIPPED but fullText never mentions 'Shadowlands' (3205 chars): https://www.ft.com/content/8d97790f-df25-4cbf-90c9-61e9d4b7ba95\nsunday-times/Unknown (sunday-times--unknown.json) SHIPPED but fullText never mentions 'Shadowlands' (2928 chars): https://www.thetimes.com/culture/theatre-dance/article/shadowlands-review-hugh-bonneville-l62prfpwp?eafs_enabled=false\nthestage/Holly O'Mahony (thestage--holly-omahony.json) SHIPPED but fullText never mentions 'Shadowlands' (3237 chars): https://www.thestage.co.uk/reviews/shadowlands-review-aldwych-theatre-london-hugh-bonneville-maggie-siff",
       "violations": [
         {
           "filename": "artsdesk--helen-hawkins.json",
@@ -4984,7 +4988,7 @@
       "showId": "as-you-like-it-globe-off-west-end-2026",
       "title": "As You Like It",
       "openingDate": "2026-08-21",
-      "message": "guardian/Miriam Gillinson (guardian--miriam-gillinson.json) SHIPPED but fullText never mentions 'As You Like It' (3251 chars): https://www.theguardian.com/stage/2026/aug/23/as-you-like-it-review-shakespeares-globe-london\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/as-you-like-it-review-shakespeares-globe-london",
+      "message": "guardian/Miriam Gillinson (guardian--miriam-gillinson.json) SHIPPED but fullText never mentions 'As You Like It' (3251 chars): https://www.theguardian.com/stage/2026/aug/23/as-you-like-it-review-shakespeares-globe-london",
       "violations": [
         {
           "filename": "guardian--miriam-gillinson.json",
@@ -5392,7 +5396,7 @@
       "showId": "john-proctor-is-the-villain-west-end-2026",
       "title": "John Proctor Is the Villain",
       "openingDate": "2026-03-26",
-      "message": "londontheatre1/Chris Omaweng (londontheatre1--chris-omaweng.json) SHIPPED but fullText never mentions 'John Proctor Is the Villain' (3327 chars): https://www.londontheatre1.com/reviews/john-proctor-is-the-villain-royal-court-review/\nstandard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'John Proctor Is the Villain' (9570 chars): https://www.standard.co.uk/culture/theatre/john-proctor-is-the-villain-royal-court-theatre-review-b1276711.html\n⚠️  thestage/Paul Raven (thestage--paul-raven.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/john-proctor-is-the-villain-review-jerwood-theatre-downstairs-royal-court-london",
+      "message": "londontheatre1/Chris Omaweng (londontheatre1--chris-omaweng.json) SHIPPED but fullText never mentions 'John Proctor Is the Villain' (3327 chars): https://www.londontheatre1.com/reviews/john-proctor-is-the-villain-royal-court-review/\nstandard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'John Proctor Is the Villain' (9570 chars): https://www.standard.co.uk/culture/theatre/john-proctor-is-the-villain-royal-court-theatre-review-b1276711.html",
       "violations": [
         {
           "filename": "londontheatre1--chris-omaweng.json",
@@ -5432,8 +5436,24 @@
       "showId": "arcadia-west-end-2026",
       "title": "Arcadia",
       "openingDate": "2026-02-04",
-      "message": "the-jewish-chronicle/John Nathan (the-jewish-chronicle--john-nathan.json) SHIPPED but fullText never mentions 'Arcadia' (3008 chars): https://www.thejc.com/life/theatre/arcadia-review-gardens-maths-and-heart-in-stoppards-masterpiece-kmoq3r85\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Arcadia' (3343 chars, textIssues flag set): https://www.thestage.co.uk/reviews/arcadia-review-old-vic-london-tom-stoppard",
+      "message": "telegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Arcadia' (3072 chars, textIssues flag set): https://www.telegraph.co.uk/theatre/what-to-see/stoppards-masterpiece-dazzling-return/\nthe-jewish-chronicle/John Nathan (the-jewish-chronicle--john-nathan.json) SHIPPED but fullText never mentions 'Arcadia' (3008 chars): https://www.thejc.com/life/theatre/arcadia-review-gardens-maths-and-heart-in-stoppards-masterpiece-kmoq3r85\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Arcadia' (3343 chars, textIssues flag set): https://www.thestage.co.uk/reviews/arcadia-review-old-vic-london-tom-stoppard",
       "violations": [
+        {
+          "filename": "telegraph--dominic-cavendish.json",
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/stoppards-masterpiece-dazzling-return/",
+          "outletId": "telegraph",
+          "criticName": "Dominic Cavendish",
+          "haystackLength": 3072,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "the-jewish-chronicle--john-nathan.json",
           "url": "https://www.thejc.com/life/theatre/arcadia-review-gardens-maths-and-heart-in-stoppards-masterpiece-kmoq3r85",
@@ -5472,7 +5492,7 @@
       "showId": "man-to-man-west-end-2026",
       "title": "Man to Man",
       "openingDate": "2026-09-11",
-      "message": "financialtimes/Tim Bano (financialtimes--tim-bano.json) SHIPPED but fullText never mentions 'Man to Man' (3410 chars): https://www.ft.com/content/340eb1e7-e089-452f-b84a-5c4c67bfac9c\nplays-to-see/Tim Hochstrasser (plays-to-see--tim-hochstrasser.json) SHIPPED but fullText never mentions 'Man to Man' (3690 chars): https://playstosee.com/reviews/uk-reviews/man-to-man-2/?utm_source=rss&utm_medium=rss&utm_campaign=man-to-man-2\n⚠️  financialtimes/Unknown (financialtimes--unknown.json) also too short to assess (0 chars): https://www.ft.com/content/340eb1e7-e089-452f-b84a-5c4c67bfac9c\n⚠️  thestage/Matt Barton (thestage--matt-barton.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/man-to-man-review-jerwood-theatre-downstairs-royal-court-london-tilda-swinton\n⚠️  thestage/The Stage (thestage--the-stage.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/man-to-man-review-jerwood-theatre-downstairs-royal-court-london-tilda-swinton",
+      "message": "financialtimes/Tim Bano (financialtimes--tim-bano.json) SHIPPED but fullText never mentions 'Man to Man' (3410 chars): https://www.ft.com/content/340eb1e7-e089-452f-b84a-5c4c67bfac9c\nplays-to-see/Tim Hochstrasser (plays-to-see--tim-hochstrasser.json) SHIPPED but fullText never mentions 'Man to Man' (3690 chars): https://playstosee.com/reviews/uk-reviews/man-to-man-2/?utm_source=rss&utm_medium=rss&utm_campaign=man-to-man-2",
       "violations": [
         {
           "filename": "financialtimes--tim-bano.json",
@@ -5512,7 +5532,7 @@
       "showId": "operation-mincemeat-west-end-2024",
       "title": "Operation Mincemeat",
       "openingDate": "2023-05-09",
-      "message": "guardian/Emma John (guardian--emma-john.json) SHIPPED but fullText never mentions 'Operation Mincemeat' (2361 chars): https://www.theguardian.com/stage/2023/may/10/operation-mincemeat-review-fortune-theatre-london-west-end\nguardian/Unknown (guardian--unknown.json) SHIPPED but fullText never mentions 'Operation Mincemeat' (2361 chars): https://www.theguardian.com/stage/2023/may/10/operation-mincemeat-review-fortune-theatre-london-west-end\n⚠️  telegraph/Unknown (telegraph--unknown.json) also too short to assess (0 chars): https://www.telegraph.co.uk/theatre/what-to-see/operation-mincemeat-fortune-theatre-review/",
+      "message": "guardian/Emma John (guardian--emma-john.json) SHIPPED but fullText never mentions 'Operation Mincemeat' (2361 chars): https://www.theguardian.com/stage/2023/may/10/operation-mincemeat-review-fortune-theatre-london-west-end\nguardian/Unknown (guardian--unknown.json) SHIPPED but fullText never mentions 'Operation Mincemeat' (2361 chars): https://www.theguardian.com/stage/2023/may/10/operation-mincemeat-review-fortune-theatre-london-west-end",
       "violations": [
         {
           "filename": "guardian--emma-john.json",
@@ -5552,7 +5572,7 @@
       "showId": "titanique-west-end-2024",
       "title": "Titanique",
       "openingDate": "2025-01-08",
-      "message": "artsdesk/Gary Naylor (artsdesk--gary-naylor.json) SHIPPED but fullText never mentions 'Titanique' (5201 chars): https://theartsdesk.com/theatre/titanique-criterion-theatre-review-musical-parody-sinks-despite-super-singing\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Titanique' (4092 chars): https://www.telegraph.co.uk/theatre/what-to-see/titanique-criterion-review/\nthestage/Paul Vale (thestage--paul-vale.json) SHIPPED but fullText never mentions 'Titanique' (2933 chars): https://www.thestage.co.uk/reviews/titanique-review-criterion-theatre-london-titanic-celine-dion-marla-mindelle-constantine-rousouli-tye-blues-lauren-drew-jordan-luke-gage-rob-houchen-kat-ronney",
+      "message": "artsdesk/Gary Naylor (artsdesk--gary-naylor.json) SHIPPED but fullText never mentions 'Titanique' (5201 chars): https://theartsdesk.com/theatre/titanique-criterion-theatre-review-musical-parody-sinks-despite-super-singing\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Titanique' (4092 chars): https://www.telegraph.co.uk/theatre/what-to-see/titanique-criterion-review/\nthestage/Paul Vale (thestage--paul-vale.json) SHIPPED but fullText never mentions 'Titanique' (3717 chars): https://www.thestage.co.uk/reviews/titanique-review-criterion-theatre-london-titanic-celine-dion-marla-mindelle-constantine-rousouli-tye-blues-lauren-drew-jordan-luke-gage-rob-houchen-kat-ronney",
       "violations": [
         {
           "filename": "artsdesk--gary-naylor.json",
@@ -5591,7 +5611,7 @@
           "url": "https://www.thestage.co.uk/reviews/titanique-review-criterion-theatre-london-titanic-celine-dion-marla-mindelle-constantine-rousouli-tye-blues-lauren-drew-jordan-luke-gage-rob-houchen-kat-ronney",
           "outletId": "thestage",
           "criticName": "Paul Vale",
-          "haystackLength": 2933,
+          "haystackLength": 3717,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -6016,7 +6036,7 @@
       "showId": "the-afronauts-west-end-2026",
       "title": "The Afronauts",
       "openingDate": "2026-11-23",
-      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'The Afronauts' (3334 chars, textIssues flag set): https://thestage.co.uk/reviews/the-afronauts-review-royal-court-theatre-london-ryan-calais-cameron-monique-touko\n⚠️  sunday-times/Clive Davis (sunday-times--clive-davis.json) also too short to assess (0 chars): https://www.thetimes.com/culture/theatre-dance/article/afronauts-review-zambian-space-njtldhxts",
+      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'The Afronauts' (3334 chars, textIssues flag set): https://thestage.co.uk/reviews/the-afronauts-review-royal-court-theatre-london-ryan-calais-cameron-monique-touko",
       "violations": [
         {
           "filename": "thestage--dave-fargnoli.json",
@@ -6064,7 +6084,7 @@
       "showId": "a-midsummer-nights-dream-off-west-end-2026",
       "title": "A Midsummer Night's Dream",
       "openingDate": "2026-06-29",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'A Midsummer Night's Dream' (3136 chars): https://www.theguardian.com/stage/2026/jun/30/a-midsummer-nights-dream-review-regents-park-open-air-theatre-london\n⚠️  thestage/Holly O'Mahony (thestage--holly-omahony.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/a-midsummer-nights-dream-review-at-regents-park-open-air-theatre\n⚠️  thestage/Katie Chambers (thestage--katie-chambers.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/a-midsummer-nights-dream-review-at-regents-park-open-air-theatre\n⚠️  times-uk/Dominic Maxwell (times-uk--dominic-maxwell.json) also too short to assess (0 chars): https://www.thetimes.com/culture/theatre-dance/article/a-midsummer-nights-dream-review-a-hideous-set-ruins-the-fun-6z8l303sr",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'A Midsummer Night's Dream' (3136 chars): https://www.theguardian.com/stage/2026/jun/30/a-midsummer-nights-dream-review-regents-park-open-air-theatre-london",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -6392,7 +6412,7 @@
       "showId": "glengarry-glen-ross-west-end-2026",
       "title": "Glengarry Glen Ross",
       "openingDate": "2026-06-17",
-      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Glengarry Glen Ross' (5098 chars, textIssues flag set): https://www.thestage.co.uk/reviews/glengarry-glen-ross-review-old-vic-theatre-london-patrick-marber\nwhatsonstage/Lucinda Everett (whatsonstage--lucinda-everett.json) SHIPPED but fullText never mentions 'Glengarry Glen Ross' (3852 chars, textIssues flag set): https://www.whatsonstage.com/news/glengarry-glen-ross-review-all-female-revival-in-the-round-at-the-old-vic_1725353/\n⚠️  times-uk/Dominic Maxwell (times-uk--dominic-maxwell.json) also too short to assess (0 chars): https://www.thetimes.com/culture/theatre-dance/article/glengarry-glen-ross-review-old-vic-l8l6xmsg0",
+      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Glengarry Glen Ross' (5098 chars, textIssues flag set): https://www.thestage.co.uk/reviews/glengarry-glen-ross-review-old-vic-theatre-london-patrick-marber\nwhatsonstage/Lucinda Everett (whatsonstage--lucinda-everett.json) SHIPPED but fullText never mentions 'Glengarry Glen Ross' (3852 chars, textIssues flag set): https://www.whatsonstage.com/news/glengarry-glen-ross-review-all-female-revival-in-the-round-at-the-old-vic_1725353/",
       "violations": [
         {
           "filename": "thestage--sam-marlowe.json",
@@ -6877,6 +6897,30 @@
       ]
     },
     {
+      "showId": "pre-existing-condition-off-broadway-2026",
+      "title": "Pre-Existing Condition",
+      "openingDate": "2026-09-14",
+      "message": "bobs-theater-blog/Unknown (bobs-theater-blog--unknown.json) SHIPPED but fullText never mentions 'Pre-Existing Condition' (2310 chars, textIssues flag set): https://gotham-playgoer.blogspot.com/2026/12/pre-existing-condition.html",
+      "violations": [
+        {
+          "filename": "bobs-theater-blog--unknown.json",
+          "url": "https://gotham-playgoer.blogspot.com/2026/12/pre-existing-condition.html",
+          "outletId": "bobs-theater-blog",
+          "criticName": "Unknown",
+          "haystackLength": 2310,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "an-oak-tree-off-west-end-2026",
       "title": "An Oak Tree",
       "openingDate": "2026-10-08",
@@ -6904,7 +6948,7 @@
       "showId": "the-children-off-west-end-2026",
       "title": "The Children",
       "openingDate": "2026-09-10",
-      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'The Children' (2996 chars): https://www.thestage.co.uk/reviews/the-children-review-lyric-hammersmith-london\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/the-children-review-lyric-hammersmith-london",
+      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'The Children' (2996 chars): https://www.thestage.co.uk/reviews/the-children-review-lyric-hammersmith-london",
       "violations": [
         {
           "filename": "thestage--dave-fargnoli.json",
@@ -6976,7 +7020,7 @@
       "showId": "kimberly-akimbo-off-west-end-2026",
       "title": "Kimberly Akimbo",
       "openingDate": "2026-09-09",
-      "message": "londonatlarge/Unknown (londonatlarge--laladmin.json) SHIPPED but fullText never mentions 'Kimberly Akimbo' (1756 chars): https://www.londonatlarge.com/kimberly-akimbo-hampstead-theatre-review/\n⚠️  timeout-london/Andrzej Lukowski (timeout-london--andrezej-lukowski.json) also too short to assess (0 chars): https://www.timeout.com/london/theatre/kimberly-akimbo-review",
+      "message": "londonatlarge/Unknown (londonatlarge--laladmin.json) SHIPPED but fullText never mentions 'Kimberly Akimbo' (1756 chars): https://www.londonatlarge.com/kimberly-akimbo-hampstead-theatre-review/",
       "violations": [
         {
           "filename": "londonatlarge--laladmin.json",
@@ -7000,7 +7044,7 @@
       "showId": "golden-boy-off-west-end-2026",
       "title": "Golden Boy",
       "openingDate": "2026-09-15",
-      "message": "plays-to-see/Tim Hochstrasser (plays-to-see--tim-hochstrasser.json) SHIPPED but fullText never mentions 'Golden Boy' (4617 chars): https://playstosee.com/reviews/uk-reviews/golden-boy/\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Golden Boy' (3326 chars, textIssues flag set): https://www.thestage.co.uk/reviews/golden-boy-review-almeida-theatre-london-josh-oconnor-daniel-mays\n⚠️  thestage/The Stage (thestage--the-stage.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/golden-boy-review-almeida-theatre-london-josh-oconnor-daniel-mays",
+      "message": "plays-to-see/Tim Hochstrasser (plays-to-see--tim-hochstrasser.json) SHIPPED but fullText never mentions 'Golden Boy' (4617 chars): https://playstosee.com/reviews/uk-reviews/golden-boy/\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Golden Boy' (3326 chars, textIssues flag set): https://www.thestage.co.uk/reviews/golden-boy-review-almeida-theatre-london-josh-oconnor-daniel-mays",
       "violations": [
         {
           "filename": "plays-to-see--tim-hochstrasser.json",
@@ -7200,7 +7244,7 @@
       "showId": "high-society-off-west-end-2026",
       "title": "High Society",
       "openingDate": "2026-06-03",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'High Society' (3119 chars): https://www.theguardian.com/stage/2026/jun/04/high-society-review-barbican-theatre-london\n⚠️  telegraph/Unknown (telegraph--unknown.json) also too short to assess (0 chars): https://www.telegraph.co.uk/theatre/what-to-see/high-society-review-felicity-kendal-steals-the-show/",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'High Society' (3119 chars): https://www.theguardian.com/stage/2026/jun/04/high-society-review-barbican-theatre-london",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -7222,9 +7266,9 @@
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
-      "title": "Fly You Fools",
+      "title": "Fly, You Fools!",
       "openingDate": "2026-11-28",
-      "message": "londonpubtheatres/Paul Maidment (londonpubtheatres--paul-maidment.json) SHIPPED but fullText never mentions 'Fly You Fools' (3240 chars, textIssues flag set): https://www.londonpubtheatres.com/review-fly-you-fools-at-southwark-playhouse-until-16-january-2026\nreviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'Fly You Fools' (1636 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
+      "message": "londonpubtheatres/Paul Maidment (londonpubtheatres--paul-maidment.json) SHIPPED but fullText never mentions 'Fly, You Fools!' (3240 chars, textIssues flag set): https://www.londonpubtheatres.com/review-fly-you-fools-at-southwark-playhouse-until-16-january-2026\nreviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'Fly, You Fools!' (1636 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
       "violations": [
         {
           "filename": "londonpubtheatres--paul-maidment.json",
@@ -7264,7 +7308,7 @@
       "showId": "guess-how-much-i-love-you-west-end-2026",
       "title": "Guess How Much I Love You?",
       "openingDate": "2026-01-22",
-      "message": "i-paper/Fiona Mountford (i-paper--fiona-mountford.json) SHIPPED but fullText never mentions 'Guess How Much I Love You?' (2518 chars): https://inews.co.uk/culture/arts/guess-how-much-i-love-you-deserves-conquer-the-world-4189910?srsltid=AfmBOop4bPXwM03uFWmV2xbq58pz3Bjlfeke4hmDakJTVeXLKuDdAe04\n⚠️  standard/Unknown (standard--unknown.json) also too short to assess (0 chars): https://www.standard.co.uk/culture/theatre/guess-how-much-i-love-you-royal-court-theatre-review-b1267807.html",
+      "message": "i-paper/Fiona Mountford (i-paper--fiona-mountford.json) SHIPPED but fullText never mentions 'Guess How Much I Love You?' (2518 chars): https://inews.co.uk/culture/arts/guess-how-much-i-love-you-deserves-conquer-the-world-4189910?srsltid=AfmBOop4bPXwM03uFWmV2xbq58pz3Bjlfeke4hmDakJTVeXLKuDdAe04",
       "violations": [
         {
           "filename": "i-paper--fiona-mountford.json",
@@ -8128,7 +8172,7 @@
       "showId": "mrs-warrens-profession-west-end-2025",
       "title": "Mrs Warren's Profession",
       "openingDate": "2025-05-22",
-      "message": "attitude/Jamie Tabberer (attitude--jamie-tabberer.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (3132 chars): https://www.attitude.co.uk/culture/mrs-warrens-profession-at-garrick-theatre-london-review-reuben-joseph-steals-and-almost-saves-the-show-484185/\nstandard/Tim Bano (standard--tim-bano.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (4207 chars): https://www.standard.co.uk/culture/theatre/mrs-warren-s-profession-review-b1229306.html\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (3168 chars): https://www.telegraph.co.uk/theatre/what-to-see/mrs-warrens-profession-garrick-review-imelda-staunton/\nthestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (4307 chars): https://www.thestage.co.uk/long-reviews/mrs-warrens-profession-review-garrick-theatre-london-imelda-staunton-bessie-carter-dominic-cooke-bernard-shaw\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (2451 chars): https://www.thetimes.com/culture/theatre-dance/article/mrs-warrens-profession-review-imelda-staunton-battles-with-bernard-shaw-3xsnblbz5\n⚠️  thestage/Holly O'Mahony (thestage--holly-omahony.json) also too short to assess (0 chars): https://www.thestage.co.uk/long-reviews/mrs-warrens-profession-review-garrick-theatre-london-imelda-staunton-bessie-carter-dominic-cooke-bernard-shaw",
+      "message": "attitude/Jamie Tabberer (attitude--jamie-tabberer.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (3132 chars): https://www.attitude.co.uk/culture/mrs-warrens-profession-at-garrick-theatre-london-review-reuben-joseph-steals-and-almost-saves-the-show-484185/\nstandard/Tim Bano (standard--tim-bano.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (4207 chars): https://www.standard.co.uk/culture/theatre/mrs-warren-s-profession-review-b1229306.html\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (3168 chars): https://www.telegraph.co.uk/theatre/what-to-see/mrs-warrens-profession-garrick-review-imelda-staunton/\nthestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (4307 chars): https://www.thestage.co.uk/long-reviews/mrs-warrens-profession-review-garrick-theatre-london-imelda-staunton-bessie-carter-dominic-cooke-bernard-shaw\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Mrs Warren's Profession' (2451 chars): https://www.thetimes.com/culture/theatre-dance/article/mrs-warrens-profession-review-imelda-staunton-battles-with-bernard-shaw-3xsnblbz5",
       "violations": [
         {
           "filename": "attitude--jamie-tabberer.json",
@@ -8936,7 +8980,7 @@
       "showId": "opening-night-west-end-2024",
       "title": "Opening Night",
       "openingDate": "2024-03-26",
-      "message": "express-uk/Stefan Kyriazis (express-uk--stefan-kyriazis.json) SHIPPED but fullText never mentions 'Opening Night' (4936 chars): https://www.express.co.uk/entertainment/theatre/1882032/Opening-Night-review-Sheridan-Smith-play-musical-London-Ivo-Van-Hove\nthestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Opening Night' (3227 chars): https://www.thestage.co.uk/reviews/opening-night-review\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Opening Night' (3027 chars): https://www.thetimes.co.uk/article/opening-night-review-sheridan-smith-shines-in-a-bizarre-drama-2thlqkf6n\n⚠️  sunday-times/Dominic Maxwell (sunday-times--dominic-maxwell.json) also too short to assess (0 chars): https://www.thetimes.co.uk/article/even-the-sheridan-smith-cant-save-this-confused-messy-musical-scl5zzpjx",
+      "message": "express-uk/Stefan Kyriazis (express-uk--stefan-kyriazis.json) SHIPPED but fullText never mentions 'Opening Night' (4936 chars): https://www.express.co.uk/entertainment/theatre/1882032/Opening-Night-review-Sheridan-Smith-play-musical-London-Ivo-Van-Hove\nthestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Opening Night' (3227 chars): https://www.thestage.co.uk/reviews/opening-night-review\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Opening Night' (3027 chars): https://www.thetimes.co.uk/article/opening-night-review-sheridan-smith-shines-in-a-bizarre-drama-2thlqkf6n",
       "violations": [
         {
           "filename": "express-uk--stefan-kyriazis.json",
@@ -9016,7 +9060,7 @@
       "showId": "player-kings-west-end-2024",
       "title": "Player Kings",
       "openingDate": "2024-04-11",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Player Kings' (3754 chars): https://www.theguardian.com/stage/2024/apr/11/player-kings-review-ian-mckellen-falstaff-noel-coward-theatre-london\n⚠️  sunday-times/Dominic Maxwell (sunday-times--dominic-maxwell.json) also too short to assess (0 chars): https://www.thetimes.co.uk/article/catch-mckellen-before-the-chimes-of-midnight-sv0v3ptfm",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Player Kings' (3754 chars): https://www.theguardian.com/stage/2024/apr/11/player-kings-review-ian-mckellen-falstaff-noel-coward-theatre-london",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -9192,7 +9236,7 @@
       "showId": "a-view-from-the-bridge-west-end-2024",
       "title": "A View From the Bridge",
       "openingDate": "2024-06-04",
-      "message": "thestage/Anya Ryan (thestage--anya-ryan.json) SHIPPED but fullText never mentions 'A View From the Bridge' (2612 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner",
+      "message": "thestage/Anya Ryan (thestage--anya-ryan.json) SHIPPED but fullText never mentions 'A View From the Bridge' (2612 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner",
       "violations": [
         {
           "filename": "thestage--anya-ryan.json",
@@ -9216,7 +9260,7 @@
       "showId": "mean-girls-west-end-2024",
       "title": "Mean Girls",
       "openingDate": "2024-06-19",
-      "message": "guardian/Chris Wiegand (guardian--chris-wiegand.json) SHIPPED but fullText never mentions 'Mean Girls' (3386 chars): https://www.theguardian.com/stage/article/2024/jun/27/mean-girls-review-tina-fey-savoy-theatre-london\n⚠️  city-am/Unknown (city-am--unknown.json) also too short to assess (0 chars): https://www.cityam.com/mean-girls-review/",
+      "message": "guardian/Chris Wiegand (guardian--chris-wiegand.json) SHIPPED but fullText never mentions 'Mean Girls' (3386 chars): https://www.theguardian.com/stage/article/2024/jun/27/mean-girls-review-tina-fey-savoy-theatre-london",
       "violations": [
         {
           "filename": "guardian--chris-wiegand.json",
@@ -11152,7 +11196,7 @@
       "showId": "bitter-wheat-west-end-2019",
       "title": "Bitter Wheat",
       "openingDate": "2019-06-18",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bitter Wheat' (3432 chars): https://www.theguardian.com/stage/2019/jun/19/bitter-wheat-review-malkovich-and-mamets-monstrous-misfire\n⚠️  london-theatre/Unknown (london-theatre--unknown.json) also too short to assess (0 chars): https://www.londontheatre.co.uk/reviews/review-bitter-wheat-starring-john-malkovich-at-the-garrick-theatre",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bitter Wheat' (3432 chars): https://www.theguardian.com/stage/2019/jun/19/bitter-wheat-review-malkovich-and-mamets-monstrous-misfire",
       "violations": [
         {
           "filename": "guardian--michael-billington.json",
@@ -11872,7 +11916,7 @@
       "showId": "ballet-shoes-west-end-2024",
       "title": "Ballet Shoes",
       "openingDate": "2024-11-27",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Ballet Shoes' (3759 chars, textIssues flag set): https://www.theguardian.com/stage/2024/dec/08/ballet-shoes-review-national-theatre-london\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/ballet-shoes-review-olivier-theatre-national-theatre-london-noel-streatfeild-kendall-feaver-katy-rudd",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Ballet Shoes' (3759 chars, textIssues flag set): https://www.theguardian.com/stage/2024/dec/08/ballet-shoes-review-national-theatre-london",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -14256,13 +14300,13 @@
       "showId": "twelfth-night-royal-shakespeare-regional-2025",
       "title": "Twelfth Night",
       "openingDate": "2025-01-12",
-      "message": "telegraph/Unknown (telegraph--unknown.json) SHIPPED but fullText never mentions 'Twelfth Night' (3272 chars): https://www.telegraph.co.uk/theatre/what-to-see/twelfth-night-royal-shakespeare-theatre-review/",
+      "message": "telegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Twelfth Night' (3272 chars): https://www.telegraph.co.uk/theatre/what-to-see/twelfth-night-royal-shakespeare-theatre-review/",
       "violations": [
         {
-          "filename": "telegraph--unknown.json",
+          "filename": "telegraph--dominic-cavendish.json",
           "url": "https://www.telegraph.co.uk/theatre/what-to-see/twelfth-night-royal-shakespeare-theatre-review/",
           "outletId": "telegraph",
-          "criticName": "Unknown",
+          "criticName": "Dominic Cavendish",
           "haystackLength": 3272,
           "textIssuesFlag": false,
           "triage": {
@@ -15544,13 +15588,13 @@
       "showId": "the-real-ones-off-west-end-2024",
       "title": "The Real Ones",
       "openingDate": "2024-09-12",
-      "message": "guardian/Unknown (guardian--unknown.json) SHIPPED but fullText never mentions 'The Real Ones' (2413 chars): https://www.theguardian.com/stage/2024/sep/13/the-real-ones-review-bush-theatre-london\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Real Ones' (2219 chars): https://www.thetimes.com/culture/theatre-dance/article/the-real-ones-review-a-tv-drama-in-the-making-m9rtgmksl\nwhatsonstage/Sarah Crompton (whatsonstage--sarah-crompton.json) SHIPPED but fullText never mentions 'The Real Ones' (3124 chars): https://www.whatsonstage.com/news/the-real-ones-at-the-bush-theatre-review_1630718/",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Real Ones' (2413 chars): https://www.theguardian.com/stage/2024/sep/13/the-real-ones-review-bush-theatre-london\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Real Ones' (2219 chars): https://www.thetimes.com/culture/theatre-dance/article/the-real-ones-review-a-tv-drama-in-the-making-m9rtgmksl\nwhatsonstage/Sarah Crompton (whatsonstage--sarah-crompton.json) SHIPPED but fullText never mentions 'The Real Ones' (3124 chars): https://www.whatsonstage.com/news/the-real-ones-at-the-bush-theatre-review_1630718/",
       "violations": [
         {
-          "filename": "guardian--unknown.json",
+          "filename": "guardian--arifa-akbar.json",
           "url": "https://www.theguardian.com/stage/2024/sep/13/the-real-ones-review-bush-theatre-london",
           "outletId": "guardian",
-          "criticName": "Unknown",
+          "criticName": "Arifa Akbar",
           "haystackLength": 2413,
           "textIssuesFlag": false,
           "triage": {
@@ -15656,13 +15700,13 @@
       "showId": "maiden-voyage-off-west-end-2025",
       "title": "Maiden Voyage",
       "openingDate": "2025-07-26",
-      "message": "guardian/Unknown (guardian--unknown.json) SHIPPED but fullText never mentions 'Maiden Voyage' (2806 chars, textIssues flag set): https://www.theguardian.com/stage/2025/jul/29/maiden-voyage-review-round-the-world-sailing-musical-southwark-playhouse-elephant-london",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Maiden Voyage' (2806 chars, textIssues flag set): https://www.theguardian.com/stage/2025/jul/29/maiden-voyage-review-round-the-world-sailing-musical-southwark-playhouse-elephant-london",
       "violations": [
         {
-          "filename": "guardian--unknown.json",
+          "filename": "guardian--arifa-akbar.json",
           "url": "https://www.theguardian.com/stage/2025/jul/29/maiden-voyage-review-round-the-world-sailing-musical-southwark-playhouse-elephant-london",
           "outletId": "guardian",
-          "criticName": "Unknown",
+          "criticName": "Arifa Akbar",
           "haystackLength": 2806,
           "textIssuesFlag": true,
           "triage": {
@@ -15798,11 +15842,11 @@
     }
   ],
   "triage": {
-    "total": 688,
+    "total": 690,
     "counts": {
       "excerpt": 115,
       "wrong-production": 9,
-      "unresolved": 530,
+      "unresolved": 532,
       "truncated": 34
     },
     "outletPlans": [
@@ -16389,9 +16433,9 @@
       },
       {
         "outletId": "bobs-theater-blog",
-        "total": 13,
+        "total": 14,
         "counts": {
-          "unresolved": 12,
+          "unresolved": 13,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -16452,6 +16496,15 @@
           },
           {
             "file": "long-days-journey-into-night-2016/bobs-theater-blog--robert-sholiton.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "pre-existing-condition-off-broadway-2026/bobs-theater-blog--unknown.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -17860,7 +17913,7 @@
             "requiresArticleReview": true
           },
           {
-            "file": "maiden-voyage-off-west-end-2025/guardian--unknown.json",
+            "file": "maiden-voyage-off-west-end-2025/guardian--arifa-akbar.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -18373,7 +18426,7 @@
             "requiresArticleReview": true
           },
           {
-            "file": "the-real-ones-off-west-end-2024/guardian--unknown.json",
+            "file": "the-real-ones-off-west-end-2024/guardian--arifa-akbar.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -20479,9 +20532,9 @@
       },
       {
         "outletId": "telegraph",
-        "total": 14,
+        "total": 15,
         "counts": {
-          "unresolved": 12,
+          "unresolved": 13,
           "wrong-production": 1,
           "excerpt": 1
         },
@@ -20498,6 +20551,15 @@
           },
           {
             "file": "all-my-sons-west-end-2025/telegraph--dominic-cavendish.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "arcadia-west-end-2026/telegraph--dominic-cavendish.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -20605,7 +20667,7 @@
             "requiresArticleReview": true
           },
           {
-            "file": "twelfth-night-royal-shakespeare-regional-2025/telegraph--unknown.json",
+            "file": "twelfth-night-royal-shakespeare-regional-2025/telegraph--dominic-cavendish.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"

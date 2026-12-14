@@ -25,6 +25,8 @@ const FEEDBACK_EDITABLE_FIELDS = {
     // BRO-5080: a date repair re-stamps where the date came from, so an
     // unconfirmed source can still be corrected by the daily date pass.
     'openingDateSource',
+    // BRO-9320: editorial homepage force-in for an off-Broadway show (src/lib/homepage-notability.ts).
+    'homepageInclude',
     // BRO-7239: where a city-hub show's closingDate came from (free text naming the source, e.g. 'broadwayworld-regional-listing' or 'review text "through Oct. 18" (<url>)'; the literal 'estimated' marks a guess).
     'closingDateSource',
     // BRO-7252: whole array, compare-and-set; [{announcedAt, from, to, source}] oldest first, one entry

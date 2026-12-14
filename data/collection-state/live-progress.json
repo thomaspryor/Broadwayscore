@@ -1,25 +1,36 @@
 {
-  "updatedAt": "2026-12-14T16:31:32.671Z",
-  "processed": 16,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-14T18:26:39.309Z",
+  "processed": 8,
+  "failed": 4,
+  "successRate": "66.7%",
   "tierBreakdown": {
-    "playwright": 10,
+    "playwright": 6,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 2,
+    "brightdata": 0,
     "archiveToday": 0,
-    "archive": 1
+    "archive": 0
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-14T16:27:41.604Z",
+      "t": "2026-12-14T18:23:33.122Z",
       "event": "bb-session",
-      "session": "b238ff8a",
+      "session": "5cbd059d",
+      "url": "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen"
+    },
+    {
+      "t": "2026-12-14T18:23:34.085Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-14T18:24:06.288Z",
+      "event": "bb-session",
+      "session": "c84a24a6",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]

@@ -5,6 +5,7 @@ const { isSelfUrl } = require('./commercial-self-cite');
 const { GEMINI_PRO } = require('./models');
 const { extractUsage, estimateCostUsd } = require('./gemini-usage-ledger');
 const { carryHumanReviewHold } = require('./commercial-apply-gate');
+const { lastJsonBlock, isRedirectUrl } = require('./commercial-gemini-gap-research');
 
 function lifecyclePendingRow(analysis, show, trigger, prior, at) {
   return carryHumanReviewHold(prior, { ...analysis, slug: show.slug || show.id, title: show.title,
@@ -16,7 +17,10 @@ function lifecyclePendingRow(analysis, show, trigger, prior, at) {
 // Raw pending-row writer, not a cost-model consumer: preserve cited dollars.
 // Only keep explicitly cited figures tied to a source returned by grounding.
 // No uncited estimates, self-citations, or model-written approval fields survive.
-function citedAnalysis(answer, groundedUrls) {
+// A figure's URL counts as grounded when it is one of the grounding chunk URIs, or when the call searched: Gemini
+// returns chunk URIs as vertexaisearch redirect links, so requiring an exact match dropped every real figure and
+// every call ended "invalid" (BRO-9171, 2026-12-14). The held row is page-checked before release.
+function citedAnalysis(answer, groundedUrls, { searched = false } = {}) {
   const out = { designation: 'TBD', confidence: 'low', sources: [], requiresHumanReview: true };
   for (const field of ['capitalization', 'weeklyRunningCost']) {
     const figure = answer?.[field];
@@ -24,7 +28,8 @@ function citedAnalysis(answer, groundedUrls) {
       || !['trade', 'sec', 'producer'].includes(figure.sourceType)
       || typeof figure.quote !== 'string' || !figure.quote.trim()
       || typeof figure.title !== 'string' || !figure.title.trim()
-      || !groundedUrls.has(figure.url) || isSelfUrl(figure.url)) continue;
+      || typeof figure.url !== 'string' || !/^https?:\/\//.test(figure.url)
+      || !(groundedUrls.has(figure.url) || searched) || isSelfUrl(figure.url) || isRedirectUrl(figure.url)) continue;
     if (field === 'weeklyRunningCost' && (figure.amount < 100000 || figure.amount > 5000000)) continue;
     out[field] = figure.amount;
     out[`${field}Source`] = `${figure.title}: "${figure.quote.slice(0, 500)}" ${figure.url}`;
@@ -42,8 +47,11 @@ function citedAnalysis(answer, groundedUrls) {
 
 async function researchLifecycle(show, { fetchImpl = fetch, apiKey = process.env.GEMINI_API_KEY } = {}) {
   if (!apiKey) throw new Error('GEMINI_API_KEY is required for lifecycle research');
-  const prompt = `Research the Broadway production ${JSON.stringify({ title: show.title, openingDate: show.openingDate, theater: show.venue, closingDate: show.closingDate })}.
-Use Google Search to investigate capitalization and weekly running costs at this production's closing announcement or 90-day milestone. Search producer interviews, trade reporting and SEC filings. Verify the production and dates. Cite sources only, never infer a number. Exclude Broadway Scorecard and Reddit. Distinguish running costs (the nut) from break-even grosses or costs including royalties. Return JSON only: {"capitalization":null,"weeklyRunningCost":null}. Replace null only with {"amount":dollars,"url":"exact grounded source URL","title":"source title","quote":"short supporting quotation","date":"YYYY-MM-DD or null","sourceType":"producer|trade|sec"}.`;
+  // Question first, JSON block last: a prompt that opened with "Return JSON only" made the model answer from memory
+  // with no search, so every call failed the grounding check (BRO-9171).
+  const prompt = `Search the web: what were the capitalization and the weekly running cost of the Broadway production ${JSON.stringify({ title: show.title, openingDate: show.openingDate, theater: show.venue, closingDate: show.closingDate })}, as reported around its closing announcement or its first 90 days? Check producer interviews, trade reporting and SEC filings, verify the production and dates, and cite the source page for each figure. Never infer a number. Do not use Broadway Scorecard or Reddit. Distinguish running costs (the nut) from break-even grosses or costs including royalties.
+
+After your answer, end with one fenced json block: {"capitalization":null,"weeklyRunningCost":null}. Replace null only with {"amount":dollars,"url":"exact source URL","title":"source title","quote":"short supporting quotation","date":"YYYY-MM-DD or null","sourceType":"producer|trade|sec"}.`;
   const response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_PRO}:generateContent`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }],
@@ -62,10 +70,10 @@ Use Google Search to investigate capitalization and weekly running costs at this
   if (!(grounding?.webSearchQueries?.length || grounding?.groundingChunks?.length)
     || (candidate.finishReason && candidate.finishReason !== 'STOP')) throw invalid();
   let answer;
-  try { answer = JSON.parse(text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '')); } catch { throw invalid(); }
+  try { answer = lastJsonBlock(text); } catch { throw invalid(); }
   if (!answer || !Object.hasOwn(answer, 'capitalization') || !Object.hasOwn(answer, 'weeklyRunningCost')) throw invalid();
   const urls = new Set((candidate?.groundingMetadata?.groundingChunks || []).map(c => c.web?.uri).filter(u => /^https?:\/\//.test(u)));
-  const analysis = citedAnalysis(answer, urls);
+  const analysis = citedAnalysis(answer, urls, { searched: (grounding?.webSearchQueries?.length || 0) > 0 });
   for (const field of ['capitalization', 'weeklyRunningCost']) {
     if (answer[field] !== null && analysis[field] === undefined) throw invalid();
   }

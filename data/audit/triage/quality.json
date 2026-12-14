@@ -1,35 +1,35 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-13T16:03:31.412Z",
+  "lastChecked": "2026-12-14T17:28:17.020Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Quality: opening date vs review dates",
-      "status": "pass",
-      "message": "No opening date contradicts its reviews (1 acked); advisory, 53 stored date(s) look too early: motown-the-musical-2016 (stored 2016-07-12, first review 2016-07-21); the-other-place-off-broadway-2026 (stored 2026-01-30, first review 2026-02-11); heathers-the-musical-off-broadway-2025 (stored 2025-06-30, first review 2025-07-10)"
+      "status": "warn",
+      "message": "1 show(s) store an opening date later than their reviews: frozen-marriott-regional-2026 (stored 2026-12-02, reviews 2026-11-12); advisory, 52 stored date(s) look too early: motown-the-musical-2016 (stored 2016-07-12, first review 2016-07-21); the-other-place-off-broadway-2026 (stored 2026-01-30, first review 2026-02-11); heathers-the-musical-off-broadway-2025 (stored 2025-06-30, first review 2025-07-10)"
     },
     {
       "name": "Quality: star-vs-score mismatch",
       "status": "pass",
-      "message": "No new star/score contradictions (26 known/baselined)"
+      "message": "No new star/score contradictions (25 known/baselined)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (55829/56365)"
+      "message": "99.0% scored (56008/56600)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "30 audit(s) drifting, each reported on its own card or the digest FYI line (2h ago)"
+      "message": "31 audit(s) drifting, each reported on its own card or the digest FYI line (10h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "32345 messages, 8 auth failures (p=reject)"
+      "message": "32371 messages, 8 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,27 +39,27 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 523 unregistered host(s)"
+      "message": "No probable domain moves in 539 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
-      "status": "warn",
-      "message": "2 opened show(s) have a cached Show Score URL but no Show Score audience score (la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024, arias-with-a-twist-off-broadway-2026)"
+      "status": "pass",
+      "message": "Every opened Broadway/off-Broadway show with a cached Show Score URL has a Show Score audience score"
     },
     {
       "name": "Quality: Show Score unmapped",
       "status": "warn",
-      "message": "11 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, tina-2019, an-act-of-god-2016, cirque-du-soleil-paramour-2016, ...); 562 off-Broadway too, and 142 closed shows mapped but scoreless"
+      "message": "8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 561 off-Broadway too, and 145 closed shows mapped but scoreless"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "warn",
-      "message": "1 outlet(s) show a broken-extractor signature (worst: new-york-city-theatre — 7/13 recent stubs, 54%)"
+      "message": "1 outlet(s) show a broken-extractor signature (worst: new-york-city-theatre — 9/16 recent stubs, 56%)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1961 outlet(s), 88362 review(s)"
+      "message": "No broken-extractor signature in 1964 outlet(s), 88623 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -69,7 +69,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "warn",
-      "message": "1 usual-critic review(s) the automatic search could not settle (16 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it."
+      "message": "2 usual-critic review(s) the automatic search could not settle (16 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it. TheaterMania on Other Bodies: no review on the site, and the automatic search has stopped running."
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -79,7 +79,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "152 outlet×market rows checked, none NEW silent 2+ consecutive weeks (21 known/baselined, 30 dormant 1y+, 2d ago)"
+      "message": "152 outlet×market rows checked, none NEW silent 2+ consecutive weeks (21 known/baselined, 30 dormant 1y+, 0 selective-coverage, 3d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",

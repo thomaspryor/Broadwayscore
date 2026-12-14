@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-13T16:22:12.048Z",
+  "generatedAt": "2026-12-14T17:46:04.232Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6456,
-  "flaggedShows": 36,
-  "flaggedFiles": 103,
+  "scannedShows": 6463,
+  "flaggedShows": 35,
+  "flaggedFiles": 97,
   "readmissionRiskFiles": 4,
   "readmissionRisks": [
     {
@@ -35,7 +35,7 @@
   "unevaluated": [],
   "unreadableFiles": 0,
   "byVerdict": {
-    "likely-contamination": 17,
+    "likely-contamination": 16,
     "needs-human-review": 18,
     "likely-single-prior-run": 1
   },
@@ -739,107 +739,6 @@
           "criticName": "Clive Davis",
           "publishDate": "2021-07-24",
           "url": "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "market": "broadway",
-      "status": "previews",
-      "venue": "La MaMa Experimental Theatre Club",
-      "previewsStartDate": "2026-11-27",
-      "openingDate": "2026-12-13",
-      "verdict": "likely-contamination",
-      "reasoning": "6/6 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 6,
-        "distinctYears": [
-          2024
-        ],
-        "spanDays": 5,
-        "flaggedCount": 6,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "broadwayworld--louise-penn.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "broadwayworld",
-          "criticName": "Louise Penn",
-          "publishDate": "2024-06-05",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "financialtimes--sarah-hemming.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "financialtimes",
-          "criticName": "Sarah Hemming",
-          "publishDate": "2024-06-05",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "independent--tim-bano.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "independent",
-          "criticName": "Tim Bano",
-          "publishDate": "2024-06-05",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "mail-on-sunday--robert-gore-langton.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "mail-on-sunday",
-          "criticName": "Robert Gore-Langton",
-          "publishDate": "2024-06-09",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "sunday-times--dominic-maxwell.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "sunday-times",
-          "criticName": "Dominic Maxwell",
-          "publishDate": "2024-06-09",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "telegraph--dominic-cavendish.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "telegraph",
-          "criticName": "Dominic Cavendish",
-          "publishDate": "2024-06-04",
-          "url": null,
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null

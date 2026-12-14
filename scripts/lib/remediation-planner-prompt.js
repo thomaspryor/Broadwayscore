@@ -111,6 +111,12 @@ ${JSON.stringify(shown, null, 2)}
 \`\`\``;
 }
 
+// BRO-9321 (feedback #1244): the planner set Spring Awakening's openingDate to the
+// day a BroadwayWorld review roundup ran (2026-12-14); the show opened the night
+// before (BWW red carpet 2026-12-13, "opens tonight"). Reviews publish after the
+// curtain, so their dates are a ceiling for the opening date, never the date itself.
+const OPENING_DATE_RULE = 'Opening dates: critic reviews and review roundups publish AFTER opening night, usually the next morning, so a review or roundup date is NOT the opening date. Never set openingDate to the date a review or roundup was published. Set it only to a date a source states as opening night (e.g. an "opens tonight" or opening-night article dated that day, or a stated "opened on" date). If the only evidence is review dates, return canCreatePlan:false and say which page states the opening night.';
+
 function buildPlannerPrompt({ diagnosis, fixAction, contextParts, allowedFieldsList, allowedScripts }) {
   const ctx = { allowedFieldsList, allowedScripts };
   const actionDocs = PLANNER_ACTIONS
@@ -143,6 +149,7 @@ ${actionDocs}
 - Write the summary in plain English as if explaining to a friend
 - CRITICAL: Only use show IDs and production details that appear in the Show Data above. Do NOT guess production years, revival numbers, or historical facts. If the show data doesn't include specific shows mentioned in the diagnosis, use generic references (e.g., "the Sweeney Todd entry") and set showId to null with a note that the correct show ID needs to be looked up.
 - Review records are editable. Do NOT answer "review records are not in the allowed editable files": a wrong review link, byline or outlet is planned with review-field-edit and review-file-op, using the Review Records section above.
+- ${OPENING_DATE_RULE}
 - Never invent a replacement url. Use a url the reader gave or one already in the Review Records; otherwise return canCreatePlan:false and name the page that needs checking.
 
 - "rootCause" is optional. Include it ONLY when the specific fix leaves a pipeline or process gap that let this error through (for example a scraper that never retries). Give a plain-English summary and approach. Never put reader names, emails or message text in it. Otherwise set it to null.
@@ -180,5 +187,5 @@ Or if you cannot create an actionable plan:
 }
 
 module.exports = {
-  PLANNER_ACTIONS, NOT_OFFERED_TO_PLANNER, advertisedActionTypes, buildReviewRecordContext, buildPlannerPrompt,
+  PLANNER_ACTIONS, NOT_OFFERED_TO_PLANNER, OPENING_DATE_RULE, advertisedActionTypes, buildReviewRecordContext, buildPlannerPrompt,
 };

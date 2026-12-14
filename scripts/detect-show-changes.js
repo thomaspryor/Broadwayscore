@@ -20,6 +20,7 @@ const { isStaleBaseline, stampDetectedAt } = require('./lib/follow-digest-prune'
 const { closingAlertChange, holdDeferredClosingDates, prunePendingClosingChanges, isClosingType } = require('./lib/show-change-diff');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
 const fs = require('fs');
+const { tidyChangeMessage } = require('./lib/email-templates');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -203,7 +204,8 @@ function detectChanges(currentState, previousState, extras) {
       } else {
         showChanges.push({
           type: 'status-change',
-          message: `Status changed: ${prev.status} → ${current.status}`,
+          // Plain words, no raw status codes (BRO-9313); tidyChangeMessage reads the old form too.
+          message: tidyChangeMessage(`Status changed: ${prev.status} \u2192 ${current.status}`),
         });
       }
     }
@@ -261,7 +263,7 @@ function detectChanges(currentState, previousState, extras) {
         const direction = scoreDiff > 0 ? '+' : '';
         showChanges.push({
           type: 'score-change',
-          message: `Score changed: ${prev.score} → ${current.score} (${direction}${scoreDiff})`,
+          message: tidyChangeMessage(`Score changed: ${prev.score} \u2192 ${current.score} (${direction}${scoreDiff})`),
         });
       }
     }
@@ -273,7 +275,7 @@ function detectChanges(currentState, previousState, extras) {
         const direction = audienceDiff > 0 ? '+' : '';
         showChanges.push({
           type: 'audience-change',
-          message: `Audience score changed: ${prev.audienceScore} → ${current.audienceScore} (${direction}${audienceDiff})`,
+          message: tidyChangeMessage(`Audience score changed: ${prev.audienceScore} \u2192 ${current.audienceScore} (${direction}${audienceDiff})`),
         });
       }
     }

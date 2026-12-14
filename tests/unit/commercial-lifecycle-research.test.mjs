@@ -44,6 +44,15 @@ test('durable completion dedupes runs, survives legacy queues, and allows a late
   assert.equal(isLifecycleTrigger('closing'), false);
 });
 
+test('the prompt asks the question first, JSON last (a JSON-first prompt never searched, BRO-9171)', async () => {
+  let prompt = '';
+  await researchLifecycle(show, { apiKey: 'test', fetchImpl: async (_u, opts) => { prompt = JSON.parse(opts.body).contents[0].parts[0].text;
+    return { ok: true, json: async () => ({ usageMetadata: { promptTokenCount: 1 }, candidates: [{ finishReason: 'STOP', groundingMetadata: { webSearchQueries: ['q'] },
+      content: { parts: [{ text: 'Prose.\n```json\n{"capitalization":null,"weeklyRunningCost":null}\n```' }] } }] }) }; } });
+  assert.match(prompt, /^Search the web/);
+  assert.ok(prompt.indexOf('fenced json block') > prompt.indexOf('cite the source page'));
+});
+
 test('only grounded cited figures survive, with no approval or recoupment injected by the model', () => {
   const answer = { weeklyRunningCost: figure, capitalization: { ...figure, url: 'https://made-up.example/report' }, requiresHumanReview: false, recouped: true };
   const got = citedAnalysis(answer, new Set([source]));
@@ -123,7 +132,11 @@ test('only explicit grounded no-data completes; rejected figures and empty groun
   const result = await researchLifecycle(show, { apiKey: 'test', fetchImpl: response(empty, search) });
   assert.equal(result.analysis.noData, true);
   for (const [answer, grounding] of [[empty, {}], [{ capitalization: 'unknown', weeklyRunningCost: {} }, search],
-    [{ capitalization: null, weeklyRunningCost: figure }, search]]) {
+    [{ capitalization: null, weeklyRunningCost: { ...figure, quote: '' } }, search]]) {
     await assert.rejects(researchLifecycle(show, { apiKey: 'test', fetchImpl: response(answer, grounding) }), /retry required/);
   }
+  // BRO-9171: chunk URIs are redirect links, so a searched call's cited figure is kept (page-checked before release).
+  const found = await researchLifecycle(show, { apiKey: 'test', fetchImpl: response({ capitalization: null, weeklyRunningCost: figure }, search) });
+  assert.equal(found.analysis.weeklyRunningCost, 900000);
+  assert.equal(found.analysis.requiresHumanReview, true);
 });

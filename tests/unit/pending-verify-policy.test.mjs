@@ -51,3 +51,14 @@ test('the daily verified-apply pass sends the owner no email', () => {
     .split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
   assert.doesNotMatch(wf, /RESEND_API_KEY|OWNER_EMAIL|sendEmailAlert|send-[a-z-]+\.js/, 'a new owner email from this pass needs an owner action (docs/owner-email-guidelines.md)');
 });
+
+test('BRO-9171: a confirmed figure applies and the unconfirmed one is dropped, not the whole row', () => {
+  const entry = { capitalization: 4900000, weeklyRunningCost: 700000 };
+  const out = verifiedOutcome(entry, { capitalization: { found: true } });
+  assert.equal(out.action, 'apply');
+  assert.deepEqual(out.drop, ['weeklyRunningCost']);
+  assert.equal(verifiedOutcome(entry, {}).action, 'reject', 'nothing confirmed still rejects');
+  assert.equal(verifiedOutcome(entry, { capitalization: { found: true }, fetchFailed: true }).action, 'retry', 'an unfetched page is retried, not dropped');
+  const src = fs.readFileSync(new URL('../../scripts/apply-commercial-pending.js', import.meta.url), 'utf8');
+  assert.match(src, /for \(const f of outcome\.drop\) \{ delete row\[f\]; delete row\[`\$\{f\}Source`\]; \}/);
+});

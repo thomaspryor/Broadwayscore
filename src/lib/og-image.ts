@@ -3,6 +3,8 @@
  * src/app/show/[slug]/opengraph-image.tsx for Shared Plans, BRO-4481). The
  * PNG→JPEG re-encode lives in src/lib/og-jpeg.ts.
  */
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { BASE_URL } from '@/lib/seo';
 import sharp from 'sharp';
 
@@ -14,7 +16,10 @@ import sharp from 'sharp';
 export async function fetchImageDataUri(
   imagePath: string,
   width: number,
-  { retryDelayMs = 400 }: { retryDelayMs?: number } = {},
+  {
+    retryDelayMs = 400,
+    localRoot,
+  }: { retryDelayMs?: number; localRoot?: string | null /* undefined = <cwd>/public; null = skip the local read */ } = {},
 ): Promise<string | null> {
   // Same-origin /images/** only: the optimizer's GHSA-2xp9-vwfh-vxw4 exposure
   // assessment (scripts/audit-dependencies.js, tests/unit/image-optimizer-
@@ -27,6 +32,19 @@ export async function fetchImageDataUri(
     // query string, which sent every show to the generic share card. It only
     // needs the file path, so drop the query and fragment.
     const barePath = imagePath.split(/[?#]/)[0];
+    // BRO-9300: read the file this build ships before asking production. The
+    // optimizer URL serves whatever deploy is live, so a build that replaces a
+    // show's art drew its share card from the OLD art (A View from the Bridge,
+    // 2026-12-14: new poster on the page, 2015 poster on every link preview).
+    // At build time public/ is on disk; in an ISR function it is not
+    // (outputFileTracingExcludes public/images/**), so that render falls back
+    // to the optimizer, which by then serves this deploy's file.
+    if (localRoot !== null) {
+      // Literal cwd segments only (nft-dynamic-cwd-paths guard, BRO-6312) and the path ends in the image file (src-no-traced-data-dir guard).
+      const file = localRoot ? path.join(localRoot, barePath) : path.join(path.join(process.cwd(), 'public', 'images'), barePath.slice('/images/'.length));
+      const local = await readLocalImage(file, width);
+      if (local) return local;
+    }
     const url = `${BASE_URL}/_next/image?url=${encodeURIComponent(barePath)}&w=${width}&q=75`;
     // A static build asks the optimizer for thousands of images across parallel
     // workers; a dropped connection or 429/5xx there is transient, and without
@@ -54,11 +72,34 @@ export async function fetchImageDataUri(
     if (!sniffed) return null;
     contentType = sniffed;
     if (contentType === 'image/webp') {
-      buf = await sharp(buf).resize({ width, withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
+      buf = await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
       contentType = 'image/jpeg';
     }
     return `data:${contentType};base64,${buf.toString('base64')}`;
   } catch {
+    return null;
+  }
+}
+
+/** A public/ file as a Satori-ready data URI at `width`, or null if absent or unreadable. */
+async function readLocalImage(file: string, width: number): Promise<string | null> {
+  let buf: Buffer;
+  try {
+    buf = await readFile(file);
+  } catch {
+    return null;
+  }
+  const type = sniffImageType(buf);
+  if (!type) {
+    console.warn(`og-image: ${file} exists but is not a known image type; using the optimizer (may serve the previous deploy's art)`);
+    return null;
+  }
+  try {
+    const resized = sharp(buf).rotate().resize({ width, withoutEnlargement: true });
+    const out = type === 'image/png' ? await resized.png().toBuffer() : await resized.jpeg({ quality: 75 }).toBuffer();
+    return `data:${type === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${out.toString('base64')}`;
+  } catch (err) {
+    console.warn(`og-image: could not process ${file}; using the optimizer (may serve the previous deploy's art):`, err);
     return null;
   }
 }

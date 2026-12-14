@@ -2,7 +2,7 @@
 /**
  * deep-research-commercial.js
  *
- * Uses an OpenAI reasoning model with web search (default gpt-5.4-mini) to
+ * Uses an OpenAI reasoning model with web search (default gpt-5.6-sol) to
  * research Broadway show commercial/financial data. Outputs to
  * commercial-pending-review.json for auto-apply or human review.
  *
@@ -17,7 +17,8 @@
  *   --all-tbd            Research all TBD + uncovered open Broadway shows
  *   --max-shows=N        Max shows per run (default 10)
  *   --budget=N           Max spend in dollars (default 15)
- *   --model=MODEL        gpt-5.4-mini (default), or 'pro' for gpt-5.6-sol (replaces o3, shut down 2026-12-11)
+ *   --model=MODEL        gpt-5.6-sol (default), or gpt-5.4-mini (cheaper; weaker in the BRO-9171 bake-off)
+ *   --gaps               open/upcoming shows missing capitalization or weekly cost (daily schedule)
  *   --dry-run            Preview without writing files
  *   --queue              Also consume data/commercial-research-queue.json
  *   --force              Reset attempt counter and re-research
@@ -33,6 +34,8 @@ const path = require('path');
 const { normalizeSources } = require('./lib/commercial-sources');
 const { createRunBudget } = require('./lib/run-budget');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
+const { missingFigureTargets, GAP_RECHECK_DAYS } = require('./lib/commercial-gap-targets');
+const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
 const { rejectedClaimSource: rejectedClaimSourceIn, rejectedClaimEvidence, designationOnlyClaim } = require('./lib/commercial-claim-triage');
@@ -67,6 +70,7 @@ function rejectedEvidence(slug, entry) {
 }
 const COST_LOG_PATH = path.join(DATA_DIR, 'deep-research-cost-log.json');
 const PROGRESS_PATH = path.join(DATA_DIR, 'deep-research-progress.json');
+const GAP_TRIES_PATH = path.join(DATA_DIR, 'commercial-gap-tries.json'); // --gaps try times (BRO-9171)
 const SPEND_PATH = path.join(DATA_DIR, 'commercial-research-spend.json');
 const QUEUE_PATH = path.join(DATA_DIR, 'commercial-research-queue.json');
 
@@ -90,6 +94,8 @@ const OUT_PATH = typeof flags['out'] === 'string' ? path.resolve(flags['out']) :
 const DRY_RUN = flags['dry-run'] === true || !!OUT_PATH;
 const SHOW_LIST = flags['shows'] ? flags['shows'].split(',') : null;
 const ALL_TBD = flags['all-tbd'] === true;
+// --gaps (BRO-9171): running/upcoming shows missing capitalization or weekly cost (lib/commercial-gap-targets.js).
+const GAPS = flags['gaps'] === true;
 const MAX_SHOWS = parseInt(flags['max-shows']) || 10;
 const BUDGET = parseFloat(flags['budget']) || 15;
 const FORCE = flags['force'] === true;
@@ -116,7 +122,9 @@ const MODEL_MAP = {
 // The ONE default model: workflows omit --model so a model retirement is a
 // one-line change here (BRO-4990). o4-mini-deep and o3-deep were shut down
 // 2026-07-23, o4-mini 2026-10-23, o3 goes 2026-12-11 (see MODEL_SHUTDOWNS).
-const DEFAULT_MODEL = 'gpt-5.4-mini';
+// BRO-9171 bake-off (Dec 2026, 5 shows scored against source pages): gpt-5.6-sol found 24 verified new
+// facts with 0 errors at ~$1.2/show; the monthly cap (money-research-budget.js) bounds the spend.
+const DEFAULT_MODEL = 'gpt-5.6-sol';
 const MODEL_INPUT = flags['model'] || DEFAULT_MODEL;
 const MODEL = MODEL_MAP[MODEL_INPUT] || MODEL_INPUT;
 const IS_DEEP_RESEARCH = MODEL.includes('deep-research');
@@ -604,8 +612,17 @@ async function main() {
     }
   }
 
+  // Gap targets are re-researched every GAP_RECHECK_DAYS while a figure is still missing, so the 3-attempt
+  // give-up cap does not apply to them (it had stopped 11 of 11 running shows after cheaper-model tries,
+  // run 49307914677). With --shows, --gaps lifts the cap only for named shows that are gap targets.
+  let gapTries = {};
+  try { gapTries = JSON.parse(fs.readFileSync(GAP_TRIES_PATH, 'utf8')).tries || {}; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  const gapSlugSet = new Set(GAPS ? missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString(), GAP_RECHECK_DAYS, gapTries).map(g => g.slug) : []);
   if (SHOW_LIST) {
     targetSlugs = [...new Set(SHOW_LIST.map(toSlug))];
+  } else if (GAPS) {
+    console.log(`Missing figures (open/upcoming, no capitalization or weekly cost, not researched in 14 days): ${gapSlugSet.size} shows`);
+    targetSlugs = [...new Set([...queuedSlugs, ...gapSlugSet])];
   } else if (ALL_TBD) {
     // Shows with TBD designation (Broadway only, not maxed out)
     const tbdSlugs = Object.entries(commShows)
@@ -727,8 +744,32 @@ async function main() {
     return false;
   });
 
-  // Limit to max shows
+  // Limit to max shows. Queued shows cut by the limit go back on the queue (it was cleared above), so a small
+  // daily run (--gaps --queue --max-shows=1) does not drop the rest of a queue burst.
+  // Shows finished earlier in this 48h batch are skipped in the loop below; drop them first in --gaps mode so
+  // they do not take the run's only slot (same expiry rule as the progress load below).
+  if (GAPS && !OUT_PATH) {
+    try {
+      const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
+      const anchor = p.startedAt || p.lastRunAt;
+      if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(p.completed)) {
+        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !p.completed.includes(s));
+      }
+    } catch (e) { /* no progress file: nothing done this batch */ }
+  }
+  const cutQueued = targetSlugs.slice(MAX_SHOWS).filter(s => queuedSlugs.includes(s));
   targetSlugs = targetSlugs.slice(0, MAX_SHOWS);
+  if (cutQueued.length && !DRY_RUN) {
+    try {
+      const q = JSON.parse(fs.readFileSync(QUEUE_PATH, 'utf8'));
+      q.shows = [...new Set([...(q.shows || []), ...cutQueued])];
+      q.triggers = { ...(q.triggers || {}), ...Object.fromEntries(cutQueued.filter(s => queuedTriggers[s]).map(s => [s, queuedTriggers[s]])) };
+      fs.writeFileSync(QUEUE_PATH, JSON.stringify(q, null, 2) + '\n');
+      console.log(`Re-queued ${cutQueued.length} show(s) past --max-shows: ${cutQueued.join(', ')}`);
+    } catch (e) {
+      console.warn(`Could not re-queue ${cutQueued.join(', ')}: ${e.message}`);
+    }
+  }
 
   if (targetSlugs.length === 0) {
     console.log('No shows to research. Exiting.');
@@ -847,9 +888,17 @@ async function main() {
 
     // Check attempt limit (unless --force)
     const existingEntry = commShows[slug];
-    if (!FORCE && !OUT_PATH && existingEntry && (existingEntry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
+    if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && existingEntry && (existingEntry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
       console.log(`  ${slug} — max research attempts (${existingEntry.researchAttempts}) reached, skipping`);
       continue;
+    }
+
+    // A gap target has no attempt cap, so stamp the try before the call: a timeout, an unparseable answer or an
+    // error then moves it behind the other gap shows for GAP_RECHECK_DAYS instead of being retried every day.
+    // Its own file, never commercial.json: no placeholder record, and lastResearchedAt keeps meaning "finished".
+    if (!DRY_RUN && !OUT_PATH && gapSlugSet.has(slug)) {
+      gapTries[slug] = new Date().toISOString();
+      fs.writeFileSync(GAP_TRIES_PATH, JSON.stringify({ tries: gapTries }, null, 2) + '\n');
     }
 
     const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);
@@ -877,7 +926,7 @@ async function main() {
       const maxPollMs = timeBudget.enabled
         ? Math.min(1800000, Math.max(300000, timeBudget.remainingMs()))
         : 1800000;
-      const { analysis, usage, cost, searchCount, status, selfRefs = [] } = await researchShowWithOpenAI(show, MODEL, maxPollMs);
+      let { analysis, usage, cost, searchCount, status, selfRefs = [] } = await researchShowWithOpenAI(show, MODEL, maxPollMs);
 
       // Handle timeout — don't count as attempt, don't record cost
       if (status === 'timeout') {
@@ -903,6 +952,35 @@ async function main() {
       });
 
       console.log(`    ${searchCount} web searches, $${cost.toFixed(4)}, status: ${status}`);
+
+      // Second researcher on gap shows (owner 2026-12-14: as many sources as possible; wrong figures are caught by
+      // the page check in the verified-only apply). Gemini fills only figures the first pass left empty.
+      // Same limits the first pass is held to: run budget, weekly cap, and time (a Gemini call can take 3 min).
+      const secondPassRoom = runBudgetRemaining > 0.25 && weeklySpend < WEEKLY_SPEND_CAP
+        && (!timeBudget.enabled || timeBudget.remainingMs() > 240000);
+      if (gapSlugSet.has(slug) && process.env.GEMINI_API_KEY && needsSecondResearcher(analysis) && !secondPassRoom) {
+        console.log('    Gemini second pass skipped: run budget, weekly cap or time budget used up');
+      }
+      if (gapSlugSet.has(slug) && process.env.GEMINI_API_KEY && needsSecondResearcher(analysis) && secondPassRoom) {
+        try {
+          const second = await researchGapGemini(show);
+          totalCost += second.cost;
+          runBudgetRemaining -= second.cost;
+          weeklySpend = recordSpend(second.cost);
+          costLog.push({ slug, model: second.model, cost: second.cost, searches: second.searchCount, status: 'completed', role: 'second-researcher', timestamp: new Date().toISOString() });
+          const merged = mergeSecondResearcher(analysis, second.figures, second.model);
+          analysis = merged.analysis;
+          console.log(`    Gemini second pass: ${second.searchCount} searches, $${second.cost.toFixed(4)}, filled ${merged.filled.join(', ') || 'nothing new'}`);
+        } catch (e) {
+          if (Number.isFinite(e.cost)) {
+            totalCost += e.cost;
+            runBudgetRemaining -= e.cost;
+            weeklySpend = recordSpend(e.cost);
+            costLog.push({ slug, model: 'gemini', cost: e.cost, status: 'invalid', role: 'second-researcher', timestamp: new Date().toISOString() });
+          }
+          console.warn(`    Gemini second pass failed (first pass kept): ${e.message}`);
+        }
+      }
       const costRecord = {
         usd: cost,
         searches: searchCount,
@@ -1143,6 +1221,8 @@ async function main() {
 
       // Stage data files only
       execSync('git add data/commercial-research-queue.json data/commercial-pending-review.json data/deep-research-progress.json data/deep-research-cost-log.json data/commercial-research-spend.json', gitOpts);
+      // Gap try stamps: without them the next run re-researches the same gap shows (BRO-9171).
+      if (fs.existsSync(GAP_TRIES_PATH)) execSync(`git add ${JSON.stringify(path.relative(cwd, GAP_TRIES_PATH))}`, gitOpts);
 
       const msg = `data: Deep research batch — ${researchedCount} shows, $${totalCost.toFixed(2)} spent`;
       require('./lib/git-commit-safe').gitCommit(msg, { ...gitOpts, allowEmpty: true });

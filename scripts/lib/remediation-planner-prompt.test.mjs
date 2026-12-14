@@ -103,3 +103,12 @@ test('generate-remediation-plan.js has no undefined identifiers (no-undef)', asy
   }], { filename: 'generate-remediation-plan.js' });
   assert.deepEqual(messages.map((m) => `${m.line}: ${m.message}`), []);
 });
+
+// BRO-9321 (feedback #1244): a review-roundup date was planned as openingDate (one day late).
+test('planner and verifier prompts refuse review/roundup publish dates as the opening date', async () => {
+  assert.match(prompt, /review or roundup date is NOT the opening date/);
+  assert.match(prompt, /Never set openingDate to the date a review or roundup was published/);
+  const { buildVerifierPrompt } = await import('./remediation-verifier.js');
+  const v = buildVerifierPrompt({ summary: 's', steps: [], actions: [] }, { summary: 'd', whatsHappening: 'w' }, '');
+  assert.match(v, /FAIL an openingDate change whose only evidence is the date a review or review roundup was published/);
+});

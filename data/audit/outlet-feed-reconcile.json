@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T15:42:44.418Z",
+  "generatedAt": "2026-12-14T17:54:31.793Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -24,6 +24,11 @@
       "openingDate": "2026-12-13"
     },
     {
+      "id": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet: Christmas at Pemberley",
+      "openingDate": "2026-12-08"
+    },
+    {
       "id": "anthony-devito-jersey-boy-off-broadway-2026",
       "title": "Anthony DeVito: Jersey Boy",
       "openingDate": "2026-12-09"
@@ -34,6 +39,11 @@
       "openingDate": "2026-12-11"
     },
     {
+      "id": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "openingDate": "2026-12-13"
+    },
+    {
       "id": "hole-off-broadway-2026",
       "title": "HOLE!",
       "openingDate": "2026-12-08"
@@ -41,6 +51,11 @@
     {
       "id": "potted-panto-west-end-2026",
       "title": "Potted Panto",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "matthew-bournes-cinderella-off-west-end-2026",
+      "title": "Matthew Bourne's Cinderella",
       "openingDate": "2026-12-08"
     },
     {
@@ -131,32 +146,52 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1144,
-  "matchedGaps": 12,
+  "itemsScanned": 947,
+  "matchedGaps": 8,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -208,55 +243,19 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
-      "outletId": "londontheatre1",
-      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-the-pantomime-watford-palace-theatre/",
-      "headline": "A Christmas Carol: The Pantomime | Watford Palace Theatre",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
       "outletId": "reviewsgate",
       "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
       "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
       "publishDate": "2026-12-10"
     },
     {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet: Christmas at Pemberley",
       "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
-      "headline": "A Christmas Carol – Albany Theatre, Coventry",
+      "outletId": "cherylmarkosky",
+      "url": "https://cherylmarkosky.com/2026/12/09/bww-review-miss-bennet-christmas-at-pemberley-park-theatre/",
+      "headline": "BWW Review: MISS BENNET: CHRISTMAS AT PEMBERLEY, Park Theatre",
       "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
-      "headline": "A Christmas Carol – Jack Studio, London",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-the-grange-theatre-northwich/",
-      "headline": "A Christmas Carol – The Grange Theatre, Northwich.",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
-      "headline": "A Christmas Carol – Tobacco Factory, Bristol",
-      "publishDate": "2026-12-14"
     },
     {
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",

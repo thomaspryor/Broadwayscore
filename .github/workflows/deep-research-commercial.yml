@@ -1,21 +1,27 @@
 name: Deep Research Commercial
 
 on:
+  # BRO-9171 (owner 2026-12-14: "It's within budget! This needs to be automatic. And updated frequently!"):
+  # every day, research the 2 running/upcoming shows missing capitalization or weekly cost that waited longest
+  # (scripts/lib/commercial-gap-targets.js). OpenAI first, then Gemini for what it missed: ~2 x ~$0.55 a day inside the $75 monthly cap, which the
+  # script enforces. Findings publish through commercial-pending-daily.yml (workflow_run, page-verified only).
+  schedule:
+    - cron: '23 6 * * *'
   workflow_dispatch:
     inputs:
       shows:
-        description: 'Comma-separated show slugs, or "all-tbd" (default)'
+        description: 'Comma-separated show slugs, "all-tbd" (default), or "gaps" (shows missing cost figures)'
         required: false
         type: string
         default: 'all-tbd'
       model:
-        description: 'Model (default gpt-5.4-mini; retired models are refused by the script)'
+        description: 'Model (default gpt-5.6-sol, the BRO-9171 bake-off winner; retired models are refused by the script)'
         required: false
         type: choice
         options:
-          - 'gpt-5.4-mini'
           - 'gpt-5.6-sol'
-        default: 'gpt-5.4-mini'
+          - 'gpt-5.4-mini'
+        default: 'gpt-5.6-sol'
       budget:
         description: 'Max spend in dollars'
         required: false
@@ -41,6 +47,11 @@ on:
         required: false
         type: number
         default: 70
+      redispatched:
+        description: 'Set by check-cron-health self-heal: run the daily gaps scope, not the manual default'
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       time_budget_min:
@@ -119,7 +130,18 @@ jobs:
         run: |
           ARGS=""
           INPUT_SHOWS="${INPUT_SHOWS}"
-          if [ "$INPUT_SHOWS" = "all-tbd" ]; then
+          if { [ "${{ github.event_name }}" = "schedule" ] && [ -z "$INPUT_SHOWS" ]; } || [ "${{ inputs.redispatched }}" = "true" ]; then
+            # This workflow's own cron (inputs empty). A workflow_call from a scheduled caller also sees
+            # event_name=schedule but always passes shows (default all-tbd), so it skips this branch.
+            # check-cron-health's self-heal redispatch passes redispatched=true to get this same scope.
+            # Set every limit here, never via the || defaults below.
+            echo "Running: node scripts/deep-research-commercial.js --gaps --queue --max-shows=2 --budget=4 --time-budget-min=50"
+            node scripts/deep-research-commercial.js --gaps --queue --max-shows=2 --budget=4 --time-budget-min=50
+            exit $?
+          fi
+          if [ "$INPUT_SHOWS" = "gaps" ]; then
+            ARGS="$ARGS --gaps --queue"
+          elif [ -z "$INPUT_SHOWS" ] || [ "$INPUT_SHOWS" = "all-tbd" ]; then
             ARGS="$ARGS --all-tbd"
           else
             ARGS="$ARGS --shows=$INPUT_SHOWS"
@@ -161,11 +183,11 @@ jobs:
         env:
           PUSH_RECONCILE_MERGED_JSON: '1'
           INPUT_MODEL: ${{ inputs.model || 'script default' }}
-          INPUT_SHOWS: ${{ inputs.shows }}
+          INPUT_SHOWS: ${{ inputs.shows || 'gaps (scheduled)' }}
         run: |
           # commercial.json is gitignored (core data); push-core-data syncs it to the private repo.
           git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows (BRO-5043)
-          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/deep-research-cost-log.json data/deep-research-progress.json data/commercial-research-spend.json data/commercial-research-queue.json
+          bash scripts/lib/git-add-existing.sh data/commercial-gap-tries.json data/commercial-pending-review.json data/deep-research-cost-log.json data/deep-research-progress.json data/commercial-research-spend.json data/commercial-research-queue.json
 
           if git diff --staged --quiet; then
             echo "No pending results to commit"
