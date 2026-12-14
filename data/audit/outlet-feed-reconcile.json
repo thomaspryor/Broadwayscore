@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T11:22:41.329Z",
+  "generatedAt": "2026-12-14T13:40:32.457Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -131,6 +131,10 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -145,10 +149,14 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1155,
-  "matchedGaps": 8,
+  "itemsScanned": 1153,
+  "matchedGaps": 12,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -182,6 +190,15 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
+      "outletId": "the-knockturnal",
+      "url": "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc/",
+      "headline": "Magic Is Found in ‘A Christmas Carol’ at PAC NYC",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
       "outletId": "british-theatre",
       "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-old-fire-st-26316",
       "headline": "A Christmas Carol Continues",
@@ -191,10 +208,28 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-the-pantomime-watford-palace-theatre/",
+      "headline": "A Christmas Carol: The Pantomime | Watford Palace Theatre",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
       "outletId": "reviewsgate",
       "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
       "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -222,6 +257,15 @@
       "url": "https://www.thereviewshub.com/a-christmas-carol-the-grange-theatre-northwich/",
       "headline": "A Christmas Carol – The Grange Theatre, Northwich.",
       "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
+      "headline": "A Christmas Carol – Tobacco Factory, Bristol",
+      "publishDate": "2026-12-14"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
