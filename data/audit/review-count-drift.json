@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-13T01:00:46.817Z",
+  "generatedAt": "2026-12-14T00:39:31.936Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-13T00:26:26.858Z",
-    "reviewsJsonAgeHours": 0.6,
+    "reviewsJsonLastUpdated": "2026-12-14T00:18:05.609Z",
+    "reviewsJsonAgeHours": 0.4,
     "freshnessBreach": false,
-    "showsScanned": 29,
-    "allShowsScanned": 5173,
-    "filesScanned": 88289,
+    "showsScanned": 24,
+    "allShowsScanned": 5190,
+    "filesScanned": 88423,
     "showsOverThreshold": 0,
-    "newOffenders": 0,
+    "newOffenders": 5,
     "blindShows": 27,
     "orphanReviews": 2
   },
@@ -18,7 +18,67 @@
     "maxAgeHours": 30
   },
   "showsOverThreshold": [],
-  "newOffenders": [],
+  "newOffenders": [
+    {
+      "showDir": "absolutely-science-fiction-regional-2026",
+      "suppressed": 2,
+      "actual": 0,
+      "files": [
+        "localnewsmatters--jean-schiffman-bay-city-news.json",
+        "san-francisco-chronicle--steven-winn.json"
+      ],
+      "newFiles": [
+        "localnewsmatters--jean-schiffman-bay-city-news.json",
+        "san-francisco-chronicle--steven-winn.json"
+      ]
+    },
+    {
+      "showDir": "iphigenia-in-splott-regional-2026",
+      "suppressed": 2,
+      "actual": 0,
+      "files": [
+        "localnewsmatters--jean-schiffman-bay-city-news.json",
+        "san-francisco-chronicle--lily-janiak.json"
+      ],
+      "newFiles": [
+        "localnewsmatters--jean-schiffman-bay-city-news.json",
+        "san-francisco-chronicle--lily-janiak.json"
+      ]
+    },
+    {
+      "showDir": "as-you-like-it-marin-regional-2026",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "san-francisco-chronicle--joy-diamond.json"
+      ],
+      "newFiles": [
+        "san-francisco-chronicle--joy-diamond.json"
+      ]
+    },
+    {
+      "showDir": "the-fre-regional-2026",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "san-francisco-chronicle--joy-diamond.json"
+      ],
+      "newFiles": [
+        "san-francisco-chronicle--joy-diamond.json"
+      ]
+    },
+    {
+      "showDir": "the-prince-regional-2026",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "san-francisco-chronicle--lily-janiak.json"
+      ],
+      "newFiles": [
+        "san-francisco-chronicle--lily-janiak.json"
+      ]
+    }
+  ],
   "staleBaseline": [
     {
       "showDir": "china-doll-2015",
@@ -50,25 +110,32 @@
     {
       "showDir": "a-christmas-carol-regional-2026-olney-theatre-center",
       "actual": 1,
-      "scanned": 6,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "a-view-from-the-bridge-regional-2026",
-      "actual": 5,
-      "scanned": 6,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "alice-in-wonderland-regional-2026",
-      "actual": 1,
-      "scanned": 1,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "showDir": "absolutely-science-fiction-regional-2026",
+      "actual": 0,
+      "scanned": 2,
+      "suppressedCount": 2,
+      "suppressed": [
+        {
+          "file": "localnewsmatters--jean-schiffman-bay-city-news.json",
+          "outletId": "localnewsmatters",
+          "criticName": "Jean Schiffman, Bay City News",
+          "publishDate": "2026-06-29",
+          "url": "https://localnewsmatters.org/2026/06/29/review-word-for-word-troupe-makes-magic-in-absolutely-science-fiction/"
+        },
+        {
+          "file": "san-francisco-chronicle--steven-winn.json",
+          "outletId": "san-francisco-chronicle",
+          "criticName": "Steven Winn",
+          "publishDate": "2026-06-28",
+          "url": "https://www.sfchronicle.com/entertainment/theater/article/absolutely-science-fiction-review-22269322.php"
+        }
+      ],
       "overThreshold": false
     },
     {
@@ -80,9 +147,25 @@
       "overThreshold": false
     },
     {
+      "showDir": "as-you-like-it-marin-regional-2026",
+      "actual": 0,
+      "scanned": 3,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "san-francisco-chronicle--joy-diamond.json",
+          "outletId": "san-francisco-chronicle",
+          "criticName": "Joy Diamond",
+          "publishDate": "2026-06-27",
+          "url": "https://www.sfchronicle.com/entertainment/theater/article/marin-shakespeare-as-you-like-it-22303337.php"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "cinderella-west-end-2026",
       "actual": 2,
-      "scanned": 46,
+      "scanned": 49,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -90,15 +173,7 @@
     {
       "showDir": "divine-beyond-the-flamingos-off-broadway-2026",
       "actual": 5,
-      "scanned": 6,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "elfton-regional-2026",
-      "actual": 2,
-      "scanned": 3,
+      "scanned": 7,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -113,8 +188,8 @@
     },
     {
       "showDir": "hole-off-broadway-2026",
-      "actual": 11,
-      "scanned": 16,
+      "actual": 12,
+      "scanned": 17,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -128,6 +203,29 @@
       "overThreshold": false
     },
     {
+      "showDir": "iphigenia-in-splott-regional-2026",
+      "actual": 0,
+      "scanned": 3,
+      "suppressedCount": 2,
+      "suppressed": [
+        {
+          "file": "localnewsmatters--jean-schiffman-bay-city-news.json",
+          "outletId": "localnewsmatters",
+          "criticName": "Jean Schiffman, Bay City News",
+          "publishDate": "2026-08-03",
+          "url": "https://localnewsmatters.org/2026/08/03/review-an-affecting-transformation-great-acting-fuel-shotgun-players-iphigenia-in-splott/"
+        },
+        {
+          "file": "san-francisco-chronicle--lily-janiak.json",
+          "outletId": "san-francisco-chronicle",
+          "criticName": "Lily Janiak",
+          "publishDate": "2026-08-03",
+          "url": "https://www.sfchronicle.com/entertainment/theater/article/shotgun-iphigenia-splott-review-22367212.php"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
       "actual": 3,
       "scanned": 3,
@@ -138,47 +236,39 @@
     {
       "showDir": "mexodus-regional-2026",
       "actual": 1,
-      "scanned": 5,
+      "scanned": 6,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "monument-west-end-2026",
-      "actual": 13,
-      "scanned": 16,
+      "actual": 15,
+      "scanned": 18,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "penelope-an-epic-new-musical-off-broadway-2026",
-      "actual": 1,
-      "scanned": 1,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "actual": 2,
+      "scanned": 3,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "nysr--david-finkle.json",
+          "outletId": "nysr",
+          "criticName": "David Finkle",
+          "publishDate": "2026-12-13",
+          "url": "https://nystagereview.com/2026/12/13/penelope-mrs-odysseus-sings-her-sorrows-and-hopes-through-inspired-grace-mclean/"
+        }
+      ],
       "overThreshold": false
     },
     {
       "showDir": "potted-panto-west-end-2026",
       "actual": 6,
       "scanned": 11,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "saigon-off-broadway-2026",
-      "actual": 7,
-      "scanned": 9,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "souvenir-regional-2026",
-      "actual": 5,
-      "scanned": 6,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -192,25 +282,41 @@
       "overThreshold": false
     },
     {
-      "showDir": "the-conversation-off-broadway-2026",
-      "actual": 16,
-      "scanned": 34,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "showDir": "the-fre-regional-2026",
+      "actual": 0,
+      "scanned": 1,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "san-francisco-chronicle--joy-diamond.json",
+          "outletId": "san-francisco-chronicle",
+          "criticName": "Joy Diamond",
+          "publishDate": "2026-06-21",
+          "url": "https://www.sfchronicle.com/entertainment/theater/article/the-fre-taylor-mac-review-22271022.php"
+        }
+      ],
       "overThreshold": false
     },
     {
-      "showDir": "the-little-mermaid-regional-2026",
-      "actual": 1,
-      "scanned": 6,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "showDir": "the-prince-regional-2026",
+      "actual": 0,
+      "scanned": 3,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "san-francisco-chronicle--lily-janiak.json",
+          "outletId": "san-francisco-chronicle",
+          "criticName": "Lily Janiak",
+          "publishDate": "2026-07-22",
+          "url": "https://www.sfchronicle.com/entertainment/theater/article/central-works-prince-review-22338196.php"
+        }
+      ],
       "overThreshold": false
     },
     {
       "showDir": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "actual": 18,
-      "scanned": 25,
+      "actual": 25,
+      "scanned": 32,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -227,14 +333,6 @@
       "showDir": "tropical-secrets-regional-2026",
       "actual": 2,
       "scanned": 3,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "whos-holiday-regional-2026",
-      "actual": 4,
-      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
