@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-14T23:32:11.642Z",
-    "totalFlagged": 132,
+    "generatedAt": "2026-12-14T23:48:19.861Z",
+    "totalFlagged": 135,
     "reasons": {
-      "venue-url-mismatch": 106,
+      "venue-url-mismatch": 109,
       "originalScore-llm-conflict": 8,
       "possible-tour-fulltext": 11,
       "aggregatorStars-excerpt-mismatch": 2,
@@ -39,7 +39,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:30:46.698Z"
+      "flaggedAt": "2026-12-14T23:47:10.871Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -152,6 +152,34 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-14T23:16:24.415Z"
+    },
+    {
+      "showId": "baghdaddy-west-end-2022",
+      "outletId": "observer",
+      "criticName": "Kate Kellaway",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions National Theatre but show venue is Royal Court",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-14T23:47:16.611Z"
+    },
+    {
+      "showId": "black-superhero-west-end-2023",
+      "outletId": "observer",
+      "criticName": "Susannah Clapp",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Young Vic but show venue is Royal Court",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-14T23:47:17.808Z"
     },
     {
       "showId": "blackbird-2016",
@@ -753,7 +781,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:27.327Z"
+      "flaggedAt": "2026-12-14T23:47:42.063Z"
     },
     {
       "showId": "noises-off-west-end-2011",
@@ -781,7 +809,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T22:38:12.536Z"
+      "flaggedAt": "2026-12-14T23:47:43.231Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -823,7 +851,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:33.882Z"
+      "flaggedAt": "2026-12-14T23:47:47.866Z"
     },
     {
       "showId": "patriots-west-end-2023",
@@ -837,7 +865,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:33.931Z"
+      "flaggedAt": "2026-12-14T23:47:47.937Z"
     },
     {
       "showId": "people-places-and-things-west-end-2024",
@@ -1061,7 +1089,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:36.000Z"
+      "flaggedAt": "2026-12-14T23:47:49.726Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -1411,7 +1439,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:17:57.711Z"
+      "flaggedAt": "2026-12-14T23:47:55.952Z"
     },
     {
       "showId": "the-goat-or-who-is-sylvia-west-end-2017",
@@ -1523,7 +1551,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:52.187Z"
+      "flaggedAt": "2026-12-14T23:47:59.106Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -1537,7 +1565,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:53.205Z"
+      "flaggedAt": "2026-12-14T23:47:59.611Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -1551,7 +1579,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:53.213Z"
+      "flaggedAt": "2026-12-14T23:47:59.625Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -1764,6 +1792,20 @@
       "flaggedAt": "2026-12-14T22:44:39.584Z"
     },
     {
+      "showId": "three-sisters-west-end-2019",
+      "outletId": "observer",
+      "criticName": "Susannah Clapp",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Almeida Theatre but show venue is Lyttelton Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-14T23:48:01.192Z"
+    },
+    {
       "showId": "total-immediate-collective-imminent-terrestrial-salvation-west-end-2019",
       "outletId": "liamodell",
       "criticName": "Liam O’Dell",
@@ -1789,7 +1831,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-14T23:31:58.255Z"
+      "flaggedAt": "2026-12-14T23:48:06.140Z"
     },
     {
       "showId": "waiting-for-godot-west-end-2017",
