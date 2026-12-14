@@ -1,15 +1,8 @@
-# BRO-8393 state (headless session, time budget reached)
-
-Done on branch job/linear-BRO-8393-mwyytmud (ship-check PASS recorded, receipt on HEAD):
-- timeout-sydney outlet (T2, timeout.com) in data/outlet-registry.json + src/config/outlet-tiers.json; EDITION_PAIRS timeout group.
-- review-normalization.js: TIMEOUT_CITY_OUTLETS, timeoutEditionMismatch() class guard; wired into url-discovery validateUrlDomain + SERP filter, review-file-writer (skip 'timeout-edition-mismatch'), gather-reviews saveReview, outlet-domain-validation (unregistered city only), discover-outlet-reviews-serp.
-- Byline root cause: gather-reviews stamped legacy critic-outlets.json one-name lists (Guardian=Alexis Soloski, BWW=Richard Sasanow, Time Out=Adam Feldman) for regional/tour shows. Now scripts/lib/gather-default-critic.js; only registry, non-multiAuthor defaults.
-- data/pending-fixes/bro-8393.json: 13 criticName corrections (WJ Guardian -> Steve Dow, etc.) + delete 2 phantom Sasanow BWW copies.
-- Tests: tests/unit/au-regional-country.test.mjs (run: node --import tsx --test tests/unit/au-regional-country.test.mjs, 10/10; red with fix reverted).
-
+# BRO-7356 state (2026-12-14)
+Done: fix committed (71f29251a85, b3db63d2437, a52bf43a97e; tip 5ad83003ecc with Review-Receipt), ship-check pass recorded,
+pushed to land/job/linear-BRO-7356-mxndi7li, land.yml run 49315787972 (checks green, Land step was in progress).
+Card BRO-7356 reported In Review with ROOT-CAUSE/CLASS-GUARD/RED-THEN-GREEN/COUSINS/EFFECT and RECHECK-AFTER 2027-01-04.
 Remaining:
-1. Land: `bash scripts/merge-worktree-to-main.sh job/linear-BRO-8393-mwyytmud` blocked by post-merge test floor (13 fails in full suite, no baseline: disk space). Known non-regressions: critic-spelling-duplicates-live-data (fails on main), 2 corpus asserts (cleared by rebuild heal; proven on healed copy), check-corpus-drift/corpus-not-scanned (pass when node_modules is present). Triage the rest, then land (MERGE_SKIP_POST_MERGE_TEST_GATE=1 only if all pre-existing).
-2. After land: node scripts/cloud-dispatch.js execute-approved-fix.yml -f issue_number=bro-8393 -f plan_id=b34f3f4d-f726-4123-b317-7785c901b0ca -f mode=apply --wait
-3. Next rebuild heals timeout.com/sydney files (11) to timeout-sydney (heal-outlet-mismatch.js dry run: 11 fixes, 0 errors).
-4. Verify live https://broadwayscorecard.com/show/whispering-jack-regional-2026 lists Time Out Sydney + Steve Dow.
-Known not fixed: and-juliet-tour-2024/broadwayworld--richard-sasanow.json is really Jeffrey Kare but a jeffrey-kare file (different tour stop URL) already exists.
+1. bash scripts/lib/wait-for-run.sh 49315787972 20   (if it failed: gh run view 49315787972 --log-failed | tail -40, fix, re-run scripts/merge-worktree-to-main.sh)
+2. git fetch origin main && git log origin/main --oneline -40 | grep BRO-7356   (confirm landed)
+3. node scripts/linear-session.js report --issue=BRO-7356 --status=paused --summary="Landed <sha>; RECHECK-AFTER: 2027-01-04" --verification="node --test tests/unit/codex-runner.test.mjs on main: pass"
