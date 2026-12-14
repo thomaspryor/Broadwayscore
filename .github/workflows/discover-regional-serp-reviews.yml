@@ -36,6 +36,10 @@ jobs:
     timeout-minutes: 35  # BRO-9306: outlet vote + candidate ingests run after discovery
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
+          # of origin/main for the ledger and registry commits (BRO-9306 added the LLM usage ledger here).
+          fetch-depth: 300
 
       - uses: ./.github/actions/checkout-review-texts
         with:
