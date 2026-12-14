@@ -9475,7 +9475,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-07T12:02:06.014Z"
+    "at": "2026-12-14T17:47:31.448Z"
   },
   "cool-hand-luke-west-end-2011/whatsonstage--theo-bosanquet.json": {
     "hash": "ff24eca5f1be",
@@ -25338,5 +25338,173 @@
     },
     "model": "claude-opus-4-7",
     "at": "2026-12-13T16:22:54.139Z"
+  },
+  "anthropology-regional-2026/times-uk--dominic-maxwell.json": {
+    "hash": "2b736b155c78",
+    "verdict": "wrong-article",
+    "flags": {
+      "isValid": false,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": true,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:46:46.931Z"
+  },
+  "bleak-expectations-west-end-2023/telegraph--dominic-cavendish.json": {
+    "hash": "348dd84689de",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:46:50.540Z"
+  },
+  "lavender-hyacinth-violet-yew-off-west-end-2025/liamodell--liam-odell.json": {
+    "hash": "7338e95d4ab5",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:46:53.886Z"
+  },
+  "one-day-the-musical-west-end-2026/liamodell--liam-odell.json": {
+    "hash": "d6f1ef37acb2",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:46:57.415Z"
+  },
+  "pins-and-needles-off-west-end-2024/liamodell--liam-odell.json": {
+    "hash": "afbcd831d9e8",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:01.253Z"
+  },
+  "soldiers-of-tomorrow-off-west-end-2026/thestage--dave-fargnoli.json": {
+    "hash": "1f583d88797a",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:04.626Z"
+  },
+  "the-frogs-off-west-end-2025/guardian--david-jays.json": {
+    "hash": "af4eb1845f7d",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:08.348Z"
+  },
+  "the-great-british-bake-off-musical-west-end-2023/timeout-london--alice-saville.json": {
+    "hash": "32abfb9dc2db",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:11.770Z"
+  },
+  "the-real-ones-off-west-end-2024/guardian--arifa-akbar.json": {
+    "hash": "956d1ed8b5ed",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:14.890Z"
+  },
+  "the-unauthorized-hallmark-ish-parody-musical-tour-2026/buzznews--ken-payne.json": {
+    "hash": "fc6b77bb6c1e",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:18.961Z"
+  },
+  "we-will-rock-you-san-regional-2026/san-jose-mercury-news--david-john-chavez.json": {
+    "hash": "523636247936",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "medium"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:23.399Z"
+  },
+  "wendy-and-peter-pan-off-west-end-2025/whatsonstage--lucinda-everett.json": {
+    "hash": "f1f167c49509",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-14T17:47:27.130Z"
   }
 }
