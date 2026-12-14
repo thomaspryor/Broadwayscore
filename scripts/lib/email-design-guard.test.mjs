@@ -191,3 +191,14 @@ test('follow email never squashes a wide hero into the 2:3 poster tile', () => {
   const img = html.match(/<img[^>]*hero\.webp[^>]*>/)[0];
   assert.doesNotMatch(img, /height="96"|height:96px/);
 });
+
+test('a show with no picture gets an "Image coming soon" box in every email slot, never a gap', async () => {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const kit = req('./email-components.js');
+  const tpl = req('./email-templates.js');
+  assert.match(kit.posterImg({ title: 'X', images: {} }, { width: 64 }), /Image coming soon/);
+  const show = { showTitle: 'HOLE!', score: 83, reviewCount: 12, newReviewCount: 12, rave: 6, positive: 4, mixed: 2, negative: 0, consensusText: 'x', showType: 'Musical', venue: 'V', showUrl: 'https://broadwayscorecard.com/show/hole', imageUrl: null };
+  const html = tpl.buildBroadcastOpeningNightHtml([show], 'a@b.c', 'broadway');
+  assert.match(String(html.html || html), /Image coming soon/);
+});

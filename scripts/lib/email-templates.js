@@ -13,7 +13,7 @@ const BRAND = require('./brand-colors');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 const { resolveShowFormatForShow } = require('./show-format');
-const { scoreBadge, posterImg } = require('./email-components');
+const { scoreBadge, posterImg, noImageBox } = require('./email-components');
 const { emailPosterUrl } = require('./email-poster');
 
 // The follow email's imageUrl is the show's wide hero (showJson.hi), so it
@@ -37,7 +37,7 @@ function knownShow(showId) {
 function headerImageHtml(showId, title, imageUrl) {
   const show = knownShow(showId);
   if (show && emailPosterUrl(show)) return posterImg(show, { width: 64 });
-  if (!imageUrl) return '';
+  if (!imageUrl) return noImageBox({ width: 64, height: 96 });
   return `<img src="${escapeHtml(imageUrl).replace(/"/g, '&quot;')}" alt="${escapeHtml(title).replace(/"/g, '&quot;')}" width="64" style="display:block;width:64px;height:auto;border-radius:8px;border:0;">`;
 }
 
@@ -510,7 +510,8 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
   </td></tr>${imageUrl ? `
   <tr><td style="padding:16px 0 0;">
     <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(showTitle)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border-radius:12px;" />
-  </td></tr>` : ''}
+  </td></tr>` : `
+  <tr><td style="padding:16px 0 0;">${noImageBox({ width: 560, height: 120, fluid: true })}</td></tr>`}
   <tr><td style="padding:16px 0;">
     <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#1a1a24" style="background-color:#1a1a24;background:#1a1a24;border-radius:12px;border:1px solid rgba(212,165,116,0.12);">
       <tr><td style="padding:24px;">
@@ -673,7 +674,8 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
   </td></tr>` : ''}${show.imageUrl ? `
   <tr><td style="padding:${shows.length > 1 ? '8' : '16'}px 0 0;">
     <a href="${reviewsHref}" style="display:block;text-decoration:none;"><img src="${escapeHtml(show.imageUrl)}" alt="${escapeHtml(show.showTitle)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border-radius:12px;border:0;" /></a>
-  </td></tr>` : ''}
+  </td></tr>` : `
+  <tr><td style="padding:${shows.length > 1 ? '8' : '16'}px 0 0;"><a href="${reviewsHref}" style="display:block;text-decoration:none;">${noImageBox({ width: 560, height: 120, fluid: true })}</a></td></tr>`}
   <tr><td style="padding:16px 0;">
     <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#1a1a24" style="background-color:#1a1a24;background:#1a1a24;border-radius:12px;border:1px solid ${brandFaint};">
       <tr><td style="padding:24px;">
