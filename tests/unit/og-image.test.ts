@@ -6,7 +6,7 @@ import { fetchImageDataUri } from '../../src/lib/og-image';
 test('optimizer WebP pass-through is converted to a Satori-compatible JPEG', async t => {
   const webp = await sharp({ create: { width: 40, height: 20, channels: 3, background: 'red' } }).webp().toBuffer();
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(webp), { headers: { 'content-type': 'image/webp' } }));
-  const uri = await fetchImageDataUri('/images/shows/operation-mincemeat-west-end-2024/hero.webp', 20);
+  const uri = await fetchImageDataUri('/images/shows/operation-mincemeat-west-end-2024/hero.webp', 20, { localRoot: null });
   assert.match(uri!, /^data:image\/jpeg;base64,/);
   const meta = await sharp(Buffer.from(uri!.split(',')[1], 'base64')).metadata();
   assert.equal(meta.format, 'jpeg');
@@ -21,7 +21,7 @@ for (const format of ['jpeg', 'png'] as const) {
   test(`${format} responses keep their original bytes`, async t => {
     const bytes = await sharp({ create: { width: 10, height: 10, channels: 3, background: 'blue' } })[format]().toBuffer();
     t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(bytes), { headers: { 'content-type': `image/${format}; charset=binary` } }));
-    const uri = await fetchImageDataUri('/images/shows/hamilton-2015/hero.webp', 1200);
+    const uri = await fetchImageDataUri('/images/shows/hamilton-2015/hero.webp', 1200, { localRoot: null });
     assert.equal(uri, `data:image/${format};base64,${bytes.toString('base64')}`);
   });
 }
@@ -85,7 +85,7 @@ test('a fetch that always throws returns null after 3 attempts, 500 is retried, 
 test('versioned show art (?v=<hash>) reaches the optimizer as a bare path', async t => {
   const bytes = await sharp({ create: { width: 10, height: 10, channels: 3, background: 'red' } }).jpeg().toBuffer();
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/jpeg' } }));
-  const uri = await fetchImageDataUri('/images/shows/i-became-we-off-broadway-2026/poster.jpg?v=abcd1234#frag', 1200);
+  const uri = await fetchImageDataUri('/images/shows/i-became-we-off-broadway-2026/poster.jpg?v=abcd1234#frag', 1200, { localRoot: null });
   assert.equal(uri, `data:image/jpeg;base64,${bytes.toString('base64')}`);
   const requested = new URL(String(fetchMock.mock.calls[0].arguments[0]));
   assert.equal(requested.pathname, '/_next/image');
@@ -104,4 +104,27 @@ test('WebP bytes labelled image/jpeg (a .jpg that is really WebP) are converted,
 test('bytes that are no known image under an image/jpeg label return null', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response('<html>not an image</html>', { headers: { 'content-type': 'image/jpeg' } }));
   assert.equal(await fetchImageDataUri('/images/shows/x/poster.jpg', 1200), null);
+});
+
+test('BRO-9300: a file shipped in public/ wins over the live optimizer (new art reaches the share card in the same deploy)', async t => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'og-local-'));
+  mkdirSync(join(root, 'images/shows/new-show'), { recursive: true });
+  const fresh = await sharp({ create: { width: 400, height: 600, channels: 3, background: 'red' } }).webp().toBuffer();
+  writeFileSync(join(root, 'images/shows/new-show/poster.jpg'), fresh); // WebP bytes saved as .jpg
+  const stale = await sharp({ create: { width: 10, height: 10, channels: 3, background: 'blue' } }).jpeg().toBuffer();
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(stale), { headers: { 'content-type': 'image/jpeg' } }));
+  const uri = await fetchImageDataUri('/images/shows/new-show/poster.jpg?v=abc', 200, { localRoot: root });
+  assert.match(uri!, /^data:image\/jpeg;base64,/);
+  const meta = await sharp(Buffer.from(uri!.split(',')[1], 'base64')).metadata();
+  assert.equal(meta.format, 'jpeg');
+  assert.equal(meta.width, 200);
+  assert.equal(fetchMock.mock.calls.length, 0, 'local file means no optimizer fetch');
+
+  // Absent locally (an ISR function, where public/images is not traced): falls back to the optimizer.
+  const fallback = await fetchImageDataUri('/images/shows/missing-show/poster.jpg', 200, { localRoot: root });
+  assert.equal(fallback, `data:image/jpeg;base64,${stale.toString('base64')}`);
+  assert.equal(fetchMock.mock.calls.length, 1);
 });
