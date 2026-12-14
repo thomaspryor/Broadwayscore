@@ -34,8 +34,9 @@ const readJson = (p, fallback) => { try { return JSON.parse(fs.readFileSync(p, '
 
 async function pageSample(url, title) {
   const { fetchPage } = require('./lib/scraper');
-  let page;
-  try { page = await fetchPage(url, { directOnly: true }); } catch { page = await fetchPage(url); }
+  // Direct fetch only: the vote's $ cap covers model spend, so no paid proxy is spent on samples. A page that will not
+  // load directly leaves the site undecided and is retried next run.
+  const page = await fetchPage(url, { directOnly: true });
   const cheerio = require('cheerio');
   const $ = cheerio.load(page.content || '');
   $('script,style,noscript,nav,footer,header').remove();
@@ -44,15 +45,22 @@ async function pageSample(url, title) {
   return { url, title: $('title').text().trim() || title, siteName, text };
 }
 
+// 'ingested' and 'skipped' (the ingester looked and declined, e.g. not that show) are final; a retry stub, a timeout
+// or a crash is 'error' and gets up to 3 tries across runs.
 function ingest(showId, url, outletId) {
+  const outcome = require('./lib/ingest-outcome');
+  const file = outcome.newOutcomeFile();
   try {
     const out = execFileSync(process.execPath, [path.join(__dirname, 'ingest-review-from-url.js'), `--show=${showId}`, `--url=${url}`, `--outlet=${outletId}`],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 });
-    return /✅ (Created|Updated)/.test(out) ? 'ingested' : 'skipped';
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000, env: { ...process.env, INGEST_OUTCOME_FILE: file } });
+    const reported = outcome.readIngestOutcome(file);
+    if (reported && reported.outcome === 'retry-stub') return 'error';
+    if (/✅ (Created|Updated)/.test(out)) return 'ingested';
+    return reported && reported.outcome === 'skipped' ? 'skipped' : 'error';
   } catch (e) {
     console.log(`  ✗ ingest failed ${url}: ${String(e.stderr || e.message).split('\n')[0]}`);
     return 'error';
-  }
+  } finally { outcome.removeOutcomeFile(file); }
 }
 
 async function main() {
@@ -61,6 +69,8 @@ async function main() {
   const cityById = new Map(shows.filter((s) => s.category === 'regional' && hubs.includes(s.city)).map((s) => [s.id, s.city]));
   const now = new Date();
   const ledger = R.foldAudit(readJson(LEDGER, { domains: {} }), readJson(AUDIT, {}), (id) => cityById.get(id) || null, now.toISOString());
+  const prevMeta = readJson(LEDGER, {})._meta || {};
+  const saveLedger = () => fs.writeFileSync(LEDGER, JSON.stringify({ _meta: { ...prevMeta, bro: 'BRO-9306', updatedAt: now.toISOString() }, ...ledger }, null, 2) + '\n');
   const registry = readJson(REGISTRY, null);
   if (!registry || !registry.outlets) { console.error('::error::outlet-registry.json unreadable'); process.exit(1); }
   const due = R.domainsToVote(ledger, R.registeredDomains(registry), now);
@@ -76,30 +86,45 @@ async function main() {
   } else {
     for (const domain of due.slice(0, MAX_VOTES)) {
       const e = ledger.domains[domain];
-      // Two pages from two different shows where the ledger has them: one venue page quoting reviews must not pass.
-      const picks = [];
-      for (const u of e.urls) if (picks.length < 2 && !picks.some((p) => p.showId === u.showId)) picks.push(u);
+      // Two readable pages from two different shows: one venue page quoting reviews must not pass. Walks the site's
+      // URLs until two shows have a readable page; a site with none is set aside for 30 days.
       const samples = [];
-      for (const u of picks) {
+      for (const u of e.urls) {
+        if (samples.length >= 2) break;
+        if (samples.some((x) => x.showId === u.showId)) continue;
         try {
           const s = await pageSample(u.url, u.title);
-          if (s.text.length >= 300) samples.push(s);
+          if (s.text.length >= 300) samples.push({ ...s, showId: u.showId });
         } catch (err) { console.log(`  ${domain}: sample fetch failed for one page (${String(err.message).slice(0, 80)})`); }
       }
-      if (samples.length < Math.min(2, picks.length)) { console.log(`  ${domain}: could not read ${picks.length} sample page(s); retry next run`); continue; }
-      const votes = await castVote(voters, R.buildPrompt(domain, samples), R.parseVerdict);
+      if (samples.length < 2) {
+        e.decision = { result: 'unreadable', at: now.toISOString() };
+        console.log(`  ${domain}: could not read pages from two shows; rechecked in 30 days`);
+        saveLedger();
+        continue;
+      }
+      const names = [];
+      const parse = (text) => { names.push(R.parseName(text)); return R.parseVerdict(text); };
+      const votes = await castVote(voters, R.buildPrompt(domain, samples), parse);
       const result = R.tally(votes);
       console.log(`  ${domain}: ${result} (${votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(', ')})`);
       if (result === 'no_quorum') continue;
       e.decision = { result, at: now.toISOString(), votes: votes.map((v) => ({ model: v.model, verdict: v.verdict })) };
-      if (result !== 'registered') continue;
-      const { id, entry } = R.buildEntry(domain, e, registry, R.siteNameFrom(samples));
-      registry.outlets[id] = entry;
-      registry.lastUpdated = now.toISOString().replace(/\.\d+Z$/, '.000Z');
-      registry.lastChange = `BRO-9306: auto-onboarded ${id} (tier 4) by unanimous model vote`;
+      if (result !== 'registered') { saveLedger(); continue; }
+      const { id, entry } = R.buildEntry(domain, e, registry, R.siteNameFrom(samples) || R.majorityName(names));
+      const put = R.registerEntry(registry, id, entry, now.toISOString());
+      if (!put.ok) {
+        e.decision.result = 'refused';
+        e.decision.reason = put.reason;
+        console.log(`  ${domain}: won the vote but not registered (${put.reason}); rechecked in 90 days`);
+        saveLedger();
+        continue;
+      }
       fs.writeFileSync(REGISTRY, JSON.stringify(registry, null, 2) + '\n');
       e.decision.outletId = id;
       registered++;
+      // Ledger right after the registry, so a run that dies later still knows this site's reviews are owed.
+      saveLedger();
       console.log(`  registered ${id} "${entry.displayName}" (${entry.region || 'no region'})`);
     }
     console.log(`Vote spend: $${totalUsd().toFixed(3)}`);
@@ -115,9 +140,12 @@ async function main() {
       u.ingestTries = (u.ingestTries || 0) + 1;
       tally[u.ingest]++;
     }
-    if (tally.ingested + tally.skipped + tally.error) console.log(`  ${domain}: candidate reviews ${tally.ingested} ingested, ${tally.skipped} skipped, ${tally.error} failed`);
+    if (tally.ingested + tally.skipped + tally.error) {
+      console.log(`  ${domain}: candidate reviews ${tally.ingested} ingested, ${tally.skipped} skipped, ${tally.error} failed`);
+      saveLedger();
+    }
   }
-  fs.writeFileSync(LEDGER, JSON.stringify({ _meta: { bro: 'BRO-9306', updatedAt: now.toISOString() }, ...ledger }, null, 2) + '\n');
+  saveLedger();
   console.log(`Done. ${registered} site(s) registered.`);
 }
 

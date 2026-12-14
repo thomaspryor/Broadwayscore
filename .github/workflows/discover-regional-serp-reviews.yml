@@ -21,7 +21,7 @@ on:
 # run, so a dispatch arriving while the weekly run was busy was silently
 # evicted with its show ids. Runs only read the registry and push through
 # push-review-texts (retrying), and each makes one SERP query per show, so
-# overlap is cheap.
+# overlap is cheap. Only full-pool runs write the registry (the outlet onboarding step, BRO-9306).
 concurrency:
   group: discover-regional-serp-reviews-${{ github.run_id }}
   cancel-in-progress: false
@@ -90,6 +90,9 @@ jobs:
       # to a Claude/OpenAI/Gemini vote over two of its pages, registers unanimous "outlet" winners at tier 4 in
       # data/outlet-registry.json and ingests their candidate reviews (pushed by the step below). Max 5 votes, $1 a run.
       - name: Onboard new regional review outlets
+        # Full-pool runs only (the weekly cron, or a dispatch without `show`): a targeted run per show from
+        # scrape-new-aggregators.yml can overlap the weekly one, and two runs must not vote on and write the same sites.
+        if: github.event.inputs.show == '' || github.event.inputs.show == null
         # lint-allow-swallow: advisory first (CLAUDE.md section 19); a failed run leaves the ledger and registry as they were and the next Monday retries
         continue-on-error: true
         env:

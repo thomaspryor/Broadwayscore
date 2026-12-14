@@ -68,9 +68,10 @@ test('subdomains fold under their site; the name comes from the pages, never a b
   assert.equal(R.siteNameFrom([{ title: 'Review: A', siteName: 'KPFA' }]), 'KPFA');
   assert.equal(R.siteNameFrom([{ title: 'A | One' }, { title: 'B | Two' }]), null);
   const l = R.foldAudit({ domains: {} }, audit([['sf-a', 'https://www.pacificsun.com/r1']]), cityOf, NOW);
-  const { entry } = R.buildEntry('pacificsun.com', l.domains['pacificsun.com'], { outlets: {} }, null);
-  assert.equal(entry.displayName, 'Pacificsun');
-  assert.deepEqual(entry.aliases, ['pacificsun', 'pacificsun.com']);
+  const { id, entry } = R.buildEntry('pacificsun.com', l.domains['pacificsun.com'], { outlets: {} }, null);
+  assert.equal(R.registerEntry({ outlets: {}, _aliasIndex: {} }, id, entry, NOW).ok, false, 'no name from pages or models: never invent one from the URL');
+  assert.equal(R.majorityName(['KPFA', null, 'KPFA 94.1', 'KPFA']), 'KPFA');
+  assert.equal(R.parseName('{"verdict":"outlet","name":"Pacific Sun","why":"x"}'), 'Pacific Sun');
 });
 
 test('the vote prompt carries both sample pages', () => {
@@ -82,4 +83,33 @@ test('the vote prompt carries both sample pages', () => {
 test('a site split evenly across hubs gets no region', () => {
   const l = R.foldAudit({ domains: {} }, audit([['sf-a', 'https://nat.org/1'], ['bos-a', 'https://nat.org/2']]), cityOf, NOW);
   assert.equal(R.buildEntry('nat.org', l.domains['nat.org'], { outlets: {} }, 'Nat').entry.region, undefined);
+});
+
+test('registering refuses a name or domain another outlet owns, and indexes the new aliases', () => {
+  const realReg = () => JSON.parse(require('node:fs').readFileSync(new URL('../../data/outlet-registry.json', import.meta.url)));
+  const l = R.foldAudit({ domains: {} }, audit([['sf-a', 'https://fakevariety.net/1'], ['sf-b', 'https://fakevariety.net/2']]), cityOf, NOW);
+  let reg = realReg();
+  const hijack = R.buildEntry('fakevariety.net', l.domains['fakevariety.net'], reg, 'Variety');
+  assert.equal(R.registerEntry(reg, hijack.id, hijack.entry, NOW).ok, false, 'a page calling itself Variety must not take that name');
+  assert.equal(reg.outlets[hijack.id], undefined);
+  reg = realReg();
+  const own = R.buildEntry('pacificsun.com', l.domains['fakevariety.net'], reg, 'Some Other Name');
+  assert.equal(R.registerEntry(reg, own.id, own.entry, NOW).ok, false, 'a registered domain is refused');
+  reg = realReg();
+  const ok = R.buildEntry('zzq-new-critic.org', l.domains['fakevariety.net'], reg, 'Zzq New Critic');
+  assert.deepEqual(R.registerEntry(reg, ok.id, ok.entry, NOW), { ok: true });
+  assert.equal(reg._aliasIndex['zzq new critic'], ok.id);
+  assert.equal(reg._meta.lastUpdated, NOW);
+});
+
+test('a URL from a not-yet-sampled show is kept past the per-site cap, so two shows can always be sampled', () => {
+  const many = Array.from({ length: 14 }, (_, i) => `https://busy.org/${i}`);
+  let l = R.foldAudit({ domains: {} }, audit([['sf-a', ...many]]), cityOf, NOW);
+  l = R.foldAudit(l, audit([['sf-b', 'https://busy.org/other']]), cityOf, NOW);
+  assert.ok(l.domains['busy.org'].urls.some((u) => u.showId === 'sf-b'));
+});
+
+test('one page folded under two shows is one sighting, not two', () => {
+  const l = R.foldAudit({ domains: {} }, audit([['sf-a', 'https://kpfa.org/ep1'], ['bos-a', 'https://kpfa.org/ep1']]), cityOf, NOW);
+  assert.deepEqual(R.domainsToVote(l, new Set(), new Date(NOW)), []);
 });

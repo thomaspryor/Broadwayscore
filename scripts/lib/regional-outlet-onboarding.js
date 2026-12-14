@@ -66,8 +66,10 @@ function foldAudit(ledger, audit, cityOf, nowIso) {
       if (!domain || !c.url) continue;
       const prev = next.domains[domain] || { firstSeen: nowIso, shows: {}, urls: [] };
       const entry = { ...prev, shows: { ...prev.shows }, urls: [...prev.urls], lastSeen: nowIso };
+      if (entry.urls.some((u) => u.url === c.url && u.showId !== showId)) continue; // one page, already counted
       entry.shows[showId] = city;
-      if (!entry.urls.some((u) => u.url === c.url) && entry.urls.length < MAX_URLS_PER_DOMAIN) {
+      const newShow = !entry.urls.some((u) => u.showId === showId);
+      if (!entry.urls.some((u) => u.url === c.url) && (entry.urls.length < MAX_URLS_PER_DOMAIN || newShow)) {
         entry.urls.push({ url: c.url, showId, title: String(c.title || '').slice(0, 160) });
       }
       next.domains[domain] = entry;
@@ -82,10 +84,12 @@ function domainsToVote(ledger, regDomains, now = new Date()) {
   for (const [domain, e] of Object.entries((ledger && ledger.domains) || {})) {
     if (regDomains.has(domain) || NEVER.some((re) => re.test(domain))) continue;
     if (Object.keys(e.shows || {}).length < MIN_SHOWS) continue;
+    // The same URL folded under two shows is one page, not two sightings.
+    if (new Set((e.urls || []).map((u) => u.showId)).size < MIN_SHOWS) continue;
     const d = e.decision;
     if (d && d.result === 'registered') continue;
-    if (d && d.result === 'not_outlet' && now - Date.parse(d.at) < REJECT_RECHECK_DAYS * day) continue;
-    if (d && d.result === 'split' && now - Date.parse(d.at) < SPLIT_RECHECK_DAYS * day) continue;
+    if (d && (d.result === 'not_outlet' || d.result === 'refused') && now - Date.parse(d.at) < REJECT_RECHECK_DAYS * day) continue;
+    if (d && (d.result === 'split' || d.result === 'unreadable') && now - Date.parse(d.at) < SPLIT_RECHECK_DAYS * day) continue;
     out.push(domain);
   }
   // Most-seen first, so a capped run spends its votes where most reviews are waiting.
@@ -113,7 +117,7 @@ function buildPrompt(domain, samples) {
       '"""',
     ]),
     '',
-    'Reply with JSON only: {"verdict":"outlet"|"not_outlet","why":"<one short sentence>"}',
+    'Reply with JSON only: {"verdict":"outlet"|"not_outlet","name":"<the publication\'s name as it styles itself>","why":"<one short sentence>"}',
   ].join('\n');
 }
 
@@ -124,6 +128,20 @@ function parseVerdict(text) {
     const v = JSON.parse(m[0]).verdict;
     return VERDICTS.includes(v) ? v : null;
   } catch { return null; }
+}
+
+/** The publication name a model gave in its reply, or null. */
+function parseName(text) {
+  const m = String(text || '').match(/\{[^{}]*\}/);
+  if (!m) return null;
+  try { const n = JSON.parse(m[0]).name; return typeof n === 'string' && n.trim().length >= 2 && n.trim().length <= 60 ? n.trim() : null; } catch { return null; }
+}
+
+/** The name most of the models gave (first on a tie), or null. */
+function majorityName(names) {
+  const counts = new Map();
+  for (const n of names.filter(Boolean)) counts.set(n, (counts.get(n) || 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 }
 
 /** Register only on a unanimous "outlet" from 2+ answering models; unanimous "not_outlet" rejects; anything else splits. */
@@ -153,12 +171,11 @@ function siteNameFrom(samples) {
   return tails[0] && tails[0].length <= 60 && tails.every((t) => t === tails[0]) ? tails[0] : null;
 }
 
-/** "pacificsun.com" -> "Pacificsun": the fallback when the pages do not name the publication. */
-const domainTitle = (domain) => { const w = domain.split('.')[0].replace(/-/g, ' '); return w.charAt(0).toUpperCase() + w.slice(1); };
 
 /**
  * A registry entry for a domain that won its vote. Tier 4 (lowest weight); region = the hub holding most of its shows
- * (omitted on a tie, or when that hub has no registry region). name = siteNameFrom() of the voted pages, or null.
+ * (omitted on a tie, or when that hub has no registry region). name = from the pages or the models; registerEntry
+ * refuses an entry without one (CLAUDE.md: never take metadata from a URL).
  */
 function buildEntry(domain, ledgerEntry, registry, name = null) {
   const { ALLOWED_OUTLET_REGIONS } = require('./outlet-registry-field-shape');
@@ -173,13 +190,13 @@ function buildEntry(domain, ledgerEntry, registry, name = null) {
   const topCity = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const mapped = topCity && topCity[1] * 2 > total ? REGION_BY_CITY[topCity[0]] : null;
   const region = mapped && ALLOWED_OUTLET_REGIONS.has(mapped) ? mapped : undefined;
-  const displayName = name || domainTitle(domain);
+  const displayName = name;
   return {
     id,
     entry: {
       displayName,
       tier: 4,
-      aliases: [...new Set([displayName.toLowerCase(), domain])],
+      aliases: [...new Set([String(displayName || '').toLowerCase(), domain].filter(Boolean))],
       domain,
       ...(region ? { region } : {}),
       accessModel: 'free',
@@ -188,7 +205,40 @@ function buildEntry(domain, ledgerEntry, registry, name = null) {
   };
 }
 
+const normAlias = (a) => String(a).trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * Put a buildEntry() result into the parsed registry, with the same guards outlet-registry-add-action.js uses: refuse
+ * an alias another outlet owns (index or its aliases list), a domain another outlet resolves, or any wider-surface
+ * name collision (outlet-alias-collision.js). The site name comes from page text, so "Variety" on a stranger's domain
+ * must not hijack a real outlet. Mutates registry on success. Returns {ok:true} or {ok:false, reason}.
+ */
+function registerEntry(registry, id, entry, nowIso) {
+  const { wouldCauseAliasCollision } = require('./outlet-alias-collision');
+  const outlets = registry.outlets;
+  const index = registry._aliasIndex || (registry._aliasIndex = {});
+  if (!entry.displayName) return { ok: false, reason: 'no publication name from its pages or the models (a name is never made from the URL)' };
+  if (outlets[id]) return { ok: false, reason: `id ${id} already taken` };
+  if (registeredDomains(registry).has(normDomain(entry.domain))) return { ok: false, reason: `domain ${entry.domain} already resolves to an outlet` };
+  const aliases = [...new Set(entry.aliases.map(normAlias))];
+  for (const a of aliases) {
+    if (index[a] && index[a] !== id) return { ok: false, reason: `alias "${a}" belongs to ${index[a]}` };
+    const clash = Object.entries(outlets).find(([oid, o]) => oid !== id && o && (o.aliases || []).some((x) => normAlias(x) === a));
+    if (clash) return { ok: false, reason: `alias "${a}" belongs to ${clash[0]}` };
+  }
+  const full = { ...entry, aliases };
+  if (wouldCauseAliasCollision(outlets, index, id, full)) return { ok: false, reason: `"${id}" collides with an existing outlet name or alias` };
+  outlets[id] = full;
+  for (const a of aliases) index[a] = id;
+  const lastChange = `BRO-9306: auto-onboarded ${id} (tier ${entry.tier}) by unanimous model vote`;
+  registry._meta = { ...(registry._meta || {}), lastUpdated: nowIso, lastChange };
+  // The file also carries top-level lastUpdated/lastChange, which hand edits keep current; keep them in step.
+  if ('lastUpdated' in registry) registry.lastUpdated = nowIso;
+  if ('lastChange' in registry) registry.lastChange = lastChange;
+  return { ok: true };
+}
+
 module.exports = {
   MIN_SHOWS, REJECT_RECHECK_DAYS, SPLIT_RECHECK_DAYS, REGION_BY_CITY,
-  normDomain, registeredDomains, foldAudit, domainsToVote, buildPrompt, parseVerdict, tally, siteNameFrom, buildEntry,
+  normDomain, registeredDomains, foldAudit, domainsToVote, buildPrompt, parseVerdict, tally, parseName, majorityName, siteNameFrom, buildEntry, registerEntry,
 };
