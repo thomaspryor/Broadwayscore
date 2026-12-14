@@ -21,7 +21,7 @@
  */
 
 const { MAX_ATTEMPTS, decideLandRetry } = require('./land-retry-on-cancel');
-const { isMainRedBranch } = require('./land-main-red');
+const { isPriorityLaneBranch } = require('./land-main-red');
 
 const MAX_AGE_HOURS = 24;
 // Candidates a sweep inspects. Each costs one jobs read; only those still
@@ -51,7 +51,7 @@ function pickStrandedCandidates(cancelledRuns, { refs, now = Date.now(), maxAgeH
     .filter((r) => Date.parse(r.created_at) >= cutoff)
     .filter((r) => (r.run_attempt || 1) < maxAttempts)
     .filter((r) => tipOf(r.head_branch) && tipOf(r.head_branch) === r.head_sha)
-    .sort((a, b) => (isMainRedBranch(b.head_branch) - isMainRedBranch(a.head_branch)) || (Date.parse(a.created_at) - Date.parse(b.created_at)));
+    .sort((a, b) => (isPriorityLaneBranch(b.head_branch) - isPriorityLaneBranch(a.head_branch)) || (Date.parse(a.created_at) - Date.parse(b.created_at)));
 }
 
 /**

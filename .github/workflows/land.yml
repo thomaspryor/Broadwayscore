@@ -1397,7 +1397,8 @@ jobs:
           cap="${LAND_MUTEX_PARK_DEPTH:-4}"
           if [ "$LAND_MUTEX_DISABLED" = "true" ] || [ "$cap" = "0" ]; then echo "parking disabled; proceeding"; exit 0; fi
           lower="${BRANCH,,}"
-          case "$lower" in land/*main-red*) echo "main-red lane never parks; proceeding"; exit 0 ;; esac
+          # BRO-9336: the priority lane (scripts/lib/land-main-red.js isPriorityLaneBranch) never parks either.
+          case "$lower" in land/*main-red*|land/opening-night-fix-*|land/plan-only-*|land/pending-fix-*) echo "priority lane never parks; proceeding"; exit 0 ;; esac
           if ! queue=$(git ls-remote "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" 'refs/land-mutex/queue/*'); then
             echo "::warning::could not read the landing queue; proceeding to the in-runner wait"; exit 0
           fi
@@ -1581,6 +1582,7 @@ jobs:
           # build only when both sides changed build code) unless a file
           # changed on both sides; true restores the full re-check.
           LAND_SMALL_RECHECK_DISABLED: ${{ vars.LAND_SMALL_RECHECK_DISABLED }}
+          LAND_HOLD_CAP_MIN: ${{ vars.LAND_HOLD_CAP_MIN }}
           # BRO-6276: true sends merge trains back to the full re-check only.
           LAND_TRAIN_SMALL_RECHECK_DISABLED: ${{ vars.LAND_TRAIN_SMALL_RECHECK_DISABLED }}
           # BRO-5783: job-local stamp so the pre-push tsc (66-80s, run under the
@@ -1615,6 +1617,13 @@ jobs:
           started="${LAND_JOB_STARTED_AT:-}"
           case "$started" in ''|*[!0-9]*) echo "::warning::LAND_JOB_STARTED_AT missing, sizing the deadman from now (the 125 min job timeout still caps it)"; started=$(date +%s) ;; esac
           backstop=$(( 110 - ($(date +%s) - started) / 60 ))
+          # BRO-9336: bound the hold itself. This step starts when the lock is taken, so its wall time IS the
+          # lock hold; the job-start budget above let a hang hold the whole queue for up to 110 min when the
+          # run had not queued first. One attempt is at most ~50 min (merged-tree 30 + build 20), so 60 leaves
+          # room for it and no more. Repo variable LAND_HOLD_CAP_MIN overrides (0 = no cap).
+          cap="${LAND_HOLD_CAP_MIN:-60}"
+          case "$cap" in ''|*[!0-9]*) cap=60 ;; esac
+          [ "$cap" -gt 0 ] && [ "$backstop" -gt "$cap" ] && backstop=$cap
           [ "$backstop" -lt 10 ] && backstop=10
           # Under 50 min of backstop left means no room for a retry: deadline 0
           # refuses attempt 2 outright instead of starting one the kill cuts off.
@@ -1813,6 +1822,22 @@ jobs:
           node scripts/land-alert.js --branch "$BRANCH" --preexisting \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
+      - name: Release the landing mutex
+        # BRO-9336: BEFORE the ledger push. That push can stall for minutes on a
+        # git transport hang (run 49347926490: 3m47s with the lock held, close to
+        # the 5 min a cancelled run gets to finish its always() steps, so a
+        # cancel during it could skip the release). The push rebases onto main
+        # and only touches data/audit/ paths, which land.js treats as inert churn
+        # (land-gauntlet-optimizer SKIP_SAFE_RE), so it no longer needs the lock.
+        # always(): a failed or cancelled landing must not hold the queue (a lock
+        # that survives anyway is broken by the next waiter once this run reads
+        # completed).
+        if: always() && steps.admit.outcome == 'success'
+        env:
+          LAND_BRANCH: ${{ env.BRANCH }}
+        run: |
+          if [ -f scripts/land-mutex.js ]; then node scripts/land-mutex.js release; fi
+
       - name: Commit alert-router ledger changes
         continue-on-error: true # a failed push shows red but does not fail the job; was `|| echo` (BRO-4730)
         if: always() && steps.admit.outcome == 'success'
@@ -1829,23 +1854,18 @@ jobs:
           bash scripts/lib/git-add-existing.sh data/audit/alert-ledger.json data/audit/alert-digest-queue.json data/audit/alert-router-attempts.jsonl data/audit/landings.jsonl
           if ! git diff --staged --quiet; then
             git commit -m "data: alert-router ledger + landings record (land.yml) [skip ci]"
-            bash scripts/lib/push-with-retry.sh 5 main
+            # BRO-9336: bounded (the lock is already released above). A kill mid-rebase must not leave the
+            # worktree dirty for the steps after it.
+            if ! timeout -k 10 240 bash scripts/lib/push-with-retry.sh 5 main; then
+              echo "::warning::ledger push did not finish in 240s; cleaning up the worktree (the ledger rides the next landing's commit)"
+              git rebase --abort 2>/dev/null || true
+              git merge --abort 2>/dev/null || true
+              rm -f .git/index.lock
+              exit 1
+            fi
           else
             echo "No ledger changes to commit."
           fi
-
-      - name: Release the landing mutex
-        # After the ledger push above: that also pushes main, so it stays
-        # inside the lock instead of racing the next holder's fast-forward.
-        # Right after land.js: the ledger/alert steps below don't touch the
-        # fast-forward. always(): a failed or cancelled landing must not hold
-        # the queue (a lock that survives anyway is broken by the next waiter
-        # once this run reads completed).
-        if: always() && steps.admit.outcome == 'success'
-        env:
-          LAND_BRANCH: ${{ env.BRANCH }}
-        run: |
-          if [ -f scripts/land-mutex.js ]; then node scripts/land-mutex.js release; fi
 
       - name: Judge whether the landing needs a deploy dispatch (BRO-8919)
         # Skips the source=land dispatch only when every landed file is outside

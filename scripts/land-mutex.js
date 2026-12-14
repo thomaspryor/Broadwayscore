@@ -128,7 +128,7 @@ function deriveTip() {
 function acquire() {
   if (env.LAND_MUTEX_DISABLED === 'true') failOpen('LAND_MUTEX_DISABLED=true');
   try { deriveTip(); } catch { /* no tip: no train for this run, the old behavior */ }
-  const { isMainRedBranch } = require('./lib/land-main-red');
+  const { isPriorityLaneBranch } = require('./lib/land-main-red');
   const deadline = Date.now() + deadlineMin * 60000;
   const cache = new Map(); // ticket ref → {v, at}
   const liveness = (ref) => {
@@ -161,7 +161,7 @@ function acquire() {
     if (d.action === 'enqueue') {
       if (enqueueTries >= 3) failOpen('the remote refused the queue ticket 3 times', state);
       enqueueTries += 1;
-      const ticket = m.ticketName({ mainRed: isMainRedBranch(branch), enqueuedAt: Date.now(), runId: self.runId, attempt: self.attempt });
+      const ticket = m.ticketName({ mainRed: isPriorityLaneBranch(branch), enqueuedAt: Date.now(), runId: self.runId, attempt: self.attempt });
       const r = pushLeased(newTicketCommit(), ticket, '');
       log(r.ok ? `queued as ${ticket}` : `ticket push failed: ${r.out.split('\n').pop()}`);
       if (!r.ok) sleep(2000 * enqueueTries);

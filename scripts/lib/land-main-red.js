@@ -18,4 +18,13 @@
 
 const isMainRedBranch = (branch) => /^land\/.*main-red/i.test(branch || '');
 
-module.exports = { isMainRedBranch };
+// BRO-9336: the priority lane (queued first, re-run first by the sweep, never parked) is main-red
+// plus three explicit, anchored prefixes for work that cannot wait behind a code queue: opening-night
+// data fixes (land/opening-night-fix-*), plan-only data/pending-fixes lands (land/plan-only-*,
+// land/pending-fix-*). Anchored on purpose: a substring match would catch incidental names
+// (land/opening-night-guards-2026-09-29 is an ordinary code branch). land-train.js keeps its own
+// rules: a priority ticket (p=0) still means no train while it waits, as for main-red.
+const PRIORITY_LANE_RE = /^land\/(opening-night-fix|plan-only|pending-fix)-/i;
+const isPriorityLaneBranch = (branch) => isMainRedBranch(branch) || PRIORITY_LANE_RE.test(branch || '');
+
+module.exports = { isMainRedBranch, isPriorityLaneBranch, PRIORITY_LANE_RE };
