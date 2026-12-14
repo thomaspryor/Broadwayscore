@@ -75,8 +75,23 @@ test('a show already labeled Nonprofit is not a gap target even without nonprofi
 
 test('the script stamps a gap try before the call and re-queues shows cut by --max-shows', () => {
   const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
-  const stamp = src.indexOf('commercial.shows[slug].lastResearchedAt = new Date().toISOString();');
+  const stamp = src.indexOf('gapTries[slug] = new Date().toISOString();');
   const call = src.indexOf('const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);');
   assert.ok(stamp > 0 && stamp < call, 'gap try stamped before research starts, so a failed try is not retried daily');
   assert.match(src, /const cutQueued = targetSlugs\.slice\(MAX_SHOWS\)\.filter/);
+});
+
+test('a recent gap try (even a failed one) waits the recheck window like finished research', () => {
+  const shows = [show('tried'), show('fresh')];
+  const got = missingFigureTargets(shows, {}, {}, NOW, 14, { tried: '2026-12-13T06:00:00Z' }).map(g => g.slug);
+  assert.deepEqual(got, ['fresh']);
+  const later = missingFigureTargets(shows, {}, {}, NOW, 14, { tried: '2026-11-01T06:00:00Z' }).map(g => g.slug);
+  assert.deepEqual(later, ['fresh', 'tried']);
+});
+
+test('the workflow redispatch input runs the daily gaps scope', () => {
+  const wf = fs.readFileSync(new URL('../../.github/workflows/deep-research-commercial.yml', import.meta.url), 'utf8');
+  assert.match(wf, /^\s+redispatched\s*:\s*$/m);
+  assert.match(wf, /inputs\.redispatched \}\}" = "true" \]; then/);
+  assert.match(wf, /git-add-existing\.sh data\/commercial-gap-tries\.json/);
 });

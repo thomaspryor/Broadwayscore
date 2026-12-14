@@ -16,9 +16,13 @@ const GAP_STATUSES = new Set(['open', 'previews', 'upcoming', 'announced']);
  * @param {object} commShows commercial.json .shows
  * @param {object} pending commercial-pending-review.json .shows (a row waiting there is not re-researched)
  * @param {string} nowIso
+ * @param {number} [recheckDays]
+ * @param {object} [tries] slug -> ISO time of the last gap try (data/commercial-gap-tries.json), stamped before the
+ *   call so a failed or empty try also waits recheckDays. Kept apart from lastResearchedAt, which other code reads as
+ *   "research finished" (3-day catch-up queue, cost-anchor refresh).
  * @returns {{slug:string, missing:string[]}[]}
  */
-function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = GAP_RECHECK_DAYS) {
+function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = GAP_RECHECK_DAYS, tries = {}) {
   const now = Date.parse(nowIso);
   const out = [];
   for (const s of shows || []) {
@@ -30,7 +34,8 @@ function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = G
     if (!e || !Number.isFinite(e.capitalization)) missing.push('capitalization');
     if (!e || !Number.isFinite(e.weeklyRunningCost)) missing.push('weeklyRunningCost');
     if (!missing.length) continue;
-    const last = e && e.lastResearchedAt ? Date.parse(e.lastResearchedAt) : NaN;
+    const times = [e && e.lastResearchedAt, (tries || {})[s.slug]].map(t => (t ? Date.parse(t) : NaN)).filter(Number.isFinite);
+    const last = times.length ? Math.max(...times) : NaN;
     if (Number.isFinite(last) && now - last < recheckDays * 86400000) continue;
     out.push({ slug: s.slug, missing, last: Number.isFinite(last) ? last : 0, starts: s.openingDate || s.previewsStartDate || '9999' });
   }

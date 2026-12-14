@@ -34,7 +34,7 @@ const path = require('path');
 const { normalizeSources } = require('./lib/commercial-sources');
 const { createRunBudget } = require('./lib/run-budget');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
-const { missingFigureTargets } = require('./lib/commercial-gap-targets');
+const { missingFigureTargets, GAP_RECHECK_DAYS } = require('./lib/commercial-gap-targets');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
 const { rejectedClaimSource: rejectedClaimSourceIn, rejectedClaimEvidence, designationOnlyClaim } = require('./lib/commercial-claim-triage');
@@ -69,6 +69,7 @@ function rejectedEvidence(slug, entry) {
 }
 const COST_LOG_PATH = path.join(DATA_DIR, 'deep-research-cost-log.json');
 const PROGRESS_PATH = path.join(DATA_DIR, 'deep-research-progress.json');
+const GAP_TRIES_PATH = path.join(DATA_DIR, 'commercial-gap-tries.json'); // --gaps try times (BRO-9171)
 const SPEND_PATH = path.join(DATA_DIR, 'commercial-research-spend.json');
 const QUEUE_PATH = path.join(DATA_DIR, 'commercial-research-queue.json');
 
@@ -613,7 +614,9 @@ async function main() {
   // Gap targets are re-researched every GAP_RECHECK_DAYS while a figure is still missing, so the 3-attempt
   // give-up cap does not apply to them (it had stopped 11 of 11 running shows after cheaper-model tries,
   // run 49307914677). With --shows, --gaps lifts the cap only for named shows that are gap targets.
-  const gapSlugSet = new Set(GAPS ? missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString()).map(g => g.slug) : []);
+  let gapTries = {};
+  try { gapTries = JSON.parse(fs.readFileSync(GAP_TRIES_PATH, 'utf8')).tries || {}; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  const gapSlugSet = new Set(GAPS ? missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString(), GAP_RECHECK_DAYS, gapTries).map(g => g.slug) : []);
   if (SHOW_LIST) {
     targetSlugs = [...new Set(SHOW_LIST.map(toSlug))];
   } else if (GAPS) {
@@ -742,6 +745,17 @@ async function main() {
 
   // Limit to max shows. Queued shows cut by the limit go back on the queue (it was cleared above), so a small
   // daily run (--gaps --queue --max-shows=1) does not drop the rest of a queue burst.
+  // Shows finished earlier in this 48h batch are skipped in the loop below; drop them first in --gaps mode so
+  // they do not take the run's only slot (same expiry rule as the progress load below).
+  if (GAPS) {
+    try {
+      const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
+      const anchor = p.startedAt || p.lastRunAt;
+      if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(p.completed)) {
+        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !p.completed.includes(s));
+      }
+    } catch (e) { /* no progress file: nothing done this batch */ }
+  }
   const cutQueued = targetSlugs.slice(MAX_SHOWS).filter(s => queuedSlugs.includes(s));
   targetSlugs = targetSlugs.slice(0, MAX_SHOWS);
   if (cutQueued.length && !DRY_RUN) {
@@ -880,10 +894,10 @@ async function main() {
 
     // A gap target has no attempt cap, so stamp the try before the call: a timeout, an unparseable answer or an
     // error then moves it behind the other gap shows for GAP_RECHECK_DAYS instead of being retried every day.
+    // Its own file, never commercial.json: no placeholder record, and lastResearchedAt keeps meaning "finished".
     if (!DRY_RUN && !OUT_PATH && gapSlugSet.has(slug)) {
-      if (!commercial.shows[slug]) commercial.shows[slug] = { designation: 'TBD' };
-      commercial.shows[slug].lastResearchedAt = new Date().toISOString();
-      saveCommercial(commercial);
+      gapTries[slug] = new Date().toISOString();
+      fs.writeFileSync(GAP_TRIES_PATH, JSON.stringify({ tries: gapTries }, null, 2) + '\n');
     }
 
     const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);

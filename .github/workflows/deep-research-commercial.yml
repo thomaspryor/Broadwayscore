@@ -47,6 +47,11 @@ on:
         required: false
         type: number
         default: 70
+      redispatched:
+        description: 'Set by check-cron-health self-heal: run the daily gaps scope, not the manual default'
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       time_budget_min:
@@ -125,9 +130,10 @@ jobs:
         run: |
           ARGS=""
           INPUT_SHOWS="${INPUT_SHOWS}"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$INPUT_SHOWS" ]; then
+          if { [ "${{ github.event_name }}" = "schedule" ] && [ -z "$INPUT_SHOWS" ]; } || [ "${{ inputs.redispatched }}" = "true" ]; then
             # This workflow's own cron (inputs empty). A workflow_call from a scheduled caller also sees
             # event_name=schedule but always passes shows (default all-tbd), so it skips this branch.
+            # check-cron-health's self-heal redispatch passes redispatched=true to get this same scope.
             # Set every limit here, never via the || defaults below.
             echo "Running: node scripts/deep-research-commercial.js --gaps --queue --max-shows=1 --budget=2.5 --time-budget-min=40"
             node scripts/deep-research-commercial.js --gaps --queue --max-shows=1 --budget=2.5 --time-budget-min=40
@@ -181,7 +187,7 @@ jobs:
         run: |
           # commercial.json is gitignored (core data); push-core-data syncs it to the private repo.
           git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows (BRO-5043)
-          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/deep-research-cost-log.json data/deep-research-progress.json data/commercial-research-spend.json data/commercial-research-queue.json
+          bash scripts/lib/git-add-existing.sh data/commercial-gap-tries.json data/commercial-pending-review.json data/deep-research-cost-log.json data/deep-research-progress.json data/commercial-research-spend.json data/commercial-research-queue.json
 
           if git diff --staged --quiet; then
             echo "No pending results to commit"
