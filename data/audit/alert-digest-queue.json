@@ -416,5 +416,19 @@
     "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
     "fields": [],
     "queuedAt": "2026-12-14T00:22:27.155Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8902",
+    "title": "Watchdog parked #linear:BRO-8902 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Make the existing opening-night automation freeze automatic and safe (no more pausing jobs by hand)\" was claimed for redispatch at 2026-12-14T00:05:51.949Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8902), then re-arm with node scripts/linear-next.js --id BRO-8902 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T00:21:18.689Z"
   }
 ]
