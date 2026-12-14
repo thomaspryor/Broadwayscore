@@ -48,7 +48,7 @@ async function main() {
     // in_progress first: the uploading check needs those even when a burst queues 40+ runs.
     const older = runs.filter((r) => r.id < selfRunId).sort((a, b) => (a.status === 'in_progress' ? 0 : 1) - (b.status === 'in_progress' ? 0 : 1)).slice(0, MAX_JOB_LOOKUPS);
     for (const r of older) jobsByRun[r.id] = api(`repos/${repo}/actions/runs/${r.id}/jobs?per_page=30`).jobs;
-    coalesce = decide({ selfRunId, selfBranch: process.env.GITHUB_REF_NAME, runs, jobsByRun });
+    coalesce = decide({ selfRunId, selfBranch: process.env.GITHUB_REF_NAME, selfUrgent: process.env.GATE_URGENT === 'true', runs, jobsByRun });
     console.log(`[coalesce] self=${selfRunId} cancel=[${coalesce.cancel}] kept=${JSON.stringify(coalesce.kept)}`);
   } catch (e) {
     console.log(`::warning::[coalesce] fail-open, nothing cancelled: ${String(e.message).split('\n')[0]}`);

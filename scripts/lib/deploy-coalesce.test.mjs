@@ -184,3 +184,28 @@ test('BRO-9194: gate passes its SHA and compares commit ancestry', () => {
   assert.match(g, /compare\/\$\{key\}/);
   assert.match(g, /isAncestor,/);
 });
+
+// BRO-9351: a routine run must not cancel an older urgent run (2026-12-14: land run cancelled urgent run mid-Build).
+test('BRO-9351: routine self keeps older urgent and lane runs; urgent self still supersedes them', () => {
+  const runs = [run(1, { display_title: 'Deploy to Vercel (urgent)' }), run(2, { display_title: 'Deploy to Vercel (lane press-night)' }), run(3)];
+  const jobsByRun = { 1: jobs('pending'), 2: jobs('pending'), 3: jobs('pending') };
+  assert.deepEqual(decide({ selfRunId: 20, selfUrgent: false, runs, jobsByRun }).cancel, [3]);
+  assert.deepEqual(decide({ selfRunId: 20, selfUrgent: true, runs, jobsByRun }).cancel, [1, 2, 3]);
+});
+
+test('BRO-9351: workflow marks urgent runs in run-name, gate passes selfUrgent, should-deploy collapses stacked dispatches by class', () => {
+  const y = readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
+  assert.match(y, /run-name:.*Deploy to Vercel \(urgent\)/);
+  assert.match(readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8'), /selfUrgent: process\.env\.GATE_URGENT === 'true'/);
+  const gate = y.slice(y.indexOf('  should-deploy:'), y.indexOf('  deploy:\n'));
+  assert.match(gate, /concurrency:[\s\S]*group: \$\{\{[^\n]*deploy-gate-/);
+  assert.match(gate, /cancel-in-progress: false/);
+  assert.match(gate, /deploy-gate-urgent/);
+  assert.match(gate, /deploy-gate-routine/);
+  assert.match(gate, /deploy-gate-prewarm-\{0\}/);
+  // One source list for marker + group: must equal the gate's URGENT_SOURCES.
+  const { URGENT_SOURCES } = require('./should-deploy-gate.js');
+  const lists = [...y.matchAll(/fromJSON\('(\[[^']*\])'\)/g)].map((m) => JSON.parse(m[1]));
+  assert.equal(lists.length, 2, 'run-name + should-deploy group each carry the list');
+  for (const l of lists) assert.deepEqual(l, URGENT_SOURCES);
+});
