@@ -21,6 +21,16 @@ test('land.yml measures bundle size before landing', () => {
   assert.match(block, /check-bundle-size\.js --ci/);
   assert.match(block, /bundle-size-relevant-paths\.js --base/);
   assert.ok(i > land.indexOf('name: Run the gauntlet on the rebased branch'));
+  // BRO-9319: off the Checks critical path. It runs in the parallel e2e-local
+  // job, after every E2E step (its own build must not touch the judged tree),
+  // and never in the Checks job, where it added ~6 min to every site landing.
+  const e2e = land.indexOf('\n  e2e-local:\n');
+  const landJob = land.indexOf('\n  land:\n');
+  assert.ok(e2e > 0 && landJob > e2e, 'land.yml lost its e2e-local or land job');
+  assert.ok(i > e2e && i < landJob, 'bundle-size step must live in the e2e-local job');
+  assert.ok(i > land.indexOf('name: Keep the E2E report'), 'bundle-size step must run after the E2E steps');
+  assert.equal(land.split('name: Check bundle size before landing').length, 2, 'exactly one bundle-size step');
+  assert.match(block, /HEAD is not the rebased tip/);
 });
 
 test('check-performance.yml paths: equals the shared relevance list', () => {
