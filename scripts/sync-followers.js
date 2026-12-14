@@ -188,7 +188,7 @@ async function fetchRecentlyWelcomed(resendApiKey, sinceMs, subjectPrefix) {
     after = last.id;
     await delay(300);
   }
-  return out;
+  throw new Error('Resend send log longer than 100 pages in the window: raise the cap');
 }
 
 /**
