@@ -1,45 +1,5 @@
 [
   {
-    "startedAt": "2026-12-12T20:52:21.099Z",
-    "completedAt": "2026-12-12T20:52:26.868Z",
-    "totalReviews": 25,
-    "processed": 1,
-    "skipped": 24,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 7542,
-      "output": 344,
-      "cacheRead": 3807,
-      "cacheWrite": 0,
-      "total": 17357
-    },
-    "costUsd": 0.0141767,
-    "runId": "49024590666",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-11T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-12T20:57:23.089Z",
-    "completedAt": "2026-12-12T20:57:23.129Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "49024590666",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-11T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-12T21:47:00.659Z",
     "completedAt": "2026-12-12T21:47:00.661Z",
     "totalReviews": 0,
@@ -448843,6 +448803,52 @@
     },
     "costUsd": 0,
     "runId": "49255252011",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T10:10:05.099Z",
+    "completedAt": "2026-12-14T10:13:29.324Z",
+    "totalReviews": 89002,
+    "processed": 9,
+    "skipped": 88991,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 56005,
+      "output": 2978,
+      "cacheRead": 26604,
+      "cacheWrite": 11331,
+      "total": 144506
+    },
+    "costUsd": 0.06948212499999999,
+    "runId": "49261186880",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T10:13:51.577Z",
+    "completedAt": "2026-12-14T10:16:28.087Z",
+    "totalReviews": 14,
+    "processed": 14,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 34314,
+      "output": 3175,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 37489
+    },
+    "costUsd": 0.033355499999999996,
+    "runId": "49261186880",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-13T00:00:00.000Z"
