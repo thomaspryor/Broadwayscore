@@ -1,27 +1,66 @@
 {
-  "lastRun": "2026-12-14T00:07:55.607Z",
+  "lastRun": "2026-12-14T13:48:46.861Z",
   "shows": [
     {
-      "showId": "pictures-from-home-regional-2026",
-      "query": "\"Pictures from Home\" review Mill Valley",
-      "candidates": 5,
+      "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
+      "query": "\"A CHRISTMAS CAROL A Musical Ghost Story\" review Beverly",
+      "candidates": 3,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.theatreinboston.com/a-christmas-carol-a-musical-ghost-story/2445/",
+          "domain": "theatreinboston.com",
+          "title": "A Christmas Carol A Musical Ghost Story - Theatre In Boston"
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "mexodus-regional-2026",
+      "query": "\"Mexodus\" review Cambridge",
+      "candidates": 3,
       "ingested": [
         {
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/marin-pictures-from-home-review-22241436.php",
-          "outletId": "san-francisco-chronicle",
+          "url": "https://www.bostonglobe.com/2026/12/10/arts/mexodus-american-repertory-theater/",
+          "outletId": "boston-globe",
           "action": "new"
         }
       ],
       "newOutletCandidates": [
         {
-          "url": "https://www.marintheatre.org/show-details/pictures-from-home",
-          "domain": "marintheatre.org",
-          "title": "Pictures From Home - Marin Theatre"
+          "url": "https://trapezeonline.com/review-mexodus-innovates-in-song-and-story",
+          "domain": "trapezeonline.com",
+          "title": "Review: “Mexodus” innovates in song and story - The Trapeze"
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "charles-dickens-a-christmas-carol-regional-2026",
+      "query": "\"Charles Dickens’ “A Christmas Carol”\" review Boston",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026",
+      "query": "\"A Christmas Carol\" review San Diego",
+      "candidates": 4,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/CygnetTheatre/videos/while-san-diego-weather-might-be-frightful-a-christmas-carol-is-delightful-and-d/2337002827079372/",
+          "domain": "facebook.com",
+          "title": "A Christmas Carol at Cygnet Theatre: Classic Holiday Experience in ..."
         },
         {
-          "url": "https://frontrowreview.com/pictures-from-home-authenticity-vs-conformity",
-          "domain": "frontrowreview.com",
-          "title": "\"PICTURES FROM HOME\": Authenticity vs Conformity"
+          "url": "https://broadwayscorecard.com/show/a-christmas-carol-regional-2026",
+          "domain": "broadwayscorecard.com",
+          "title": "A Christmas Carol (2026) Reviews in a regional production"
         }
       ],
       "skippedExisting": 0,
@@ -29,89 +68,317 @@
       "skippedNotReview": 2
     },
     {
-      "showId": "as-you-like-it-marin-regional-2026",
-      "query": "\"As You Like It\" review San Rafael",
+      "showId": "cygnets-a-magical-holiday-regional-2026",
+      "query": "\"Cygnet's A Magical Holiday\" review San Diego",
       "candidates": 0,
       "ingested": [],
       "newOutletCandidates": []
     },
     {
-      "showId": "the-fre-regional-2026",
-      "query": "\"The Fre\" review Oakland",
-      "candidates": 0,
-      "ingested": [],
-      "newOutletCandidates": []
-    },
-    {
-      "showId": "absolutely-science-fiction-regional-2026",
-      "query": "\"Absolutely Science Fiction!\" review San Francisco",
-      "candidates": 1,
+      "showId": "frozen-regional-2026",
+      "query": "\"Frozen\" review Norwell",
+      "candidates": 3,
       "ingested": [
         {
-          "url": "https://localnewsmatters.org/2026/06/29/review-word-for-word-troupe-makes-magic-in-absolutely-science-fiction/",
-          "outletId": "localnewsmatters",
+          "url": "https://www.broadwayworld.com/boston/article/FROZEN-to-Make-Area-Premiere-at-The-Company-Theatre-in-Norwell-This-Holiday-Season-20261117",
+          "outletId": "broadwayworld",
           "action": "new"
         }
       ],
       "newOutletCandidates": [],
       "skippedExisting": 0,
       "skippedUnregistered": 0,
-      "skippedNotReview": 0
+      "skippedNotReview": 2
     },
     {
-      "showId": "the-prince-regional-2026",
-      "query": "\"The Prince\" review Berkeley",
+      "showId": "body-language-regional-2026",
+      "query": "\"Body Language\" review Bethesda",
+      "candidates": 5,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://lareviewofbooks.org/article/meg-howrey-body-language-sisters-mother-alzheimers-care/",
+          "domain": "lareviewofbooks.org",
+          "title": "The Magic of Sisterhood | Los Angeles Review of Books"
+        },
+        {
+          "url": "https://www.kirkusreviews.com/book-reviews/meg-howrey/body-language-4",
+          "domain": "kirkusreviews.com",
+          "title": "BODY LANGUAGE - Kirkus Reviews"
+        }
+      ],
+      "skippedExisting": 1,
+      "skippedUnregistered": 2,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "not-exactly-a-nun-regional-2026",
+      "query": "\"Not Exactly a Nun\" review Washington",
+      "candidates": 4,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://theatrewashington.org/events/not-exactly-nun",
+          "domain": "theatrewashington.org",
+          "title": "Not Exactly a Nun - Theatre Washington"
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "falsettos-regional-2026",
+      "query": "\"Falsettos\" review Burbank",
       "candidates": 0,
       "ingested": [],
       "newOutletCandidates": []
     },
     {
-      "showId": "iphigenia-in-splott-regional-2026",
-      "query": "\"Iphigenia in Splott\" review Berkeley",
+      "showId": "carmen-regional-2026",
+      "query": "\"Carmen\" review Los Angeles",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "death-and-the-maiden-regional-2026",
+      "query": "\"Death and the Maiden\" review Santa Monica",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "a-christmas-story-regional-2026",
+      "query": "\"A Christmas Story\" review San Diego",
+      "candidates": 4,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/sandiegomusicaltheatre/posts/meet-shayan-and-steve-our-ralphies-of-a-christmas-story-join-us-as-we-look-back/1761455339321569/",
+          "domain": "facebook.com",
+          "title": "Meet Shayan and Steve, our Ralphies of “A Christmas Story”! Join ..."
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
+      "query": "\"Dr. Seuss's How the Grinch Stole Christmas!\" review San Diego",
       "candidates": 3,
       "ingested": [
         {
-          "url": "https://localnewsmatters.org/2026/08/03/review-an-affecting-transformation-great-acting-fuel-shotgun-players-iphigenia-in-splott/",
-          "outletId": "localnewsmatters",
+          "url": "https://stageraw.com/how-the-grinch-stole-christmas",
+          "outletId": "stage-raw",
           "action": "new"
         }
       ],
       "newOutletCandidates": [],
-      "skippedExisting": 1,
+      "skippedExisting": 0,
       "skippedUnregistered": 0,
       "skippedNotReview": 1
     },
     {
-      "showId": "african-stew-regional-2026",
-      "query": "\"African Stew\" review San Francisco",
-      "candidates": 3,
+      "showId": "ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+      "query": "\"Ebenezer Scrooge's BIG San Diego Christmas Show\" review San Diego",
+      "candidates": 2,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/BalboaPark/posts/heres-what-audiences-are-saying-about-ebenezer-scrooges-big-san-diego-christmas/1581980500627645/",
+          "domain": "facebook.com",
+          "title": "Ebenezer Scrooge's Big San Diego Christmas Show reviews"
+        },
+        {
+          "url": "https://www.theoldglobe.org/pdp/26-season/ebenezer-scrooges-big-san-diego-christmas-show-2026/",
+          "domain": "theoldglobe.org",
+          "title": "Ebenezer Scrooge's BIG San Diego Christmas Show - The Old Globe"
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 2,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "fargo-north-of-normal-regional-2026",
+      "query": "\"Fargo North of Normal\" review Coronado",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "lambs-festival-of-christmas-regional-2026",
+      "query": "\"Lamb's Festival of Christmas\" review Coronado",
+      "candidates": 4,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/LambsPlayers/posts/lambs-47th-festival-of-christmas-is-a-perfect-holiday-treat-this-years-show-by-k/1590288759811406/",
+          "domain": "facebook.com",
+          "title": "Lamb's 47th festival of christmas in coronado - Facebook"
+        },
+        {
+          "url": "https://coronadotimes.com/news/2026/11/30/lambs-festival-of-christmas-2026-fargo-north-of-normal/",
+          "domain": "coronadotimes.com",
+          "title": "Lamb's Festival of Christmas 2026: \"Fargo North of Normal\""
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 2,
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "query": "\"It’s a Wonderful Life: A Live Radio Play\" review Stoneham",
+      "candidates": 1,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/greaterbostonstage/posts/a-four-star-review-for-its-a-wonderful-life-from-metrmagcom/1642328964578328/",
+          "domain": "facebook.com",
+          "title": "It's a wonderful life review at greater boston stage company"
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
+      "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review Chelsea",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "clue-regional-2026",
+      "query": "\"Clue\" review San Jose",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "query": "\"A Christmas Carol\" review Olney",
+      "candidates": 4,
       "ingested": [],
       "newOutletCandidates": [],
       "skippedExisting": 1,
       "skippedUnregistered": 0,
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "an-irish-carol-regional-2026",
+      "query": "\"An Irish Carol\" review Washington",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "the-tall-girls-regional-2026",
+      "query": "\"The Tall Girls\" review Tysons",
+      "candidates": 3,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.ffxnow.com/2026/12/01/1st-stage-presents-the-tall-girls-a-spirited-story-of-1930s-girls-basketball-sts1/",
+          "domain": "ffxnow.com",
+          "title": "1st Stage Presents THE TALL GIRLS, A Spirited Story Of 1930s Girls ..."
+        }
+      ],
+      "skippedExisting": 1,
+      "skippedUnregistered": 1,
       "skippedNotReview": 1
     },
     {
-      "showId": "manning-regional-2026",
-      "query": "\"Manning\" review San Francisco",
+      "showId": "tropical-secrets-regional-2026",
+      "query": "\"Tropical Secrets\" review Washington",
       "candidates": 4,
       "ingested": [
         {
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/manning-crowded-fire-review-22404780.php",
-          "outletId": "san-francisco-chronicle",
+          "url": "https://dctheaterarts.org/2026/11/15/theater-j-brings-tropical-secrets-to-life-on-stage/",
+          "outletId": "dc-theater-arts",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [],
+      "skippedExisting": 0,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 3
+    },
+    {
+      "showId": "the-death-of-meyerhold-regional-2026",
+      "query": "\"The Death of Meyerhold\" review Berkeley",
+      "candidates": 2,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://northbaystageandscreen.com/2026/12/07/review-the-death-of-meyerhold-in-berkeley/",
+          "domain": "northbaystageandscreen.com",
+          "title": "Review: “The Death of Meyerhold” in Berkeley"
+        }
+      ],
+      "skippedExisting": 1,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "a-very-scrumpy-holiday-carol-regional-2026",
+      "query": "\"A Very Scrumpy Holiday Carol\" review San Francisco",
+      "candidates": 4,
+      "ingested": [
+        {
+          "url": "https://www.broadwayworld.com/san-francisco/article/THE-JEWELRY-BOX-A-VERY-SCRUMPY-HOLIDAY-CAROL-and-FOOL-LA-LA-WHIMSICAL-to-Play-The-Marsh-in-San-Francisco-and-Berkeley-20261118",
+          "outletId": "broadwayworld",
           "action": "new"
         }
       ],
       "newOutletCandidates": [
         {
-          "url": "https://www.facebook.com/crowdedfiretheater/videos/reviews-are-in-and-manning-is-a-must-see-come-see-what-the-san-francisco-chronic/28339206072373922/",
+          "url": "https://www.facebook.com/eastbaytimes/posts/a-very-scrumpy-holiday-carol-playing-december-at-the-marsh-is-inspired-by-a-fami/1756779303115399/",
           "domain": "facebook.com",
-          "title": "Reviews are in and MANNING is a must-see! Come see ... - Facebook"
+          "title": "'A Very Scrumpy Holiday Carol,' playing December at The Marsh, is ..."
         }
       ],
       "skippedExisting": 0,
       "skippedUnregistered": 1,
-      "skippedNotReview": 1
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "rent-san-regional-2026",
+      "query": "\"Rent\" review San Francisco",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "measure-for-measure-live-regional-2026",
+      "query": "\"Measure for Measure\" review Berkeley",
+      "candidates": 1,
+      "ingested": [],
+      "newOutletCandidates": [],
+      "skippedExisting": 1,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "alice-formerly-of-wonderland-regional-2026",
+      "query": "\"Alice, Formerly of Wonderland\" review Palo Alto",
+      "candidates": 0,
+      "ingested": [],
+      "newOutletCandidates": []
+    },
+    {
+      "showId": "a-midsummer-nights-dream-harman-regional-2026",
+      "query": "\"A Midsummer Night's Dream\" review Washington",
+      "candidates": 1,
+      "ingested": [],
+      "newOutletCandidates": [],
+      "skippedExisting": 1,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 0
     }
   ]
 }
