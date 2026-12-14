@@ -10,8 +10,8 @@ const NOW = new Date('2026-12-14T12:00:00Z');
 const base = { sendFrom: '2026-12-13T00:00:00Z', now: NOW, welcomed: new Set(), accountEmails: new Set() };
 const sub = (email, extra = {}) => ({ email, source: 'footer', _date: '2026-12-14T10:00:00Z', ...extra });
 
-test('off by default: nobody is welcomed while the switch is null', () => {
-  assert.equal(lw.LIST_WELCOME_SEND_FROM, null);
+test('switch: on from Tom\'s yes (Dec 14) with no backfill; null turns it off', () => {
+  assert.ok(Date.parse(lw.LIST_WELCOME_SEND_FROM) >= Date.parse('2026-12-14T15:28:00Z'), 'no sign-up before Tom\'s yes is welcomed');
   assert.deepEqual(lw.planListWelcomes({ ...base, sendFrom: null, submissions: [sub('a@gmail.com')], onList: new Set(['a@gmail.com']) }), []);
 });
 
