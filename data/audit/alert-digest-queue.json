@@ -1252,5 +1252,32 @@
       }
     ],
     "queuedAt": "2026-12-14T15:37:28.732Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-14T15:48:44.088716+00:00",
+    "title": "Feedback: 1 submission(s), all handled automatically",
+    "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nSpring Awakening — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"It says on this site it opens the 17th of december but it opened yesterday and reviews are out: https://www.broadwayworld.com/article/Review-Roundup-SPRING-AWAKENING-Returns-Off-Broadway-20261214 \"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1244",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49326532211",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-14T15:52:25.856Z"
   }
 ]
