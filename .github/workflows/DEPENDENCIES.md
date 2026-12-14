@@ -352,7 +352,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | Secret | Used by (cross-repo writers) |
 |---|---|
 | `ALERT_TOKEN_SECRET` | 1 cross-repo writers (of 2 workflows using it): `data-health-check.yml` |
-| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 74 workflows using it) |
+| `ANTHROPIC_API_KEY` | 45 cross-repo writers (of 75 workflows using it) |
 | `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
@@ -382,7 +382,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID` | 2 cross-repo writers (of 3 workflows using it): `opening-night-broadcast.yml`, `sync-followers.yml` |
 | `FT_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
-| `GEMINI_API_KEY` | 34 cross-repo writers (of 54 workflows using it) |
+| `GEMINI_API_KEY` | 35 cross-repo writers (of 55 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
 | `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
 | `GITHUB_TOKEN` | 102 cross-repo writers (of 160 workflows using it) |
@@ -411,7 +411,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 39 cross-repo writers (of 62 workflows using it) |
+| `OPENAI_API_KEY` | 40 cross-repo writers (of 63 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 75 cross-repo writers (of 165 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 17 workflows using it): `data-health-check.yml` |
