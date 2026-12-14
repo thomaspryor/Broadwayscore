@@ -1,21 +1,68 @@
 {
-  "processed": [],
-  "failed": [
-    "big-apple-circus-off-broadway-2026/theater-life--unknown.json"
+  "processed": [
+    "miss-julie-off-broadway-2026/theater-life--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/the-100-word-review--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "big-apple-circus-off-broadway-2026/theater-life--unknown.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
   ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "miss-julie-off-broadway-2026/theater-life--unknown.json",
+      "a-view-from-the-bridge-off-broadway-2026/the-100-word-review--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+      "big-apple-circus-off-broadway-2026/theater-life--unknown.json"
+    ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json"
+    ],
     "scrapingbee": [],
-    "brightdata": [],
+    "brightdata": [
+      "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
+    ],
     "archiveToday": [],
-    "archive": []
+    "archive": [
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
+    ]
   },
-  "startTime": "2026-12-14T16:23:12.093Z",
-  "lastProcessed": "big-apple-circus-off-broadway-2026/theater-life--unknown.json",
-  "log": []
+  "startTime": "2026-12-14T16:22:13.338Z",
+  "lastProcessed": "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-14T16:27:41.604Z",
+      "event": "bb-session",
+      "session": "b238ff8a",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ],
+  "recoveredAfterFailure": [
+    "miss-julie-off-broadway-2026/theater-life--unknown.json"
+  ]
 }
