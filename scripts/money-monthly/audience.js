@@ -9,7 +9,13 @@ const norm = (e) => String(e || '').trim().toLowerCase();
 function planAudienceSync({ signups, general, existing }) {
   // BRO-6309: rows with unsubscribed_at are never added, and are flagged unsubscribed if already in the audience.
   const unsub = new Set((signups || []).filter((r) => r && r.unsubscribed_at).map((r) => norm(r.email)));
-  const toUnsubscribe = (existing || []).filter((c) => c && c.id && !c.unsubscribed && unsub.has(norm(c.email || c)));
+  // BRO-9315: General readers get the monthly through General, never the money list, so a money
+  // unsubscribe must reach them too (it is a money-topic opt-out only, never a global unsubscribe).
+  const byId = new Map();
+  for (const c of [...(existing || []), ...(general || [])]) {
+    if (c && c.id && !c.unsubscribed && unsub.has(norm(c.email || c))) byId.set(c.id, c);
+  }
+  const toUnsubscribe = [...byId.values()];
   const generalSet = new Set((general || []).map((c) => norm(c.email || c)));
   const existingSet = new Set((existing || []).map((c) => norm(c.email || c)));
   const seen = new Set();

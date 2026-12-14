@@ -19,7 +19,11 @@ export async function POST(req: NextRequest) {
   if (!c) return new NextResponse('Unavailable', { status: 503 });
   try {
     const out = await change(c, who.email, { type: 'set_topic', topic, on: false });
-    if ('error' in out && out.error !== 'bad-topic') return new NextResponse('Unavailable', { status: 502 });
+    // Not a contact, not on that list, or already off: nothing to stop, and a 5xx would make
+    // mail apps retry forever. Only a failed write is a 502.
+    if ('error' in out && !['bad-topic', 'not-found', 'unsubscribed'].includes(String(out.error))) {
+      return new NextResponse('Unavailable', { status: 502 });
+    }
     console.log(`[email-prefs] one-click ${topic}`);
     return new NextResponse(null, { status: 200 });
   } catch (err) {

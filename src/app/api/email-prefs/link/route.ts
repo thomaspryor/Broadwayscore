@@ -9,9 +9,21 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const COOLDOWN_MS = 10 * 60 * 1000;
+// Every answer takes at least this long, so response time does not tell a
+// stranger whether an address is on a list (a lookup alone is ~0.3s, a send ~1s).
+const MIN_ANSWER_MS = 2500;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const FROM = 'Broadway Scorecard <updates@broadwayscorecard.com>';
 
 export async function POST(req: NextRequest) {
+  const started = Date.now();
+  const res = await handle(req);
+  const wait = MIN_ANSWER_MS - (Date.now() - started);
+  if (wait > 0) await sleep(wait);
+  return res;
+}
+
+async function handle(req: NextRequest) {
   let body: { email?: string };
   try { body = await req.json(); } catch { return json({ ok: false, reason: 'bad-request' }, 400); }
   const email = token.normalizeEmail(body.email || '');

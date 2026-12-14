@@ -75,8 +75,8 @@ function unsignedMoneyLinkAllowed(nowMs = Date.now()) {
 /** Signed Profitability Scorecard unsubscribe link (money welcome email, one-click header). */
 function moneyUnsubscribeUrl(email, key, origin = SITE) {
   const e = normalizeEmail(email);
-  const t = key ? `&t=${tokenFor(e, key)}` : '';
-  return `${origin}/api/unsubscribe?list=money&email=${encodeURIComponent(e)}${t}`;
+  // tokenFor throws without a key: an unsigned link would stop working after the grace date.
+  return `${origin}/api/unsubscribe?list=money&email=${encodeURIComponent(e)}&t=${tokenFor(e, key)}`;
 }
 
 /** Settings page link for one reader (transactional sends, where we know the address). */

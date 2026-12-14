@@ -162,3 +162,33 @@ test('stateAfter: the page shows the plan just applied, without re-reading Resen
   const u = prefs.stateAfter(s, prefs.planChange(s, { type: 'unsubscribe_all' }));
   assert.equal(u.unsubscribed, true);
 });
+
+// Review findings (ship-check, Dec 14).
+test('resume when not paused changes nothing (stale tab after the daily job resumed them)', () => {
+  const s = state({ topics: optOut('bw_opening') });
+  assert.deepEqual(prefs.planChange(s, { type: 'resume' }), { topics: {} });
+});
+
+test('pause with everything already off resumes to everything off', () => {
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const allOff = state({ topics: optOut('bw_weekly', 'bw_opening', 'show_updates') });
+  const p = prefs.planChange(allOff, { type: 'pause' }, now);
+  assert.ok(p.properties.paused_topics, 'stores a non-empty marker');
+  const paused = state({ contact: { properties: asResend({ paused_until: '2027-01-13', paused_topics: p.properties.paused_topics }) }, topics: optOut('bw_weekly', 'bw_opening', 'show_updates') });
+  const r = prefs.planChange(paused, { type: 'resume' });
+  assert.ok(Object.values(r.topics).every((v) => v === false), JSON.stringify(r.topics));
+});
+
+test('unsubscribe from everything also stamps the Profitability sign-up', () => {
+  const s = state({ segs: [SEG.broadway, SEG.money] });
+  assert.equal(prefs.planChange(s, { type: 'unsubscribe_all' }).money, 'stamp');
+  assert.equal(prefs.planChange(state(), { type: 'unsubscribe_all' }).money, undefined);
+});
+
+test('a write that 404s throws; a read that 404s means absent', async () => {
+  const fetchImpl = async () => new Response('{"message":"not found"}', { status: 404 });
+  const c = prefs.createPrefsClient({ apiKey: 'k', fetchImpl });
+  assert.equal(await c.req('GET', '/contacts/x'), null);
+  await assert.rejects(() => c.req('PATCH', '/contacts/x', {}));
+  await assert.rejects(() => c.req('POST', '/contacts/x/segments/y'));
+});

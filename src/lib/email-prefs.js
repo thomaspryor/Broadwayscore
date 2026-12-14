@@ -21,6 +21,7 @@ const LISTS = Object.freeze([
 ]);
 const PAUSED_SEGMENT_ID = 'eee3c658-39ce-4462-ad1c-e4f3584d31e7';
 const PAUSE_DAYS = 30;
+const NOTHING_ON = '-';
 const WEEKLY_TOPICS = ['bw_weekly', 'we_weekly'];
 const TOPIC_KEYS = Object.keys(EMAIL_TOPICS);
 const topicKeyById = Object.fromEntries(TOPIC_KEYS.map((k) => [EMAIL_TOPICS[k].id, k]));
@@ -107,15 +108,21 @@ function planChange(state, action, now = Date.now()) {
       const until = new Date(now + PAUSE_DAYS * 86400000).toISOString().slice(0, 10);
       for (const k of member) out.topics[k] = false;
       out.properties = { paused_until: until };
-      if (wasOn) out.properties.paused_topics = wasOn.join(',');
+      // NOTHING_ON: a pause taken with every type already off must resume to all off, never all on.
+      if (wasOn) out.properties.paused_topics = wasOn.length ? wasOn.join(',') : NOTHING_ON;
       out.pausedSegment = 'add';
       return out;
     }
     case 'resume':
+      // Not paused (the daily job got there first, or a stale tab): nothing to restore.
+      // Restoring here would switch every type back on, undoing earlier opt-outs.
+      if (!state.pausedUntil) return out;
       return planResume(state, state.pausedTopics);
     case 'unsubscribe_all':
       endPause();
       out.unsubscribed = true;
+      // Also stamp the Profitability sign-up, so a pending money welcome email never goes out.
+      if (member.has('money')) out.money = 'stamp';
       return out;
     case 'keep_roundup': {
       const keep = WEEKLY_TOPICS.filter((k) => member.has(k));
@@ -143,7 +150,7 @@ function planChange(state, action, now = Date.now()) {
 /** Restore a paused reader. `pausedTopics` is the stored comma list (null = all member topics). */
 function planResume(state, pausedTopics) {
   const member = memberTopicKeys(state);
-  const list = typeof pausedTopics === 'string' && pausedTopics ? pausedTopics.split(',') : member;
+  const list = typeof pausedTopics === 'string' && pausedTopics ? pausedTopics.split(',').filter((k) => k !== NOTHING_ON) : member;
   const out = { topics: {}, properties: { paused_until: null, paused_topics: null }, pausedSegment: 'remove' };
   for (const k of member) out.topics[k] = list.includes(k);
   return out;
@@ -180,7 +187,7 @@ function pauseIsDue(pausedUntil, now = Date.now()) {
  * Thin Resend client for this feature. Retries a 429 (Retry-After) twice.
  * @param {{apiKey: string, fetchImpl?: Function, gapMs?: number}} o
  */
-function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 250 }) {
+function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 400 }) {
   if (!apiKey) throw new Error('email-prefs: RESEND_API_KEY missing');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function req(method, path, body) {
@@ -200,7 +207,9 @@ function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 25
       const text = await res.text();
       let json = null;
       try { json = text ? JSON.parse(text) : null; } catch { json = null; }
-      if (res.status === 404) return null;
+      // 404 means "absent" only for reads, and for leaving a segment the contact is not in.
+      // A write that 404s did not happen: throw, so the page never shows it as saved.
+      if (res.status === 404 && (method === 'GET' || method === 'DELETE')) return null;
       if (!res.ok) {
         const err = new Error(`Resend ${res.status} on ${method} ${path.replace(/[^/]+@[^/]+/, '<email>')}`);
         err.status = res.status;
@@ -231,7 +240,7 @@ function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 25
     if (topics.length) await req('PATCH', `/contacts/${contactId}/topics`, topics);
     if (plan.pausedSegment === 'add') await req('POST', `/contacts/${contactId}/segments/${PAUSED_SEGMENT_ID}`);
     if (plan.pausedSegment === 'remove') await req('DELETE', `/contacts/${contactId}/segments/${PAUSED_SEGMENT_ID}`);
-    if (topics.length) await settle(contactId, topics);
+    if (topics.length && !(await settle(contactId, topics))) console.warn('[email-prefs] topic write not readable yet after settle wait');
   }
 
   /**
@@ -239,10 +248,12 @@ function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 25
    * 200-750 ms). Wait until a read shows the write, so the reader's next tap
    * (say, Pause right after a toggle) plans from what is really stored.
    */
-  async function settle(contactId, written, tries = 10) {
+  async function settle(contactId, written, tries = 8) {
     const want = new Map(written.map((t) => [t.id, t.subscription]));
     for (let i = 0; i < tries; i++) {
-      const r = await req('GET', `/contacts/${contactId}/topics`);
+      let r;
+      // The write already happened: a failed check must not turn it into an error for the reader.
+      try { r = await req('GET', `/contacts/${contactId}/topics`); } catch { return false; }
       const got = new Map(((r && r.data) || []).map((t) => [t.id, t.subscription]));
       if ([...want].every(([id, sub]) => got.get(id) === sub)) return true;
       await sleep(settleMs);

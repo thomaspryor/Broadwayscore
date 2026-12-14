@@ -417,3 +417,13 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
   assert.match(html, /Our estimate: 35% of capitalization recouped so far \(medium confidence\)/);
   assert.doesNotMatch(html, /—/);
 });
+
+test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out only)', async () => {
+  const { planAudienceSync } = (await import('node:module')).createRequire(import.meta.url)('../../scripts/money-monthly/audience.js');
+  const plan = planAudienceSync({
+    signups: [{ email: 'gone@real.org', unsubscribed_at: '2026-12-01' }, { email: 'both@real.org', unsubscribed_at: '2026-12-01' }],
+    general: [{ id: 'g1', email: 'both@real.org', unsubscribed: false }],
+    existing: [{ id: 'c1', email: 'gone@real.org', unsubscribed: false }, { id: 'g1', email: 'both@real.org', unsubscribed: false }],
+  });
+  assert.deepEqual(plan.toUnsubscribe.map((c) => c.id).sort(), ['c1', 'g1']);
+});

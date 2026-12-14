@@ -4,7 +4,7 @@
  * Email settings (BRO-9315). Opened from every email footer (signed link) or
  * from the account menu (signed in). Each tap saves straight to Resend.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -47,9 +47,11 @@ function Toggle({ on, label, disabled, onChange }: { on: boolean; label: string;
       aria-label={label}
       disabled={disabled}
       onClick={onChange}
-      className={`relative flex-none w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-cta' : 'bg-surface-elevated'}`}
+      className="group flex-none -my-2 -mr-1 p-2 pr-1 min-h-[44px] flex items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
     >
-      <span className={`absolute top-[3px] w-[22px] h-[22px] rounded-full transition-all ${on ? 'left-[23px] bg-white' : 'left-[3px] bg-fg-placeholder'}`} />
+      <span className={`relative block w-12 h-7 rounded-full transition-colors ${on ? 'bg-cta' : 'bg-surface-elevated'}`}>
+        <span className={`absolute top-[3px] w-[22px] h-[22px] rounded-full transition-all ${on ? 'left-[23px] bg-white' : 'left-[3px] bg-fg-placeholder'}`} />
+      </span>
     </button>
   );
 }
@@ -68,6 +70,12 @@ export default function EmailSettingsClient() {
   const [saved, setSaved] = useState('');
   const [linkEmail, setLinkEmail] = useState(e && e.includes('@') && !e.includes('{') ? e : '');
   const [linkSent, setLinkSent] = useState(false);
+  // After a screen change, focus the new heading so keyboard and screen-reader users are not left on a button that is gone.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+  useEffect(() => {
+    if (moveFocus.current) { moveFocus.current = false; headingRef.current?.focus(); }
+  }, [phase]);
 
   const authHeader = useCallback(async (): Promise<Record<string, string>> => {
     if (hasLink) return {};
@@ -113,7 +121,7 @@ export default function EmailSettingsClient() {
       // The page changes screens here: start the new one at the top, or the
       // "keep the Sunday roundup" offer sits off-screen above the reader.
       const next = action.type === 'unsubscribe_all' ? 'left' : 'ready';
-      if (next !== phase) window.scrollTo({ top: 0 });
+      if (next !== phase) { window.scrollTo({ top: 0 }); moveFocus.current = true; }
       setPhase(next);
     } catch {
       setSaved('Something went wrong. Please try again.');
@@ -125,14 +133,17 @@ export default function EmailSettingsClient() {
   const requestLink = async () => {
     setBusy(true);
     try {
-      await fetch('/api/email-prefs/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: linkEmail }) });
-      setLinkSent(true);
+      const res = await fetch('/api/email-prefs/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: linkEmail }) });
+      if (res.ok) setLinkSent(true);
+      else setSaved("We couldn't send a link just now. Please try again in a minute.");
+    } catch {
+      setSaved("We couldn't send a link just now. Please try again in a minute.");
     } finally {
       setBusy(false);
     }
   };
 
-  if (phase === 'loading') return <div className="text-center text-fg-muted">Loading your settings...</div>;
+  if (phase === 'loading') return <div role="status" className="text-center text-fg-muted">Loading your settings...</div>;
 
   if (phase === 'need-link' || phase === 'error') {
     return (
@@ -141,7 +152,7 @@ export default function EmailSettingsClient() {
         <p className="text-fg-muted mb-6">
           {phase === 'error'
             ? "We couldn't load your settings just now."
-            : hasLink || e ? 'That link has expired or is incomplete.' : 'Get a link to your settings by email.'}
+            : hasLink || e ? "That link isn't working." : 'Get a link to your settings by email.'}
           {' '}Enter your email and we&apos;ll send you a fresh link.
         </p>
         {linkSent ? (
@@ -150,7 +161,9 @@ export default function EmailSettingsClient() {
           </div>
         ) : (
           <form className="flex flex-col sm:flex-row gap-3" onSubmit={(ev) => { ev.preventDefault(); void requestLink(); }}>
+            <label htmlFor="prefs-link-email" className="sr-only">Your email address</label>
             <input
+              id="prefs-link-email"
               type="email"
               required
               value={linkEmail}
@@ -163,8 +176,10 @@ export default function EmailSettingsClient() {
             </button>
           </form>
         )}
+        {!linkSent && saved && <p className="text-sm text-score-skip mt-3" role="alert">{saved}</p>}
         <p className="text-sm text-fg-muted mt-6">
-          Have an account? <Link href="/email-settings?signin=1" className="text-brand hover:text-brand-hover">Sign in</Link> and come back here.
+          {/* A full page load: AuthContext reads ?signin=1 on load and opens the sign-in box (BRO-4893). */}
+          Have an account? <a href="/email-settings?signin=1" className="text-brand hover:text-brand-hover">Sign in</a> and come back here.
         </p>
       </div>
     );
@@ -187,7 +202,7 @@ export default function EmailSettingsClient() {
     return (
       <div className="text-center pt-6">
         <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-status-open/10 border border-status-open/25 flex items-center justify-center text-status-open text-2xl" aria-hidden="true">✓</div>
-        <h1 className="text-2xl font-bold text-white mb-2">You&apos;re unsubscribed</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-white mb-2 outline-none">You&apos;re unsubscribed</h1>
         <p className="ph-mask text-fg-muted">You won&apos;t get any more emails from us at {email}.</p>
         {hasWeekly && (
           <div className="card p-5 mt-8 text-left">
@@ -201,9 +216,10 @@ export default function EmailSettingsClient() {
             >
               Keep the Sunday roundup
             </button>
+            {saved && <p className="text-sm text-score-skip mt-3" role="alert">{saved}</p>}
           </div>
         )}
-        <button type="button" onClick={() => { setPhase('ready'); window.scrollTo({ top: 0 }); }} className="mt-6 text-sm text-fg-muted hover:text-white">
+        <button type="button" onClick={() => { setSaved(''); moveFocus.current = true; setPhase('ready'); window.scrollTo({ top: 0 }); }} className="mt-4 min-h-[44px] px-3 text-sm text-fg-muted hover:text-white">
           See all my email settings
         </button>
       </div>
@@ -216,7 +232,7 @@ export default function EmailSettingsClient() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white mb-1">Your email settings</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-white mb-1 outline-none">Your email settings</h1>
       <p className="text-fg-muted mb-5"><span className="ph-mask">For {email}.</span> Changes save as you tap.</p>
 
       {state.unsubscribed && (
@@ -225,7 +241,7 @@ export default function EmailSettingsClient() {
       {state.pausedUntil && !state.unsubscribed && (
         <div className="card p-4 mb-5 flex items-center justify-between gap-3">
           <p className="text-sm text-white">Your emails are paused until {formatDay(state.pausedUntil)}.</p>
-          <button type="button" disabled={busy} onClick={() => act({ type: 'resume' }, 'Your emails are back on.')} className="flex-none text-sm font-semibold text-brand hover:text-brand-hover">
+          <button type="button" disabled={busy} onClick={() => act({ type: 'resume' }, 'Your emails are back on.')} className="flex-none min-h-[44px] px-2 text-sm font-semibold text-brand hover:text-brand-hover">
             Resume now
           </button>
         </div>
@@ -286,7 +302,7 @@ export default function EmailSettingsClient() {
                   <p className="font-semibold text-white">{LIST_LABEL[l.key]}</p>
                   <p className="text-sm text-fg-muted mt-1">{l.key === 'west-end' ? "London's Sunday roundup and opening night scores." : TOPIC_COPY.money.about}</p>
                 </div>
-                <button type="button" disabled={busy} onClick={() => act({ type: 'join', list: l.key }, `${LIST_LABEL[l.key]} emails switched on.`)} className="flex-none text-sm font-semibold text-brand border border-brand/40 rounded-full px-3 py-1 hover:bg-brand-muted">
+                <button type="button" disabled={busy} onClick={() => act({ type: 'join', list: l.key }, `${LIST_LABEL[l.key]} emails switched on.`)} className="flex-none min-h-[44px] text-sm font-semibold text-brand border border-brand/40 rounded-full px-4 py-2 hover:bg-brand-muted">
                   Add
                 </button>
               </div>

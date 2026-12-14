@@ -47,9 +47,24 @@ const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
 
 // BRO-9315: a money link must carry the reader's signed token. Unsigned links
 // (sent before the fix) keep working only until UNSIGNED_MONEY_LINKS_UNTIL.
-function moneyLinkOk(email: string, token: string | null): boolean {
-  if (token) return prefsToken.verifyToken(email, token, prefsToken.signingKey()).ok;
+function moneyLinkOk(email: string, token: string | null): boolean | 'no-key' {
+  if (token) {
+    const key = prefsToken.signingKey();
+    if (!key) return 'no-key';
+    return prefsToken.verifyToken(email, token, key).ok;
+  }
   return prefsToken.unsignedMoneyLinkAllowed();
+}
+
+const UNAVAILABLE_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center"><h1 style="font-size:22px">Something went wrong</h1><p>Please try again in a few minutes, or reply to any email from us and we will remove you by hand.</p></body>';
+
+function moneyLinkRefusal(ok: boolean | 'no-key'): NextResponse | null {
+  if (ok === true) return null;
+  if (ok === 'no-key') {
+    console.error('[unsubscribe] money link check: signing key missing');
+    return new NextResponse(UNAVAILABLE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+  return new NextResponse(EXPIRED_PAGE, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
 const EXPIRED_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center"><h1 style="font-size:22px">This link has expired</h1><p>Get a fresh link to your email settings at <a href="/email-settings">broadwayscorecard.com/email-settings</a>, or reply to any email from us and we will remove you by hand.</p></body>';
@@ -70,9 +85,8 @@ export async function POST(request: NextRequest) {
   }
 
   if (searchParams.get('list') === 'money') {
-    if (!moneyLinkOk(email, searchParams.get('t'))) {
-      return new NextResponse(EXPIRED_PAGE, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-    }
+    const refused = moneyLinkRefusal(moneyLinkOk(email, searchParams.get('t')));
+    if (refused) return refused;
     if (!(await unsubscribeMoney(email))) {
       // Not recorded: tell the person (and one-click mail clients) so nobody believes they are off the list.
       return new NextResponse('<!doctype html><meta charset="utf-8"><body style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center"><h1 style="font-size:22px">Something went wrong</h1><p>We could not record your unsubscribe. Please reply to any email from us and we will remove you by hand.</p></body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -126,9 +140,8 @@ export async function GET(request: NextRequest) {
     // GET never changes data (link scanners prefetch): show a confirm form that POSTs.
     if (!email) return NextResponse.json({ error: 'Missing email' }, { status: 400 });
     const token = searchParams.get('t');
-    if (!moneyLinkOk(email, token)) {
-      return new NextResponse(EXPIRED_PAGE, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-    }
+    const refused = moneyLinkRefusal(moneyLinkOk(email, token));
+    if (refused) return refused;
     return new NextResponse(moneyConfirmPage(email, token), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   // Redirect to the client-side unsubscribe page

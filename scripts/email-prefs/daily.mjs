@@ -27,8 +27,9 @@ const CHECKPOINT = process.env.EMAIL_PREFS_CHECKPOINT || '';
 
 const key = signingKey();
 if (!process.env.RESEND_API_KEY || !key) {
-  console.log('email-prefs daily: skipped (RESEND_API_KEY or SUPABASE_SERVICE_ROLE_KEY missing)');
-  process.exit(0);
+  // Fail loud: a green step that skipped would leave paused readers paused past their date.
+  console.error('email-prefs daily: RESEND_API_KEY or SUPABASE_SERVICE_ROLE_KEY missing');
+  process.exit(1);
 }
 // 600ms between calls: Resend allows 2/s per team, shared with other jobs.
 const c = createPrefsClient({ apiKey: process.env.RESEND_API_KEY, gapMs: 600 });

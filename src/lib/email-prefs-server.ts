@@ -78,8 +78,9 @@ export async function resolveEmail(
     try {
       const res = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${bearer}` }, signal: AbortSignal.timeout(8000) });
       if (res.ok) {
-        const u = (await res.json()) as { email?: string };
-        if (u.email) return { email: token.normalizeEmail(u.email), via: 'account' };
+        const u = (await res.json()) as { email?: string; email_confirmed_at?: string | null };
+        // Only a proven address: an unconfirmed sign-up with someone else's email gets nothing.
+        if (u.email && u.email_confirmed_at) return { email: token.normalizeEmail(u.email), via: 'account' };
       }
     } catch (err) {
       console.error('[email-prefs] account check failed:', (err as Error).message);
@@ -93,30 +94,31 @@ export async function resolveEmail(
  * Keep the Profitability sign-up row in step: its welcome email and the
  * monthly audience sync read unsubscribed_at.
  */
+/**
+ * Keep the Profitability sign-up row in step. Throws on failure: it runs BEFORE
+ * the Resend write, so a failure leaves both sides as they were and the reader
+ * sees "try again", instead of a saved switch the next money sync would undo.
+ */
 export async function syncMoneyStamp(email: string, mode: 'stamp' | 'clear'): Promise<void> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !service) return;
+  if (!url || !service) throw new Error('money stamp: Supabase env missing');
   const headers = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
-  try {
-    const res = mode === 'stamp'
-      ? await fetch(`${url}/rest/v1/rpc/money_scorecard_unsubscribe`, { method: 'POST', headers, body: JSON.stringify({ p_email: email }) })
-      : await fetch(`${url}/rest/v1/money_scorecard_signups?email=eq.${encodeURIComponent(email)}`, {
-        method: 'PATCH', headers, body: JSON.stringify({ unsubscribed_at: null }),
-      });
-    if (!res.ok) console.error(`[email-prefs] money ${mode} failed: ${res.status}`);
-  } catch (err) {
-    console.error(`[email-prefs] money ${mode} errored:`, (err as Error).message);
-  }
+  const res = mode === 'stamp'
+    ? await fetch(`${url}/rest/v1/rpc/money_scorecard_unsubscribe`, { method: 'POST', headers, body: JSON.stringify({ p_email: email }), signal: AbortSignal.timeout(8000) })
+    : await fetch(`${url}/rest/v1/money_scorecard_signups?email=eq.${encodeURIComponent(email)}`, {
+      method: 'PATCH', headers, body: JSON.stringify({ unsubscribed_at: null }), signal: AbortSignal.timeout(8000),
+    });
+  if (!res.ok) throw new Error(`money ${mode} failed: ${res.status}`);
 }
 
-/** Read, plan, write, re-read. Returns the new state or an error code. */
+/** Read, plan, write. Returns the state just written (see stateAfter) or an error code. */
 export async function change(c: Client, email: string, action: Record<string, unknown>) {
   const { raw, state } = await c.readState(email);
   if (!raw) return { error: 'not-found' as const };
   const plan = prefs.planChange(state, action);
   if (plan.error) return { error: plan.error };
-  await c.apply(raw.contact.id, plan);
   if (plan.money) await syncMoneyStamp(email, plan.money);
+  await c.apply(raw.contact.id, plan);
   return { state: prefs.stateAfter(state, plan) };
 }
