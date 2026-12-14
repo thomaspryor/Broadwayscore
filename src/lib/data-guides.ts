@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { ComputedShow } from './engine';
 import { getBroadwayShows } from './data-core';
-import { stripInlineMarkdown } from './formatting';
+import { toPlainProse } from './formatting';
 import { getShowGrosses } from './data-grosses';
 import {
   GuidePageConfig,
@@ -36,7 +36,7 @@ function loadConsensus(): ConsensusData {
 
 export function getCriticConsensus(showId: string): string | null {
   const data = loadConsensus();
-  return stripInlineMarkdown(data.shows[showId]?.text) || null;
+  return toPlainProse(data.shows[showId]?.text) || null;
 }
 
 // --- Guide Editorials ---
