@@ -151,7 +151,7 @@ submit-indexnow.yml  # IndexNow ping 4x/day (sitemap) + weekly full run (BRO-801
 sync-followers.yml  # daily subscriber sync; follow notifications re-sync before sending
 test-ugc-roundtrip.yml  # daily live sign-in check that pages on failure (routed users-affected alert); a run that never starts only delays detection a day
 update-broadway-com.yml  # weekly Broadway.com data; a stale week leaves ticket data a week older
-update-critic-consensus.yml  # weekly consensus refresh; rebuild also dispatches it when data changes
+update-critic-consensus.yml  # every-3h consensus refresh (BRO-9339) plus Sunday full pass; rebuild also dispatches it when data changes
 update-lbo.yml  # weekly London Box Office data; a stale week leaves ticket data a week older
 update-ltd.yml  # weekly London Theatre Direct data; a stale week leaves ticket data a week older
 update-precursor-awards.yml  # seasonal awards data; awards freshness is audited by check-corpus-drift

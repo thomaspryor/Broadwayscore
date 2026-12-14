@@ -2,9 +2,15 @@ name: Update Critics' Take
 # ledger-exempt: contents: read token cannot push the ledger; spend seen via vendor receipts (BRO-7521)
 
 on:
-  # Run weekly on Sundays at 2 AM UTC (9 PM ET Saturday)
+  # Weekly full pass: Sundays at 2 AM UTC (9 PM ET Saturday)
+  # BRO-9339: plus every 3 hours. Spring Awakening's take was not written when its reviews landed at
+  # opening because generation hung on the poller's opening window, rebuild-reviews' 1h skip and this
+  # Sunday-only cron. The generator is fingerprint-based (shouldRegenerate), so a run with no new
+  # reviews makes no LLM calls. Scheduled runs stay uncapped (inputs are empty), which the concurrency
+  # note below relies on. Pinned by tests/unit/poster-upgrade-wiring.test.mjs.
   schedule:
     - cron: '0 2 * * 0'
+    - cron: '23 */3 * * *'
   # Allow manual trigger
   workflow_dispatch:
     inputs:

@@ -16,6 +16,7 @@ on:
       - 'scripts/audit-closing-date-claims.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/money-research-budget.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/money-research-codex.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
+      - 'scripts/select-poster-upgrades.js' # BRO-9339: tests/unit/poster-upgrade-wiring.test.mjs covers it
       - 'scripts/settle-coverage-holes.js' # BRO-9070: tests/unit/settle-coverage-holes.test.mjs covers it
       - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
       - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan

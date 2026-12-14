@@ -328,6 +328,7 @@ gh workflow run "Rebuild Reviews Data" -f reason="Post bulk import sync"
   2. **TodayTix page scrape** (closed shows) — discovers TodayTix page via Google SERP, scrapes Contentful image URLs, crops portrait to square via Contentful transforms
   3. **Playbill fallback** — OG image only (landscape, used as hero)
 - **Scripts:** `scripts/fetch-show-images-auto.js` → `scripts/archive-show-images.js`
+- **Unsourced poster re-check (BRO-9339):** `audit-imageless-scored-shows.yml` runs `scripts/select-poster-upgrades.js --dispatch` once a day (04-07 UTC window): up to 8 running/upcoming Broadway/OB/West End shows with a TodayTix id whose recorded poster source is missing or not TodayTix (hand-set `manual:` art is never touched), shows near opening first, the rest on a daily rotating window, ONE `show_id=<list>` dispatch of this workflow (never `force_redownload`). Rules: `scripts/lib/poster-upgrade.js`; pinned by `tests/unit/poster-upgrade*.test.mjs`.
 - **Poster audit (BRO-5331, advisory):** after archiving, `scripts/audit-new-show-posters.js` vision-audits only shows whose thumbnail this run wrote or replaced (`audit-images-llm.js --show=ID --no-write`), prints `::warning::` and a step summary for `delete` verdicts, never fails the job, never writes `image-verification.json`. Skips itself when `--no-write` is absent. TodayTix API art is trusted by `--verify`, so this is the only check on it.
 - **Triggered by:** `update-show-status.yml` and `discover-historical-shows.yml`
 - **Image formats:** Poster 720x1080 (portrait), Thumbnail 1080x1080 (square), Hero 1920x800 (landscape) — all WebP
@@ -470,7 +471,7 @@ gh workflow run "Rebuild Reviews Data" -f reason="Post bulk import sync"
 - **Parallel-safe:** Only commits `review-texts/`, uses push retry loop
 
 ## `update-critic-consensus.yml`
-- **Runs:** Every Sunday at 2 AM UTC, auto-triggered by rebuild (when scoring not needed), or manually
+- **Runs:** Every 3 hours (`23 */3 * * *`, BRO-9339: a take written only on Sundays or via the poller's opening window was missing when reviews landed, Spring Awakening), Sunday 2 AM UTC, auto-triggered by rebuild (when scoring not needed), or manually. Scheduled runs are uncapped; fingerprints make no-change runs free of LLM calls.
 - **Does:** Generates "Critics' Take" editorial summaries (1-2 sentences, max 280 chars) via Claude Sonnet. Smart regeneration: only processes shows where data changed meaningfully.
 - **Triggers for regeneration (any one):** 3+ new reviews, 3+ full-text upgrades, 2+ reviews removed, or 8+ pt mean score drift. Fingerprints (`reviewCount`, `fullTextCount`, `meanScore`) tracked per show.
 - **Options:** `force` (regenerate all), `max_shows` (default 200, cost control)
