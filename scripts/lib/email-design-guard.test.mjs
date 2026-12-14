@@ -200,5 +200,22 @@ test('a show with no picture gets an "Image coming soon" box in every email slot
   assert.match(kit.posterImg({ title: 'X', images: {} }, { width: 64 }), /Image coming soon/);
   const show = { showTitle: 'HOLE!', score: 83, reviewCount: 12, newReviewCount: 12, rave: 6, positive: 4, mixed: 2, negative: 0, consensusText: 'x', showType: 'Musical', venue: 'V', showUrl: 'https://broadwayscorecard.com/show/hole', imageUrl: null };
   const html = tpl.buildBroadcastOpeningNightHtml([show], 'a@b.c', 'broadway');
-  assert.match(String(html.html || html), /Image coming soon/);
+  assert.equal(typeof html, 'string');
+  assert.match(html, /<a href="[^"]*#critic-reviews"[^>]*><table data-no-image="HOLE!"[^>]*>.*Image coming soon/s);
+  const single = tpl.buildOpeningNightHtml('HOLE!', { type: 'opening', score: 83 }, [], 'https://broadwayscorecard.com/show/hole', 'not-a-real-show-id', 'a@b.c', null, 'broadway');
+  assert.match(String(single), /data-no-image="HOLE!".*Image coming soon/s);
+  const update = tpl.buildEmailHtml('HOLE!', [], 'https://broadwayscorecard.com/show/hole', 'not-a-real-show-id', 'a@b.c', 'broadway', { imageUrl: null });
+  assert.match(String(update), /data-no-image="HOLE!"/);
+  // The smallest slot (40px compact digest row) still fits the words.
+  assert.match(kit.posterImg({ title: 'X', images: {} }, { width: 40 }), /font-size:9px;.*Image coming soon/);
+});
+
+test('newsletter blank tiles use the shared box and still name the show for pre-send-check', async () => {
+  const { findBlankImageTiles } = await import('../newsletter/copy-bans.mjs');
+  const { createRequire } = await import('node:module');
+  const kit = createRequire(import.meta.url)('./email-components.js');
+  const html = kit.posterImg({ title: 'Rock & Roll', images: {} }, { width: 48 });
+  assert.deepEqual(findBlankImageTiles(html), ['Rock & Roll']);
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../newsletter/generate.mjs'), 'utf8');
+  assert.match(src, /function noImageTile[\s\S]{0,200}emailComponents\.noImageBox\(/, 'newsletter must draw blank tiles with the shared box');
 });

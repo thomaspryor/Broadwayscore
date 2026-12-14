@@ -155,11 +155,14 @@ function tierLabel(score, market, { fontSize = 12 } = {}) {
 // "Image coming soon", like TodayTix), never an empty gap or a broken image.
 // A table cell centers the words in every mail client. fluid: full width up
 // to `width` (the opening-night banner slot).
-function noImageBox({ width = 64, height = 96, fluid = false, shadow = '' } = {}) {
-  const size = width < 90 ? 11 : 15;
+// `name` (the show title) goes in data-no-image so the newsletter pre-send
+// check can list every blank tile by show (copy-bans findBlankImageTiles).
+function noImageBox({ width = 64, height = 96, fluid = false, shadow = '', name = '' } = {}) {
+  const size = width < 56 ? 9 : width < 90 ? 11 : 15;
+  const pad = width < 56 ? 2 : 6;
   const w = fluid ? `width:100%;max-width:${width}px` : `width:${width}px`;
-  return `<table data-no-image="1" role="presentation" cellpadding="0" cellspacing="0" border="0" ${fluid ? 'width="100%"' : `width="${width}"`} style="${w};border-collapse:separate;"><tr>`
-    + `<td align="center" valign="middle" height="${height}" bgcolor="${TOKENS.surfaceOverlay}" style="height:${height}px;padding:0 6px;border-radius:${fluid ? 12 : 8}px;${shadow}background:${TOKENS.surfaceOverlay};color:${TOKENS.textMuted};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:${size}px;line-height:1.3;text-align:center;">Image coming soon</td>`
+  return `<table data-no-image="${esc(name) || '1'}" role="presentation" cellpadding="0" cellspacing="0" border="0" ${fluid ? 'width="100%"' : `width="${width}"`} style="${w};border-collapse:separate;"><tr>`
+    + `<td align="center" valign="middle" height="${height}" bgcolor="${TOKENS.surfaceOverlay}" style="height:${height}px;padding:0 ${pad}px;border-radius:${fluid ? 12 : 8}px;${shadow}background:${TOKENS.surfaceOverlay};color:${TOKENS.textMuted};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:${size}px;line-height:1.3;text-align:center;">Image coming soon</td>`
     + '</tr></table>';
 }
 
@@ -175,7 +178,7 @@ function posterImg(show, { width = 64, href = null, alt = null, ring = null } = 
     ? (exact
       ? `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" height="${height}" style="display:block;width:${width}px;height:${height}px;border-radius:8px;${shadow}border:0;background:${TOKENS.surfaceOverlay};">`
       : `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" style="display:block;width:${width}px;height:auto;border-radius:8px;${shadow}border:0;background:${TOKENS.surfaceOverlay};">`)
-    : noImageBox({ width, height, shadow });
+    : noImageBox({ width, height, shadow, name: (show && show.title) || '' });
   return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
 }
 
