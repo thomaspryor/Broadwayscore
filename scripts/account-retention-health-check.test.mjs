@@ -1,8 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const { analyze } = require('../../scripts/lib/account-retention-health-check.js');
+const { analyze } = require('./lib/account-retention-health-check.js');
+const { collectNodeUnitTests } = require('./lib/unit-test-collection.js');
+
+test('dispatcher acceptance path is collected by the CI unit batch', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  assert.ok(collectNodeUnitTests(root).includes('scripts/account-retention-health-check.test.mjs'));
+});
+
 const event = (user_id, timestamp, extra = {}) => ({ timestamp, event: 'pageview', properties: { user_id, ...extra } });
 const input = {
   accounts: [{ id: 'a', created_at: '2026-01-01T12:00:00Z' }, { id: 'b', created_at: '2026-01-01T00:00:00Z' }, { id: 'c', created_at: '2026-02-02T00:00:00Z' }],
