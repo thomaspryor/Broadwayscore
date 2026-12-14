@@ -1,0 +1,41 @@
+/**
+ * BRO-9310: a title that repeats a word ("Love, Love, Love") passed every
+ * Theatre Record title check on any single "love". The Dec 14 2026 run on
+ * 2010-13 gave Love, Love, Love (Royal Court 2012) 23 reviews of other shows
+ * from its issue. Synthetic prose only.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { mentionsTitle, filterByTitle } = require('./tr-pdf-parse.js');
+const { checkWrongShowMentionGuard } = require('./tr-wrongshow-guard.js');
+
+const STRAY = 'The production at the Almeida is a love story told with real care, and the cast play it on a bare stage. Love is the theme and love the cure; the director keeps it moving.';
+const REAL = "Mike Bartlett's Love, Love, Love at the Royal Court follows a couple from 1967 to now. The production is sharp and the cast excellent throughout the evening.";
+const show = { title: 'Love, Love, Love' };
+
+test('BRO-9310: a repeated-word title needs the whole title, not one of its words', () => {
+  assert.equal(mentionsTitle(STRAY, show.title), false);
+  assert.equal(mentionsTitle(REAL, show.title), true);
+  const kept = filterByTitle([{ fullText: STRAY }, { fullText: REAL }], show.title);
+  assert.deepEqual(kept.map(r => r.fullText), [REAL]);
+  assert.equal(checkWrongShowMentionGuard(show, STRAY).fails, true);
+  assert.equal(checkWrongShowMentionGuard(show, REAL).fails, false);
+});
+
+test('BRO-9310: titles without a repeated word keep their old rules', () => {
+  const text = 'The new staging of The Book of Mormon at the Prince of Wales theatre; the musical cast is superb and Mormon jokes land.';
+  assert.equal(mentionsTitle(text, 'The Book of Mormon'), true);
+  assert.equal(checkWrongShowMentionGuard({ title: 'The Book of Mormon' }, text).fails, false);
+  assert.equal(mentionsTitle('Promises are kept in this production at the theatre.', 'Promises, Promises'), false);
+  assert.equal(mentionsTitle('Promises, Promises returns; the production and cast shine on stage.', 'Promises, Promises'), true);
+});
+
+test('BRO-9310: a title repeating one of several words counts each word once', () => {
+  const text = 'Tina is back at the Aldwych; the musical cast lifts the production and the Turner songs.';
+  assert.equal(mentionsTitle(text, 'Tina: The Tina Turner Musical'), true);
+  assert.equal(mentionsTitle('Tina was there. The production cast was fine.', 'Tina: The Tina Turner Musical'), false);
+  assert.equal(checkWrongShowMentionGuard({ title: 'Woody Sez, The Life & Music of Woody Guthrie' }, 'Woody Sez arrives at the Arts; the cast plays Guthrie songs.').fails, false);
+});

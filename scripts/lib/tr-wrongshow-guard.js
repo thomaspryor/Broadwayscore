@@ -42,10 +42,19 @@ function computeMentionCounts(show, fullText) {
     ? Math.max(...coreWords.map(w => count(wordPattern(w))))
     : 0;
 
+  // BRO-9310: a title that repeats a word ("Love, Love, Love") counted any
+  // "love" as a title mention. Count only the whole title, punctuation ignored.
+  if (new Set(showWords).size === 1 && showWords.length > 1) {
+    const norm = (x) => ` ${String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    const hay = norm(reviewLower);
+    const phrase = norm(title);
+    const n = phrase.trim() ? hay.split(phrase).length - 1 : 0;
+    return { mentions: n, minMentions: 1, showWords, coreWords };
+  }
   const mentions = Math.max(titleMentions, wordMentions, coreMentions);
   // Single-word or very short titles need 2+ mentions (common words cause false positives).
   // Multi-word titles with distinctive words need only 1.
-  const minMentions = showWords.length >= 2 ? 1 : 2;
+  const minMentions = new Set(showWords).size >= 2 ? 1 : 2;
   return { mentions, minMentions, showWords, coreWords };
 }
 
