@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:07:04.347Z",
+  "generatedAt": "2026-12-14T11:22:22.622Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,40 +7,49 @@
   "clean": 400,
   "defective": 2,
   "byType": {
-    "score-drift": 2
+    "missing-from-prod": 2,
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-13",
+      "showId": "the-unauthorized-hallmark-ish-parody-musical-tour-2026",
+      "title": "The Unauthorized Hallmark(ish) Parody Musical",
+      "openingDate": "2026-11-20",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 82.96 vs local 81.79 (Δ1.17)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: buzznews"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 8,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-14T10:06:58.737Z"
+      "missingFromProd": [
+        "buzznews"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2026-12-14T11:22:12.897Z"
     },
     {
-      "showId": "penelope-an-epic-new-musical-off-broadway-2026",
-      "title": "Penelope: An Epic New Musical",
-      "openingDate": "2026-12-11",
+      "showId": "the-notebook-tour-2025",
+      "title": "The Notebook",
+      "openingDate": "2025-09-06",
       "ok": false,
       "defects": [
         {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: boston-globe"
+        },
+        {
           "type": "score-drift",
-          "detail": "deployed cs 86.55 vs local 85.32 (Δ1.23)"
+          "detail": "deployed cs 75.84 vs local 75.17 (Δ0.67)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 3,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-14T10:06:58.737Z"
+      "missingFromProd": [
+        "boston-globe"
+      ],
+      "localCount": 56,
+      "deployedCount": 55,
+      "firstDefectAt": "2026-12-14T11:22:12.897Z"
     }
   ],
   "persistentDefective": 0,
