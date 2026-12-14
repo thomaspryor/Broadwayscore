@@ -14,13 +14,16 @@ function footerStyles(html) {
 
 test('reader email footers are at least 13px and readable (white at 0.6+ on the dark background)', () => {
   const blocks = {
-    follow: t.buildEmailHtml('Hamilton', [{ type: 'new-reviews', message: '3 new reviews added' }], 'https://broadwayscorecard.com/show/hamilton', 'hamilton', 'a@b.com', 'broadway').split('Stop emails about this show')[0].split("You're receiving this")[1],
-    broadcast: t.buildBroadcastOpeningNightHtml([{ showTitle: 'HOLE!', score: 83, reviewCount: 12, rave: 6, positive: 4, mixed: 2, negative: 0 }], null, 'broadway').split("You're receiving this")[1],
+    follow: t.buildEmailHtml('Hamilton', [{ type: 'new-reviews', message: '3 new reviews added' }], 'https://broadwayscorecard.com/show/hamilton', 'hamilton', 'a@b.com', 'broadway'),
+    broadcast: t.buildBroadcastOpeningNightHtml([{ showTitle: 'HOLE!', score: 83, reviewCount: 12, rave: 6, positive: 4, mixed: 2, negative: 0 }], null, 'broadway'),
   };
   for (const [name, html] of Object.entries(blocks)) {
-    assert.ok(html, `${name}: footer found`);
-    const footer = html.slice(0, 600);
+    // The footer paragraph: from the last <p> before "You're receiving this" to the end of its link.
+    const at = html.indexOf("You're receiving this");
+    assert.ok(at > 0, `${name}: footer found`);
+    const footer = html.slice(html.lastIndexOf('<p ', at), html.indexOf('</p>', at));
     const { sizes, alphas } = footerStyles(footer);
+    assert.ok(sizes.length >= 1 && alphas.length >= 2, `${name}: footer styles read (${sizes}, ${alphas})`);
     for (const s of sizes) assert.ok(s >= 13, `${name}: ${s}px footer text`);
     for (const a of alphas) assert.ok(a >= 0.6, `${name}: white at ${a}`);
   }

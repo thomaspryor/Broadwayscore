@@ -19,7 +19,7 @@ const crypto = require('crypto');
 const { escapeHtml, buildUnsubscribeUrl } = require('./email-templates');
 const { isLondonMarket } = require('./venue-classification');
 const { firstName: readerFirstName, voiceProblems } = require('./reader-voice');
-const { isFakeEmail } = require('../../src/lib/email-typo');
+const { isFakeEmail, certainEmailFix } = require('../../src/lib/email-typo');
 
 // null = off. Set to an ISO time to switch on (sign-ups from then on only).
 // Tom chose new sign-ups only (Dec 14 2026): nobody who joined before this gets it.
@@ -61,8 +61,10 @@ function planListWelcomes({ submissions, sendFrom, now, welcomed, onListByMarket
   const oldest = now.getTime() - MAX_SIGNUP_AGE_HOURS * 3600 * 1000;
   const byEmail = new Map();
   for (const s of submissions || []) {
-    const email = String(s.email || s._replyto || '').trim().toLowerCase();
-    if (!email || !email.includes('@')) continue;
+    const typed = String(s.email || s._replyto || '').trim().toLowerCase();
+    if (!typed || !typed.includes('@')) continue;
+    // The list holds the corrected form of a certain typo (gmail.con -> gmail.com).
+    const email = certainEmailFix(typed) || typed;
     const market = isLondonMarket(s.market) ? 'west-end' : 'broadway';
     const action = String(s.action || 'subscribe').toLowerCase();
     if (action === 'unsubscribe') {
@@ -111,7 +113,7 @@ function pickTopShow(shows, categoryById, market, now = new Date()) {
 }
 
 function startLine(topShow) {
-  return topShow.openedThisYear ? 'the best-reviewed show to open this year' : 'the best-reviewed show running right now';
+  return topShow.openedThisYear ? 'the best-reviewed show to open in the last year' : 'the best-reviewed show running right now';
 }
 
 /**
@@ -156,7 +158,9 @@ ${p('Tom')}
 <p style="margin:32px 0 0;font-size:13px;line-height:1.5;color:#595959;">You're getting this because you signed up at broadwayscorecard.com. <a href="${escapeHtml(unsub)}" style="color:#595959;">Unsubscribe</a></p>
 </div></body></html>`;
 
-  return { subject: `${SUBJECT_PREFIX}${site}`, text, html, problems: voiceProblems(text) };
+  // The show title is the site's data, not Tom's words: leave it out of the voice check.
+  const ownWords = topShow ? text.split(topShow.title).join('') : text;
+  return { subject: `${SUBJECT_PREFIX}${site}`, text, html, problems: voiceProblems(ownWords) };
 }
 
 module.exports = {

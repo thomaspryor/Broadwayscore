@@ -16,7 +16,7 @@ test('switch: on from Tom\'s yes (Dec 14) with no backfill; null turns it off', 
 });
 
 test('welcomes list-only sign-ups once, and skips accounts, sign-ins, old and off-list', () => {
-  const bw = new Set(['a@gmail.com', 'acct@gmail.com', 'auth@gmail.com', 'old@gmail.com', 'done@gmail.com', 'leave@me.alone', 'unsub@gmail.com', 'both@gmail.com']);
+  const bw = new Set(['fix@gmail.com', 'a@gmail.com', 'acct@gmail.com', 'auth@gmail.com', 'old@gmail.com', 'done@gmail.com', 'leave@me.alone', 'unsub@gmail.com', 'both@gmail.com']);
   const plan = lw.planListWelcomes({
     ...base,
     onListByMarket: { broadway: bw, 'west-end': new Set(['we@gmail.com', 'both@gmail.com']) },
@@ -39,9 +39,11 @@ test('welcomes list-only sign-ups once, and skips accounts, sign-ins, old and of
       sub('both@gmail.com', { market: 'west-end', action: 'unsubscribe' }),
       // On the Broadway list already, but this sign-up was West End and they are not on that list.
       sub('acct2@gmail.com', { market: 'west-end' }),
+      // Typed with a typo; the list holds the fix, and so does the welcome.
+      sub('fix@gmail.con'),
     ],
   });
-  assert.deepEqual(plan.map((p) => p.email), ['a@gmail.com', 'we@gmail.com']);
+  assert.deepEqual(plan.map((p) => p.email), ['a@gmail.com', 'we@gmail.com', 'fix@gmail.com']);
   assert.equal(plan[0].firstName, 'Ann');
   assert.deepEqual(plan[1].markets, ['west-end']);
 });
@@ -60,6 +62,8 @@ test('the email is in Tom\'s voice, says what they get, links a show, and has an
     assert.ok(m.text.includes(top.url));
     assert.match(m.html, /\/unsubscribe\?email=pat%40gmail\.com/);
   }
+  // A show title with a dash or a trademark sign doesn't hold the welcome.
+  assert.deepEqual(lw.buildListWelcomeEmail({ email: 'p@x.com', topShow: { ...top, title: 'Show\u2122 \u2014 Live' } }).problems, []);
   const we = lw.buildListWelcomeEmail({ email: 'p@x.com', markets: ['west-end'] });
   assert.match(we.subject, /West End Scorecard/);
   assert.match(we.text, /^Hi there,/);
@@ -80,7 +84,7 @@ test('top show: open, in the market, 10+ reviews, prefers one that opened this y
   assert.deepEqual(lw.pickTopShow(shows, cat, 'broadway', now), { title: 'New One', score: 86, url: 'https://broadwayscorecard.com/show/new-one?utm_source=list_welcome&utm_medium=email&utm_campaign=list_welcome', openedThisYear: true });
   // The wording matches the pick: "to open this year" for a recent show, so it never overclaims.
   const m = lw.buildListWelcomeEmail({ email: 'p@x.com', topShow: lw.pickTopShow(shows, cat, 'broadway', now) });
-  assert.match(m.text, /best-reviewed show to open this year is New One/);
+  assert.match(m.text, /best-reviewed show to open in the last year is New One/);
   const old = lw.buildListWelcomeEmail({ email: 'p@x.com', topShow: lw.pickTopShow(shows.filter((s) => s.id !== 'new' && s.id !== 'thin'), cat, 'broadway', now) });
   assert.match(old.text, /best-reviewed show running right now is Old Hit/);
   assert.equal(lw.pickTopShow(shows, cat, 'west-end', now).title, 'London');
