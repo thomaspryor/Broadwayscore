@@ -16,6 +16,7 @@ const { MARKET_BEFORE_TOUR_RE } = require('./tour-family');
 const { marketSuffixMismatch } = require('./show-id-market-suffix');
 const { setSynopsis } = require('./synopsis-source');
 const { isCrossCountryShowPair } = require('./prior-run-market');
+const { isShoutedTitle, isExemptFromTitleCase } = require('./title-display-case');
 
 const REQUIRED = ['id', 'title', 'slug', 'venue', 'status', 'type', 'category', 'market'];
 const ALLOWED = new Set([
@@ -140,6 +141,10 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
   const retired = typeof isRetired === 'function' ? isRetired(show.id) : require('./retired-show-ids').isRetiredId(show.id);
   if (retired) return { ok: false, reason: `add-show: id "${show.id}" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add` };
   if (shows.some(s => s.slug === show.slug)) return { ok: false, reason: `add-show: slug "${show.slug}" already exists` };
+  // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
+  // blocks every workflow that validates before pushing core data. Refuse it here with the test validate-data runs
+  // (show-title-normalize manualReview). After the exists checks so a re-run still reports "already exists".
+  if (isShoutedTitle(show.title) && !isExemptFromTitleCase(show.id, show.title)) return { ok: false, reason: `add-show: title "${show.title}" looks shouted; use the source's own casing (og:title / JSON-LD name / the theatre's page) or add the id to KEEP_SHOUTED_IDS if the caps are real branding` };
   // BRO-6881: a pointer to art that is not on disk fails validate-data --strict the moment the row lands
   // (5 LA regional rows, BRO-6855). Given a repo root, refuse local pointers whose file is absent.
   if (root && show.images && typeof show.images === 'object') {

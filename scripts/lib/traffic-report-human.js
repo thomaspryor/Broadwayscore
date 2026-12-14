@@ -12,8 +12,9 @@
  *     site are merged (www.reddit.com + the Reddit app = Reddit);
  *   - one event appears once; GA4 duplicates of PostHog facts are dropped;
  *   - bots, search engines and our own tooling never appear as "new sites";
- *   - sections answer the owner's questions: what's working, what's fading,
- *     new sites sending visitors, Reddit and social, keep an eye on.
+ *   - sections answer the owner's questions: what's working, show openings
+ *     and closings (the normal spike-then-settle shape of a run, BRO-9305),
+ *     what's fading, new sites sending visitors, Reddit and social, keep an eye on.
  *
  * Pure: takes the fetched rows + week list and returns markdown. The numbers
  * come from the same helpers the detailed report uses (analyze-traffic-sources.js).
@@ -148,6 +149,41 @@ function fromBefore(before, pct) {
 function fmtDate(iso) {
   return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
+/**
+ * Where a show is in its run relative to last week (BRO-9305). Show pages
+ * spike in previews and around opening night, then settle back down within a
+ * few weeks: that is the normal shape, not a trend to act on (owner,
+ * 2026-12-14: "they don't realize the show pages spike when a show opens, and
+ * it's OK that traffic drops off after that"). Pure, exported for tests.
+ *   'buzz'     opening (or first preview) within 5 weeks either side of the window
+ *   'settling' opened within the 12 weeks before last week ended
+ *   null       anything else (long-running, undated, not a show)
+ */
+const SETTLE_DAYS = 84;
+function runPhase(show, lastWeekStart) {
+  if (!show) return null;
+  const dates = [show.openingDate, show.previewsStartDate].filter((d) => d && !Number.isNaN(Date.parse(d)));
+  if (!dates.length) return null;
+  const end = Date.parse(lastWeekStart + 'T00:00:00Z') + 7 * 86400000;
+  const ago = dates.map((d) => (end - Date.parse(d)) / 86400000);
+  if (ago.some((a) => a >= -35 && a <= 35)) return 'buzz';
+  if (ago.some((a) => a > 0 && a <= SETTLE_DAYS)) return 'settling';
+  return null;
+}
+
+/** True when the show's first preview or opening fell on or before the end of last week. */
+function hasStarted(show, lastWeekStart) {
+  if (!show) return false;
+  const end = Date.parse(lastWeekStart + 'T00:00:00Z') + 7 * 86400000;
+  return [show.openingDate, show.previewsStartDate].some((d) => d && !Number.isNaN(Date.parse(d)) && Date.parse(d) <= end);
+}
+
+/** The biggest few, then "and N more", so a month of closings stays one readable line. */
+const LIST_CAP = 8;
+function capList(items) {
+  return items.length <= LIST_CAP ? items.join(', ') : `${items.slice(0, LIST_CAP).join(', ')} and ${items.length - LIST_CAP} more`;
+}
+
 function sumWeeks(bw, ws) { return ws.reduce((t, w) => t + (bw[w] || 0), 0); }
 
 /** Re-key a series by a naming function, merging keys that map to the same name. */
@@ -308,10 +344,17 @@ function buildHumanSummary({ ph, ga, weeks, currentWeek, problems = [], showsPat
   const tChannel = T(channel, { minWeekly: 20 });
   const tUtm = T(utm, { minWeekly: 10 });
 
-  // ---- What's working ----
+  // ---- What's working (and opening buzz, told apart) ----
   const working = [];
-  for (const x of tLanding.rising.slice(0, 5)) {
+  const buzz = [];
+  const settling = [];
+  const closedPages = [];
+  let risingShown = 0;
+  for (const x of tLanding.rising) {
+    if (risingShown >= 5 && buzz.length >= 5) break;
     const show = showOf(x.key);
+    const phase = runPhase(show, last);
+    if (phase === 'buzz' ? buzz.length >= 5 : risingShown >= 5) continue;
     const srcs = sourcesForPath(x.key, recent4);
     const named = srcs.reduce((t, [, c]) => t + c, 0);
     const total4 = sumWeeks(landing[x.key] || {}, recent4);
@@ -320,12 +363,14 @@ function buildHumanSummary({ ph, ga, weeks, currentWeek, problems = [], showsPat
     else if (srcs.length && named >= total4 * 0.5) why = ` Mostly from ${srcs.slice(0, 2).map(([n, c]) => `${n} (${fmtN(c)})`).join(' and ')}.`;
     else if (srcs.length) why = ` Mostly search and direct, plus ${srcs.slice(0, 2).map(([n, c]) => `${fmtN(c)} from ${n}`).join(' and ')}.`;
     else why = ' Mostly search and direct.';
-    let ctx = '';
-    if (show && show.openingDate && recent4.some((w) => Math.abs(new Date(show.openingDate) - new Date(w)) < 35 * 86400000)) {
-      const future = new Date(show.openingDate) > new Date(last + 'T00:00:00Z');
-      ctx = future ? ` The show opens ${fmtDate(show.openingDate)}, so this is pre-opening interest.` : ` The show opened ${fmtDate(show.openingDate)}, so this is opening interest.`;
+    if (phase === 'buzz') {
+      const od = show.openingDate && !Number.isNaN(Date.parse(show.openingDate)) ? show.openingDate : null;
+      const when = od ? (Date.parse(od) > Date.parse(last + 'T00:00:00Z') + 7 * 86400000 ? `opens ${fmtDate(od)}` : `opened ${fmtDate(od)}`) : 'is in previews';
+      buzz.push(`**${pageName(x.key, shows).replace(/ page$/, '')}** (${when}): about ${fmtN(x.recentPerWeek)} visits a week, ${fromBefore(x.priorPerWeek, x.pct)}.${why}`);
+      continue;
     }
-    working.push(`**${pageName(x.key, shows)}**: about ${fmtN(x.recentPerWeek)} visits a week, ${fromBefore(x.priorPerWeek, x.pct)}.${why}${ctx}`);
+    risingShown++;
+    working.push(`**${pageName(x.key, shows)}**: about ${fmtN(x.recentPerWeek)} visits a week, ${fromBefore(x.priorPerWeek, x.pct)}.${why}`);
   }
   for (const x of tRef.rising.filter((r) => !isSearch(r.key) && r.key !== 'Direct').slice(0, 3)) {
     const pages = pagesForSource(x.key, recent4);
@@ -349,7 +394,9 @@ function buildHumanSummary({ ph, ga, weeks, currentWeek, problems = [], showsPat
     seenPage.add(s.key);
     const srcs = sourcesForPath(s.key, [s.week]);
     const from = refAvailable && srcs.length && srcs[0][1] >= s.value * 0.25 ? ` ${fmtN(srcs[0][1])} of them came from ${srcs[0][0]}.` : '';
-    bigWeeks.push(`Week of ${fmtDate(s.week)}: **${pageName(s.key, shows)}** got ${fmtN(s.value)} visits (usually ${fmtN(s.priorMedian)}).${from}`);
+    const sh = showOf(s.key);
+    const od = sh && sh.openingDate && Math.abs(Date.parse(sh.openingDate) - Date.parse(s.week + 'T00:00:00Z')) <= 14 * 86400000 ? sh.openingDate : null;
+    bigWeeks.push(`Week of ${fmtDate(s.week)}: **${pageName(s.key, shows)}** got ${fmtN(s.value)} visits (usually ${fmtN(s.priorMedian)}).${from}${od ? ` Opening week (opened ${fmtDate(od)}), so a normal spike.` : ''}`);
     if (bigWeeks.length >= 4) break;
   }
 
@@ -362,15 +409,30 @@ function buildHumanSummary({ ph, ga, weeks, currentWeek, problems = [], showsPat
   // the page (the Wicked case, 2026-09-21).
   const gaLanding = gaOk ? H.bucketWeekly((ga.landing || []).map((r) => ({ date: r.date, key: r.key, value: r.sessions }))) : null;
   const gaTrendFor = (pth) => (gaLanding && gaLanding[pth]) ? H.trendsFor({ [pth]: gaLanding[pth] }, weeks, currentWeek, { minWeekly: 1, pct: 40 }) : null;
-  for (const x of tLanding.falling.slice(0, 6)) {
+  let fallingShown = 0;
+  for (const x of tLanding.falling) {
+    if (fallingShown >= 6) break;
     const show = showOf(x.key);
     const collapsed = x.priorPerWeek >= 40 && x.pct <= -80;
     const live = show && /^(open|opened|previews|running)$/i.test(String(show.status || ''));
     const closed = show && /^(closed|closing)$/i.test(String(show.status || ''));
+    const phase = runPhase(show, last);
+    const name = pageName(x.key, shows).replace(/ page$/, '');
+    // A closed show, or one settling after its opening weeks, is the normal shape of a run.
+    // Only a fall to almost nothing (under 5% of before) is still worth a look.
+    const vanished = x.priorPerWeek >= 40 && x.recentPerWeek <= x.priorPerWeek * 0.05;
+    if (closed) { closedPages.push(`${name} (${fmtN(x.priorPerWeek)} to ${fmtN(x.recentPerWeek)} a week)`); continue; }
+    // Settling needs the run to have started (first preview or opening on or before last week's end):
+    // a show still weeks from its first preview whose page falls is not "after opening".
+    if ((phase === 'settling' || phase === 'buzz') && hasStarted(show, last) && !vanished) { settling.push(`${name} (${fmtN(x.priorPerWeek)} to ${fmtN(x.recentPerWeek)} a week)`); continue; }
+    fallingShown++;
     const gaT = collapsed ? gaTrendFor(x.key) : null;
     const gaFlat = gaT && !gaT.falling.length; // GA4 has the page but it did not fall 40%+
-    if (collapsed && closed) {
-      fading.push(`**${pageName(x.key, shows)}**: ${fmtN(x.recentPerWeek)} visits a week, down from ${fmtN(x.priorPerWeek)}. The show has closed, so that is expected.`);
+    if (collapsed && phase) {
+      const why = gaFlat ? 'Google visits to it are unchanged, so this is probably a removed link, not a broken page.'
+        : gaT ? 'Google visits to it fell too, so check the page still loads and is still in Google.'
+          : 'Could be a removed link; check the page still loads.';
+      watch.push(`**${pageName(x.key, shows)}** fell much further than a normal after-opening drop: ${fmtN(x.priorPerWeek)} visits a week to ${fmtN(x.recentPerWeek)}. ${why}`);
     } else if (collapsed && gaFlat) {
       watch.push(`Direct visits to **${pageName(x.key, shows)}** stopped (about ${fmtN(x.priorPerWeek)} a week to ${fmtN(x.recentPerWeek)}). Google visits to it are unchanged, so this is a bot or a removed link somewhere, not a broken page.`);
     } else if (collapsed) {
@@ -466,8 +528,20 @@ function buildHumanSummary({ ph, ga, weeks, currentWeek, problems = [], showsPat
   const thin = !enoughWeeks ? `- Needs 8 full weeks of data to compare month over month; this run has ${full.length}.` : null;
   md.push(`## What's working`);
   md.push('');
-  md.push(working.length ? working.map((l) => `- ${l}`).join('\n') : thin || '- Nothing grew by more than 40% this month. Steady is fine.');
+  md.push(working.length ? working.map((l) => `- ${l}`).join('\n') : thin || `- Nothing${buzz.length ? ' outside of show openings' : ''} grew by more than 40% this month. Steady is fine.`);
   md.push('');
+  if (buzz.length || settling.length || closedPages.length) {
+    md.push(`## Show openings and closings`);
+    md.push('');
+    md.push(`_Show pages jump in previews and around opening night, then settle back down over the next few weeks. That is the normal shape of a run, so nothing here needs action._`);
+    md.push('');
+    const ob = [];
+    if (buzz.length) ob.push(...buzz);
+    if (settling.length) ob.push(`**Settling down after previews or opening:** ${capList(settling)}.`);
+    if (closedPages.length) ob.push(`**Closed, so expected:** ${capList(closedPages)}.`);
+    md.push(ob.map((l) => `- ${l}`).join('\n'));
+    md.push('');
+  }
   if (bigWeeks.length) {
     md.push(`**Biggest single weeks in the last 3 months**`);
     md.push('');
@@ -476,7 +550,7 @@ function buildHumanSummary({ ph, ga, weeks, currentWeek, problems = [], showsPat
   }
   md.push(`## What's fading`);
   md.push('');
-  md.push(fading.length ? fading.map((l) => `- ${l}`).join('\n') : thin || '- Nothing fell by more than 40% this month.');
+  md.push(fading.length ? fading.map((l) => `- ${l}`).join('\n') : thin || `- Nothing${settling.length || closedPages.length ? ' outside of shows settling after opening or closing' : ''} fell by more than 40% this month.`);
   md.push('');
   md.push(`## New sites sending you visitors`);
   md.push('');
@@ -526,4 +600,4 @@ function utmName(k) {
   return sourceName(src) + (medium ? ` (${medium})` : '');
 }
 
-module.exports = { plainProblem, buildHumanSummary, pageName, sourceName, isSearch, isOwnTooling, isDirect, mergeSeries, channelName, utmName, loadShows };
+module.exports = { plainProblem, buildHumanSummary, runPhase, hasStarted, capList, pageName, sourceName, isSearch, isOwnTooling, isDirect, mergeSeries, channelName, utmName, loadShows };

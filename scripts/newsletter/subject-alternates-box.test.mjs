@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { subjectAlternatesBox, injectSubjectBox } from './subject-alternates-box.mjs';
+import { subjectAlternatesBox, injectSubjectBox, sendTimeBox } from './subject-alternates-box.mjs';
 
 test('lists the pick and runners-up, escaped', () => {
   const html = subjectAlternatesBox({ subject: 'A & B close Saturday', subjectWriter: { writer: 'ai', angle: 'last chance' },
@@ -22,4 +22,10 @@ test('box lands after the real body tag and preheader, not inside the u-tag comm
   assert.ok(out.indexOf('<p>BOX</p>') > out.indexOf('Preview text'));
   assert.ok(out.indexOf('<p>BOX</p>') < out.indexOf('<table>content'));
   assert.ok(out.startsWith('<!-- trick: <u></u> before <body> -->'));
+});
+
+test('send-time box names the steady hour per edition (BRO-9313)', () => {
+  assert.match(sendTimeBox('broadway'), /Schedule in Resend for Sunday 7 PM New York time/);
+  assert.match(sendTimeBox('west-end'), /Monday 8 AM London time/);
+  assert.match(sendTimeBox('broadway'), /Subscribers never see this box/);
 });

@@ -424,3 +424,43 @@ test('auditSeason (BRO-5851): a WOS first performance stored as openingDate fail
   assert.equal(misused.checks.opening.pass, false);
   assert.equal(misused.checks.opening.noPressNightFound, 0);
 });
+
+test('BRO-9311: a lowered-floor season fails until every free recovery source has searched it; others only report', () => {
+  const { RECOVERY_SOURCES, recordSourcesRan, sourceMarker } = require('./we-major-recovery.js');
+  const show = { id: 'x-west-end-2011', title: 'X', discoverySource: 'we-historical:wos', season: '2011-2012', category: 'west-end' };
+  const all = Object.fromEntries(RECOVERY_SOURCES.map(s => [s, '2026-12-14']));
+  const lowered = auditSeason({ shows: [show], reviews: [], season: '2011-2012', seasonSources: { '2011-2012': { ...all, 'wos-roundup': undefined } } });
+  assert.equal(lowered.checks.recoverySources.pass, false);
+  assert.deepEqual(lowered.checks.recoverySources.missing, ['wos-roundup']);
+  const done = auditSeason({ shows: [show], reviews: [], season: '2011-2012', seasonSources: { '2011-2012': all } });
+  assert.equal(done.checks.recoverySources.pass, true);
+  const normal = auditSeason({ shows: [{ ...show, season: '2018-2019' }], reviews: [], season: '2018-2019', seasonSources: {} });
+  assert.equal(normal.checks.recoverySources.pass, null, 'default-floor seasons: reported, not gated');
+  // Markers from the generators are what a full run records, per season label.
+  const rec = recordSourcesRan({}, [sourceMarker('observer', 2010, 2011), { showId: 'a', slot: 'guardian' }], 'T');
+  assert.deepEqual(rec, { '2010-2011': { observer: 'T' }, '2011-2012': { observer: 'T' } });
+});
+
+test('BRO-9311 review fix: a season whose own lookups mostly failed is not marked searched', () => {
+  const { coveredSeasonMarker, tallyLookup } = require('./we-major-recovery.js');
+  const tally = {};
+  for (let i = 0; i < 40; i++) tallyLookup(tally, '2010-2011', false);
+  for (let i = 0; i < 3; i++) tallyLookup(tally, '2011-2012', true);
+  tallyLookup(tally, '2011-2012', false);
+  // 3 of 44 failed overall (under 5%), but every failure is in 2011-12.
+  assert.deepEqual(coveredSeasonMarker('guardian', 2010, 2012, tally).seasons, ['2010-2011', '2012-2013'], '2012-13 had nothing to search');
+  assert.equal(coveredSeasonMarker('guardian', 2011, 2011, tally), null);
+});
+
+test('BRO-9311 review fix: a declared first run widens the ingest window and venue check; records stay in the run\'s seasons', () => {
+  const { showWindow, showVenues, scopeMarkers, sourceMarker, recordSourcesRan } = require('./we-major-recovery.js');
+  const s = { openingDate: '2012-07-03', previewsStartDate: '2012-07-03', venue: 'Gielgud Theatre',
+    priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-15', venue: 'Hampstead Theatre' }] };
+  assert.ok(showWindow(s, 'guardian').start <= '2012-05-23', 'a 2012-05-24 Hampstead review is inside the window');
+  const optOut = { ...s, priorRuns: [{ ...s.priorRuns[0], inheritReviews: false }] };
+  assert.ok(showWindow(optOut, 'guardian').start > '2012-05-23', 'a separate production does not widen it');
+  assert.deepEqual(showVenues(s), ['Gielgud Theatre', 'Hampstead Theatre']);
+  assert.deepEqual(showVenues(optOut), ['Gielgud Theatre']);
+  const rec = recordSourcesRan({}, scopeMarkers([sourceMarker('wos', 2010, 2014)], 2011, 2011), 'T');
+  assert.deepEqual(Object.keys(rec), ['2011-2012']);
+});

@@ -22,6 +22,8 @@ const EXTRA_VENUES = [
   // Houses with the most open off-West-End shows and no venue source (BRO-8447 cousin sweep).
   { name: 'Soho Theatre', url: 'https://sohotheatre.com/whats-on/' },
   { name: 'Marylebone Theatre', url: 'https://www.marylebonetheatre.com/whats-on/' },
+  // Parish church hosting West End Does Christmas 2026; the church site is its own venue source (BRO-9300 land fix).
+  { name: 'St Marylebone Church', coversVenues: ['St Marylebone Parish Church'], url: 'https://www.stmarylebone.org/' },
   { name: 'The Other Palace', coversVenues: ['The Other Palace - Main Theatre', 'The Other Palace - Studio', 'The Other Palace Main Auditorium'], url: 'https://theotherpalace.co.uk/whats-on/' },
   { name: 'Barbican Centre', url: 'https://www.barbican.org.uk/whats-on/theatre-dance' },
   // Active off-West-End venues without a discovery reader (BRO-8459).

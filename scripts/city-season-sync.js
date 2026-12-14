@@ -21,6 +21,7 @@ const F = require('./lib/city-review-finder');
 const S = require('./lib/city-season');
 const { getFinder, SEASON_SOURCES, MULTI_HOUSE_COMPANIES, seasonFetchOptions } = require('./lib/city-finder-config');
 const { pageToText, readSeasonPage } = require('./lib/season-page-reader');
+const { isShoutedTitle, isExemptFromTitleCase } = require('./lib/title-display-case');
 
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -99,6 +100,27 @@ async function settleDates(row, getPage) {
   const houses = MULTI_HOUSE_COMPANIES[row.theatre];
   const venue = houses && r ? S.venueFromShowPage({ text, html: r.content }, houses) : null;
   return venue ? { ...out, row: { ...out.row, venue } } : out;
+}
+
+/**
+ * BRO-9317: the cased title for a shouted row, from the theatre's own pages only (BroadwayWorld's metadata is
+ * capitals too): the production page's metadata or text first, then the theatre's season pages' text.
+ * Never from a URL or the shouted string itself. Returns { title, from } or null (the row is held).
+ */
+async function casedTitle(row, city, getPage) {
+  const prod = productionPage(row);
+  if (prod) {
+    const r = await getPage(prod);
+    const t = r && (S.casedFromMeta(row.title, r.content) || S.casedSpelling(row.title, pageToText(r.content, r.finalUrl).text));
+    if (t) return { title: t, from: prod };
+  }
+  const src = SEASON_SOURCES[row.theatre];
+  for (const u of (src && src.pages) || []) {
+    const r = await getPage(u);
+    const t = r && S.casedSpelling(row.title, pageToText(r.content, r.finalUrl).text);
+    if (t) return { title: t, from: u };
+  }
+  return null;
 }
 
 /** First usable art for a row: the listing image, else the production page's og:image. Returns a Buffer or null. */
@@ -193,8 +215,9 @@ async function main() {
   const report = { city: city.key, today, read: { bww: bww.length, pages: pages.length }, pageStats, added: [], existing: [], skipped: [] };
   const cands = [];
   for (const merged of rows) {
-    const { row, held } = await settleDates(merged, getPage);
-    if (held) { report.skipped.push(`${row.title}: held, ${held}`); continue; }
+    const settled = await settleDates(merged, getPage);
+    let row = settled.row;
+    if (settled.held) { report.skipped.push(`${row.title}: held, ${settled.held}`); continue; }
     if (row !== merged && (row.start !== merged.start || row.end !== merged.end)) log.push(`${row.title}: production page run ${row.start}..${row.end} replaces ${merged.start}..${merged.end}`);
     if (!S.usableWindow({ ...row, start: row.firstPerformance || row.start }, today)) { report.skipped.push(`${row.title}: production page run ${row.start}..${row.end} is outside the window`); continue; }
     const have = S.findExisting(row, [...hubShows, ...pending]);
@@ -202,6 +225,15 @@ async function main() {
     const id = S.showId(row, taken);
     if (!id || retired(id)) { report.skipped.push(`${row.title}: id taken or retired`); continue; }
     if (cands.length >= (Number(arg('max', 0)) || Infinity) + 2) { report.skipped.push(`${row.title}: over the per-run cap`); continue; } // before the art download; +2 spare for banner rejects
+    // BRO-9317: BroadwayWorld's listing prints titles in capitals; a shouted title fails validate-data and blocks every
+    // core-data push. Use the casing the theatre's own pages give, or hold the row. After the
+    // existing/id/cap checks so a row we would skip anyway costs no extra fetch.
+    if (isShoutedTitle(row.title) && !isExemptFromTitleCase(null, row.title)) {
+      const cased = await casedTitle(row, city, getPage);
+      if (!cased) { report.skipped.push(`${row.title}: held, shouted title and no theatre page gives its casing`); continue; }
+      log.push(`${row.title}: casing from ${cased.from}: ${cased.title}`);
+      row = { ...row, title: cased.title };
+    }
     const art = await findArt(row, getPage);
     // BRO-8455 item 3: no real image no longer drops the production (the Grinch, Scrooge, Fargo, A Christmas
     // Story were all lost this way). The row is added without art; validate-data flags it and the Mon/Thu
@@ -238,4 +270,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => cleanup && cleanup());
-module.exports = { main, download, writeArt, settleDates };
+module.exports = { main, download, writeArt, settleDates, casedTitle };

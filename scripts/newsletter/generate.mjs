@@ -9,6 +9,11 @@ import { createRequire } from 'node:module';
 import { implausibleAudienceEntry, unexplainedAudienceSwing } from './audience-mover-guard.mjs';
 import { badgeImg, rankBadgeImg, awardBadgeImg } from './badge-render.mjs';
 import { beyondNycBlock, BEYOND_NYC_CSS } from './beyond-nyc-band.mjs';
+import { compactEmailHtml } from './compact-html.mjs';
+// Broadway edition: Out of Town, Tours, London and non-NYC opera list at most
+// this many shows each, extras behind a See all link (owner, 2026-12-14,
+// BRO-9314: a 41-card London week alone was 142 KB, past Gmail's clip).
+const BEYOND_NYC_MAX = 5;
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
 import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
@@ -922,10 +927,14 @@ function outOfTownOpenings() {
     .filter(({ earliest, agg, s }) => earliest && inWeek(earliest) && agg && agg.count >= minReviews('off-broadway') && hasFreshRunCoverage(s))
     .sort((a, b) => ((b.agg.raw ?? b.agg.avg) - (a.agg.raw ?? a.agg.avg)));
   if (!withScore.length) return { html: null, list: [] };
-  const list = withScore.slice(0, 6).map(x => x.s);
+  const list = withScore.slice(0, BEYOND_NYC_MAX).map(x => x.s);
   markFeatured(...list.map(s => s.id));
   markOpening('out-of-town-openings', list);
-  const body = list.map(s => showRow(s, {})).join('');
+  const extra = withScore.length - list.length;
+  const seeAllCard = extra > 0
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#1a1a24" style="background:#1a1a24;border-radius:16px;border:1px solid rgba(212,165,116,0.18);">${seeAllLink(`${SITE}/browse/pre-broadway-out-of-town-shows`, `See ${extra} more out-of-town opening${extra === 1 ? '' : 's'}`)}</table>`
+    : '';
+  const body = list.map(s => showRow(s, {})).join('') + seeAllCard;
   return { html: sectionWrap(sectionHeading('Out of Town', 'pre-Broadway tryouts & regional premieres'), body), list };
 }
 
@@ -952,7 +961,7 @@ function newTourScoresSection() {
     .filter(x => x.agg)
     .sort((a, b) => ((b.agg.raw ?? b.agg.avg) - (a.agg.raw ?? a.agg.avg)) || a.s.title.localeCompare(b.s.title));
   if (!withScore.length) return null;
-  const list = withScore.slice(0, 6).map(x => x.s);
+  const list = withScore.slice(0, BEYOND_NYC_MAX).map(x => x.s);
   markFeatured(...list.map(s => s.id));
   // Feeds pre-send-check's image and coverage gates, like the openings sections.
   markOpening('new-tour-scores', list);
@@ -2463,6 +2472,18 @@ function londonSection() {
     const li = withScore.findIndex(x => x.s.id === ledeStory.s.id);
     if (li > 0) withScore.unshift(withScore.splice(li, 1)[0]);
   }
+  // Broadway edition: cap (owner, 2026-12-14, BRO-9314). Only the shown cards
+  // are marked featured, so a capped show stays eligible for next week.
+  // Any London show the subject/lede can name (weOpeningStories() drives it on
+  // a quiet Broadway week) is kept even past the cap, so the lede-in-body
+  // pre-send gate never trips on a capped card.
+  let _londonExtra = 0;
+  if (!IS_WE && withScore.length > BEYOND_NYC_MAX) {
+    const ledeIds = new Set(quietBroadwayWeek ? weOpeningStories().slice(0, 5).map(x => x.s.id) : []);
+    const kept = withScore.filter((x, i) => i < BEYOND_NYC_MAX || ledeIds.has(x.s.id));
+    _londonExtra = withScore.length - kept.length;
+    withScore.splice(0, withScore.length, ...kept);
+  }
   _londonHasGoldOpening = withScore.some(x => isGoldTier(x.agg.avg, x.s.category));
   // Mark featured (mirrors offBroadwayOpenings()) so next week's
   // inLondonOpeningWindow() grace window — via openingAlreadyCovered(), sourced from
@@ -2479,7 +2500,7 @@ function londonSection() {
   // rendered e.g. Allegra as a small row next to a big Jesus Christ Superstar
   // card) is gone; showRow already renders the real tier badge, not the gold
   // shimmer, so a non-gold opening shows its actual colour.
-  const seeAll = seeAllLink(`${SITE}/west-end`, 'Explore the full West End Scorecard', { color: '#f472b6' });
+  const seeAll = seeAllLink(`${SITE}/west-end`, _londonExtra ? `See ${_londonExtra} more London opening${_londonExtra === 1 ? '' : 's'}` : 'Explore the full West End Scorecard', { color: '#f472b6' });
   const seeAllCard = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#1a1a24" style="background:#1a1a24;border-radius:16px;border:1px solid rgba(244,114,182,0.18);">${seeAll}</table>`;
   // WE edition: shows that opened in the two weeks BEFORE this one (grace
   // window catch-ups) go under their own "Also opened recently" heading, so
@@ -2603,6 +2624,11 @@ function operaOpeningsSection(market) {
   if (!withScore.length) return null;
   // This week's openings before grace-window catch-ups (same rule as London Openings).
   withScore.sort((a, b) => Number(!inWeek(a.s.openingDate)) - Number(!inWeek(b.s.openingDate)));
+  if (market === 'beyond' && withScore.length > BEYOND_NYC_MAX) {
+    // owner cap, BRO-9314: keep the best-reviewed (score, then review count)
+    withScore.sort((a, b) => ((b.agg.raw ?? b.agg.avg) - (a.agg.raw ?? a.agg.avg)) || ((b.agg.count ?? 0) - (a.agg.count ?? 0)));
+    withScore.splice(BEYOND_NYC_MAX);
+  }
   const marketColor = '#a78bfa'; // indigo/violet — opera's accent
   if (IS_WE) markFeatured(...withScore.map(x => x.s.id)); // grace window: don't repeat next week
   markOpening('opera-openings', withScore.map(x => x.s));
@@ -3692,7 +3718,9 @@ const slug = `A-${argDate}`;
 // writing the draft (idempotent — see scripts/lib/email-utm.js). Resend
 // click-tracking preserves the query string, so these survive the redirect.
 const { applyUtm } = cjsRequire('../lib/email-utm.js');
-fs.writeFileSync(`${outDir}/${slug}.html`, applyUtm(html, { source: 'newsletter', campaign: `${BRAND.utm}-${weekEndStr}`, listLink: true }));
+// compactEmailHtml: hoists repeated inline styles into classes so the email
+// stays under Gmail's 102 KB clip (BRO-9314). Same look.
+fs.writeFileSync(`${outDir}/${slug}.html`, compactEmailHtml(applyUtm(html, { source: 'newsletter', campaign: `${BRAND.utm}-${weekEndStr}`, listLink: true })));
 // Reclassify credential-backed skips (e.g. most-read-pages when GA4 creds
 // are absent) from 'no-data' to 'no-access: <var> missing' BEFORE the report
 // is printed/written — see scripts/newsletter/section-credential-guard.mjs.

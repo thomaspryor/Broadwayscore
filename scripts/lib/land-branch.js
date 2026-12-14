@@ -146,7 +146,8 @@ const PREFETCH_MAX_PATHS = 2000;
 // ── Pure decision helpers ───────────────────────────────────────────────────
 
 // BRO-6035: generated docs a rebase conflict may be repaired by regenerating (never hand-merged).
-const GENERATED_DOC_PATHS = ['.github/workflows/DEPENDENCIES.md'];
+const WORKFLOW_MAP_DOC = '.github/workflows/DEPENDENCIES.md';
+const GENERATED_DOC_PATHS = [WORKFLOW_MAP_DOC];
 /**
  * BRO-7150: after a clean rebase, regenerate GENERATED_DOC_PATHS when the generator says they are stale and
  * amend the result into HEAD (never into `onto`, i.e. never into main's own commit). Pure over its seams:
@@ -229,7 +230,9 @@ const CAPPED_DOCS_TEST = 'scripts/tests/global-instructions.test.mjs';
 // data/audit ledgers are not covered.
 // BRO-8108: llm-session-usage.jsonl (cloud sessions' reviewer-spend rows) is the same kind:
 // append-only, merge=union, read by nothing in the test floor.
-const BOTH_SIDES_LEDGER_RE = /^data\/audit\/(alert-ledger\.json|scraper-spend-ledger\.jsonl|llm-session-usage\.jsonl)$/;
+// BRO-9319: gemini-usage-ledger.jsonl is the same kind (append-only spend rows,
+// merge=union, no test reads the real file); 2 full re-checks Dec 10-14 were for it alone.
+const BOTH_SIDES_LEDGER_RE = /^data\/audit\/(alert-ledger\.json|scraper-spend-ledger\.jsonl|llm-session-usage\.jsonl|gemini-usage-ledger\.jsonl)$/;
 
 // BRO-8030 (owner decision 2026-11-22): the two session record files. Every
 // finished session lands a row in them, so two landings in one train, or one
@@ -256,6 +259,34 @@ function isMergeableBothSidesLedger(file, ledgerOk = null) {
   if (!BOTH_SIDES_LEDGER_RE.test(f)) return false;
   if (f.endsWith('.jsonl')) return true;
   return checked();
+}
+
+/**
+ * BRO-9319: true when `file` is a generated doc (GENERATED_DOC_PATHS) changed on
+ * both sides whose merged copy the generator itself calls fresh. The land rebase
+ * regenerates it (refreshGeneratedDocsIn), so a both-sides change is no overlap
+ * of its own; its sources (the workflow files) still count when both sides
+ * changed one. generatedOk(file) answers on the merged tree (null = unknown);
+ * anything but true keeps the full re-check.
+ */
+function isFreshGeneratedDoc(file, generatedOk = null) {
+  const f = String(file);
+  if (!GENERATED_DOC_PATHS.includes(f) || typeof generatedOk !== 'function') return false;
+  try { return generatedOk(f) === true; } catch { return false; }
+}
+
+/**
+ * The merged-tree check behind generatedOk: `generate-workflow-dependencies.js
+ * --check` in `cwd` exits 0 (fresh). Missing generator, non-zero exit, a throw
+ * or a timeout all answer false (fail closed).
+ */
+function generatedDocFresh(cwd, { exec = null } = {}) {
+  const gen = path.join(cwd, 'scripts', 'generate-workflow-dependencies.js');
+  if (!fs.existsSync(gen)) return false;
+  try {
+    (exec || ((args) => require('child_process').execFileSync(process.execPath, args, { cwd, stdio: 'ignore', timeout: 120000 })))([gen, '--check']);
+    return true;
+  } catch { return false; }
 }
 
 /** True when `file` exists and parses as JSON. */
@@ -461,7 +492,7 @@ function isBuildCodePath(file, buildScripts = null) {
  * @param {{ancestor:boolean, intervening:(string[]|null), changedFiles:string[], disabled?:boolean, buildScripts?:(Set<string>|null), ledgerOk?:((file:string)=>boolean)|null}} o
  * @returns {{mode:'full'|'small', build:boolean, reason:string, ledgers?:string[]}} ledgers: the both-sides ledgers a small re-check leaned on
  */
-function selectRecheckScope({ ancestor, intervening, changedFiles, disabled = false, buildScripts = null, ledgerOk = null }) {
+function selectRecheckScope({ ancestor, intervening, changedFiles, disabled = false, buildScripts = null, ledgerOk = null, generatedOk = null }) {
   if (disabled) return { mode: 'full', build: true, reason: 'small re-check disabled (LAND_SMALL_RECHECK_DISABLED=true)' };
   if (ancestor !== true || !Array.isArray(intervening)) return { mode: 'full', build: true, reason: 'files main changed since the verified base are unknown' };
   if (!Array.isArray(changedFiles)) return { mode: 'full', build: true, reason: 'files the branch changed are unknown' };
@@ -469,15 +500,21 @@ function selectRecheckScope({ ancestor, intervening, changedFiles, disabled = fa
   // One pass: ledgerOk reads the merged file, so each shared file is asked once.
   const ledgers = [];
   const shared = [];
+  const generated = [];
   for (const f of new Set(intervening.map(String).filter((x) => mine.has(x)))) {
-    (isMergeableBothSidesLedger(f, ledgerOk) ? ledgers : shared).push(f);
+    if (isMergeableBothSidesLedger(f, ledgerOk)) ledgers.push(f);
+    else if (isFreshGeneratedDoc(f, generatedOk)) generated.push(f);
+    else shared.push(f);
   }
   if (shared.length) return { mode: 'full', build: true, reason: `branch and main both changed ${shared.length} file(s) (${shared.slice(0, 3).join(', ')})` };
   // runSafeChecks builds only for a src/ change on the branch (hasSrcChange).
   const build = [...mine].some((f) => f.startsWith('src/')) && intervening.some(f => isBuildCodePath(f, buildScripts));
   // The log names an exempted ledger, so a small re-check that leaned on one can be told from the log alone.
-  const both = ledgers.length ? `only mergeable ledger(s) changed on both sides (${ledgers.slice(0, 3).join(', ')})` : 'no file changed on both sides';
-  return { mode: 'small', build, ledgers, reason: `${both}; build ${build ? 'runs (both sides changed build code)' : 'skipped (deploy builds it)'}` };
+  const parts = [];
+  if (ledgers.length) parts.push(`only mergeable ledger(s) changed on both sides (${ledgers.slice(0, 3).join(', ')})`);
+  if (generated.length) parts.push(`regenerated doc(s) fresh on the merged tree (${generated.join(', ')})`);
+  const both = parts.length ? parts.join('; ') : 'no file changed on both sides';
+  return { mode: 'small', build, ledgers, ...(generated.length ? { generated } : {}), reason: `${both}; build ${build ? 'runs (both sides changed build code)' : 'skipped (deploy builds it)'}` };
 }
 
 /**
@@ -571,6 +608,9 @@ function makeVerifiedBaseChecks({ verifiedBase, checks = defaultChecks, git = nu
             ? collectBuildScriptDependencies(cwd) : null,
           // cwd holds the branch rebased onto baseSha: the merged ledger.
           ledgerOk: cwd ? (f) => ledgerFileParses(path.join(cwd, f)) : null,
+          // BRO-9319: asked only for a generated doc both sides changed; one run per land.
+          // generatedDocFresh runs the workflow-map generator, so it answers for that doc only.
+          generatedOk: cwd ? (() => { let fresh; return (f) => f === WORKFLOW_MAP_DOC && (fresh ??= generatedDocFresh(cwd)); })() : null,
         });
       log(`[land] verified-base: ${decision.reason} — re-checking on the merged tree (${extra}); ${recheckScope.mode} re-check: ${recheckScope.reason}`);
       return checks({ ...o, interveningTests, recheckScope });
@@ -1318,6 +1358,8 @@ module.exports = {
   selectTrainRecheckScope,
   classifyIntervening,
   isMergeableBothSidesLedger,
+  isFreshGeneratedDoc,
+  generatedDocFresh,
   jsonFileParses,
   ledgerFileParses,
   landBranch,

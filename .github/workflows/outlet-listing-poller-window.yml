@@ -18,7 +18,8 @@ on:
     # BRO-8125: NYT posts reviews at any hour, often the day after press night (A Kidman Carol, 2026-12-01 16:00 UTC),
     # and the 3h tick above lost the race to the hourly sweeps, so each one graded as a first-pass miss. This hourly
     # tick reads only free feeds (no paid fetch): NYT's Theater RSS and, since BRO-8348 (Robin Hood and Fly You Fools
-    # lost the same race), Time Out London's plain-fetched reviews listing. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
+    # lost the same race), Time Out London's plain-fetched reviews listing. Since BRO-7574 (1 Minute Critic lost it on
+    # HOLE!, 2026-12-11) it reads every in-window free feed at --max-paid 0. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
     - cron: '47 * * * *'
   workflow_dispatch:
     inputs:
@@ -131,8 +132,11 @@ jobs:
           if [ -n "${INPUT_OUTLETS}" ]; then
             ARGS="$ARGS --outlets ${INPUT_OUTLETS}"
           fi
+          # BRO-7574: every in-window outlet, not a fixed list. 1 Minute Critic's HOLE! review (2026-12-11 17:18 UTC)
+          # sat between the 16:57 and 21:40 full runs while this tick read only nytimes,timeout-london; the sweep
+          # found it at 20:28. At --max-paid 0 the run is free (window mode never uses SERP; paid fetches are refused).
           if [ "${EVENT_SCHEDULE}" = "47 * * * *" ] && [ "${REDISPATCHED}" != "true" ]; then
-            ARGS="--opening-window --max-paid 0 --outlets nytimes,timeout-london"
+            ARGS="--opening-window --max-paid 0"
           fi
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
           node scripts/outlet-listing-poller.js $ARGS
@@ -145,7 +149,7 @@ jobs:
           message: 'data: outlet listing poller (opening window) - stub discovery'
 
       - name: Collect and score in-window shows that have uncollected stubs
-        # BRO-8125: the hourly NYT-only tick collects only when it created a stub (new_stubs > 0), so it adds no hourly aggressive collects.
+        # BRO-8125: the hourly free-feed tick collects only when it created a stub (new_stubs > 0), so it adds no hourly aggressive collects.
         if: success() && (github.event.schedule != '47 * * * *' || steps.poll.outputs.new_stubs != '0') && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
         env:
           GH_TOKEN: ${{ github.token }}

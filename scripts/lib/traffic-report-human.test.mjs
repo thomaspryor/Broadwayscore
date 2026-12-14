@@ -87,7 +87,9 @@ test('buildHumanSummary writes the owner-facing sections in plain language from 
   assert.match(md, /^# Your traffic, week of Sep 7/m);
   assert.match(md, /\*\*In short\.\*\* Last week the site had 2,950 visits \(known bots excluded\), about the same as a typical week/);
   assert.match(md, /Search brought 2,000 of them \(68%\), about the same as usual\. Search is where most/);
-  assert.match(md, /## What's working[\s\S]*\*\*Electra \/ Persona \(West End\) page\*\*: about 72 visits a week, up from 18 \(\+300%\)\.[^\n]*14 from awardsworthy\.org[^\n]*opened Sep 1/);
+  // BRO-9305: an opening bump is told under Show openings, never as "what's working".
+  assert.match(md, /## Show openings and closings[\s\S]*\*\*Electra \/ Persona \(West End\)\*\* \(opened Sep 1\): about 72 visits a week, up from 18 \(\+300%\)\.[^\n]*14 from awardsworthy\.org/);
+  assert.ok(!/## What's working[\s\S]*Electra[\s\S]*## Show openings/.test(md), 'the opening bump is not also listed as working');
   assert.ok(!/\+4600%|up from 1 \(/.test(md));
   assert.match(md, /Biggest single weeks[\s\S]*Week of Jul 20: \*\*Trainspotting the Musical \(West End\) page\*\* got 610 visits \(usually 2\)\. 287 of them came from Reddit\./);
   assert.ok(!/## What's fading[\s\S]*\*\*Reddit\*\* is sending less/.test(md.split('## New sites')[0]), 'Reddit is told once, in its own section');
@@ -154,4 +156,67 @@ test('plainProblem says a PostHog 504 timed out instead of calling it unreachabl
   assert.equal(plainProblem('PostHog landing query failed: The operation was aborted due to timeout'), 'PostHog landing query failed: PostHog timed out');
   assert.equal(plainProblem('PostHog country query failed: skipped: PostHog time budget (12 min) used up'), 'PostHog country query failed: PostHog timed out');
   assert.equal(plainProblem('GA4 landing query failed: quota'), 'GA4 landing query failed: quota');
+});
+
+test('runPhase: previews and opening are buzz, the 12 weeks after are settling, long runs are neither (BRO-9305)', () => {
+  const { runPhase } = require('./traffic-report-human.js');
+  const last = '2026-11-30'; // week Nov 30 - Dec 6
+  assert.equal(runPhase({ openingDate: '2026-12-09' }, last), 'buzz');
+  assert.equal(runPhase({ openingDate: '2026-11-08' }, last), 'buzz');
+  assert.equal(runPhase({ openingDate: '2026-10-21' }, last), 'settling');
+  assert.equal(runPhase({ openingDate: '2026-09-20' }, last), 'settling');
+  assert.equal(runPhase({ openingDate: '2026-08-01' }, last), null);
+  assert.equal(runPhase({ openingDate: '2027-03-01', previewsStartDate: '2026-12-01' }, last), 'buzz');
+  assert.equal(runPhase({ status: 'open' }, last), null);
+  assert.equal(runPhase(null, last), null);
+});
+
+test('show pages settling after opening are normal, not fading or "check the page" (BRO-9305, the Dec 7 email)', () => {
+  // The Dec 7 email told the owner to "check the page still loads" for three shows that had simply opened a month earlier.
+  const weeks = allWeeks('2026-09-07', '2026-12-08');
+  const currentWeek = '2026-12-07';
+  const full = weeks.filter((w) => w !== currentWeek);
+  const n = full.length;
+  const rows = (key, f) => full.map((w, i) => ({ date: w, key, sessions: f(i, w), users: f(i, w) })).filter((r) => r.sessions);
+  const ph = {
+    channelType: [...rows('Organic Search', () => 5000), ...rows('Direct', () => 3000)],
+    referringDomain: [...rows('www.google.com', () => 4000)],
+    landing: [
+      ...rows('/', () => 1200),
+      // opened Oct 29: big in the prior month, settled now (-84%)
+      ...rows('/show/a-few-good-men-2026', (i) => (i >= n - 8 && i < n - 4 ? 166 : i >= n - 4 ? 26 : 10)),
+      // opened in June, still running: a real collapse worth a look
+      ...rows('/show/old-hit', (i) => (i < n - 4 ? 120 : 10)),
+      // opened Oct 29 but now almost nothing: further than a normal settle
+      ...rows('/show/vanished', (i) => (i >= n - 8 && i < n - 4 ? 200 : i >= n - 4 ? 3 : 10)),
+      // closed
+      ...rows('/show/phyl', (i) => (i < n - 4 ? 75 : 2)),
+    ],
+    referralLanding: [], country: [...rows('United States', () => 6000)], utmSource: [], errors: {},
+  };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trh-'));
+  const showsPath = path.join(dir, 'shows.json');
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [
+    { slug: 'a-few-good-men-2026', title: 'A Few Good Men', category: 'broadway', status: 'open', openingDate: '2026-10-29', previewsStartDate: '2026-10-08' },
+    { slug: 'old-hit', title: 'Old Hit', category: 'broadway', status: 'open', openingDate: '2026-06-01' },
+    { slug: 'vanished', title: 'Vanished', category: 'broadway', status: 'open', openingDate: '2026-10-29' },
+    { slug: 'phyl', title: 'Phyl', category: 'off-broadway', status: 'closed', openingDate: '2026-10-22' },
+  ] }));
+  const md = buildHumanSummary({ ph, ga: null, weeks, currentWeek, showsPath });
+  const openings = (md.split('## Show openings and closings')[1] || '').split(/\n## /)[0];
+  assert.match(openings, /Settling down after previews or opening:\*\* A Few Good Men \(Broadway\) \(166 to 26 a week\)/);
+  assert.match(openings, /Closed, so expected:\*\* Phyl \(Off-Broadway\)/);
+  assert.ok(!/A Few Good Men/.test(md.split('## Show openings')[0] + (md.split('## What\'s fading')[1] || '')), 'a settling show is never "fading" or "keep an eye on"');
+  assert.match(md, /## Keep an eye on[\s\S]*\*\*Old Hit \(Broadway\) page\*\* went from 120 visits a week to 10 while the show is still running/);
+  assert.match(md, /## Keep an eye on[\s\S]*\*\*Vanished \(Broadway\) page\*\* fell much further than a normal after-opening drop/);
+});
+
+test('a show not yet in previews is never "settling after opening"; long lists are capped (BRO-9305 review)', () => {
+  const { hasStarted, capList } = createRequire(import.meta.url)('./traffic-report-human.js');
+  assert.equal(hasStarted({ previewsStartDate: '2027-01-05', openingDate: '2027-01-20' }, '2026-12-07'), false);
+  assert.equal(hasStarted({ previewsStartDate: '2026-12-10', openingDate: '2027-01-20' }, '2026-12-07'), true);
+  assert.equal(hasStarted(null, '2026-12-07'), false);
+  const many = Array.from({ length: 11 }, (_, i) => `S${i}`);
+  assert.equal(capList(many), 'S0, S1, S2, S3, S4, S5, S6, S7 and 3 more');
+  assert.equal(capList(['A', 'B']), 'A, B');
 });

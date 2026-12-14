@@ -4,7 +4,8 @@
  * (seasons 2016-17..2020-21). Subcommands:
  *
  *   report                       per-season averages + missing slots (reads data/)
- *   wos --out=FILE               free WhatsOnStage WP-API match for missing WoS slots
+ *   wos --out=FILE               free WhatsOnStage WP-API match for missing WoS slots, plus every
+ *                                outlet a WOS review round-up links (lib/wos-roundup.js)
  *   guardian --out=FILE          Guardian Content API match for missing guardian slots (needs GUARDIAN_API_KEY)
  *   observer --out=FILE          same API, publication "The Observer", for missing observer slots (BRO-7998)
  *   sitemap --out=FILE           Evening Standard monthly sitemaps match for missing standard slots (free)
@@ -72,7 +73,27 @@ async function cmdWos() {
   const hits = lib.matchWosPosts(rows, rd('data/shows.json').shows, posts);
   const missing = rows.filter(r => r.missing.includes('whatsonstage')).length;
   console.log(`WOS review posts ${posts.length}; shows missing WOS ${missing}; with a matching post ${hits.length}`);
-  if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(hits, null, 1));
+  // Review round-ups (category 69): each lists 5-7 critics with links, so they fill other
+  // outlets' slots too. Merged here so the workflow's existing `wos` step picks them up.
+  // A round-up fetch failure must not cost the review-post hits above: warn and write those.
+  const { fetchWosRoundups } = require('./lib/wos-rest-listings.js');
+  let roundups = [], roundupsFetched = false;
+  // A transfer's first run (and its round-up) can open months before the West End season,
+  // even a season earlier: start the fetch at the earliest declared prior run, and at least
+  // 240 days back so the undeclared-transfer scan below sees its whole window.
+  const roundupAfter = lib.roundupFetchStart(rd('data/shows.json').shows, rows, `${from}-09-01`);
+  try { roundups = await fetchWosRoundups({ after: roundupAfter, before: `${to + 1}-10-01` }); roundupsFetched = true; } catch (e) { console.log(`::warning::WOS round-ups not fetched (${e.message}); review-post candidates only`); }
+  const fromRoundups = lib.matchRoundups(rows, rd('data/shows.json').shows, roundups);
+  const taken = new Set(hits.map(h => `${h.showId}|${h.slot}`));
+  const extra = fromRoundups.filter(c => !taken.has(`${c.showId}|${c.slot}`));
+  console.log(`WOS round-ups ${roundups.length}; candidate slots ${extra.length} on ${new Set(extra.map(c => c.showId)).size} shows`);
+  // Transfers whose first run (Chichester, Hampstead, the National...) the row does not declare:
+  // its reviews fall outside the run window until priorRuns names it. Reported on every pass.
+  const transfers = lib.findPriorRunCandidates(rd('data/shows.json').shows, roundups, { from: `${from}-09-01`, to: `${to + 1}-08-31` });
+  for (const c of transfers) console.log(`::warning::possible undeclared first run: ${c.showId} (${c.rowVenue}, ${c.rowOpening}) has a round-up ${c.roundupDate} naming ${c.venuesNamed.join(' / ')}: ${c.link}. Declare it in priorRuns (new-fix-plan.js) or it loses that run's reviews.`);
+  const markers = [lib.sourceMarker('wos', from, to)];
+  if (roundupsFetched) markers.push(lib.sourceMarker('wos-roundup', from, to));
+  if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify([...hits, ...extra, ...(arg('shows') ? [] : markers)], null, 1));
 }
 
 
@@ -87,6 +108,7 @@ async function cmdGuardian(slot = 'guardian') {
   const shows = new Map(rd('data/shows.json').shows.map(s => [s.id, s]));
   const out = [];
   let asked = 0, failed = 0;
+  const tally = {};
   for (const r of rows) {
     const s = shows.get(r.id);
     if (!s || !s.openingDate) continue;
@@ -95,14 +117,18 @@ async function cmdGuardian(slot = 'guardian') {
     asked++;
     try {
       const res = await fetch(`https://content.guardianapis.com/search?${q}`, { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) { failed++; console.log(`${r.id}: HTTP ${res.status}`); continue; }
+      if (!res.ok) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: HTTP ${res.status}`); continue; }
       const results = (await res.json()).response?.results || [];
       const posts = lib.matchGuardianResults(s, results, slot);
       if (posts.length) out.push({ showId: r.id, slot, posts });
-    } catch (e) { failed++; console.log(`${r.id}: ${e.message}`); }
+      lib.tallyLookup(tally, r.season, false);
+    } catch (e) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: ${e.message}`); }
     await sleep(150);
   }
   console.log(`${label} shows missing ${rows.length}; searched ${asked}; failed ${failed}; with candidates ${out.length}`);
+  const [from, to] = seasonRange();
+  const marker = arg('shows') ? null : lib.coveredSeasonMarker(slot, from, to, tally);
+  if (marker) out.push(marker);
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
   if (asked && failed === asked) { console.error(`${label}: every API call failed (bad key or rate limit)`); process.exit(1); }
 }
@@ -119,7 +145,7 @@ async function cmdSitemap() {
   let fetched = 0;
   const getMonth = async (ym) => {
     if (monthUrls.has(ym)) return monthUrls.get(ym);
-    let urls = [];
+    let urls = null;
     const url = `https://www.standard.co.uk/sitemaps/sitemap-articles-${ym}.xml`;
     // Node's fetch is 403'd by the host's TLS check where curl is not. Free path only: no scraper fallback, so a
     // sitemap pass can never spend outside the campaign cap (a failed month is counted and reported below).
@@ -130,16 +156,22 @@ async function cmdSitemap() {
     return urls;
   };
   const out = [];
+  const tally = {};
   for (const r of rows) {
     const s = shows.get(r.id);
     const w = s && sm.candidateWindow(s);
-    if (!w) continue;
+    if (!w) continue; // no opening date: nothing any source can search (same as the Guardian pass)
     const urls = [];
-    for (const ym of sm.monthsBetween(w.lo, w.hi)) urls.push(...await getMonth(ym));
+    let monthFailed = false;
+    for (const ym of sm.monthsBetween(w.lo, w.hi)) { const got = await getMonth(ym); if (got) urls.push(...got); else monthFailed = true; }
+    lib.tallyLookup(tally, r.season, monthFailed);
     const hits = sm.matchStandardSlugs(s, urls);
     if (hits.length) out.push({ showId: r.id, slot: 'standard', posts: hits.map(url => ({ url })) });
   }
   console.log(`STANDARD SITEMAP shows missing ${rows.length}; months fetched ${fetched}/${monthUrls.size}; with candidates ${out.length}`);
+  const [from, to] = seasonRange();
+  const marker = arg('shows') ? null : lib.coveredSeasonMarker('standard-sitemap', from, to, tally);
+  if (marker) out.push(marker);
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
   if (monthUrls.size && !fetched) { console.error('STANDARD SITEMAP: every month failed to fetch (host blocked?)'); process.exit(1); }
 }
@@ -231,9 +263,10 @@ function ingest(showId, m, url, show) {
     const f = path.join(reviewDir(showId), name);
     let body = '';
     try { body = String(JSON.parse(fs.readFileSync(f, 'utf8')).fullText || ''); } catch { /* unreadable file counts as no body */ }
-    if (body.length < 200 || !(pageMentionsShowTitle(body, show.title) || (m.outletId === 'thestage' && lib.urlSlugNamesTitle(url, show.title, show.venue)))) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
+    if (body.length < 200 || !(pageMentionsShowTitle(body, show.title) || (m.outletId === 'thestage' && lib.showVenues(show).some(v => lib.urlSlugNamesTitle(url, show.title, v))))) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
     // BRO-6487: sitemap slugs often carry no venue; a same-title production elsewhere must not pass on the title alone.
-    if (/standard/.test(m.outletId) && !require('./lib/we-sitemap-candidates.js').bodyNamesVenue(body, show.venue)) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
+    // A declared first run's review names that house, so any of the production's venues counts (BRO-9311).
+    if (/standard/.test(m.outletId) && !lib.showVenues(show).some(v => require('./lib/we-sitemap-candidates.js').bodyNamesVenue(body, v))) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
     kept = kept || name; bodyChars = body.length;
   }
   if (!kept) return { outcome: 'removed:wrong-show', detail: `${removed} file(s), body ${lastBody.length} chars: ${lastBody.replace(/\s+/g, ' ').slice(0, 120)} | route: ${routeLines(r.stdout)}` };
@@ -250,7 +283,16 @@ async function cmdRun() {
   const slotFilter = arg('slots') ? new Set(arg('slots').split(',')) : null;
   const queue = lib.orderQueue(rows, { slots: slotFilter });
   const cands = new Map();
-  if (arg('candidates')) for (const c of JSON.parse(fs.readFileSync(arg('candidates'), 'utf8'))) cands.set(`${c.showId}|${c.slot}`, c.posts.map(p => p.url));
+  const markers = [];
+  // Several sources can name the same slot (WOS round-up, then the Guardian API appended by the
+  // workflow): keep every URL, in file order, so a dead first link falls through to the next.
+  if (arg('candidates')) {
+    for (const c of JSON.parse(fs.readFileSync(arg('candidates'), 'utf8'))) {
+      if (lib.isSourceMarker(c)) { markers.push(c); continue; }
+      const k = `${c.showId}|${c.slot}`;
+      cands.set(k, [...new Set([...(cands.get(k) || []), ...c.posts.map(p => p.url)])]);
+    }
+  }
   const maxCalls = numArg('max-calls', Infinity);
   const dry = flag('dry-run');
   const serp = flag('serp');
@@ -258,7 +300,8 @@ async function cmdRun() {
   const startIso = new Date().toISOString();
   const results = [];
   let calls = 0;
-  const saveState = () => dry || fs.writeFileSync(STATE, JSON.stringify({ scraperUsd: +tally.scraperUsd.toFixed(4), written: tally.priorWritten + tally.written, runs: (state0.runs || 0) + 1, updated: new Date().toISOString() }, null, 1));
+  let seasonSources = state0.seasonSources || {};
+  const saveState = () => dry || fs.writeFileSync(STATE, JSON.stringify({ ...state0, scraperUsd: +tally.scraperUsd.toFixed(4), written: tally.priorWritten + tally.written, runs: (state0.runs || 0) + 1, updated: new Date().toISOString(), seasonSources }, null, 1));
   const refresh = () => { if (dry) return; tally.setScraperUsd(lib.ledgerUsd(ledgerRows(startIso), pricing, startIso).usd); saveState(); };
 
   console.log(`queue ${queue.length} slots (${cands.size} with a free candidate), cap $${capUsd}, serp=${serp}, dry=${dry}`);
@@ -274,30 +317,48 @@ async function cmdRun() {
     if (tally.wouldExceed(0.01)) { stopped = `cap: ${tally.line()}`; results.push({ ...rec, outcome: 'capped' }); continue; }
     if (dry) { results.push({ ...rec, outcome: urls ? 'would-ingest' : 'would-search' }); continue; }
 
-    let found = urls || [];
-    if (!urls) {
-      if (calls >= maxCalls) { stopped = stopped || `max-calls ${maxCalls}`; results.push({ ...rec, outcome: 'capped:max-calls' }); continue; }
-      calls++;
-      const { discoverCorrectUrl } = require('./lib/url-discovery');
-      const { looksLikeReview } = require('./collect-outlet-reviews.js');
-      try {
-        const res = await discoverCorrectUrl({ showId: q.showId, outletId: m.outletId, outlet: m.slot, criticName: null, url: null },
-          process.env.SCRAPINGBEE_API_KEY || '', { brightDataKey: process.env.BRIGHTDATA_TOKEN || '', dateRange: null, forceHistorical: debug, domainOverride: m.domain, returnMetadata: true, log: debug ? console.log : () => {} });
-        if (res === '__SERP_UNAVAILABLE__') { stopped = 'serp-unavailable'; results.push({ ...rec, outcome: 'serp-unavailable' }); break; }
-        if (!res || typeof res !== 'object') { results.push({ ...rec, outcome: 'no-serp-hit' }); refresh(); await sleep(800); continue; }
-        const host = new URL(res.url).hostname.replace(/^www\./, '');
-        if (!lib.hostMatchesSlot(m, host)) { results.push({ ...rec, outcome: 'wrong-domain', url: res.url }); continue; }
-        if (!looksLikeReview(res.url, res.serpTitle)) { results.push({ ...rec, outcome: 'not-a-review', url: res.url }); continue; }
-        found = [res.url];
-      } catch (e) { results.push({ ...rec, outcome: `serp-error:${String(e.message).slice(0, 80)}` }); continue; }
-    }
-    let done = null;
-    for (const url of found) {
-      refresh();
-      if (tally.wouldExceed(0.01)) { stopped = `cap: ${tally.line()}`; break; }
-      const r = ingest(q.showId, m, url, show);
-      done = { ...rec, url, ...r };
-      if (r.outcome === 'ingested') { tally.recordWritten(1); break; }
+    // Free candidates first (WOS listing, round-up links, Guardian API, sitemap); when none of them
+    // ingests and --serp is on, the slot still gets its site: search, as it did before round-ups.
+    let done = null, heldSeen = false;
+    const tryUrls = (list) => {
+      for (const url of list) {
+        refresh();
+        if (tally.wouldExceed(0.01)) { stopped = `cap: ${tally.line()}`; break; }
+        const r = ingest(q.showId, m, url, show);
+        done = { ...rec, url, ...r };
+        if (/held/.test(String(r.outcome))) heldSeen = true;
+        if (r.outcome === 'ingested') { tally.recordWritten(1); return true; }
+      }
+      return false;
+    };
+    const ok = urls ? tryUrls(urls) : false;
+    // No search when a candidate showed the review is already stored (under a sibling outlet id),
+    // and the spend cap is re-read after the candidates' fetches before a paid search.
+    const held = heldSeen;
+    refresh();
+    if (!ok && !held && serp && m.serp !== false && tally.wouldExceed(0.01)) stopped = stopped || `cap: ${tally.line()}`;
+    if (!ok && !held && serp && m.serp !== false && !(stopped && /^cap/.test(stopped))) {
+      let serpUrl = null, serpOutcome = null;
+      if (calls >= maxCalls) { stopped = stopped || `max-calls ${maxCalls}`; serpOutcome = 'capped:max-calls'; }
+      else {
+        calls++;
+        const { discoverCorrectUrl } = require('./lib/url-discovery');
+        const { looksLikeReview } = require('./collect-outlet-reviews.js');
+        try {
+          const res = await discoverCorrectUrl({ showId: q.showId, outletId: m.outletId, outlet: m.slot, criticName: null, url: null },
+            process.env.SCRAPINGBEE_API_KEY || '', { brightDataKey: process.env.BRIGHTDATA_TOKEN || '', dateRange: null, forceHistorical: debug, domainOverride: m.domain, returnMetadata: true, log: debug ? console.log : () => {} });
+          if (res === '__SERP_UNAVAILABLE__') { stopped = 'serp-unavailable'; results.push(done || { ...rec, outcome: 'serp-unavailable' }); break; }
+          if (!res || typeof res !== 'object') { serpOutcome = 'no-serp-hit'; refresh(); await sleep(800); }
+          else if (!lib.hostMatchesSlot(m, new URL(res.url).hostname.replace(/^www\./, ''))) serpOutcome = 'wrong-domain';
+          else if (!looksLikeReview(res.url, res.serpTitle)) serpOutcome = 'not-a-review';
+          else if (urls && urls.includes(res.url)) serpOutcome = null; // already tried above
+          else serpUrl = res.url;
+          if (serpOutcome && serpOutcome !== 'no-serp-hit') serpOutcome = { outcome: serpOutcome, url: res.url };
+        } catch (e) { serpOutcome = `serp-error:${String(e.message).slice(0, 80)}`; }
+      }
+      if (serpUrl) tryUrls([serpUrl]);
+      // A failed candidate's own outcome is the more useful record; otherwise report the search's.
+      else if (!done && serpOutcome) done = typeof serpOutcome === 'object' ? { ...rec, ...serpOutcome } : { ...rec, outcome: serpOutcome };
     }
     if (!done) { results.push({ ...rec, outcome: 'capped' }); continue; }
     results.push(done);
@@ -314,6 +375,15 @@ async function cmdRun() {
   const summary = { capUsd, scraperUsd: +tally.scraperUsd.toFixed(4), ingested: tally.written, projectedScoringUsd: +tally.projectedScoringUsd.toFixed(4),
     projectedTotalUsd: +tally.projectedTotalUsd.toFixed(4), serpCalls: calls, stopped, outcomes: by };
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify({ summary, results }, null, 1));
+  // A season counts as searched by a source only after a full, uncapped run over it: a run
+  // limited to some shows or slots, or stopped by the cap, left candidates untried.
+  const fullRun = !dry && !slotFilter && !arg('shows') && !stopped;
+  if (fullRun && markers.length) {
+    // Only seasons this run queued: a wider candidates file must not stamp seasons it skipped.
+    const scoped = lib.scopeMarkers(markers, ...seasonRange());
+    seasonSources = lib.recordSourcesRan(seasonSources, scoped, new Date().toISOString());
+    console.log(`SOURCES RECORDED ${[...new Set(scoped.map(m => m.source))].join(",")} for ${[...new Set(scoped.flatMap(m => m.seasons))].join(",")}`);
+  } else if (markers.length) console.log(`SOURCES NOT RECORDED (${dry ? 'dry run' : stopped ? `stopped: ${stopped}` : 'run limited to some shows or slots'})`);
   saveState();
 }
 

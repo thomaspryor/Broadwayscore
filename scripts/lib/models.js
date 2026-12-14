@@ -115,6 +115,11 @@ module.exports = {
   // shift 29.2pp). Wired for --openai-model= re-testing after prompt tuning.
   // Requires max_completion_tokens (not max_tokens) in chat completion calls.
   GPT54_MINI: 'gpt-5.4-mini',
+  // Show Takes loved/gripes/split lists (BRO-9266, scripts/generate-show-takes.js).
+  // 2026-12-13 bake-offs (3 shows): gpt-5.5 at medium thinking wrote the sharpest lines but cost
+  // ~$0.35 a list; gpt-5.4-mini at low thinking with trimmed input matched it on most lines at
+  // ~$0.02. Its own pin so a swap never moves other callers. Rollback = this line.
+  SHOW_TAKES_MODEL: 'gpt-5.4-mini',
   // Social score posts (BRO-6959): Claude writes from the fact pool, GPT-5.5 fact-checks it.
   SOCIAL_WRITER: 'claude-opus-5-5',
   GPT55: 'gpt-5.5',

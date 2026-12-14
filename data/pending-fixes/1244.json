@@ -1,0 +1,82 @@
+{
+  "issueNumber": 1244,
+  "planId": "6ff8fcdd-b25f-4481-900c-e5028fc7c0d8",
+  "status": "pending",
+  "createdAt": "2026-12-14T15:59:16.113Z",
+  "diagnosis": {
+    "fixType": "data",
+    "confidence": "high",
+    "showId": "spring-awakening-off-broadway-2026",
+    "showSlug": "spring-awakening-off-broadway",
+    "showIds": [
+      "spring-awakening-2015",
+      "spring-awakening-2006",
+      "spring-awakening-off-broadway-2026",
+      "spring-awakening-regional-2022"
+    ]
+  },
+  "submitter": {
+    "name": null,
+    "email": null,
+    "show": "Spring Awakening",
+    "message": ""
+  },
+  "plan": {
+    "summary": "Update the opening date for the 2026 Off-Broadway Spring Awakening from December 17 to December 14 (confirmed by the BroadwayWorld review roundup), flip the status to 'open', update the opening date source, and then run the review gatherer so the December 14th reviews get ingested.",
+    "steps": [
+      "Change openingDate on spring-awakening-off-broadway-2026 from '2026-12-17' to '2026-12-14'",
+      "Change status from 'previews' to 'open'",
+      "Update openingDateSource from 'playbill' to 'broadwayworld' to reflect the corrected source",
+      "Run gather-reviews.js for spring-awakening-off-broadway-2026 so the December 14th review roundup is ingested",
+      "Run rebuild-all-reviews.js to regenerate aggregated review data for the show"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-17",
+        "newValue": "2026-12-14",
+        "description": "Correct the opening date from December 17 to December 14, confirmed by the BroadwayWorld review roundup dated December 14, 2026"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "status",
+        "oldValue": "previews",
+        "newValue": "open",
+        "description": "The show has opened as of December 14, 2026; status should reflect that it is now open"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "openingDateSource",
+        "oldValue": "playbill",
+        "newValue": "broadwayworld",
+        "description": "Update the source to reflect the corrected date came from the BroadwayWorld review roundup at broadwayworld.com/article/Review-Roundup-SPRING-AWAKENING-Returns-Off-Broadway-20261214"
+      },
+      {
+        "type": "run-script",
+        "script": "gather-reviews.js",
+        "args": "--show=spring-awakening-off-broadway-2026 --apply",
+        "description": "Ingest the critic reviews from the December 14, 2026 BroadwayWorld review roundup, which currently have zero reviews loaded"
+      },
+      {
+        "type": "run-script",
+        "script": "rebuild-all-reviews.js",
+        "args": "--show=spring-awakening-off-broadway-2026",
+        "description": "Rebuild aggregated review data for the show after new reviews are ingested"
+      }
+    ]
+  },
+  "verification": {
+    "passed": true,
+    "skipped": false,
+    "issues": [],
+    "confidence": "high"
+  }
+}
