@@ -3727,13 +3727,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-14T00:06:33.586Z",
+      "lastSeen": "2026-12-14T07:51:29.239Z",
       "lastNotifiedAt": "2026-12-13T20:40:28.857Z",
       "lastSurfacedAt": "2026-12-08T21:30:35.476Z",
       "notifyCount": 78,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4177,7 +4177,7 @@
       "resolveReason": "absent"
     },
     "corpus-drift:orphan-show-ids": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Corpus drift: public/data/shows/{id}.json existing for an id no longer in shows.json",
       "firstSeen": "2026-09-18T16:10:40.527Z",
@@ -4189,7 +4189,8 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-6576"
+      "sweptTracker": "BRO-6576",
+      "resolvedAt": "2026-12-14T07:51:29.315Z"
     },
     "opening-night-remediation-exhausted-t1-missing:america-who-hurt-you-off-broadway-2026": {
       "status": "resolved",
@@ -4507,13 +4508,13 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-11-21T02:41:52.371Z",
-      "lastSeen": "2026-12-14T00:06:33.544Z",
+      "lastSeen": "2026-12-14T07:51:29.201Z",
       "lastNotifiedAt": "2026-12-13T20:40:28.229Z",
       "lastSurfacedAt": "2026-12-13T20:40:28.229Z",
       "notifyCount": 73,
       "cardId": null,
       "linearIdentifier": "BRO-4795",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4924,13 +4925,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-14T00:06:33.509Z",
+      "lastSeen": "2026-12-14T07:51:29.160Z",
       "lastNotifiedAt": "2026-12-13T20:40:27.857Z",
       "lastSurfacedAt": "2026-12-11T09:24:54.990Z",
       "notifyCount": 50,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6689,13 +6690,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-14T00:06:33.444Z",
+      "lastSeen": "2026-12-14T07:51:29.070Z",
       "lastNotifiedAt": "2026-12-13T20:40:27.418Z",
       "lastSurfacedAt": "2026-12-08T21:30:29.945Z",
       "notifyCount": 66,
       "cardId": null,
       "linearIdentifier": "BRO-6754",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -44309,12 +44310,13 @@
       "title": "1 review publishDate is one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-14T00:06:46.135Z",
-      "lastSeen": "2026-12-14T00:06:46.135Z",
+      "lastSeen": "2026-12-14T07:51:44.400Z",
       "lastNotifiedAt": "2026-12-14T00:06:46.135Z",
       "lastSurfacedAt": null,
       "notifyCount": 26,
       "cardId": null,
-      "linearIdentifier": "BRO-7565"
+      "linearIdentifier": "BRO-7565",
+      "silentRefires": 1
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
