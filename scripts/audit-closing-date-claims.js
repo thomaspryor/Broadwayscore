@@ -75,7 +75,14 @@ function staleAllowlist(config, shows, todayStr, staleDays = STALE_DAYS) {
   return out;
 }
 
-const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
+// A missing or unparseable input is reported, never read as "no blind spots" (BRO-9171 review).
+const problems = [];
+// money-news-ledger.json is only written once the RSS poll has logged a story, so it may not exist yet.
+const readJson = (p, d, { optional = false } = {}) => {
+  let raw;
+  try { raw = fs.readFileSync(p, 'utf8'); } catch (e) { if (optional && e.code === 'ENOENT') return d; problems.push(`${path.basename(p)} ${e.code === 'ENOENT' ? 'missing' : 'unreadable'}`); return d; }
+  try { return JSON.parse(raw); } catch { problems.push(`${path.basename(p)} is not valid JSON`); return d; }
+};
 function dataFile(f) {
   const local = path.join(__dirname, '..', 'data', f);
   return fs.existsSync(local) ? local : path.join(MAIN_REPO_ROOT, 'data', f);
@@ -92,13 +99,14 @@ function main(argv = process.argv.slice(2)) {
   if (!showsRaw) { console.error('shows.json not found (run scripts/setup-local-data.sh)'); return 2; }
   const shows = showsRaw.shows || showsRaw;
   const today = new Date().toISOString().slice(0, 10);
-  const ext = unappliedExtensions(shows, readJson(dataFile('commercial-pending-review.json'), {}), readJson(dataFile('money-news-ledger.json'), {}), today);
+  const ext = unappliedExtensions(shows, readJson(dataFile('commercial-pending-review.json'), {}), readJson(dataFile('money-news-ledger.json'), {}, { optional: true }), today);
   const stale = staleAllowlist(readJson(dataFile('closing-date-audit-config.json'), {}), shows, today, staleDays);
   console.log(`closing-date blind spots: ${ext.length} sourced later closing date(s) not on the site, ${stale.length} allowlisted date(s) unverified for ${staleDays}+ days`);
   for (const e of ext) console.log(`EXTENSION ${e.id}: stored ${e.stored}, ${e.from} claim ${e.claimed} ${e.source || ''}`);
   for (const s of stale) console.log(`REVERIFY ${s.id}: stored ${s.stored} last verified ${s.verifiedAt || 'never'} (${s.ageDays == null ? '?' : s.ageDays}d)`);
+  if (problems.length) { console.log(`INCOMPLETE: ${problems.join('; ')}. The counts above leave those inputs out.`); if (argv.includes('--strict')) return 2; }
   return argv.includes('--strict') && (ext.length || stale.length) ? 1 : 0;
 }
 
-module.exports = { unappliedExtensions, staleAllowlist, STALE_DAYS };
+module.exports = { main, unappliedExtensions, staleAllowlist, STALE_DAYS };
 if (require.main === module) exitFlushed(main());

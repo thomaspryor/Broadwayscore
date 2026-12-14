@@ -29,8 +29,14 @@ function monthlyRunsLeft(costLog, nowIso, runSpend = 0) {
   return apiRunsAllowed(monthToDateSpend(costLog, nowIso) + (Number(runSpend) || 0));
 }
 
+// A missing log is a first run (no spend). An unreadable or malformed one throws: counting it as $0 would
+// reopen the whole monthly budget (BRO-9171 review), and the caller would overwrite the history.
 function readCostLog(file = path.join(__dirname, '..', 'data', 'deep-research-cost-log.json')) {
-  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; }
+  let raw;
+  try { raw = fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+  const j = JSON.parse(raw);
+  if (!Array.isArray(j)) throw new Error(`${file}: cost log is not a list; refusing to treat it as no spend`);
+  return j;
 }
 
 module.exports = { monthToDateSpend, monthlyRunsLeft, readCostLog };

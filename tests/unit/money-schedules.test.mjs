@@ -26,6 +26,24 @@ describe('monthly money-research cap', () => {
   });
 });
 
+describe('cost log read and wiring (review fixes)', () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mrb-'));
+  it('a missing log is no spend; a malformed or non-list log throws instead of reopening the budget', () => {
+    assert.deepEqual(budget.readCostLog(path.join(dir, 'none.json')), []);
+    fs.writeFileSync(path.join(dir, 'bad.json'), '{oops');
+    assert.throws(() => budget.readCostLog(path.join(dir, 'bad.json')));
+    fs.writeFileSync(path.join(dir, 'obj.json'), '{"a":1}');
+    assert.throws(() => budget.readCostLog(path.join(dir, 'obj.json')), /not a list/);
+  });
+  it('deep-research-commercial.js checks the cap before and during the run and writes the log after every show', () => {
+    const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+    assert.ok((src.match(/monthlyRunsLeft\(/g) || []).length >= 2, 'cap checked at start and in the loop');
+    assert.match(src, /flushCostLog\(\);\n\s*\/\/ Rate limit between shows/, 'log flushed inside the per-show loop');
+    assert.doesNotMatch(src, /catch \(e\) \{ \/\* first run \*\/ \}/, 'no silent cost-log read');
+  });
+});
+
 describe('codex research merge and rotation', () => {
   const row = { detectedBy: 'money-codex-research', confidence: 'medium', moneyClaims: [{ field: 'closingDate', value: '2028-01-16' }, { field: 'capitalization', value: 12200000 }], capitalization: 12200000 };
   it('appends new claims to another detector row and keeps its provenance', () => {
@@ -34,6 +52,18 @@ describe('codex research merge and rotation', () => {
     assert.equal(m.detectedBy, 'money-news-watch');
     assert.equal(m.capitalization, 11500000);
     assert.deepEqual(m.moneyClaims.map(c => c.value), [12200000, '2028-01-16']);
+  });
+  it('never fills row-level figures into another detector row, and each claim keeps its own detector and source', () => {
+    const ex = { detectedBy: 'money-news-watch', confidence: 'high', sourceUrl: 'https://news.example/a', moneyClaims: [{ field: 'closingDate', value: '2027-07-04' }] };
+    const m = codex.mergeCodexRow(ex, { ...row, sourceUrl: 'https://codex.example/b', moneyClaims: [{ field: 'capitalization', value: 12200000, sourceUrl: 'https://codex.example/b' }, { field: 'x', value: { a: 1 } }, { field: 'x', value: { a: 2 } }] });
+    assert.equal(m.capitalization, undefined);
+    assert.equal(m.confidence, 'high');
+    assert.deepEqual(m.moneyClaims.map(c => [c.field, c.detectedBy, c.sourceUrl || null]), [
+      ['closingDate', 'money-news-watch', 'https://news.example/a'],
+      ['capitalization', 'money-codex-research', 'https://codex.example/b'],
+      ['x', 'money-codex-research', 'https://codex.example/b'],
+      ['x', 'money-codex-research', 'https://codex.example/b'],
+    ]);
   });
   it('takes the codex row over its own earlier row', () => {
     assert.equal(codex.mergeCodexRow(undefined, row).moneyClaims.length, 2);

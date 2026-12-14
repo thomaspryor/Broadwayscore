@@ -757,6 +757,15 @@ async function main() {
   }
 
   const costLog = [];
+  // BRO-9171 review: rows are written after every show, not once at the end, so a run that is killed or
+  // times out still leaves its spend on the log the monthly cap reads.
+  let costLogFlushed = 0;
+  const flushCostLog = () => {
+    if (DRY_RUN || costLog.length <= costLogFlushed) return;
+    const existingLog = readCostLog(COST_LOG_PATH);
+    fs.writeFileSync(COST_LOG_PATH, JSON.stringify([...existingLog, ...costLog.slice(costLogFlushed)], null, 2) + '\n');
+    costLogFlushed = costLog.length;
+  };
   let totalCost = 0;
   let runBudgetRemaining = BUDGET;
   let weeklySpend = currentWeeklySpend;
@@ -1102,18 +1111,15 @@ async function main() {
       writeOutResult(slug, { _error: e.message.slice(0, 300), model: MODEL });
     }
 
+    flushCostLog();
     // Rate limit between shows (longer for deep research)
     if (targetSlugs.indexOf(slug) < targetSlugs.length - 1) {
       await sleep(IS_DEEP_RESEARCH ? 5000 : 2000);
     }
   }
 
-  // Append to cost log (preserve history from previous runs)
-  if (!DRY_RUN && costLog.length > 0) {
-    let existingLog = [];
-    try { existingLog = JSON.parse(fs.readFileSync(COST_LOG_PATH, 'utf8')); } catch (e) { /* first run */ }
-    fs.writeFileSync(COST_LOG_PATH, JSON.stringify([...existingLog, ...costLog], null, 2) + '\n');
-  }
+  // Append any rows not yet written (preserve history from previous runs)
+  flushCostLog();
 
   // Preserve which shows were researched this run (don't wipe progress).
   // startedAt MUST be carried through — it anchors the 48h batch-expiry above.

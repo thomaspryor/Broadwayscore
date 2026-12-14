@@ -40,10 +40,20 @@ function runCodex(prompt, timeoutMs) {
 function mergeCodexRow(existing, row) {
   const ex = existing || {};
   if (!(ex.detectedBy && ex.detectedBy !== row.detectedBy)) return { ...ex, ...row };
-  const merged = { ...ex, ...Object.fromEntries(Object.entries(row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost', 'moneyClaims'].includes(k) && ex[k] == null)) };
-  const claims = Array.isArray(ex.moneyClaims) ? [...ex.moneyClaims] : [];
-  const seen = new Set(claims.map(c => `${c.field}|${c.value}`));
-  for (const c of row.moneyClaims || []) if (!seen.has(`${c.field}|${c.value}`)) { claims.push(c); seen.add(`${c.field}|${c.value}`); }
+  // Row-level fields (capitalization, weeklyRunningCost and their sources) are NOT filled in from Codex: the
+  // apply gate reads them at the row's detectedBy/confidence, so a medium-confidence Codex figure would be
+  // applied as the other detector's high-confidence one (BRO-9171 review). Codex facts ride as claims only.
+  const merged = { ...ex };
+  // Each claim keeps its own detector and source: the row's detectedBy/confidence/sourceUrl stay the other
+  // detector's, so a Codex claim must not borrow them (BRO-9171 review).
+  const key = (c) => `${c.field}|${JSON.stringify(c.value)}`;
+  const claims = Array.isArray(ex.moneyClaims) ? ex.moneyClaims.map(c => ({ detectedBy: ex.detectedBy, ...(ex.sourceUrl && !c.sourceUrl ? { sourceUrl: ex.sourceUrl } : {}), ...c })) : [];
+  const seen = new Set(claims.map(key));
+  for (const c of row.moneyClaims || []) {
+    if (seen.has(key(c))) continue;
+    claims.push({ ...c, detectedBy: row.detectedBy, confidence: c.confidence || row.confidence, ...(row.sourceUrl && !c.sourceUrl ? { sourceUrl: row.sourceUrl } : {}) });
+    seen.add(key(c));
+  }
   if (claims.length) merged.moneyClaims = claims;
   return merged;
 }
