@@ -48,9 +48,16 @@ test('account welcome tags its link with utm_medium=email (not reversed)', () =>
   }
 });
 
-test('show-follow emails run through applyUtm', () => {
-  const src = readFileSync(new URL('../send-follow-notifications.js', import.meta.url), 'utf8');
-  assert.match(src, /applyUtm\(/);
+test('show-follow emails run through applyUtm', async () => {
+  // The weekly show updates email (BRO-9318) is built in show-updates-email.js;
+  // check the built links, not the source text.
+  const { buildShowUpdatesEmail } = (await import('./show-updates-email.js')).default;
+  const show = { id: 'x-2026', title: 'X', slug: 'x-2026', category: 'broadway', status: 'open' };
+  const { html } = buildShowUpdatesEmail([{ show, changes: [{ type: 'new-reviews', count: 1, message: '1 new critic review' }], source: 'follow', score: 80 }],
+    { email: 'reader@example.com', settingsUrl: 'https://broadwayscorecard.com/email-settings', unfollowUrlFor: () => 'https://broadwayscorecard.com/unfollow' });
+  const showLinks = [...html.matchAll(/href="(https:\/\/broadwayscorecard\.com\/show\/[^"]+)"/g)].map(m => m[1]);
+  assert.ok(showLinks.length > 0, 'the email links to the show page');
+  for (const u of showLinks) assert.match(u, /utm_source=show_updates/);
 });
 
 test('sign-in code subject starts with the code', async () => {
