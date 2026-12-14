@@ -1,0 +1,33 @@
+{
+  "issueNumber": "bro-9320-cititour",
+  "planId": "a3290d47-8fa2-4f91-98ec-2fd19114f02a",
+  "status": "approved",
+  "createdAt": "2026-12-14T17:44:42.000Z",
+  "submitter": { "name": null, "email": null },
+  "plan": {
+    "summary": "Release the Cititour review of Spring Awakening (Studio Seaview). It was held by the dateless-revival guard because it was ingested while shows.json still said the show opened Dec 17. The page names Studio Seaview and director Danya Taymor and is listed in the BWW Review Roundup of 2026-12-14. Cititour prints no publish date, so the hold can never lift by itself.",
+    "steps": [
+      "review-texts: spring-awakening-off-broadway-2026/cititour--unknown.json wrongProductionManualClear",
+      "review-texts: spring-awakening-off-broadway-2026/cititour--unknown.json wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "spring-awakening-off-broadway-2026/cititour--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Human clear: review of this production (names Studio Seaview, Danya Taymor; in the BWW roundup of 2026-12-14). Cititour prints no publish date."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "spring-awakening-off-broadway-2026/cititour--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Release the dateless-revival hold set while openingDate was stale (Dec 17 instead of Dec 13)."
+      }
+    ]
+  }
+}
