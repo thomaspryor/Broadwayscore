@@ -37,11 +37,26 @@ const NEWSPAPER_BLOG_HOST_RE = /\b[\w.-]*blogs\.nytimes\.com(?!\.?[\w-])/gi;
 const VAGUE_ATTRIBUTION_RE =
   /^(?:(?:according to|per|via|from|citing)\s+)?(?:(?:unnamed|anonymous|unidentified)\s+)?(?:(?:industry|trade|insider|producer|production|theat(?:er|re)|broadway|market|press|financial)\s+)?sources?(?:\s*\(s\))?(?:\s*\((?:unnamed|anonymous|not named)\))?(?:\s+(?:say|says|said|report|reports|reported|indicate|indicated|suggest|suggested))?[\s.:;,–—-]*$/i;
 
+// A research model describing its own inputs instead of the show (BRO-9171):
+// "No explicit financial data found in the provided evidence", "The evidence
+// gathered contains no extractable financial figures", "returned only JSON-LD
+// schema metadata", "The Forbes article covers general Broadway budget
+// trends". Also our own bookkeeping written into a
+// note: "consistent with the recorded $35M; capitalization unchanged",
+// "Conflict noted, not resolved", "(see capitalizationSource)".
+// Gatsby, Buena Vista Social Club, Stranger Things and Becky Shaw printed these
+// on their show pages; the first-person rule missed them because the model
+// wrote in the third person. The record checks (commercial-record-checks.js)
+// refuse writes that carry it; here the page drops the text.
+const EVIDENCE_META_RE = /\b(?:provided|available|gathered|supplied|retrieved) (?:evidence|search results|snippets?)\b|\bevidence (?:gathered|provided|supplied|retrieved)\b|\b(?:stated|present|found) in the evidence\b|\bthe evidence (?:confirms|contains|gathered)\b|\bno extractable\b|\bJSON-LD\b|\bthe \w+ (?:article|page|URL) (?:covers general|is unrelated|returned only)\b|\b(?:capitalization|recoupedDate|weekly running cost) (?:left )?unchanged\b|\b(?:consistent with|differs from) the (?:\$\S+ )?(?:\w+ )?(?:already )?recorded\b|\bthe recorded (?:capitalization|weekly|\$)|\bconflict noted, not resolved\b|\b(?:weeklyRunningCost|capitalizationSource|capitalizationBasis|recoupedSource|recoupedDate|costMethodology|designationBasis|estimatedRecoupmentPct)\b/i;
+
 // Bracketed pipeline annotations appended to otherwise publishable notes:
 // "[Auto-designated Fizzle: ...]" (scripts/cleanup-commercial-data.js) and
 // "[PLAUSIBILITY WARNING: ...]" (the research/backfill scripts). Only the
 // bracket is internal, so it is cut and the rest of the note survives.
-const INTERNAL_ANNOTATION_RE = /\[\s*(?:auto[\s-]*(?:designated|enroll?ed)|plausibility\s+warning)\b[^\]]*\]/gi;
+// "[Merged from duplicate <id> entry: ...]" is dedupe-commercial-id-keys.js's
+// record of a folded twin, often contradicting the note before it (BRO-9171).
+const INTERNAL_ANNOTATION_RE = /\[\s*(?:auto[\s-]*(?:designated|enroll?ed)|plausibility\s+warning|merged\s+from\s+duplicate)\b[^\]]*\]/gi;
 
 
 /**
@@ -54,7 +69,7 @@ function publicSourceText(text) {
   if (typeof text !== 'string') return null;
   const stripped = text.replace(INTERNAL_ANNOTATION_RE, ' ');
   const trimmed = (stripped === text ? text : stripped.replace(/[ \t]{2,}/g, ' ')).trim();
-  if (!trimmed || VAGUE_ATTRIBUTION_RE.test(trimmed)) return null;
+  if (!trimmed || VAGUE_ATTRIBUTION_RE.test(trimmed) || EVIDENCE_META_RE.test(trimmed.replace(URL_RE, ' ').replace(/"[^"]*"|“[^”]*”/g, ' '))) return null;
   if (INTERNAL_SOURCE_RE.test(trimmed.replace(NEWSPAPER_BLOG_HOST_RE, 'nytimes.com')) || INTERNAL_TOKEN_RE.test(trimmed.replace(URL_RE, ' '))) return null;
   return trimmed;
 }
@@ -211,5 +226,5 @@ function retagCapitalizationBasis(rec) {
 
 module.exports = {
   publicSourceText, isEstimatedCapitalization, saysRecoupmentUnannounced, saysRecoupmentDateIsEstimate, sourceOpensAsEstimate,
-  CAPITALIZATION_BASES, capitalizationBasisFromText, isBareCapitalizationSource, isMaximumCapitalization, retagCapitalizationBasis,
+  CAPITALIZATION_BASES, EVIDENCE_META_RE, capitalizationBasisFromText, isBareCapitalizationSource, isMaximumCapitalization, retagCapitalizationBasis,
 };

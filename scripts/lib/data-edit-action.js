@@ -83,6 +83,43 @@ function alreadyNewValue(currentVal, newValue) {
   return newValue !== undefined && JSON.stringify(currentVal) === JSON.stringify(newValue ?? null);
 }
 
+/** Events a closingExtensions edit appends to the list (0 for a rewrite or a shorter list). */
+function closingExtensionsAdded(prev, next) {
+  if (!Array.isArray(next)) return 0;
+  const before = Array.isArray(prev) ? prev : [];
+  if (next.length <= before.length) return 0;
+  // Only a pure append counts: earlier events unchanged.
+  for (let i = 0; i < before.length; i++) if (JSON.stringify(before[i]) !== JSON.stringify(next[i])) return 0;
+  return next.length - before.length;
+}
+
+/**
+ * BRO-9171: closingExtensionCount is a press-stated floor kept ahead of the list
+ * (closing-date-guard.js recordClosingExtension bumps it). A plan that appends an
+ * extension event without editing the count leaves the page saying "12th extension"
+ * beside a 13th (Operation Mincemeat, Dec 2026). Refused at preflight rather than
+ * bumped silently: an append can also be a backfill of an event the count already
+ * holds, which only the plan's author knows.
+ * @param {object[]} actions the plan's actions
+ * @param {object[]} shows the current shows.json list
+ * @returns {string[]} problems
+ */
+function planExtensionCountProblems(actions, shows) {
+  const out = [];
+  const edits = (actions || []).filter((a) => a && a.type === 'data-edit' && a.file === 'shows.json');
+  for (const a of edits) {
+    if (a.field !== 'closingExtensions') continue;
+    const added = closingExtensionsAdded(a.oldValue, a.newValue);
+    if (!added) continue;
+    const show = (shows || []).find((s) => s.id === a.showId);
+    const count = show && show.closingExtensionCount;
+    if (!(Number.isInteger(count) && count > 0)) continue;
+    if (edits.some((b) => b.showId === a.showId && b.field === 'closingExtensionCount')) continue;
+    out.push(`${a.showId}: closingExtensions gains ${added} event(s) but the plan leaves closingExtensionCount at ${count}; add a closingExtensionCount edit (the new total, or the same value with a description saying the event was already counted)`);
+  }
+  return out;
+}
+
 function applyDataEdit(data, action, { root = ROOT } = {}) {
   const { file, showId, field, oldValue, newValue, unreject } = action;
   const notAllowed = dataEditAllowProblem(action);
@@ -323,4 +360,4 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
   return { ok: false, reason: `Unhandled file: ${file}` };
 }
 
-module.exports = { applyDataEdit, dataEditAllowProblem, EDITABLE_DATA_FIELDS };
+module.exports = { applyDataEdit, dataEditAllowProblem, EDITABLE_DATA_FIELDS, closingExtensionsAdded, planExtensionCountProblems };
