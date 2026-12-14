@@ -1,4 +1,5 @@
 name: Discover Collection Lists
+# runs-budget: 2/day (daily cron + rare manual)
 
 # BRO-9163: once a day, look for new critics' year-end lists for the /collections
 # pages (data/collections.json) and add the ones that pass every check.

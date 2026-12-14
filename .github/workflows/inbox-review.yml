@@ -1,4 +1,5 @@
 name: Inbox Review
+# runs-budget: 2/day (daily cron + rare manual)
 # ledger-exempt: contents: read token cannot push the ledger; the review panel is capped at $3 a run (BRO-9308)
 
 # BRO-9308: read every automated email the owner got in the last day, and every reply

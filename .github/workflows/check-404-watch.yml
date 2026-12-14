@@ -1,4 +1,5 @@
 name: 404 Watch
+# runs-budget: 2/day (daily cron + rare manual)
 
 # BRO-7236: once a day, read the last 24h of real 404 traffic from Vercel request logs and flag
 # dead internal links (a path with "null"/"undefined" in the slug) and bursts of missing pages in
