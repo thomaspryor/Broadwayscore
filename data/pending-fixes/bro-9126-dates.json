@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-9126-dates",
+  "planId": "f0a1c31e-2560-4f4c-a5ae-b825d4be9acc",
+  "status": "pending",
+  "createdAt": "2026-12-14T06:40:31.154Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9126: correct 37 independently sourced press nights; preserve preview dates and pin corrections against stale enrichment. Sources and retained dates are in tests/fixtures/opening-dates/bro-9126-decisions.json. (part 1 of 2)",
+    "steps": [
+      "BRO-9126: Marriott lists November 11 as the press opening; December 2 was a later review date. Source: https://www.marriotttheatre.com/job/wardrobe-crew-4th-track---frozen-priority",
+      "BRO-9126: The dated first-night review explicitly says opening tonight at The Shed. January 30 was previews; the earlier February 5 announcement was superseded. Source: https://newyorktheater.me/2026/02/11/the-other-place-review/",
+      "BRO-9126: June 30 was the opening gala; the same report explicitly distinguishes the July 10 official opening, also listed by TDF. Source: https://www.broadwayworld.com/article/Photos-HEATHERS-THE-MUSICAL-Off-Broadway-Cast-Takes-Opening-Night-Bows-20250701",
+      "BRO-9126: Cast announcement specifies January 27 first performance and February 2 press night. Source: https://www.ikonlondonmagazine.com/maggots-bush-theatre-cast-2026/",
+      "BRO-9126: Dated curtain-call photograph documents the May 21 press performance at Soho Theatre Walthamstow. Source: https://www.gettyimages.co.uk/detail/news-photo/jinkx-monsoon-takes-a-bow-at-the-curtain-call-during-the-news-photo/2276976296",
+      "BRO-9126: Producer announcement separates September 10 previews from September 13 opening; TDF agrees. Source: https://www.iloveny.com/thebeat/post/new-light-theater-project-and-pendragon-theatre-to-present-world-premiere-of-lean-to/",
+      "BRO-9126: TDF separates August 8 previews and August 13 opening at WP Theater, consistent with the first-night review cluster. Source: https://www.tdf.org/shows/23343/isla/",
+      "BRO-9126: Production publicist specifies December 2 start and December 8 press performance at Park200. Source: https://www.anrpr.co.uk/post/full-cast-and-creative-team-announced-for-the-uk-premiere-of-miss-bennett-christmas-at-pemberley",
+      "BRO-9126: Globe cast announcement specifies July 25 start and July 30 press night at Sam Wanamaker Playhouse. Source: https://images.shakespearesglobe.com/uploads/2026/06/A-World-Elsewhere-Cast-Announcement.pdf",
+      "BRO-9126: September 8 production-image announcement explicitly identifies that evening as press night; the venue lists September 2-7 as previews. Source: https://www.bestoftheatre.co.uk/blog/post/for-colored-girls-yard-theatre-production-images",
+      "BRO-9126: Dated press-night after-party coverage confirms February 6, not February 4 or the February 10 review cluster. Source: https://www.gettyimages.ch/detail/nachrichtenfoto/anjli-mohindra-and-harmony-rose-bremner-attend-the-nachrichtenfoto/2197458842",
+      "BRO-9126: October 10 first-night review says it opened last night after Jo Martin withdrew through illness; supersedes the September announcement. Source: https://www.standard.co.uk/culture/theatre/death-of-england-closing-time-national-theatre-review-b1112452.html",
+      "BRO-9126: RSC's June 19 release specifies October 18 press performance, superseding the earlier October 12 announcement. Source: https://www.rsc.org.uk/press/releases/rsc-interval-drinks-podcast-returns",
+      "BRO-9126: Producer announcement specifies June 5 previews and June 26 gala opening; the June 25 production-image release reconfirms it. Source: https://www.soniafriedman.com/news/cast-confirmed-for-mean-girls-at-the-savoy-theatre-as-booking-extends-into-2025.-grool.",
+      "BRO-9126: National Theatre archive records October 4 press night. October 5 review roundup confirms the delayed press night occurred the previous evening. Source: https://catalogue.nationaltheatre.org.uk/calmview/Record.aspx?id=PERF11085&src=CalmView.Performance",
+      "BRO-9126: Opening calendar explicitly records February 1 press night, moved from January 27; January 25 was the run start. Source: https://shentonstage.com/theatre-openings-from-w-c-january-23/",
+      "BRO-9126: National Theatre archive distinguishes June 16 first performance from June 23 press night; The Stage confirms June 23. Source: https://catalogue.nationaltheatre.org.uk/calmview/Record.aspx?id=PERF10953&src=CalmView.Performance",
+      "BRO-9126: Press Association's May 29 report documents that evening's press night at Wyndham's; May 16 was the run start. Source: https://www.pressandjournal.co.uk/entertainment/1760619/sarah-jessica-parker-stuns-in-shimmering-dress-at-starry-messenger-press-night/",
+      "BRO-9126: Cast announcement specifies June 27 start and July 3 press night at Royal Court. Source: https://www.broadwayworld.com/uk-regional/article/Casting-Announced-For-Jack-Thornes-THE-END-OF-HISTORY-20190528",
+      "BRO-9126: Dated press-night after-party coverage confirms August 28 at sohoplace; August 22 was previews. Source: https://www.gettyimages.co.uk/detail/news-photo/sharon-duncan-brewster-and-miriam-margolyes-attend-the-news-photo/2168139204",
+      "BRO-9126: National Theatre casting announcement explicitly gives December 5 press performance. Source: https://images.nationaltheatre.org.uk/uploads/2024/10/Press-Release-Full-Casting-for-Ballet-Shoes.pdf",
+      "BRO-9126: July 31 first-night review explicitly identifies shared Michael and Delroy press performances on July 30. Source: https://www.londontheatre.co.uk/reviews/death-of-england-the-plays-review-delroy-michael-closing-time-soho-place",
+      "BRO-9126: TDF distinguishes April 11 previews from April 28 opening; its April theatre preview separately confirms these dates. Source: https://www.tdf.org/shows/22432/ceremonies-in-dark-old-men/",
+      "BRO-9126: TDF specifies January 25 previews and February 8 opening; February 8 review roundup confirms official opening. Source: https://www.tdf.org/shows/19940/russian-troll-farm-a-workplace-comedy/",
+      "BRO-9126: National Theatre archive explicitly records July 21 press night, distinct from its first performance. Source: https://catalogue.nationaltheatre.org.uk/CalmView/Record.aspx?id=PERF9574&src=CalmView.Performance"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "frozen-marriott-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-02",
+        "newValue": "2026-11-11",
+        "description": "BRO-9126: Marriott lists November 11 as the press opening; December 2 was a later review date. Source: https://www.marriotttheatre.com/job/wardrobe-crew-4th-track---frozen-priority"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-other-place-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-01-30",
+        "newValue": "2026-02-11",
+        "description": "BRO-9126: The dated first-night review explicitly says opening tonight at The Shed. January 30 was previews; the earlier February 5 announcement was superseded. Source: https://newyorktheater.me/2026/02/11/the-other-place-review/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "heathers-the-musical-off-broadway-2025",
+        "field": "openingDate",
+        "oldValue": "2025-06-30",
+        "newValue": "2025-07-10",
+        "description": "BRO-9126: June 30 was the opening gala; the same report explicitly distinguishes the July 10 official opening, also listed by TDF. Source: https://www.broadwayworld.com/article/Photos-HEATHERS-THE-MUSICAL-Off-Broadway-Cast-Takes-Opening-Night-Bows-20250701"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "maggots-off-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-01-27",
+        "newValue": "2026-02-02",
+        "description": "BRO-9126: Cast announcement specifies January 27 first performance and February 2 press night. Source: https://www.ikonlondonmagazine.com/maggots-bush-theatre-cast-2026/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "end-of-the-rainbow-off-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-05-15",
+        "newValue": "2026-05-21",
+        "description": "BRO-9126: Dated curtain-call photograph documents the May 21 press performance at Soho Theatre Walthamstow. Source: https://www.gettyimages.co.uk/detail/news-photo/jinkx-monsoon-takes-a-bow-at-the-curtain-call-during-the-news-photo/2276976296"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "lean-to-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-09-10",
+        "newValue": "2026-09-13",
+        "description": "BRO-9126: Producer announcement separates September 10 previews from September 13 opening; TDF agrees. Source: https://www.iloveny.com/thebeat/post/new-light-theater-project-and-pendragon-theatre-to-present-world-premiere-of-lean-to/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "isla-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-08-08",
+        "newValue": "2026-08-13",
+        "description": "BRO-9126: TDF separates August 8 previews and August 13 opening at WP Theater, consistent with the first-night review cluster. Source: https://www.tdf.org/shows/23343/isla/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-02",
+        "newValue": "2026-12-08",
+        "description": "BRO-9126: Production publicist specifies December 2 start and December 8 press performance at Park200. Source: https://www.anrpr.co.uk/post/full-cast-and-creative-team-announced-for-the-uk-premiere-of-miss-bennett-christmas-at-pemberley"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-world-elsewhere-off-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-07-25",
+        "newValue": "2026-07-30",
+        "description": "BRO-9126: Globe cast announcement specifies July 25 start and July 30 press night at Sam Wanamaker Playhouse. Source: https://images.shakespearesglobe.com/uploads/2026/06/A-World-Elsewhere-Cast-Announcement.pdf"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-off-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-09-02",
+        "newValue": "2026-09-08",
+        "description": "BRO-9126: September 8 production-image announcement explicitly identifies that evening as press night; the venue lists September 2-7 as previews. Source: https://www.bestoftheatre.co.uk/blog/post/for-colored-girls-yard-theatre-production-images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-years-west-end-2025",
+        "field": "openingDate",
+        "oldValue": "2025-02-04",
+        "newValue": "2025-02-06",
+        "description": "BRO-9126: Dated press-night after-party coverage confirms February 6, not February 4 or the February 10 review cluster. Source: https://www.gettyimages.ch/detail/nachrichtenfoto/anjli-mohindra-and-harmony-rose-bremner-attend-the-nachrichtenfoto/2197458842"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-england-closing-time-west-end-2023",
+        "field": "openingDate",
+        "oldValue": "2023-09-20",
+        "newValue": "2023-10-09",
+        "description": "BRO-9126: October 10 first-night review says it opened last night after Jo Martin withdrew through illness; supersedes the September announcement. Source: https://www.standard.co.uk/culture/theatre/death-of-england-closing-time-national-theatre-review-b1112452.html"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hamnet-west-end-2023",
+        "field": "openingDate",
+        "oldValue": "2023-10-12",
+        "newValue": "2023-10-18",
+        "description": "BRO-9126: RSC's June 19 release specifies October 18 press performance, superseding the earlier October 12 announcement. Source: https://www.rsc.org.uk/press/releases/rsc-interval-drinks-podcast-returns"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mean-girls-west-end-2024",
+        "field": "openingDate",
+        "oldValue": "2024-06-19",
+        "newValue": "2024-06-26",
+        "description": "BRO-9126: Producer announcement specifies June 5 previews and June 26 gala opening; the June 25 production-image release reconfirms it. Source: https://www.soniafriedman.com/news/cast-confirmed-for-mean-girls-at-the-savoy-theatre-as-booking-extends-into-2025.-grool."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "blues-for-an-alabama-sky-west-end-2022",
+        "field": "openingDate",
+        "oldValue": "2022-09-27",
+        "newValue": "2022-10-04",
+        "description": "BRO-9126: National Theatre archive records October 4 press night. October 5 review roundup confirms the delayed press night occurred the previous evening. Source: https://catalogue.nationaltheatre.org.uk/calmview/Record.aspx?id=PERF11085&src=CalmView.Performance"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-sons-a-queer-but-what-can-you-do-west-end-2023",
+        "field": "openingDate",
+        "oldValue": "2023-01-25",
+        "newValue": "2023-02-01",
+        "description": "BRO-9126: Opening calendar explicitly records February 1 press night, moved from January 27; January 25 was the run start. Source: https://shentonstage.com/theatre-openings-from-w-c-january-23/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "under-milk-wood-west-end-2021",
+        "field": "openingDate",
+        "oldValue": "2021-06-16",
+        "newValue": "2021-06-23",
+        "description": "BRO-9126: National Theatre archive distinguishes June 16 first performance from June 23 press night; The Stage confirms June 23. Source: https://catalogue.nationaltheatre.org.uk/calmview/Record.aspx?id=PERF10953&src=CalmView.Performance"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-starry-messenger-west-end-2019",
+        "field": "openingDate",
+        "oldValue": "2019-05-16",
+        "newValue": "2019-05-29",
+        "description": "BRO-9126: Press Association's May 29 report documents that evening's press night at Wyndham's; May 16 was the run start. Source: https://www.pressandjournal.co.uk/entertainment/1760619/sarah-jessica-parker-stuns-in-shimmering-dress-at-starry-messenger-press-night/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-end-of-history-west-end-2019",
+        "field": "openingDate",
+        "oldValue": "2019-06-27",
+        "newValue": "2019-07-03",
+        "description": "BRO-9126: Cast announcement specifies June 27 start and July 3 press night at Royal Court. Source: https://www.broadwayworld.com/uk-regional/article/Casting-Announced-For-Jack-Thornes-THE-END-OF-HISTORY-20190528"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-england-closing-time-west-end-2024",
+        "field": "openingDate",
+        "oldValue": "2024-08-22",
+        "newValue": "2024-08-28",
+        "description": "BRO-9126: Dated press-night after-party coverage confirms August 28 at sohoplace; August 22 was previews. Source: https://www.gettyimages.co.uk/detail/news-photo/sharon-duncan-brewster-and-miriam-margolyes-attend-the-news-photo/2168139204"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ballet-shoes-west-end-2024",
+        "field": "openingDate",
+        "oldValue": "2024-11-27",
+        "newValue": "2024-12-05",
+        "description": "BRO-9126: National Theatre casting announcement explicitly gives December 5 press performance. Source: https://images.nationaltheatre.org.uk/uploads/2024/10/Press-Release-Full-Casting-for-Ballet-Shoes.pdf"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-england-michael-delroy-west-end-2024",
+        "field": "openingDate",
+        "oldValue": "2024-07-23",
+        "newValue": "2024-07-30",
+        "description": "BRO-9126: July 31 first-night review explicitly identifies shared Michael and Delroy press performances on July 30. Source: https://www.londontheatre.co.uk/reviews/death-of-england-the-plays-review-delroy-michael-closing-time-soho-place"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ceremonies-in-dark-old-men-off-broadway-2025",
+        "field": "openingDate",
+        "oldValue": "2025-04-18",
+        "newValue": "2025-04-28",
+        "description": "BRO-9126: TDF distinguishes April 11 previews from April 28 opening; its April theatre preview separately confirms these dates. Source: https://www.tdf.org/shows/22432/ceremonies-in-dark-old-men/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
+        "field": "openingDate",
+        "oldValue": "2024-02-03",
+        "newValue": "2024-02-08",
+        "description": "BRO-9126: TDF specifies January 25 previews and February 8 opening; February 8 review roundup confirms official opening. Source: https://www.tdf.org/shows/19940/russian-troll-farm-a-workplace-comedy/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "medea-west-end-2014",
+        "field": "openingDate",
+        "oldValue": "2014-07-14",
+        "newValue": "2014-07-21",
+        "description": "BRO-9126: National Theatre archive explicitly records July 21 press night, distinct from its first performance. Source: https://catalogue.nationaltheatre.org.uk/CalmView/Record.aspx?id=PERF9574&src=CalmView.Performance"
+      }
+    ]
+  }
+}

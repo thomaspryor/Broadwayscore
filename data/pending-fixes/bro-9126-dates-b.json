@@ -1,0 +1,138 @@
+{
+  "issueNumber": "bro-9126-dates-b",
+  "planId": "eb785855-5f81-4df8-a1ce-48e2d3f1ad31",
+  "status": "pending",
+  "createdAt": "2026-12-14T06:40:31.154Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9126: correct 37 independently sourced press nights; preserve preview dates and pin corrections against stale enrichment. Sources and retained dates are in tests/fixtures/opening-dates/bro-9126-decisions.json. (part 2 of 2)",
+    "steps": [
+      "BRO-9126: Playbill's June 3 report says the London transfer opened June 1. May 26 was a VIP gala preview. Source: https://playbill.com/article/bradley-cooper-misses-tony-campaign-as-he-recreates-elephant-man-in-london-com-350515",
+      "BRO-9126: Royal Court programme announcement explicitly separates June 11 run start from June 16 press night. Source: https://fairypoweredproductions.com/royal-court-theatre-presents-summer-of-pioneering-urban-storytellers/",
+      "BRO-9126: Dated review lists March 8 run start and March 27 opening at the Signature Center. Source: https://theaterlife.com/confederates/",
+      "BRO-9126: Playbill's June 1 opening report distinguishes May 17 previews from June 1 opening. Source: https://playbill.com/article/world-premiere-of-dreaming-zenzile-opens-june-1-at-nytw",
+      "BRO-9126: September 22 report explicitly says the Duchess production opens tonight; WhatsOnStage separately identifies the same opening date. Source: https://www.londonnet.co.uk/entertainment/krapps-last-tape-opens-stars-michael-gambon/",
+      "BRO-9126: Venue release specifies October 28 previews and October 31 opening night. Source: https://northcoastrep.org/northcoast_press/the-cottage/",
+      "BRO-9126: Review title dates the attended Manchester gala to September 30, corroborated by Theatre-News' release date and next-day WhatsOnStage review. Source: https://www.thetheatretalk.co.uk/post/review-13-going-on-30-manchester-opera-house-30-september-2025",
+      "BRO-9126: November 20 first-night review explicitly dates QPAC's opening to the previous night, November 19. Source: https://scenestr.com.au/arts/review-the-lion-king-qpac-brisbane-20261120",
+      "BRO-9126: Playbill separates November 20 previews from December 3 opening, also confirmed by the Equity production schedule. Source: https://playbill.com/article/pac-nycs-2026-christmas-carol-will-raise-money-for-hunger-free-america",
+      "BRO-9126: July 13 first-night review explicitly says the show opened Monday. TDF agrees. July 12 was the company opening in the earlier Equity schedule, not the press opening. Source: https://www.thewrap.com/creative-content/theater/the-potluck-off-broadway-review/",
+      "BRO-9126: TheaterMania distinguishes October 24 previews from October 29 opening; dated opening-night photo coverage corroborates October 29. Source: https://www.theatermania.com/shows/new-york-city-theater/off-broadway/love-me_1853580/",
+      "BRO-9126: TDF lists October 11 opening. BroadwayWorld October 5 red-carpet coverage documents the October 4 celebration but explicitly says the official opening is October 11; reviews began October 11. Source: https://www.tdf.org/shows/19807/the-refuge-plays/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-elephant-man-west-end-2015",
+        "field": "openingDate",
+        "oldValue": "2015-05-26",
+        "newValue": "2015-06-01",
+        "description": "BRO-9126: Playbill's June 3 report says the London transfer opened June 1. May 26 was a VIP gala preview. Source: https://playbill.com/article/bradley-cooper-misses-tony-campaign-as-he-recreates-elephant-man-in-london-com-350515"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hang-west-end-2015",
+        "field": "openingDate",
+        "oldValue": "2015-06-11",
+        "newValue": "2015-06-16",
+        "description": "BRO-9126: Royal Court programme announcement explicitly separates June 11 run start from June 16 press night. Source: https://fairypoweredproductions.com/royal-court-theatre-presents-summer-of-pioneering-urban-storytellers/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "confederates-off-broadway-2022",
+        "field": "openingDate",
+        "oldValue": "2022-03-08",
+        "newValue": "2022-03-27",
+        "description": "BRO-9126: Dated review lists March 8 run start and March 27 opening at the Signature Center. Source: https://theaterlife.com/confederates/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dreaming-zenzile-off-broadway-2022",
+        "field": "openingDate",
+        "oldValue": "2022-05-17",
+        "newValue": "2022-06-01",
+        "description": "BRO-9126: Playbill's June 1 opening report distinguishes May 17 previews from June 1 opening. Source: https://playbill.com/article/world-premiere-of-dreaming-zenzile-opens-june-1-at-nytw"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "krapps-last-tape-west-end-2010",
+        "field": "openingDate",
+        "oldValue": "2010-09-15",
+        "newValue": "2010-09-22",
+        "description": "BRO-9126: September 22 report explicitly says the Duchess production opens tonight; WhatsOnStage separately identifies the same opening date. Source: https://www.londonnet.co.uk/entertainment/krapps-last-tape-opens-stars-michael-gambon/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-cottage-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-10-28",
+        "newValue": "2026-10-31",
+        "description": "BRO-9126: Venue release specifies October 28 previews and October 31 opening night. Source: https://northcoastrep.org/northcoast_press/the-cottage/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "13-going-on-30-manchester-regional-2025",
+        "field": "openingDate",
+        "oldValue": "2025-09-21",
+        "newValue": "2025-09-30",
+        "description": "BRO-9126: Review title dates the attended Manchester gala to September 30, corroborated by Theatre-News' release date and next-day WhatsOnStage review. Source: https://www.thetheatretalk.co.uk/post/review-13-going-on-30-manchester-opera-house-30-september-2025"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-lion-king-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-11-15",
+        "newValue": "2026-11-19",
+        "description": "BRO-9126: November 20 first-night review explicitly dates QPAC's opening to the previous night, November 19. Source: https://scenestr.com.au/arts/review-the-lion-king-qpac-brisbane-20261120"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-11-20",
+        "newValue": "2026-12-03",
+        "description": "BRO-9126: Playbill separates November 20 previews from December 3 opening, also confirmed by the Equity production schedule. Source: https://playbill.com/article/pac-nycs-2026-christmas-carol-will-raise-money-for-hunger-free-america"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-potluck-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-06-30",
+        "newValue": "2026-07-13",
+        "description": "BRO-9126: July 13 first-night review explicitly says the show opened Monday. TDF agrees. July 12 was the company opening in the earlier Equity schedule, not the press opening. Source: https://www.thewrap.com/creative-content/theater/the-potluck-off-broadway-review/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "love-me-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-10-24",
+        "newValue": "2026-10-29",
+        "description": "BRO-9126: TheaterMania distinguishes October 24 previews from October 29 opening; dated opening-night photo coverage corroborates October 29. Source: https://www.theatermania.com/shows/new-york-city-theater/off-broadway/love-me_1853580/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-refuge-plays-off-broadway-2023",
+        "field": "openingDate",
+        "oldValue": "2023-10-04",
+        "newValue": "2023-10-11",
+        "description": "BRO-9126: TDF lists October 11 opening. BroadwayWorld October 5 red-carpet coverage documents the October 4 celebration but explicitly says the official opening is October 11; reviews began October 11. Source: https://www.tdf.org/shows/19807/the-refuge-plays/"
+      }
+    ]
+  }
+}
