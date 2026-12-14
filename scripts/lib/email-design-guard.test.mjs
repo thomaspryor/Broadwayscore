@@ -58,6 +58,7 @@ export function findDrift(src) {
     { rule: 'object-fit (Gmail ignores it; use posterImg)', re: /object-fit\s*:/i },
     { rule: 'image tile from images.thumbnail (use posterImg / emailPosterUrl)', re: /images\??\.thumbnail\b/ },
     { rule: 'stars not in the site star colors (use starRow)', re: /color:\s*#(?!FFD700|ffd700|6B7280|6b7280)[0-9a-f]{3,6}[^>]*>\s*(★|&#9733;|&starf;)/i },
+    { rule: 'badge image built outside the kit (use scoreBadge, which picks the market)', re: /\b(badgeImg|buildBadgeUrl)\(/ },
     { rule: 'off-palette button (use button())', re: /<a [^>]*background(-color)?:\s*#(c99a6b|0066cc)\b/i },
   ];
   const hits = [];
@@ -134,4 +135,22 @@ test('every star icon the kit links to ships in public/', async () => {
     const p = new URL('../../public' + new URL(u).pathname, import.meta.url);
     assert.ok(fs.existsSync(p), `missing ${p.pathname}`);
   }
+});
+
+test('market tiers: West End and AU regional Gold starts at 85, Broadway at 83', () => {
+  const c = require('./email-components.js');
+  const tierOf = (score, market) => (c.scoreBadge(score, market).match(/tier=(\w+)/) || [])[1];
+  assert.equal(tierOf(84, 'west-end'), 'rec');
+  assert.equal(tierOf(84, 'regional-au'), 'rec');
+  assert.equal(tierOf(85, 'west-end'), 'gold');
+  assert.equal(tierOf(84, 'broadway'), 'gold');
+  assert.equal(tierOf(84, undefined), 'gold');
+});
+
+test('follow email never squashes a wide hero into the 2:3 poster tile', () => {
+  const t = require('./email-templates.js');
+  const html = t.buildEmailHtml('Nowhere Show', [], 'https://x', 'no-such-show-zz', 'a@b.c', 'broadway',
+    { imageUrl: 'https://broadwayscorecard.com/images/shows/x/hero.webp', score: 70 });
+  const img = html.match(/<img[^>]*hero\.webp[^>]*>/)[0];
+  assert.doesNotMatch(img, /height="96"|height:96px/);
 });

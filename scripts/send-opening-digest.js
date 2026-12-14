@@ -381,6 +381,7 @@ function buildRows(shows, reviewMap, audienceBuzz, sentData, importantSet, exclu
         broadcastEligible,
         thumbnail: thumbnailUrl(s),
         posterShow: { id: s.id, title: s.title, images: s.images },
+        tierMarket: getTierMarket(s),
         url: showUrl(s),
         daysFromToday,
         reviewCount: reviews.length,
@@ -810,6 +811,8 @@ function buildHtml({ needsHelp, broadcastReady, comingUp, otherRecent, otherUpco
   return `<!DOCTYPE html><html><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
   <!-- Inter is the site's body font. Apple Mail loads this; Gmail web sanitizes
        it out and falls back to the SF Pro / Segoe UI stack below — those render
        close enough that headings/badges still look like the site. -->
