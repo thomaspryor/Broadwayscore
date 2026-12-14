@@ -54,3 +54,22 @@ test('git path reads real local history and filters bots', () => {
   assert.ok(Array.isArray(out));
   for (const c of out) { assert.match(c.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(!/\[bot\]|github-actions/i.test(c.author)); }
 });
+
+// BRO-8712: the first live brief saw 517 of 975 real commits; `scripts` alone had 962 in the
+// week and the old 5-page cap (500/path) cut it silently. A busy week must come through whole,
+// and a path that still fills every page must say so in the log.
+test('API reads a busy path past 500 commits and warns when a path hits the page cap', async () => {
+  const pagesFor = (u) => (u.includes('path=scripts&') ? 10 : u.includes('path=public&') ? 99 : 0);
+  const warns = [];
+  const out = await withApi(async (u) => {
+    const page = Number(/&page=(\d+)/.exec(u)[1]);
+    const full = pagesFor(u);
+    const n = page <= full ? 100 : (full ? 3 : 0);
+    const tag = u.includes('path=scripts&') ? 's' : 'p';
+    return { ok: true, json: async () => Array.from({ length: n }, (_, i) => row(`${tag}${page}-${i}`, 'Dev', '2026-11-24T00:00:00Z', `${tag}:c${page}-${i}`)) };
+  }, async () => { const w = console.warn; console.warn = (m) => warns.push(String(m)); try { return await recentCommitsFromApi(win); } finally { console.warn = w; } });
+  const scripts = out.filter((c) => c.subject.startsWith('s:')).length;
+  assert.ok(scripts >= 1003, `expected the full 1003 scripts commits, got ${scripts}`);
+  assert.ok(warns.some((m) => /public/.test(m) && /cap/i.test(m)), `expected a page-cap warning naming public, got ${JSON.stringify(warns)}`);
+  assert.ok(!warns.some((m) => /scripts/.test(m) && /cap/i.test(m)), 'scripts finished under the cap and must not warn');
+});

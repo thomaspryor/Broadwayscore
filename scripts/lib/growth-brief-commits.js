@@ -7,7 +7,9 @@ const G = require('./growth-brief');
 const BOT_AUTHOR = /\[bot\]|github-actions/i;
 // Same paths on both branches, so the evidence set does not depend on the source.
 const PATHS = ['src', 'public', 'scripts', 'next.config.js', 'data/shows.json'];
-const MAX_PAGES = 5;
+// 20 pages x 100 = 2000 commits per path. The first live run (BRO-8712) hit the old 5-page cap:
+// `scripts` had 962 commits in one week and the brief saw 517 of 975 overall.
+const MAX_PAGES = 20;
 
 // Local history is trusted only if it reaches back past the window start: a depth-1 or
 // partly fetched checkout can hold a few in-window commits and still miss the rest.
@@ -36,6 +38,7 @@ async function recentCommitsFromApi(win) {
         const rows = await res.json();
         for (const c of rows) seen.set(c.sha || `${p}:${page}:${seen.size}`, c);
         if (rows.length < 100) break;
+        if (page === MAX_PAGES) console.warn(`growth-brief: GitHub commits API hit the ${MAX_PAGES}-page cap for ${p}; older commits in the window are missing`);
       }
     }
   } catch (e) { console.warn(`growth-brief: GitHub commits API failed (${e.message})`); }
@@ -48,9 +51,11 @@ async function recentCommitsFromApi(win) {
 async function recentCommits(win) {
   if (historyCoversWindow(win)) {
     const local = recentCommitsFromGit(win);
-    if (local.length) return local;
+    if (local.length) { console.log(`growth-brief: commits from local git (${local.length})`); return local; }
   }
-  return recentCommitsFromApi(win);
+  const api = await recentCommitsFromApi(win);
+  console.log(`growth-brief: commits from the GitHub API (${api.length})`);
+  return api;
 }
 
 module.exports = { recentCommits, recentCommitsFromGit, recentCommitsFromApi, historyCoversWindow };
