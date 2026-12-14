@@ -31,4 +31,5 @@ async function main() {
   return d.promote ? 0 : 10;
 }
 
-main().then((code) => process.exit(code), (e) => { console.log(`[freshness] error, failing open: ${e.message}`); process.exit(0); });
+const { exitFlushed } = require('./lib/exit-flushed.js');
+main().then((code) => exitFlushed(code), (e) => { console.log(`[freshness] error, failing open: ${e.message}`); exitFlushed(0); });
