@@ -667,6 +667,8 @@ jobs:
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_FRESHNESS_GATE_DISABLED: ${{ vars.DEPLOY_FRESHNESS_GATE_DISABLED }}
         run: |
           # BRO-3618: `<name>BlobSha=<sha>` lines written by the "Compute core data
           # blob SHAs" step (pre-build hashes); one --meta flag per tracked file.
@@ -718,6 +720,20 @@ jobs:
             ATTEMPT_TIMEOUT=480
             if [ "$ATTEMPT" -gt 1 ]; then
               ATTEMPT_TIMEOUT=240
+            fi
+            # BRO-9353: this run builds the commit it was triggered on, and runs can wait
+            # 20-60 min for a runner. If the live production deploy already contains this
+            # commit and newer ones, promoting would put older code live (Dec 14: five older
+            # commits replaced f6cac8c49). Asked before every attempt; fails open (exit 0).
+            # HEAD, not GITHUB_SHA: a pre-warm run resets to a newer main before building,
+            # and HEAD is what Vercel stamps as githubCommitSha.
+            fresh=0
+            DEPLOY_SHA=$(git rev-parse HEAD) node scripts/deploy-freshness-gate.js || fresh=$?
+            if [ "$fresh" -eq 10 ]; then
+              echo "::notice::live production is newer than this run's commit; not promoting older code (BRO-9353)"
+              SUPERSEDED=true
+              status=0
+              break
             fi
             URL=$(timeout 240 npx vercel deploy --prebuilt --prod --no-wait --archive=split-tgz "${META_ARGS[@]}" --token=$VERCEL_TOKEN) && status=0 || status=$?
             if [ "$status" -eq 0 ]; then
