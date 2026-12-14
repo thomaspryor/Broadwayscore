@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T22:47:17.354Z",
+  "generatedAt": "2026-12-14T23:26:06.782Z",
   "shows": {
     "other-desert-cities": {
       "capitalization": 6500000,
@@ -89,6 +89,589 @@
       "researchTrigger": "manual",
       "autoApplyBlocked": "backfill research row: needs a person to release it",
       "autoApplyBlockedAt": "2026-12-14T22:57:31.382Z"
+    },
+    "joe-turners-come-and-gone": {
+      "capitalization": 8500000,
+      "capitalizationSource": "SEC EDGAR (Aug 12, 2025): MORETURNER LLC Form D lists “Total Offering Amount $8,500,000”; the official show website identifies Moreturner Limited Liability Company as the production entity. https://www.sec.gov/Archives/edgar/data/2077900/000207790025000001/xslFormDX01/primary_doc.xml; https://joeturnerbway.com/terms-conditions/",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "SEC offering verifies an $8.5 million capitalization. No verified weekly nut or public recoupment announcement was found for this limited revival.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2077900/000207790025000001/xslFormDX01/primary_doc.xml",
+          "date": "2025-08-12"
+        },
+        {
+          "type": "manual",
+          "url": "https://joeturnerbway.com/terms-conditions/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/production/joe-turners-come-and-gone-broadway-ethel-barrymore-theatre-2026",
+          "date": null
+        }
+      ],
+      "title": "Joe Turner's Come and Gone",
+      "slug": "joe-turners-come-and-gone",
+      "openingDate": "2026-04-25",
+      "status": "closed",
+      "researchedAt": "2026-12-14T23:12:06.113Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "celebrity-autobiography": {
+      "capitalization": 3750000,
+      "capitalizationSource": "SEC EDGAR (Apr 2, 2026): “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": false,
+      "recoupedDate": null,
+      "recoupedSource": "Deadline (Jun 16, 2026) reported that no recoupment had been announced and described the weekly grosses as unsustainable. Playbill subsequently reported a final Broadway gross of $386,666.25, below the Form D minimum capitalization of $2.7 million. Non-recoupment is therefore inferred from verified figures rather than a producer announcement.",
+      "estimatedRecoupmentPct": null,
+      "designation": "Did Not Recoup",
+      "notes": "The Form D specifies a $2.7 million minimum and $3.75 million maximum capitalization; the maximum is reported as the production capitalization. The official show site connects Can’t Make This Stuff Up, LLC with Celebrity Autobiography, while the filing names lead producer Douglas Denoff and Angelo Fraboni Productions. No verified weekly nut or percentage returned was found.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-04-02"
+        },
+        {
+          "type": "manual",
+          "url": "https://celebrityautobiography.com/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/rita-wilson-kenan-thompson-jeff-hiller-many-more-to-open-new-broadway-season-with-celebrity-autobiography-at-the-shubert-theatre/",
+          "date": "2026-05-04"
+        },
+        {
+          "type": "trade",
+          "url": "https://nz.news.yahoo.com/struggling-celebrity-autobiography-announces-early-014344583.html",
+          "date": "2026-06-16"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/production/celebrity-autobiography-broadway-sam-s-shubert-theatre-2026",
+          "date": null
+        }
+      ],
+      "title": "Celebrity Autobiography",
+      "slug": "celebrity-autobiography",
+      "openingDate": "2026-05-18",
+      "status": "closed",
+      "researchedAt": "2026-12-14T23:13:38.545Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "small-mouth-sounds": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming limited engagement. No verified budget, weekly running cost, Form D, tax-credit amount, or recoupment report was located. Barry Diller was reported as the sole investor. Current announced dates are February 10, 2027 previews, March 11 opening, and June 17 closing.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.backstage.com/casting/small-mouth-sounds-bway-equity-video-submissions-3334852/",
+          "date": null
+        },
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/edgar/search/#/q=%2522Small%2520Mouth%2520LLC%2522&category=custom&forms=D",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.nytimes.com/2026/09/08/theater/small-mouth-sounds-downstate-broadway.html",
+          "date": "2026-09-08"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwaynews.com/small-mouth-sounds-on-broadway-moves-up-first-preview/",
+          "date": "2026-10-23"
+        }
+      ],
+      "title": "Small Mouth Sounds",
+      "slug": "small-mouth-sounds",
+      "openingDate": "2027-03-18",
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:14:39.517Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "downstate": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Commercial limited engagement produced by Scott Rudin and Barry Diller. No verified capitalization, weekly running cost, show-linked Form D filing, or recoupment announcement was found. Open as of 2026-12-14 and scheduled to close 2027-02-14.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/downstate-by-bruce-norris-to-premiere-on-broadway-this-fall-directed-by-joe-mantello/",
+          "date": "2026-09-08"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadway.org/shows/downstate",
+          "date": null
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yg5ugv/grosses_analysis_week_ending_december_6/",
+          "date": "2026-12-08"
+        },
+        {
+          "type": "manual",
+          "url": "https://forum.broadwayworld.com/thread/DOWNSTATE-on-Broadway-Booth-Theatre--Sadoski-Freeman-ColnZayas",
+          "date": "2026-09-08"
+        }
+      ],
+      "title": "Downstate",
+      "slug": "downstate",
+      "openingDate": "2026-11-15",
+      "status": "open",
+      "researchedAt": "2026-12-14T23:15:50.105Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "now-you-see-me-live": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verified capitalization, weekly nut, or recoupment information was publicly available in the prescribed sources. The NYC tax-credit recipient list did not identify the show or a linked production entity, and no Form D could be reliably tied to it. This is an eight-week limited engagement scheduled through 2027-01-03 and was still open when researched.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1xwt88a/has_anyone_had_the_chance_to_go_and_watch_now_you/",
+          "date": "2026-11-15"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/now-you-see-me-live-548067",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://apnews.com/article/now-you-see-me-live-broadway-2c2425dfa5df51aa9e20cb7632cfd6d0",
+          "date": "2026-11-18"
+        }
+      ],
+      "title": "Now You See Me Live",
+      "slug": "now-you-see-me-live",
+      "openingDate": "2026-11-16",
+      "status": "open",
+      "researchedAt": "2026-12-14T23:17:00.490Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "blue-man-group-a-new-holiday-surprise": {
+      "capitalization": null,
+      "capitalizationSource": "The American Quorum (Sep 23, 2026): \"It also did not disclose capitalization, weekly operating costs or advance ticket sales.\" https://www.theamericanquorum.com/blue-man-group-seven-week-broadway-debut/",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Still running as a strictly limited engagement through January 3, 2027. Searches of the specified tax-credit list, Reddit, BroadwayWorld forums, SEC/EDGAR and trade press found no verified financial figures or recoupment announcement.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1wv7qmf/discount_megathread_quarter_4_2026_october/",
+          "date": "2026-10-01"
+        },
+        {
+          "type": "manual",
+          "url": "https://forum.broadwayworld.com/thread/BLUE-MAN-GROUP--A-New-Holiday-Surprise-LuntFontanne",
+          "date": "2026-09-23"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.theamericanquorum.com/blue-man-group-seven-week-broadway-debut/",
+          "date": "2026-09-23"
+        },
+        {
+          "type": "trade",
+          "url": "https://broadwaydirect.com/blue-man-group-a-new-holiday-surprise-heres-what-we-know/",
+          "date": "2026-09-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/blue-man-group-a-new-holiday-surprise-548150",
+          "date": null
+        }
+      ],
+      "title": "Blue Man Group “A New Holiday Surprise”",
+      "slug": "blue-man-group-a-new-holiday-surprise",
+      "openingDate": "2026-11-17",
+      "status": "open",
+      "researchedAt": "2026-12-14T23:17:49.950Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "damn-yankees": {
+      "capitalization": 18500000,
+      "capitalizationSource": "SEC EDGAR (Apr 2, 2026): “Total Offering Amount $18,500,000”; “Maximum of $21,500,000 at discretion of Managing Member.” https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming production. The filed base offering is $18.5 million, with an authorized discretionary maximum of $21.5 million. No verified weekly running cost is public, and performances have not begun.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-04-02"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/DAMN-YANKEES-DY-Broadway-LLC-2026-50533",
+          "date": "2026-04-15"
+        },
+        {
+          "type": "trade",
+          "url": "https://omdkc.com/damn-yankees-revival-to-open-on-broadway-this-spring-starring-neil-patrick-harris-julianne-hough-and-austin-scott/",
+          "date": "2026-09-27"
+        }
+      ],
+      "title": "Damn Yankees",
+      "slug": "damn-yankees",
+      "openingDate": "2027-04-20",
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:18:42.563Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "its-a-wonderful-life-a-live-radio-play": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verified capitalization, weekly running cost, or recoupment disclosure found. The production is a nine-week limited engagement scheduled through January 3, 2027; the official website names Every Time a Bell Rings Inc., but no matching SEC Form D was located.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://wonderfulliferadioplay.com/privacy",
+          "date": "2023-12-01"
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/its-a-wonderful-life-makes-its-broadway-premiere",
+          "date": "2026-10-01"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadway.org/shows/its-a-wonderful-life-a-live-radio-play",
+          "date": null
+        }
+      ],
+      "title": "It’s A Wonderful Life: A Live Radio Play",
+      "slug": "its-a-wonderful-life-a-live-radio-play",
+      "openingDate": "2026-11-23",
+      "status": "open",
+      "researchedAt": "2026-12-14T23:20:31.280Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "three-days-of-rain": {
+      "capitalization": 7000000,
+      "capitalizationSource": "SEC EDGAR (Nov 23, 2026): \"totalOfferingAmount 7000000\" for Fourth Day Broadway LLC; BroadwayWorld (Aug 28, 2026) identifies Fourth Day Broadway LLC as the production entity for THREE DAYS OF RAIN (BROADWAY). https://www.sec.gov/Archives/edgar/data/2163399/000216339926000001/primary_doc.xml; https://www.broadwayworld.com/equity-audition/THREE-DAYS-OF-RAIN-Fourth-Day-Broadway-LLC-2026-52071",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming strictly limited engagement. The Form D reported a $7 million offering, of which $2,512,500 had been sold as of November 23, 2026. No verified weekly cost is public, and recoupment cannot yet be assessed.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2163399/000216339926000001/primary_doc.xml",
+          "date": "2026-11-23"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/equity-audition/THREE-DAYS-OF-RAIN-Fourth-Day-Broadway-LLC-2026-52071",
+          "date": "2026-08-28"
+        },
+        {
+          "type": "manual",
+          "url": "https://shubert.nyc/press/three-days-of-rain-announces-theatre-dates-and-design-team/",
+          "date": "2026-10-13"
+        }
+      ],
+      "title": "Three Days of Rain",
+      "slug": "three-days-of-rain",
+      "openingDate": "2027-03-01",
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:21:40.612Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "the-amish-project": {
+      "capitalization": 6000000,
+      "capitalizationSource": "SEC EDGAR (Nov 2, 2026): “The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.” https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The $6 million figure is the production's maximum capitalization; its minimum capitalization is $4.5 million. The official show website identifies Queen Oberon Limited Liability Company as the entity behind The Amish Project. The limited engagement is upcoming, so no running-cost or recoupment result is available.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-11-02"
+        },
+        {
+          "type": "manual",
+          "url": "https://amishprojectbroadway.com/sms-terms",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/tony-award-winner-jonathan-groff-returns-to-broadway-in-the-amish-project/",
+          "date": "2026-10-23"
+        }
+      ],
+      "title": "The Amish Project",
+      "slug": "the-amish-project",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:22:11.227Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "lost-lear": {
+      "capitalization": 7200000,
+      "capitalizationSource": "SEC Form D (Dec 1, 2026): \"Total Offering Amount 7200000.\" https://www.sec.gov/Archives/edgar/data/2166960/000216696026000001/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Lossless LLC's Form D offering amount is treated as the production capitalization. The filing reported $1.05 million sold to four investors as of December 1, 2026; that is fundraising progress, not recoupment. The production is an upcoming 16-week limited engagement.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2166960/000216696026000001/primary_doc.xml",
+          "date": "2026-12-01"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/LOST-LEAR-Lossless-LLC-2026-52897",
+          "date": "2026-11-25"
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/jessica-chastain-returns-to-broadway-in-lost-lear/",
+          "date": "2026-11-11"
+        }
+      ],
+      "title": "Lost Lear",
+      "slug": "lost-lear",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:23:24.219Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "the-odd-couple": {
+      "capitalization": 7500000,
+      "capitalizationSource": "SEC EDGAR (Dec 11, 2026): \"The maximum capitalization is $7,500,000.\" https://www.sec.gov/Archives/edgar/data/2167732/000216773226000001/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming 15-week limited engagement scheduled for March 3-June 12, 2027. The Form D reports maximum capitalization, not money raised; it listed $0 sold as of filing.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2167732/000216773226000001/primary_doc.xml",
+          "date": "2026-12-11"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/article/Steve-Carell-and-John-C-Reilly-Will-Lead-THE-ODD-COUPLE-on-Broadway-Directed-by-Thomas-Kail-20261112",
+          "date": "2026-11-12"
+        }
+      ],
+      "title": "The Odd Couple",
+      "slug": "the-odd-couple",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:24:07.441Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "birthright": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming 20-week limited Broadway engagement. No verified capitalization, weekly running cost, Form D offering amount, or recoupment information was publicly available.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://birthrightbroadway.com/cookies",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/article/BIRTHRIGHT-Will-Open-on-Broadway-This-Spring-20261119",
+          "date": "2026-11-19"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadway.org/shows/birthright?l=1",
+          "date": null
+        }
+      ],
+      "title": "Birthright",
+      "slug": "birthright",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:25:05.925Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "the-comedy-about-spies": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming strictly limited 18-week Broadway engagement. No verified public budget, weekly nut, Form D, or recoupment announcement found as of 2026-12-14; Equity notices identify I Spy Broadway LP as the production employer.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1y4ecpu/the_comedy_about_spies_to_open_on_broadway_this/",
+          "date": "2026-11-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://forum.broadwayworld.com/thread/Mischiefs-THE-COMEDY-ABOUT-SPIES-to-premiere-on-Broadway",
+          "date": "2026-11-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/THE-COMEDY-ABOUT-SPIES-I-Spy-Broadway-LP-2026-52976",
+          "date": "2026-12-08"
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/the-comedy-about-spies-infiltrates-broadway/",
+          "date": "2026-11-24"
+        }
+      ],
+      "title": "The Comedy About Spies",
+      "slug": "the-comedy-about-spies",
+      "openingDate": "2027-04-14",
+      "status": "upcoming",
+      "researchedAt": "2026-12-14T23:26:06.781Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2026-12-14T22:57:57.190Z"
