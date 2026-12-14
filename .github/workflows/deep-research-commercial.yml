@@ -2,8 +2,8 @@ name: Deep Research Commercial
 
 on:
   # BRO-9171 (owner 2026-12-14: "It's within budget! This needs to be automatic. And updated frequently!"):
-  # every day, research the running/upcoming show missing capitalization or weekly cost that waited longest
-  # (scripts/lib/commercial-gap-targets.js). ~1 show x ~$1.2 a day inside the $75 monthly cap, which the
+  # every day, research the 2 running/upcoming shows missing capitalization or weekly cost that waited longest
+  # (scripts/lib/commercial-gap-targets.js). OpenAI first, then Gemini for what it missed: ~2 x ~$0.55 a day inside the $75 monthly cap, which the
   # script enforces. Findings publish through commercial-pending-daily.yml (workflow_run, page-verified only).
   schedule:
     - cron: '23 6 * * *'
@@ -135,8 +135,8 @@ jobs:
             # event_name=schedule but always passes shows (default all-tbd), so it skips this branch.
             # check-cron-health's self-heal redispatch passes redispatched=true to get this same scope.
             # Set every limit here, never via the || defaults below.
-            echo "Running: node scripts/deep-research-commercial.js --gaps --queue --max-shows=1 --budget=2.5 --time-budget-min=40"
-            node scripts/deep-research-commercial.js --gaps --queue --max-shows=1 --budget=2.5 --time-budget-min=40
+            echo "Running: node scripts/deep-research-commercial.js --gaps --queue --max-shows=2 --budget=4 --time-budget-min=50"
+            node scripts/deep-research-commercial.js --gaps --queue --max-shows=2 --budget=4 --time-budget-min=50
             exit $?
           fi
           if [ "$INPUT_SHOWS" = "gaps" ]; then
