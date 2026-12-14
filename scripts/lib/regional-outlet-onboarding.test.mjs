@@ -113,3 +113,13 @@ test('one page folded under two shows is one sighting, not two', () => {
   const l = R.foldAudit({ domains: {} }, audit([['sf-a', 'https://kpfa.org/ep1'], ['bos-a', 'https://kpfa.org/ep1']]), cityOf, NOW);
   assert.deepEqual(R.domainsToVote(l, new Set(), new Date(NOW)), []);
 });
+
+test('malformed or partial model replies never yield a verdict or a name', () => {
+  for (const bad of ['', 'not json at all', '{"verdict":"outlet"', '{"name": 7, "verdict": "maybe"}', null]) {
+    assert.equal(R.parseName(bad), null);
+    assert.equal(R.parseVerdict(bad), null);
+  }
+  assert.equal(R.parseName('{"verdict":"outlet"}'), null, 'missing name');
+  assert.equal(R.parseName('{"verdict":"outlet","name":"x"}'), null, 'one-letter name');
+  assert.equal(R.majorityName([null, null]), null);
+});
