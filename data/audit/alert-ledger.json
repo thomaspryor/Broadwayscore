@@ -53604,7 +53604,7 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-14T17:20:46.706Z",
+      "lastSeen": "2026-12-14T17:20:56.617Z",
       "lastNotifiedAt": "2026-12-14T02:58:06.377Z",
       "lastSurfacedAt": "2026-12-14T02:58:06.377Z",
       "notifyCount": 9,
@@ -60024,7 +60024,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T17:20:46.739Z",
+      "lastSeen": "2026-12-14T17:20:56.652Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60120,16 +60120,16 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
-      "lastSeen": "2026-12-14T16:26:39.566Z",
+      "lastSeen": "2026-12-14T17:20:56.678Z",
       "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
       "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/we-rootcause": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/we-rootcause",
       "firstSeen": "2026-12-14T16:19:48.784Z",
@@ -60139,7 +60139,8 @@
       "lastSurfacedAt": "2026-12-14T16:19:48.784Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T17:20:56.482Z"
     },
     "land:land/codex-bro-9206": {
       "status": "open",
