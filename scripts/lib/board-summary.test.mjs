@@ -322,3 +322,13 @@ test('BRO-7595: waiting fixes are counted over the chart days and never exceed t
   assert.match(v.sentence, / 5 of the added cards are fixes/);
   assert.doesNotMatch(v.sentence, / 9 of the added/);
 });
+
+test('BRO-9301: the compact Stuck tile says what the cards are, not a vague pointer at the attachment', () => {
+  const stuck = tilesFor(model({}), { startedIdle: 9, compact: true }).find((t) => t[0] === 'Stuck');
+  assert.equal(stuck[1], '9 cards');
+  assert.doesNotMatch(stuck[2], /attached report/);
+  assert.match(stuck[2], /worker started/);
+  assert.doesNotMatch(stuck[2], /—/, 'no em dashes in owner-facing text');
+  const full = tilesFor(model({}), { startedIdle: 9 }).find((t) => t[0] === 'Stuck');
+  assert.match(full[2], /"Started, but no update" row below/);
+});
