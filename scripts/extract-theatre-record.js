@@ -28,6 +28,8 @@ const { findHeldUnderRelatedOutlet } = require('./lib/tr-held-review');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { checkWrongShowMentionGuard, checkFilmTvGuard, isCorroboratedByRoundup } = require('./lib/tr-wrongshow-guard');
 const { pickTrProduction, trTitleMatches } = require('./lib/tr-production-pick');
+const { candidateIssueLinks, loadAzSamples, isInPressWindow } = require('./lib/tr-issue-estimate');
+const AZ_SAMPLES = loadAzSamples();
 const { pdfUrlVariants, nonPdfHead } = require('./lib/tr-pdf-url');
 const { discoverWetRoundupRows } = require('./lib/wet-roundup-discover');
 const { resolveTheatreRecordWriteTarget, mergeTheatreRecordIntoExisting, isTrNoRecordCandidate, shouldSweepNoRecord } = require('./lib/review-text-identity');
@@ -522,7 +524,7 @@ async function main() {
   // ─── Shared: extract reviews from a production page link ───
   // `picked`: the link is this show's own production, chosen by its per-show
   // search (not a browse-listing match), so it speaks for every TR file of it.
-  async function processShowFromLink(show, productionLink, { picked = false } = {}) {
+  async function processShowFromLink(show, productionLink, { picked = false, estimated = false } = {}) {
     const isPDF = productionLink.includes('/volume/') || productionLink.includes('/issue/');
     let reviews;
 
@@ -599,8 +601,18 @@ async function main() {
     }
 
     const touchedFiles = new Set();
+    // BRO-9310: how many of this link's reviews are dated before the show (held
+    // or not), so a pick of another era's production (Old Times 2013 took the
+    // 2004 Donmar issue) is recognised even when the critics match held files.
+    let datedCount = 0;
+    let wrongEraCount = 0;
     for (const review of reviews) {
       if (!review.fullText || review.fullText.length < 100) continue;
+      const eraDate = parseDate(review.date);
+      if (eraDate) {
+        datedCount++;
+        if (isLikelyWrongProduction(eraDate, show.previewsStartDate || show.openingDate, 90)) wrongEraCount++;
+      }
 
       if (review.outlet.toLowerCase().includes('theatre record') ||
           review.outlet.toLowerCase().includes('summary') ||
@@ -649,6 +661,16 @@ async function main() {
       if (isLikelyWrongProduction(pubDate, showEarliestDate, 90)
           && !(pubDate && (isWithinPriorRun(new Date(pubDate), show.priorRuns) || isWithinTourLeg(new Date(pubDate), show.tourLegs)))) {
         skipReason = `wrong-production-date (review ${pubDate} vs show ${showEarliestDate})`;
+      }
+
+      // BRO-9310: an estimated issue has no production header to confirm the
+      // match, and an issue also prints reviews of other shows that name ours.
+      // Press-night reviews of these seasons sit 2 days before to 10 days after
+      // opening; the stray matches seen were 9 to 54 days early (Old Times 2013,
+      // Betrayal 2011). Keep only the press-night window (or a declared prior run).
+      if (!skipReason && estimated && !isInPressWindow(pubDate, show)
+          && !(pubDate && (isWithinPriorRun(new Date(pubDate), show.priorRuns) || isWithinTourLeg(new Date(pubDate), show.tourLegs)))) {
+        skipReason = `estimated-issue-outside-press-window (review ${pubDate} vs opening ${show.openingDate || showEarliestDate})`;
       }
 
       // BRO-5420: the guard above only refuses reviews dated BEFORE the show. A
@@ -843,7 +865,7 @@ async function main() {
       console.log('  All reviews already exist');
     }
     probeNote(show.id, { saved: newCount, skippedExisting: heldCount, skippedGuarded: skippedCount - heldCount });
-    return { newCount, skippedCount };
+    return { newCount, skippedCount, heldCount, otherEra: datedCount > 0 && wrongEraCount === datedCount };
   }
 
   // ─── Shared: search TR, collect results, merge deduped ───
@@ -904,13 +926,13 @@ async function main() {
     if (results.length === 0) {
       console.log('  No results found on Theatre Record');
       probeNote(show.id, { outcome: 'search-miss', searchQuery: searchTitle });
-      return null;
+      return tryEstimatedIssues(show, null);
     }
 
     if (titleMatches.length === 0) {
       probeNote(show.id, { outcome: 'title-mismatch', trResults: results.slice(0, 8).map(r => ({ title: r.title, venue: r.venue })) });
       console.log(`  No title match. TR results: ${results.map(r => `"${r.title}" @ ${r.venue}`).join('; ')}`);
-      return null;
+      return tryEstimatedIssues(show, null);
     }
 
     // Pick THIS production: press-night window from the archive link's
@@ -921,7 +943,7 @@ async function main() {
     if (!bestResult) {
       probeNote(show.id, { outcome: 'no-production-in-window', trResults: titleMatches.map(r => ({ title: r.title, venue: r.venue, link: r.link })) });
       console.log(`  No TR production in this show's press-night window. Title matches: ${titleMatches.map(r => `"${r.title}" @ ${r.venue} (${r.link})`).join('; ')}`);
-      return null;
+      return tryEstimatedIssues(show, null);
     }
 
     probeNote(show.id, { outcome: 'picked', picked: { title: bestResult.title, venue: bestResult.venue, link: bestResult.link, candidates: titleMatches.length },
@@ -929,7 +951,36 @@ async function main() {
     console.log(`  Found: ${bestResult.title} @ ${bestResult.venue}`);
     console.log(`  Link: ${bestResult.link}`);
 
-    return processShowFromLink(show, bestResult.link, { picked: true });
+    const pickedResult = await processShowFromLink(show, bestResult.link, { picked: true });
+    // The pick yielded nothing new or held, or only reviews from before the show
+    // (another production's issue: Beautiful Thing 2013 took the 1994 Donmar one).
+    if (pickedResult && pickedResult.newCount === 0 && (!pickedResult.heldCount || pickedResult.otherEra)) {
+      const more = await tryEstimatedIssues(show, bestResult.link);
+      if (more) return { newCount: more.newCount, skippedCount: pickedResult.skippedCount + more.skippedCount, heldCount: more.heldCount };
+    }
+    return pickedResult;
+  }
+
+  // BRO-9310: when search offers no usable production for a 2009-2016 show, try
+  // the issues dated one to five weeks after its press night (estimated from the
+  // committed A-Z audit files). Stops at the first issue that yields a review for
+  // this show. picked:false, so an issue without the show never stamps its files
+  // NO-RECORD. Kill switch: TR_ISSUE_ESTIMATE_DISABLED=true.
+  async function tryEstimatedIssues(show, triedLink) {
+    if (process.env.TR_ISSUE_ESTIMATE_DISABLED === 'true' || show.status !== 'closed') return null;
+    const links = candidateIssueLinks(show, AZ_SAMPLES).filter(l => l !== triedLink);
+    if (!links.length) return null;
+    const searchOutcome = PROBE[show.id] && PROBE[show.id].outcome;
+    for (const link of links) {
+      console.log(`  Trying estimated issue ${link}`);
+      const r = await processShowFromLink(show, link, { picked: false, estimated: true });
+      if (r && (r.newCount > 0 || r.heldCount > 0)) {
+        probeNote(show.id, { outcome: 'estimated-issue', searchOutcome, estimatedIssue: link, estimatedTried: links });
+        return r;
+      }
+    }
+    probeNote(show.id, { estimatedTried: links, estimatedFound: false });
+    return null;
   }
 
   // ─── Main processing loop ───
