@@ -2125,6 +2125,35 @@ function unitBatchArgv(files, concurrency) {
   return ['--test', `--test-concurrency=${Math.max(1, Math.floor(Number(concurrency) || 1))}`, '--test-reporter=tap', '--test-timeout', '300000', ...files];
 }
 /** The run summary's container note: what the land batch was sized against. */
+// BRO-7356: the cloud routine starts the runner from its Bash tool in the background, so the runner and
+// every slot were children of that tool shell. The tool kills its background task at its limit (30 min
+// by default, 120 max) and when the turn ends: 41 'unreported session termination' stops on the runner
+// log cards (2026-10-23..12-07) had last lock stamps clustered at ~30 and ~120 min after launch, each
+// counting every slot's card 'crashed mid-card' and re-filing 'Codex runner: landing cards'. A card run
+// in a cloud session now re-launches itself in its own session (setsid), so no tool limit reaches it;
+// only --hard-stop-minutes ends it.
+const RUNNER_DETACHED_ENV = 'CODEX_RUNNER_DETACHED';
+/**
+ * Whether this daily-runner.js invocation should re-launch itself detached. Only a card run (not
+ * --pr, --lock-status, --dry-run, --help, nor a --slot child, which its detached launcher started),
+ * on the cloud lane, inside a Claude cloud session (CLAUDE_CODE_REMOTE=true: a Mac or GitHub run
+ * keeps its shell, Ctrl-C and job exit status), not already detached; CODEX_RUNNER_NO_DETACH=1 turns it off.
+ * -> boolean
+ */
+function cloudDetachPlan({ argv = [], env = {} } = {}) {
+  const a = Array.isArray(argv) ? argv.map(String) : [];
+  if (env.CLAUDE_CODE_REMOTE !== 'true' || env.GITHUB_ACTIONS === 'true') return false;
+  if (env[RUNNER_DETACHED_ENV] === '1' || env.CODEX_RUNNER_NO_DETACH === '1') return false;
+  if (a.some((x) => ['--pr', '--lock-status', '--dry-run', '--slot', '--help', '-h'].includes(x) || /^--(?:pr|slot)=/.test(x))) return false;
+  const i = a.indexOf('--lane');
+  const lane = i >= 0 && a[i + 1] && !a[i + 1].startsWith('--') ? a[i + 1] : 'cloud';
+  return lane === 'cloud';
+}
+/** The run summary's note on how the run was launched (BRO-7356): the evidence a future stop needs. */
+function launchSummaryNote(env = {}) {
+  if (env[RUNNER_DETACHED_ENV] === '1') return 'detached from the launching shell';
+  return env.CLAUDE_CODE_REMOTE === 'true' && env.GITHUB_ACTIONS !== 'true' ? 'attached to the launching shell (a tool limit can kill it)' : '';
+}
 function containerSummaryNote({ cpus, memBytes }, concurrency) {
   return `container ${cpus} CPU(s), ${Number.isFinite(memBytes) ? `${(memBytes / 1e9).toFixed(1)} GB` : 'unknown'} memory; land tests ${concurrency} at a time`;
 }
@@ -2285,6 +2314,9 @@ module.exports = {
   cgroupMemoryLimitFiles,
   unitBatchArgv,
   containerSummaryNote,
+  RUNNER_DETACHED_ENV,
+  cloudDetachPlan,
+  launchSummaryNote,
   codexExitTransient,
   stripHookNoise,
   codexCardFit,
