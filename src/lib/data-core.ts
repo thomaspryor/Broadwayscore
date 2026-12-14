@@ -27,7 +27,7 @@ import { belongsOnWestEndListing, belongsOnOffWestEndHub } from './genre';
 import { isCategoryEnabled } from './markets';
 import { isTourScored, isTourBrowsable, isTourIndexable } from './tour-listing';
 import { getTourSchedule } from './data-tour-schedule';
-import { isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed, isBroadwayTitleRevival, notabilityRank, NOTABILITY_THRESHOLDS, type NotabilitySignals } from './homepage-notability';
+import { isHomepageNotable, selectNotablePicks, NOTABILITY_THRESHOLDS, type NotabilitySignals } from './homepage-notability';
 import { getShowCommercial } from './data-commercial';
 import { getShowAwards } from './data-awards';
 import { BROWSE_PAGES, BrowsePageConfig, BrowseFilterContext, getAllBrowseSlugs as getBrowseSlugsFromConfig, getBrowsePageConfig } from '@/config/browse-pages';
@@ -407,36 +407,7 @@ export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): C
     .map(show => ({ show, signals: notabilitySignalsFor(show) }))
     .filter(({ signals }) => isHomepageNotable(signals));
 
-  // Protected picks bypass the volume-ranked cap race. Manual homepageInclude and
-  // Path C (acclaimed known-property revivals) are kept whole, as before: they rank
-  // low on review volume and would otherwise lose the cap to higher-volume,
-  // lower-quality shows. Path D (any show at 83+ over 10+ reviews, owner rule
-  // BRO-9320) is protected too, best score first, capped at its own
-  // maxAcclaimedPicks so it can never push out a Path C revival and grows the grid
-  // by at most that many. Owner priority: a D rave outranks the volume-ranked
-  // (Path A/B) picks.
-  const manual = eligible.filter(({ signals }) => signals.homepageInclude);
-  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && isAcclaimedKnownPropertyRevival(signals));
-  const pathD = eligible
-    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && isCriticallyAcclaimed(signals))
-    .sort((a, b) => (b.signals.criticScore ?? 0) - (a.signals.criticScore ?? 0))
-    .slice(0, NOTABILITY_THRESHOLDS.maxAcclaimedPicks);
-  // Path E (a revival of a title that played Broadway, 10+ reviews, any score;
-  // owner rule BRO-9320) is protected too, most-reviewed first, capped at its own
-  // maxBroadwayRevivalPicks so a run of big revivals cannot take over the grid.
-  const takenCD = new Set([...pathC, ...pathD].map(e => e.show.id));
-  const pathE = eligible
-    .filter(({ show, signals }) => !signals.homepageInclude && !takenCD.has(show.id) && isBroadwayTitleRevival(signals))
-    .sort((a, b) => b.signals.reviewCount - a.signals.reviewCount)
-    .slice(0, NOTABILITY_THRESHOLDS.maxBroadwayRevivalPicks);
-  const forced = [...manual, ...pathC, ...pathD, ...pathE];
-  const forcedIds = new Set(forced.map(e => e.show.id));
-  const auto = eligible
-    .filter(({ show }) => !forcedIds.has(show.id))
-    .sort((a, b) => notabilityRank(b.signals) - notabilityRank(a.signals));
-
-  const remaining = Math.max(0, limit - forced.length);
-  return [...forced, ...auto.slice(0, remaining)].map(e => e.show);
+  return selectNotablePicks(eligible, limit);
 }
 
 /**
