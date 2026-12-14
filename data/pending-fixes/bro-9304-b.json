@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9304-b",
   "planId": "17f53cfc-f7b4-4d48-9add-5ea5b86dcf5a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T14:09:57.765Z",
   "submitter": {
     "name": null,
@@ -152,5 +152,54 @@
         "description": "stand-up-if-youre-here-tonight-off-west-end-2027: never re-take this art source (BRO-9304)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T15:31:07.680Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for the-children-west-end-2016"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-children-west-end-2016"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for the-misanthrope-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-misanthrope-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for women-on-the-verge-of-a-nervous-breakdown-2010"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for mornings-at-seven-1980"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for mornings-at-seven-1980"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for stand-up-if-youre-here-tonight-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for stand-up-if-youre-here-tonight-off-west-end-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
