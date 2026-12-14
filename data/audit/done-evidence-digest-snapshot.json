@@ -1,47 +1,47 @@
 {
-  "generatedAt": "2026-12-13T16:14:05.000Z",
-  "bannerText": "102/124 Done(14d) verified on main · 7 FAILED · 0 vacuous · 15 stuck-but-done · 8 mis-armed, needs re-arming (BRO-9059, BRO-9053, BRO-8011, +5 more) — PARTIAL RUN: 1 GitHub lookup failed, so these numbers understate the board",
+  "generatedAt": "2026-12-14T17:37:51.090Z",
+  "bannerText": "91/119 Done(14d) verified on main · 7 FAILED · 0 vacuous · 11 stuck-but-done · 9 mis-armed, needs re-arming (BRO-9275, BRO-9242, BRO-9239, +6 more) — PARTIAL RUN: 1 GitHub lookup failed, so these numbers understate the board",
   "items": [
     {
-      "title": "FAILED BRO-9129 — BSC Daily: Progress watch: needsRescore queue (unblocked) stalled",
-      "detail": "[check-health-row-absent] FAIL: \"Progress watch: needsRescore queue (unblocked) stalled\" still listed in the 2026-12-13T16:03:35.337Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9129/bsc-daily-progress-watch-needsrescore-queue-unblocked-stalled"
+      "title": "FAILED BRO-9216 — Root cause: \"DECISION NEEDED: Expo free plan is struggling, move back to Starter?\" keeps coming back (5 cards in 30 days)",
+      "detail": "FAIL: last case 3d ago, needs 21",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9216/root-cause-decision-needed-expo-free-plan-is-struggling-move-back-to"
     },
     {
       "title": "FAILED BRO-9123 — Slow-market last-year FAIL rows left after BRO-8524: drunk-christmas-carol-nyc (1 cited not live) and lear-off-west-end-2026 (1 cited not live)",
-      "detail": "FAIL matthew-bournes-cinderella-off-west-end-2026: 15 live, 1 cited not live, 1 automated exclusion(s) to re-verify; | FAIL a-christmas-carol-regional-2026: 1 live, 1 cited not li…",
+      "detail": "FAIL matthew-bournes-cinderella-off-west-end-2026: 21 live, 1 cited not live; info: 3 census candidate(s), 0 exclusi | gap audit generated 2026-12-14T15:41:13.127Z STALE the-lost-…",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9123/slow-market-last-year-fail-rows-left-after-bro-8524-drunk-christmas"
     },
     {
-      "title": "FAILED BRO-9094 — CV.wrongProduction audit: kris-hallett hit needs a code change (left over from BRO-9038..9042)",
-      "detail": "<checkout>/scripts/lib/list-show-dirs.js:46 throw e; ^ Error: ENOENT: no such file or directory, scandir '<checkout>/data/review-texts' at Object.readdirSync (node:fs:1590:26) at …",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9094/cvwrongproduction-audit-kris-hallett-hit-needs-a-code-change-left-over"
+      "title": "FAILED BRO-9063 — Opening-night audit 2026-12-09",
+      "detail": "FAIL matthew-bournes-cinderella-off-west-end-2026: 21 live, 1 cited not live; info: 3 census candidate(s), 0 exclusi | gap audit generated 2026-12-14T15:41:13.127Z PASS imitation-…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9063/opening-night-audit-2026-12-09"
     },
     {
-      "title": "FAILED BRO-9052 — San Francisco Bay Area city hub: add and launch (LA, San Diego, Boston already live)",
-      "detail": "❌ ERROR: Show \"THE FULL MONTY\" (the-full-monty-regional-2027) looks shouted (scrape/source artifact, not real stylisatio | ⚠️ WARNING: Tour \"clue-tour-2025\" has no tourOf but 1 no…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9052/san-francisco-bay-area-city-hub-add-and-launch-la-san-diego-boston"
+      "title": "FAILED BRO-8712 — Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/growth-brief-commits.test.mjs",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8712/check-the-first-scheduled-monday-growth-brief-run-bro-8688-follow-up"
     },
     {
-      "title": "FAILED BRO-8991 — BSC Daily: Commercial model: stored vs fresh run",
-      "detail": "[check-health-row-absent] FAIL: \"Commercial model: stored vs fresh run\" still listed in the 2026-12-13T16:03:35.337Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8991/bsc-daily-commercial-model-stored-vs-fresh-run"
+      "title": "FAILED BRO-6503 — West End history: seasons 2011-12 and 2010-11 (reference list first, outlet-by-outlet supply)",
+      "detail": "FAIL recovery sources: never run here: wos-roundup (required: this season uses a lowered displayable floor) | West End historical season 2011-2012: 53 promoted show(s) · broken-gl…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6503/west-end-history-seasons-2011-12-and-2010-11-reference-list-first"
     },
     {
-      "title": "FAILED BRO-8985 — BSC Daily: Autofix: persistent visitor rows with no open card",
-      "detail": "[check-health-row-absent] FAIL: \"Autofix: persistent visitor rows with no open card\" still listed in the 2026-12-13T16:03:35.337Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8985/bsc-daily-autofix-persistent-visitor-rows-with-no-open-card"
+      "title": "FAILED BRO-3877 — Stage 2b: harden is_dispatch_command against grep/probe-cmux-launch false positives",
+      "detail": "bash: ~/.claude/hooks/tests/run-all.sh: No such file or directory",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-3877/stage-2b-harden-is-dispatch-command-against-grepprobe-cmux-launch"
     },
     {
-      "title": "FAILED BRO-9271 — BSC Daily: Commercial model: stored vs fresh run",
-      "detail": "[check-health-row-absent] FAIL: \"Commercial model: stored vs fresh run\" still listed in the 2026-12-13T16:03:35.337Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9271/bsc-daily-commercial-model-stored-vs-fresh-run"
+      "title": "FAILED BRO-2640 — P2: unify wrapper-prefix regex (timeout/env/nohup/nice/command) into one shared source across bash hooks + infra-review-scope.js",
+      "detail": "bash: ~/.claude/hooks/tests/run-all.sh: No such file or directory",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-2640/p2-unify-wrapper-prefix-regex-timeoutenvnohupnicecommand-into-one"
     },
     {
-      "title": "STUCK BRO-9070 — BSC Daily: Reviews need a decision (rejected real review or score outside rating)",
+      "title": "STUCK BRO-9311 — West End history 2010-14: read WhatsOnStage review round-ups for missing reviews",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9070/bsc-daily-reviews-need-a-decision-rejected-real-review-or-score"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9311/west-end-history-2010-14-read-whatsonstage-review-round-ups-for"
     }
   ],
-  "moreCount": 14
+  "moreCount": 10
 }
