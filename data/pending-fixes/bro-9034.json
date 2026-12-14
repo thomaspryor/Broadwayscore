@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9034",
   "planId": "2f527a7b-7c7c-4601-b49e-938b1edeb764",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T05:00:37.704Z",
   "submitter": {
     "name": null,
@@ -36,5 +36,25 @@
         "sourcePath": "mary-page-marlowe-west-end-2025/broadwayworld--harlan-laura-jones.json"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T05:43:08.597Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "continuity-regional-2026/localnewsmatters--caroline-crawford-bay-city-news.json criticName: \"Caroline Crawford, Bay City News\" -> \"Caroline Crawford\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved continuity-regional-2026/localnewsmatters--caroline-crawford-bay-city-news.json → continuity-regional-2026/localnewsmatters--caroline-crawford.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mary-page-marlowe-west-end-2025/broadwayworld--harlan-laura-jones.json"
+    }
+  ],
+  "executedIn": "ci"
 }
