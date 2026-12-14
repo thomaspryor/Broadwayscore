@@ -263,9 +263,10 @@ function ingest(showId, m, url, show) {
     const f = path.join(reviewDir(showId), name);
     let body = '';
     try { body = String(JSON.parse(fs.readFileSync(f, 'utf8')).fullText || ''); } catch { /* unreadable file counts as no body */ }
-    if (body.length < 200 || !(pageMentionsShowTitle(body, show.title) || (m.outletId === 'thestage' && lib.urlSlugNamesTitle(url, show.title, show.venue)))) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
+    if (body.length < 200 || !(pageMentionsShowTitle(body, show.title) || (m.outletId === 'thestage' && lib.showVenues(show).some(v => lib.urlSlugNamesTitle(url, show.title, v))))) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
     // BRO-6487: sitemap slugs often carry no venue; a same-title production elsewhere must not pass on the title alone.
-    if (/standard/.test(m.outletId) && !require('./lib/we-sitemap-candidates.js').bodyNamesVenue(body, show.venue)) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
+    // A declared first run's review names that house, so any of the production's venues counts (BRO-9311).
+    if (/standard/.test(m.outletId) && !lib.showVenues(show).some(v => require('./lib/we-sitemap-candidates.js').bodyNamesVenue(body, v))) { lastBody = body; fs.unlinkSync(f); removed++; continue; }
     kept = kept || name; bodyChars = body.length;
   }
   if (!kept) return { outcome: 'removed:wrong-show', detail: `${removed} file(s), body ${lastBody.length} chars: ${lastBody.replace(/\s+/g, ' ').slice(0, 120)} | route: ${routeLines(r.stdout)}` };
@@ -378,8 +379,10 @@ async function cmdRun() {
   // limited to some shows or slots, or stopped by the cap, left candidates untried.
   const fullRun = !dry && !slotFilter && !arg('shows') && !stopped;
   if (fullRun && markers.length) {
-    seasonSources = lib.recordSourcesRan(seasonSources, markers, new Date().toISOString());
-    console.log(`SOURCES RECORDED ${[...new Set(markers.map(m => m.source))].join(',')} for ${[...new Set(markers.flatMap(m => m.seasons))].join(',')}`);
+    // Only seasons this run queued: a wider candidates file must not stamp seasons it skipped.
+    const scoped = lib.scopeMarkers(markers, ...seasonRange());
+    seasonSources = lib.recordSourcesRan(seasonSources, scoped, new Date().toISOString());
+    console.log(`SOURCES RECORDED ${[...new Set(scoped.map(m => m.source))].join(",")} for ${[...new Set(scoped.flatMap(m => m.seasons))].join(",")}`);
   } else if (markers.length) console.log(`SOURCES NOT RECORDED (${dry ? 'dry run' : stopped ? `stopped: ${stopped}` : 'run limited to some shows or slots'})`);
   saveState();
 }

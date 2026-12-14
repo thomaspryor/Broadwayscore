@@ -96,8 +96,14 @@ function orderQueue(rows, { slots = null } = {}) {
 const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 
 /** [start, end] YYYY-MM-DD a review of this show may be dated in, or null when the show has no usable date. */
+/** Declared earlier runs of the same production (priorRuns not marked inheritReviews:false). */
+const inheritedRuns = show => (Array.isArray(show && show.priorRuns) ? show.priorRuns : [])
+  .filter(pr => pr && pr.inheritReviews !== false && pr.openingDate);
+/** The show's venue plus each inherited prior run's venue: a first-run review names the first house. */
+const showVenues = show => [show && show.venue, ...inheritedRuns(show).map(pr => pr.venue)].filter(Boolean);
 function showWindow(show, outletId) {
-  const earliest = earliestShowDate(show);
+  // A declared first run (BRO-9311) opens the window: its reviews belong to this production.
+  const earliest = [earliestShowDate(show), ...inheritedRuns(show).map(pr => pr.openingDate)].filter(Boolean).sort()[0];
   if (!earliest) return null;
   const trusted = new Set(['thestage', 'financialtimes', 'guardian', 'times-uk', 'telegraph', 'standard', 'whatsonstage', 'independent']);
   const before = trusted.has(outletId) ? UK_DAYS_BEFORE_PREVIEW : DAYS_BEFORE_PREVIEW;
@@ -343,6 +349,11 @@ function roundupFetchStart(shows, rows, seasonStart) {
   }
   return start;
 }
+/** Markers cut to the seasons in [from, to]: what a run over those seasons may record. */
+const scopeMarkers = (markers, from, to) => {
+  const here = new Set(seasonLabels(from, to));
+  return (markers || []).map(mk => ({ ...mk, seasons: (mk.seasons || []).filter(x => here.has(x)) }));
+};
 /** Count one lookup for `season` into `tally`. */
 function tallyLookup(tally, season, failed) {
   const t = (tally[season] = tally[season] || { asked: 0, failed: 0 });
@@ -512,5 +523,5 @@ module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
   norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
-  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
+  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
 };

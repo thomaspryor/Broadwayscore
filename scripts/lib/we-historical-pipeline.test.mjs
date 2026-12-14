@@ -451,3 +451,16 @@ test('BRO-9311 review fix: a season whose own lookups mostly failed is not marke
   assert.deepEqual(coveredSeasonMarker('guardian', 2010, 2012, tally).seasons, ['2010-2011', '2012-2013'], '2012-13 had nothing to search');
   assert.equal(coveredSeasonMarker('guardian', 2011, 2011, tally), null);
 });
+
+test('BRO-9311 review fix: a declared first run widens the ingest window and venue check; records stay in the run\'s seasons', () => {
+  const { showWindow, showVenues, scopeMarkers, sourceMarker, recordSourcesRan } = require('./we-major-recovery.js');
+  const s = { openingDate: '2012-07-03', previewsStartDate: '2012-07-03', venue: 'Gielgud Theatre',
+    priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-15', venue: 'Hampstead Theatre' }] };
+  assert.ok(showWindow(s, 'guardian').start <= '2012-05-23', 'a 2012-05-24 Hampstead review is inside the window');
+  const optOut = { ...s, priorRuns: [{ ...s.priorRuns[0], inheritReviews: false }] };
+  assert.ok(showWindow(optOut, 'guardian').start > '2012-05-23', 'a separate production does not widen it');
+  assert.deepEqual(showVenues(s), ['Gielgud Theatre', 'Hampstead Theatre']);
+  assert.deepEqual(showVenues(optOut), ['Gielgud Theatre']);
+  const rec = recordSourcesRan({}, scopeMarkers([sourceMarker('wos', 2010, 2014)], 2011, 2011), 'T');
+  assert.deepEqual(Object.keys(rec), ['2011-2012']);
+});
