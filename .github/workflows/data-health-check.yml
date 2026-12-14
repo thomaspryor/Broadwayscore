@@ -1570,7 +1570,10 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 5
-        run: node scripts/audit-roundup-link-coverage.js
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          ROUNDUP_LAG_ALERT_DISABLED: ${{ vars.ROUNDUP_LAG_ALERT_DISABLED || '' }}
+        run: node scripts/audit-roundup-link-coverage.js --alert
 
       # BRO-6098: aggregator health. Archive coverage per source vs its own trailing
       # baseline, plus failing / idle / stale checks on every scraper workflow, routed

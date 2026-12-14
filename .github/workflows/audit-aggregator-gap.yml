@@ -419,6 +419,17 @@ jobs:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: node scripts/audit-uncollected-live-reviews.js --alert
 
+      # BRO-9338: live review count below a roundup's listed count, opening window only.
+      # Hourly so a lag (Spring Awakening: 9 live vs 11 listed for hours) is named while
+      # it still matters. Advisory; the alert ledger is committed by the step below.
+      - name: Roundup lag alert (live count below roundup)
+        if: ${{ always() && vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true' }}
+        continue-on-error: true
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          ROUNDUP_LAG_ALERT_DISABLED: ${{ vars.ROUNDUP_LAG_ALERT_DISABLED || '' }}
+        run: node scripts/audit-roundup-link-coverage.js --alert
+
       # T1 coverage ledger (S2-T3). This job is the SINGLE WRITER of
       # data/audit/t1-coverage-ledger.json — the deterministic serializer + the
       # commit-on-change guard below mean an unchanged corpus produces no commit.
