@@ -61,7 +61,18 @@ test('casedFromMeta: the og:title segment with the same words is used', () => {
 });
 
 test('casedFromMeta: capitals-only metadata or a different title gives null', () => {
-  assert.equal(S.casedFromMeta('THE FULL MONTY', '<script>{"name": "THE FULL MONTY at San Jose Stage Company"}{"name": "THE FULL MONTY"}</script>'), null);
+  assert.equal(S.casedFromMeta('THE FULL MONTY', '<script type="application/ld+json">{"name": "THE FULL MONTY at San Jose Stage Company"}{"name": "THE FULL MONTY"}</script>'), null);
+  // a lowercase "name" in page state is not a title, and a "name" outside JSON-LD is not read
+  assert.equal(S.casedFromMeta('THE FULL MONTY', '<script type="application/ld+json">{"name": "the full monty"}</script>'), null);
+  assert.equal(S.casedFromMeta('THE FULL MONTY', '<script>window.__S={"name": "The Full Monty"}</script>'), null);
   assert.equal(S.casedFromMeta('THE FULL MONTY', '<title>The Full Monty Returns</title>'), null);
   assert.equal(S.casedFromMeta('THE FULL MONTY', ''), null);
+});
+
+test('casedFromMeta: apostrophes inside a quoted og:title, JSON-LD name, and a title that itself has a spaced dash', () => {
+  assert.equal(S.casedFromMeta("LAMB'S FESTIVAL OF CHRISTMAS", `<meta property="og:title" content="Lamb's Festival of Christmas | Lamb's Players">`), "Lamb's Festival of Christmas");
+  // an apostrophe must not cut the capture short into a false match
+  assert.equal(S.casedFromMeta('THE FULL MONTY', `<meta property="og:title" content="The Full Monty's Return | X">`), null);
+  assert.equal(S.casedFromMeta('THE FULL MONTY', '<script type="application/ld+json">{"name": "The Full Monty"}</script>'), 'The Full Monty');
+  assert.equal(S.casedFromMeta('A CHRISTMAS CAROL - A GHOST STORY', '<title>A Christmas Carol - A Ghost Story</title>'), 'A Christmas Carol - A Ghost Story');
 });

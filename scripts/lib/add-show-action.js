@@ -133,9 +133,6 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
   if (show.city != null && !ID_RE.test(show.city)) return { ok: false, reason: `add-show: city "${show.city}" must be a metro slug (scripts/lib/venue-metro.js)` };
   if (!STATUSES.includes(show.status)) return { ok: false, reason: `add-show: bad status "${show.status}"` };
   if (!CATEGORIES.includes(show.category)) return { ok: false, reason: `add-show: bad category "${show.category}"` };
-  // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
-  // blocks every workflow that validates before pushing core data. Refuse it here, the same test validate-data runs.
-  if (isShoutedTitle(show.title) && !isExemptFromTitleCase(show.id, show.title)) return { ok: false, reason: `add-show: title "${show.title}" looks shouted; use the source's own casing (og:title / JSON-LD name / the theatre's page) or add the id to KEEP_SHOUTED_IDS if the caps are real branding` };
   const shape = marketShapeProblem(shows, show);
   if (shape) return { ok: false, reason: shape };
   if (!venueTbd && sanitizeVenueForWrite(show.venue) === null) return { ok: false, reason: `add-show: venue "${show.venue}" is a placeholder` };
@@ -144,6 +141,10 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
   const retired = typeof isRetired === 'function' ? isRetired(show.id) : require('./retired-show-ids').isRetiredId(show.id);
   if (retired) return { ok: false, reason: `add-show: id "${show.id}" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add` };
   if (shows.some(s => s.slug === show.slug)) return { ok: false, reason: `add-show: slug "${show.slug}" already exists` };
+  // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
+  // blocks every workflow that validates before pushing core data. Refuse it here with the test validate-data runs
+  // (show-title-normalize manualReview). After the exists checks so a re-run still reports "already exists".
+  if (isShoutedTitle(show.title) && !isExemptFromTitleCase(show.id, show.title)) return { ok: false, reason: `add-show: title "${show.title}" looks shouted; use the source's own casing (og:title / JSON-LD name / the theatre's page) or add the id to KEEP_SHOUTED_IDS if the caps are real branding` };
   // BRO-6881: a pointer to art that is not on disk fails validate-data --strict the moment the row lands
   // (5 LA regional rows, BRO-6855). Given a repo root, refuse local pointers whose file is absent.
   if (root && show.images && typeof show.images === 'object') {

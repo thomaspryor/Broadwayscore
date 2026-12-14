@@ -104,28 +104,20 @@ async function settleDates(row, getPage) {
 
 /**
  * BRO-9317: the cased title for a shouted row, from the theatre's own pages only (BroadwayWorld's metadata is
- * capitals too): the production page, then the season pages' links whose last path segment is the title's slug.
- * Each page counts through its metadata (S.casedFromMeta) or a mixed-case spelling in its text (S.casedSpelling).
- * Returns { title, from } or null.
+ * capitals too): the production page's metadata or text first, then the theatre's season pages' text.
+ * Never from a URL or the shouted string itself. Returns { title, from } or null (the row is held).
  */
 async function casedTitle(row, city, getPage) {
-  const urls = [productionPage(row)];
-  const theatre = city.theatres.find((t) => t.name === row.theatre);
-  const slug = S.slugify(row.title);
-  for (const u of (theatre && SEASON_SOURCES[theatre.name] && SEASON_SOURCES[theatre.name].pages) || []) {
-    const r = await getPage(u);
-    if (!r) continue;
-    const { text, links } = pageToText(r.content, r.finalUrl);
-    const fromText = S.casedSpelling(row.title, text);
-    if (fromText) return { title: fromText, from: u };
-    for (const l of links || []) {
-      try { if (S.slugify(decodeURIComponent(new URL(l).pathname.split('/').filter(Boolean).pop() || '')) === slug) urls.push(l); } catch { /* skip */ }
-    }
+  const prod = productionPage(row);
+  if (prod) {
+    const r = await getPage(prod);
+    const t = r && (S.casedFromMeta(row.title, r.content) || S.casedSpelling(row.title, pageToText(r.content, r.finalUrl).text));
+    if (t) return { title: t, from: prod };
   }
-  for (const u of [...new Set(urls.filter((x) => x && !/broadwayworld\.com/i.test(x)))]) {
+  const src = SEASON_SOURCES[row.theatre];
+  for (const u of (src && src.pages) || []) {
     const r = await getPage(u);
-    if (!r) continue;
-    const t = S.casedFromMeta(row.title, r.content) || S.casedSpelling(row.title, pageToText(r.content, r.finalUrl).text);
+    const t = r && S.casedSpelling(row.title, pageToText(r.content, r.finalUrl).text);
     if (t) return { title: t, from: u };
   }
   return null;
@@ -226,14 +218,6 @@ async function main() {
     const settled = await settleDates(merged, getPage);
     let row = settled.row;
     if (settled.held) { report.skipped.push(`${row.title}: held, ${settled.held}`); continue; }
-    // BRO-9317: BroadwayWorld's listing prints titles in capitals; a shouted title fails validate-data and blocks every
-    // core-data push. Use the casing the theatre's own pages give, or hold the row.
-    if (isShoutedTitle(row.title) && !isExemptFromTitleCase(null, row.title)) {
-      const cased = await casedTitle(row, city, getPage);
-      if (!cased) { report.skipped.push(`${row.title}: held, shouted title and no theatre page gives its casing`); continue; }
-      log.push(`${row.title}: casing from ${cased.from}: ${cased.title}`);
-      row = { ...row, title: cased.title };
-    }
     if (row !== merged && (row.start !== merged.start || row.end !== merged.end)) log.push(`${row.title}: production page run ${row.start}..${row.end} replaces ${merged.start}..${merged.end}`);
     if (!S.usableWindow({ ...row, start: row.firstPerformance || row.start }, today)) { report.skipped.push(`${row.title}: production page run ${row.start}..${row.end} is outside the window`); continue; }
     const have = S.findExisting(row, [...hubShows, ...pending]);
@@ -241,6 +225,15 @@ async function main() {
     const id = S.showId(row, taken);
     if (!id || retired(id)) { report.skipped.push(`${row.title}: id taken or retired`); continue; }
     if (cands.length >= (Number(arg('max', 0)) || Infinity) + 2) { report.skipped.push(`${row.title}: over the per-run cap`); continue; } // before the art download; +2 spare for banner rejects
+    // BRO-9317: BroadwayWorld's listing prints titles in capitals; a shouted title fails validate-data and blocks every
+    // core-data push. Use the casing the theatre's own pages give, or hold the row. After the
+    // existing/id/cap checks so a row we would skip anyway costs no extra fetch.
+    if (isShoutedTitle(row.title) && !isExemptFromTitleCase(null, row.title)) {
+      const cased = await casedTitle(row, city, getPage);
+      if (!cased) { report.skipped.push(`${row.title}: held, shouted title and no theatre page gives its casing`); continue; }
+      log.push(`${row.title}: casing from ${cased.from}: ${cased.title}`);
+      row = { ...row, title: cased.title };
+    }
     const art = await findArt(row, getPage);
     // BRO-8455 item 3: no real image no longer drops the production (the Grinch, Scrooge, Fargo, A Christmas
     // Story were all lost this way). The row is added without art; validate-data flags it and the Mon/Thu
