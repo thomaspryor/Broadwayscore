@@ -60059,7 +60059,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T17:41:22.008Z",
+      "lastSeen": "2026-12-14T17:41:41.130Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60068,7 +60068,7 @@
       "silentRefires": 6
     },
     "land:land/bro-9300-og-local-read": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9300-og-local-read",
       "firstSeen": "2026-12-14T15:16:13.593Z",
@@ -60079,7 +60079,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-14T17:41:41.021Z"
     },
     "feedback-outcomes:2026-12-14T15:22:14.536820+00:00": {
       "status": "open",
@@ -60156,13 +60157,13 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
-      "lastSeen": "2026-12-14T17:41:22.034Z",
+      "lastSeen": "2026-12-14T17:41:41.157Z",
       "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
       "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/we-rootcause": {
       "status": "resolved",
