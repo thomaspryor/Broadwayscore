@@ -864,6 +864,72 @@ test('board-workers.md starts three slots with budgets that leave a SHIP-WITH-FI
   assert.ok(flag('hard-stop-minutes') <= 115, 'inside the routine\'s 120-min background limit');
 });
 
+// BRO-7356 class guard: the cloud routine's Bash tool killed the runner (and every slot) at its
+// background limit or the turn's end; a cloud card run now leaves that shell before any side effect.
+test('cloudDetachPlan: only a cloud-lane card run in a cloud session detaches (BRO-7356)', () => {
+  const cloud = { CLAUDE_CODE_REMOTE: 'true' };
+  const run = ['--slots', '3', '--limit', '9', '--hard-stop-minutes', '112'];
+  assert.equal(r.cloudDetachPlan({ argv: run, env: cloud }), true);
+  assert.equal(r.cloudDetachPlan({ argv: [...run, '--lane', 'cloud'], env: cloud }), true);
+  assert.equal(r.cloudDetachPlan({ argv: run, env: {} }), false, 'a Mac run keeps its shell and Ctrl-C');
+  assert.equal(r.cloudDetachPlan({ argv: run, env: { ...cloud, GITHUB_ACTIONS: 'true' } }), false, 'an Actions job must wait for the runner');
+  assert.equal(r.cloudDetachPlan({ argv: [...run, '--lane', 'gha'], env: cloud }), false);
+  assert.equal(r.cloudDetachPlan({ argv: run, env: { ...cloud, [r.RUNNER_DETACHED_ENV]: '1' } }), false, 'never detaches twice');
+  assert.equal(r.cloudDetachPlan({ argv: run, env: { ...cloud, CODEX_RUNNER_NO_DETACH: '1' } }), false, 'kill switch');
+  for (const extra of [['--lock-status'], ['--pr', '12'], ['--pr=12'], ['--dry-run'], ['--slot', '1'], ['--help']]) {
+    assert.equal(r.cloudDetachPlan({ argv: [...run, ...extra], env: cloud }), false, extra.join(' '));
+  }
+  assert.equal(r.launchSummaryNote({ ...cloud, [r.RUNNER_DETACHED_ENV]: '1' }), 'detached from the launching shell');
+  assert.match(r.launchSummaryNote(cloud), /attached/);
+  assert.equal(r.launchSummaryNote({}), '');
+});
+
+test('daily-runner.js detaches before any side effect and reuses spawnDetachedDispatch (BRO-7356)', () => {
+  const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
+  const at = src.indexOf('.cloudDetachPlan(');
+  assert.ok(at > 0, 'daily-runner.js no longer asks R.cloudDetachPlan');
+  assert.ok(at < src.indexOf("loadEnv()"), 'the detach must come before loadEnv and every other side effect');
+  const block = src.slice(at, src.indexOf('loadEnv()'));
+  assert.match(block, /spawnDetachedDispatch\(/);
+  assert.match(block, /waitForSettleSync\(/);
+  assert.match(block, /RUNNER_DETACHED_ENV\] = '1'/);
+  assert.match(src, /R\.launchSummaryNote\(process\.env\)/, 'the run summary records how the run was launched');
+});
+
+test('daily-runner.js in a cloud session really re-launches itself in its own session (BRO-7356)', () => {
+  // A scratch copy of the script so the detached child is harmless: the copy's ROOT resolves to a stub
+  // tree whose load-env throws, so the child exits at once after proving it was a new session.
+  const tmp = mkdtempSync(join(tmpdir(), 'codex-detach-'));
+  fs.mkdirSync(join(tmp, 'scripts/codex'), { recursive: true });
+  fs.mkdirSync(join(tmp, 'scripts/lib'), { recursive: true });
+  fs.copyFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), join(tmp, 'scripts/codex/daily-runner.js'));
+  for (const f of ['cli-help.js', 'spawn-detached-dispatch.js']) fs.copyFileSync(join(ROOT, 'scripts/lib', f), join(tmp, 'scripts/lib', f));
+  fs.writeFileSync(join(tmp, 'scripts/lib/codex-runner.js'), `module.exports = require(${JSON.stringify(join(ROOT, 'scripts/lib/codex-runner.js'))});`);
+  const marker = join(tmp, 'child.json');
+  fs.writeFileSync(join(tmp, 'scripts/lib/load-env.js'), `require('fs').writeFileSync(${JSON.stringify(marker)}, JSON.stringify({ pid: process.pid, ppid: process.ppid, detached: process.env.CODEX_RUNNER_DETACHED || null, argv: process.argv.slice(2) })); process.exit(0);`);
+  const log = join(tmp, 'run.log');
+  const res = spawnSync(process.execPath, [join(tmp, 'scripts/codex/daily-runner.js'), '--slots', '3', '--limit', '9'], {
+    encoding: 'utf8', timeout: 60_000, stdio: ['ignore', fs.openSync(log, 'w'), 'pipe'],
+    env: { ...process.env, CLAUDE_CODE_REMOTE: 'true', GITHUB_ACTIONS: '', CODEX_RUNNER_DETACHED: '', CODEX_RUNNER_NO_DETACH: '' },
+  });
+  assert.equal(res.status, 0, res.stderr);
+  const child = JSON.parse(readFileSync(marker, 'utf8'));
+  assert.equal(child.detached, '1');
+  assert.deepEqual(child.argv, ['--slots', '3', '--limit', '9'], 'the detached run keeps the launch flags');
+  assert.notEqual(child.pid, res.pid);
+  // Off a cloud session nothing detaches: the stub load-env runs in the launching process itself.
+  fs.rmSync(marker);
+  const local = spawnSync(process.execPath, [join(tmp, 'scripts/codex/daily-runner.js'), '--slots', '3'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, CLAUDE_CODE_REMOTE: '', CODEX_RUNNER_DETACHED: '' } });
+  assert.equal(local.status, 0, local.stderr);
+  assert.equal(JSON.parse(readFileSync(marker, 'utf8')).detached, null);
+});
+
+test('board-workers.md waits on the detached runner by pid or lock, not on its background task (BRO-7356)', () => {
+  const doc = readFileSync(join(ROOT, 'docs/cloud-routines/board-workers.md'), 'utf8');
+  assert.match(doc, /detaches itself/);
+  assert.match(doc, /kill -0/);
+});
+
 test('carryPatch: a real carried change (text + binary) re-applies in full on the card base (BRO-5384)', async () => {
   const { mkdtempSync, writeFileSync, readFileSync: rf } = await import('node:fs');
   const { tmpdir } = await import('node:os');

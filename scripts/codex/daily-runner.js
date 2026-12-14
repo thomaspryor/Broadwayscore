@@ -64,6 +64,27 @@ if (require.main === module && require(path.join(ROOT, 'scripts/lib/cli-help.js'
   console.log(src.slice(start, end > start ? end : src.indexOf('*/', start)).replace(/^ \* ?/gm, '').trim());
   process.exit(0);
 }
+// BRO-7356: in a cloud session, a card run leaves the launching tool shell before any side effect, so
+// the Bash tool's background limit or a turn end cannot kill every slot mid-card (R.cloudDetachPlan).
+// Output goes on to the file the launch redirected stdout to (else /tmp/codex-run.log). Every early exit
+// still posts its stand-down note on the runner log card (BRO-6139); the first seconds are watched here
+// so a crash at start is shown to the launcher too.
+if (require.main === module && require(path.join(ROOT, 'scripts/lib/codex-runner.js')).cloudDetachPlan({ argv: process.argv.slice(2), env: process.env })) {
+  const DD = require(path.join(ROOT, 'scripts/lib/spawn-detached-dispatch.js'));
+  let logFile = '/tmp/codex-run.log';
+  try { const p = fs.readlinkSync('/proc/self/fd/1'); if (path.isAbsolute(p) && fs.statSync(p).isFile()) logFile = p; } catch { /* not Linux, or stdout is a pipe */ }
+  process.env[require(path.join(ROOT, 'scripts/lib/codex-runner.js')).RUNNER_DETACHED_ENV] = '1';
+  const { pid } = DD.spawnDetachedDispatch({ scriptPath: __filename, argv: process.argv.slice(2), logFile, cwd: process.cwd(), label: 'codex runner' });
+  const settle = DD.waitForSettleSync(pid, 15_000);
+  if (!settle.alive) {
+    let tailText = '';
+    try { tailText = fs.readFileSync(logFile, 'utf8').split('\n').slice(-25).join('\n'); } catch { /* no log */ }
+    console.log(`codex runner (pid ${pid}) exited within ${Math.round(settle.waitedMs / 1000)} s of starting; its log ${logFile} ends:\n${tailText}`);
+  } else {
+    console.log(`codex runner detached as pid ${pid} (its own session, BRO-7356); log: ${logFile}. Alive while \`kill -0 ${pid}\` succeeds; its "## Codex runner" summary posts when it ends.`);
+  }
+  process.exit(0);
+}
 require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
 const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));
 const { verifyCommand } = require(path.join(ROOT, 'scripts/lib/linear-drain-parked.js'));
@@ -1979,7 +2000,7 @@ async function runLocked(startedMs) {
     weeklyPct: weeklyPct(),
     checkCount, checkSpentUsd, checkByModel,
     slotShortfall: process.env.CODEX_SLOT_SHORTFALL,
-    worktreeLine: [R.worktreeSummaryLine({ mode: treeMode, bytes: R.measureTreeBytes(WT), fullBytes: Number(process.env.CODEX_FULL_TREE_BYTES) || null }), R.containerSummaryNote(CONTAINER, LAND_TEST_CONCURRENCY)].filter(Boolean).join('; '),
+    worktreeLine: [R.worktreeSummaryLine({ mode: treeMode, bytes: R.measureTreeBytes(WT), fullBytes: Number(process.env.CODEX_FULL_TREE_BYTES) || null }), R.containerSummaryNote(CONTAINER, LAND_TEST_CONCURRENCY), R.launchSummaryNote(process.env)].filter(Boolean).join('; '),
     landedPerLane: SLOT === 0 ? landedPerLane() : null,
     ladderLine: ladderLine(),
   });
