@@ -652,15 +652,21 @@ function improvementLine(snap) {
  * -> { text, tone: 'good'|'warn'|'neutral' } or null.
  */
 const FIX_HELD_MIN_SAMPLE = 10;
-function fixHeldLine(snap) {
+function fixHeldLine(snap, nowMs = Date.now()) {
   const fo = snap && snap.fixOutcomes;
   if (!fo || !Number.isFinite(fo.judged)) return null;
-  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${fo.tooEarly || 0} landed in the last 3 weeks).`, tone: 'neutral' };
-  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (3+ weeks since they landed). ${fo.cameBack} came back.`];
+  const atMs = Date.parse(fo.at);
+  if (fo.stale || (Number.isFinite(atMs) && nowMs - atMs > 3 * 864e5)) {
+    return { text: `Fixes that held: not measured this morning (last measured ${Number.isFinite(atMs) ? new Date(atMs).toISOString().slice(0, 10) : 'earlier'}).`, tone: 'neutral' };
+  }
+  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${fo.tooEarly || 0} still inside their 3 to 4 week wait).`, tone: 'neutral' };
+  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (3 to 4 weeks since they landed). ${fo.cameBack} came back.`];
+  // Last week's point by date, not position: a skipped week must not pass for last week.
+  const weekOf = (ms) => { const d = new Date(ms); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7)).toISOString().slice(0, 10); };
   const hist = Array.isArray(snap.fixOutcomesHistory) ? snap.fixOutcomesHistory : [];
-  const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
+  const prev = hist.find((p) => p && p.week === weekOf(Number.isFinite(atMs) ? atMs : nowMs));
   if (prev && prev.judged) parts.push(`Last week: ${prev.held} of ${prev.judged}.`);
-  else parts.push('Weekly trend starts next week.');
+  else parts.push('No reading from last week yet.');
   if (fo.judged < FIX_HELD_MIN_SAMPLE) parts.push('Small sample, read loosely.');
   if (fo.tooEarly) parts.push(`${fo.tooEarly} more are too new to judge.`);
   const share = fo.held / fo.judged;
