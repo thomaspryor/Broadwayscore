@@ -54,6 +54,7 @@ import ScrollRow from '@/components/ScrollRow';
 import { getOperaHouseSuffix } from '@/lib/show-market';
 import { getClosingExtensionCount, ordinal } from '@/lib/closing-label';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
+import type { TakeView } from '@/lib/show-takes-view';
 
 // BRO-5007: unreleased. A separate chunk, fetched only when the card renders,
 // so the held feature's code and copy stay out of every show page's bundle.
@@ -91,6 +92,8 @@ export interface ShowPageBelowFoldProps {
   recoupmentTrend: RecoupmentTrend;
   ranks: ShowRanks | null;
   ranksByFormat: ShowRanks | null;
+  /** BRO-9266: audience loved/gripes lists; null for shows that aren't open or have too little text. */
+  audienceTake?: TakeView | null;
   showSchedule: ShowSchedule | null;
   currentMonday: string;
   showtimeIds: TodayTixShowtimeData | undefined;
@@ -166,6 +169,7 @@ export default function ShowPageBelowFold({
   recoupmentTrend,
   ranks,
   ranksByFormat,
+  audienceTake,
   showSchedule,
   currentMonday,
   showtimeIds,
@@ -325,6 +329,8 @@ export default function ShowPageBelowFold({
             market={(show.category as AudienceMarket) || 'broadway'}
             platformUrls={audiencePlatformUrls}
             ranks={ranks}
+            take={audienceTake}
+            showId={show.id}
           />
         );
       })() : !preOpening && (show.status === 'previews' || show.status === 'upcoming') ? (

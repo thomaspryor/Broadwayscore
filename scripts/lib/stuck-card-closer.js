@@ -494,7 +494,25 @@ function buildBacklogClosureComment({ candidate, sha, sweepGeneratedAt, checkout
   ].join('\n');
 }
 
+/**
+ * One-line reason from a failed linear-brain child (BRO-9301). Its last stderr
+ * lines are usually [linear-request] ledger lines, which hid the gate's verdict
+ * in the closer's log; this keeps the REFUSED line and the reason under it.
+ * @param {{stderr?:string, stdout?:string}} r - spawnSync result
+ */
+function childFailureReason(r) {
+  const keep = (text) => String(text || '').split('\n').map((l) => l.trim())
+    .filter((l) => l && !/^\[linear-(request|client|ledger)\]/.test(l) && !l.startsWith('__LINEAR_'));
+  let lines = keep(r && r.stderr);
+  if (!lines.length) lines = keep(r && r.stdout);
+  if (!lines.length && r && r.error) lines = keep(r.error.message);
+  const i = lines.findIndex((l) => /\bREFUSED\b/.test(l));
+  const picked = i >= 0 ? lines.slice(i, i + 2) : lines.slice(-2);
+  return picked.join(' ').slice(0, 300);
+}
+
 module.exports = {
+  childFailureReason,
   MAX_REPORT_AGE_MS,
   IDLE_MS_BY_STATE,
   MAX_CLOSES_PER_RUN,

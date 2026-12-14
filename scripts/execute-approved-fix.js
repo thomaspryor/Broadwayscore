@@ -868,6 +868,8 @@ async function main() {
         type: 'fixed',
         reader: planData.submitter,
         originalMessage: (await getReader()).message,
+        // BRO-9302: this step runs LLM-planned actions, so it gets no Gmail grant.
+        gmailDraft: null,
         transport: async (payload) => {
           if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY missing, reply not sent');
           return sendEmail(payload);

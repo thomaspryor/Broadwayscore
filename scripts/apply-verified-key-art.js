@@ -54,7 +54,7 @@ async function main(argv = process.argv.slice(2)) {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const compare = shows.slice(); // sharedArtRefusal's view: shows.json plus this batch's writes (BRO-7390)
   // Same source bytes for two unrelated entries in one batch: caught here in --dry-run too, where nothing is written.
-  const related = require('./lib/duplicate-images').makeRelated(shows);
+  const related = require('./lib/duplicate-images').makeRelated(shows, { minTitleYearGap: require('./lib/duplicate-images').CROSS_PRODUCTION_MIN_YEAR_GAP });
   const batchSources = new Map(); // md5 of the downloaded image -> show id
   const actions = [];
   let failed = 0;

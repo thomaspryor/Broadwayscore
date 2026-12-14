@@ -141,6 +141,38 @@ function casedSpelling(title, pageText) {
 const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'with', 'from', 'is', 'as', 'but', 'nor', 'vs']);
 
 /**
+ * BRO-9317: the cased spelling a page's structured metadata gives (og:title, <title>, JSON-LD "name"), or null.
+ * BroadwayWorld's regional listing prints every title in capitals ("THE FULL MONTY"); the theatre's own page says
+ * "The Full Monty | Smash Hit Musical Comedy | San Jose Stage". A metadata value counts only when one of its
+ * " | " / " - " segments has exactly the shouted title's words and is not itself shouted. Never guessed from the string.
+ */
+function casedFromMeta(title, html) {
+  const key = (t) => String(t).toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const want = key(title);
+  if (!want) return null;
+  const decode = (v) => String(v).replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&#x27;/gi, "'").replace(/&rsquo;|&#8217;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const h = String(html || '');
+  const vals = [];
+  const meta = (re) => { for (const m of h.matchAll(re)) vals.push(decode(m[2])); };
+  meta(/<meta[^>]+property=["']og:title["'][^>]*?\scontent=(["'])(.*?)\1/gi);
+  meta(/<meta[^>]+content=(["'])(.*?)\1[^>]*property=["']og:title["']/gi);
+  for (const m of h.matchAll(/<title[^>]*>([^<]+)<\/title>/gi)) vals.push(decode(m[1]));
+  // JSON-LD only: a "name" anywhere in page scripts (hydration state, tag lists) is not the title.
+  for (const blk of h.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    for (const m of blk[1].matchAll(/"name"\s*:\s*"([^"]{1,200})"/g)) vals.push(decode(m[1]));
+  }
+  const titleShaped = (t) => /\p{Ll}/u.test(t) && !isShoutedTitle(t, { minWords: 1 })
+    && t.split(/\s+/).every((w) => !/^\p{Ll}/u.test(w) || SMALL_WORDS.has(w.toLowerCase().replace(/[^a-z]/g, '')));
+  for (const v of vals) {
+    for (const seg of [v, ...v.split(/\s+[|–—-]\s+/)]) {
+      const t = seg.trim();
+      if (key(t) === want && titleShaped(t)) return t;
+    }
+  }
+  return null;
+}
+
+/**
  * LLM rows read from a theatre's season page -> season rows. Nothing the page does not say survives:
  * the title must appear in the page text, the start or end month must be named within ~400 chars of it, and a production link
  * must be one of the page's own links.
@@ -408,4 +440,4 @@ function planArt(cands) {
   });
 }
 
-module.exports = { planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };
+module.exports = { casedFromMeta, casedSpelling, planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };

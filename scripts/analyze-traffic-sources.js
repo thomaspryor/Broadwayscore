@@ -342,7 +342,7 @@ async function fetchPostHog(range, { only } = {}) {
   // Kill switch for the highest-cardinality query (referrer × path) without a
   // code change: the report degrades to "referrer data unavailable" sections.
   if (process.env.TRAFFIC_SKIP_REFERRAL_LANDING === '1') delete specs.referralLanding;
-  // BRO-8688: the growth brief needs three of these, not all nine. Validated before the key check so a bad selector fails everywhere.
+  // BRO-8688: a caller can ask for a subset of these, not all nine. Validated before the key check so a bad selector fails everywhere.
   if (only !== undefined) {
     if (!Array.isArray(only) || !only.length) throw new Error('fetchPostHog: only must be a non-empty array of query names');
     const unknown = only.filter((k) => !(k in specs));

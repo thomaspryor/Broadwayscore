@@ -8,6 +8,8 @@
  *     [--metrics=traffic-analysis/traffic-metrics.json] [--dashboard-url=https://…/admin/traffic] \
  *     [--accounts=/tmp/core-data-checkout/analytics/account-dashboard.json] \
  *     [--social=traffic-analysis/social-report.json] \
+ *     [--extras=traffic-analysis/weekly-extras.json] [--competitors=<competitor report.json>] \
+ *     [--subject-prefix="[Preview]"] \
  *     [--to=someone@example.com] [--dry-run] [--html-out=preview.html]
  *   The summary (human-language body) and the metrics (tiles + charts) default
  *   to the files next to the report and are used when they exist; the full
@@ -39,6 +41,10 @@ async function main() {
     accountsUrl: 'https://broadwayscorecard.com/admin/accounts',
     // Social section (BRO-6377), from scripts/build-social-report.js.
     socialPath: typeof args.social === 'string' ? args.social : undefined,
+    // BRO-9305: the retired growth brief's extras (search, ticket commission, calendar) and competitor watch.
+    extrasPath: typeof args.extras === 'string' ? args.extras : undefined,
+    competitorsPath: typeof args.competitors === 'string' ? args.competitors : undefined,
+    subjectPrefix: typeof args['subject-prefix'] === 'string' ? `${args['subject-prefix']} ` : '',
     runUrl: args['run-url'],
     to: typeof args.to === 'string' ? args.to : undefined,
     dryRun: Boolean(args['dry-run']),

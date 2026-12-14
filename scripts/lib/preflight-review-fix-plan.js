@@ -29,7 +29,7 @@ const { planStatusAction } = require('./plan-status');
 const { resolveReviewTextsDir, isReviewTextsCheckout } = require('./review-texts-dir');
 const { runScriptArgs } = require('./run-script-args');
 const { runScriptAllowProblem } = require('./run-script-allowlist');
-const { applyDataEdit, dataEditAllowProblem } = require('./data-edit-action');
+const { applyDataEdit, dataEditAllowProblem, planExtensionCountProblems } = require('./data-edit-action');
 const { applyAddCommercialEntry, ALLOWED_ENTRY_FIELDS } = require('./commercial-entry-action');
 const { touchedRecordProblems } = require('./commercial-record-checks');
 const htmlHandoff = require('./html-handoff');
@@ -235,6 +235,8 @@ function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreData
           else { failed++; log(`  FAIL ${id} commercial rules: ${p} (apply-time validation would roll back the whole plan)`); }
         }
       }
+      // BRO-9171: an appended extension with no count edit shows the wrong ordinal.
+      for (const p of planExtensionCountProblems(actions, showsList() || [])) { failed++; log(`  FAIL ${id} ${p}`); }
       log(`${id}: ${ok}/${actions.length} applied cleanly`);
     }
   } finally {

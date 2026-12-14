@@ -40,7 +40,7 @@ const PER_RUN_CAP = 10;
 
 const SUBJECT = 'Welcome to Broadway Scorecard';
 const PREHEADER = "The shows you've seen, the ones you want to see, and how to bring over the shows you've already logged.";
-const MY_SHOWS_URL = 'https://broadwayscorecard.com/my-shows?utm_source=email&utm_medium=welcome&utm_campaign=welcome';
+const MY_SHOWS_URL = 'https://broadwayscorecard.com/my-shows?utm_source=welcome&utm_medium=email&utm_campaign=welcome';
 const SITE_URL = 'https://broadwayscorecard.com';
 
 const INTRO = "Your account is set up. It keeps the shows you've seen, the ones you want to see and your lists in one place, and they follow you to any phone or computer you sign in on.";
@@ -75,7 +75,7 @@ function headingFor(displayName) {
 }
 
 function footerText(email) {
-  return `You're getting this one-time email because you created a Broadway Scorecard account with ${email}. Your account also gets our opening night emails, and each one has its own unsubscribe link. To delete your account, open the menu on broadwayscorecard.com and choose Delete account.`;
+  return `You're getting this one-time email because you created a Broadway Scorecard account with ${email}. Your account also gets the Sunday weekly and opening night emails, and each one has an unsubscribe link at the bottom. To delete your account, open the menu on broadwayscorecard.com and choose Delete account.`;
 }
 
 function buildStepRowsHtml() {

@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildCadenceReport } = require('./lib/outlet-cadence');
-const { getActionableOutletRows, isDormantRow } = require('./lib/outlet-heartbeat-state');
+const { baselineKeysToWrite, isQuietRow } = require('./lib/outlet-heartbeat-state');
 const { buildBaseline, parseRenewArg, unknownRenewKeys } = require('./lib/baseline-ttl');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
@@ -100,11 +100,11 @@ function main() {
     // the old unconditional `flagged.map(...)`).
     const stateFile = resolveDataFile('data/audit/outlet-heartbeat-state.json');
     const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
-    const { actionable } = getActionableOutletRows(flagged, state, new Set());
     const p = baselinePath();
     let prev = null;
     try { prev = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { /* first write */ }
-    const keys = actionable.map((r) => `${r.outletId}::${r.market}`);
+    // BRO-7758: quiet (dormant/selective) pairs keep an ack they already hold.
+    const keys = baselineKeysToWrite(flagged, state, new Set((prev && prev.keys) || []));
     const unknown = unknownRenewKeys(renewBaseline, keys);
     if (unknown.length) { console.error(`--renew-baseline names pair(s) not currently baselinable: ${unknown.join(', ')}`); process.exit(2); }
     const { doc: payload, stats } = buildBaseline(keys, prev, {
@@ -115,7 +115,7 @@ function main() {
     });
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, JSON.stringify(payload, null, 2) + '\n');
-    console.error(`Wrote baseline: ${actionable.length} known silent outlet×market pair(s) (redStreak>=2) → ${p} (${stats.added} new, ${stats.kept} kept their ack date, ${stats.renewed} renewed, ${stats.dropped} dropped)`);
+    console.error(`Wrote baseline: ${keys.length} known silent outlet×market pair(s) (redStreak>=2) → ${p} (${stats.added} new, ${stats.kept} kept their ack date, ${stats.renewed} renewed, ${stats.dropped} dropped)`);
     process.exit(0);
   }
 
@@ -124,13 +124,14 @@ function main() {
   } else {
     console.error(`=== Outlet recency monitor (${flagged.length} T1/T2 outlet×market rows silent beyond cadence) ===`);
     for (const r of flagged) {
-      console.error(`  RED  ${r.outletId} / ${r.market}  silent ${r.silentDays}d (threshold ${r.thresholdDays}d, median gap ${r.medianGapDays}d, last review ${r.lastReviewDate})`);
+      const cov = typeof r.coverageRate === 'number' ? `, coverage ${Math.round(r.coverageRate * 100)}% → missed ${r.missedOpenings}/${r.missesNeeded ?? '∞'} openings` : '';
+      console.error(`  ${isQuietRow(r) ? 'quiet' : 'RED  '} ${r.outletId} / ${r.market}  silent ${r.silentDays}d (threshold ${r.thresholdDays}d, median gap ${r.medianGapDays}d, last review ${r.lastReviewDate}${cov})`);
     }
     if (!flagged.length) console.error('  (none)');
   }
 
   if (dryRun) process.exit(0);
-  process.exit(flagged.some((r) => !isDormantRow(r)) ? 1 : 0); // BRO-7758: dormant pairs never fail the run
+  process.exit(flagged.some((r) => !isQuietRow(r)) ? 1 : 0); // BRO-7758: dormant/selective-coverage pairs never fail the run
 }
 
 if (require.main === module) main();

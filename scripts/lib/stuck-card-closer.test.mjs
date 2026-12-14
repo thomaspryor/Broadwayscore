@@ -554,3 +554,25 @@ test('CLI sweep: closes cards the gate accepts, bounces only one a worker can pi
   const act = Object.fromEntries(out.rows.map((r) => [r.id, r.action]));
   assert.deepEqual(act, { 'BRO-901': 'sweep-closed', 'BRO-902': 'sweep-leave', 'BRO-903': 'sweep-leave', 'BRO-904': 'sweep-leave', 'BRO-905': 'sweep-leave', 'BRO-906': 'sweep-bounced' });
 });
+
+test('BRO-9301: childFailureReason keeps the gate verdict, not the ledger lines after it', () => {
+  const { childFailureReason } = require('./stuck-card-closer.js');
+  const stderr = [
+    '',
+    '❌ REFUSED (own-verify-unverifiable) — BRO-9185 not moved to Done',
+    '',
+    'The card\'s own check could not give a verdict: CANNOT TELL.',
+    '',
+    'To move it anyway, pass --force "<reason ≥10 chars>"',
+    '[linear-request] {"op":"issue","ms":120}',
+    '[linear-request] {"op":"comments","ms":98}',
+  ].join('\n');
+  const why = childFailureReason({ stderr });
+  assert.match(why, /REFUSED \(own-verify-unverifiable\)/);
+  assert.match(why, /CANNOT TELL/);
+  assert.doesNotMatch(why, /linear-request/);
+  assert.equal(childFailureReason({ stderr: 'boom\n[linear-request] {}\n' }), 'boom');
+  assert.equal(childFailureReason({ stderr: '[linear-request] {}\n', stdout: 'crashed: bad token\n' }), 'crashed: bad token');
+  assert.equal(childFailureReason({ error: new Error('spawnSync node ETIMEDOUT') }), 'spawnSync node ETIMEDOUT');
+  assert.equal(childFailureReason({}), '');
+});

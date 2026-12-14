@@ -1,0 +1,96 @@
+name: Inbox Review
+# ledger-exempt: contents: read token cannot push the ledger; the review panel is capped at $3 a run (BRO-9308)
+
+# BRO-9308: read every automated email the owner got in the last day, and every reply
+# draft waiting for him, against his written email rules (docs/owner-email-guidelines.md),
+# check stated facts against live data, and file one fix card per root cause for the script
+# that wrote it. Then email him one short daily note: what was checked, what was caught,
+# what got fixed, and theater mail still waiting on his reply.
+# Owner (Dec 14 2026): he should stop being the one who finds these problems.
+#
+# PUBLIC repo, public logs: the script prints counts only. A dry run seals its report
+# (email text) to the dispatcher's one-time key between run-script.yml's markers; read it
+# back from the job log with scripts/cloud-run-script.js's extractOutput + sealed-output open.
+# Live mode files cards and sends the owner one transactional note (never a broadcast, rule 17).
+#
+# Kill switch: live runs (scheduled or dispatched) need the repo variable
+# INBOX_REVIEW_ENABLED == 'true'. Unset it to stop everything but dry runs.
+# Rollback of filed cards: every card this files has the description line
+# "inbox-review-key: <key>" and source inbox-review; find them with linear-client's
+# listIssuesByProvenance({ descriptionMarkers: ['inbox-review-key:'] }) and cancel.
+
+on:
+  schedule:
+    - cron: '10 13 * * *'  # after the morning digest
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (sealed report, files nothing, sends nothing) or live'
+        required: false
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+      pubkey_b64:
+        description: 'Dry run: base64 PEM public key to seal the report to'
+        required: false
+        type: string
+        default: ''
+      hours:
+        description: 'How many hours of mail to read'
+        required: false
+        type: string
+        default: '26'
+
+concurrency:
+  group: inbox-review
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run') || vars.INBOX_REVIEW_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+
+      - name: Review the inbox
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
+          PUBKEY_B64: ${{ inputs.pubkey_b64 }}
+          HOURS: ${{ inputs.hours || '26' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          OWNER_EXTRA_EMAILS: ${{ vars.OWNER_EXTRA_EMAILS }}
+        run: |
+          if [ "$MODE" = "dry-run" ]; then
+            if [ -z "$PUBKEY_B64" ]; then echo "::error::dry-run needs pubkey_b64"; exit 1; fi
+            ARGS=(--dry-run "--pubkey-b64=$PUBKEY_B64" "--hours=$HOURS")
+          else
+            ARGS=("--hours=$HOURS")
+          fi
+          status=0
+          timeout 1200 node scripts/inbox-review.js "${ARGS[@]}" || status=$?
+          if [ "$status" -ne 0 ]; then echo "::error::inbox review failed (exit $status)"; exit 1; fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Inbox Review Failed'
+          severity: 'warning'

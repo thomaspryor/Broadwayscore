@@ -1,5 +1,5 @@
 // BRO-8715: the traffic and affiliate owner emails were switched off without the owner's approval.
-// They must send unconditionally (no repo-variable gate), and the growth brief must not know about a cutover.
+// They must send unconditionally (no repo-variable gate).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,8 +25,8 @@ test('affiliate report email has no vars.* gate', () => {
   assert.doesNotMatch(s, /\n\s+if:/);
 });
 
-test('growth brief workflow and script carry no cutover switch', () => {
-  assert.doesNotMatch(read('weekly-growth-brief.yml'), /KEEP_OLD|--cutover/);
-  const js = fs.readFileSync(new URL('../../scripts/weekly-growth-brief.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(js, /args\.cutover/);
+// BRO-9305: the growth brief was folded into the traffic email and retired (owner, 2026-12-14).
+test('the retired growth brief stays retired: one Monday owner email', () => {
+  assert.ok(!fs.existsSync(new URL('../../.github/workflows/weekly-growth-brief.yml', import.meta.url)));
+  assert.ok(!fs.existsSync(new URL('../../scripts/weekly-growth-brief.js', import.meta.url)));
 });

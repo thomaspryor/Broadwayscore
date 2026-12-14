@@ -60,6 +60,10 @@ jobs:
           FORMSPREE_TOKEN: ${{ secrets.FORMSPREE_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          # BRO-9302: the reader reply also goes in the owner's Gmail Drafts, in the reader's Formspree thread (drafts only, never sends).
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
         run: |
           node scripts/process-feedback.js
 
@@ -538,6 +542,10 @@ jobs:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # BRO-9302: reader replies go in the owner's Gmail Drafts, in the reader's Formspree thread (drafts only).
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
         run: node scripts/verify-feedback-requests-live.js
 
       # Feedback #1192: a parked (needs-review) request was consumed by nothing.

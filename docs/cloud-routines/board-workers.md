@@ -46,9 +46,16 @@ unreadable): start it anyway, the runner re-checks and waits its turn.
 
 1. `codex --version` must print 0.160.0; otherwise `npm i -g --no-audit --no-fund @openai/codex@0.160.0`.
 2. Start `CODEX_CAN_DISPATCH=1 node scripts/codex/daily-runner.js --slots 3 --limit 9 --max-minutes 105 --card-max-minutes 60 --hard-stop-minutes 112 > /tmp/codex-run.log 2>&1`
-   with run_in_background AND timeout 7200000. The default background limit is
-   30 minutes and it killed the runner mid-card on 2026-10-11, after Codex had
-   pushed a passing fix. Codex works on the owner's ChatGPT plan, so it takes
+   with run_in_background AND timeout 7200000. In this cloud session the runner
+   detaches itself (BRO-7356): it re-launches in its own session, keeps writing
+   to /tmp/codex-run.log and the command returns within about 15 seconds. That
+   is the runner still working, not a finished run. Read its pid with
+   `grep -o 'detached as pid [0-9]*' /tmp/codex-run.log | tail -1`. Exit 3
+   means it ended during those 15 seconds: read `tail -30 /tmp/codex-run.log`
+   (a missing tool, a crash or a stand-down) and record it as the Codex result. Before BRO-7356 the runner was a child of the background
+   task, and the tool's limit (30 minutes by default, 120 at most) or a turn end
+   killed every slot mid-card (41 stops, 2026-10-23..12-07), each counted as a
+   crash on the "Codex runner: landing cards" health row. Codex works on the owner's ChatGPT plan, so it takes
    up to 6 cards a firing (owner decision 2026-10-11); --max-minutes stops it
    starting a new card that could not finish inside the 2-hour limit, and
    --hard-stop-minutes 112 makes it cut cards, fix rounds and landing waits so it
@@ -192,9 +199,11 @@ For each card:
 ## 3. Finish
 
 Before replying, wait for every land waiter you started (finish step 6 for
-each), every Codex cross-check you started, and for the Codex lane to exit (check /tmp/codex-run.log
-every few minutes, never in a tight loop) and read its "## Codex runner"
-summary. Then re-run, in the foreground, each cross-check from step 6 that
+each), every Codex cross-check you started, and for the Codex lane to exit: every few
+minutes (never in a tight loop) run `kill -0 <pid>` with the pid from step 2; it
+fails once the runner has ended (if the pid is lost: `pgrep -f '^[^ ]*node [^ ]*scripts/codex/daily-runner[.]js'`
+finds none; it matches only node processes, never the shell that launched them). Then read the
+end of /tmp/codex-run.log and its "## Codex runner" summary. Then re-run, in the foreground, each cross-check from step 6 that
 skipped because the Codex runner was live (same command; it posts nothing
 twice for one commit, and its result never changes a card).
 

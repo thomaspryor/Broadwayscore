@@ -10505,7 +10505,7 @@
     },
     "firstnightmagazine": {
       "displayName": "First Night Magazine",
-      "tier": 4,
+      "tier": 3,
       "aliases": [
         "firstnightmagazine"
       ],
@@ -16651,6 +16651,54 @@
         "socal-magazine"
       ],
       "domain": "socalmag.com"
+    },
+    "pacific-sun": {
+      "displayName": "Pacific Sun",
+      "tier": 3,
+      "aliases": [
+        "pacificsun",
+        "pacific sun",
+        "marin pacific sun"
+      ],
+      "domain": "pacificsun.com",
+      "region": "san-francisco",
+      "accessModel": "free"
+    },
+    "metro-silicon-valley": {
+      "displayName": "Metro Silicon Valley",
+      "tier": 3,
+      "aliases": [
+        "metrosiliconvalley",
+        "metro silicon valley",
+        "san jose metro"
+      ],
+      "domain": "metrosiliconvalley.com",
+      "region": "san-francisco",
+      "accessModel": "free"
+    },
+    "theatre-eddys": {
+      "displayName": "Theatre Eddys",
+      "tier": 4,
+      "aliases": [
+        "theatreeddys",
+        "theatre eddys",
+        "theater eddys"
+      ],
+      "domain": "theatreeddys.com",
+      "region": "san-francisco",
+      "accessModel": "free"
+    },
+    "north-bay-stage-and-screen": {
+      "displayName": "North Bay Stage and Screen",
+      "tier": 4,
+      "aliases": [
+        "northbaystageandscreen",
+        "north bay stage and screen",
+        "north bay stage & screen"
+      ],
+      "domain": "northbaystageandscreen.com",
+      "region": "san-francisco",
+      "accessModel": "free"
     }
   },
   "_aliasIndex": {
@@ -17471,6 +17519,6 @@
     "the.mo.must.go.on": "the-mo-must-go-on",
     "themomustgoon": "the-mo-must-go-on"
   },
-  "lastUpdated": "2026-12-10T23:02:28.000Z",
-  "lastChange": "BRO-9123: register mickeyjotheatre (tier 4, Mickey-Jo Boucher's review podcast/newsletter on Substack; Lear review cited by bestoftheatre)"
+  "lastUpdated": "2026-12-14T13:52:54.000Z",
+  "lastChange": "BRO-9306: register 4 Bay Area review outlets (Pacific Sun and Metro Silicon Valley T3 alt-weeklies; Theatre Eddys and North Bay Stage and Screen T4 critic sites) so regional review search can ingest them for SF hub shows"
 }

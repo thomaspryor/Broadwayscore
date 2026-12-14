@@ -14,7 +14,7 @@ const CLAUDE_PRICE = { in: 3e-6, out: 15e-6 }; // Sonnet-class list price, for t
  * @param {{maxUsd:number, env?:object}} opts
  * @returns {{voters:Array, totalUsd:() => number}}
  */
-function buildVoters({ maxUsd, env = process.env } = {}) {
+function buildVoters({ maxUsd, env = process.env, claudeMaxTokens = 300 } = {}) {
   const spend = { claude: 0 };
   const voters = [];
   const dual = (env.OPENAI_API_KEY || env.GEMINI_API_KEY) ? require('./dual-model-client') : null;
@@ -25,7 +25,7 @@ function buildVoters({ maxUsd, env = process.env } = {}) {
     const model = require('./models').ADJUDICATE_SONNET;
     voters.push({ model: 'claude', ask: async (prompt) => {
       if (spend.claude + (dual ? dual.spend.usd : 0) >= maxUsd) throw new Error('spend cap reached');
-      const r = await client.messages.create({ model, max_tokens: 300, temperature: 0, messages: [{ role: 'user', content: prompt }] });
+      const r = await client.messages.create({ model, max_tokens: claudeMaxTokens, temperature: 0, messages: [{ role: 'user', content: prompt }] });
       const u = r.usage || {};
       spend.claude += (u.input_tokens || 0) * CLAUDE_PRICE.in + (u.output_tokens || 0) * CLAUDE_PRICE.out;
       return (r.content || []).map((c) => c.text || '').join('');
@@ -44,8 +44,21 @@ function buildVoters({ maxUsd, env = process.env } = {}) {
  */
 async function castVote(voters, prompt, parse) {
   return Promise.all(voters.map(async (v) => {
-    try { return { model: v.model, verdict: parse(await v.ask(prompt)) }; } catch (err) { return { model: v.model, verdict: null, error: String(err.message || err).slice(0, 120) }; }
+    try {
+      const text = await v.ask(prompt);
+      return { model: v.model, verdict: parse(text), why: whyOf(text) };
+    } catch (err) { return { model: v.model, verdict: null, error: String(err.message || err).slice(0, 120) }; }
   }));
 }
 
-module.exports = { buildVoters, castVote, CLAUDE_PRICE };
+/**
+ * The model's one-line reason ("why" in its JSON reply), for a second round only: it is handed to the other models,
+ * never logged or stored (it may echo the page). '' when the reply has none.
+ */
+function whyOf(text) {
+  const m = String(text || '').match(/\{[^{}]*\}/);
+  if (!m) return '';
+  try { const w = JSON.parse(m[0]).why; return typeof w === 'string' ? w.replace(/\s+/g, ' ').trim().slice(0, 200) : ''; } catch { return ''; }
+}
+
+module.exports = { buildVoters, castVote, whyOf, CLAUDE_PRICE };

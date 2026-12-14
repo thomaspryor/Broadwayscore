@@ -10,6 +10,8 @@ import type { AudienceBuzzData } from '@/lib/data-types';
 import type { ShowRanks } from '@/lib/data-show-ranks';
 import { AUDIENCE_SOURCES, type AudienceMarket } from '@/config/audience-sources';
 import HeroRankLine from '@/components/show-page/HeroRankLine';
+import TakeLists from '@/components/show-page/TakeLists';
+import type { TakeView } from '@/lib/show-takes-view';
 
 interface AudienceBuzzCardProps {
   buzz: AudienceBuzzData;
@@ -21,6 +23,9 @@ interface AudienceBuzzCardProps {
   /** Cross-show rank set. When provided, renders an audience rank line
    *  (open-market / season / all-time) in the hero. Null hides the line. */
   ranks?: ShowRanks | null;
+  /** "What audiences loved / Common gripes" (BRO-9266, open shows only). */
+  take?: TakeView | null;
+  showId?: string;
 }
 
 function formatReviewCount(count: number): string {
@@ -107,6 +112,8 @@ export default function AudienceBuzzCard({
   market,
   platformUrls,
   ranks,
+  take,
+  showId,
 }: AudienceBuzzCardProps) {
   const totalReviews = getTotalAudienceReviews(buzz);
   const grade = getAudienceGrade(buzz.combinedScore);
@@ -214,6 +221,14 @@ export default function AudienceBuzzCard({
           )}
         </div>
       </div>
+
+      {/* Loved / gripes lists sit between the grade and the source tiles. */}
+      {take && showId && (
+        <>
+          <div className="h-px bg-white/5 my-4" aria-hidden="true" />
+          <TakeLists view={take} showId={showId} />
+        </>
+      )}
 
       {/* Divider */}
       {renderedTiles.length > 0 && (

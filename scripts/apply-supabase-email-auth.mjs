@@ -27,7 +27,8 @@ import { isMainModule } from './lib/is-main-module.mjs';
 
 const SUPABASE_API = 'https://api.supabase.com';
 const TEMPLATE_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'templates', 'sign-in-code.html');
-export const SUBJECT = 'Your Broadway Scorecard sign-in code';
+// Code first, so a phone shows it in the notification without opening the email (BRO-9313).
+export const SUBJECT = '{{ .Token }} is your Broadway Scorecard sign-in code';
 const SECRET_KEYS = new Set(['smtp_pass']);
 
 /** The auth config fields this script owns. Pure; tested. */

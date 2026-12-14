@@ -7,6 +7,7 @@ const {
   RECLAIM_IDLE_MS, LIVE_LAND_REF_MS, MAX_RECLAIMS, STALE_BLOCKED_MS, COMMENT_CAP, RECLAIM_MARKER,
   DISPATCH_BLOCKED_WINDOW_MS, isDispatchTimeBlocked,
   reclaimListSkipReason, findReclaimCandidates, reclaimDecision, buildReclaimComment,
+  NO_RUN_LIVE_MS, tipNeverRan,
 } = require('./linear-reclaim-abandoned.js');
 const { AUTOFIX_FILED_MARKER } = require('./autofix-filed-marker.js');
 const { buildOutcomeCommentBody } = require('./linear-session-reporting.js');
@@ -53,6 +54,29 @@ test('a live land ref keeps the card; an abandoned one does not and is named', (
   assert.deepEqual(d.staleRefs, ['land/bro-100-old']);
   assert.match(buildReclaimComment(d, NOW), /land\/bro-100-old/);
   assert.equal(decide({ landRefs: [...old, ...live] }).reason, 'live-land-ref');
+});
+
+test('BRO-9301: a ref whose tip never got a Land run holds the card one day, not 14', () => {
+  // BRO-8890: land/codex-bro-8890, tip Dec 7, no Land run ever, kept the card In Progress for a week.
+  const noRun = (age) => [{ ref: 'land/codex-bro-100', lastActivityAt: ago(age), noRunForTip: true }];
+  assert.equal(decide({ landRefs: noRun(NO_RUN_LIVE_MS - H) }).reason, 'live-land-ref');
+  const d = decide({ landRefs: noRun(NO_RUN_LIVE_MS + H) });
+  assert.equal(d.action, 'todo');
+  assert.deepEqual(d.staleRefs, ['land/codex-bro-100']);
+  // The same age with a Land run for the tip is still live work.
+  assert.equal(decide({ landRefs: [{ ref: 'land/codex-bro-100', lastActivityAt: ago(NO_RUN_LIVE_MS + H), noRunForTip: false }] }).reason, 'live-land-ref');
+  // Unknown age stays live whatever the run state.
+  assert.equal(decide({ landRefs: [{ ref: 'land/codex-bro-100', lastActivityAt: null, noRunForTip: true }] }).reason, 'live-land-ref');
+});
+
+test('BRO-9301: tipNeverRan follows the stranded-ref rule (grace, older run in flight, unknown age)', () => {
+  const tip = 'a'.repeat(40);
+  assert.equal(tipNeverRan({ tip, latestRun: null, tipCommittedAt: ago(3 * H), nowMs: NOW }), true);
+  assert.equal(tipNeverRan({ tip, latestRun: { head_sha: 'b'.repeat(40), status: 'completed', conclusion: 'success' }, tipCommittedAt: ago(3 * H), nowMs: NOW }), true);
+  assert.equal(tipNeverRan({ tip, latestRun: null, tipCommittedAt: ago(H / 2), nowMs: NOW }), false, 'inside the no-run grace');
+  assert.equal(tipNeverRan({ tip, latestRun: { head_sha: 'b'.repeat(40), status: 'in_progress' }, tipCommittedAt: ago(3 * H), nowMs: NOW }), false, 'older tip run in flight');
+  assert.equal(tipNeverRan({ tip, latestRun: { head_sha: tip, status: 'completed', conclusion: 'failure', updated_at: ago(3 * H) }, tipCommittedAt: ago(3 * H), nowMs: NOW }), false);
+  assert.equal(tipNeverRan({ tip, latestRun: null, tipCommittedAt: null, nowMs: NOW }), false, 'unknown age');
 });
 
 test('latest session report blocked keeps the card; an older blocked report does not', () => {

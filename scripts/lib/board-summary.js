@@ -292,7 +292,11 @@ function tilesFor(m, { startedIdle = null, compact = false } = {}) {
       m.waiting === null ? 'could not be read' : m.waiting ? 'listed at the top of this email' : 'no decisions pending'],
     // BRO-6870: with the board table present the tile IS its "Started, but no update for 2+ days" row (one number, two places).
     Number.isFinite(startedIdle)
-      ? ['Stuck', plural(startedIdle, 'card'), `started, no update for 2+ days${compact ? ' (the attached report lists them)' : ' (the "Started, but no update" row below)'}`]
+      // BRO-9301: the compact note used to say "(the attached report lists them)", which the owner
+      // could not place. Say what the number is.
+      ? ['Stuck', plural(startedIdle, 'card'), compact
+        ? 'cards a worker started, then went quiet on for 2+ days'
+        : 'started, no update for 2+ days (the "Started, but no update" row below)']
       : ['Stuck', m.stuckCards === null ? 'n/a' : `${m.stuckCards}${m.stuckCardsFloor ? '+' : ''} card${m.stuckCards === 1 && !m.stuckCardsFloor ? '' : 's'}`,
         'started, no progress in 2+ days'],
     ['Spent this week', costBig, costNote],

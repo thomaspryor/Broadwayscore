@@ -36,6 +36,7 @@ const { decodeHtmlEntities } = require('./text-cleaning');
 const WOS_API_BASE ='https://www.whatsonstage.com/wp-json/wp/v2';
 const LONDON_MARKET_ID = 83;
 const REVIEW_CATEGORY_IDS = [63, 69];
+const ROUNDUP_CATEGORY_ID = 69;
 const USER_AGENT = 'BroadwayScorecardBot/1.0 (+https://broadwayscorecard.com; historical listings)';
 const PAGE_SIZE = 100;
 const REQUEST_TIMEOUT_MS = 20000;
@@ -266,6 +267,17 @@ async function fetchWosReviews({ after, before }) {
   return out;
 }
 
+/**
+ * Review round-up posts (category 69) in [after, before), with the ACF body that
+ * lists each critic, outlet link and star count (lib/wos-roundup.js parses it).
+ * Free JSON API, ~100 posts a year for 2010-14.
+ */
+async function fetchWosRoundups({ after, before }) {
+  return wosGetAllPages(
+    `/news?categories=${ROUNDUP_CATEGORY_ID}&after=${after}T00:00:00&before=${before}T00:00:00&_fields=id,date,link,title,acf.body`
+  );
+}
+
 module.exports = {
   LONDON_MARKET_ID,
   decodeEntities: cleanListingText,
@@ -275,5 +287,6 @@ module.exports = {
   parseWosReviewTitle,
   cleanReviewedTitle,
   fetchWosLondonListings,
+  fetchWosRoundups,
   fetchWosReviews,
 };

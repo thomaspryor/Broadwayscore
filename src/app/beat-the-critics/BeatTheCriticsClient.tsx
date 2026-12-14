@@ -7,6 +7,8 @@ import type { SerializedTonyShow } from '@/lib/data-tony-predictions';
 import { ScoreBadge } from '@/components/show-cards';
 import { SUBSCRIBED_KEY_PREFIX } from '@/hooks/useFormspreeSubscribed';
 import { catchEarlyImgError } from '@/lib/img-early-error';
+import { EmailTypoHint } from '@/components/EmailTypoHint';
+import { suggestEmailFix } from '@/lib/email-typo';
 
 // ─── Types ───
 
@@ -277,6 +279,9 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
   const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [emailError, setEmailError] = useState('');
+  // Typo hint (BRO-9313): offered once per typed address, never forced.
+  const [emailFix, setEmailFix] = useState<string | null>(null);
+  const emailFixOffered = useRef('');
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [countdownExpired, setCountdownExpired] = useState(() => Date.now() >= new Date('2026-06-08T00:00:00Z').getTime());
   const [pickStats, setPickStats] = useState<{ totalSubmissions: number; picks: Record<string, Record<string, number>> } | null>(null);
@@ -386,6 +391,9 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
       return;
     }
     setEmailError('');
+    const fix = email !== emailFixOffered.current ? suggestEmailFix(email) : null;
+    if (fix) { emailFixOffered.current = email; setEmailFix(fix); return; }
+    setEmailFix(null);
     emailSubmittingRef.current = true;
     setEmailSubmitting(true);
     try {
@@ -797,11 +805,20 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
             <p className="text-sm text-gray-400 mt-1.5 mb-1">Enter your email to officially enter. After the ceremony on June 8, we&apos;ll email you with your results. You&apos;ll also be added to our mailing list (unsubscribe anytime).</p>
             <p className="text-sm font-semibold text-amber-400 mb-4">🎟️ Beat a critic and you&apos;ll be entered in the <strong>$200 TodayTix prize draw</strong>.</p>
             <div className="flex gap-2 mb-3">
-              <input ref={emailRef} type="email" placeholder="you@email.com" className="flex-1 px-4 py-3.5 rounded-xl border border-white/10 bg-surface-raised text-white text-base sm:text-sm outline-none focus:border-[#ff1368] transition-colors placeholder:text-fg-muted" />
+              <input ref={emailRef} type="email" onChange={() => setEmailFix(null)} placeholder="you@email.com" className="flex-1 px-4 py-3.5 rounded-xl border border-white/10 bg-surface-raised text-white text-base sm:text-sm outline-none focus:border-[#ff1368] transition-colors placeholder:text-fg-muted" />
               <button onClick={handleEmailSave} disabled={emailSubmitting} className="px-6 py-3.5 rounded-xl bg-[#ff1368] text-white text-sm font-bold hover:bg-[#e6115e] transition-colors whitespace-nowrap disabled:opacity-60">
                 {emailSubmitting ? 'Submitting...' : 'Submit'}
               </button>
             </div>
+            {emailFix && (
+              <div className="mb-3">
+                <EmailTypoHint
+                  suggestion={emailFix}
+                  onUse={() => { if (emailRef.current) emailRef.current.value = emailFix; setEmailFix(null); emailRef.current?.focus(); }}
+                  onKeep={() => { setEmailFix(null); emailRef.current?.focus(); }}
+                />
+              </div>
+            )}
             {emailError && <p className="text-red-400 text-xs mb-2">{emailError}</p>}
           </div>
         )}

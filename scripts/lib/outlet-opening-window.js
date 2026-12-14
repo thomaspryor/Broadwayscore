@@ -239,6 +239,20 @@ function selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategy
   return { outlets, skippedSerp };
 }
 
+/**
+ * Outlets one window-mode run polls when no --outlets list is pinned (BRO-7574: the hourly tick uses this too):
+ * selectWindowOutlets for the 0-3 day window plus the late publishers for their longer window. minShowCount 5 is
+ * the CLI default, which window mode reads as 2.
+ */
+function windowRunOutlets({ windowShows, lateShows = [], allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets = new Set(), minShowCount = 5, now = Date.now() }) {
+  const sel = selectWindowOutlets({
+    windowShows, allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets, now,
+    minShowCount: Number.isFinite(minShowCount) && minShowCount !== 5 ? minShowCount : 2,
+  });
+  const late = lateOutletsToPoll(lateShows, outletStrategyConfig, wpApiConfig, skipOutlets).filter((id) => !sel.outlets.includes(id));
+  return { outlets: [...sel.outlets, ...late], skippedSerp: sel.skippedSerp };
+}
+
 /** Paid-fetch budget shared by every paid call in a run. attempt() is true while budget remains. */
 function createPaidBudget(max = DEFAULT_MAX_PAID) {
   const b = { max, used: 0, refused: 0 };
@@ -316,5 +330,5 @@ module.exports = {
   yieldClosedToRunningRelated,
   needsCollection, showsNeedingCollection, activeCollectShowIds,
   WINDOW_DAYS_PAST, WINDOW_DAYS_BY_CATEGORY, windowDaysFor, WINDOW_CATEGORIES, WINDOW_STRATEGIES, DEFAULT_MAX_PAID, WORST_CASE_USD_PER_PAID_CALL,
-  selectWindowShows, selectLateWindowShows, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, createPaidBudget, projectMonthlyCost,
+  selectWindowShows, selectLateWindowShows, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
 };

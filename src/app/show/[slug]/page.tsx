@@ -48,6 +48,8 @@ import Breadcrumb from '@/components/Breadcrumb';
 import ShowFollowBanner from '@/components/ShowFollowBanner';
 import ShowPageBelowFoldLoader from '@/components/show-page/ShowPageBelowFoldLoader';
 import { getVideoReviews } from '@/lib/data-video-reviews';
+import { getShowTakes } from '@/lib/data-show-takes';
+import TakeLists from '@/components/show-page/TakeLists';
 import { showsMarketBadge } from '../../../../scripts/lib/market-badge';
 import { StatusBadge, ReviewsSyncingBadge, FormatPill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
@@ -502,6 +504,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
 
   // Pre-compute values that would require data-module imports in a client component.
   // These are passed as serializable props to ShowPageBelowFoldLoader.
+  const takes = getShowTakes(show.id, show.status);
   const audienceShowScoreUrl = audienceBuzz?.sources.showScore ? getShowScoreUrl(show.id) : undefined;
   const audiencePlatformUrls: Record<string, string> = audienceBuzz ? Object.fromEntries(
     Object.keys(audienceBuzz.sources)
@@ -1032,6 +1035,14 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               </RedesignOn>
             )}
 
+            {/* BRO-9266: what critics loved / common gripes / where they split (open shows only). */}
+            {takes.critic && (
+              <>
+                <TakeLists view={takes.critic} showId={show.id} className="mt-3 sm:mt-4 mb-1" />
+                <div className="h-px bg-white/5 my-4" aria-hidden="true" />
+              </>
+            )}
+
             {/* Only the cards in the server markup go inline; the rest load from reviews.json (BRO-6278). */}
             <LiveReviewsList
               reviews={reviewItems.slice(0, REVIEWS_INLINE_COUNT)}
@@ -1152,6 +1163,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           show={showForBelowFold}
           videoReviews={videoReviews}
           audienceBuzz={audienceBuzz}
+          audienceTake={takes.audience}
           audienceShowScoreUrl={audienceShowScoreUrl}
           audiencePlatformUrls={audiencePlatformUrls}
           awards={awards ?? null}

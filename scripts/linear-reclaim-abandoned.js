@@ -70,14 +70,58 @@ function landRefs() {
  * the last run makes the ref live again), or null (counts as live) when neither reads.
  */
 function lastActivityAt({ ref, sha }) {
+  return landRefState({ ref, sha }).lastActivityAt;
+}
+
+/**
+ * lastActivityAt plus noRunForTip (BRO-9301: the tip never got a Land run, so the
+ * ref holds its card for NO_RUN_LIVE_MS only). A read error is never "no run".
+ */
+function landRefState({ ref, sha }, nowMs = Date.now()) {
   try {
+    const { tipNeverRan } = require('./lib/linear-reclaim-abandoned.js');
     const run = (gh([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(ref)}&per_page=1`]).workflow_runs || [])[0];
     const commit = gh([`repos/${repo}/commits/${sha}`]);
-    const dates = [run && (run.updated_at || run.created_at), commit && commit.commit && commit.commit.committer && commit.commit.committer.date]
+    const committedAt = commit && commit.commit && commit.commit.committer && commit.commit.committer.date;
+    const dates = [run && (run.updated_at || run.created_at), committedAt]
       .filter((d) => Number.isFinite(Date.parse(d)));
-    return dates.length ? dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null;
+    let noRunForTip = tipNeverRan({ tip: sha, latestRun: run || null, tipCommittedAt: committedAt || null, nowMs });
+    if (noRunForTip) {
+      // A dispatched Land run lists under main, not the ref: while one is live the tip may be landing.
+      if (dispatchInFlightOnce()) noRunForTip = false;
+      else {
+        // Date the short window from the push, not the commit: a ref pushed today with an old commit is new.
+        const pushedAt = lastPushAt(ref);
+        if (pushedAt === null) noRunForTip = false;
+        else dates.push(pushedAt);
+      }
+    }
+    return {
+      lastActivityAt: dates.length ? dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null,
+      noRunForTip,
+    };
   } catch (err) {
     console.log(`::warning::${ref}: age unknown (${String(err.message).split('\n')[0]}); treated as live`);
+    return { lastActivityAt: null, noRunForTip: false };
+  }
+}
+
+let dispatchLiveMemo = null;
+/** dispatchInFlight(), read once per process; a read error counts as in flight (keeps refs live). */
+function dispatchInFlightOnce() {
+  if (dispatchLiveMemo === null) {
+    try { dispatchLiveMemo = dispatchInFlight(); } catch { dispatchLiveMemo = true; }
+  }
+  return dispatchLiveMemo;
+}
+
+/** When the ref was last pushed (repository activity API), or null when it can't be read. */
+function lastPushAt(ref) {
+  try {
+    const acts = gh([`repos/${repo}/activity?ref=${encodeURIComponent(`refs/heads/${ref}`)}&per_page=1`]);
+    const at = Array.isArray(acts) && acts[0] && acts[0].timestamp;
+    return Number.isFinite(Date.parse(at)) ? at : null;
+  } catch {
     return null;
   }
 }
@@ -101,7 +145,7 @@ async function stallEntry(linear, identifier, refs, nowMs, idleMs, local = false
   const { issue } = await linear.graphql(ISSUE_QUERY, { id: identifier }, { timeoutMs: 15000, maxAttempts: 2 });
   if (!issue) return { issue: null, named: [], entry: { action: 'skip', reason: 'not-found' } };
   const n = Number(String(issue.identifier).split('-')[1]);
-  const named = refs.filter((r) => landRefCardNumber(r.ref) === n).map((r) => ({ ref: r.ref, lastActivityAt: lastActivityAt(r) }));
+  const named = refs.filter((r) => landRefCardNumber(r.ref) === n).map((r) => ({ ref: r.ref, ...landRefState(r, nowMs) }));
   return { issue, named, entry: stalledSessionEntry({ issue, comments: issue.comments.nodes, landRefs: named, nowMs, idleMs, local }) };
 }
 
@@ -439,7 +483,7 @@ async function main() {
       const n = Number(String(issue.identifier).split('-')[1]);
       const namedRefs = refs.filter((r) => landRefCardNumber(r.ref) === n);
       if (namedRefs.length && landDispatchLive) { console.log(`${issue.identifier}: keep (land ref while a dispatched Land run is in flight)`); continue; }
-      const named = namedRefs.map((r) => ({ ref: r.ref, lastActivityAt: lastActivityAt(r) }));
+      const named = namedRefs.map((r) => ({ ref: r.ref, ...landRefState(r, nowMs) }));
       const d = reclaimDecision({ issue, comments: issue.comments.nodes, landRefs: named, nowMs });
       const tallyKey = d.action === 'skip' ? `skip:${d.reason}` : (d.staleBlocked ? 'backlog:stale-blocked' : d.action);
       tally[tallyKey] = (tally[tallyKey] || 0) + 1;

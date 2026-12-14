@@ -70,7 +70,7 @@ test('heldShare: latest verdict per card, env rows out of the share, null (not N
   const h = heldShare(entries, { now, days: 30 });
   assert.deepEqual({ ...h }, { cards: 3, pass: 1, fail: 1, couldNotRun: 1, unverifiable: 0, days: 30, share: 0.5 });
   assert.equal(heldShare([], { now }).share, null);
-  assert.match(heldShareLine(h, heldShare([], { now, days: 7 })), /^Done claims that held: 50% \(1 of 2\) over 30 days, nothing testable over 7 days; 1 more could not be checked/);
+  assert.match(heldShareLine(h, heldShare([], { now, days: 7 })), /^Done cards whose own test still passes: 50% \(1 of 2\) over 30 days, nothing testable over 7 days; 1 more could not be checked/);
 });
 
 test('doneClaimsHeldRow: warns when the nightly recheck stopped writing, passes with the share line otherwise', () => {
@@ -84,7 +84,7 @@ test('doneClaimsHeldRow: warns when the nightly recheck stopped writing, passes 
     { event: 'recheck', cardId: 'A', ts: '2026-11-08T07:00:00Z', status: 'pass', skip: null },
   ], { now, tsxTests: new Set() });
   assert.equal(ok.status, 'pass');
-  assert.match(ok.message, /^Done claims that held: 100% \(1 of 1\) over 30 days/);
+  assert.match(ok.message, /^Done cards whose own test still passes: 100% \(1 of 1\) over 30 days/);
 });
 
 test('recheckVerdict: a row classified at write time (has a sha key) is never re-derived (BRO-7138 review)', () => {

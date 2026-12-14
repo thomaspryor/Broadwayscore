@@ -57,6 +57,9 @@ const INTERNAL_TOKEN_RE = /\b[a-z][A-Za-z]*\s?[:=]\s?(?:true|false|null)\b|\b[a-
 // site speaking (BRO-5041). Capital "I" only, and never a numeral ("Act I
 // could not", "Stage I run", "Henry I did").
 const FIRST_PERSON_SEARCH_RE = /(?<!\b(?:Act|Part|Book|Chapter|Volume|Stage|Phase|Season|Level|War|Title|Henry|Richard|Elizabeth|Charles|James|George|Edward|William|Mary|Louis|Peter|Catherine|Alexander|Frederick|Philip|Napoleon) )\bI (?!and [Yy]ou\b)(?:[a-z]+)\b|\b[Ww]e (?:couldn['’]t|could not|did not|didn['’]t|were unable|found no|cannot|can['’]t|weren['’]t able|used|classify|checked)\b|\b(?:[Tt]hat|[Tt]his) field\b|\b[Bb]est[- ]fit (?:designation|label)\b/;
+// A research model describing its own inputs (BRO-9171): shared with the
+// site's publicSourceText so the page and the record checks agree.
+const { EVIDENCE_META_RE } = require('./public-source-text');
 // A markdown link ("([ibdb.com](https://...?utm_source=openai))") is a research
 // tool's citation; /biz prints text, so it would show as raw brackets.
 const MARKDOWN_LINK_RE = /\[[^\]\n]*\]\(\s*https?:\/\/[^)\s]*\)/;
@@ -90,7 +93,7 @@ function internalWordingIn(text) {
   // speaking, not the researcher.
   const unquoted = prose.replace(/"[^"]*"|“[^”]*”/g, ' ');
   const match = prose.match(INTERNAL_TEXT_RE) || prose.match(INTERNAL_TOKEN_RE) || prose.match(CONTEXT_SECTION_RE)
-    || unquoted.match(FIRST_PERSON_SEARCH_RE);
+    || unquoted.match(FIRST_PERSON_SEARCH_RE) || unquoted.match(EVIDENCE_META_RE);
   return match ? match[0] : null;
 }
 
