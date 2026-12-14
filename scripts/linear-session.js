@@ -548,6 +548,12 @@ async function cmdReport(args, deps = {}) {
         if (gate.warning) console.error(`⚠️  ${gate.warning}`);
         if (gate.rootCauseSummary) rootCauseNote = { summary: gate.rootCauseSummary, missing: gate.rootCauseMissing || [] };
         if (gate.gated && !gate.allowed) refusal = gate;
+        // BRO-9330: same follow-ups line as linear-brain.js's Done gate (the summary is this call's comment).
+        if (!refusal) {
+          const fu = require('./lib/follow-ups-line.js').evaluateFollowUps({ existingComments, commentText: body });
+          if (!fu.ok && fu.block) refusal = { gated: true, allowed: false, verdict: 'no-follow-ups', reason: fu.message };
+          else if (!fu.ok) console.error(`⚠️  ${fu.message}`);
+        }
       }
     }
     if (!refusal) {

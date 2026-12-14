@@ -22,6 +22,7 @@
  */
 
 'use strict';
+const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./lib/follow-ups-line.js'); // BRO-9330
 
 const fs = require('fs');
 const path = require('path');
@@ -237,7 +238,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     const stop = closeRunStopReason({ closed, refused, remainingMs: TIME_BUDGET_MS - (Date.now() - startMs), closeTimeoutMs: CLOSE_TIMEOUT_MS });
     if (stop) { count(stop); continue; }
     const comment = buildClosureComment({ candidate, sha: decision.sha, auditGeneratedAt: report.generatedAt });
-    const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', candidate.id, '--state', 'Done', '--comment', comment],
+    const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', candidate.id, '--state', 'Done', '--comment', comment + AUTO_FU],
       { cwd: REPO, encoding: 'utf8', timeout: CLOSE_TIMEOUT_MS });
     if (r.status === 0) {
       closed++;
@@ -299,7 +300,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       }
       sweepAttempts++;
       if (decision.action === 'try-close') {
-        const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', id, '--state', 'Done', '--comment', buildSweepClosureComment()],
+        const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', id, '--state', 'Done', '--comment', buildSweepClosureComment() + AUTO_FU],
           { cwd: REPO, encoding: 'utf8', timeout: CLOSE_TIMEOUT_MS });
         if (r.status === 0) {
           swept++;
@@ -410,7 +411,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         const stop = closeRunStopReason({ closed, refused, remainingMs: TIME_BUDGET_MS - (Date.now() - startMs), closeTimeoutMs: CLOSE_TIMEOUT_MS });
         if (stop) { count(`backlog:${stop}`); continue; }
         const comment = buildBacklogClosureComment({ candidate, sha: decision.sha, sweepGeneratedAt: sweepReport.generatedAt, checkoutSha: sweepReport.checkoutSha });
-        const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', candidate.id, '--state', 'Done', '--comment', comment],
+        const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', candidate.id, '--state', 'Done', '--comment', comment + AUTO_FU],
           { cwd: REPO, encoding: 'utf8', timeout: CLOSE_TIMEOUT_MS });
         if (r.status === 0) {
           closed++;

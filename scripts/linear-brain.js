@@ -648,6 +648,14 @@ async function main(argv = process.argv.slice(2), deps = {}) {
             );
             process.exit(5);
           }
+          // BRO-9330: leftovers ("do the same for X", deferred scope) must be filed as cards before the close.
+          const fu = require('./lib/follow-ups-line.js').evaluateFollowUps({ existingComments, commentText });
+          if (!fu.ok && fu.block && !(issue.state && issue.state.id === target.id)) {
+            console.error(`\n❌ REFUSED (no-follow-ups) — ${issue.identifier} not moved to ${target.name}\n`);
+            console.error(fu.message);
+            process.exit(5);
+          }
+          if (!fu.ok) console.error(`⚠️  ${fu.message}`);
         }
       }
 

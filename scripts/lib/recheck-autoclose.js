@@ -17,6 +17,7 @@
  */
 
 'use strict';
+const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./follow-ups-line.js'); // BRO-9330
 
 const { buildAutoCloseComment } = require('./autonomous-recheck-core.js');
 const { makeVerifyCmdEvidence } = require('./linear-cmd-execution.js');
@@ -62,7 +63,7 @@ async function closeCardAfterPass({ identifier, cmd, sha = null, runUrl = null, 
       }
       return issue;
     };
-    await main(['update', identifier, '--state', 'Done', '--comment', comment], {
+    await main(['update', identifier, '--state', 'Done', '--comment', comment + AUTO_FU], {
       verifyCmdEvidence: makeCachedVerifier({ cmd, sha, fallback: verifyFallback }),
       getIssue: guardedGetIssue,
     });

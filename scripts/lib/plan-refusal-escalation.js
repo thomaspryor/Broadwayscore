@@ -20,6 +20,7 @@
  */
 
 'use strict';
+const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./follow-ups-line.js'); // BRO-9330
 
 const { redactEmails } = require('./pii-scan.js');
 const { startFixConditionKey } = require('./feedback-proposal.js');
@@ -227,7 +228,7 @@ function closeReviewSubmissionCard({ issueNumber, note }, { run } = {}) {
     identifier = parsed.identifier;
   } catch { return { closed: false, reason: 'find failed' }; }
   try {
-    run(['update', identifier, '--state', 'Done', '--comment', note || `GitHub issue #${issueNumber} was closed because the review is live on the site.`]);
+    run(['update', identifier, '--state', 'Done', '--comment', (note || `GitHub issue #${issueNumber} was closed because the review is live on the site.`) + AUTO_FU]);
   } catch (err) {
     return { closed: false, identifier, reason: `update exited ${err && err.status != null ? err.status : 'unknown'}` };
   }

@@ -17,6 +17,7 @@
  */
 
 'use strict';
+const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./lib/follow-ups-line.js'); // BRO-9330
 
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -57,7 +58,7 @@ function readLandings() {
 const CHILD_ENV = { ...process.env }; // snapshot before releaseTracker sets ALERT_LEDGER_PATH
 
 function close(identifier, comment) {
-  const r = spawnSync('node', [path.join(__dirname, 'linear-brain.js'), 'update', identifier, '--state', 'Done', '--comment', comment],
+  const r = spawnSync('node', [path.join(__dirname, 'linear-brain.js'), 'update', identifier, '--state', 'Done', '--comment', comment + AUTO_FU],
     { cwd: REPO, encoding: 'utf8', timeout: 180000, env: CHILD_ENV });
   if (r.status !== 0) console.error(`close failed for ${identifier}: ${(r.stderr || r.stdout || '').trim().split('\n').pop()}`);
   return r.status === 0;
