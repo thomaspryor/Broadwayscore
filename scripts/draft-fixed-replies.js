@@ -175,7 +175,7 @@ async function main() {
       }
       let draft = { ok: false, reason: 'no-reader-email' };
       if (reader.email) {
-        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, repliedSinceIso: issue.created_at });
+        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, repliedSinceIso: issue.created_at, threadWithSubmission: true });
       }
       const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft });
       const subject = threadSubject({ show: reader.show, issueNumber: issue.number });

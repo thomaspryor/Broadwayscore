@@ -32,6 +32,7 @@ const {
   decideBounce, buildBounceComment, MAX_BOUNCES, MAX_BOUNCES_PER_RUN, MAX_REFUSALS_PER_RUN,
   planInReviewSweep, decideSweep, buildSweepBounceComment, buildSweepClosureComment, buildSweepRefusedComment, MAX_SWEEP_PER_RUN,
   planBacklogCandidates, decideBacklogClosure, buildBacklogClosureComment, MAX_BACKLOG_CLOSES_PER_RUN,
+  childFailureReason,
 } = require('./lib/stuck-card-closer.js');
 
 const REPO = path.join(__dirname, '..');
@@ -200,7 +201,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       out.rows.push({ id: candidate.id, state: candidate.state, action: 'bounced' });
     } else {
       count('bounce-failed');
-      const tail = (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ').slice(0, 300);
+      const tail = childFailureReason(r);
       console.error(`bounce-failed for ${candidate.id}: ${tail}`);
       out.rows.push({ id: candidate.id, state: candidate.state, action: 'bounce-failed', reason: tail });
     }
@@ -248,7 +249,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       const why = r.status === 5 ? 'gate-refused' : 'close-failed';
       refused++;
       count(why);
-      const tail = (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ').slice(0, 300);
+      const tail = childFailureReason(r);
       console.error(`${why} for ${candidate.id}: ${tail}`);
       out.rows.push({ id: candidate.id, state: candidate.state, action: why, reason: tail });
       write();
@@ -311,7 +312,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         if (r.status !== 5) {
           // Timeout (status null), crash or Linear error: not a verdict on the card.
           count('sweep:close-failed');
-          const tail = (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ').slice(0, 300);
+          const tail = childFailureReason(r);
           console.error(`sweep close-failed for ${id}: ${tail}`);
           out.rows.push({ id, state: 'In Review', action: 'sweep-close-failed', reason: tail });
           continue;
@@ -338,7 +339,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         out.rows.push({ id, state: 'In Review', action: 'sweep-bounced' });
       } else {
         count('sweep:bounce-failed');
-        const tail = (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ').slice(0, 300);
+        const tail = childFailureReason(r);
         console.error(`sweep bounce-failed for ${id}: ${tail}`);
         out.rows.push({ id, state: 'In Review', action: 'sweep-bounce-failed', reason: tail });
       }
@@ -421,7 +422,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           const why = r.status === 5 ? 'gate-refused' : 'close-failed';
           refused++;
           count(`backlog:${why}`);
-          const tail = (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ').slice(0, 300);
+          const tail = childFailureReason(r);
           console.error(`${why} for ${candidate.id} (backlog sweep): ${tail}`);
           out.rows.push({ id: candidate.id, state, action: `backlog-${why}`, reason: tail });
         }

@@ -628,7 +628,7 @@ function main() {
     const lb = spawnSync('node', [path.join(MAIN, 'scripts', 'linear-brain.js'), 'update', ref, '--comment', comment], { cwd: MAIN, encoding: 'utf8', timeout: 60000 });
     console.error(lb.status === 0
       ? `→ Linear comment posted on ${ref}`
-      : `⚠️  Linear comment NOT posted on ${ref} (exit ${lb.status}): ${String(lb.stderr || lb.stdout || '').trim().split('\n').slice(-2).join(' ')} — the ledger row is the source of truth; re-post by hand if you want it on the card.`);
+      : `⚠️  Linear comment NOT posted on ${ref} (exit ${lb.status}): ${require('./lib/stuck-card-closer.js').childFailureReason(lb)} — the ledger row is the source of truth; re-post by hand if you want it on the card.`);
   }
 
   console.log(core.formatAckLine(ref, decision.row));

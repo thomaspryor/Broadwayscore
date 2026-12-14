@@ -600,6 +600,8 @@ async function main() {
         // Hard rule: owner drafts only, whatever FEEDBACK_AUTO_REPLY_KINDS says.
         env: { ...process.env, FEEDBACK_AUTO_REPLY_KINDS: '' },
         transport: makeResendTransport(process.env.RESEND_API_KEY),
+        // BRO-9302: the reply also goes in Gmail Drafts, in the reader's Formspree thread.
+        gmailDraft: require('./lib/gmail-draft.js').createGmailDraft,
       });
       for (const d of drafts) console.log(`  live-request draft ${d.key}: ${d.status}${d.reason ? ` (${d.reason})` : ''}`);
     } catch (err) {

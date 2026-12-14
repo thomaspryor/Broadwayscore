@@ -41,10 +41,13 @@ async function main() {
       reader,
       originalMessage: reader.message,
       transport,
+      // BRO-9302: also a Gmail draft in the reader's Formspree thread (never on a dry run).
+      // Runs right after the report, so the newest Formspree email for this address is the one.
+      gmailDraft: dryRun ? null : require('./lib/gmail-draft.js').createGmailDraft,
     });
     // Only a "fixed" draft retires the issue: an acknowledgement must not stop
     // the later "it's fixed" draft when someone closes the bug by hand.
-    if (res.sent && !dryRun && type === 'fixed') {
+    if ((res.sent || res.reason === 'already-replied') && !dryRun && type === 'fixed') {
       if (!(await markReplyDrafted(process.env.ISSUE_NUMBER, { token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN }))) {
         console.log('WARN: could not label the issue reply-drafted');
       }

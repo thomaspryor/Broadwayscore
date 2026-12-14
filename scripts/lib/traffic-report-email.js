@@ -316,7 +316,12 @@ async function renderCharts(charts, opts = {}) {
  *   when given it is the email body and the full report is only attached.
  *   Without it the top of the full report is used (older artifacts).
  */
-async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, dashboardUrl, accountsPath, accountsUrl, socialPath, runUrl, dryRun = false, to } = {}) {
+/**
+ * @param extrasPath       weekly-extras.json (BRO-9305): Google search, ticket commission, calendar
+ * @param competitorsPath  competitor-watch report.json (BRO-9031), moved here from the retired growth brief
+ * @param subjectPrefix    e.g. "[Preview] " for a test send
+ */
+async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, dashboardUrl, accountsPath, accountsUrl, socialPath, extrasPath, competitorsPath, subjectPrefix = '', runUrl, dryRun = false, to } = {}) {
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
   const OWNER_EMAIL = to || process.env.OWNER_EMAIL;
   if (!RESEND_API_KEY || !OWNER_EMAIL) return { sent: false, reason: 'RESEND_API_KEY or OWNER_EMAIL not set' };
@@ -348,7 +353,12 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   }
   const accounts = loadAccountsSection(accountsPath, accountsUrl);
   const social = loadSocialSection(socialPath);
-  const html = require('./email-type-floor.js').enforceTypeFloor(buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social }));
+  const X = require('./weekly-extras');
+  const extras = X.loadExtras(extrasPath);
+  if (extras) { body = X.insertExtras(body, extras); tiles = X.mergeTiles(tiles, extras); }
+  const competitors = require('./competitor-watch-section').loadCompetitorSection(competitorsPath);
+  subject = `${subjectPrefix}${subject}`;
+  const html = require('./email-type-floor.js').enforceTypeFloor(buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors }));
   if (dryRun) {
     console.log(`[email] DRY RUN — would send "${subject}" to ${OWNER_EMAIL} (${html.length} bytes HTML, ${tiles ? tiles.length : 0} tiles, ${charts.images.length} charts, ${md.length} bytes attachment)`);
     return { sent: false, reason: 'dry-run', subject, html, attachments: charts.attachments };

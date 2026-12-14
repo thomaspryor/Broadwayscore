@@ -12,8 +12,9 @@
  * can prove a draft never addresses the reader without touching the network.
  */
 
-// Owner 2026-12-11 (BRO-9186): sign off as plain "Tom", no brand line.
-const SIGNATURE = 'Tom';
+// Owner voice (BRO-9186, BRO-9302): sign "Tom", first name only, "I" never
+// "we", no trademark sign. The rules and the checker live in reader-voice.js.
+const { SIGNATURE, greeting: greetingFor, firstName } = require('./reader-voice');
 const { READER_REPLY_CLOSING_LINE: CLOSING_LINE } = require('./reader-reply-closing');
 const FROM = 'Tom at Broadway Scorecard <updates@broadwayscorecard.com>';
 const DRAFT_FROM = 'Broadway Scorecard Drafts <updates@broadwayscorecard.com>';
@@ -38,10 +39,6 @@ function parseAutoKinds(env) {
 function decideReplyMode(kind, env = process.env) {
   if (!kind) return 'draft';
   return parseAutoKinds(env).has(String(kind).trim().toLowerCase()) ? 'auto' : 'draft';
-}
-
-function greetingFor(name) {
-  return name && name !== 'Anonymous' ? `Hi ${name},` : 'Hi there,';
 }
 
 /**
@@ -73,7 +70,7 @@ function buildReplyText(type, name, show, opts = {}) {
       body = `${hi}\n\nThanks for asking about${show ? ` ${show}` : ' that show'}. The show is on the site now.${link}`;
       break;
     case 'praise':
-      subject = name && name !== 'Anonymous' ? `Thanks ${name}!` : 'Thank you!';
+      subject = firstName(name) ? `Thanks ${firstName(name)}!` : 'Thank you!';
       body = `${hi}\n\nThank you. Your kind words made my day. I’m glad the site is useful to you.`;
       break;
     case 'content':
@@ -81,7 +78,7 @@ function buildReplyText(type, name, show, opts = {}) {
       body = `${hi}\n\nThanks for writing in${about}. Requests like this are how I find gaps in the site, and I'll take a look at adding it.`;
       break;
     case 'feature':
-      subject = name && name !== 'Anonymous' ? `Thanks ${name}!` : 'Thanks for the idea!';
+      subject = firstName(name) ? `Thanks ${firstName(name)}!` : 'Thanks for the idea!';
       body = `${hi}\n\nThanks so much for sharing that idea. I've added it to my list. It really helps to hear what people want to see.`;
       break;
     default: // 'acknowledged'
@@ -109,23 +106,28 @@ function buildMailtoLink(to, subject, text) {
  * reader so a plain Reply also lands on the right person.
  * @param {{reader: {name?: string, email: string, show?: string}, reply: {subject: string, text: string}, originalMessage?: string}} p
  */
-function buildOwnerDraftEmail({ reader, reply, originalMessage }) {
+function buildOwnerDraftEmail({ reader, reply, originalMessage, gmail = null }) {
   const who = reader.name && reader.name !== 'Anonymous' ? reader.name : 'reader';
   const subject = `Draft reply: ${who}${reader.show ? ` (${reader.show})` : ''}`;
   const mailto = buildMailtoLink(reader.email, reply.subject, reply.text);
+  // BRO-9302: when the reply is already a Gmail draft (in the thread with the
+  // reader's Formspree message when found), say so and drop the mailto button.
+  const inGmail = !!(gmail && gmail.ok);
+  const lead = inGmail
+    ? `A reply to ${reader.email} is waiting in your Gmail Drafts${gmail.threaded ? ', in the thread with their original message' : ''}. Nothing has been sent. Read it, edit if you like, and press Send.`
+    : 'Nothing has been sent to the reader. Review the wording, then send it yourself.';
   const quoted = originalMessage
     ? String(originalMessage).split('\n').map((l) => `> ${l}`).join('\n')
     : '(no original message on file)';
 
   const text = [
-    'Nothing has been sent to the reader. Review the wording, then send it yourself.',
+    lead,
     '',
     `To: ${reader.email}`,
     `Subject: ${reply.subject}`,
     '',
     reply.text,
-    '',
-    `Open as email: ${mailto}`,
+    ...(inGmail ? [] : ['', `Open as email: ${mailto}`]),
     '',
     'Their original message:',
     quoted,
@@ -134,13 +136,13 @@ function buildOwnerDraftEmail({ reader, reply, originalMessage }) {
   const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#333;">
-<p style="margin:0 0 12px 0;color:#666;">Nothing has been sent to the reader. Review the wording, then send it yourself.</p>
+<p style="margin:0 0 12px 0;color:#666;">${escapeHtml(lead)}</p>
 <p style="margin:0;"><strong>To:</strong> ${escapeHtml(reader.email)}</p>
 <p style="margin:0 0 12px 0;"><strong>Subject:</strong> ${escapeHtml(reply.subject)}</p>
 <div style="border-left:3px solid #ddd;padding-left:12px;margin:0 0 16px 0;">
 ${plainTextToHtml(reply.text)}
 </div>
-<p style="margin:0 0 20px 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#222;color:#fff;border-radius:6px;text-decoration:none;">Open as email</a></p>
+${inGmail ? '' : `<p style="margin:0 0 20px 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#222;color:#fff;border-radius:6px;text-decoration:none;">Open as email</a></p>`}
 <p style="margin:0 0 4px 0;color:#666;">Their original message:</p>
 <div style="color:#555;border-left:3px solid #eee;padding-left:12px;">
 ${plainTextToHtml(quoted.replace(/^> /gm, ''))}
@@ -161,9 +163,12 @@ ${plainTextToHtml(quoted.replace(/^> /gm, ''))}
  * @param {string} [p.url]    live show page link for the reply text
  * @param {object} [p.env]
  * @param {(payload: object) => Promise<any>} p.transport  posts one Resend email payload
+ * @param {(p: {to: string, subject: string, text: string, repliedSinceIso: string|null, threadWithSubmission: boolean}) => Promise<object>} [p.gmailDraft]
+ *   createGmailDraft: also puts the reply in the owner's Gmail Drafts, in the reader's Formspree thread (BRO-9302)
+ * @param {string} [p.submittedAt] when the reader wrote in, to find that thread
  * @returns {Promise<{mode: 'auto'|'draft', sent: boolean, reason?: string, recipient?: 'reader'|'owner'}>}
  */
-async function sendReplyOrDraft({ kind, type, reader, originalMessage, url, env = process.env, transport }) {
+async function sendReplyOrDraft({ kind, type, reader, originalMessage, url, env = process.env, transport, gmailDraft = null, submittedAt = null, skipIfAnswered = true }) {
   if (!reader || !reader.email) return { mode: 'draft', sent: false, reason: 'no-reader-email' };
   const mode = decideReplyMode(kind, env);
   const reply = buildReplyText(type, reader.name, reader.show, { url });
@@ -185,7 +190,15 @@ async function sendReplyOrDraft({ kind, type, reader, originalMessage, url, env 
     // Never fall back to the reader: no owner address means no email at all.
     return { mode, sent: false, reason: 'no-owner-email' };
   }
-  const draft = buildOwnerDraftEmail({ reader, reply, originalMessage });
+  let gmail = null;
+  if (gmailDraft) {
+    gmail = await gmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, repliedSinceIso: submittedAt, threadWithSubmission: true, skipIfAnswered }).catch((e) => ({ ok: false, reason: e.message }));
+    // He already answered this reader in their thread: no draft, no email.
+    if (gmail && gmail.alreadyReplied) return { mode, sent: false, reason: 'already-replied' };
+    // A broken Gmail grant must show in the run log; the owner email then carries the reply text.
+    if (gmail && !gmail.ok && gmail.reason !== 'disabled') console.log(`WARN: no Gmail draft for this reply (${gmail.reason})`);
+  }
+  const draft = buildOwnerDraftEmail({ reader, reply, originalMessage, gmail });
   await transport({
     from: DRAFT_FROM,
     reply_to: reader.email,
@@ -238,7 +251,7 @@ function markReplyDrafted(issueNumber, { token, repo = 'thomaspryor/Broadwayscor
  * @param {{lookupReader: (submissionId: string) => ({name?: string, email?: string, show?: string, message?: string}|null), transport: Function, env?: object, now?: () => string}} deps
  * @returns {Promise<Array<{key: string, status: 'drafted'|'skipped'|'failed', reason?: string}>>}
  */
-async function draftLiveRequestReplies(nowLive, { lookupReader, transport, env = process.env, now = () => new Date().toISOString() }) {
+async function draftLiveRequestReplies(nowLive, { lookupReader, transport, gmailDraft = null, env = process.env, now = () => new Date().toISOString() }) {
   const out = [];
   for (const r of nowLive || []) {
     const entry = r && r.entry;
@@ -256,7 +269,18 @@ async function draftLiveRequestReplies(nowLive, { lookupReader, transport, env =
         url: r.url,
         env,
         transport,
+        gmailDraft,
+        submittedAt: entry.requestedAt || null,
+        // The "it's live now" note follows the acknowledgement he may already
+        // have sent from its draft; that answer must not suppress this one.
+        skipIfAnswered: false,
       });
+      if (!res.sent && res.reason === 'already-replied') {
+        entry.replyDraftedAt = now();
+        delete entry.replyDraftRetry;
+        out.push({ key, status: 'skipped', reason: res.reason });
+        continue;
+      }
       if (!res.sent) {
         if (res.reason === 'no-owner-email') entry.replyDraftRetry = true;
         out.push({ key, status: 'skipped', reason: res.reason });

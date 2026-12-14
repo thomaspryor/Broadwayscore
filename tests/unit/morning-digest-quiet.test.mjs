@@ -324,9 +324,10 @@ test('the attachment note and its not-attached twin both exist, and the body cla
   assert.ok(!/<p[^>]*><\/p>/.test(none.body), 'no empty paragraph when there is nothing to point at');
 });
 
-test('Stuck tile: the glance points at the attachment, the in-report copy points at the table below', () => {
+test('Stuck tile: the glance says what the cards are (BRO-9301), the in-report copy points at the table below', () => {
   const { tilesFor } = require('../../scripts/lib/board-summary.js');
   const m = { waiting: 0, stuckCards: 1, daily: null, lanes: {}, cost: {} };
-  assert.match(tilesFor(m, { startedIdle: 7, compact: true })[2][2], /attached report/);
+  // BRO-9301: the owner could not place "(the attached report lists them)".
+  assert.match(tilesFor(m, { startedIdle: 7, compact: true })[2][2], /worker started/);
   assert.match(tilesFor(m, { startedIdle: 7 })[2][2], /row below/);
 });

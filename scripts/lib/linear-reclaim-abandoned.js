@@ -55,12 +55,27 @@
 
 'use strict';
 
-const { ABANDONED_AFTER_DAYS } = require('./land-stranded-refs.js');
+const { ABANDONED_AFTER_DAYS, decideStrandedRef } = require('./land-stranded-refs.js');
 const { isRealInReview, hasOwnerMarker } = require('./in-review-backlog.js');
 
 const HOUR_MS = 60 * 60 * 1000;
 const RECLAIM_IDLE_MS = 48 * HOUR_MS;
 const LIVE_LAND_REF_MS = ABANDONED_AFTER_DAYS * 24 * HOUR_MS;
+// BRO-9301: a land/ ref whose current tip never got a Land run is not live work.
+// Nothing retries it (the stranded pass only escalates it), so it holds the card
+// for a day, not ABANDONED_AFTER_DAYS. BRO-8890/BRO-8237 sat In Progress with no
+// worker for 3-7 days behind refs like that.
+const NO_RUN_LIVE_MS = 24 * HOUR_MS;
+
+/**
+ * Did the ref's current tip never get a Land run? One rule with the stranded-ref
+ * pass (decideStrandedRef's 'no-run-for-tip'): the no-run grace, an older tip's run
+ * still in flight and an unknown tip age all answer false, so they keep the long window.
+ * @param {{tip:string, latestRun:?object, tipCommittedAt:?string, nowMs:number}} p
+ */
+function tipNeverRan({ tip, latestRun, tipCommittedAt, nowMs }) {
+  return decideStrandedRef({ tip, latestRun, tipCommittedAt, jobs: null, now: nowMs }).reason === 'no-run-for-tip';
+}
 const MAX_RECLAIMS = 2;
 // BRO-6864: a `blocked` report keeps a card In Progress (a worker would hit the same
 // blocker), but a blocker nobody has touched for this long is stale. The card goes to
@@ -150,8 +165,9 @@ function reclaimCount(comments) {
  * @param {object} p
  * @param {object} p.issue - fresh card: state, updatedAt, title, description
  * @param {Array<{body:string, createdAt:string}>} p.comments - the card's comments (up to COMMENT_CAP)
- * @param {Array<{ref:string, lastActivityAt:?string}>} p.landRefs - land/ refs naming this card;
- *   lastActivityAt is the latest Land run's update time, or the tip's commit date with no run, null if unknown
+ * @param {Array<{ref:string, lastActivityAt:?string, noRunForTip?:boolean}>} p.landRefs - land/ refs naming this card;
+ *   lastActivityAt is the latest Land run's update time, or the tip's commit date with no run, null if unknown;
+ *   noRunForTip (tipNeverRan) shortens the live window to NO_RUN_LIVE_MS
  * @param {number} p.nowMs
  * @param {number} [p.idleMs] - idle window (default RECLAIM_IDLE_MS; the stalled-session sweep passes 12h)
  * @returns {{action:'skip', reason:string} | {action:'todo'|'backlog', reclaims:number, staleRefs:string[], idleHours:number}}
@@ -175,7 +191,7 @@ function reclaimDecision({ issue, comments, landRefs, nowMs, idleMs = RECLAIM_ID
   const refs = Array.isArray(landRefs) ? landRefs : [];
   const live = refs.filter((r) => {
     const ms = Date.parse(r && r.lastActivityAt);
-    return !Number.isFinite(ms) || nowMs - ms < LIVE_LAND_REF_MS;
+    return !Number.isFinite(ms) || nowMs - ms < (r.noRunForTip === true ? NO_RUN_LIVE_MS : LIVE_LAND_REF_MS);
   });
   if (live.length) return { action: 'skip', reason: 'live-land-ref' };
   const reclaims = reclaimCount(list);
@@ -214,7 +230,7 @@ function buildReclaimComment({ action, reclaims, staleRefs, idleHours, priorStat
 }
 
 module.exports = {
-  latestSessionReportStatus, RECLAIM_IDLE_MS, LIVE_LAND_REF_MS, MAX_RECLAIMS, STALE_BLOCKED_MS, MAX_PER_RUN, COMMENT_CAP, RECLAIM_MARKER,
+  latestSessionReportStatus, RECLAIM_IDLE_MS, LIVE_LAND_REF_MS, NO_RUN_LIVE_MS, tipNeverRan, MAX_RECLAIMS, STALE_BLOCKED_MS, MAX_PER_RUN, COMMENT_CAP, RECLAIM_MARKER,
   DISPATCH_BLOCKED_WINDOW_MS, OWNER_CARD_RE, NO_RECLAIM_RE, isDispatchTimeBlocked,
   reclaimListSkipReason, findReclaimCandidates, reclaimDecision, buildReclaimComment,
 };

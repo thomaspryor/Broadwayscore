@@ -1,6 +1,7 @@
 'use strict';
 /**
- * Competitors section of the Monday growth brief (BRO-9031). The weekly run of
+ * Competitors section of the Monday traffic email (BRO-9031; the growth brief it
+ * first lived in was retired in BRO-9305). The weekly run of
  * scripts/competitor-watch.js writes report.json; the brief shows only the
  * meaningful changes it found, one line on a quiet week, and one line when the
  * check did not run or failed, so a missing section never reads as "all quiet".

@@ -328,6 +328,10 @@ jobs:
           FIX_ACTION: ${{ steps.fix.outputs.action }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          # BRO-9302: the reader reply also goes in the owner's Gmail Drafts, in the reader's Formspree thread (drafts only, never sends).
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
         run: |
           if [ "$FIX_ACTION" = "fixed" ]; then
             node scripts/send-feedback-reply.js --type=fixed

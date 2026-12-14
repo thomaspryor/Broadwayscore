@@ -4,7 +4,8 @@
  * (seasons 2016-17..2020-21). Subcommands:
  *
  *   report                       per-season averages + missing slots (reads data/)
- *   wos --out=FILE               free WhatsOnStage WP-API match for missing WoS slots
+ *   wos --out=FILE               free WhatsOnStage WP-API match for missing WoS slots, plus every
+ *                                outlet a WOS review round-up links (lib/wos-roundup.js)
  *   guardian --out=FILE          Guardian Content API match for missing guardian slots (needs GUARDIAN_API_KEY)
  *   observer --out=FILE          same API, publication "The Observer", for missing observer slots (BRO-7998)
  *   sitemap --out=FILE           Evening Standard monthly sitemaps match for missing standard slots (free)
@@ -72,7 +73,17 @@ async function cmdWos() {
   const hits = lib.matchWosPosts(rows, rd('data/shows.json').shows, posts);
   const missing = rows.filter(r => r.missing.includes('whatsonstage')).length;
   console.log(`WOS review posts ${posts.length}; shows missing WOS ${missing}; with a matching post ${hits.length}`);
-  if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(hits, null, 1));
+  // Review round-ups (category 69): each lists 5-7 critics with links, so they fill other
+  // outlets' slots too. Merged here so the workflow's existing `wos` step picks them up.
+  // A round-up fetch failure must not cost the review-post hits above: warn and write those.
+  const { fetchWosRoundups } = require('./lib/wos-rest-listings.js');
+  let roundups = [];
+  try { roundups = await fetchWosRoundups({ after: `${from}-09-01`, before: `${to + 1}-10-01` }); } catch (e) { console.log(`::warning::WOS round-ups not fetched (${e.message}); review-post candidates only`); }
+  const fromRoundups = lib.matchRoundups(rows, rd('data/shows.json').shows, roundups);
+  const taken = new Set(hits.map(h => `${h.showId}|${h.slot}`));
+  const extra = fromRoundups.filter(c => !taken.has(`${c.showId}|${c.slot}`));
+  console.log(`WOS round-ups ${roundups.length}; candidate slots ${extra.length} on ${new Set(extra.map(c => c.showId)).size} shows`);
+  if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify([...hits, ...extra], null, 1));
 }
 
 
@@ -250,7 +261,14 @@ async function cmdRun() {
   const slotFilter = arg('slots') ? new Set(arg('slots').split(',')) : null;
   const queue = lib.orderQueue(rows, { slots: slotFilter });
   const cands = new Map();
-  if (arg('candidates')) for (const c of JSON.parse(fs.readFileSync(arg('candidates'), 'utf8'))) cands.set(`${c.showId}|${c.slot}`, c.posts.map(p => p.url));
+  // Several sources can name the same slot (WOS round-up, then the Guardian API appended by the
+  // workflow): keep every URL, in file order, so a dead first link falls through to the next.
+  if (arg('candidates')) {
+    for (const c of JSON.parse(fs.readFileSync(arg('candidates'), 'utf8'))) {
+      const k = `${c.showId}|${c.slot}`;
+      cands.set(k, [...new Set([...(cands.get(k) || []), ...c.posts.map(p => p.url)])]);
+    }
+  }
   const maxCalls = numArg('max-calls', Infinity);
   const dry = flag('dry-run');
   const serp = flag('serp');
@@ -274,30 +292,48 @@ async function cmdRun() {
     if (tally.wouldExceed(0.01)) { stopped = `cap: ${tally.line()}`; results.push({ ...rec, outcome: 'capped' }); continue; }
     if (dry) { results.push({ ...rec, outcome: urls ? 'would-ingest' : 'would-search' }); continue; }
 
-    let found = urls || [];
-    if (!urls) {
-      if (calls >= maxCalls) { stopped = stopped || `max-calls ${maxCalls}`; results.push({ ...rec, outcome: 'capped:max-calls' }); continue; }
-      calls++;
-      const { discoverCorrectUrl } = require('./lib/url-discovery');
-      const { looksLikeReview } = require('./collect-outlet-reviews.js');
-      try {
-        const res = await discoverCorrectUrl({ showId: q.showId, outletId: m.outletId, outlet: m.slot, criticName: null, url: null },
-          process.env.SCRAPINGBEE_API_KEY || '', { brightDataKey: process.env.BRIGHTDATA_TOKEN || '', dateRange: null, forceHistorical: debug, domainOverride: m.domain, returnMetadata: true, log: debug ? console.log : () => {} });
-        if (res === '__SERP_UNAVAILABLE__') { stopped = 'serp-unavailable'; results.push({ ...rec, outcome: 'serp-unavailable' }); break; }
-        if (!res || typeof res !== 'object') { results.push({ ...rec, outcome: 'no-serp-hit' }); refresh(); await sleep(800); continue; }
-        const host = new URL(res.url).hostname.replace(/^www\./, '');
-        if (!lib.hostMatchesSlot(m, host)) { results.push({ ...rec, outcome: 'wrong-domain', url: res.url }); continue; }
-        if (!looksLikeReview(res.url, res.serpTitle)) { results.push({ ...rec, outcome: 'not-a-review', url: res.url }); continue; }
-        found = [res.url];
-      } catch (e) { results.push({ ...rec, outcome: `serp-error:${String(e.message).slice(0, 80)}` }); continue; }
-    }
-    let done = null;
-    for (const url of found) {
-      refresh();
-      if (tally.wouldExceed(0.01)) { stopped = `cap: ${tally.line()}`; break; }
-      const r = ingest(q.showId, m, url, show);
-      done = { ...rec, url, ...r };
-      if (r.outcome === 'ingested') { tally.recordWritten(1); break; }
+    // Free candidates first (WOS listing, round-up links, Guardian API, sitemap); when none of them
+    // ingests and --serp is on, the slot still gets its site: search, as it did before round-ups.
+    let done = null, heldSeen = false;
+    const tryUrls = (list) => {
+      for (const url of list) {
+        refresh();
+        if (tally.wouldExceed(0.01)) { stopped = `cap: ${tally.line()}`; break; }
+        const r = ingest(q.showId, m, url, show);
+        done = { ...rec, url, ...r };
+        if (/held/.test(String(r.outcome))) heldSeen = true;
+        if (r.outcome === 'ingested') { tally.recordWritten(1); return true; }
+      }
+      return false;
+    };
+    const ok = urls ? tryUrls(urls) : false;
+    // No search when a candidate showed the review is already stored (under a sibling outlet id),
+    // and the spend cap is re-read after the candidates' fetches before a paid search.
+    const held = heldSeen;
+    refresh();
+    if (!ok && !held && serp && m.serp !== false && tally.wouldExceed(0.01)) stopped = stopped || `cap: ${tally.line()}`;
+    if (!ok && !held && serp && m.serp !== false && !(stopped && /^cap/.test(stopped))) {
+      let serpUrl = null, serpOutcome = null;
+      if (calls >= maxCalls) { stopped = stopped || `max-calls ${maxCalls}`; serpOutcome = 'capped:max-calls'; }
+      else {
+        calls++;
+        const { discoverCorrectUrl } = require('./lib/url-discovery');
+        const { looksLikeReview } = require('./collect-outlet-reviews.js');
+        try {
+          const res = await discoverCorrectUrl({ showId: q.showId, outletId: m.outletId, outlet: m.slot, criticName: null, url: null },
+            process.env.SCRAPINGBEE_API_KEY || '', { brightDataKey: process.env.BRIGHTDATA_TOKEN || '', dateRange: null, forceHistorical: debug, domainOverride: m.domain, returnMetadata: true, log: debug ? console.log : () => {} });
+          if (res === '__SERP_UNAVAILABLE__') { stopped = 'serp-unavailable'; results.push(done || { ...rec, outcome: 'serp-unavailable' }); break; }
+          if (!res || typeof res !== 'object') { serpOutcome = 'no-serp-hit'; refresh(); await sleep(800); }
+          else if (!lib.hostMatchesSlot(m, new URL(res.url).hostname.replace(/^www\./, ''))) serpOutcome = 'wrong-domain';
+          else if (!looksLikeReview(res.url, res.serpTitle)) serpOutcome = 'not-a-review';
+          else if (urls && urls.includes(res.url)) serpOutcome = null; // already tried above
+          else serpUrl = res.url;
+          if (serpOutcome && serpOutcome !== 'no-serp-hit') serpOutcome = { outcome: serpOutcome, url: res.url };
+        } catch (e) { serpOutcome = `serp-error:${String(e.message).slice(0, 80)}`; }
+      }
+      if (serpUrl) tryUrls([serpUrl]);
+      // A failed candidate's own outcome is the more useful record; otherwise report the search's.
+      else if (!done && serpOutcome) done = typeof serpOutcome === 'object' ? { ...rec, ...serpOutcome } : { ...rec, outcome: serpOutcome };
     }
     if (!done) { results.push({ ...rec, outcome: 'capped' }); continue; }
     results.push(done);
