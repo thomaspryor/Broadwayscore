@@ -246,9 +246,9 @@ async function main() {
       continue;
     }
 
-    // Verified-only mode drops the confidence filter, but only the figures get checked against a page. A row below
-    // the confidence bar therefore publishes its figures alone: its label, recoupment and notes were never confirmed.
-    if (VERIFIED_ONLY && !meetsConfidenceThreshold(row) && !hasRecoupedClaim(row)) {
+    // Verified-only mode drops the confidence filter, but only the figures get checked against a page, so a low or
+    // self-referenced row publishes its figures alone (gate.figuresOnlyInVerifiedPass).
+    if (VERIFIED_ONLY && gate.figuresOnlyInVerifiedPass(row, MIN_CONFIDENCE)) {
       if (row.capitalization == null && row.weeklyRunningCost == null) {
         const reason = `research confidence ${entry.confidence || 'unknown'} and no capitalization or weekly cost a page could confirm`;
         console.log(`  🚫 "${showId}" — ${reason}; moving to the rejected log`);
@@ -257,7 +257,7 @@ async function main() {
         continue;
       }
       row = { ...row };
-      for (const f of ['designation', 'recouped', 'recoupedDate', 'recoupedSource', 'estimatedRecoupmentPct', 'notes']) delete row[f];
+      for (const f of ['designation', 'recouped', 'recoupedDate', 'recoupedSource', 'estimatedRecoupmentPct', 'notes', '_recoupedClaim']) delete row[f];
     }
 
     // commercial.json is keyed by SLUG (memory: feedback_commercial_slug_keys)

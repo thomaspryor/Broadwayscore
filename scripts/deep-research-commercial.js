@@ -40,7 +40,7 @@ const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextR
 const nowIso = () => new Date().toISOString();
 const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
-const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
+const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim, markSelfReferenced } = require('./lib/commercial-apply-gate');
 const { rejectedClaimSource: rejectedClaimSourceIn, rejectedClaimEvidence, designationOnlyClaim } = require('./lib/commercial-claim-triage');
 const { refuseClearedField } = require('./lib/cleared-field-guard');
 const { loadCommercial, saveCommercial } = require('./lib/commercial-write-guard');
@@ -1066,13 +1066,10 @@ async function main() {
         analysis.sources = normalizeSources(analysis.sources.filter(s => !selfCited.includes(s)));
       }
       // An answer that read or cited our own site may have copied our figures
-      // even where it lists other sources: it is not evidence, so it never
-      // auto-applies and a blind test counts it as contaminated.
+      // even where it lists other sources, so a blind test counts it as contaminated.
       if (selfRefs.length > 0 || analysis._selfCitedDropped) {
-        console.log(`    Self-reference: answer touched broadwayscorecard.com (${selfRefs.length} url(s)); confidence -> low, held for review`);
-        analysis._selfReferenced = selfRefs.length ? selfRefs.slice(0, 5) : true;
-        analysis.confidence = 'low';
-        analysis.requiresHumanReview = true;
+        console.log(`    Self-reference: answer touched broadwayscorecard.com (${selfRefs.length} url(s)); confidence -> low, figures need a page that is not ours`);
+        markSelfReferenced(analysis, selfRefs);
       }
 
       // SAFETY: Never auto-set recouped:true — always flag for review
