@@ -135,12 +135,55 @@ jobs:
 
       # ALWAYS validate before push-core-data (same gate scrape-new-aggregators
       # uses) — a bad backfill must never reach the private repo.
+      # BRO-9340: validate is advisory for the JOB but still a hard gate for the
+      # PUSH. The audit + candidates are already committed above, so an unrelated
+      # show's validation error (BRO-9317, the-full-monty-regional-2027 title)
+      # must not turn the whole run red and hide that output. continue-on-error
+      # keeps the job green; the push below is gated on the validate outcome
+      # (belt-and-braces with validate-data.js's .skip-push-core-data sentinel),
+      # and the alert step after it reports a persistent failure to the digest.
       - name: Validate core data
+        id: validate
         if: inputs.dry_run != true
+        continue-on-error: true
         run: node scripts/validate-data.js
 
+      # notify-failure with severity 'warning' never alerts (it only acts on
+      # 'critical'), and this run is green, so check-cron-health cannot see it
+      # either. routeAlert(digest) is the supported path: it lands in the daily
+      # digest and self-escalates to a Linear card if the failure persists.
+      - name: Alert on core-data validation failure
+        if: steps.validate.outcome == 'failure'
+        continue-on-error: true
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        run: |
+          echo "::warning::validate-data.js failed; date backfill NOT pushed. Audit candidates and evidence were already committed."
+          echo "> Core-data validation failed: date backfill not pushed (audit output unaffected)." >> "$GITHUB_STEP_SUMMARY"
+          node -e "
+            const {routeAlert}=require('./scripts/lib/owner-alert-router.js');
+            routeAlert({
+              conditionKey:'audit-reverse-discovery:validate-failed',
+              title:'Reverse Discovery Audit: core-data validation failed, date backfill not pushed',
+              description:'validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.',
+              hint:'Open the Validate core data step in the latest Reverse Discovery Audit run, fix the show entry it names.',
+              severity:'warning',
+              disposition:'digest',
+              cooldownHours:24,
+            }).then(r=>{console.log('routeAlert ->',r.action);process.exit(0);}).catch(e=>{console.error('routeAlert failed:',e.message);process.exit(0);});
+          " || true
+          bash scripts/lib/git-add-existing.sh data/audit/alert-digest-queue.json data/audit/alert-ledger.json data/audit/alert-router-attempts.jsonl
+          if ! git diff --cached --quiet; then
+            git config --local user.email "github-actions[bot]@users.noreply.github.com"
+            git config --local user.name "github-actions[bot]"
+            git commit -m "audit: reverse-discovery validate-failed alert [skip ci]
+
+          Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
       - name: Push core data
-        if: inputs.dry_run != true
+        if: inputs.dry_run != true && steps.validate.outcome == 'success'
         uses: ./.github/actions/push-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
