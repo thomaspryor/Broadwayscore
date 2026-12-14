@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-9321",
+  "planId": "4d6da71f-cf9d-4162-ae23-7c257479a9be",
+  "status": "pending",
+  "createdAt": "2026-12-14T16:04:32.450Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Spring Awakening (Off-Broadway 2026) opened 2026-12-13 at Studio Seaview (BroadwayWorld red carpet article 2026-12-13: 'opens tonight'; review roundup 2026-12-14), not 2026-12-17 as Playbill listed. Correct openingDate and flip status to open. Supersedes plan 1244 (which said Dec 14).",
+    "steps": [
+      "shows.json: spring-awakening-off-broadway-2026.openingDate",
+      "shows.json: spring-awakening-off-broadway-2026.status"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-17",
+        "newValue": "2026-12-13",
+        "description": "shows.json: spring-awakening-off-broadway-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "status",
+        "oldValue": "previews",
+        "newValue": "open",
+        "description": "shows.json: spring-awakening-off-broadway-2026.status"
+      }
+    ]
+  }
+}
