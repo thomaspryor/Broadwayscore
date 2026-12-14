@@ -6,7 +6,7 @@
 // reviewed pan is still notable).
 //
 // Independent paths in, because notability comes from different places
-// (C and D, score-based, are below):
+// (C and D, score-based, and E, Broadway-title revivals, are below):
 //   A) Critics showed up — a major-critic turnout (T1) or broad coverage. This
 //      is what the NYT/Vulture/Variety reviewing an OB show signals.
 //   B) Known property with audience buzz — a recognizable revival/title that
@@ -24,6 +24,8 @@ export interface NotabilitySignals {
   status: string;                 // 'open' | 'previews' | 'closed' | ...
   type?: string;                  // 'musical' | 'play' | 'opera' | ...
   isRevival?: boolean;
+  /** A revival whose title has also had a Broadway production (Path E). */
+  playedBroadway?: boolean;
   tags?: string[];
   /** Tier-1 (NYT/Vulture/Variety etc.) scored review count. */
   t1Count: number;
@@ -63,6 +65,10 @@ export const NOTABILITY_THRESHOLDS = {
   /** Most Path D shows protected at once (best score first), so a run of raves
    *  cannot crowd out the rest of the grid. */
   maxAcclaimedPicks: 4,
+  /** Path E — a revival of a title that played Broadway (owner rule 2026-12-14,
+   *  BRO-9320): a big title is news whatever its score, once the critics have
+   *  turned out for it. */
+  minBroadwayRevivalReviews: 10,
   /** Cap on how many notable OB shows reach the homepage grid. */
   cap: 8,
 } as const;
@@ -97,6 +103,8 @@ export function isHomepageNotable(s: NotabilitySignals): boolean {
   if (isAcclaimedKnownPropertyRevival(s)) return true;
   // Path D — critically acclaimed, whatever the property.
   if (isCriticallyAcclaimed(s)) return true;
+  // Path E — a revival of a Broadway title, whatever its score.
+  if (isBroadwayTitleRevival(s)) return true;
   return false;
 }
 
@@ -112,6 +120,24 @@ export function isCriticallyAcclaimed(s: NotabilitySignals): boolean {
   return (
     s.reviewCount >= NOTABILITY_THRESHOLDS.minAcclaimedReviews &&
     (s.criticScore ?? 0) >= NOTABILITY_THRESHOLDS.minAcclaimedScore
+  );
+}
+
+/**
+ * Path E predicate (owner rule 2026-12-14, BRO-9320): a revival of a title that
+ * has played Broadway (Spring Awakening, A View from the Bridge) is a big show
+ * whatever its score, so it earns a protected slot once 10+ critics reviewed it.
+ * Needs both isRevival and playedBroadway: a title match alone is not enough,
+ * because an unrelated new play can share a Broadway title ("The Heart").
+ */
+export function isBroadwayTitleRevival(s: NotabilitySignals): boolean {
+  if (s.homepageExclude) return false;
+  if (s.status !== 'open' && s.status !== 'previews') return false;
+  if (s.type === 'opera') return false;
+  return (
+    !!s.isRevival &&
+    !!s.playedBroadway &&
+    s.reviewCount >= NOTABILITY_THRESHOLDS.minBroadwayRevivalReviews
   );
 }
 

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   isHomepageNotable,
   isCriticallyAcclaimed,
+  isBroadwayTitleRevival,
   notabilityRank,
   NOTABILITY_THRESHOLDS,
   type NotabilitySignals,
@@ -153,4 +154,22 @@ test('notabilityRank orders critic turnout above coverage above audience', () =>
   const heavyAudienceOnly = base({ t1Count: 1, reviewCount: 7, curatedAudience: 2617 });
   assert.ok(notabilityRank(heavyT1) > notabilityRank(heavyReviews));
   assert.ok(notabilityRank(heavyReviews) > notabilityRank(heavyAudienceOnly));
+});
+
+test('Path E — Spring Awakening (Broadway-title revival, rc=11, cs=59.7) qualifies whatever its score', () => {
+  const sa = base({ type: 'musical', isRevival: true, playedBroadway: true, t1Count: 1, reviewCount: 11, criticScore: 59.7, curatedAudience: 0 });
+  assert.equal(isBroadwayTitleRevival(sa), true);
+  assert.equal(isHomepageNotable(sa), true);
+});
+
+test('Path E — needs 10+ reviews, a revival, and a Broadway title; honours the gates', () => {
+  const ok = { isRevival: true, playedBroadway: true, reviewCount: 10, criticScore: 40 };
+  assert.equal(isBroadwayTitleRevival(base(ok)), true);
+  assert.equal(isBroadwayTitleRevival(base({ ...ok, reviewCount: 9 })), false);
+  // "The Heart": a new play that shares a Broadway title is not a revival.
+  assert.equal(isBroadwayTitleRevival(base({ ...ok, isRevival: false })), false);
+  assert.equal(isBroadwayTitleRevival(base({ ...ok, playedBroadway: false })), false);
+  assert.equal(isBroadwayTitleRevival(base({ ...ok, status: 'closed' })), false);
+  assert.equal(isBroadwayTitleRevival(base({ ...ok, type: 'opera' })), false);
+  assert.equal(isBroadwayTitleRevival(base({ ...ok, homepageExclude: true })), false);
 });
