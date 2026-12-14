@@ -59,7 +59,7 @@ test('deep-research-commercial.js has a --gaps mode that uses the helper', () =>
   assert.match(src, /flags\['gaps'\]/);
   assert.match(src, /missingFigureTargets\(/);
   // A gap target is not stopped by the 3-attempt give-up cap (the 14-day recheck throttles it instead).
-  assert.match(src, /!gapSlugSet\.has\(slug\) && existingEntry && \(existingEntry\.researchAttempts/);
+  assert.match(src, /!gapSlugSet\.has\(slug\) && existingEntry && researchAttemptsExhausted\(existingEntry/);
 });
 
 test('the workflow runs --gaps --queue on its daily schedule', () => {
@@ -94,4 +94,22 @@ test('the workflow redispatch input runs the daily gaps scope', () => {
   assert.match(wf, /^\s+redispatched\s*:\s*$/m);
   assert.match(wf, /inputs\.redispatched \}\}" = "true" \]; then/);
   assert.match(wf, /git-add-existing\.sh data\/commercial-gap-tries\.json/);
+});
+
+test('the 3-attempt research cap is a 30-day window, not a lifetime ban', () => {
+  const { researchAttemptsExhausted, nextResearchAttempts } = require('../../scripts/lib/commercial-gap-targets.js');
+  const recent = { researchAttempts: 3, lastResearchedAt: '2026-12-01T00:00:00Z' };
+  const old = { researchAttempts: 3, lastResearchedAt: '2026-11-10T00:00:00Z' };
+  assert.equal(researchAttemptsExhausted(recent, NOW), true, 'three tries this month: wait');
+  assert.equal(researchAttemptsExhausted(old, NOW), false, 'a month on, a running show is looked at again');
+  assert.equal(researchAttemptsExhausted({ researchAttempts: 2, lastResearchedAt: '2026-12-13T00:00:00Z' }, NOW), false);
+  assert.equal(researchAttemptsExhausted({ researchAttempts: 3 }, NOW), true, 'no date keeps the old cap');
+  assert.equal(nextResearchAttempts(old, NOW), 1, 'a stale window starts over');
+  assert.equal(nextResearchAttempts({ researchAttempts: 2, lastResearchedAt: '2026-12-10T00:00:00Z' }, NOW), 3);
+});
+
+test('the research script uses the window for every cap check', () => {
+  const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/researchAttempts \|\| 0\) >= MAX_RESEARCH_ATTEMPTS/g) || []).length, 0, 'a raw lifetime check is back');
+  assert.ok((src.match(/researchAttemptsExhausted\(/g) || []).length >= 5);
 });

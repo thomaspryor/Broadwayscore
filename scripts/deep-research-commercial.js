@@ -7,7 +7,7 @@
  * commercial-pending-review.json for auto-apply or human review.
  *
  * Lifecycle triggers: pre-opening, 6-month re-research, closing.
- * Max 3 successful research attempts per show (unless --force).
+ * Max 3 research attempts per show within 30 days (unless --force); older attempts stop counting.
  *
  * Usage:
  *   node scripts/deep-research-commercial.js [options]
@@ -36,7 +36,8 @@ const { createRunBudget } = require('./lib/run-budget');
 const { monthToDateSpend, monthlyRunsLeft, readCostLog } = require('./money-research-budget');
 const { MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
-const { missingFigureTargets, GAP_RECHECK_DAYS } = require('./lib/commercial-gap-targets');
+const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts } = require('./lib/commercial-gap-targets');
+const nowIso = () => new Date().toISOString();
 const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
@@ -485,7 +486,7 @@ function getWeekStart() {
 // ---------------------------------------------------------------------------
 function isSixMonthEligible(entry) {
   if (!entry || !entry.lastResearchedAt) return false;
-  if ((entry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) return false;
+  if (researchAttemptsExhausted(entry, nowIso(), MAX_RESEARCH_ATTEMPTS)) return false;
   if (entry.designation && entry.designation !== 'TBD') return false;
 
   const lastResearched = new Date(entry.lastResearchedAt);
@@ -604,7 +605,7 @@ async function main() {
       for (const [k, v] of Object.entries(queue.triggers || {})) queuedTriggers[toSlug(k)] = v;
       queuedSlugs = [...new Set((queue.shows || []).map(toSlug))].filter(slug => {
         const entry = commShows[slug];
-        if (!isLifecycleTrigger(queuedTriggers[slug]) && !FORCE && entry && (entry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
+        if (!isLifecycleTrigger(queuedTriggers[slug]) && !FORCE && entry && researchAttemptsExhausted(entry, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
           console.log(`  Skipping queued ${slug} — max attempts (${entry.researchAttempts}) reached`);
           return false;
         }
@@ -638,7 +639,7 @@ async function main() {
     const tbdSlugs = Object.entries(commShows)
       .filter(([slug, v]) => {
         if (!v || v.designation !== 'TBD') return false;
-        if (!FORCE && (v.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) return false;
+        if (!FORCE && researchAttemptsExhausted(v, nowIso(), MAX_RESEARCH_ATTEMPTS)) return false;
         return isCommercialScope(showBySlug[slug]);
       })
       .map(([k]) => k);
@@ -912,7 +913,7 @@ async function main() {
 
     // Check attempt limit (unless --force)
     const existingEntry = commShows[slug];
-    if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && existingEntry && (existingEntry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
+    if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && existingEntry && researchAttemptsExhausted(existingEntry, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
       console.log(`  ${slug} — max research attempts (${existingEntry.researchAttempts}) reached, skipping`);
       continue;
     }
@@ -927,7 +928,7 @@ async function main() {
 
     const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);
     const priorPending = pendingAtStart[slug];
-    if (isBackfill && !FORCE && !OUT_PATH && priorPending && (priorPending.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
+    if (isBackfill && !FORCE && !OUT_PATH && priorPending && researchAttemptsExhausted(priorPending, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
       console.log(`  ${slug} — max backfill research attempts (${priorPending.researchAttempts}) reached, skipping`);
       continue;
     }
@@ -1171,7 +1172,7 @@ async function main() {
         if (FORCE) {
           entry.researchAttempts = 1; // Reset on force
         } else {
-          entry.researchAttempts = (entry.researchAttempts || 0) + 1;
+          entry.researchAttempts = nextResearchAttempts(entry, nowIso());
         }
         entry.lastResearchedAt = new Date().toISOString();
         entry.researchTrigger = trigger;

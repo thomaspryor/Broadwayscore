@@ -44,4 +44,25 @@ function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = G
   return out.map(({ slug, missing }) => ({ slug, missing }));
 }
 
-module.exports = { missingFigureTargets, GAP_RECHECK_DAYS };
+// The 3-attempt cap stops a show being re-researched over and over in one stretch, not forever: attempts older than
+// this many days no longer count. A lifetime cap had stopped 45 of 47 TBD shows for good (Dec 2026), so a recoupment,
+// closing or cost report after their third try was never looked for, and the 6-month re-research never fired.
+const RESEARCH_ATTEMPT_WINDOW_DAYS = 30;
+const MAX_RESEARCH_ATTEMPTS = 3;
+
+/** Whether this show's research attempts are used up for now. Pure. */
+function researchAttemptsExhausted(entry, nowIso, max = MAX_RESEARCH_ATTEMPTS, windowDays = RESEARCH_ATTEMPT_WINDOW_DAYS) {
+  if (!entry || (entry.researchAttempts || 0) < max) return false;
+  const last = Date.parse(entry.lastResearchedAt || '');
+  if (!Number.isFinite(last)) return true; // a maxed count with no date: keep the old behaviour
+  return Date.parse(nowIso) - last < windowDays * 86400000;
+}
+
+/** The attempt count to store after a research pass starting now: a stale window starts over at 1. Pure. */
+function nextResearchAttempts(entry, nowIso, windowDays = RESEARCH_ATTEMPT_WINDOW_DAYS) {
+  const last = Date.parse((entry && entry.lastResearchedAt) || '');
+  const stale = Number.isFinite(last) && Date.parse(nowIso) - last >= windowDays * 86400000;
+  return stale ? 1 : ((entry && entry.researchAttempts) || 0) + 1;
+}
+
+module.exports = { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, RESEARCH_ATTEMPT_WINDOW_DAYS, MAX_RESEARCH_ATTEMPTS };
