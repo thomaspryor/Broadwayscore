@@ -992,7 +992,37 @@ export function checkReviewCoverage({ command, cwd, targets, env = process.env, 
     }
     const v = rc.landGateDecision({ command, events, gatedLines, budget: rc.GATE_LINE_BUDGET, touchesSrc, env });
     if (root && !seams.noLog) logEvent(root, { event: `review-coverage-${v.decision}`, reason: v.reason, gatedLines, target: (targets.find((t) => t.dst) || {}).dst || null });
-    return v;
+    return { ...v, gatedLines, pending: targets.some((t) => t.push && t.push.headMovedBefore) };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * BRO-9330: the review ran (the land gate allowed on complete coverage) but no pushed commit
+ * carries its Review-Receipt trailer, so land.yml records the landing as receipt=missing and
+ * the card cannot show the review happened. Measured Dec 13-14: 9 project-thread landings
+ * ended this way; recording a verdict and then squashing or re-committing drops the trailer
+ * (review-coverage.mjs --record stamps only the HEAD it saw). Advisory (rule 19).
+ */
+export function receiptMissingWarning({ cov, root, src = 'HEAD', base = 'origin/main', seams = {} }) {
+  try {
+    // A commit made earlier in the same command is not visible yet: nothing to judge.
+    if (!cov || cov.decision !== 'allow' || cov.pending || !/coverage complete/.test(cov.reason || '')) return null;
+    let messages = seams.messages;
+    if (!messages) {
+      const lg = git(root, ['log', '--format=%B%x00', `${base}..${src}`]);
+      if (!ok(lg)) return null; // fail open: an unreadable range is not a missing receipt
+      messages = out(lg).split('\0');
+    }
+    // This target's own size (one push can name several refs); the shared verdict's max otherwise.
+    let gatedLines = cov.gatedLines || 0;
+    if (!seams.messages && rc) { const st = rc.gatedDiffStats(root, base, src); if (!st.error) gatedLines = st.totalLines; }
+    const { evaluateReceipt } = require('./review-receipt.js');
+    const r = evaluateReceipt({ gatedLines, messages });
+    if (r.status !== 'missing' && r.status !== 'malformed') return null;
+    return 'the review ran, but no pushed commit carries its Review-Receipt (squashing or re-committing after `review-coverage.mjs --record` drops it), '
+      + 'so this landing will be recorded as unreviewed. Run `node scripts/lib/review-coverage.mjs --record` again (it stamps HEAD, message only), then push. (BRO-9330, advisory)';
   } catch {
     return null;
   }
@@ -1459,6 +1489,8 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
     if (lw) v.warnings = [...(v.warnings || []), lw];
     logEvent(root, { event: v.decision, newFileGuards: nf.status, fastTests: ft.status, fastTestsSecs: ft.secs ?? null, liveDataLane: ld.status, liveDataLaneReason: ld.reason || null, target: t.dst, rebase: v.detail.rebase?.status, tests: v.detail.tests?.status, botOwned: v.detail.botOwned?.status, staleRevert: v.detail.staleRevert?.status, pendingPlans: v.detail.pendingPlans?.status, fetch: v.detail.fetch || null, skipReason: v.detail.rebase?.reason || null, localCheck: lc.status, skipCi: skipCi.status, mergesCarrying: v.detail.merges?.carrying?.length ?? null });
     if (v.decision !== 'block') {
+      const rcw = (seams.receiptMissingWarning || receiptMissingWarning)({ cov, root, src: t.src || 'HEAD', base });
+      if (rcw) v.warnings = [...(v.warnings || []), rcw];
       const cw = coordinatorWarnings({ root, src: t.src || 'HEAD', target: t.dst, seams });
       if (cw.length) v.warnings = [...(v.warnings || []), ...cw];
       if (lc.warning) v.warnings = [...(v.warnings || []), lc.warning];

@@ -545,6 +545,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           });
           if (lvWarn) console.error(`⚠️  recheck-level (advisory) — ${issue.identifier}: ${lvWarn}`);
         } catch { /* advisory only */ }
+        // BRO-9330 (advisory): which of this card's landings carried a review receipt.
+        try {
+          const CL = require('./lib/card-landings.js');
+          const note = CL.landingReceiptNote(issue.identifier, CL.readLandings());
+          if (note) console.error(note.warn ? `⚠️  ${note.text}` : `ℹ️  ${note.text}`);
+        } catch { /* advisory only */ }
         // BRO-9290 (advisory, never blocks): work finished here can settle an ask to the owner that sits on
         // ANOTHER card (BRO-9222 did BRO-8284's ask and nobody closed it, so the owner was asked again).
         if (process.env.ASK_SETTLED_ADVISORY_DISABLED !== '1') {
