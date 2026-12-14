@@ -511,6 +511,10 @@
     "audit-archive-timestamp-dates.js": {
       "bucket": "b",
       "reason": "BRO-9173 advisory sweep for publish dates taken from an archive capture of a non-review page; needs the private review-texts corpus, run by hand. Guard logic is covered by scripts/lib/archive-date-guard.test.js, which CI runs."
+    },
+    "audit-closing-date-claims.js": {
+      "bucket": "b",
+      "reason": "BRO-9171 advisory closing-date blind-spot audit (sourced later closing dates not on the site; ambiguousAllowlist rows unverified 90+ days). Run by hand until the daily money workflow wires it (that workflow needs its CLAUDE.md section 18 review). Logic is covered by tests/unit/money-schedules.test.mjs."
     }
   }
 }
