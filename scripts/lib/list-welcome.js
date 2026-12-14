@@ -22,7 +22,8 @@ const { firstName: readerFirstName, voiceProblems } = require('./reader-voice');
 const { isFakeEmail } = require('../../src/lib/email-typo');
 
 // null = off. Set to an ISO time to switch on (sign-ups from then on only).
-const LIST_WELCOME_SEND_FROM = null;
+// Tom chose new sign-ups only (Dec 14 2026): nobody who joined before this gets it.
+const LIST_WELCOME_SEND_FROM = '2026-12-14T15:30:00Z';
 // A sign-up older than this is never welcomed, even if a sync was missed.
 const MAX_SIGNUP_AGE_HOURS = 72;
 const PER_RUN_CAP = 50;
