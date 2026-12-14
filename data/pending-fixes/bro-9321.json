@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9321",
   "planId": "4d6da71f-cf9d-4162-ae23-7c257479a9be",
-  "status": "pending",
+  "status": "superseded",
   "createdAt": "2026-12-14T16:04:32.450Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,8 @@
         "description": "shows.json: spring-awakening-off-broadway-2026.status"
       }
     ]
-  }
+  },
+  "supersededBy": "bro-9320",
+  "supersededAt": "2026-12-14T16:15:26Z",
+  "supersededReason": "Duplicate of bro-9320 (same openingDate 2026-12-13 + status open edit, written first by BRO-9320 session). Never apply both."
 }
