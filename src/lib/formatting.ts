@@ -9,10 +9,11 @@ export type SortDirection = 'asc' | 'desc';
 export function replaceEmDashes<T extends string | null | undefined>(text: T): T {
   if (!text) return text;
   return text
-    .replace(/(\d)\s*\u2014\s*(\d)/g, '$1-$2')
-    .replace(/\s*\u2014\s*(?=[.!?,;:)]|$)/gm, '')
-    .replace(/^\s*\u2014\s*/gm, '')
-    .replace(/,?\s*\u2014\s*/g, ', ') as T;
+    .replace(/(\d)\u2014(\d)/g, '$1-$2')
+    .replace(/[ \t]*\u2014[ \t]*(?=[.!?,;:)\]"'\u201D\u2019]|$)/gm, '')
+    .replace(/^[ \t]*\u2014[ \t]*/gm, '')
+    .replace(/([.!?;:])[ \t]*\u2014[ \t]*/g, '$1 ')
+    .replace(/,?[ \t]*\u2014[ \t]*/g, ', ') as T;
 }
 
 /** Reader-ready plain prose from LLM/press-copy fields: no inline markdown, no em dashes. */

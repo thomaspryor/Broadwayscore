@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stripInlineMarkdown, replaceEmDashes, toPlainProse } from '../../src/lib/formatting';
+import emDash from '../fixtures/em-dash-cases.json';
 
 test('strips single-asterisk emphasis (the *Gloria* bug)', () => {
   assert.equal(
@@ -46,6 +47,8 @@ test('emphasis does not span newlines (footnote asterisks on separate lines)', (
 });
 
 test('replaceEmDashes / toPlainProse: no em dashes in reader-facing prose', () => {
+  // Same case table as scripts/lib/strip-inline-markdown.test.js, so the two copies stay equal.
+  for (const [input, want] of emDash.cases) assert.equal(replaceEmDashes(input), want, input);
   assert.equal(replaceEmDashes('A warm show \u2014 if a slight one.'), 'A warm show, if a slight one.');
   assert.equal(replaceEmDashes('Runs 2\u20143 hours'), 'Runs 2-3 hours');
   assert.equal(replaceEmDashes('A triumph \u2014.'), 'A triumph.');

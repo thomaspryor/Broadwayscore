@@ -39,17 +39,7 @@ test('writer and direct readers of critic-consensus.json call the strip', () => 
 
 // Tom's no-em-dash rule for reader-facing text (Dec 14 2026): the generators
 // are told not to write them, and every reader cleans what is already stored.
-const EM_DASH_CASES = [
-  ['A warm show \u2014 if a slight one.', 'A warm show, if a slight one.'],
-  ['Funny\u2014and moving.', 'Funny, and moving.'],
-  ['Songs, \u2014 dances', 'Songs, dances'],
-  ['Runs 2\u20143 hours', 'Runs 2-3 hours'],
-  ['A triumph \u2014.', 'A triumph.'],
-  ['Bold \u2014 brash \u2014 loud', 'Bold, brash, loud'],
-  ['\u2014 Opening line', 'Opening line'],
-  ['Ends with a dash \u2014', 'Ends with a dash'],
-  ['No dash here.', 'No dash here.'],
-];
+const EM_DASH_CASES = require('../../tests/fixtures/em-dash-cases.json').cases;
 
 test('replaceEmDashes turns em dashes into plain punctuation', () => {
   for (const [input, want] of EM_DASH_CASES) assert.strictEqual(replaceEmDashes(input), want, input);
