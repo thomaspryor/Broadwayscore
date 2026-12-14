@@ -52,8 +52,8 @@ async function gget(token, url) {
     try { const j = await res.json(); const e = j.error || {}; reason = [e.status, e.errors && e.errors[0] && e.errors[0].reason].filter((x) => /^[A-Za-z_]+$/.test(x || '')).join(' '); } catch { /* no body */ }
     const call = url.replace(API, '').split('?')[0].replace(/\/[\w-]{10,}/g, '/:id').replace(/^\//, '').replace(/\//g, '.');
     const retry = res.status === 429 || res.status >= 500 || /rateLimit/i.test(reason);
-    if (!retry || attempt >= 3) throw new Error(`gmail ${res.status} ${call}${reason ? ` ${reason}` : ''}`);
-    await new Promise((r) => setTimeout(r, 2000 * attempt));
+    if (!retry || attempt >= 5) throw new Error(`gmail ${res.status} ${call}${reason ? ` ${reason}` : ''}`);
+    await new Promise((r) => setTimeout(r, 5000 * 2 ** (attempt - 1))); // Gmail's per-user rate limit needs seconds, not ms
   }
 }
 
@@ -263,10 +263,10 @@ async function fileCards(groups, prior) {
 
 const age = (ms) => { const h = Math.round((Date.now() - ms) / 3600e3); return h < 48 ? `${h} hours` : `${Math.round(h / 24)} days`; };
 
-async function sendNote({ prior, filed, waiting, drafts, checked, unjudged, capped }) {
+async function sendNote({ prior, filed, waiting, drafts, checked, unjudged, capped, inboxChecked }) {
   const fixed = prior.filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3).map((i) => R.fixedLine(i.title));
   const note = R.ownerNote({
-    checked, unjudged, capped,
+    checked, unjudged, capped, inboxChecked,
     found: filed.map((f) => R.foundLine(f.group)),
     fixed,
     waiting: waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) })),
@@ -302,7 +302,14 @@ async function main() {
 
   const automated = await automatedEmails(tok.token);
   const drafts = await readerDrafts(tok.token, ownerAddrs);
-  const threads = await inboxThreads(tok.token);
+  // The unanswered-mail check is a bonus: if Gmail refuses it, the email review still runs and the note says so.
+  let threads = [];
+  let inboxChecked = true;
+  try { threads = await inboxThreads(tok.token); } catch (err) {
+    inboxChecked = false;
+    const m = String((err && err.message) || '');
+    log(`inbox threads not read: ${/^gmail \d+ [\w.:]+(?: [A-Za-z_]+)*$/.test(m) ? m : (err && err.name) || 'error'}`);
+  }
   log(`read ${automated.length} automated emails, ${drafts.length} reply drafts, ${threads.length} inbox threads${stats.capped.length ? `; capped: ${stats.capped.join(', ')}` : ''}`);
   // The morning digest alone goes out every day: zero means the Gmail query or token broke, not a quiet day.
   if (!automated.length) { log('no automated email found in the window; the Gmail read is broken'); process.exit(1); }
@@ -317,7 +324,7 @@ async function main() {
 
   if (DRY) {
     const report = {
-      at: new Date().toISOString(), hours: HOURS,
+      at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort,
       emails: reviewed.map((r) => ({ subject: r.email.subject, at: new Date(r.email.at).toISOString(), kind: r.email.kind, generator: r.generator.key, findings: r.findings })),
       rootCauses: groups.map((g) => ({ key: g.key, label: g.generator.label, rule: g.rule, count: g.examples.length, card: R.cardFor(g).title })),
       waiting: waiting.map((t) => ({ from: t.from, subject: t.subject, age: age(t.lastAt) })),
@@ -339,7 +346,7 @@ async function main() {
   const prior = await priorCards();
   const { filed } = await fileCards(groups, prior);
   log(`filed ${filed.length} fix cards: ${filed.map((f) => f.id).join(', ') || 'none'}`);
-  const sent = await sendNote({ prior, filed, waiting, drafts, checked: { emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort, capped: stats.capped });
+  const sent = await sendNote({ prior, filed, waiting, drafts, checked: { emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort, capped: stats.capped, inboxChecked });
   log(sent ? 'owner note sent' : 'no owner note sent');
 }
 

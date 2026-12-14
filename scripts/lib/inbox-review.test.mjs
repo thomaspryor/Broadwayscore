@@ -164,6 +164,7 @@ test('owner note comes every day, plain English with no ids', () => {
   const short = R.ownerNote({ checked: { emails: 3, drafts: 0 }, unjudged: 2 });
   assert.equal(short.subject, 'Inbox check: 2 emails not checked', 'never "all clear" when the panel could not judge');
   assert.match(short.html, /could not judge 2 emails/);
+  assert.match(R.ownerNote({ checked: { emails: 3, drafts: 0 }, inboxChecked: false }).html, /unanswered mail today, so that part was skipped/);
   assert.ok(!/BRO-\d|—/.test(note.subject + note.html));
   assert.match(note.html, /no more internal jargon/);
 });

@@ -432,7 +432,7 @@ const parseYesNo = (s) => { const m = /\b(yes|no)\b/i.exec(String(s || '')); ret
  * checked: {emails, drafts}; found: [plain lines about what was caught today]; fixed: [lines];
  * waiting: [{url, from, subject, age}]; drafts: [{url, to}]. PURE.
  */
-function ownerNote({ checked = { emails: 0, drafts: 0 }, found = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [] }) {
+function ownerNote({ checked = { emails: 0, drafts: 0 }, found = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [], inboxChecked = true }) {
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   const head = [];
   if (fixed.length) head.push(`${n(fixed.length, 'fix', 'fixes')} live`);
@@ -447,6 +447,7 @@ function ownerNote({ checked = { emails: 0, drafts: 0 }, found = [], fixed = [],
   const lines = [];
   lines.push(`<p style="margin:0 0 14px">I read ${n(checked.emails, 'automated email', 'automated emails')} and ${n(checked.drafts, 'reply draft', 'reply drafts')} from the last day. ${head.length ? '' : 'Nothing needed fixing. '}${needs.length ? `Waiting on you: ${needs.join(' and ')}.` : 'Nothing needs you.'}</p>`);
   if (unjudged) lines.push(`<p style="margin:0 0 14px">The reviewers could not judge ${n(unjudged, 'email', 'emails')} today (a model was down or the spending cap was hit), so they were skipped.</p>`);
+  if (!inboxChecked) lines.push('<p style="margin:0 0 14px">Gmail would not let me look through your inbox for unanswered mail today, so that part was skipped.</p>');
   if (capped.length) lines.push(`<p style="margin:0 0 14px">There were more ${capped.join(' and ')} than one run reads, so some waited for tomorrow.</p>`);
   const list = (title, items, render) => {
     if (!items.length) return;
