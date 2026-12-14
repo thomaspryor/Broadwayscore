@@ -206,6 +206,7 @@ function matchRoundups(rows, shows, roundups) {
     const named = p => p.titles.includes(t) || (t.replace(/ /g, '').length >= 6 && p.headline.includes(` ${t} `));
     // This run, then each declared earlier run of the same production (a transfer's
     // Hampstead or National run, BRO-9311): its round-up reviewed the same show.
+    // venue-write-guard-ok: in-memory match windows, never written to shows.json
     const runs = [{ venue: s.venue, lo: addDays(s.openingDate, -14), hi: addDays(s.openingDate, 60), prior: false }];
     for (const pr of Array.isArray(s.priorRuns) ? s.priorRuns : []) {
       if (!pr || pr.inheritReviews === false || !pr.openingDate || !pr.venue) continue;
