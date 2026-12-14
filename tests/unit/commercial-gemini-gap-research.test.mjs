@@ -32,6 +32,9 @@ test('figures keep only stated, sourced, plausible amounts and never our own sit
     assert.equal(figuresFromAnswer({ capitalization: fig(bad) }).capitalization, undefined, JSON.stringify(bad));
   }
   assert.equal(figuresFromAnswer({ [wrcField]: fig({ amount: 50000 }) })[wrcField], undefined, 'weekly cost below $100K dropped');
+  const spaced = figuresFromAnswer({ capitalization: fig({ url: ' https://www.broadwayjournal.com/gap-show-budget  ' }) });
+  assert.match(spaced.capitalizationSource, /budget$/);
+  assert.equal(mergeSecondResearcher(null, spaced, 'g').analysis.sources.length, 1, 'a padded URL keeps its source');
 });
 
 test('merge fills only empty fields and never overwrites the first pass', () => {
@@ -52,6 +55,9 @@ test('merge fills only empty fields and never overwrites the first pass', () => 
   assert.deepEqual(mergeSecondResearcher(primary, { sources: [] }, 'g').filled, []);
   assert.equal(needsSecondResearcher({ capitalization: 1, [wrcField]: 2 }), false);
   assert.equal(needsSecondResearcher(null), true);
+  assert.equal(needsSecondResearcher({ capitalization: 0, [wrcField]: 2 }), true, 'a zero figure is a gap');
+  assert.deepEqual(mergeSecondResearcher({ capitalization: 0 }, figures, 'g').filled, ['capitalization', wrcField]);
+  assert.equal(analysis.confidence, 'low', 'a row with a second-researcher figure is page-check only');
 });
 
 test('a call that never searched, or gave no JSON, throws with its cost so spend is still counted', async () => {
@@ -70,7 +76,10 @@ test('deep research wires the second pass to gap shows only, after the first pas
   const call = src.indexOf('await researchGapGemini(show)');
   assert.ok(call > src.indexOf('await researchShowWithOpenAI(show, MODEL, maxPollMs)'), 'runs after the OpenAI pass');
   const guard = src.lastIndexOf('if (', call);
-  assert.match(src.slice(guard, call), /gapSlugSet\.has\(slug\) && process\.env\.GEMINI_API_KEY && needsSecondResearcher\(analysis\)/);
+  assert.match(src.slice(guard, call), /gapSlugSet\.has\(slug\) && process\.env\.GEMINI_API_KEY && needsSecondResearcher\(analysis\) && secondPassRoom/);
+  assert.match(src.slice(src.lastIndexOf('const secondPassRoom', call), call), /runBudgetRemaining > 0\.25 && weeklySpend < WEEKLY_SPEND_CAP[\s\S]*timeBudget\.remainingMs\(\) > 240000/);
   assert.match(src.slice(call, call + 600), /recordSpend\(second\.cost\)/);
   assert.ok(src.indexOf('await researchGapGemini(show)') < src.indexOf('if (!analysis) {', call), 'merged before the no-data branch');
+  assert.match(src, /if \(fs\.existsSync\(GAP_TRIES_PATH\)\) execSync\(`git add/, 'the auto-commit stages the gap tries');
+  assert.match(src, /if \(GAPS && !OUT_PATH\) \{/, '--out sandbox runs keep their exemption from the batch-progress skip');
 });

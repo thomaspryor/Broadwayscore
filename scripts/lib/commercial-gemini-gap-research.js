@@ -35,7 +35,8 @@ function lastJsonBlock(text) {
 function figuresFromAnswer(answer) {
   const out = { sources: [] };
   for (const field of FIELDS) {
-    const f = answer && answer[field];
+    const raw = answer && answer[field];
+    const f = raw && typeof raw === 'object' ? { ...raw, url: typeof raw.url === 'string' ? raw.url.trim() : raw.url } : raw;
     if (!f || !Number.isFinite(f.amount) || f.amount <= 0) continue;
     if (!Object.hasOwn(SOURCE_TYPES, f.sourceType)) continue;
     if (typeof f.quote !== 'string' || !f.quote.trim() || typeof f.title !== 'string' || !f.title.trim()) continue;
@@ -78,7 +79,7 @@ async function researchGapGemini(show, { fetchImpl = fetch, apiKey = process.env
 // it filled. A null first pass with Gemini figures becomes a low-confidence TBD row: the verified-only apply ignores
 // confidence and checks each figure against its page.
 function mergeSecondResearcher(primary, figures, model) {
-  const filled = FIELDS.filter(f => figures[f] != null && (primary == null || primary[f] == null));
+  const filled = FIELDS.filter(f => figures[f] != null && !(primary && primary[f] > 0));
   if (!filled.length) return { analysis: primary, filled };
   const base = primary ? { ...primary } : { designation: 'TBD', confidence: 'low', sources: [], notes: '' };
   const sources = Array.isArray(base.sources) ? [...base.sources] : [];
@@ -90,12 +91,15 @@ function mergeSecondResearcher(primary, figures, model) {
     if (src && !sources.some(s => s && s.url === src.url)) sources.push(src);
   }
   base.sources = sources;
+  // A figure from the second researcher has no confidence of its own: the row drops to low so only the page-checked
+  // (verified-only) apply can publish it, never a confidence-only pass such as --min-confidence=high.
+  base.confidence = 'low';
   base.secondResearcher = { model, filled };
   return { analysis: base, filled };
 }
 
 function needsSecondResearcher(analysis) {
-  return !analysis || FIELDS.some(f => analysis[f] == null);
+  return !analysis || FIELDS.some(f => !(analysis[f] > 0));
 }
 
 module.exports = { researchGapGemini, mergeSecondResearcher, needsSecondResearcher, figuresFromAnswer, gapPrompt, lastJsonBlock };
