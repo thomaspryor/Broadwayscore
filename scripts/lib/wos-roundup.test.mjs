@@ -128,3 +128,25 @@ test('BRO-9311: a transfer\'s first-run round-up is found, and once priorRuns de
   const optOut = { ...declared, priorRuns: [{ ...declared.priorRuns[0], inheritReviews: false }] };
   assert.equal(matchRoundups(rows, [optOut], [hampstead]).length, 0, 'inheritReviews:false is a separate production');
 });
+
+test('BRO-9311 review fixes: comma venues match, prior-run window stops before the West End run, fetch starts early enough', () => {
+  const { roundupFetchStart } = require('./we-major-recovery.js');
+  const vanya = { id: 'uncle-vanya-west-end-2012', title: 'Uncle Vanya', venue: 'Vaudeville Theatre', category: 'west-end',
+    discoverySource: 'we-historical:theatricalia', openingDate: '2012-11-08',
+    priorRuns: [{ openingDate: '2012-04-11', closingDate: '2012-10-31', venue: 'Minerva Theatre, Chichester' }] };
+  const chichester = { date: '2012-04-12T00:00:00', link: 'https://www.whatsonstage.com/news/review-round-up-vanya_1/',
+    title: { rendered: 'Review Round-up: <i>Uncle Vanya</i> at Chichester' },
+    acf: { body: `<i>Uncle Vanya</i> opened at the Minerva Theatre in Chichester last night.<b>Michael Billington<br/><a href="http://www.guardian.co.uk/stage/2012/apr/12/uncle-vanya-review"><i>The Guardian</i></a></b>` } };
+  // The West End round-up names the first house too ("transfers from the Minerva"), 6 days into the clamped-off tail.
+  const westEnd = { date: '2012-11-06T00:00:00', link: 'https://www.whatsonstage.com/news/review-round-up-vanya_2/',
+    title: { rendered: 'Review Round-up: <i>Uncle Vanya</i> transfers' },
+    acf: { body: `<i>Uncle Vanya</i> transferred from the Minerva Theatre to the Vaudeville Theatre last night.<b>Henry Hitchings<br/><a href="https://www.standard.co.uk/goingout/theatre/uncle-vanya-review-1.html"><i>Evening Standard</i></a></b>` } };
+  const rows = [{ id: vanya.id, missing: ['guardian', 'standard'] }];
+  const got = matchRoundups(rows, [vanya], [chichester, westEnd]);
+  assert.deepEqual(got.map(c => [c.slot, c.roundup]).sort(), [['guardian', chichester.link], ['standard', westEnd.link]],
+    'Minerva matched through "Minerva Theatre, Chichester"; the West End round-up goes to the West End run only');
+  // Fetch start: a season earlier when a declared first run opened before the season, else 240 days back.
+  assert.equal(roundupFetchStart([vanya], rows, '2012-09-01'), '2012-01-05');
+  assert.equal(roundupFetchStart([{ ...vanya, priorRuns: [{ openingDate: '2011-06-01', venue: 'Minerva Theatre' }] }], rows, '2012-09-01'), '2011-05-18');
+  assert.equal(roundupFetchStart([vanya], [], '2012-09-01'), '2012-01-05', 'rows outside the run do not move it');
+});

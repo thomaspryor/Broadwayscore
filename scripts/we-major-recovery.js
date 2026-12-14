@@ -78,7 +78,11 @@ async function cmdWos() {
   // A round-up fetch failure must not cost the review-post hits above: warn and write those.
   const { fetchWosRoundups } = require('./lib/wos-rest-listings.js');
   let roundups = [], roundupsFetched = false;
-  try { roundups = await fetchWosRoundups({ after: `${from}-09-01`, before: `${to + 1}-10-01` }); roundupsFetched = true; } catch (e) { console.log(`::warning::WOS round-ups not fetched (${e.message}); review-post candidates only`); }
+  // A transfer's first run (and its round-up) can open months before the West End season,
+  // even a season earlier: start the fetch at the earliest declared prior run, and at least
+  // 240 days back so the undeclared-transfer scan below sees its whole window.
+  const roundupAfter = lib.roundupFetchStart(rd('data/shows.json').shows, rows, `${from}-09-01`);
+  try { roundups = await fetchWosRoundups({ after: roundupAfter, before: `${to + 1}-10-01` }); roundupsFetched = true; } catch (e) { console.log(`::warning::WOS round-ups not fetched (${e.message}); review-post candidates only`); }
   const fromRoundups = lib.matchRoundups(rows, rd('data/shows.json').shows, roundups);
   const taken = new Set(hits.map(h => `${h.showId}|${h.slot}`));
   const extra = fromRoundups.filter(c => !taken.has(`${c.showId}|${c.slot}`));
@@ -104,6 +108,7 @@ async function cmdGuardian(slot = 'guardian') {
   const shows = new Map(rd('data/shows.json').shows.map(s => [s.id, s]));
   const out = [];
   let asked = 0, failed = 0;
+  const tally = {};
   for (const r of rows) {
     const s = shows.get(r.id);
     if (!s || !s.openingDate) continue;
@@ -112,16 +117,18 @@ async function cmdGuardian(slot = 'guardian') {
     asked++;
     try {
       const res = await fetch(`https://content.guardianapis.com/search?${q}`, { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) { failed++; console.log(`${r.id}: HTTP ${res.status}`); continue; }
+      if (!res.ok) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: HTTP ${res.status}`); continue; }
       const results = (await res.json()).response?.results || [];
       const posts = lib.matchGuardianResults(s, results, slot);
       if (posts.length) out.push({ showId: r.id, slot, posts });
-    } catch (e) { failed++; console.log(`${r.id}: ${e.message}`); }
+      lib.tallyLookup(tally, r.season, false);
+    } catch (e) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: ${e.message}`); }
     await sleep(150);
   }
   console.log(`${label} shows missing ${rows.length}; searched ${asked}; failed ${failed}; with candidates ${out.length}`);
   const [from, to] = seasonRange();
-  if (!arg('shows') && lib.passComplete(asked, failed)) out.push(lib.sourceMarker(slot, from, to));
+  const marker = arg('shows') ? null : lib.coveredSeasonMarker(slot, from, to, tally);
+  if (marker) out.push(marker);
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
   if (asked && failed === asked) { console.error(`${label}: every API call failed (bad key or rate limit)`); process.exit(1); }
 }
@@ -138,7 +145,7 @@ async function cmdSitemap() {
   let fetched = 0;
   const getMonth = async (ym) => {
     if (monthUrls.has(ym)) return monthUrls.get(ym);
-    let urls = [];
+    let urls = null;
     const url = `https://www.standard.co.uk/sitemaps/sitemap-articles-${ym}.xml`;
     // Node's fetch is 403'd by the host's TLS check where curl is not. Free path only: no scraper fallback, so a
     // sitemap pass can never spend outside the campaign cap (a failed month is counted and reported below).
@@ -149,18 +156,22 @@ async function cmdSitemap() {
     return urls;
   };
   const out = [];
+  const tally = {};
   for (const r of rows) {
     const s = shows.get(r.id);
     const w = s && sm.candidateWindow(s);
-    if (!w) continue;
+    if (!w) continue; // no opening date: nothing any source can search (same as the Guardian pass)
     const urls = [];
-    for (const ym of sm.monthsBetween(w.lo, w.hi)) urls.push(...await getMonth(ym));
+    let monthFailed = false;
+    for (const ym of sm.monthsBetween(w.lo, w.hi)) { const got = await getMonth(ym); if (got) urls.push(...got); else monthFailed = true; }
+    lib.tallyLookup(tally, r.season, monthFailed);
     const hits = sm.matchStandardSlugs(s, urls);
     if (hits.length) out.push({ showId: r.id, slot: 'standard', posts: hits.map(url => ({ url })) });
   }
   console.log(`STANDARD SITEMAP shows missing ${rows.length}; months fetched ${fetched}/${monthUrls.size}; with candidates ${out.length}`);
   const [from, to] = seasonRange();
-  if (!arg('shows') && lib.passComplete(monthUrls.size, monthUrls.size - fetched)) out.push(lib.sourceMarker('standard-sitemap', from, to));
+  const marker = arg('shows') ? null : lib.coveredSeasonMarker('standard-sitemap', from, to, tally);
+  if (marker) out.push(marker);
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
   if (monthUrls.size && !fetched) { console.error('STANDARD SITEMAP: every month failed to fetch (host blocked?)'); process.exit(1); }
 }

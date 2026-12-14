@@ -126,13 +126,21 @@ const venueNames = t => {
   const alt = [];
   if (/(^| )theatre royal /.test(n) || /haymarket theatre royal|drury lane theatre royal/.test(n)) alt.push(v.replace(/^royal /, '').replace(/ royal$/, ''));
   for (const [k, names] of Object.entries(FORMER_VENUE_NAMES)) if (` ${v} `.includes(` ${k} `)) alt.push(...names);
-  return { main: v, alt: [...new Set(alt)].filter(x => x && x !== v) };
+  return { main: v, alt: [...new Set(alt)].filter(x => x && x !== v), head: venueHead(t, v) };
 };
-const venueVariants = t => { const { main, alt } = venueNames(t); return main ? [main, ...alt] : []; };
+// "Minerva Theatre, Chichester": the house before the comma, as text names it ("minerva theatre")
+// and bare ("minerva"). Only distinctive names (6+ letters) count, never "royal" from "Theatre Royal, Bath".
+const venueHead = (t, v) => {
+  const i = String(t || '').indexOf(',');
+  if (i <= 0) return [];
+  const h = venueNorm(String(t).slice(0, i));
+  return h && h !== v && h.replace(/ /g, '').length >= 6 ? [...new Set([norm(String(t).slice(0, i)), h])] : [];
+};
+const venueVariants = t => { const { main, alt, head } = venueNames(t); return main ? [main, ...alt, ...head] : []; };
 const venueInText = (venue, text) => {
-  const { main, alt } = venueNames(venue);
+  const { main, alt, head } = venueNames(venue);
   if (!main) return true;
-  return text.includes(` ${main} `) || alt.some(a => text.includes(` ${a} london `) || text.includes(` ${a} theatre `) || text.includes(` ${a} studios `));
+  return text.includes(` ${main} `) || head.some(h => text.includes(` ${h} `)) || alt.some(a => text.includes(` ${a} london `) || text.includes(` ${a} theatre `) || text.includes(` ${a} studios `));
 };
 const venueAgrees = (a, b) => { const x = venueVariants(a), y = venueVariants(b); return x.some(n => y.includes(n)); };
 
@@ -195,7 +203,11 @@ function matchRoundups(rows, shows, roundups) {
     const runs = [{ venue: s.venue, lo: addDays(s.openingDate, -14), hi: addDays(s.openingDate, 60), prior: false }];
     for (const pr of Array.isArray(s.priorRuns) ? s.priorRuns : []) {
       if (!pr || pr.inheritReviews === false || !pr.openingDate || !pr.venue) continue;
-      runs.push({ venue: pr.venue, lo: addDays(pr.openingDate, -14), hi: addDays(pr.closingDate || pr.openingDate, pr.closingDate ? 14 : 60), prior: true });
+      // Ends before this run's own window starts: a West End round-up that says "transfers
+      // from the Royal Court" belongs to this run, not to the first one.
+      let hi = addDays(pr.closingDate || pr.openingDate, pr.closingDate ? 14 : 60);
+      if (hi >= runs[0].lo) hi = addDays(runs[0].lo, -1);
+      runs.push({ venue: pr.venue, lo: addDays(pr.openingDate, -14), hi, prior: true });
     }
     const posts = [];
     for (const run of runs) {
@@ -258,7 +270,7 @@ function findPriorRunCandidates(shows, roundups, { from = '2000-01-01', to = '21
     if (!/^we-historical/.test(s.discoverySource || '') || !s.openingDate || s.openingDate < from || s.openingDate > to) continue;
     const t = norm(s.title);
     const declared = (s.priorRuns || []).map(r => r && r.venue).filter(Boolean);
-    const lo = addDays(s.openingDate, -240), hi = addDays(s.openingDate, -21);
+    const lo = addDays(s.openingDate, -PRIOR_RUN_LOOKBACK_DAYS), hi = addDays(s.openingDate, -21);
     for (const p of prepared) {
       if (p.date < lo || p.date > hi || !p.titles.includes(t)) continue;
       const other = venues.filter(v => !venueAgrees(v, s.venue) && venueInText(v, p.head));
@@ -283,6 +295,45 @@ const sourceMarker = (source, from, to) => ({ marker: 'source-ran', source, seas
 const isSourceMarker = c => Boolean(c && c.marker === 'source-ran');
 /** A pass counts as covering its seasons when at most 5% of its lookups failed (a retry run re-searches anyway). */
 const passComplete = (asked, failed) => asked === 0 || failed / asked <= 0.05;
+/**
+ * Marker for the seasons in [from, to] that this pass covered. `tally` is
+ * {season: {asked, failed}} per lookup (a row, or a row whose month fetch failed); a season
+ * is covered when its own lookups pass passComplete, so failures bunched in one season
+ * cannot mark it searched on the strength of the others. A season with no lookups had
+ * nothing missing for this source and counts as covered. Null when no season qualifies.
+ */
+function coveredSeasonMarker(source, from, to, tally) {
+  const seasons = seasonLabels(from, to).filter(season => {
+    const t = (tally || {})[season] || { asked: 0, failed: 0 };
+    return passComplete(t.asked, t.failed);
+  });
+  return seasons.length ? { marker: 'source-ran', source, seasons } : null;
+}
+/**
+ * Earliest date the round-up fetch must start for these rows: the season start minus
+ * PRIOR_RUN_LOOKBACK_DAYS (the transfer scan's reach), or a declared prior run's opening
+ * minus 14 days when that is earlier. Pure; ISO dates compare as strings.
+ */
+const PRIOR_RUN_LOOKBACK_DAYS = 240;
+function roundupFetchStart(shows, rows, seasonStart) {
+  const ids = new Set((rows || []).map(r => r.id));
+  let start = addDays(seasonStart, -PRIOR_RUN_LOOKBACK_DAYS);
+  for (const s of shows || []) {
+    if (!ids.has(s.id)) continue;
+    for (const pr of s.priorRuns || []) {
+      if (!pr || !pr.openingDate || pr.inheritReviews === false) continue;
+      const d = addDays(pr.openingDate, -14);
+      if (d < start) start = d;
+    }
+  }
+  return start;
+}
+/** Count one lookup for `season` into `tally`. */
+function tallyLookup(tally, season, failed) {
+  const t = (tally[season] = tally[season] || { asked: 0, failed: 0 });
+  t.asked++; if (failed) t.failed++;
+  return tally;
+}
 /** seasonSources {season: {source: iso}} with the markers' sources stamped at `at`. Pure. */
 function recordSourcesRan(seasonSources, markers, at) {
   const out = JSON.parse(JSON.stringify(seasonSources || {}));
@@ -446,5 +497,5 @@ module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
   norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
-  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, recordSourcesRan, missingRecoverySources,
+  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
 };

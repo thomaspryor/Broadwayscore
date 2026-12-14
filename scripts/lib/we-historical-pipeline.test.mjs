@@ -440,3 +440,14 @@ test('BRO-9311: a lowered-floor season fails until every free recovery source ha
   const rec = recordSourcesRan({}, [sourceMarker('observer', 2010, 2011), { showId: 'a', slot: 'guardian' }], 'T');
   assert.deepEqual(rec, { '2010-2011': { observer: 'T' }, '2011-2012': { observer: 'T' } });
 });
+
+test('BRO-9311 review fix: a season whose own lookups mostly failed is not marked searched', () => {
+  const { coveredSeasonMarker, tallyLookup } = require('./we-major-recovery.js');
+  const tally = {};
+  for (let i = 0; i < 40; i++) tallyLookup(tally, '2010-2011', false);
+  for (let i = 0; i < 3; i++) tallyLookup(tally, '2011-2012', true);
+  tallyLookup(tally, '2011-2012', false);
+  // 3 of 44 failed overall (under 5%), but every failure is in 2011-12.
+  assert.deepEqual(coveredSeasonMarker('guardian', 2010, 2012, tally).seasons, ['2010-2011', '2012-2013'], '2012-13 had nothing to search');
+  assert.equal(coveredSeasonMarker('guardian', 2011, 2011, tally), null);
+});

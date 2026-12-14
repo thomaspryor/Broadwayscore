@@ -195,8 +195,8 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
     .map(s => ({ showId: s.id, openingDate: s.openingDate }));
   const noPressNightFound = promoted.filter(s => s.openingDateSource === NO_PRESS_NIGHT_FOUND_SOURCE && collapsed(s)).length;
   // BRO-9311: a sourced press night written over a collapsed row (BRO-6268/6487 repairs) left
-  // previewsStartDate equal to it, so the row says "no previews" when the first preview was never
-  // looked up. Reported, not gated: the run window already allows weeks before it; transfers
+  // previewsStartDate equal to it with no source for a first preview, so it may be wrong (or the
+  // show may really have had none). Reported, not gated: the run window already allows weeks before it; transfers
   // (an earlier run elsewhere) are what lose reviews, and they need priorRuns.
   const previewsUnsourced = promoted.filter(s => collapsed(s) && s.openingDateSource
     && ![WOS_FIRST_PERFORMANCE_SOURCE, THEATRICALIA_FIRST_PERFORMANCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE].includes(s.openingDateSource))
