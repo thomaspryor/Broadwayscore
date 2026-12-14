@@ -26,6 +26,24 @@ test('state: Broadway reader sees Broadway + show updates, can add West End and 
   assert.equal(prefs.buildState({ contact: null }).exists, false);
 });
 
+test('state: a reader who is not a contact still sees show updates and can switch them off (BRO-9347)', () => {
+  const s = prefs.buildState({ contact: null });
+  assert.equal(s.exists, false);
+  const keys = s.lists.map((l) => `${l.key}:${l.member ? 'member' : 'joinable'}`);
+  assert.deepEqual(keys, ['west-end:joinable', 'money:joinable', 'shows:member']);
+  assert.deepEqual(s.lists.find((l) => l.key === 'shows').topics, [{ key: 'show_updates', on: true }]);
+});
+
+test('client creates a bare contact with no segment (BRO-9347)', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => { calls.push({ url, init }); return new Response('{"object":"contact","id":"c9"}', { status: 200 }); };
+  const c = prefs.createPrefsClient({ apiKey: 'k', fetchImpl });
+  await c.createContact(' Reader@Example.com ');
+  assert.equal(calls[0].url, 'https://api.resend.com/contacts');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { email: 'reader@example.com' });
+});
+
 test('state: an opted-out topic reads off; fantasy shows only for players', () => {
   const s = state({ topics: optOut('bw_opening'), segs: [SEG.broadway, SEG.fantasy] });
   assert.equal(s.lists.find((l) => l.key === 'broadway').topics[1].on, false);
