@@ -1,23 +1,33 @@
 {
-  "timestamp": "2026-11-28T19:38:26.069Z",
+  "timestamp": "2026-12-14T02:40:04.479Z",
   "regressions": [
     {
-      "showId": "purpose-regional-2026",
+      "showId": "stories-the-tap-dance-sensation-off-west-end-2026",
       "oldCount": 15,
-      "newCount": 11,
-      "dropped": 4,
-      "scoredOnDisk": 15,
+      "newCount": 8,
+      "dropped": 7,
+      "scoredOnDisk": 17,
+      "flaggedScored": 0,
+      "inlineGuardExcluded": 0,
+      "reason": "scored files exist but being dropped"
+    },
+    {
+      "showId": "abigails-party-west-end-2026",
+      "oldCount": 27,
+      "newCount": 24,
+      "dropped": 3,
+      "scoredOnDisk": 32,
       "flaggedScored": 3,
       "inlineGuardExcluded": 0,
       "reason": "scored files exist but being dropped"
     },
     {
-      "showId": "the-cottage-regional-2026",
-      "oldCount": 9,
-      "newCount": 5,
-      "dropped": 4,
-      "scoredOnDisk": 9,
-      "flaggedScored": 0,
+      "showId": "music-city-off-broadway-2026",
+      "oldCount": 13,
+      "newCount": 10,
+      "dropped": 3,
+      "scoredOnDisk": 13,
+      "flaggedScored": 1,
       "inlineGuardExcluded": 0,
       "reason": "scored files exist but being dropped"
     }
