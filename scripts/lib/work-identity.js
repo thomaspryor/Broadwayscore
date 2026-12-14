@@ -126,4 +126,24 @@ function sameWorkFromText(text, show, allShows) {
   return null;
 }
 
-module.exports = { sameWorkFromText, writerSurnames, workIdentity, differentWorks, undistinguishableSibling, normalizeTitle, typeConflict };
+// A Broadway production that has actually played: announced, upcoming and
+// canceled runs do not count (BRO-9320, homepage Path E).
+const PLAYED_STATUSES = new Set(['open', 'previews', 'closed']);
+
+/**
+ * Has this show's work played Broadway? (BRO-9320, homepage Path E.) True when a
+ * Broadway production that has played is explicitly linked to it, or shares its
+ * normalized title and is not known to be a different work. Same rules as
+ * getOtherProductions (src/lib/data-core.ts), so the homepage and the show page
+ * agree on which productions are the same work.
+ */
+function playedBroadway(show, allShows) {
+  if (!show || !Array.isArray(allShows)) return false;
+  const title = normalizeTitle(show.title);
+  return allShows.some((s) => s && s.id !== show.id
+    && s.category === 'broadway'
+    && PLAYED_STATUSES.has(s.status)
+    && (linked(show, s) || (normalizeTitle(s.title) === title && !differentWorks(show, s))));
+}
+
+module.exports = { playedBroadway, sameWorkFromText, writerSurnames, workIdentity, differentWorks, undistinguishableSibling, normalizeTitle, typeConflict };

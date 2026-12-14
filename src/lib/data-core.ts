@@ -34,7 +34,7 @@ import { BROWSE_PAGES, BrowsePageConfig, BrowseFilterContext, getAllBrowseSlugs 
 import { slugify as urlSlugify } from '../../scripts/lib/url-slug';
 import { broadwayTheaterNames, stubTheaterName, foldVenueName, HIDDEN_LONDON_IDS } from '../../scripts/lib/page-name-sources';
 import { buildShowInputs, computableShows, groupByShowId } from '../../scripts/lib/show-refresh/inputs';
-import { differentWorks } from '../../scripts/lib/work-identity';
+import { differentWorks, playedBroadway } from '../../scripts/lib/work-identity';
 import { belongsOnOffBroadwayListing } from '../../scripts/lib/off-broadway-listing';
 import { readCoverageFloorInputs } from '../../scripts/lib/coverage-floor-inputs';
 import { resolveNameRedirect, type SlugRedirectMap } from './slug-redirects';
@@ -377,34 +377,12 @@ function curatedAudienceFootprint(showId: string): number {
   return total;
 }
 
-/** Title key for "has this title played Broadway" (Path E): case, accents,
- *  punctuation and a leading article are ignored. */
-function broadwayTitleKey(title: string): string {
-  return title
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .replace(/^\s*(the|a|an)\s+/, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-let broadwayTitleKeys: Set<string> | null = null;
-function hasPlayedBroadway(title: string): boolean {
-  if (!broadwayTitleKeys) {
-    broadwayTitleKeys = new Set(getBroadwayShows().map(s => broadwayTitleKey(s.title)));
-  }
-  return broadwayTitleKeys.has(broadwayTitleKey(title));
-}
-
 function notabilitySignalsFor(show: ComputedShow): NotabilitySignals {
   return {
     status: show.status,
     type: show.type,
     isRevival: show.isRevival,
-    playedBroadway: show.isRevival ? hasPlayedBroadway(show.title) : false,
+    playedBroadway: show.isRevival ? playedBroadway(show, getAllShows()) : false,
     tags: show.tags,
     t1Count: show.criticScore?.tier1Count ?? 0,
     reviewCount: show.criticScore?.reviewCount ?? 0,
@@ -421,8 +399,8 @@ function notabilitySignalsFor(show: ComputedShow): NotabilitySignals {
  * grid goes stale, so we mix in a capped, high-signal set of OB shows. The rule
  * (auto paths A-E + manual override) lives in src/lib/homepage-notability.ts.
  *
- * Manual homepageInclude, Path C and Path E picks are always kept (never cut by the cap);
- * up to maxAcclaimedPicks Path D picks are kept next; the remaining slots are filled by auto-qualifying shows ranked by notability.
+ * Manual homepageInclude and Path C picks are always kept (never cut by the cap);
+ * up to maxAcclaimedPicks Path D picks and maxBroadwayRevivalPicks Path E picks are kept next; the remaining slots are filled by auto-qualifying shows ranked by notability.
  */
 export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): ComputedShow[] {
   const eligible = getOffBroadwayShows()
@@ -438,14 +416,20 @@ export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): C
   // by at most that many. Owner priority: a D rave outranks the volume-ranked
   // (Path A/B) picks.
   const manual = eligible.filter(({ signals }) => signals.homepageInclude);
-  // Path E (a revival of a Broadway title with 10+ reviews, owner rule BRO-9320)
-  // is kept whole with Path C: both are big-title revivals the volume rank misses.
-  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && (isAcclaimedKnownPropertyRevival(signals) || isBroadwayTitleRevival(signals)));
+  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && isAcclaimedKnownPropertyRevival(signals));
   const pathD = eligible
-    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && !isBroadwayTitleRevival(signals) && isCriticallyAcclaimed(signals))
+    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && isCriticallyAcclaimed(signals))
     .sort((a, b) => (b.signals.criticScore ?? 0) - (a.signals.criticScore ?? 0))
     .slice(0, NOTABILITY_THRESHOLDS.maxAcclaimedPicks);
-  const forced = [...manual, ...pathC, ...pathD];
+  // Path E (a revival of a title that played Broadway, 10+ reviews, any score;
+  // owner rule BRO-9320) is protected too, most-reviewed first, capped at its own
+  // maxBroadwayRevivalPicks so a run of big revivals cannot take over the grid.
+  const takenCD = new Set([...pathC, ...pathD].map(e => e.show.id));
+  const pathE = eligible
+    .filter(({ show, signals }) => !signals.homepageInclude && !takenCD.has(show.id) && isBroadwayTitleRevival(signals))
+    .sort((a, b) => b.signals.reviewCount - a.signals.reviewCount)
+    .slice(0, NOTABILITY_THRESHOLDS.maxBroadwayRevivalPicks);
+  const forced = [...manual, ...pathC, ...pathD, ...pathE];
   const forcedIds = new Set(forced.map(e => e.show.id));
   const auto = eligible
     .filter(({ show }) => !forcedIds.has(show.id))
