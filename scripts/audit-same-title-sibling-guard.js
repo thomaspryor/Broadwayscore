@@ -10,7 +10,7 @@ const { findSameTitleSiblingMismatch, baseTitle } = require('./lib/same-title-si
 // also count files already flagged by other guards (recall check; not a false-positive measure).
 const INCLUDE_FLAGGED = process.argv.includes('--include-flagged');
 const shows = readShowsList();
-const dir = process.env.REVIEW_TEXTS_DIR || (fs.existsSync(path.join(__dirname, '..', 'data', 'review-texts')) ? path.join(__dirname, '..', 'data', 'review-texts') : path.join(process.env.HOME, 'Broadwayscore', 'data', 'review-texts'));
+const dir = process.env.REVIEW_TEXTS_DIR || (fs.existsSync(path.join(__dirname, '..', 'data', 'review-texts')) ? path.join(__dirname, '..', 'data', 'review-texts') : path.join(process.env.HOME || '', 'Broadwayscore', 'data', 'review-texts'));
 const byKey = new Map();
 for (const s of shows) { const k = baseTitle(s.title); if (k) (byKey.get(k) || byKey.set(k, []).get(k)).push(s); }
 let dirs = 0, live = 0; const flagged = [];

@@ -75,6 +75,10 @@ test('BRO-9342 review: short venue, own cast, one-off place and prior-run link d
   const returned = { ...LYRIC, priorRuns: [{ id: 'bourne-cinderella' }] };
   assert.equal(findSameTitleSiblingMismatch(pad("Matthew Bourne's Cinderella at Sadler's Wells."), returned, [returned, BOURNE]), null, 'declared prior run');
   assert.equal(baseTitle("Disney's Cinderella"), 'cinderella');
+  assert.equal(baseTitle("Matthew Bourne's The Red Shoes"), 'red shoes');
+  assert.equal(baseTitle("The Old Vic's Cinderella"), 'cinderella');
+  const transfer = { ...BOURNE, priorRuns: [{ id: LYRIC.id }] };
+  assert.equal(findSameTitleSiblingMismatch(pad("Matthew Bourne's Cinderella at Sadler's Wells."), LYRIC, [LYRIC, transfer]), null, 'sibling declares the return');
 });
 
 // ── Real incident files (BRO-7756): all four must be caught; the live Lyric reviews must not be ──

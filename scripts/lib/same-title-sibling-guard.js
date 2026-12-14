@@ -52,10 +52,10 @@ function possessor(title) {
 /** "Matthew Bourne's Cinderella: X" / "The Cinderella (Panto)" -> "cinderella". */
 function baseTitle(title) {
   const head = String(title || '').replace(/\s*\(.*?\)/g, '').split(/\s*(?:\/|:|–|—| - )\s*/)[0];
-  let k = fold(head).replace(/^the /, '');
+  let k = fold(head);
   const p = possessor(head);
-  if (p) k = k.slice(p.length + 2).replace(/^the /, '');
-  return k.trim();
+  if (p) k = k.slice(p.length + 2);
+  return k.trim().replace(/^the /, '');
 }
 
 function isLondon(show) {
@@ -183,7 +183,7 @@ function findSameTitleSiblingMismatch(text, show, allShows) {
   let best = null;
   for (const sib of siblings) {
     // A declared return of this production (priorRuns) shares reviews by design.
-    if (declaresReturnOf(show, sib)) continue;
+    if (declaresReturnOf(show, sib) || declaresReturnOf(sib, show)) continue;
     const ev = strongHits(folded, [...venueMarkers(sib), ...personMarkers(sib)]);
     if (ev.length && (!best || ev.length > best.evidence.length)) best = { sib, evidence: ev };
   }
@@ -195,7 +195,7 @@ function findSameTitleSiblingMismatch(text, show, allShows) {
   }
 
   // No sibling named. A one-word generic title staged elsewhere (regional panto news).
-  if (key.split(' ').length === 1 && !mentions(folded, 'london')) {
+  if (isLondon(show) && key.split(' ').length === 1 && !mentions(folded, 'london')) {
     // Opening of the article only: reviews cite other cities in passing further down.
     const lead = fold(text.slice(0, 400));
     // Two mentions in the whole text: one is a bio line or a passing aside.

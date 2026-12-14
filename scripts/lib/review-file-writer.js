@@ -1227,7 +1227,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
       const existingM = _lookupExistingWrongProductionData(
         reviewTextsDir, showId, outletId, criticName !== 'Unknown' ? criticName : null, input.url
       );
-      if (_isHumanClearedWrongProduction(existingM) || (existingM && existingM.assignedScore != null)) {
+      if (_isHumanClearedWrongProduction(existingM) || (existingM && (existingM.assignedScore != null || existingM.wrongShow === false))) {
         console.warn(`  ⏭️  Skipping same-title-sibling wrongShow stamp for ${showId}/${outletId}: human override or already scored`);
       } else {
         fields.wrongShow = true;
