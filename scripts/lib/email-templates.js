@@ -244,9 +244,9 @@ function buildFooterHtml(showTitle, showId, email, market) {
   const siteName = siteNameForMarket(market);
   const siteUrl = isWE ? 'https://broadwayscorecard.com/west-end' : 'https://broadwayscorecard.com';
   return `<tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
-    <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.25);line-height:1.6;font-family:${FONT};">
+    <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:${FONT};">
       You're receiving this because you asked for email updates about ${escapeHtml(showTitle)} on <a href="${siteUrl}" style="color:#d4a574;">${siteName}</a>.<br>
-      <a href="${escapeHtml(unfollowUrl)}" style="color:rgba(255,255,255,0.35);">Stop emails about this show</a>
+      <a href="${escapeHtml(unfollowUrl)}" style="color:rgba(255,255,255,0.75);">Stop emails about this show</a>
     </p>
   </td></tr>`;
 }
@@ -303,23 +303,70 @@ function buildBroadcastFooterHtml(email, market) {
     <p style="margin:0 0 12px;font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:${FONT};">
       ${buildAccountCtaHtml(market, 'opening_night')}
     </p>
-    <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.25);line-height:1.6;font-family:${FONT};">
+    <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:${FONT};">
       You're receiving this because you joined the opening night email list at <a href="${siteUrl}" style="color:#d4a574;">${siteName}</a>.<br>
-      <a href="${escapeHtml(unsubscribeUrl)}" style="color:rgba(255,255,255,0.35);">Unsubscribe from opening night emails</a>
+      <a href="${escapeHtml(unsubscribeUrl)}" style="color:rgba(255,255,255,0.75);">Unsubscribe from opening night emails</a>
     </p>
   </td></tr>`;
 }
 
-function buildEmailHtml(showTitle, changes, showUrl, showId, email, market) {
+const STATUS_WORDS = { previews: 'Now in previews', open: 'Now open', closed: 'Has closed', upcoming: 'Coming soon', announced: 'Announced' };
+
+/**
+ * Plain wording for a follow update line (BRO-9313): whole-number scores, no
+ * arrows or raw status codes. Also tidies lines already queued in the old form
+ * ("Score changed: 72.35 → 74.1 (+1.75)", "Status changed: previews → open").
+ */
+function tidyChangeMessage(message) {
+  const m = String(message || '');
+  const score = /^(Audience score|Score) changed: (-?[\d.]+) → (-?[\d.]+)(?: \(.*\))?$/.exec(m);
+  if (score) {
+    const what = score[1] === 'Score' ? 'Critic Score' : 'Audience score';
+    return `${what} went from ${Math.round(Number(score[2]))} to ${Math.round(Number(score[3]))}`;
+  }
+  const status = /^Status changed: (\S+) → (\S+)$/.exec(m);
+  if (status) return STATUS_WORDS[status[2]] || `Now ${status[2]}`;
+  return m;
+}
+
+/** One "What's new" line: a gold dot and a plain link, no underline. */
+function changeRowHtml(change, showUrl) {
+  const linkUrl = `${showUrl}${getChangeAnchor(change.type)}`;
+  return `<tr><td style="padding:7px 20px;font-size:15px;line-height:1.5;font-family:${FONT};">
+        <table cellpadding="0" cellspacing="0"><tr>
+          <td width="14" style="width:14px;vertical-align:top;padding-top:7px;"><span style="display:inline-block;width:6px;height:6px;border-radius:3px;background-color:#d4a574;"></span></td>
+          <td><a href="${escapeHtml(linkUrl)}" style="color:#ffffff;text-decoration:none;font-family:${FONT};">${escapeHtml(tidyChangeMessage(change.message))}</a></td>
+        </tr></table>
+      </td></tr>`;
+}
+
+/** The 72px score badge used by the opening-night emails, unchanged (score badges are not restyled). */
+function scoreBadgeCellHtml(sc, scoreDisplay) {
+  return `<td width="72" height="72" bgcolor="${sc.bg}" style="width:72px;height:72px;background-color:${sc.bg};background:${sc.bgGradient || sc.bg};border-radius:12px;text-align:center;vertical-align:middle;font-size:32px;line-height:72px;mso-line-height-rule:exactly;">
+              <font color="${sc.text}"><span style="font-size:32px;font-weight:800;color:${sc.text};font-family:${FONT};line-height:72px;mso-line-height-rule:exactly;">${scoreDisplay}</span></font>
+            </td>`;
+}
+
+function buildEmailHtml(showTitle, changes, showUrl, showId, email, market, { imageUrl = null, score = null } = {}) {
   market = market || 'broadway';
   const isWE = isLondonMarket(market);
   const siteNameFirst = isWE ? 'West End' : 'Broadway';
   const brandColor = isWE ? '#f472b6' : '#d4a574';
-  const changesHtml = changes.map(c => {
-    const anchor = getChangeAnchor(c.type);
-    const linkUrl = `${showUrl}${anchor}`;
-    return `<tr><td style="padding:8px 20px;font-size:15px;color:rgba(255,255,255,0.85);line-height:1.5;font-family:${FONT};border-left:2px solid #d4a574;">&#8226;&nbsp; <a href="${escapeHtml(linkUrl)}" style="color:rgba(255,255,255,0.85);text-decoration:underline;text-decoration-color:rgba(255,255,255,0.2);text-underline-offset:2px;">${escapeHtml(c.message)}</a></td></tr>`;
-  }).join('');
+  const changesHtml = changes.map(c => changeRowHtml(c, showUrl)).join('');
+  const hasScore = score != null && Number.isFinite(score);
+  const sc = hasScore ? getScoreColor(score, market) : null;
+  // Poster, title and today's Critic Score at the top, like the opening-night email (BRO-9313).
+  const showHeader = `<tr><td style="padding:20px 20px 12px;">
+        <table width="100%" cellpadding="0" cellspacing="0"><tr>
+          ${imageUrl ? `<td width="64" style="width:64px;vertical-align:middle;padding-right:14px;"><img src="${escapeHtml(imageUrl)}" alt="" width="64" style="display:block;width:64px;height:auto;border-radius:8px;" /></td>` : ''}
+          <td style="vertical-align:middle;">
+            <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#ffffff;line-height:1.3;font-family:${FONT};">${escapeHtml(showTitle)}</p>
+            ${hasScore ? `<p style="margin:0;font-size:14px;font-weight:600;color:${sc.bg};font-family:${FONT};">${sc.label}</p>` : ''}
+          </td>
+          ${hasScore ? `<td width="72" style="width:72px;vertical-align:middle;padding-left:12px;"><table cellpadding="0" cellspacing="0"><tr>${scoreBadgeCellHtml(sc, Math.round(score))}</tr></table></td>` : ''}
+        </tr></table>
+      </td></tr>
+      <tr><td style="padding:0 20px;"><div style="border-top:1px solid rgba(255,255,255,0.08);"></div></td></tr>`;
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
@@ -335,11 +382,12 @@ function buildEmailHtml(showTitle, changes, showUrl, showId, email, market) {
   </td></tr>
   <tr><td style="padding:16px 0;">
     <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#1a1a24" style="background-color:#1a1a24;background:#1a1a24;border-radius:12px;border:1px solid rgba(212,165,116,0.12);">
+      ${showHeader}
       <tr><td style="padding:16px 20px 4px;">
-        <p style="margin:0 0 8px;font-size:11px;font-weight:600;color:rgba(212,165,116,0.6);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">What's new</p>
+        <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:rgba(212,165,116,0.85);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">What's new</p>
       </td></tr>
       ${changesHtml}
-      <tr><td style="padding-bottom:12px;"></td></tr>
+      <tr><td style="padding-bottom:14px;"></td></tr>
     </table>
   </td></tr>
   <tr><td style="padding:8px 0 32px;" align="center">
@@ -376,7 +424,7 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
   // Consensus block (only show if available)
   const consensusHtml = openingChange.consensusText ? `
   <tr><td style="padding:20px 24px 0;">
-    <p style="margin:0 0 6px;font-size:11px;font-weight:600;color:rgba(212,165,116,0.6);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">Critics' Take</p>
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:rgba(212,165,116,0.85);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">Critics' Take</p>
     <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.75);line-height:1.6;font-family:${FONT};">${escapeHtml(openingChange.consensusText)}</p>
   </td></tr>` : '';
 
@@ -386,7 +434,7 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
   if (openingChange.venue) metaParts.push(openingChange.venue);
   const metaHtml = metaParts.length > 0 ? `
   <tr><td style="padding:16px 24px 0;">
-    <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.35);font-family:${FONT};">${escapeHtml(metaParts.join(' \u00B7 '))}</p>
+    <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);font-family:${FONT};">${escapeHtml(metaParts.join(' \u00B7 '))}</p>
   </td></tr>` : '';
 
   // Other changes (lottery added, etc.) as bullet items below the card
@@ -394,13 +442,9 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
   <tr><td style="padding:20px 0 0;">
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#1a1a24;border-radius:12px;border:1px solid rgba(212,165,116,0.12);">
       <tr><td style="padding:16px 20px 4px;">
-        <p style="margin:0 0 8px;font-size:11px;font-weight:600;color:rgba(212,165,116,0.6);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">Also new</p>
+        <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:rgba(212,165,116,0.85);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">Also new</p>
       </td></tr>
-      ${otherChanges.map(c => {
-        const anchor = getChangeAnchor(c.type);
-        const linkUrl = `${showUrl}${anchor}`;
-        return `<tr><td style="padding:8px 20px;font-size:15px;color:rgba(255,255,255,0.85);line-height:1.5;font-family:${FONT};border-left:2px solid #d4a574;">&#8226;&nbsp; <a href="${escapeHtml(linkUrl)}" style="color:rgba(255,255,255,0.85);text-decoration:underline;text-decoration-color:rgba(255,255,255,0.2);text-underline-offset:2px;">${escapeHtml(c.message)}</a></td></tr>`;
-      }).join('')}
+      ${otherChanges.map(c => changeRowHtml(c, showUrl)).join('')}
       <tr><td style="padding-bottom:12px;"></td></tr>
     </table>
   </td></tr>` : '';
@@ -574,7 +618,7 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
     if (show.venue) metaParts.push(show.venue);
     const metaHtml = metaParts.length > 0 ? `
       <tr><td style="padding:16px 24px 0;">
-        <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.35);font-family:${FONT};">${escapeHtml(metaParts.join(' \u00B7 '))}</p>
+        <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);font-family:${FONT};">${escapeHtml(metaParts.join(' \u00B7 '))}</p>
       </td></tr>` : '';
 
     const reviewsHref = `${escapeHtml(show.showUrl)}#critic-reviews`;
@@ -1024,6 +1068,7 @@ module.exports = {
   postJSON,
   sleep,
   escapeHtml,
+  tidyChangeMessage,
   getScoreColor,
   getChangeAnchor,
   buildUnfollowUrl,
