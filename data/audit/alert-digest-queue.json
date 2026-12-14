@@ -223,6 +223,20 @@
     "queuedAt": "2026-12-13T20:33:00.120Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:a-view-from-the-bridge-off-broadway-2026:2026-12-13",
+    "title": "Opening-night lane for a-view-from-the-bridge-off-broadway-2026: 0 unpublished, 3 failed, 8 errors",
+    "description": "passes 118, admitted 8\nfailed: https://thirdcoastreview.com/stages/2026/12/13/review-two-edge-theater-company-a-view-from-the-bridge (incomplete card (no criticName), attempt 3/3; held from publish)\nfailed: https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway (score failed for good after 1 attempt(s): not a review: roundup page (Playbill critics-think-of roundup))\nfailed: https://nysun.com/article/scents-and-sensibility-for-party-season (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nerror: google-news: https://thirdcoastreview.com/stages/2026/12/13/review-two-edge-theater-company-a-view-from-the-bridge: incomplete card (no criticName), attempt 1/3; held from publish\nerror: google-news: https://thirdcoastreview.com/stages/2026/12/13/review-two-edge-theater-company-a-view-from-the-bridge: incomplete card (no criticName), attempt 2/3; held from publish\nerror: google-news: https://thirdcoastreview.com/stages/2026/12/13/review-two-edge-theater-company-a-view-from-the-bridge: incomplete card (no criticName), attempt 3/3; held from publish\nerror: google-news: https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway: score failed for good after 1 attempt(s): not a review: roundup page (Playbill critics-think-of roundup)\nerror: google-news: https://nysun.com/article/scents-and-sensibility-for-party-season: score failed for good after 1 attempt(s): scorer rejected the review: wrong_show",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T05:55:56.064Z"
+  },
+  {
     "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages",
     "title": "Live-data test failing: other productions' reviews and junk rows stay out of older pages (tests/unit/revival-promo-older-broadway.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"other productions' reviews and junk rows stay out of older pages\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nENOENT: no such file or directory, open '<root>/data/review-texts/august-osage-county-national-theatre-west-end-2008/independent--michaelcoveney.json'",
@@ -672,20 +686,6 @@
       }
     ],
     "queuedAt": "2026-12-14T03:56:06.761Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-14.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T05:11:03.450Z"
   },
   {
     "conditionKey": "test-yml:data-validation-red:run-data-validation",
