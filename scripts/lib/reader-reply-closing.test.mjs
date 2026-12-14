@@ -20,10 +20,10 @@ test('every feedback reply type ends with the closing line', () => {
 });
 
 test('every review-form email ends with the closing line', () => {
-  endsWithClosing(sub.approvedEmailText('https://x.com/r'), 'Tom\nBroadway Scorecard™');
-  endsWithClosing(sub.alreadyListedEmailText('https://x.com/r', null), 'Tom\nBroadway Scorecard™');
+  endsWithClosing(sub.approvedEmailText('https://x.com/r'), 'Tom\nBroadway Scorecard');
+  endsWithClosing(sub.alreadyListedEmailText('https://x.com/r', null), 'Tom\nBroadway Scorecard');
   for (const kind of ['no-url', 'not-a-review-page', 'other']) {
-    endsWithClosing(sub.rejectEmailText(kind, 'https://x.com/r'), 'Tom\nBroadway Scorecard™');
+    endsWithClosing(sub.rejectEmailText(kind, 'https://x.com/r'), 'Tom\nBroadway Scorecard');
   }
 });
 

@@ -25,6 +25,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { enforceLocalSendGuard } = require('./lib/local-send-guard');
 const { unfollowedShowIds, dropAgedChanges } = require('./lib/follow-digest-prune');
 const crypto = require('crypto');
+const { applyUtm } = require('./lib/email-utm');
 
 const USAGE = `send-follow-notifications.js — Reads show-changes-digest.json + followers.json, sends notification.
 
@@ -244,9 +245,10 @@ async function main() {
       ? (imagePath.startsWith('http') ? imagePath : `https://broadwayscorecard.com${imagePath}`)
       : null;
 
-    const html = openingNight
+    // Tagged like every other reader email (email-utm.js) so follow clicks show in PostHog (BRO-9313).
+    const html = applyUtm(openingNight
       ? buildOpeningNightHtml(showTitle, openingNight, otherChanges, showUrl, showId, email, imageUrl, market)
-      : buildEmailHtml(showTitle, changes, showUrl, showId, email, market);
+      : buildEmailHtml(showTitle, changes, showUrl, showId, email, market), { source: 'show-follow', campaign: 'show-follow' });
 
     const siteName = siteNameForMarket(market);
     const subject = openingNight

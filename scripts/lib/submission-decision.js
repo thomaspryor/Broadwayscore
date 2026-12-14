@@ -119,26 +119,27 @@ function rejectKind(result) {
 const { READER_REPLY_CLOSING_LINE } = require('./reader-reply-closing');
 // Signed by Tom like the feedback replies: the closing line says "let me know",
 // and reply_to is the owner.
-const SIGN_OFF = `${READER_REPLY_CLOSING_LINE}\n\nTom\nBroadway Scorecard™`;
+// Tom's reader voice (2026-12-14): first person "I", casual, no ™ after the name.
+const SIGN_OFF = `${READER_REPLY_CLOSING_LINE}\n\nTom\nBroadway Scorecard`;
 
 function approvedEmailText(reviewUrl) {
-  return `Great news! The review you submitted to Broadway Scorecard has been approved and will be added to our database shortly.\n\nURL: ${reviewUrl}\n\n${SIGN_OFF}`;
+  return `Thanks for sending this in. I've approved it, and it'll show up on Broadway Scorecard shortly:\n\n${reviewUrl}\n\n${SIGN_OFF}`;
 }
 
 function rejectEmailText(kind, reviewUrl) {
   const why = {
-    'no-url': 'we could not find a link in the submission.',
-    'social-post': 'we cannot automatically verify or archive posts on social platforms, so we do not add them. If it is a full review, reply with the reviewer or publication and we will take a look.',
-    'not-a-review-page': 'the link does not look like a review page to us (it looks like a listing, ticketing, database, news or press page). If it is a review, reply and we will take another look.',
-    'outside-market': 'it looks like a review of a production outside the New York and London theater we cover. If that is wrong, reply and we will take another look.',
-    'untracked-outlet': 'the publication is not one we currently include. We add publications from time to time, so if you think this one belongs, reply and tell us a little about it.',
-  }[kind] || 'it did not pass our automatic checks. If that looks wrong, reply and we will take a look.';
+    'no-url': 'I couldn\'t find a link in the submission.',
+    'social-post': 'I can\'t verify or archive posts on social platforms, so I don\'t add them. If it\'s a full review, reply with the reviewer or publication and I\'ll take a look.',
+    'not-a-review-page': 'the link doesn\'t look like a review page (it looks like a listing, ticketing, news or press page). If it is a review, reply and I\'ll take another look.',
+    'outside-market': 'it looks like a review of a production outside the New York and London theater I cover. If that\'s wrong, reply and I\'ll take another look.',
+    'untracked-outlet': 'the publication isn\'t one I include yet. I add new ones from time to time, so if you think this one belongs, reply and tell me a little about it.',
+  }[kind] || 'it didn\'t pass the automatic checks. If that looks wrong, reply and I\'ll take a look.';
   const link = reviewUrl ? `:\n\n${reviewUrl}\n\n` : '.\n\n';
-  return `Thanks for sending us a review${link}We have not added it, because ${why}\n\n${SIGN_OFF}`;
+  return `Thanks for sending me a review${link}I haven't added it, because ${why}\n\n${SIGN_OFF}`;
 }
 
 function alreadyListedEmailText(reviewUrl, showUrl) {
-  return `Thanks for sending us this review:\n\n${reviewUrl}\n\nGood news: it is already on Broadway Scorecard${showUrl ? `, here:\n\n${showUrl}` : '.'}\n\n${SIGN_OFF}`;
+  return `Thanks for sending me this review:\n\n${reviewUrl}\n\nIt's already on Broadway Scorecard${showUrl ? `, here:\n\n${showUrl}` : '.'}\n\n${SIGN_OFF}`;
 }
 
 module.exports = {

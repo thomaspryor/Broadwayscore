@@ -52,11 +52,12 @@ function buildWelcomeEmail(row) {
   const unsub = unsubscribeUrl(row.email);
   // BRO-7995: owner wants this to read like a note from Tom, not a marketing email. Plain text only
   // (no HTML part, no styling, no banner), one specific question, a one-line footer.
-  const subject = 'Thanks for signing up';
+  const subject = 'Thanks for signing up for the Profitability Scorecard';
   const lines = [
     'Hi,',
     "Thanks for signing up for the Profitability Scorecard. I'm Tom, I built it.",
     'Nobody publishes which Broadway shows pay back their investors, so I wanted one place to see it.',
+    `It's here whenever you want it: ${SITE}/biz?utm_source=money_welcome&utm_medium=email&utm_campaign=money_welcome`,
     'What were you hoping to find? Reply with a line or two. It comes straight to me and I read every one.',
     'Tom',
   ];

@@ -8,7 +8,7 @@ test('welcome email is plain text only, signed Tom, with one question and a one-
   const m = w.buildWelcomeEmail({ email: 'Fan@Example.org' });
   assert.equal(m.html, undefined, 'no HTML part: it must not look like a styled marketing email');
   assert.match(m.text, /\nTom\n/);
-  assert.equal((m.text.split('\n--\n')[0].match(/\?/g) || []).length, 1, 'exactly one question');
+  assert.equal((m.text.split('\n--\n')[0].replace(/https?:\/\/\S+/g, '').match(/\?/g) || []).length, 1, 'exactly one question');
   assert.doesNotMatch(m.text, /—/, 'no em dashes');
   assert.match(m.text, /--\nYou signed up at broadwayscorecard\.com\/biz\. Unsubscribe: https:\/\/broadwayscorecard\.com\/api\/unsubscribe\?list=money&email=fan%40example\.org\n$/);
   assert.match(m.headers['List-Unsubscribe-Post'], /One-Click/);
