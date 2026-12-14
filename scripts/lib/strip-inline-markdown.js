@@ -26,10 +26,11 @@ function stripInlineMarkdown(text) {
 function replaceEmDashes(text) {
   if (!text) return text;
   return String(text)
-    .replace(/(\d)\s*\u2014\s*(\d)/g, '$1-$2')
-    .replace(/\s*\u2014\s*(?=[.!?,;:)]|$)/gm, '')
-    .replace(/^\s*\u2014\s*/gm, '')
-    .replace(/,?\s*\u2014\s*/g, ', ');
+    .replace(/(\d)\u2014(\d)/g, '$1-$2')
+    .replace(/[ \t]*\u2014[ \t]*(?=[.!?,;:)\]"'\u201D\u2019]|$)/gm, '')
+    .replace(/^[ \t]*\u2014[ \t]*/gm, '')
+    .replace(/([.!?;:])[ \t]*\u2014[ \t]*/g, '$1 ')
+    .replace(/,?[ \t]*\u2014[ \t]*/g, ', ');
 }
 
 /** Reader-ready plain prose: no inline markdown, no em dashes. */
