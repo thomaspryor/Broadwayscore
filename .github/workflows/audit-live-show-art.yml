@@ -79,7 +79,11 @@ jobs:
             if [ -f tmp/lookalike-cross-production.json ]; then
               echo ""
               echo "### Same-title productions sharing art (advisory)"
-              node -e 'const c=require("./tmp/lookalike-cross-production.json");console.log(`${c.flagged.length} pair(s) 3+ years apart, ${c.unknownYear.length} with an unknown year`);for(const r of c.flagged)console.log(`- \`${r.ids[0]}\` (${r.years[0]}) and \`${r.ids[1]}\` (${r.years[1]})`)'
+              node -e 'const c=require("./tmp/lookalike-cross-production.json");console.log(`${c.flagged.length} pair(s) 3+ years apart, ${c.unknownYear.length} with an unknown year`);for(const r of c.flagged)console.log(`- \`${r.ids[0]}\` (${r.years[0]}) and \`${r.ids[1]}\` (${r.years[1]})`);for(const r of c.unknownYear)console.log(`- unknown year: \`${r.ids[0]}\` and \`${r.ids[1]}\``)'
+            else
+              echo ""
+              echo "### Same-title productions sharing art (advisory)"
+              echo "No cross-production report written (the lookalike audit step failed or timed out; see its log)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
