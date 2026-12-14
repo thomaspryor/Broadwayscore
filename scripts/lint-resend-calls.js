@@ -31,6 +31,7 @@ const ALLOWLIST = new Set([
   'scripts/lib/cloud-secrets-smoke.js', // BRO-6258: read-only GET /domains key check for check-cloud-secrets.js --smoke; sends nothing
   'scripts/lib/discord-notify.js', // sendAlert() — the shared human-disposition email path
   // KEEP — owner-confirmed product emails (email-consolidation-plan-2026-07-21.md)
+  'src/lib/email-prefs.js', // BRO-9315 (owner chose the full plan, Dec 14): reader email settings read and change Resend contacts/topics, plus the one "here is your settings link" email a reader asks for
   'src/lib/critic-server.ts', // BRO-6895: one claim email to OWNER_EMAIL per critic page claim (owner-approved spec), reply-to the critic
   'scripts/critic-opening-night-email.ts', // BRO-6895: opt-in transactional "your review is in" email to verified critics; dry-run default, needs --send --yes
   'scripts/lib/owner-email-send.js', // BRO-8688: transactional send + ledger for the weekly growth brief (owner-approved in chat 2026-12-02); never a broadcast

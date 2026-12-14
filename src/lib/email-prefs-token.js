@@ -21,6 +21,7 @@
  * Pure and dependency-free: the site routes and the Actions scripts share it.
  */
 const crypto = require('crypto');
+const { EMAIL_TOPICS } = require('./email-topics.js');
 
 const TOKEN_VERSION = '1';
 const DERIVE_LABEL = 'bsc-email-prefs-v1';
@@ -86,12 +87,23 @@ function settingsUrl(email, key, origin = SITE) {
 }
 
 /**
+ * List-Unsubscribe=One-Click target for one email type (RFC 8058): mail apps
+ * POST here and the reader drops that one topic. Pair it with
+ * `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
+ */
+function oneClickUrl(email, topicKey, key, origin = SITE) {
+  const e = normalizeEmail(email);
+  if (!Object.prototype.hasOwnProperty.call(EMAIL_TOPICS, topicKey)) throw new Error(`oneClickUrl: unknown topic ${topicKey}`);
+  return `${origin}/api/email-prefs/one-click?e=${encodeURIComponent(e)}&t=${tokenFor(e, key)}&topic=${topicKey}`;
+}
+
+/**
  * Settings page link inside a Resend broadcast: Resend fills in each
  * contact's address and stored token at send time.
  */
 const BROADCAST_SETTINGS_URL = `${SITE}/email-settings?e={{{contact.email}}}&t={{{contact.${TOKEN_PROPERTY}}}}`;
 
 module.exports = {
-  TOKEN_PROPERTY, normalizeEmail, signingKey, tokenFor, verifyToken, settingsUrl, BROADCAST_SETTINGS_URL,
+  TOKEN_PROPERTY, normalizeEmail, signingKey, tokenFor, verifyToken, settingsUrl, oneClickUrl, BROADCAST_SETTINGS_URL,
   UNSIGNED_MONEY_LINKS_UNTIL, unsignedMoneyLinkAllowed, moneyUnsubscribeUrl,
 };

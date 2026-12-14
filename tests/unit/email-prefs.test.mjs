@@ -98,6 +98,20 @@ test('token: round-trips, rejects other emails, tampering and a missing key', ()
   assert.ok(tok.BROADCAST_SETTINGS_URL.includes('{{{contact.prefs_token}}}'));
 });
 
+test('oneClickUrl signs the address and names a real topic the route accepts', () => {
+  const key = 'k'.repeat(64);
+  const t = tok.tokenFor('reader@example.com', key);
+  const u = new URL(tok.oneClickUrl('Reader@Example.com', 'show_updates', key));
+  assert.equal(u.pathname, '/api/email-prefs/one-click');
+  assert.equal(u.searchParams.get('e'), 'reader@example.com');
+  assert.equal(u.searchParams.get('t'), t);
+  assert.equal(u.searchParams.get('topic'), 'show_updates');
+  assert.ok(tok.verifyToken(u.searchParams.get('e'), u.searchParams.get('t'), key).ok);
+  for (const k of Object.keys(EMAIL_TOPICS)) assert.match(new URL(tok.oneClickUrl('a@b.co', k, key)).searchParams.get('topic'), /^[a-z_]{3,20}$/);
+  assert.throws(() => tok.oneClickUrl('a@b.co', 'weekly', key), /unknown topic/);
+  assert.throws(() => tok.oneClickUrl('a@b.co', 'show_updates', null));
+});
+
 test('maskEmail', () => {
   assert.equal(prefs.maskEmail('Jane.Doe@Gmail.com'), 'ja•••@gmail.com');
 });
