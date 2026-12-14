@@ -15,12 +15,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const {
   landBranch, defaultPushMain, firstFailedCheck, classifyPushFailure, shouldRetry, decideCancelledLandRetry, decideCancelledWait, MAX_CANCEL_RETRIES, isPlausibleBranchName, formatLandLine, MAX_ATTEMPTS,
   isInertForVerification, classifyIntervening, decideVerifiedBaseSkip, makeVerifiedBaseChecks, mergedTreeGateInput, CAPPED_DOCS_TEST,
-  selectRecheckScope, selectTrainRecheckScope, isBuildCodePath, isMergeableBothSidesLedger, jsonFileParses, ledgerFileParses,
+  selectRecheckScope, selectTrainRecheckScope, isBuildCodePath, isMergeableBothSidesLedger, isFreshGeneratedDoc, generatedDocFresh, jsonFileParses, ledgerFileParses,
   isPromisorFetchFailure, isGeneratedDocConflict, refreshGeneratedDocsIn, DEFAULT_LAND_DEADLINE_MS, landDeadlineMs, deadlineRefusal, checkTimings,
 } = require('./land-branch.js');
 const { selectTestFiles } = require('./merge-post-merge-test-gate.js');
@@ -1534,4 +1535,55 @@ test('BRO-7715: a conflict whose commit subject mentions ETIMEDOUT is still a re
 test('BRO-7715: an error escaping landBranch is labelled git-timeout only for a real timeout', () => {
   assert.match(fatalRefusalLine(Object.assign(new Error('spawnSync git ETIMEDOUT\nmore'), { code: 'ETIMEDOUT' })), /^REFUSED: git-timeout: spawnSync git ETIMEDOUT$/);
   assert.match(fatalRefusalLine(new Error('boom')), /^REFUSED: fatal: boom$/);
+});
+
+// BRO-9319: Land run 49303332778 spent 21 min of a 65 min landing on a full
+// re-check whose only "overlap" was the generated workflow map, and two more
+// went full on the Gemini spend ledger alone.
+test('selectRecheckScope: a generated doc both sides changed is small only when the merged copy is fresh (BRO-9319)', () => {
+  const doc = '.github/workflows/DEPENDENCIES.md';
+  const branch = [doc, '.github/workflows/show-takes.yml', 'src/lib/example-feature.ts'];
+  const intervening = [doc, '.github/workflows/test.yml', 'data/audit/alert-ledger.json'];
+  let r = selectRecheckScope({ ancestor: true, intervening, changedFiles: branch, generatedOk: () => true });
+  assert.equal(r.mode, 'small');
+  assert.deepEqual(r.generated, [doc]);
+  assert.match(r.reason, /regenerated doc\(s\) fresh on the merged tree \(\.github\/workflows\/DEPENDENCIES\.md\)/);
+  // Fail closed: stale, unknown (no seam) or a throwing seam stays full.
+  assert.equal(selectRecheckScope({ ancestor: true, intervening, changedFiles: branch, generatedOk: () => false }).mode, 'full');
+  assert.equal(selectRecheckScope({ ancestor: true, intervening, changedFiles: branch }).mode, 'full');
+  assert.equal(selectRecheckScope({ ancestor: true, intervening, changedFiles: branch, generatedOk: () => null }).mode, 'full');
+  assert.equal(selectRecheckScope({ ancestor: true, intervening, changedFiles: branch, generatedOk: () => { throw new Error('fs'); } }).mode, 'full');
+  // A source workflow both sides changed still forces full, fresh doc or not.
+  r = selectRecheckScope({ ancestor: true, intervening: [doc, '.github/workflows/show-takes.yml'], changedFiles: branch, generatedOk: () => true });
+  assert.equal(r.mode, 'full');
+  assert.match(r.reason, /show-takes\.yml/);
+  // Only GENERATED_DOC_PATHS: another .md both sides changed is never exempt this way.
+  assert.equal(isFreshGeneratedDoc('docs/notes.md', () => true), false);
+  assert.equal(isFreshGeneratedDoc(doc, () => true), true);
+  // A train passes no generatedOk, so it keeps the full re-check here.
+  const tr = selectTrainRecheckScope({ members: [
+    { name: 'a', base: 'a'.repeat(40), verified: true, ancestor: true, mainChanged: [], files: [doc, 'x.yml'] },
+    { name: 'b', base: 'b'.repeat(40), verified: true, ancestor: true, mainChanged: [], files: [doc, 'y.yml'] },
+  ] });
+  assert.equal(tr.mode, 'full');
+});
+
+test('selectRecheckScope: the Gemini spend ledger both sides wrote is a mergeable ledger (BRO-9319)', () => {
+  const f = 'data/audit/gemini-usage-ledger.jsonl';
+  assert.equal(isMergeableBothSidesLedger(f), true);
+  const r = selectRecheckScope({ ancestor: true, intervening: [f, 'scripts/lib/other.js'], changedFiles: [f, 'scripts/lib/mine.js'] });
+  assert.equal(r.mode, 'small');
+  assert.deepEqual(r.ledgers, [f]);
+});
+
+test('generatedDocFresh: true only when the generator says fresh; fails closed (BRO-9319)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-doc-'));
+  assert.equal(generatedDocFresh(dir), false, 'no generator in the tree');
+  fs.mkdirSync(path.join(dir, 'scripts'));
+  fs.writeFileSync(path.join(dir, 'scripts', 'generate-workflow-dependencies.js'), '');
+  assert.equal(generatedDocFresh(dir, { exec: () => {} }), true);
+  assert.equal(generatedDocFresh(dir, { exec: () => { throw new Error('exit 1'); } }), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+  // The real generator on this checkout's own tree answers fresh.
+  assert.equal(generatedDocFresh(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')), true);
 });
