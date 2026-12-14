@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/pending-fixes/bro-9126-dates*.json and data/audit/opening-date-contradiction-ack.json, which the fix executor moves or updates after apply. Runs in check-corpus-drift.yml, not test.yml blocking batch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
