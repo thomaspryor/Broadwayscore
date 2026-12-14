@@ -51,10 +51,11 @@ jobs:
   audit:
     name: Run reverse discovery audit
     runs-on: ubuntu-latest
-    # 20 (was 15, BRO-5261): the backfill step's 11-min cap + the 4-min audit
+    # 35 (was 20, BRO-9340: the validate-failed alert step adds a second
+    # push-with-retry call site that must fit too). 20 (was 15, BRO-5261): the backfill step's 11-min cap + the 4-min audit
     # push deadline + checkout/audit must fit with margin
     # (audit-push-retry-budgets --fail-on-job-timeout).
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository
