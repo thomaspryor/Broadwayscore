@@ -67,6 +67,16 @@ test('kill switch and short text fail open', () => {
   try { assert.equal(findSameTitleSiblingMismatch(t, LYRIC, [LYRIC, BOURNE]), null); } finally { delete process.env.SAME_TITLE_SIBLING_GUARD_DISABLED; }
 });
 
+test('BRO-9342 review: short venue, own cast, one-off place and prior-run link do not flag real reviews', () => {
+  const withCast = { ...LYRIC, cast: [{ name: 'Jane Panto', role: 'Cinderella' }] };
+  assert.equal(findSameTitleSiblingMismatch(pad("The Lyric's panto beats Matthew Bourne's Cinderella and Matthew Bourne's dancers."), LYRIC, [LYRIC, BOURNE]), null, 'the Lyric');
+  assert.equal(findSameTitleSiblingMismatch(pad("Jane Panto shines; unlike Matthew Bourne's Cinderella, Matthew Bourne's version is silent."), withCast, [withCast, BOURNE]), null, 'own cast');
+  assert.equal(findSameTitleSiblingMismatch('This Manchester-born star is a hoot as the Fairy. ' + 'The staging is bright and the jokes land well enough for a family night out. '.repeat(6), LYRIC, [LYRIC, BOURNE]), null, 'one place mention');
+  const returned = { ...LYRIC, priorRuns: [{ id: 'bourne-cinderella' }] };
+  assert.equal(findSameTitleSiblingMismatch(pad("Matthew Bourne's Cinderella at Sadler's Wells."), returned, [returned, BOURNE]), null, 'declared prior run');
+  assert.equal(baseTitle("Disney's Cinderella"), 'cinderella');
+});
+
 // ── Real incident files (BRO-7756): all four must be caught; the live Lyric reviews must not be ──
 const HOME = process.env.HOME || '';
 const DIRS = ['data/review-texts', path.join(HOME, 'Broadwayscore/data/review-texts')];

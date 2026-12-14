@@ -45,7 +45,7 @@ function fold(s) {
 
 /** Possessive creator prefix: "Matthew Bourne's Cinderella" -> "matthew bourne". */
 function possessor(title) {
-  const m = fold(title).match(/^((?:[a-z]+ ){1,3}?[a-z]+)'s\s+\S/);
+  const m = fold(title).match(/^((?:[a-z]+ ){0,2}?[a-z]+)'s\s+\S/);
   return m ? m[1] : null;
 }
 
@@ -93,6 +93,12 @@ function personMarkers(show) {
   return p ? [p] : [];
 }
 
+function declaresReturnOf(show, sib) {
+  const runs = Array.isArray(show.priorRuns) ? show.priorRuns : [];
+  if (runs.some((r) => (typeof r === 'string' ? r === sib.id : r && (r.id === sib.id || r.showId === sib.id || r.productionId === sib.id)))) return true;
+  try { return require('./prior-run-sibling').isReturnOfProduction(show, sib); } catch { return false; }
+}
+
 const DAY_MS = 86400000;
 /** True when two runs were on at the same time: one production cannot be two venues at once. */
 function runsOverlap(a, b) {
@@ -102,6 +108,22 @@ function runsOverlap(a, b) {
   const aC = Number.isNaN(ms(a.closingDate)) ? aO + 400 * DAY_MS : ms(a.closingDate);
   const bC = Number.isNaN(ms(b.closingDate)) ? bO + 400 * DAY_MS : ms(b.closingDate);
   return aO <= bC + 30 * DAY_MS && bO <= aC + 30 * DAY_MS;
+}
+
+/** Everything that proves a text is about THIS production (never used as sibling evidence). */
+function targetMarkers(show) {
+  const out = new Set([...venueMarkers(show), ...personMarkers(show)]);
+  // "the Lyric" for Lyric Hammersmith Theatre: the first word, only when distinctive (>=5 letters, not a generic venue word).
+  const lead = fold(show && show.venue).replace(/^the /, '').split(' ')[0];
+  if (lead && lead.length >= 5 && !['royal', 'national', 'theatre', 'theater', 'london', 'new'].includes(lead)) out.add(lead);
+  for (const c of [...((show && show.cast) || []), ...((show && show.creativeTeam) || [])]) {
+    if (!c || !c.name) continue;
+    for (const part of String(c.name).split(/\s+(?:and|&)\s+|,/)) {
+      const n = fold(part);
+      if (n.split(' ').length >= 2 && n.length >= 7) out.add(n);
+    }
+  }
+  return [...out];
 }
 
 function mentions(folded, marker) {
@@ -121,8 +143,7 @@ function mentions(folded, marker) {
 const UK_PLACES = [
   'sheffield', 'manchester', 'birmingham', 'liverpool', 'leeds', 'newcastle', 'bristol', 'nottingham',
   'leicester', 'glasgow', 'edinburgh', 'cardiff', 'belfast', 'southampton', 'plymouth', 'norwich',
-  'bradford', 'coventry', 'wolverhampton', 'stoke', 'sunderland', 'cambridge',
-  'oxford', 'brighton', 'canterbury', 'aberdeen', 'dundee', 'swansea', 'ipswich', 'woking',
+  'bradford', 'coventry', 'wolverhampton', 'sunderland', 'brighton', 'canterbury', 'aberdeen', 'dundee', 'swansea', 'ipswich', 'woking',
 ];
 
 function countMentions(folded, marker) {
@@ -157,12 +178,12 @@ function findSameTitleSiblingMismatch(text, show, allShows) {
   if (siblings.length === 0) return null;
 
   const folded = fold(text);
-  if (hits(folded, [...venueMarkers(show), ...personMarkers(show)]).length > 0) return null;
+  if (hits(folded, targetMarkers(show)).length > 0) return null;
 
   let best = null;
   for (const sib of siblings) {
     // A declared return of this production (priorRuns) shares reviews by design.
-    if (Array.isArray(show.priorRuns) && show.priorRuns.some((r) => r && (r.id === sib.id || r.showId === sib.id))) continue;
+    if (declaresReturnOf(show, sib)) continue;
     const ev = strongHits(folded, [...venueMarkers(sib), ...personMarkers(sib)]);
     if (ev.length && (!best || ev.length > best.evidence.length)) best = { sib, evidence: ev };
   }
@@ -177,7 +198,8 @@ function findSameTitleSiblingMismatch(text, show, allShows) {
   if (key.split(' ').length === 1 && !mentions(folded, 'london')) {
     // Opening of the article only: reviews cite other cities in passing further down.
     const lead = fold(text.slice(0, 400));
-    const places = UK_PLACES.filter((p) => mentions(lead, p));
+    // Two mentions in the whole text: one is a bio line or a passing aside.
+    const places = UK_PLACES.filter((p) => mentions(lead, p) && countMentions(folded, p) >= 2);
     if (places.length) {
       return {
         kind: 'elsewhere', routeTo: null, evidence: places,
