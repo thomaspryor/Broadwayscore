@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T18:28:51.140Z",
+  "generatedAt": "2026-12-14T19:50:53.224Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -871,26 +871,26 @@
       "status": "open",
       "slug": "spring-awakening-off-broadway",
       "thumbnail": "/images/shows/spring-awakening-off-broadway-2026/thumbnail.webp",
-      "siteScore": 56.19,
-      "liveScore": 56,
-      "scoreDrift": -0.18999999999999773,
+      "siteScore": 59.18,
+      "liveScore": 59,
+      "scoreDrift": -0.17999999999999972,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 10,
+      "total": 11,
       "t1": 2,
-      "t2": 7,
+      "t2": 8,
       "t3": 1,
-      "positive": 3,
+      "positive": 4,
       "mixed": 2,
       "negative": 5,
       "readiness": {
         "ready": false,
         "reasons": [
-          "10/12 total",
+          "11/12 total",
           "T1:2/3"
         ],
-        "highConfidence": 10,
+        "highConfidence": 11,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1003,10 +1003,6 @@
         },
         {
           "name": "Talkin' Broadway",
-          "isDualMarket": false
-        },
-        {
-          "name": "Cititour",
           "isDualMarket": false
         },
         {
@@ -1235,6 +1231,18 @@
           "t2": 7,
           "t3": 1,
           "p": 3,
+          "m": 2,
+          "n": 5,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-14T19:50:53.224Z",
+          "rc": 11,
+          "s": 59.18,
+          "t1": 2,
+          "t2": 8,
+          "t3": 1,
+          "p": 4,
           "m": 2,
           "n": 5,
           "bc": "waiting"
