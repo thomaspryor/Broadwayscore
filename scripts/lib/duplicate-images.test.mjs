@@ -161,12 +161,12 @@ test('findContentOwner refuses bytes an unrelated show already serves, allows re
   const shows = [
     { id: 'hangman-regional-2026', title: 'Hangman', images: { poster: put('hangman-regional-2026', venuePhoto) } },
     { id: 'other-show-2026', title: 'Other Show', images: { poster: put('other-show-2026', Buffer.from('different-art')) } },
-    { id: 'hangman-2019', title: 'Hangman (2019)', images: {} },
+    { id: 'hangman-2025', title: 'Hangman (2025)', images: {} },
     { id: 'dolls-house-2026', title: "A Doll's House", images: {} },
   ];
   const opts = { allowlist: [], sharedAllowlist: {} };
   assert.equal(findContentOwner('dolls-house-2026', venuePhoto, shows, dir, opts), 'hangman-regional-2026');
-  assert.equal(findContentOwner('hangman-2019', venuePhoto, shows, dir, opts), null, 'same title is one show');
+  assert.equal(findContentOwner('hangman-2025', venuePhoto, shows, dir, opts), null, 'same title within 3 years is one show');
   assert.equal(findContentOwner('dolls-house-2026', Buffer.from('fresh-art'), shows, dir, opts), null);
   assert.equal(findContentOwner('hangman-regional-2026', venuePhoto, shows, dir, opts), null, 'own file is not a conflict');
   fs.rmSync(dir, { recursive: true, force: true });
@@ -186,14 +186,14 @@ test('sharedArtRefusal: refuses an unrelated show\'s bytes (buffer or staged pat
     const shows = [
       { id: 'a-christmas-story-regional-2026', title: 'A Christmas Story', images: { poster: '/images/shows/a-christmas-story-regional-2026/poster.webp' } },
       { id: 'jesus-christ-superstar-regional-2027', title: 'Jesus Christ Superstar' },
-      { id: 'a-christmas-story-2012', title: 'A Christmas Story' },
+      { id: 'a-christmas-story-2025', title: 'A Christmas Story' },
     ];
     const opts = { shows, publicDir: dir, allowlist: [], sharedAllowlist: {} };
     assert.match(sharedArtRefusal('jesus-christ-superstar-regional-2027', banner, opts), /a-christmas-story-regional-2026/);
     const staged = path.join(dir, 'staged.incoming');
     fs.writeFileSync(staged, banner);
     assert.match(sharedArtRefusal('jesus-christ-superstar-regional-2027', [Buffer.from('fresh'), staged], opts), /byte-identical/);
-    assert.equal(sharedArtRefusal('a-christmas-story-2012', banner, opts), null, 'same title is one show');
+    assert.equal(sharedArtRefusal('a-christmas-story-2025', banner, opts), null, 'same title within 3 years is one show');
     assert.equal(sharedArtRefusal('jesus-christ-superstar-regional-2027', Buffer.from('fresh art'), opts), null);
     assert.equal(sharedArtRefusal('jesus-christ-superstar-regional-2027', path.join(dir, 'missing.webp'), opts), null);
     // A staged row not in the list yet still counts as the same show when its title matches.
@@ -289,4 +289,45 @@ test('productionYear: openingDate, then previews, then id suffix', () => {
   assert.equal(productionYear({ id: 'x-1999', previewsStartDate: '2000-01-01' }), 2000);
   assert.equal(productionYear({ id: 'x-1999' }), 1999);
   assert.equal(productionYear({ id: 'x-tour' }), null);
+});
+
+// ---- BRO-9304: a revival must not take an older production's poster. findContentOwner used
+// the same-title rule alone, so byte-identical art from a same-title production 3+ years
+// earlier was never refused at fetch time (29 such pairs reached the site).
+test('findContentOwner refuses same-title art from a production 3+ years apart, allows closer years, links and unknown years', () => {
+  const { findContentOwner, sharedArtRefusal } = require('./duplicate-images.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-9304-'));
+  try {
+    const art = Buffer.from('2015 young vic poster bytes');
+    const put = (id) => {
+      fs.mkdirSync(path.join(dir, 'images', 'shows', id), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'images', 'shows', id, 'poster.jpg'), art);
+      return `/images/shows/${id}/poster.jpg`;
+    };
+    const shows = [
+      { id: 'bridge-2015', title: 'A View from the Bridge', openingDate: '2015-02-12', images: { poster: put('bridge-2015') } },
+      { id: 'bridge-2026', title: 'A View from the Bridge', openingDate: '2026-03-01', images: {} },
+      { id: 'bridge-2016', title: 'A View from the Bridge', openingDate: '2016-02-24', images: {} },
+      { id: 'bridge-linked-2026', title: 'A View from the Bridge', openingDate: '2026-09-01', priorRuns: [{ id: 'bridge-2015' }], images: {} },
+      { id: 'bridge-undated', title: 'A View from the Bridge', images: {} },
+    ];
+    const opts = { allowlist: [], sharedAllowlist: {} };
+    assert.equal(findContentOwner('bridge-2026', art, shows, dir, opts), 'bridge-2015', '2015 vs 2026 refused');
+    assert.match(sharedArtRefusal('bridge-2026', art, { shows, publicDir: dir, ...opts }), /bridge-2015/);
+    assert.equal(findContentOwner('bridge-2016', art, shows, dir, opts), null, 'a one-year transfer is one production');
+    assert.equal(findContentOwner('bridge-linked-2026', art, shows, dir, opts), null, 'priorRuns link relates them');
+    assert.equal(findContentOwner('bridge-undated', art, shows, dir, opts), null, 'unknown year stays related');
+    assert.equal(findContentOwner('bridge-2026', art, shows, dir, { ...opts, allowlist: [{ ids: ['bridge-2015', 'bridge-2026'], reason: 'test' }] }), null, 'allowlist relates them');
+    assert.equal(findContentOwner('bridge-2026', art, shows, dir, { ...opts, minTitleYearGap: null }), null, 'null disables the gap rule');
+    assert.equal(findContentOwner('bridge-2026', art, shows, dir, { ...opts, minTitleYearGap: 0 }), null, '0 disables the gap rule');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('makeRelated keeps the same-title rule for the audits (no minTitleYearGap)', () => {
+  const shows = [
+    { id: 'x-2015', title: 'X', openingDate: '2015-01-01' },
+    { id: 'x-2026', title: 'X', openingDate: '2026-01-01' },
+  ];
+  assert.equal(makeRelated(shows, { allowlist: [], sharedAllowlist: {} })('x-2015', 'x-2026'), true);
+  assert.equal(makeRelated(shows, { allowlist: [], sharedAllowlist: {}, minTitleYearGap: 3 })('x-2015', 'x-2026'), false);
 });

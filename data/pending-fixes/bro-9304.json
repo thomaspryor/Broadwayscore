@@ -1,0 +1,526 @@
+{
+  "issueNumber": "bro-9304",
+  "planId": "6163033e-36d3-4d23-a4ee-f61aff597890",
+  "status": "pending",
+  "createdAt": "2026-12-14T14:09:57.765Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9304: clear 21 shows that carry another production's art (same-title productions 3+ years apart sharing one image); the verified image pipeline may refill. Source URLs rejected.",
+    "steps": [
+      "images cleared + source rejected"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-west-end-2012",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/a-christmas-carol-west-end-2012/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "a-christmas-carol-west-end-2012: poster/thumbnail cleared, other production's art: Menken/Ahrens musical logo (the 2001 Marquis production's art) on the Arts Theatre 2012 run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-west-end-2012",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://upload.wikimedia.org/wikipedia/en/b/bc/A_Christmas_Carol_%28Ahrens-Flaherty%29_Production_Logo.webp?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        ],
+        "description": "a-christmas-carol-west-end-2012: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "abigails-party-west-end-2012",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/abigails-party-west-end-2012/thumbnail.jpg",
+          "poster": "/images/shows/abigails-party-west-end-2012/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "abigails-party-west-end-2012: poster/thumbnail cleared, other production's art: 2026 Harold Pinter key art (Tamzin Outhwaite) on the 2012 Wyndham's run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "abigails-party-west-end-2012",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://www.londonboxoffice.co.uk/images/shows/square-poster/resized/250x250/abigails-party-eddbb274-5a99-11f1-9e70-00163e4a4bbc.jpg",
+          "https://prod-ltnytg-static-files.s3.amazonaws.com/static/article/styles/w730_no_upscale/public/abigailsparty2012.jpg"
+        ],
+        "description": "abigails-party-west-end-2012: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "absurd-person-singular-2005",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/absurd-person-singular-2005/thumbnail.jpg",
+          "poster": "/images/shows/absurd-person-singular-2005/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "absurd-person-singular-2005: poster/thumbnail cleared, other production's art: 1974 Music Box Playbill-style art on the 2005 Friedman run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "faith-hope-and-charity-off-west-end-2027",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/faith-hope-and-charity-off-west-end-2027/thumbnail.jpg",
+          "poster": "/images/shows/faith-hope-and-charity-off-west-end-2027/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "faith-hope-and-charity-off-west-end-2027: poster/thumbnail cleared, other production's art: 2019 Dorfman National Theatre archive art on the 2027 Almeida run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "faith-hope-and-charity-off-west-end-2027",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://a.ltrbxd.com/resized/film-poster/8/6/6/7/1/6/866716-national-theatre-archive-faith-hope-charity-0-230-0-345-crop.jpg?v=7bbd8e7361"
+        ],
+        "description": "faith-hope-and-charity-off-west-end-2027: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "godspell-2011",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/godspell-2011/thumbnail.jpg",
+          "poster": "/images/shows/godspell-2011/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "godspell-2011: poster/thumbnail cleared, other production's art: 1976 Broadhurst Godspell art on the 2011 Circle in the Square revival (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "godspell-regional-2027",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/godspell-regional-2027/thumbnail.jpg",
+          "poster": "/images/shows/godspell-regional-2027/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "godspell-regional-2027: poster/thumbnail cleared, other production's art: classic 1970s Godspell art (Amazon listing) on the 2027 Lamb's Players run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "godspell-regional-2027",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://m.media-amazon.com/images/I/51PB-9BRLBL._AC_UF894,1000_QL80_.jpg"
+        ],
+        "description": "godspell-regional-2027: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "gun-and-powder-paper-mill-regional-2024",
+        "field": "images",
+        "oldValue": {
+          "hero": "/images/shows/wanted-2022/hero.webp",
+          "thumbnail": "/images/shows/wanted-2022/thumbnail.webp",
+          "poster": "/images/shows/wanted-2022/poster.webp"
+        },
+        "newValue": {
+          "hero": null,
+          "thumbnail": null,
+          "poster": null
+        },
+        "description": "gun-and-powder-paper-mill-regional-2024: poster/thumbnail cleared, other production's art: 'WANTED: The Legend of the Sisters Clarke' retitle art, a later rebrand than the 2024 Paper Mill run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "gun-and-powder-signature-regional-2020",
+        "field": "images",
+        "oldValue": {
+          "hero": "/images/shows/wanted-2022/hero.webp",
+          "thumbnail": "/images/shows/wanted-2022/thumbnail.webp",
+          "poster": "/images/shows/wanted-2022/poster.webp"
+        },
+        "newValue": {
+          "hero": null,
+          "thumbnail": null,
+          "poster": null
+        },
+        "description": "gun-and-powder-signature-regional-2020: poster/thumbnail cleared, other production's art: 'WANTED: The Legend of the Sisters Clarke' retitle art, a later rebrand than the 2020 Signature run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "heathers-the-musical-west-end-2021",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/heathers-the-musical-west-end-2021/thumbnail.jpg",
+          "poster": "/images/shows/heathers-the-musical-west-end-2021/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "heathers-the-musical-west-end-2021: poster/thumbnail cleared, other production's art: 2026 Marble Arch TodayTix key art on the 2021 Haymarket run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "heathers-the-musical-west-end-2021",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "google-images:https://www.bestoftheatre.co.uk/heathers"
+        ],
+        "description": "heathers-the-musical-west-end-2021: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-succeed-in-business-without-really-trying-1995",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/how-to-succeed-in-business-without-really-trying-1995/thumbnail.jpg",
+          "poster": "/images/shows/how-to-succeed-in-business-without-really-trying-1995/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "how-to-succeed-in-business-without-really-trying-1995: poster/thumbnail cleared, other production's art: 1961 original-cast-recording sleeve, not the 1995 revival's art (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-succeed-in-business-without-really-trying-2011",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/how-to-succeed-in-business-without-really-trying-2011/thumbnail.jpg",
+          "poster": "/images/shows/how-to-succeed-in-business-without-really-trying-2011/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "how-to-succeed-in-business-without-really-trying-2011: poster/thumbnail cleared, other production's art: 1961 original-cast-recording sleeve, not the 2011 revival's art (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "man-and-boy-2011",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/man-and-boy-2011/thumbnail.jpg",
+          "poster": "/images/shows/man-and-boy-2011/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "man-and-boy-2011: poster/thumbnail cleared, other production's art: 2026 National Theatre key art on the 2011 Broadway run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "private-lives-2025",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/private-lives-2025/thumbnail.jpg",
+          "poster": "/images/shows/private-lives-2025/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "private-lives-2025: poster/thumbnail cleared, other production's art: 1975 Broadway playbill art on the 2025 production (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "private-lives-2025",
+        "field": "rejectedImageUrls",
+        "oldValue": [
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6069/medium_1625317295-Private_Lives__Copy_.jpg",
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6069/preview_1625317295-Private_Lives__Copy_.jpg",
+          "google-images:https://playbill.com/production/private-lives-times-square-theatre-vault-0000010969"
+        ],
+        "newValue": [
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6069/medium_1625317295-Private_Lives__Copy_.jpg",
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6069/preview_1625317295-Private_Lives__Copy_.jpg",
+          "google-images:https://playbill.com/production/private-lives-times-square-theatre-vault-0000010969",
+          "google-images:https://www.nytix.com/shows/private-lives",
+          "google-images:https://en.wikipedia.org/wiki/Private_Lives"
+        ],
+        "description": "private-lives-2025: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "speed-the-plow-west-end-2014",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/speed-the-plow-west-end-2014/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "speed-the-plow-west-end-2014: poster/thumbnail cleared, other production's art: Wikipedia's original 1988 play poster/book art, not the 2014 Playhouse art (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "speed-the-plow-west-end-2014",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://upload.wikimedia.org/wikipedia/en/a/a0/Speed_the_Plow_play_poster.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        ],
+        "description": "speed-the-plow-west-end-2014: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "speedtheplow-2008",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/speedtheplow-2008/thumbnail.jpg",
+          "poster": "/images/shows/speedtheplow-2008/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "speedtheplow-2008: poster/thumbnail cleared, other production's art: original 1988 play poster/book art, not the 2008 Ethel Barrymore art (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sweeney-todd-west-end-2012",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/sweeney-todd-west-end-2012/thumbnail.jpg",
+          "poster": "/images/shows/sweeney-todd-west-end-2012/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "sweeney-todd-west-end-2012: poster/thumbnail cleared, other production's art: the original 1979 Broadway logo on the 2012 Adelphi run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sweeney-todd-west-end-2012",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2a/SweeneyToddLogo.jpg/250px-SweeneyToddLogo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+          "https://www.prints4u.net/wp-content/uploads/2024/01/Sweeney-Todd-001.jpg"
+        ],
+        "description": "sweeney-todd-west-end-2012: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-children-west-end-2016",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/the-children-west-end-2016/thumbnail.jpg",
+          "poster": "/images/shows/the-children-west-end-2016/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "the-children-west-end-2016: poster/thumbnail cleared, other production's art: 2026 Lyric Hammersmith art (Meera Syal) on the 2016 Royal Court run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-children-west-end-2016",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://lyric.co.uk/wp-content/uploads/2026/05/TheChildren_webpage_reviews-1.jpg",
+          "google-images:https://www.facebook.com/LyricHammersmith/posts/announcement-the-children-by-lucy-kirkwooddirected-by-rachel-oriordan-starring-d/1385483113625554/"
+        ],
+        "description": "the-children-west-end-2016: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-misanthrope-1975",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/the-misanthrope-1975/thumbnail.jpg",
+          "poster": "/images/shows/the-misanthrope-1975/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "the-misanthrope-1975: poster/thumbnail cleared, other production's art: 1983 Circle in the Square art (sourced from our own site page) (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-misanthrope-1975",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "google-images:https://broadwayscorecard.com/show/the-misanthrope-west-end"
+        ],
+        "description": "the-misanthrope-1975: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "women-on-the-verge-of-a-nervous-breakdown-2010",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/women-on-the-verge-of-a-nervous-breakdown-2010/thumbnail.jpg",
+          "poster": "/images/shows/women-on-the-verge-of-a-nervous-breakdown-2010/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "women-on-the-verge-of-a-nervous-breakdown-2010: poster/thumbnail cleared, other production's art: 2015 Playhouse (London) art on the 2010 Belasco run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mornings-at-seven-1980",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/mornings-at-seven-1980/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "mornings-at-seven-1980: poster/thumbnail cleared, other production's art: 2002 Lyceum revival art (Wikipedia page) on the 1980 run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mornings-at-seven-1980",
+        "field": "rejectedImageUrls",
+        "oldValue": [
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/medium_1634221412-mornings2.jpg",
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/preview_1634221412-mornings2.jpg",
+          "google-images:https://www.broadway.com/shows/mornings-at-seven/"
+        ],
+        "newValue": [
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/medium_1634221412-mornings2.jpg",
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/preview_1634221412-mornings2.jpg",
+          "google-images:https://www.broadway.com/shows/mornings-at-seven/",
+          "google-images:https://en.wikipedia.org/wiki/Morning%27s_at_Seven"
+        ],
+        "description": "mornings-at-seven-1980: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stand-up-if-youre-here-tonight-off-west-end-2027",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/stand-up-if-youre-here-tonight-off-west-end-2027/thumbnail.jpg",
+          "poster": "/images/shows/stand-up-if-youre-here-tonight-off-west-end-2027/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "stand-up-if-youre-here-tonight-off-west-end-2027: poster/thumbnail cleared, other production's art: 2022 Chicago (American Blues Theater) key art on the 2027 King's Head run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stand-up-if-youre-here-tonight-off-west-end-2027",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://americanbluestheater.com/wp-content/uploads/2022/02/Stand-Up-If-Key-Art-Final-R1V1_600x600-Square-1.jpg"
+        ],
+        "description": "stand-up-if-youre-here-tonight-off-west-end-2027: never re-take this art source (BRO-9304)"
+      }
+    ]
+  }
+}
