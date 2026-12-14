@@ -1,13 +1,210 @@
 {
-  "generatedAt": "2026-12-14T06:21:41.877Z",
+  "generatedAt": "2026-12-14T07:24:30.927Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 402,
-  "clean": 402,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 393,
+  "defective": 9,
+  "byType": {
+    "missing-from-prod": 8,
+    "score-drift": 9
+  },
+  "shows": [
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: londonlivinglarge"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.59 vs local 84.92 (Δ0.33)"
+        }
+      ],
+      "missingFromProd": [
+        "londonlivinglarge"
+      ],
+      "localCount": 26,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "adia-and-clora-snatch-joy-regional-2026",
+      "title": "Adia & Clora Snatch Joy",
+      "openingDate": "2026-11-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: artsfuse"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 90.4 vs local 88.31 (Δ2.09)"
+        }
+      ],
+      "missingFromProd": [
+        "artsfuse"
+      ],
+      "localCount": 6,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "hanukkah-spectacular-regional-2026",
+      "title": "Hanukkah Spectacular",
+      "openingDate": "2026-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: stageandcinema"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 69.86 vs local 70.48 (Δ0.62)"
+        }
+      ],
+      "missingFromProd": [
+        "stageandcinema"
+      ],
+      "localCount": 8,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "candide-regional-2026",
+      "title": "Candide",
+      "openingDate": "2026-11-22",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: socal-magazine"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 71.44 vs local 72.9 (Δ1.46)"
+        }
+      ],
+      "missingFromProd": [
+        "socal-magazine"
+      ],
+      "localCount": 10,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "peter-pan-goes-wrong-regional-2026",
+      "title": "Peter Pan Goes Wrong",
+      "openingDate": "2026-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: sleeplesscritic"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77 vs local 79.67 (Δ2.67)"
+        }
+      ],
+      "missingFromProd": [
+        "sleeplesscritic"
+      ],
+      "localCount": 6,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "a-beautiful-noise-the-neil-diamond-musical-tour-2026",
+      "title": "A Beautiful Noise, The Neil Diamond Musical",
+      "openingDate": "2026-10-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: columbus-underground, motif"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 71.91 vs local 69.32 (Δ2.59)"
+        }
+      ],
+      "missingFromProd": [
+        "columbus-underground",
+        "motif"
+      ],
+      "localCount": 5,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "the-heart-off-broadway-2026",
+      "title": "The Heart",
+      "openingDate": "2026-10-29",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: nyt-theater"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 76.72 vs local 76.02 (Δ0.7)"
+        }
+      ],
+      "missingFromProd": [
+        "nyt-theater"
+      ],
+      "localCount": 27,
+      "deployedCount": 26,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "the-lion-king-1997",
+      "title": "The Lion King",
+      "openingDate": "1997-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: jasonraize"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.62 vs local 85.69 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [
+        "jasonraize"
+      ],
+      "localCount": 24,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "openingDate": "2026-12-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.64 vs local 67.5 (Δ0.14)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 15,
+      "deployedCount": 15,
+      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
