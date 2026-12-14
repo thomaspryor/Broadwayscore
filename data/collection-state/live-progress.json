@@ -1,19 +1,38 @@
 {
-  "updatedAt": "2026-12-14T04:23:19.836Z",
-  "processed": 3,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-14T07:04:58.590Z",
+  "processed": 73,
+  "failed": 37,
+  "successRate": "66.4%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 57,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 4,
+    "archive": 9
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-14T06:41:28.117Z",
+      "event": "bb-session",
+      "session": "4e8fa8f7",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-14T06:48:59.777Z",
+      "event": "bb-session",
+      "session": "5b40ef87",
+      "url": "https://cherylmarkosky.com/2026/12/12/bww-review-matthew-bournes-cinderella-sadl"
+    },
+    {
+      "t": "2026-12-14T06:49:06.941Z",
+      "event": "bb-session",
+      "session": "1999b0e5",
+      "url": "https://cherylmarkosky.com/2026/12/12/bww-review-matthew-bournes-cinderella-sadl"
+    }
+  ]
 }
