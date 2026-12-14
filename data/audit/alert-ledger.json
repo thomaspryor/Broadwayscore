@@ -59753,7 +59753,7 @@
       "linearIdentifier": "BRO-9292"
     },
     "test-yml:red:Unit Test Shard:534a7736": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (1) / Run scripts/lib tests shard — \"main reads the committed ledger paths and exits 1 until the bar is met\"",
       "firstSeen": "2026-12-14T03:11:10.791Z",
@@ -59769,7 +59769,9 @@
         "mode": "dispatch-at-filing",
         "runId": "49201996189",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49201996189"
-      }
+      },
+      "resolvedAt": "2026-12-14T04:09:10.479Z",
+      "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/llm-triage-acceptance.test.mjs::main reads the committed ledger paths and exits 1 until #1279963f01": {
       "status": "open",
