@@ -1,6 +1,7 @@
 // BRO-8125: NYT publishes reviews at any hour (A Kidman Carol, 2026-12-01 16:00 UTC, 13h after press night).
 // The 3h window-poller tick lost the race to the hourly sweeps three-plus times, each graded a first-pass miss.
 // Rule: the window poller has an hourly tick that reads only free feeds (no paid fetches).
+// BRO-7574: that tick reads every in-window outlet (not a fixed list); 1 Minute Critic lost the race on HOLE! (2026-12-11).
 // BRO-8348: Time Out London lost the same race (Robin Hood posted between the 16:05 and 18:27 window runs on
 // 2026-12-01, sweep found it 18:08; Fly You Fools 2026-11-30), so its plain-fetched listing joins the hourly tick.
 import { test } from 'node:test';
@@ -32,21 +33,40 @@ const hourlyOutlets = () => (hourlyArgs().match(/--outlets ([a-z0-9,_-]+)/) || [
 const require = createRequire(import.meta.url);
 const poller = require('../../scripts/outlet-listing-poller.js');
 
-test('the hourly tick runs nytimes and timeout-london with zero paid fetches', () => {
+test('the hourly tick reads every in-window outlet with zero paid fetches (no fixed --outlets list)', () => {
   const args = hourlyArgs();
-  assert.deepEqual(hourlyOutlets().sort(), ['nytimes', 'timeout-london']);
+  // BRO-7574: a fixed list (nytimes,timeout-london) left every other free feed on the 3h tick, and
+  // 1 Minute Critic's HOLE! review lost the race to the sweep. Window mode picks the outlets itself.
+  assert.deepEqual(hourlyOutlets(), [], `hourly tick must not pin --outlets: ${args}`);
   assert.match(args, /--max-paid 0\b/);
   assert.match(args, /--opening-window/);
   assert.ok(/EVENT_SCHEDULE:\s*\$\{\{\s*github\.event\.schedule\s*\}\}/.test(yaml));
 });
 
-test('every hourly outlet reads a free source (rss, or a plain-fetched listing)', () => {
-  for (const id of hourlyOutlets()) {
-    const sc = poller.OUTLET_STRATEGY_CONFIG[id];
-    assert.ok(sc, `${id} has no strategy config`);
-    const free = sc.strategy === 'rss' || (sc.strategy === 'listing-html' && sc.usePlainFetch === true);
-    assert.ok(free, `${id} needs a paid fetch (${sc.strategy}, usePlainFetch=${sc.usePlainFetch}); the hourly tick runs --max-paid 0`);
-  }
+const ow = require('../../scripts/lib/outlet-opening-window.js');
+// Outlets the hourly tick polls for these window shows: its --outlets list if it pins one, else window selection.
+function hourlyPolled({ windowShows, lateShows, allShows, allReviews, now }) {
+  const pinned = hourlyOutlets();
+  if (pinned.length) return pinned;
+  const sel = ow.selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategyConfig: poller.OUTLET_STRATEGY_CONFIG,
+    wpApiConfig: poller.WP_API_CONFIG, skipOutlets: poller.SKIP_OUTLETS, now, minShowCount: 2 });
+  return [...sel.outlets, ...ow.lateOutletsToPoll(lateShows, poller.OUTLET_STRATEGY_CONFIG, poller.WP_API_CONFIG, poller.SKIP_OUTLETS)];
+}
+
+test('BRO-7574 replay: the hourly tick after HOLE! (2026-12-11 18:47 UTC) polls one-minute-critic, a free rss feed', () => {
+  const now = Date.parse('2026-12-11T18:47:00Z');
+  const hole = { id: 'hole-off-broadway-2026', title: 'HOLE!', category: 'off-broadway', status: 'open', openingDate: '2026-12-08', previewsStartDate: '2026-11-24' };
+  const others = [
+    { id: 'the-visitors-off-broadway-2026', category: 'off-broadway', status: 'open', openingDate: '2026-11-10' },
+    { id: 'slanted-floors-off-broadway-2026', category: 'off-broadway', status: 'open', openingDate: '2026-11-03' },
+  ];
+  const allShows = [hole, ...others];
+  const allReviews = others.map((s) => ({ showId: s.id, outletId: 'one-minute-critic' }));
+  const windowShows = ow.selectWindowShows(allShows, now);
+  assert.ok(windowShows.some((s) => s.id === hole.id), 'HOLE! is in the 0-3 day window on 2026-12-11');
+  const polled = hourlyPolled({ windowShows, lateShows: ow.selectLateWindowShows(allShows, now), allShows, allReviews, now });
+  assert.ok(polled.includes('one-minute-critic'), `hourly tick polls: ${polled}`);
+  assert.equal(poller.OUTLET_STRATEGY_CONFIG['one-minute-critic'].strategy, 'rss', 'OMC must stay a free feed for the --max-paid 0 tick');
 });
 
 test('timeout-london listing is read by plain fetch and yields the Robin Hood review (BRO-8348 replay)', async () => {
