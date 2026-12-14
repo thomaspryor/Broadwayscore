@@ -1,14 +1,103 @@
 {
-  "totalMissing": 0,
-  "phase0UrlsFound": 0,
-  "phase1Recovered": 0,
-  "phase2Recovered": 0,
-  "phase3Recovered": 0,
-  "phase3Scraped": 0,
-  "phase3ScrapeFailed": 0,
-  "byOutlet": {},
-  "errors": 0,
+  "totalMissing": 4800,
+  "phase0UrlsFound": 7,
+  "phase1Recovered": 16,
+  "phase2Recovered": 4,
+  "phase3Recovered": 77,
+  "phase3Scraped": 249,
+  "phase3ScrapeFailed": 10,
+  "byOutlet": {
+    "timeout-london": {
+      "phase1": 7,
+      "phase2": 0,
+      "phase3": 7
+    },
+    "express-uk": {
+      "phase1": 9,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "guardian": {
+      "phase1": 0,
+      "phase2": 4,
+      "phase3": 0
+    },
+    "standard": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 7
+    },
+    "telegraph": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 9
+    },
+    "thestage": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 12
+    },
+    "broadwayworld": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 6
+    },
+    "ew": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "everything-theatre": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 4
+    },
+    "artsdesk": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "i-paper": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "musical-theatre-review": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "timeout": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "whatsonstage": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 17
+    },
+    "independent": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "daily-mail": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "financialtimes": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 5
+    }
+  },
+  "errors": 13,
   "timeBudgetMin": 100,
-  "timeBudgetExhausted": false,
-  "phaseDeadlinesHit": []
+  "timeBudgetExhausted": true,
+  "phaseDeadlinesHit": [
+    0,
+    1
+  ]
 }
