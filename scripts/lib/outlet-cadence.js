@@ -19,6 +19,70 @@ const { getSyndicationConfig, marketPrimacyOverride } = require('./syndication-p
 const SEASONAL_FLOOR_DAYS = 45;
 const RED_MULTIPLIER = 2;
 
+/**
+ * BRO-7758 (second pass): calendar silence alone can't tell a SELECTIVE outlet
+ * from a broken one. thresholdDays comes from the outlet's LIFETIME median
+ * gap, so an outlet that used to review everything (THR: 399 Broadway reviews,
+ * 4 in 2026) keeps a 45d threshold after it turns selective, and every normal
+ * gap between its reviews goes red. That fed "BSC Daily: outlet-heartbeat red
+ * flags" cards BRO-5435/6698/7447/7656/7667/9235, each closed by a manual
+ * baseline ack that expires 90 days later.
+ *
+ * So each red row also gets a coverage test: of the market's openings in the
+ * trailing year (a show's first scored T1 review = its opening), what share
+ * did this outlet review (p)? Since its last review, how many openings has it
+ * missed? Missing k in a row has chance (1-p)^k; below MISS_PROBABILITY the
+ * silence is surprising. A high-coverage outlet (NY Post, p~0.9) is surprising
+ * after 2 misses, so a real extractor break still alerts; THR (p~0.1) needs
+ * ~28. The calendar rule still has to fire too, so this only removes alerts.
+ */
+const COVERAGE_WINDOW_DAYS = 365;
+const MISS_PROBABILITY = 0.05;
+const MIN_WINDOW_OPENINGS = 5;
+
+/**
+ * Openings an outlet with coverage rate p must miss in a row before that is
+ * surprising (chance < MISS_PROBABILITY). null when p is unmeasurable.
+ */
+function missesNeededForCoverage(p) {
+  if (!(p > 0)) return null;
+  if (p >= 1) return 1;
+  return Math.max(1, Math.ceil(Math.log(MISS_PROBABILITY) / Math.log(1 - p)));
+}
+
+/**
+ * @param {object} opts
+ * @param {Set<string>} opts.coveredShowIds shows this outlet reviewed in this market (incl. syndication credit)
+ * @param {Map<string,string>} opts.openings showId -> opening date (first scored T1 review) for this market
+ * @param {string|null} opts.pulseIso market pulse
+ * @param {string} opts.lastReviewDate the outlet's last review in this market
+ * @returns {{coverageRate:number|null, windowOpenings:number, missedOpenings:number, missesNeeded:number|null}}
+ */
+function coverageStats({ coveredShowIds, openings, pulseIso, lastReviewDate }) {
+  const pulseMs = toMs(pulseIso);
+  const lastMs = toMs(lastReviewDate);
+  let windowOpenings = 0;
+  let windowCovered = 0;
+  let missedOpenings = 0;
+  for (const [showId, date] of openings) {
+    const ms = toMs(date);
+    if (ms == null) continue;
+    const covered = coveredShowIds.has(showId);
+    if (pulseMs != null && ms <= pulseMs && ms > pulseMs - COVERAGE_WINDOW_DAYS * 86400000) {
+      windowOpenings++;
+      if (covered) windowCovered++;
+    }
+    if (lastMs != null && ms > lastMs && !covered) missedOpenings++;
+  }
+  const coverageRate = windowOpenings >= MIN_WINDOW_OPENINGS ? windowCovered / windowOpenings : null;
+  return {
+    coverageRate: coverageRate == null ? null : Math.round(coverageRate * 1000) / 1000,
+    windowOpenings,
+    missedOpenings,
+    missesNeeded: coverageRate == null ? null : missesNeededForCoverage(coverageRate),
+  };
+}
+
 function toMs(d) {
   const ms = Date.parse(d);
   return Number.isFinite(ms) ? ms : null;
@@ -131,12 +195,24 @@ function buildCadenceReport(reviews, outlets, opts = {}) {
 
   // Group dates by (outletId, market) for outlets within the tier ceiling.
   const groups = new Map(); // key `${outletId}::${market}` -> dates[]
+  const showsByGroup = new Map(); // same key -> Set of showIds (BRO-7758 coverage test)
   function addDate(r, outletId) {
     const o = outlets[outletId];
     if (!o || !o.tier || o.tier > maxTier) return;
     const key = `${outletId}::${r.market}`;
-    if (!groups.has(key)) groups.set(key, []);
+    if (!groups.has(key)) { groups.set(key, []); showsByGroup.set(key, new Set()); }
     groups.get(key).push(r.publishDate);
+    if (r.showId) showsByGroup.get(key).add(r.showId);
+  }
+
+  // BRO-7758: each market's openings = a show's first scored T1 review date.
+  const openingsByMarket = {};
+  for (const r of withMarket) {
+    const o = outlets[r.outletId];
+    if (!o || o.tier !== 1 || !r.showId || toMs(r.publishDate) == null) continue;
+    const m = (openingsByMarket[r.market] = openingsByMarket[r.market] || new Map());
+    const prev = m.get(r.showId);
+    if (!prev || toMs(r.publishDate) < toMs(prev)) m.set(r.showId, r.publishDate);
   }
   for (const r of withMarket) addDate(r, r.outletId);
   const establishedCadences = new Set(
@@ -179,7 +255,16 @@ function buildCadenceReport(reviews, outlets, opts = {}) {
       marketPulseIso: pulseByMarket[market] || null,
       nowMs,
     });
-    rows.push({ outletId, market, tier: outlets[outletId].tier, reviewCount: dates.length, ...cls });
+    const row = { outletId, market, tier: outlets[outletId].tier, reviewCount: dates.length, ...cls };
+    if (cls.status === 'red' && openingsByMarket[market]) {
+      Object.assign(row, coverageStats({
+        coveredShowIds: showsByGroup.get(key),
+        openings: openingsByMarket[market],
+        pulseIso: pulseByMarket[market] || null,
+        lastReviewDate: cls.lastReviewDate,
+      }));
+    }
+    rows.push(row);
   }
   return rows;
 }
@@ -189,6 +274,9 @@ module.exports = {
   marketPulseDate,
   classifyOutletCadence,
   buildCadenceReport,
+  coverageStats,
+  missesNeededForCoverage,
   SEASONAL_FLOOR_DAYS,
+  MISS_PROBABILITY,
   RED_MULTIPLIER,
 };

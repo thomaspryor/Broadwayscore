@@ -30,6 +30,24 @@ function isDormantRow(row) {
 }
 
 /**
+ * BRO-7758 (second pass, after BRO-9235 slipped past the dormant rule): a red
+ * row whose missed openings are within what the outlet's own trailing-year
+ * coverage rate predicts is a SELECTIVE outlet between reviews, not a break.
+ * Fields come from outlet-cadence.js coverageStats(). Rows written before
+ * that existed have no coverageRate and keep alerting as before.
+ */
+function isCoverageExplained(row) {
+  if (!row || typeof row.coverageRate !== 'number') return false;
+  if (row.coverageRate === 0) return true; // reviewed none of the market's openings in a year
+  return typeof row.missesNeeded === 'number' && Number(row.missedOpenings) < row.missesNeeded;
+}
+
+/** Red but not worth an alert: dormant 1y+, or explained by selective coverage. */
+function isQuietRow(row) {
+  return isDormantRow(row) || isCoverageExplained(row);
+}
+
+/**
  * Advance the per-(outlet,market) red-streak state by one run.
  * @param {object} prevState { [key]: { redStreak, lastStatus, lastCheckedAt } }
  * @param {Array<{outletId, market, status}>} cadenceRows this run's outlet-cadence.js rows
@@ -47,7 +65,7 @@ function updateHeartbeatState(prevState, cadenceRows, nowIso) {
     seen.add(key);
     const prevEntry = prev[key] || { redStreak: 0 };
     const redStreak = row.status === 'red' ? (prevEntry.redStreak || 0) + 1 : 0;
-    const dormant = row.status === 'red' && isDormantRow(row);
+    const dormant = row.status === 'red' && isQuietRow(row);
     next[key] = { redStreak, lastStatus: row.status, lastCheckedAt: nowIso, ...(dormant ? { dormant: true } : {}) };
     // A suppressed-dormant pair that wakes up (silence drops under the dormant
     // line while still red) must still fire its one ACTION.
@@ -82,17 +100,19 @@ function getActionableOutletRows(rows, state, baselineKeys) {
   const baseline = baselineKeys || new Set();
   const crossedThreshold = rows.filter((r) => (state[`${r.outletId}::${r.market}`]?.redStreak || 0) >= 2);
   const actionable = crossedThreshold
-    .filter((r) => !isDormantRow(r))
+    .filter((r) => !isQuietRow(r))
     .filter((r) => !baseline.has(`${r.outletId}::${r.market}`))
     .sort((a, b) => b.silentDays - a.silentDays);
   const dormantCount = crossedThreshold.filter(isDormantRow).length;
-  const baselinedCount = crossedThreshold.filter((r) => !isDormantRow(r) && baseline.has(`${r.outletId}::${r.market}`)).length;
+  const selectiveCount = crossedThreshold.filter((r) => !isDormantRow(r) && isCoverageExplained(r)).length;
+  const baselinedCount = crossedThreshold.filter((r) => !isQuietRow(r) && baseline.has(`${r.outletId}::${r.market}`)).length;
   return {
     actionable,
     dormantCount,
+    selectiveCount,
     baselinedCount,
     totalCrossedThreshold: crossedThreshold.length,
   };
 }
 
-module.exports = { updateHeartbeatState, getActionableOutletRows, isDormantRow, DORMANT_SILENT_DAYS };
+module.exports = { updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };

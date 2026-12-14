@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildCadenceReport } = require('./lib/outlet-cadence');
-const { getActionableOutletRows, isDormantRow } = require('./lib/outlet-heartbeat-state');
+const { getActionableOutletRows, isQuietRow } = require('./lib/outlet-heartbeat-state');
 const { buildBaseline, parseRenewArg, unknownRenewKeys } = require('./lib/baseline-ttl');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
@@ -124,13 +124,14 @@ function main() {
   } else {
     console.error(`=== Outlet recency monitor (${flagged.length} T1/T2 outlet×market rows silent beyond cadence) ===`);
     for (const r of flagged) {
-      console.error(`  RED  ${r.outletId} / ${r.market}  silent ${r.silentDays}d (threshold ${r.thresholdDays}d, median gap ${r.medianGapDays}d, last review ${r.lastReviewDate})`);
+      const cov = typeof r.coverageRate === 'number' ? `, coverage ${Math.round(r.coverageRate * 100)}% → missed ${r.missedOpenings}/${r.missesNeeded ?? '∞'} openings` : '';
+      console.error(`  ${isQuietRow(r) ? 'quiet' : 'RED  '} ${r.outletId} / ${r.market}  silent ${r.silentDays}d (threshold ${r.thresholdDays}d, median gap ${r.medianGapDays}d, last review ${r.lastReviewDate}${cov})`);
     }
     if (!flagged.length) console.error('  (none)');
   }
 
   if (dryRun) process.exit(0);
-  process.exit(flagged.some((r) => !isDormantRow(r)) ? 1 : 0); // BRO-7758: dormant pairs never fail the run
+  process.exit(flagged.some((r) => !isQuietRow(r)) ? 1 : 0); // BRO-7758: dormant/selective-coverage pairs never fail the run
 }
 
 if (require.main === module) main();
