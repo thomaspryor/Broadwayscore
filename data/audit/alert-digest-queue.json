@@ -368,20 +368,6 @@
     "queuedAt": "2026-12-14T16:26:39.380Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-14.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T17:50:29.994Z"
-  },
-  {
     "conditionKey": "health-check:Quality: opening date vs review dates",
     "title": "BSC Daily: Quality: opening date vs review dates — still happening after 3 days",
     "description": "Filed BRO-9324: this has been happening for 3+ days without clearing.\n\n1 show(s) store an opening date later than their reviews: frozen-marriott-regional-2026 (stored 2026-12-02, reviews 2026-11-12); advisory, 52 stored date(s) look too early: motown-the-musical-2016 (stored 2016-07-12, first review 2016-07-21); the-other-place-off-broadway-2026 (stored 2026-01-30, first review 2026-02-11); heathers-the-musical-off-broadway-2025 (stored 2025-06-30, first review 2025-07-10)\n\nnode scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>",
@@ -701,6 +687,20 @@
       }
     ],
     "queuedAt": "2026-12-14T19:15:49.228Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-14.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T19:47:13.211Z"
   },
   {
     "conditionKey": "opening-night-remediation-exhausted-t1-missing:a-view-from-the-bridge-off-broadway-2026",

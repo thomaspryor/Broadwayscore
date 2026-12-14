@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T17:54:31.793Z",
+  "generatedAt": "2026-12-14T19:47:58.775Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -146,52 +146,28 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
     },
     {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
-    },
-    {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 947,
-  "matchedGaps": 8,
+  "itemsScanned": 1162,
+  "matchedGaps": 17,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -243,10 +219,73 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-the-pantomime-watford-palace-theatre/",
+      "headline": "A Christmas Carol: The Pantomime | Watford Palace Theatre",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
       "outletId": "reviewsgate",
       "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
       "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
+      "headline": "A Christmas Carol – Albany Theatre, Coventry",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
+      "headline": "A Christmas Carol – Jack Studio, London",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-the-grange-theatre-northwich/",
+      "headline": "A Christmas Carol – The Grange Theatre, Northwich.",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
+      "headline": "A Christmas Carol – Tobacco Factory, Bristol",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "level": "matched",
+      "outletId": "lighting-and-sound-america",
+      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
+      "headline": "Theatre in Review: A View from the Bridge (La MaMa)",
+      "publishDate": "2026-12-14"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
@@ -256,6 +295,24 @@
       "url": "https://cherylmarkosky.com/2026/12/09/bww-review-miss-bennet-christmas-at-pemberley-park-theatre/",
       "headline": "BWW Review: MISS BENNET: CHRISTMAS AT PEMBERLEY, Park Theatre",
       "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "monument-west-end-2026",
+      "title": "Monument",
+      "level": "matched",
+      "outletId": "north-west-end",
+      "url": "https://northwestend.com/monument-jerwood-theatre-upstairs-royal-court-theatre/",
+      "headline": "Monument – Jerwood Theatre Upstairs, Royal Court Theatre",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
     },
     {
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
