@@ -1057,5 +1057,36 @@
       }
     ],
     "queuedAt": "2026-12-14T23:30:50.378Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9353-deploy-freshness",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9353-deploy-freshness",
+    "description": "land.yml did not land land/bro-9353-deploy-freshness: the scripts-lib-tests gate went red at d6f62ea657. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49414435919",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9353-deploy-freshness"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "d6f62ea657082f457565a080064c7824da86d9e9"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49414435919"
+      }
+    ],
+    "queuedAt": "2026-12-14T23:34:46.022Z"
   }
 ]
