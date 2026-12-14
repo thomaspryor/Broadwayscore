@@ -11,12 +11,10 @@
 
 'use strict';
 
-const { TOKENS, esc, audienceGrade } = require('./email-components');
+const { TOKENS, esc, audienceGrade, scoreBadge, posterImg } = require('./email-components');
 const { escapeHtml, siteNameForMarket } = require('./email-templates');
 const { isLondonMarket } = require('./venue-classification');
-const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 const { getTierMarket } = require('./market-label');
-const { badgeImg } = require('../newsletter/badge-render.mjs');
 const { applyUtm } = require('./email-utm');
 const { changeRank } = require('./show-updates');
 const BRAND = require('./brand-colors');
@@ -25,28 +23,15 @@ const FONT = BRAND.font.family;
 const SITE = 'https://broadwayscorecard.com';
 const UTM_CAMPAIGN = 'show_updates';
 
-// Badge image tier ids (the /api/newsletter-badge route's fixed table).
-const BADGE_TIER_ID = { 'must-see': 'gold', recommended: 'rec', 'worth-seeing': 'worth', skippable: 'skip', 'stay-away': 'miss' };
-
-function abs(p) {
-  if (!p) return null;
-  return p.startsWith('http') ? p : `${SITE}${p.startsWith('/') ? '' : '/'}${p}`;
-}
 
 // UTMs are added once to the finished HTML (applyUtm); links stay plain here.
 function link(url) {
   return url;
 }
 
-/** Critic score badge as a PNG <img>: the rounded number the site shows. */
+/** Critic score badge: the shared email badge (email-components, BRO-9344). */
 function criticBadge(score, market, size = 52) {
-  if (score == null) {
-    return badgeImg({ tier: null, score: null, size, fontSize: Math.round(size * 0.24), radius: 12 });
-  }
-  const rounded = Math.round(score);
-  const tierKey = getScoreTierId(rounded, market);
-  const tier = { id: BADGE_TIER_ID[tierKey], label: SCORE_TIER_LABELS[tierKey] };
-  return badgeImg({ tier, score: rounded, size, fontSize: Math.round(size * 0.47), radius: 12 });
+  return scoreBadge(score, market, { size });
 }
 
 function gradeChip(grade) {
@@ -79,10 +64,7 @@ function anchorFor(type) {
 function showCard(item, idx) {
   const { show, changes, source } = item;
   const showUrl = `${SITE}/show/${show.slug || show.id}`;
-  const poster = abs(show.images?.poster || show.images?.thumbnail);
-  const posterCell = poster
-    ? `<a href="${escapeHtml(link(showUrl, `poster_${idx}`))}"><img src="${escapeHtml(poster)}" width="64" height="96" alt="${esc(show.title)}" style="display:block;width:64px;height:96px;object-fit:cover;border-radius:8px;border:0;background:${TOKENS.surfaceOverlay};"></a>`
-    : `<div style="width:64px;height:96px;border-radius:8px;background:${TOKENS.surfaceOverlay};"></div>`;
+  const posterCell = posterImg(show, { width: 64, href: link(showUrl, `poster_${idx}`) });
   const lines = [...changes].sort((a, b) => changeRank(a) - changeRank(b)).map(c => {
     const href = link(`${showUrl}${anchorFor(c.type)}`, `news_${idx}`);
     return `<tr><td style="padding:5px 0 5px 12px;border-left:2px solid ${TOKENS.brand};font-size:15px;line-height:1.45;color:${TOKENS.text};font-family:${FONT};"><a href="${escapeHtml(href)}" style="color:${TOKENS.text};text-decoration:none;">${esc(c.message)}</a></td></tr>`;

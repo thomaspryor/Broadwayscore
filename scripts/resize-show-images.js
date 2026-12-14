@@ -82,6 +82,24 @@ async function main() {
       tally[r] = (tally[r] || 0) + 1;
       if (r === 'written') written.push(variantPathFor(f.abs));
     }
+    // Email poster crops (BRO-9344): a 2:3 crop for shows whose poster isn't
+    // 2:3, so every email tile has one shape. Same show set as the variants.
+    try {
+      const { writeEmailPoster } = require('./lib/email-poster');
+      const showsPath = path.join(__dirname, '..', 'data', 'shows.json');
+      if (fs.existsSync(showsPath)) {
+        const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
+        const byId = new Map((Array.isArray(raw) ? raw : raw.shows).map(s => [s.id, s]));
+        const ids = new Set(files.filter(f => f.role !== 'hero').map(f => f.rel.split('/')[0]));
+        for (const id of ids) {
+          const show = byId.get(id);
+          if (!show) continue;
+          if (missingOnly && fs.existsSync(path.join(IMAGES_DIR, id, 'email', 'poster.jpg'))) continue;
+          const r = await writeEmailPoster(show, { force: staged });
+          tally[`email-${r}`] = (tally[`email-${r}`] || 0) + 1;
+        }
+      }
+    } catch (e) { console.warn(`email poster crops skipped: ${e.message}`); }
     // A variant whose original is gone (deleted or quarantined) must not outlive it.
     for (const d of fs.readdirSync(IMAGES_DIR)) {
       const smDir = path.join(IMAGES_DIR, d, 'sm');
@@ -97,6 +115,8 @@ async function main() {
       const smDirs = fs.readdirSync(IMAGES_DIR).map(d => path.join(IMAGES_DIR, d, 'sm')).filter(p => fs.existsSync(p));
       // Never run a path-less `git add -A` (it would stage the whole tree).
       if (smDirs.length) execFileSync('git', ['add', '-A', '--', ...smDirs], { stdio: 'inherit' });
+      const emailDirs = fs.readdirSync(IMAGES_DIR).map(d => path.join(IMAGES_DIR, d, 'email')).filter(p => fs.existsSync(p));
+      if (emailDirs.length) execFileSync('git', ['add', '-A', '--', ...emailDirs], { stdio: 'inherit' });
     }
     console.log('variants:', JSON.stringify(tally));
     return;

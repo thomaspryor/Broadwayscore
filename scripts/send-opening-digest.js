@@ -54,9 +54,11 @@ const { isUkRegionalVenue, isAuRegionalVenue, getTierMarket } = require('./lib/m
 const {
   TOKENS,
   esc,
-  criticTier,
   audienceGrade,
   scoreBadge,
+  tierLabel,
+  emailPosterUrl,
+  posterImg,
   audienceChip,
   formatPill,
   productionPill,
@@ -189,12 +191,9 @@ function showUrl(show) {
   return `${SITE_URL}/show/${show.slug || show.id}`;
 }
 
-// The site's ShowListCard uses the square thumbnail (96×96 / 112×112), not the
-// portrait poster. Stay aligned.
+// The shared email tile image (2:3 poster or its crop), BRO-9344.
 function thumbnailUrl(show) {
-  const img = show.images && (show.images.thumbnail || show.images.hero || show.images.poster);
-  if (!img) return null;
-  return img.startsWith('http') ? img : `${SITE_URL}${img}`;
+  return emailPosterUrl(show);
 }
 
 // classifyBroadcastState, not `.completed` (BRO-2934): `completed` is written at
@@ -381,6 +380,7 @@ function buildRows(shows, reviewMap, audienceBuzz, sentData, importantSet, exclu
         important,
         broadcastEligible,
         thumbnail: thumbnailUrl(s),
+        posterShow: { id: s.id, title: s.title, images: s.images },
         url: showUrl(s),
         daysFromToday,
         reviewCount: reviews.length,
@@ -504,15 +504,12 @@ function whenLabel(daysFromToday) {
   return `${-daysFromToday}d ago`;
 }
 
-// Square thumbnail, 96×96. Matches ShowListCard exactly.
+// Poster tile: the shared 2:3 email tile (email-components posterImg, BRO-9344).
 function thumbnailHtml(row) {
-  if (row.thumbnail) {
-    return `<img src="${esc(row.thumbnail)}" alt="${esc(row.title)}" width="96" height="96" style="display:block;width:96px;height:96px;border-radius:8px;object-fit:cover;background:${TOKENS.surfaceOverlay};">`;
-  }
-  return `<div style="width:96px;height:96px;background:${TOKENS.surfaceOverlay};border-radius:8px;"></div>`;
+  return posterImg(row.posterShow || { title: row.title, images: { poster: row.thumbnail } }, { width: 64 });
 }
 
-// Score column: tier label above, 80×80 badge in the middle, audience chip below.
+// Score column: tier label above, 64px badge in the middle, audience chip below.
 // Matches ShowListCard's right column (flex-col items-center gap-1.5 w-24).
 //
 // IMPORTANT for email rendering: Gmail strips/ignores `display:inline-flex` +
@@ -522,43 +519,11 @@ function thumbnailHtml(row) {
 // on a block-level div. That's what we do here.
 function scoreColumnHtml(row) {
   const score = row.criticScore;
-  const tier = criticTier(score, row.tierMarket || row.market);
 
-  let badgeBg, badgeFg, badgeShadow, labelColor;
-  if (score == null) {
-    // Site's .score-none: bg-surface-overlay, gray-500 text, subtle border.
-    badgeBg = TOKENS.surfaceOverlay;
-    badgeFg = '#6b7280';
-    badgeShadow = `border:1px solid ${TOKENS.border};`;
-    labelColor = TOKENS.textDim;
-  } else if (tier.glow) {
-    badgeBg = tier.bg;
-    badgeFg = tier.fg;
-    badgeShadow = 'border:2px solid #C8960E;box-shadow:0 0 16px rgba(218,165,32,0.45),0 2px 8px rgba(0,0,0,0.25);';
-    labelColor = '#fbbf24'; // amber-400 — gold tier label color on site
-  } else {
-    badgeBg = tier.bg;
-    badgeFg = tier.fg;
-    // Match site's per-tier box-shadow color: same hue at 30% alpha.
-    const shadowRgb = {
-      '#22c55e': '34,197,94',     // recommended
-      '#14b8a6': '20,184,166',    // worth seeing
-      '#d97706': '217,119,6',     // skippable
-      '#ef4444': '239,68,68',     // critical miss
-    }[tier.bg] || '0,0,0';
-    badgeShadow = `box-shadow:0 2px 8px rgba(${shadowRgb},0.3);`;
-    labelColor = tier.bg; // tier label inherits tier color
-  }
-
-  const badgeNumber = score == null ? 'TBD' : score;
-  const badgeFontSize = score == null ? '14px' : '30px';
-
-  const tierLabelText = score == null ? ' ' : tier.label; // nbsp keeps height
-  const tierLabelHtml = `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${labelColor};white-space:nowrap;line-height:1.4;">${esc(tierLabelText)}</div>`;
-
-  // Badge: block-level div with line-height = height for vertical centering.
-  // This is the canonical email-safe centering pattern.
-  const badgeHtml = `<div style="display:block;width:80px;height:80px;margin:0 auto;border-radius:12px;background:${badgeBg};color:${badgeFg};font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:${badgeFontSize};font-weight:800;line-height:80px;text-align:center;letter-spacing:-0.02em;${badgeShadow}">${badgeNumber}</div>`;
+  // Shared badge + tier label (email-components, BRO-9344): the site's
+  // ShowListCard column, PNG badge so Gmail dark mode can't flip it.
+  const tierLabelHtml = score == null ? '&nbsp;' : tierLabel(score, row.tierMarket || row.market, { fontSize: 11 });
+  const badgeHtml = scoreBadge(score, row.tierMarket || row.market, { size: 64 });
 
   // Audience chip — site copies the grade color into bg (12.5% alpha) and text.
   let audienceChipHtml;
@@ -598,7 +563,7 @@ function metadataPills(row) {
 function renderShowCardRow(row, { actionPills = '', secondaryLine = '' } = {}) {
   return `
   <tr style="border-top:1px solid ${TOKENS.borderSubtle};">
-    <td style="padding:14px 0 14px 0;vertical-align:middle;width:96px;">${thumbnailHtml(row)}</td>
+    <td style="padding:14px 0 14px 0;vertical-align:middle;width:64px;">${thumbnailHtml(row)}</td>
     <td style="padding:14px 16px;vertical-align:middle;">
       <div style="font-size:17px;font-weight:700;line-height:1.25;color:${TOKENS.text};"><a href="${esc(row.url)}" style="color:${TOKENS.text};text-decoration:none;">${esc(row.title)}</a></div>
       <div style="margin-top:6px;">${metadataPills(row)}</div>
@@ -668,14 +633,7 @@ function renderBroadcastReadyRow(row) {
 // email-safe centering as scoreColumnHtml (line-height = height; Gmail ignores
 // inline-flex). The glow border adds to both axes equally, so it stays square.
 function smallScorePill(row) {
-  const score = row.criticScore;
-  const square = `display:inline-block;width:40px;height:40px;line-height:40px;border-radius:8px;text-align:center;font-weight:800;letter-spacing:-0.02em;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;`;
-  if (score == null) {
-    return `<span style="${square}background:${TOKENS.surfaceOverlay};border:1px solid ${TOKENS.border};color:#9ca3af;font-size:13px;">TBD</span>`;
-  }
-  const tier = criticTier(score, row.tierMarket || row.market);
-  const glow = tier.glow ? 'border:2px solid #C8960E;' : '';
-  return `<span style="${square}background:${tier.bg};color:${tier.fg};font-size:18px;${glow}">${score}</span>`;
+  return scoreBadge(row.criticScore, row.tierMarket || row.market, { size: 40 });
 }
 
 // Small 48×48 square thumbnail for the compact rows — same poster as the full
@@ -683,10 +641,7 @@ function smallScorePill(row) {
 // action sections (a region that is all "other" shouldn't read as broken/bare)
 // while staying lighter than the full card (no metadata pills, no score column).
 function compactThumbnailHtml(row) {
-  if (row.thumbnail) {
-    return `<img src="${esc(row.thumbnail)}" alt="${esc(row.title)}" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:6px;object-fit:cover;background:${TOKENS.surfaceOverlay};">`;
-  }
-  return `<div style="width:48px;height:48px;background:${TOKENS.surfaceOverlay};border-radius:6px;"></div>`;
+  return posterImg(row.posterShow || { title: row.title, images: { poster: row.thumbnail } }, { width: 40 });
 }
 
 // Compact one-line row for low-signal sections. Small poster, no metadata pills,
@@ -710,7 +665,7 @@ function renderCompactRow(row, kind) {
   }
   return `
   <tr style="border-top:1px solid ${TOKENS.borderSubtle};">
-    <td style="padding:10px 10px 10px 0;vertical-align:middle;width:48px;">${compactThumbnailHtml(row)}</td>
+    <td style="padding:10px 10px 10px 0;vertical-align:middle;width:40px;">${compactThumbnailHtml(row)}</td>
     <td style="padding:10px 12px 10px 0;vertical-align:middle;">
       <a href="${esc(row.url)}" style="color:${TOKENS.text};text-decoration:none;font-size:14px;font-weight:600;">${esc(row.title)}</a>
       <span style="color:${TOKENS.textDim};font-size:12px;font-weight:500;"> · ${esc(row.marketLabel)}</span>

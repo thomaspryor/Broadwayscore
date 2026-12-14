@@ -590,7 +590,7 @@ async function main() {
     if (heroImg) {
       imageUrl = heroImg.startsWith('http') ? heroImg : `https://broadwayscorecard.com${heroImg}`;
     } else {
-      const imagePath = show.images?.thumbnail || show.images?.poster || show.images?.hero;
+      const imagePath = show.images?.poster || show.images?.hero; // wide banner slot: never a square thumbnail (BRO-9344)
       imageUrl = imagePath
         ? (imagePath.startsWith('http') ? imagePath : `https://broadwayscorecard.com${imagePath}`)
         : null;
@@ -1040,7 +1040,7 @@ ${rows}
   <tr><td style="padding:4px 12px 4px 0;color:#666">Market</td><td><strong>${escHtml(marketDisplay)}</strong></td></tr>
   <tr><td style="padding:4px 12px 4px 0;color:#666">Subject</td><td>${escHtml(subject)}</td></tr>
 </table>
-<p><a href="${draftUrl}" style="background:#0066cc;color:#fff;padding:12px 24px;border-radius:4px;text-decoration:none;display:inline-block;font-weight:bold;">Open the draft in Resend →</a></p>
+<p><a href="${draftUrl}" style="background:#d4a574;color:#0f0f14;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:bold;">Open the draft in Resend →</a></p>
 <p style="color:#888;font-size:12px;margin-top:16px;">The draft was rebuilt from the latest data, so any edits you made to it in Resend were replaced. Direct link: ${draftUrl}</p>`;
 }
 

@@ -17,12 +17,12 @@
 const SITE_PREFIX = 'https://broadwayscorecard.com/';
 
 // Featured opening shows with no image at all (generate.mjs getImage() → null
-// renders the 🎭 placeholder div — invisible to an HTML img-src scan).
+// renders an empty placeholder tile, invisible to an HTML img-src scan).
 function missingImageViolations(openingShows) {
   const out = [];
   for (const s of openingShows || []) {
     if (!s || s.image) continue;
-    out.push(`Featured opening "${s.title}" (${s.id}) has NO show image — its card renders the 🎭 placeholder. Add images.thumbnail (fetch-show-images) and re-run refresh-drafts.sh.`);
+    out.push(`Featured opening "${s.title}" (${s.id}) has NO show image, so its card shows an empty placeholder tile. Add a poster (fetch-show-images) and re-run refresh-drafts.sh.`);
   }
   return out;
 }
