@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-9347",
+  "planId": "331384b7-9a79-4a52-9d7c-a0e0381dc877",
+  "status": "pending",
+  "createdAt": "2026-12-14T22:13:56.695Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Capitalise three venue names that were stored lowercase (Royal Court, The Cell x2)",
+    "steps": [
+      "shows.json: monument-upstairs-west-end-2026.venue",
+      "shows.json: beauty-freak-off-broadway-2026.venue",
+      "shows.json: the-charioteer-off-broadway-2026.venue"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "monument-upstairs-west-end-2026",
+        "field": "venue",
+        "oldValue": "royal court",
+        "newValue": "Royal Court",
+        "description": "shows.json: monument-upstairs-west-end-2026.venue"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "beauty-freak-off-broadway-2026",
+        "field": "venue",
+        "oldValue": "the cell",
+        "newValue": "The Cell",
+        "description": "shows.json: beauty-freak-off-broadway-2026.venue"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-charioteer-off-broadway-2026",
+        "field": "venue",
+        "oldValue": "the cell",
+        "newValue": "The Cell",
+        "description": "shows.json: the-charioteer-off-broadway-2026.venue"
+      }
+    ]
+  }
+}

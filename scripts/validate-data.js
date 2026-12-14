@@ -183,7 +183,7 @@ const { classifyPendingGapsByAge, DEFAULT_STUCK_PENDING_DAYS } = require('./lib/
 // Import deduplication module for duplicate detection
 const { isLondonMarket, isWestEndVenue, isOffWestEndVenue } = require('./lib/venue-classification');
 const { VENUE_ADDRESSES } = require('./lib/venue-addresses');
-const { reportVenueNameTypos } = require('./lib/venue-typo-guard');
+const { reportVenueNameTypos, lowercaseVenues } = require('./lib/venue-typo-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `validate-data.js — Comprehensive data validation for Broadway Scorecard.
@@ -5859,6 +5859,9 @@ function runValidation() {
   if (reportVenueNameTypos(shows, warn) === 0) {
     ok('No near-miss Broadway venue names');
   }
+  const lowerVenues = lowercaseVenues(shows);
+  for (const s of lowerVenues) warn(`Venue "${s.venue}" (${s.id}) is all lowercase and prints that way on the show page; use its proper capitalisation (BRO-9347)`);
+  if (!lowerVenues.length) ok('No all-lowercase venue names');
   validateTheaterAddress(shows);
   validateOrphanSubVenueSlugs(shows);
   console.log('');
