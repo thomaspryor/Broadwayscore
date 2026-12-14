@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-7683-d261214-r37",
+  "planId": "1212ed14-3233-4d98-8ff8-8a765721943c",
+  "status": "pending",
+  "createdAt": "2026-12-14T04:24:55.069Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7683: 1 hub productions reviewed on BroadwayWorld",
+    "steps": [
+      "add a-midsummer-nights-dream-harman-regional-2026 (BroadwayWorld review 2026-12-12)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add a-midsummer-nights-dream-harman-regional-2026 (BroadwayWorld review 2026-12-12)",
+        "show": {
+          "id": "a-midsummer-nights-dream-harman-regional-2026",
+          "title": "A Midsummer Night's Dream",
+          "slug": "a-midsummer-nights-dream-harman-regional-2026",
+          "venue": "Harman Hall, Washington, DC",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-12",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2027-01-17",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "washington-dc",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/washington-dc/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Shakespeare-Theatre-Company-20261212"
+          ],
+          "images": {
+            "poster": "/images/shows/a-midsummer-nights-dream-harman-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/a-midsummer-nights-dream-harman-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  }
+}
