@@ -19,21 +19,22 @@ require('./lib/cli-help').exitOnHelp(module);
 const { isStaleBaseline, stampDetectedAt } = require('./lib/follow-digest-prune');
 const { closingAlertChange, holdDeferredClosingDates, prunePendingClosingChanges, isClosingType } = require('./lib/show-change-diff');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
+const { reviewKey, audienceLetter, awardCounts, diffShowUpdates, mergeSameType } = require('./lib/show-updates');
+const { countVisibleAudienceReviews } = require('./lib/audience-review-count');
+const { implausibleAudienceEntry } = require('./newsletter/audience-mover-guard.mjs');
 const fs = require('fs');
-const { tidyChangeMessage } = require('./lib/email-templates');
 const path = require('path');
 const crypto = require('crypto');
 
 const DIGEST_PATH = path.join(__dirname, '..', 'data', 'audit', 'show-changes-digest.json');
-const SLIM_DIR = path.join(__dirname, '..', 'public', 'data', 'shows');
+// SHOW_UPDATES_SLIM_DIR: backtests point this at an older copy of the slim files.
+const SLIM_DIR = process.env.SHOW_UPDATES_SLIM_DIR || path.join(__dirname, '..', 'public', 'data', 'shows');
 
-// Thresholds for change detection — only report high-signal changes
-const THRESHOLDS = {
-  minNewReviews: 3,        // 3+ new reviews to report
-  minScoreChange: 3,       // 3+ point critic score change to report (shows open <=30 days)
-  minScoreChangeMature: 6, // 6+ point change for shows open 30+ days — the tier-weighted composite is damped by then, so a smaller move is more likely noise/data churn than a real critical shift
-  minAudienceChange: 5,    // 5+ point audience score change to report
-};
+// What counts as news is Tom's trigger list (BRO-9318, Dec 14 2026), in
+// scripts/lib/show-updates.js: any new review, the critic score's whole
+// number, the audience letter grade, previews, opening, final two weeks,
+// awards, lottery/rush, closing news. The old 3-review / 3-6 point / 5 point
+// thresholds sent 2 emails in 30 days and are gone.
 
 // Canonical Critic Score, straight from the show's slim public file — the
 // same source scripts/lib/canonical-critic-scores.ts wraps (CLAUDE.md §3).
@@ -44,11 +45,14 @@ const THRESHOLDS = {
 function getCriticScore(showId) {
   try {
     const j = JSON.parse(fs.readFileSync(path.join(SLIM_DIR, `${showId}.json`), 'utf8'));
-    return typeof j.cs === 'number' ? Math.round(j.cs * 10) / 10 : null;
+    // Raw value: rounding twice (to a tenth, then whole) turns 82.45 into 83.
+    return typeof j.cs === 'number' ? j.cs : null;
   } catch {
     return null;
   }
 }
+
+const AUDIENCE_MIN_REVIEWS = require('../src/config/audience-grade.json').minReviews;
 
 function loadJSON(filePath) {
   try {
@@ -73,7 +77,7 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
-function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz) {
+function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz, awards) {
   const state = {};
 
   if (!shows) return state;
@@ -89,8 +93,9 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
     for (const review of reviewsArr) {
       const sid = review.showId;
       if (!sid) continue;
-      if (!reviewsByShow[sid]) reviewsByShow[sid] = { count: 0 };
+      if (!reviewsByShow[sid]) reviewsByShow[sid] = { count: 0, keys: [] };
       reviewsByShow[sid].count++;
+      reviewsByShow[sid].keys.push(reviewKey(review));
     }
   }
 
@@ -117,15 +122,8 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
   }
 
   // Build audience buzz map
-  const audienceMap = {};
-  if (audienceBuzz) {
-    const buzzShows = audienceBuzz.shows || {};
-    for (const [showId, data] of Object.entries(buzzShows)) {
-      if (data.combinedScore != null) {
-        audienceMap[showId] = Math.round(data.combinedScore * 10) / 10;
-      }
-    }
-  }
+  const audienceBuzzShows = (audienceBuzz && audienceBuzz.shows) || {};
+  const awardShows = (awards && awards.shows) || {};
 
   for (const show of showsArr) {
     const id = show.id || show.slug;
@@ -134,22 +132,61 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
     // Only track open and previews shows (closed shows don't change)
     if (show.status === 'closed') continue;
 
-    const reviewData = reviewsByShow[id] || { count: 0 };
+    const reviewData = reviewsByShow[id] || { count: 0, keys: [] };
+    const score = getCriticScore(id);
+    // Audience grade exactly as the site shows it: none below the shared
+    // review minimum (src/config/audience-grade.json).
+    const buzz = audienceBuzzShows[id];
+    const audienceReviews = buzz ? countVisibleAudienceReviews(buzz.sources, show) : 0;
+    const graded = buzz && buzz.combinedScore != null && audienceReviews >= AUDIENCE_MIN_REVIEWS;
 
     state[id] = {
       status: show.status || 'unknown',
       reviewCount: reviewData.count,
-      score: getCriticScore(id),
+      reviewKeys: [...new Set(reviewData.keys)].sort(),
+      score,
+      criticRounded: score != null ? Math.round(score) : null,
+      audienceGrade: graded ? audienceLetter(buzz.combinedScore) : null,
+      audienceScore: graded ? Math.round(buzz.combinedScore * 10) / 10 : null,
+      audienceReviews,
+      audienceTrusted: graded ? !implausibleAudienceEntry(buzz, show) : true,
+      awards: awardCounts(awardShows[id]),
       openingDate: show.openingDate || null,
       closingDate: show.closingDate || null,
       crewHash: hashCreativeTeam(show.creativeTeam),
       lotteryTypes: lotteryMap[id] || null,
       recouped: commercialMap[id] || false,
-      audienceScore: audienceMap[id] || null,
     };
   }
 
   return state;
+}
+
+// Reviews behind keys we have not seen before: only recent ones (an old
+// review re-added is not news), most important outlets first, then newest.
+const NEW_REVIEW_MAX_AGE_DAYS = 45;
+function makeNewReviewFinder(showId, allReviews, now) {
+  let byKey = null;
+  return (keys) => {
+    if (!byKey) {
+      byKey = new Map();
+      for (const r of allReviews) if (r.showId === showId) byKey.set(reviewKey(r), r);
+    }
+    const { getOutletTier } = require('./lib/review-normalization');
+    const cutoff = new Date(now.getTime() - NEW_REVIEW_MAX_AGE_DAYS * 86400000).toISOString().slice(0, 10);
+    const rows = keys.map(k => byKey.get(k)).filter(r => r && (!r.publishDate || r.publishDate >= cutoff));
+    rows.sort((a, b) => (getOutletTier(a.outletId) - getOutletTier(b.outletId))
+      || String(b.publishDate || '').localeCompare(String(a.publishDate || '')));
+    return rows;
+  };
+}
+
+function openingMessage(current, show) {
+  if (current.score == null || !current.reviewCount) return 'Opened officially; critic reviews are on the way';
+  const { getScoreTierId, SCORE_TIER_LABELS } = require('./lib/score-tiers');
+  const rounded = Math.round(current.score);
+  const label = SCORE_TIER_LABELS[getScoreTierId(rounded, require('./lib/market-label').getTierMarket(show))];
+  return `Opened: critic score ${rounded} (${label}) from ${current.reviewCount} reviews`;
 }
 
 function detectChanges(currentState, previousState, extras) {
@@ -157,8 +194,8 @@ function detectChanges(currentState, previousState, extras) {
   const reviews = extras?.reviews;
   const consensus = extras?.consensus;
   const showsMap = extras?.showsMap || {};
+  const now = extras?.now || new Date();
 
-  // Build reviews array for opening-night enrichment
   const allReviews = [];
   if (reviews) {
     const reviewsList = reviews.reviews || reviews;
@@ -171,141 +208,64 @@ function detectChanges(currentState, previousState, extras) {
     if (!prev) continue; // New show — don't report (no baseline)
 
     const showChanges = [];
+    let openingNight = false;
 
-    // Status change
-    if (current.status !== prev.status) {
-      if (prev.status === 'previews' && current.status === 'open') {
-        // Opening night — enriched payload for rich email template
-        const showReviews = allReviews.filter(r => r.showId === showId && r.assignedScore != null);
-        const positive = showReviews.filter(r => r.assignedScore >= 65).length;
-        const mixed = showReviews.filter(r => r.assignedScore >= 55 && r.assignedScore < 65).length;
-        const negative = showReviews.filter(r => r.assignedScore < 55).length;
-
-        // Get show metadata
-        const show = showsMap[showId];
-
-        // Get consensus (null-safe — may not exist yet for just-opened shows).
-        // Shared lookup (BRO-2437): falls back to the show's slug and to the
-        // legacy `.consensus` field, like the other critic-consensus readers.
-        const consensusText = getShowConsensusText(consensus, showId, show?.slug);
-
-        showChanges.push({
-          type: 'opening-night',
-          message: 'Show has officially opened on Broadway',
-          score: current.score,
-          reviewCount: current.reviewCount,
-          positive,
-          mixed,
-          negative,
-          consensusText,
-          showType: show?.type || null,
-          venue: show?.venue || null,
-        });
-      } else {
-        showChanges.push({
-          type: 'status-change',
-          // Plain words, no raw status codes (BRO-9313); tidyChangeMessage reads the old form too.
-          message: tidyChangeMessage(`Status changed: ${prev.status} \u2192 ${current.status}`),
-        });
-      }
-    }
-
-    // Opening date change (always report)
-    if (current.openingDate !== prev.openingDate && current.openingDate) {
+    if (current.status !== prev.status && prev.status === 'previews' && current.status === 'open') {
+      openingNight = true;
+      const showReviews = allReviews.filter(r => r.showId === showId && r.assignedScore != null);
+      const show = showsMap[showId];
       showChanges.push({
-        type: 'date-change',
-        message: `Opening date updated to ${formatDate(current.openingDate)}`,
+        type: 'opening-night',
+        message: openingMessage(current, show),
+        score: current.score,
+        reviewCount: current.reviewCount,
+        positive: showReviews.filter(r => r.assignedScore >= 65).length,
+        mixed: showReviews.filter(r => r.assignedScore >= 55 && r.assignedScore < 65).length,
+        negative: showReviews.filter(r => r.assignedScore < 55).length,
+        consensusText: getShowConsensusText(consensus, showId, show?.slug),
+        showType: show?.type || null,
+        venue: show?.venue || null,
       });
     }
 
-    // Closing date change — split into subtypes (pure diff + 60-day window: scripts/lib/show-change-diff.js)
-    // Only a date within 60 days is news (owner 2026-12-11).
+    // Closing date news — pure diff + 60-day window: scripts/lib/show-change-diff.js
     const closingChange = closingAlertChange(prev.closingDate, current.closingDate, extras?.now);
     if (closingChange === 'closing-announced') {
-      showChanges.push({
-        type: 'closing-announced',
-        closingDate: current.closingDate,
-        message: `Closing date announced: ${formatDate(current.closingDate)}`,
-      });
+      showChanges.push({ type: 'closing-announced', closingDate: current.closingDate, message: `Closing announced: last performance ${formatDate(current.closingDate)}` });
     } else if (closingChange === 'closing-extended') {
-      showChanges.push({
-        type: 'closing-extended',
-        closingDate: current.closingDate,
-        message: `Run extended through ${formatDate(current.closingDate)}`,
-      });
+      showChanges.push({ type: 'closing-extended', closingDate: current.closingDate, message: `Extended through ${formatDate(current.closingDate)}` });
     } else if (closingChange === 'closing-shortened') {
-      showChanges.push({
-        type: 'closing-shortened',
-        closingDate: current.closingDate,
-        message: `Closing date moved up to ${formatDate(current.closingDate)}`,
-      });
+      showChanges.push({ type: 'closing-shortened', closingDate: current.closingDate, message: `Closing moved up to ${formatDate(current.closingDate)}` });
     }
 
-    // New reviews (threshold: 3+)
-    const newReviews = current.reviewCount - prev.reviewCount;
-    if (newReviews >= THRESHOLDS.minNewReviews) {
-      showChanges.push({
-        type: 'new-reviews',
-        message: `${newReviews} new reviews added`,
-      });
-    }
+    // Tom's triggers: previews, any new review, score whole number, audience
+    // grade, final two weeks, awards (scripts/lib/show-updates.js).
+    const upd = diffShowUpdates(prev, current, {
+      now,
+      openingNight,
+      newReviews: makeNewReviewFinder(showId, allReviews, now),
+    });
+    // A closing line for the same date already says it; skip "final two weeks".
+    const closingLine = showChanges.some(c => isClosingType(c.type) && c.closingDate === current.closingDate);
+    showChanges.push(...upd.changes.filter(c => !(closingLine && c.type === 'final-weeks')));
+    current.finalWeeksFor = upd.finalWeeksFor;
+    // The stored grade is the last one readers were told, not today's raw one;
+    // audienceGradeNow is what the site shows today (the email card uses it).
+    current.audienceGradeNow = current.audienceGrade;
+    Object.assign(current, upd.audience);
 
-    // Critic score shift (threshold: 3+, or 6+ for shows open 30+ days)
-    if (current.score != null && prev.score != null) {
-      const scoreDiff = Math.round((current.score - prev.score) * 10) / 10;
-      const daysSinceOpening = current.openingDate
-        ? (Date.now() - new Date(current.openingDate + 'T12:00:00Z').getTime()) / 86400000
-        : null;
-      const scoreThreshold = daysSinceOpening != null && daysSinceOpening > 30
-        ? THRESHOLDS.minScoreChangeMature
-        : THRESHOLDS.minScoreChange;
-      if (Math.abs(scoreDiff) >= scoreThreshold) {
-        const direction = scoreDiff > 0 ? '+' : '';
-        showChanges.push({
-          type: 'score-change',
-          message: tidyChangeMessage(`Score changed: ${prev.score} \u2192 ${current.score} (${direction}${scoreDiff})`),
-        });
-      }
-    }
-
-    // Audience score shift (threshold: 5+)
-    if (current.audienceScore != null && prev.audienceScore != null) {
-      const audienceDiff = Math.round((current.audienceScore - prev.audienceScore) * 10) / 10;
-      if (Math.abs(audienceDiff) >= THRESHOLDS.minAudienceChange) {
-        const direction = audienceDiff > 0 ? '+' : '';
-        showChanges.push({
-          type: 'audience-change',
-          message: tidyChangeMessage(`Audience score changed: ${prev.audienceScore} \u2192 ${current.audienceScore} (${direction}${audienceDiff})`),
-        });
-      }
-    }
-
-    // Cast/creative team change (always report)
-    if (current.crewHash !== prev.crewHash && current.crewHash && prev.crewHash) {
-      showChanges.push({
-        type: 'cast-change',
-        message: 'Creative team updated',
-      });
-    }
-
-    // Lottery/rush added (always report)
+    // Lottery / rush added
     if (current.lotteryTypes && current.lotteryTypes !== prev.lotteryTypes) {
       const newTypes = current.lotteryTypes.split(',')
         .filter(t => !prev.lotteryTypes || !prev.lotteryTypes.includes(t));
-      if (newTypes.length) {
+      const words = { lottery: 'a digital lottery', rush: 'rush tickets', sro: 'standing room tickets' };
+      const named = newTypes.map(t => words[t]).filter(Boolean);
+      if (named.length) {
         showChanges.push({
           type: 'lottery-added',
-          message: `New discount ticket option: ${newTypes.join(', ')}`,
+          message: `Cheaper tickets now available: ${named.join(' and ')}`,
         });
       }
-    }
-
-    // Recoupment milestone (always report)
-    if (current.recouped && !prev.recouped) {
-      showChanges.push({
-        type: 'recoupment',
-        message: 'Show has recouped its investment',
-      });
     }
 
     if (showChanges.length > 0) {
@@ -328,6 +288,7 @@ function main() {
   const commercial = loadJSON(path.join(dataDir, 'commercial.json'));
   const audienceBuzz = loadJSON(path.join(dataDir, 'audience-buzz.json'));
   const consensus = loadJSON(path.join(dataDir, 'critic-consensus.json'));
+  const awards = loadJSON(path.join(dataDir, 'awards.json'));
 
   if (!shows) {
     console.error('ERROR: Could not load shows.json — cannot detect changes');
@@ -343,7 +304,7 @@ function main() {
   }
 
   // Build current state
-  const currentState = buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz);
+  const currentState = buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz, awards);
   console.log(`Built current state for ${Object.keys(currentState).length} shows`);
 
   // Load previous digest
@@ -388,6 +349,19 @@ function main() {
   // Queued closing news is re-checked against today's date (60-day window,
   // still the show's current date) before it is carried forward.
   const changes = prunePendingClosingChanges(prevPendingChanges, currentState);
+  // A queued "final two weeks" for a date that has since moved is stale.
+  for (const [showId, list] of Object.entries(changes)) {
+    const now = currentState[showId];
+    changes[showId] = list.filter(c => c.type !== 'final-weeks' || (now && now.closingDate === c.closingDate));
+    if (!changes[showId].length) delete changes[showId];
+  }
+  // A stale baseline skips detection; keep the per-show memory it would have carried.
+  if (staleBaseline) {
+    for (const [showId, cur] of Object.entries(currentState)) {
+      const prev = previousState[showId];
+      if (prev && prev.finalWeeksFor) cur.finalWeeksFor = prev.finalWeeksFor;
+    }
+  }
   for (const [showId, newShowChanges] of Object.entries(newChanges)) {
     const pending = changes[showId] || [];
     const newTypes = new Set(newShowChanges.map(c => c.type));
@@ -395,7 +369,13 @@ function main() {
     // extended, shortened): only the latest date is news.
     const hasNewClosing = newShowChanges.some(c => isClosingType(c.type));
     const preserved = pending.filter(c => !newTypes.has(c.type) && !(hasNewClosing && isClosingType(c.type)));
-    changes[showId] = [...preserved, ...newShowChanges];
+    // Same kind of news folds into one line ("score 70 to 74", review counts
+    // add up); a score that went back where it was drops out.
+    const merged = newShowChanges
+      .map(c => mergeSameType(pending.find(p => p.type === c.type), c))
+      .filter(Boolean);
+    changes[showId] = [...preserved, ...merged];
+    if (!changes[showId].length) delete changes[showId];
   }
 
   const changedShowCount = Object.keys(changes).length;
@@ -426,4 +406,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { detectChanges };
+module.exports = { detectChanges, buildCurrentState };

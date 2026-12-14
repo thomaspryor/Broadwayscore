@@ -165,7 +165,7 @@ Because :00 / :17 / :37 fire every hour, the largest possible distance from a su
 | 14:00 | daily | audit-closing-dates.yml | closing date audit |
 | 14:00 | Mon | collect-outlet-reviews.yml | outlet review collection |
 | 14:00 | Mon | scraper-cost-report.yml | scraper cost report |
-| 14:00 | Mon | send-follow-notifications.yml | follow notifications |
+| 14:00 | Thu | send-follow-notifications.yml | weekly show updates email (BRO-9318) |
 | 14:00 | Mon | scrape-waltz-costs.yml | Waltz cost scrape |
 | 14:00 | Tue | check-cookie-health.yml | cookie health check |
 | 14:00 | Fri | check-cookie-health.yml | cookie health check (2nd) |
