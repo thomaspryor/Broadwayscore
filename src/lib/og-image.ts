@@ -72,8 +72,10 @@ export async function fetchImageDataUri(
     if (!sniffed) return null;
     contentType = sniffed;
     if (contentType === 'image/webp') {
-      buf = await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
-      contentType = 'image/jpeg';
+      const alpha = (await sharp(buf).metadata()).hasAlpha === true;
+      const resized = sharp(buf).rotate().resize({ width, withoutEnlargement: true });
+      buf = alpha ? await resized.png().toBuffer() : await resized.jpeg({ quality: 75 }).toBuffer();
+      contentType = alpha ? 'image/png' : 'image/jpeg';
     }
     return `data:${contentType};base64,${buf.toString('base64')}`;
   } catch {
@@ -86,7 +88,10 @@ async function readLocalImage(file: string, width: number): Promise<string | nul
   let buf: Buffer;
   try {
     buf = await readFile(file);
-  } catch {
+  } catch (err) {
+    // ENOENT is expected (ISR functions do not ship public/images); anything else is a real read failure.
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code !== 'ENOENT' && code !== 'ENOTDIR') console.warn(`og-image: could not read ${file} (${code}); using the optimizer (may serve the previous deploy's art)`);
     return null;
   }
   const type = sniffImageType(buf);

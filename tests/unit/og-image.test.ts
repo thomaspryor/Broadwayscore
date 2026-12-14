@@ -214,3 +214,28 @@ test('BRO-9300: a local WebP with transparency stays PNG with alpha; the optimiz
   const om = await sharp(Buffer.from(o!.split(',')[1], 'base64')).metadata();
   assert.deepEqual([om.width, om.height], [20, 40], 'optimizer WebP is rotated by its EXIF orientation');
 });
+
+test('BRO-9300: an optimizer WebP with transparency becomes PNG with alpha (same as the local path)', async t => {
+  const webp = await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 0, g: 0, b: 255, alpha: 0.3 } } }).webp().toBuffer();
+  t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(webp), { headers: { 'content-type': 'image/webp' } }));
+  const uri = await fetchImageDataUri('/images/shows/w/t.webp', 100, { localRoot: null });
+  assert.match(uri!, /^data:image\/png;base64,/);
+  assert.equal((await sharp(Buffer.from(uri!.split(',')[1], 'base64')).metadata()).hasAlpha, true);
+});
+
+test('BRO-9300: a local read error other than ENOENT warns before falling back', async t => {
+  const { mkdtempSync, mkdirSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'og-err-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'images/shows/e/poster.jpg'), { recursive: true }); // a directory where the file should be: EISDIR
+  const warn = t.mock.method(console, 'warn', () => {});
+  t.mock.method(globalThis, 'fetch', async () => new Response('nope', { status: 404 }));
+  assert.equal(await fetchImageDataUri('/images/shows/e/poster.jpg', 100, { localRoot: root, retryDelayMs: 1 }), null);
+  assert.equal(warn.mock.calls.length, 1);
+  assert.match(String(warn.mock.calls[0].arguments[0]), /EISDIR/);
+  warn.mock.resetCalls();
+  assert.equal(await fetchImageDataUri('/images/shows/e/absent.jpg', 100, { localRoot: root, retryDelayMs: 1 }), null);
+  assert.equal(warn.mock.calls.length, 0, 'ENOENT is silent');
+});
