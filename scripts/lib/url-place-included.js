@@ -53,20 +53,33 @@ function loadAcks(file = ACK_FILE) {
  * `urlPlaceHeld = { url, contentHash, reason, at }` on the file. The marker only counts while the url and
  * the stored text still match what was judged; a re-scrape re-opens the row.
  */
+const fullHash = (t) => require('crypto').createHash('sha256').update(String(t)).digest('hex');
+
 function buildUrlPlaceHeld(d, reason, now = new Date()) {
   return {
     url: d.url || null,
-    contentHash: d.fullText ? require('./content-verifier').contentHash(d.fullText) : null,
+    contentHash: d.fullText ? fullHash(d.fullText) : null, // whole body: content-verifier's contentHash covers only the first 2,500 chars
     reason: String(reason || '').slice(0, 300),
     at: now.toISOString(),
   };
 }
 
+/** Fails closed: a marker that cannot prove url AND text still match is not current. */
 function urlPlaceHeldIsCurrent(d) {
   const h = d && d.urlPlaceHeld;
   if (!h || !h.url || h.url !== d.url) return false;
-  if (h.contentHash && d.fullText && h.contentHash !== require('./content-verifier').contentHash(d.fullText)) return false;
-  return true;
+  if (!h.contentHash || !d.fullText) return false;
+  return h.contentHash === fullHash(d.fullText);
+}
+
+/**
+ * Only a verdict the drain refused to store because it says "another production" without enough
+ * confidence is a durable hold. Rows already flagged, invalid or error-shaped verdicts retry next run.
+ */
+function shouldStampUrlPlaceHeld({ data, result }) {
+  if (!data || !result) return false;
+  if (data.wrongProduction === true || data.wrongShow === true || data.isNonReview === true) return false;
+  return result.wrongProduction === true && !urlPlaceMayStoreExclusion(result);
 }
 
 /**
@@ -137,4 +150,4 @@ function urlPlaceMayStoreExclusion(result) {
   return Boolean(result && result.wrongProduction === true && result.confidence === 'high' && !result.wrongArticle && !result.isFilmTv);
 }
 
-module.exports = { buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };
+module.exports = { shouldStampUrlPlaceHeld, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };

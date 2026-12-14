@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
-const { classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged, urlPlaceMayStoreExclusion, loadAcks, ACK_FILE, buildUrlPlaceHeld, urlPlaceHeldIsCurrent } = require('./url-place-included.js');
+const { classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged, urlPlaceMayStoreExclusion, loadAcks, ACK_FILE, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, shouldStampUrlPlaceHeld } = require('./url-place-included.js');
 const { decideUrlPlaceAlerts, UNJUDGED_KEY, CONTRADICTED_KEY } = require('./url-place-included-alert.js');
 
 const SHOW = { id: 'peter-pan-off-west-end-2026', title: 'Peter Pan', category: 'off-west-end', venue: 'Polka Theatre', previewsStartDate: '2026-11-14', openingDate: '2026-11-14' };
@@ -138,9 +138,23 @@ test('BRO-9323: a held row is "held" (needs a look), not unjudged, until its url
   assert.equal(classifyUrlPlaceFile({ ...held, fullText: 'y'.repeat(300) }, SHOW).state, 'unjudged', 'new text re-opens');
 });
 
-test('BRO-9323: reverify --url-place stamps urlPlaceHeld on its hold path (source guard)', () => {
+test('BRO-9323: stamp only a refused wrongProduction verdict on an unflagged row; hash covers the whole body; fails closed', () => {
+  const low = { wrongProduction: true, confidence: 'low' };
+  assert.equal(shouldStampUrlPlaceHeld({ data: base, result: low }), true);
+  assert.equal(shouldStampUrlPlaceHeld({ data: base, result: { wrongProduction: true, confidence: 'high' } }), false, 'storable verdict is stored, not held');
+  assert.equal(shouldStampUrlPlaceHeld({ data: { ...base, wrongShow: true }, result: low }), false, 'flagged rows get no marker');
+  assert.equal(shouldStampUrlPlaceHeld({ data: base, result: { isValid: false, wrongProduction: false } }), false, 'error-shaped verdict retries');
+  const long = { ...base, fullText: 'a'.repeat(3000) };
+  const h = { ...long, urlPlaceHeld: buildUrlPlaceHeld(long, 'x') };
+  assert.equal(urlPlaceHeldIsCurrent({ ...h, fullText: 'a'.repeat(2999) + 'b' }), false, 'change past char 2500 re-opens');
+  assert.equal(urlPlaceHeldIsCurrent({ ...h, fullText: '' }), false);
+  assert.equal(urlPlaceHeldIsCurrent({ ...h, urlPlaceHeld: { url: h.url } }), false);
+});
+
+test('BRO-9323: reverify --url-place hold path calls the stamp decision and checks the write (source guard)', () => {
   const src = fs.readFileSync(new URL('../reverify-stale-cv-promoted.js', import.meta.url), 'utf8');
   const hold = src.slice(src.indexOf('if (holdReason) {'), src.indexOf('if (!dryRun) {', src.indexOf('if (holdReason) {')));
+  assert.match(hold, /shouldStampUrlPlaceHeld\(/);
   assert.match(hold, /buildUrlPlaceHeld\(/);
-  assert.match(hold, /--url-place/);
+  assert.match(hold, /w\.wrote === false/);
 });

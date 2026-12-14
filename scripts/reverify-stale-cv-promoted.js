@@ -45,7 +45,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
 const { selectCvPromotedNonReview, planClear } = require('./lib/cv-promoted-nonreview-selector');
 const { parseFileSpecs, fileModeHoldReason } = require('./lib/reverify-file-mode');
-const { selectUrlPlaceUnjudged, loadAcks, urlPlaceMayStoreExclusion, buildUrlPlaceHeld } = require('./lib/url-place-included');
+const { selectUrlPlaceUnjudged, loadAcks, urlPlaceMayStoreExclusion, buildUrlPlaceHeld, shouldStampUrlPlaceHeld } = require('./lib/url-place-included');
 
 const USAGE = `reverify-stale-cv-promoted.js — re-verify reviews excluded by a CV-promoted
 flag (wrongShow / wrongProduction / isNonReview) whose stored contentHash no longer
@@ -238,10 +238,12 @@ async function main() {
         console.log(`  Not written: ${holdReason}`);
         // BRO-9323: leave a terminal marker so the daily audit moves the row to "needs a look" instead of
         // re-listing it as unjudged (and re-filing the card) after every weekly drain.
-        if (args.includes('--url-place') && !dryRun) {
+        if (args.includes('--url-place') && !dryRun && shouldStampUrlPlaceHeld({ data, result })) {
           data.urlPlaceHeld = buildUrlPlaceHeld(data, holdReason);
-          safeWriteReview(filePath, data);
-          console.log('  urlPlaceHeld marker written (row moves to the audit\'s needs-a-look list)');
+          const w = safeWriteReview(filePath, data);
+          console.log(w && w.wrote === false
+            ? `  urlPlaceHeld marker NOT written (${w.skipped || 'write refused'}); row stays unjudged`
+            : '  urlPlaceHeld marker written (row moves to the audit\'s needs-a-look list)');
         }
         if (safety.safe) stats.refused++; // a safety refusal was already counted above
         continue;
