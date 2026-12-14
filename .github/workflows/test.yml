@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'data/collections.json' # BRO-9163: scripts/lib/collection-tally.test.mjs reads it
+      - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
       - 'scripts/collect-audience-text.js' # BRO-9266: scripts/lib/audience-text-store.test.mjs requires it
       - 'scripts/weekly-review-sheet.js' # BRO-9222: scripts/weekly-review-sheet.test.mjs covers its diff, baseline guard and token scrubbing
