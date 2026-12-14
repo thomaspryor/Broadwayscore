@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      email_prefs_all:
+        description: 'Write the email-settings code onto EVERY Resend contact (first run, or after the Supabase service key rotates)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,7 +27,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10  # BRO-4266: checkout-core-data alone can take 3-5 min
+    timeout-minutes: 30  # BRO-4266: checkout-core-data alone can take 3-5 min; BRO-9315 --all token run ~13 min
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -51,6 +56,16 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           REQUIRE_MONEY_IMPORT: '1'
         run: node scripts/sync-followers.js ${{ (github.event_name == 'workflow_dispatch' && inputs.full_resync) && '--full' || '' }}
+
+      # BRO-9315: give new readers their settings-link code and end due pauses.
+      # Best effort: a miss only sends a reader through "email me a link".
+      - name: Email settings upkeep (tokens for new contacts, end due pauses)
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/email-prefs/daily.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.email_prefs_all) && '--all' || '--days=4' }}
 
       - name: Push core data to private repo
         if: always()

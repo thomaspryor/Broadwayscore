@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { planAudienceSync, readAllContactPages } = require('./audience.js');
 const { createAudienceRequest } = require('../lib/money-audience-request.js');
+const { topicsPatchBody } = require('../../src/lib/email-topics.js');
 const { hasHelpFlag } = require('../lib/cli-help.js');
 
 if (hasHelpFlag(process.argv.slice(2))) {
@@ -69,12 +70,14 @@ for (const email of plan.toAdd) {
   if (res.ok) added++; else { errors++; if (errors <= 3) console.error(`add failed for ${mask(email)}: ${res.status}`); }
 }
 // BRO-6309: someone who unsubscribed via the welcome email must also stop getting the monthly.
+// BRO-9315: opt them out of the Profitability topic only. Resend contacts are global, so the old
+// `unsubscribed: true` also cut them off the Sunday roundup and opening nights they never left.
 let unsubscribed = 0;
 for (const c of plan.toUnsubscribe) {
-  const res = await resendRequest(() => fetch(`https://api.resend.com/audiences/${MONEY_ID}/contacts/${c.id}`, {
+  const res = await resendRequest(() => fetch(`https://api.resend.com/contacts/${c.id}/topics`, {
     method: 'PATCH', signal: AbortSignal.timeout(30000),
     headers: { Authorization: `Bearer ${rk}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ unsubscribed: true }),
+    body: JSON.stringify(topicsPatchBody({ money: false })),
   }));
   if (res.ok) unsubscribed++; else { errors++; console.error(`unsubscribe failed: ${res.status}`); }
 }
