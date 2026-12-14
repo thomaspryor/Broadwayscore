@@ -5,7 +5,8 @@
 // off-Broadway shows to mix in — measured by ATTENTION, not score (a heavily
 // reviewed pan is still notable).
 //
-// Two independent paths in, because notability comes from two different places:
+// Independent paths in, because notability comes from different places
+// (C and D, score-based, are below):
 //   A) Critics showed up — a major-critic turnout (T1) or broad coverage. This
 //      is what the NYT/Vulture/Variety reviewing an OB show signals.
 //   B) Known property with audience buzz — a recognizable revival/title that
