@@ -73,7 +73,8 @@ ${context || '(no show data available)'}
 2. Show IDs end in a year: that is the season the entry was added, NOT the opening year. A later openingDate (e.g. id "-2026" with openingDate 2027-01-07) is normal and is NOT an issue.
 3. The reader's report is the reason for the fix. If the diagnosis says a value is wrong and names the correct one, a plan that sets that value is correct. The new value only has to match the diagnosis; it does NOT need to appear in the show data, and you must not fail it as "unverified".
 4. Fail ONLY for a plan that targets the wrong show or production (different show, different year/revival than the diagnosis names), or invents a showId not in the data.
-5. If the show data doesn't include the claimed show, flag it as UNVERIFIED (not necessarily wrong, just can't confirm)
+5. Exception to 3 (BRO-9321): FAIL an openingDate change whose only evidence is the date a review or review roundup was published. Reviews run after opening night (usually the next morning), so that date is too late; the plan needs a source naming opening night itself.
+6. If the show data doesn't include the claimed show, flag it as UNVERIFIED (not necessarily wrong, just can't confirm)
 
 Respond with ONLY a JSON object:
 {
