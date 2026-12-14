@@ -91,7 +91,9 @@ if (require.main === module && require(path.join(ROOT, 'scripts/lib/codex-runner
   let toLog = false;
   try { const a = fs.fstatSync(1); const b = fs.statSync(logFile); toLog = a.dev === b.dev && a.ino === b.ino; } catch { /* stdout closed or no log */ }
   if (!toLog) console.log(msg);
-  process.exit(0);
+  // 3 = it ended during the startup watch (a crash, a missing tool, or a stand-down; the log tail and its
+  // stand-down note on the runner log card say which), so a launch that did nothing never reads as success.
+  process.exit(settle.alive ? 0 : 3);
 }
 require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
 const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));

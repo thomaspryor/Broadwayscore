@@ -48,9 +48,11 @@ unreadable): start it anyway, the runner re-checks and waits its turn.
 2. Start `CODEX_CAN_DISPATCH=1 node scripts/codex/daily-runner.js --slots 3 --limit 9 --max-minutes 105 --card-max-minutes 60 --hard-stop-minutes 112 > /tmp/codex-run.log 2>&1`
    with run_in_background AND timeout 7200000. In this cloud session the runner
    detaches itself (BRO-7356): it re-launches in its own session, keeps writing
-   to /tmp/codex-run.log, prints `codex runner detached as pid N` and the
-   command returns within about 15 seconds. That is the runner still working,
-   not a finished run. Before BRO-7356 the runner was a child of the background
+   to /tmp/codex-run.log and the command returns within about 15 seconds. That
+   is the runner still working, not a finished run. Read its pid with
+   `grep -o 'detached as pid [0-9]*' /tmp/codex-run.log | tail -1`. Exit 3
+   means it ended during those 15 seconds: read `tail -30 /tmp/codex-run.log`
+   (a missing tool, a crash or a stand-down) and record it as the Codex result. Before BRO-7356 the runner was a child of the background
    task, and the tool's limit (30 minutes by default, 120 at most) or a turn end
    killed every slot mid-card (41 stops, 2026-10-23..12-07), each counted as a
    crash on the "Codex runner: landing cards" health row. Codex works on the owner's ChatGPT plan, so it takes
@@ -198,7 +200,7 @@ For each card:
 
 Before replying, wait for every land waiter you started (finish step 6 for
 each), every Codex cross-check you started, and for the Codex lane to exit: every few
-minutes (never in a tight loop) run `kill -0 <pid>` with the pid step 1 printed; it
+minutes (never in a tight loop) run `kill -0 <pid>` with the pid from step 2; it
 fails once the runner has ended (if the pid is lost: `pgrep -f '^[^ ]*node [^ ]*scripts/codex/daily-runner[.]js'`
 finds none; it matches only node processes, never the shell that launched them). Then read the
 end of /tmp/codex-run.log and its "## Codex runner" summary. Then re-run, in the foreground, each cross-check from step 6 that
