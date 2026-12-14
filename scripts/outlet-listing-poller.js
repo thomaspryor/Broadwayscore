@@ -1595,11 +1595,11 @@ async function main() {
         console.log(`  [venue-veto] ${show.id}: slug names another house, item dropped: ${urlSlug.slice(0, 100)}`);
         return true;
       };
-      // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show whose
-      // title holds a running same-country production's title ("King Lear" / "Lear") yields to that production.
+      // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show yields
+      // to a running same-country production when the item names only the running title ("Lear", never "King Lear").
       const venueKept = ow.yieldClosedToRunningRelated(
         preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
-        { log: console.log });
+        { text: `${headline || ''} ${urlSlug || ''}`, log: console.log });
       const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
       let feedMatched = venueKept.filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it

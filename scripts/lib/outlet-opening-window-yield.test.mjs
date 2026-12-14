@@ -11,38 +11,54 @@ const crucible = { id: 'king-lear-crucible-regional-2026', title: 'King Lear', m
 const chicago = { id: 'king-lear-regional-2026', title: 'King Lear', market: 'regional', category: 'regional', venue: 'Theater Wit, Chicago, IL', status: 'closed' };
 const ids = (xs) => xs.map((s) => s.id);
 
-test('closed King Lear (UK) yields to the running Lear (UK)', () => {
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, yard])), [yard.id]);
+const LEAR = { text: 'Lear review – a bold new staging /2026/12/lear-review/' };
+test('closed King Lear (UK) yields to the running Lear (UK) when the item names only "Lear"', () => {
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, yard], LEAR)), [yard.id]);
+});
+test('an item that names "King Lear" keeps the closed King Lear', () => {
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, yard], { text: 'King Lear review: Sheffield' })), [crucible.id, yard.id]);
+});
+test('no item text: no yield', () => {
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, yard])), [crucible.id, yard.id]);
 });
 test('a closed show in another country is left to the other gates', () => {
-  assert.deepEqual(ids(yieldClosedToRunningRelated([chicago, yard])), [chicago.id, yard.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([chicago, yard], LEAR)), [chicago.id, yard.id]);
 });
 test('unrelated titles, no running match, or a single match: unchanged', () => {
   const other = { ...yard, id: 'x', title: 'Hamlet' };
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, other])), [crucible.id, other.id]);
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, chicago])), [crucible.id, chicago.id]);
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible])), [crucible.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, other], LEAR)), [crucible.id, other.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, chicago], LEAR)), [crucible.id, chicago.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible], LEAR)), [crucible.id]);
+});
+test('real catalog pairs the item names in full keep the closed show (Romeo and Juliet / & Juliet, Six Degrees / SIX)', () => {
+  const rj = { id: 'romeo-and-juliet-off-broadway-2026', title: 'Romeo and Juliet', market: 'off-broadway', category: 'off-broadway', venue: 'X', status: 'closed' };
+  const andJ = { id: 'and-juliet-2022', title: '& Juliet', market: 'broadway', category: 'broadway', venue: 'Sondheim Theatre', status: 'open' };
+  assert.deepEqual(ids(yieldClosedToRunningRelated([rj, andJ], { text: 'Romeo and Juliet review /romeo-and-juliet-review/' })), [rj.id, andJ.id]);
+  const sixDeg = { id: 'six-degrees-of-separation-2017', title: 'Six Degrees of Separation', market: 'broadway', category: 'broadway', venue: 'Ethel Barrymore', status: 'closed' };
+  const six = { id: 'six-2021', title: 'SIX', market: 'broadway', category: 'broadway', venue: 'Lena Horne', status: 'open' };
+  assert.deepEqual(ids(yieldClosedToRunningRelated([sixDeg, six], { text: 'Six Degrees of Separation, revisited' })), [sixDeg.id, six.id]);
 });
 test('the other direction, an announced rival, or an identical title: no yield', () => {
   const annieClosed = { id: 'annie-2020', title: 'Annie', market: 'broadway', category: 'broadway', venue: 'Palace Theatre', status: 'closed' };
   const agyg = { id: 'agyg-2026', title: 'Annie Get Your Gun', market: 'broadway', category: 'broadway', venue: 'Booth Theatre', status: 'open' };
-  assert.deepEqual(ids(yieldClosedToRunningRelated([annieClosed, agyg])), [annieClosed.id, agyg.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([annieClosed, agyg], { text: 'Annie Get Your Gun review' })), [annieClosed.id, agyg.id]);
   const announcedLear = { ...yard, status: 'announced' };
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, announcedLear])), [crucible.id, announcedLear.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, announcedLear], LEAR)), [crucible.id, announcedLear.id]);
   const previewsLear = { ...yard, status: 'previews' };
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, previewsLear])), [previewsLear.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, previewsLear], LEAR)), [previewsLear.id]);
   const sameTitle = { ...yard, id: 'king-lear-2026', title: 'King Lear' };
-  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, sameTitle])), [crucible.id, sameTitle.id]);
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, sameTitle], { text: 'King Lear review' })), [crucible.id, sameTitle.id]);
 });
 test('a yield is logged with both ids', () => {
   const lines = [];
-  yieldClosedToRunningRelated([crucible, yard], { log: (l) => lines.push(l) });
+  yieldClosedToRunningRelated([crucible, yard], { ...LEAR, log: (l) => lines.push(l) });
   assert.equal(lines.length, 1);
   assert.match(lines[0], /king-lear-crucible-regional-2026 yields to running lear-off-west-end-2026/);
 });
-test('the poller applies it after the named-house rule, and yielded shows stay out of page-confirm', async () => {
+test('the poller applies it after the named-house rule on the headline and slug, and yielded shows stay out of page-confirm', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.match(src, /const venueKept = ow\.yieldClosedToRunningRelated\(\s*preferNamedVenue\(titleMatched/);
+  assert.match(src, /text: `\$\{headline \|\| ''\} \$\{urlSlug \|\| ''\}`/);
   assert.match(src, /const venueDropped = new Set\(titleMatched\.filter\(\(s\) => !venueKept\.includes\(s\)\)/);
 });

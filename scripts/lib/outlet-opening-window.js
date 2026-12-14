@@ -153,20 +153,23 @@ function closedShowMatchOk(show, { liveShows = [], publishDate = null } = {}) {
 }
 
 /**
- * BRO-9286: when one item title-matches both a running show and a closed one whose title is the other's whole words
- * ("Lear" at the Yard and Sheffield's "King Lear"), in the same country, the item is about the running one. Lear
- * reviews were filed on the closed Crucible King Lear (no closing date on file, so its window never ended) and a
- * session moved them by hand (Dec 6). Different countries or unrelated titles are left alone, and a closed show
- * with no running rival in the matches is untouched (closedShowMatchOk still decides it).
+ * BRO-9286: an item that names a running show's title and never the closed show's longer title ("Lear review, Yard
+ * Theatre" against Sheffield's closed "King Lear") is about the running show, in the same country. Lear reviews were
+ * filed on the closed Crucible King Lear (no closing date on file, so its window never ended) and a session moved
+ * them by hand (Dec 6). The item's own words decide: an item naming "Romeo and Juliet" keeps the closed Romeo and
+ * Juliet even though "& Juliet" is running, as does "Six Degrees of Separation" against SIX. No item text, another
+ * country, an announced rival, or a closed title not containing the running one: unchanged (closedShowMatchOk and
+ * the named-house rule still decide).
  */
-function yieldClosedToRunningRelated(matches, { log = null } = {}) {
+function yieldClosedToRunningRelated(matches, { text = '', log = null } = {}) {
   if (!Array.isArray(matches) || matches.length < 2) return matches;
+  const said = ` ${foldTitle(text)} `;
+  if (!said.trim()) return matches;
   const { showCountry } = require('./prior-run-market');
-  // Only the running title as whole words inside the closed one ("Lear" in "King Lear"). The other direction
-  // (closed "Annie", running "Annie Get Your Gun") names a different show, so the closed one keeps its match.
-  const inside = (closedTitle, runningTitle) => {
-    const c = ` ${foldTitle(closedTitle)} `, r = ` ${foldTitle(runningTitle)} `;
-    return c.trim() !== '' && r.trim() !== '' && c !== r && c.includes(r);
+  const pad = (t) => ` ${foldTitle(t)} `;
+  const yieldsTo = (closed, running) => {
+    const c = pad(closed.title), r = pad(running.title);
+    return c.trim() !== '' && r.trim() !== '' && c !== r && c.includes(r) && said.includes(r) && !said.includes(c);
   };
   // Running means open or in previews: an announced or undated entry is no evidence the item is about it.
   const live = matches.filter((s) => s && (s.status === 'open' || s.status === 'previews'));
@@ -174,7 +177,7 @@ function yieldClosedToRunningRelated(matches, { log = null } = {}) {
   return matches.filter((s) => {
     if (!s || s.status !== 'closed') return true;
     const c = showCountry(s);
-    const rival = c && live.find((o) => showCountry(o) === c && inside(s.title, o.title));
+    const rival = c && live.find((o) => showCountry(o) === c && yieldsTo(s, o));
     if (rival && typeof log === 'function') log(`  [closed-yield] ${s.id} yields to running ${rival.id}`);
     return !rival;
   });
