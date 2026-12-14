@@ -393335,5 +393335,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T06:47:02.356Z",
+    "completedAt": "2026-12-14T06:47:06.707Z",
+    "totalReviews": 51,
+    "processed": 0,
+    "skipped": 50,
+    "errors": 20,
+    "tokensUsed": {
+      "input": 15841,
+      "output": 389,
+      "cacheRead": 11421,
+      "cacheWrite": 0,
+      "total": 41200
+    },
+    "costUsd": 0.0230472,
+    "runId": "49229352606",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "the-fantasticks-2026",
+        "outletId": "metro-weekly",
+        "error": "resume_input_hash_mismatch"
+      }
+    ],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T06:52:06.100Z",
+    "completedAt": "2026-12-14T06:52:06.124Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "49229352606",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
   }
 ]
