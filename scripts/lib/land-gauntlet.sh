@@ -467,6 +467,37 @@ lint_workflows() {
       FAILED="$FAILED\n  - $label"
     fi
   }
+  # One label per finding (file + rule), not one for the whole scan: land-gate-delta.js keys a
+  # lint-workflows failure by its label, so a single label would let a leak already on main (or a
+  # base tree without the script) hide every new one. A missing script or scanner gets its own label.
+  gitleaks_gate() {
+    if [ ! -f scripts/lib/gitleaks-code-paths.sh ]; then
+      lwgate "gitleaks-code-paths script-missing" false; return
+    fi
+    local jd rc keys k
+    jd=$(mktemp -d)
+    bash scripts/lib/gitleaks-code-paths.sh --json-dir "$jd"; rc=$?
+    if [ "$rc" -eq 2 ]; then
+      lwgate "gitleaks-code-paths scanner-missing" false
+    elif [ "$rc" -ne 0 ]; then
+      keys=$(node -e '
+        const fs = require("fs"), path = require("path"), seen = new Set();
+        for (const f of fs.readdirSync(process.argv[1])) {
+          let rows; try { rows = JSON.parse(fs.readFileSync(path.join(process.argv[1], f), "utf8")); } catch { continue; }
+          for (const r of Array.isArray(rows) ? rows : []) seen.add(`${r.File} ${r.RuleID}`);
+        }
+        process.stdout.write([...seen].sort().join("\n"));
+      ' "$jd")
+      if [ -z "$keys" ]; then
+        lwgate "gitleaks-code-paths scan-error" false
+      else
+        while IFS= read -r k; do lwgate "gitleaks-code-paths $k" false; done <<<"$keys"
+      fi
+    else
+      echo "── gitleaks-code-paths: no leaks"
+    fi
+    rm -rf "$jd"
+  }
   if grep -Fq "[skip-actionlint]" <<<"$MSG"; then
     echo "::warning::actionlint check skipped via [skip-actionlint] commit-message tag"
   elif [ -z "${CI:-}" ] && ! command -v actionlint >/dev/null 2>&1; then
@@ -550,7 +581,7 @@ lint_workflows() {
   if [ -z "${CI:-}" ] && ! command -v gitleaks >/dev/null 2>&1; then
     echo "::warning::gitleaks not installed here; CI runs it"
   else
-    lwgate gitleaks-code-paths bash scripts/lib/gitleaks-code-paths.sh
+    gitleaks_gate
   fi
   claude_md() {
     node -e '

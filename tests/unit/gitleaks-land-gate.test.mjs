@@ -25,7 +25,8 @@ const hasGitleaks = spawnSync('gitleaks', ['version'], { encoding: 'utf8' }).sta
 test('gitleaks.yml and the land gauntlet run the same scan script', () => {
   const live = (t) => t.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
   assert.match(live(read('.github/workflows/gitleaks.yml')), /bash scripts\/lib\/gitleaks-code-paths\.sh/);
-  assert.match(live(read('scripts/lib/land-gauntlet.sh')), /lwgate gitleaks-code-paths bash scripts\/lib\/gitleaks-code-paths\.sh/);
+  assert.match(live(read('scripts/lib/land-gauntlet.sh')), /bash scripts\/lib\/gitleaks-code-paths\.sh --json-dir/);
+  assert.match(live(read('scripts/lib/land-gauntlet.sh')), /^\s+gitleaks_gate$/m, 'gitleaks_gate is defined but never called');
 });
 
 test('every land.yml job that installs actionlint also installs gitleaks', () => {
@@ -34,6 +35,10 @@ test('every land.yml job that installs actionlint also installs gitleaks', () =>
   const gitleaks = (yml.match(/install-release-binary\.sh gitleaks\/gitleaks/g) || []).length;
   assert.ok(actionlint >= 1, 'land.yml no longer installs actionlint; re-check where the gauntlet runs');
   assert.equal(gitleaks, actionlint, 'a gauntlet job without gitleaks skips the secret scan');
+  // A failed install must fail the job, not leave both gauntlet runs equally scanner-less.
+  for (const m of yml.matchAll(/- name: Install gitleaks\n((?:        .*\n)+)/g)) {
+    assert.doesNotMatch(m[1], /continue-on-error/);
+  }
 });
 
 function fixtureTree(content) {
@@ -63,6 +68,8 @@ test('the live repo code paths are clean', { skip: !hasGitleaks && 'gitleaks not
 });
 
 test('missing gitleaks is exit 2 (the gauntlet treats it as skip locally, failure in CI)', () => {
-  const r = spawnSync('bash', [SCRIPT], { cwd: ROOT, encoding: 'utf8', env: { PATH: '/usr/bin:/bin' } });
+  // PATH = an empty dir, so a gitleaks in /usr/bin (Linux containers) is not found either.
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'no-gitleaks-'));
+  const r = spawnSync('/bin/bash', [SCRIPT], { cwd: ROOT, encoding: 'utf8', env: { PATH: empty } });
   assert.equal(r.status, 2, r.stdout + r.stderr);
 });

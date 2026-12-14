@@ -544,12 +544,11 @@ jobs:
           bash scripts/lib/install-release-binary.sh rhysd/actionlint "v${ACTIONLINT_VERSION}" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
 
       # BRO-8913: the gauntlet's gitleaks-code-paths gate runs the same scan as gitleaks.yml
-      # (scripts/lib/gitleaks-code-paths.sh), same version. continue-on-error: a failed install
-      # fails that gate on base and branch alike, so it is never a new failure on its own.
+      # (scripts/lib/gitleaks-code-paths.sh), same version. No continue-on-error, like actionlint:
+      # a scan that silently did not run would let a leak land.
       - name: Install gitleaks
         if: steps.plan.outputs.skip_gauntlet != 'true'
         id: gitleaks
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -2224,12 +2223,11 @@ jobs:
           bash scripts/lib/install-release-binary.sh rhysd/actionlint "v${ACTIONLINT_VERSION}" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
 
       # BRO-8913: the gauntlet's gitleaks-code-paths gate runs the same scan as gitleaks.yml
-      # (scripts/lib/gitleaks-code-paths.sh), same version. continue-on-error: a failed install
-      # fails that gate on base and branch alike, so it is never a new failure on its own.
+      # (scripts/lib/gitleaks-code-paths.sh), same version. No continue-on-error, like actionlint:
+      # a scan that silently did not run would let a leak land.
       - name: Install gitleaks
         if: steps.early.outputs.done != 'true' && steps.plan.outputs.skip_gauntlet != 'true'
         id: gitleaks
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
