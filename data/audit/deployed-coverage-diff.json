@@ -1,30 +1,46 @@
 {
-  "generatedAt": "2026-12-14T09:31:16.066Z",
+  "generatedAt": "2026-12-14T10:07:04.347Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 402,
-  "clean": 401,
-  "defective": 1,
+  "clean": 400,
+  "defective": 2,
   "byType": {
-    "score-drift": 1
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "openingDate": "2026-12-10",
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-13",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 84.92 vs local 84.83 (Δ0.09)"
+          "detail": "deployed cs 82.96 vs local 81.79 (Δ1.17)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 26,
-      "deployedCount": 26,
-      "firstDefectAt": "2026-12-14T07:24:21.094Z"
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-14T10:06:58.737Z"
+    },
+    {
+      "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+      "title": "Penelope: An Epic New Musical",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.55 vs local 85.32 (Δ1.23)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-14T10:06:58.737Z"
     }
   ],
   "persistentDefective": 0,

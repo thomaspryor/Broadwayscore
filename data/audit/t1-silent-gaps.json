@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T09:30:37.674Z",
+  "generatedAt": "2026-12-14T10:03:51.236Z",
   "windowDays": 45,
   "showsScanned": 301,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 842.4744591666666,
+      "fileAgeHours": 843.0282322222222,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 819.9259372222223,
+      "nonTerminalAgeHours": 820.4797044444445,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=one-day-the-musical-west-end-2026 --url=https://www.telegraph.co.uk/theatre/one-day-the-musical-garrick-theatre-review --outlet=telegraph   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-12-11T04:05:36.332Z",
-      "fileAgeHours": 77.41689111111111,
+      "fileAgeHours": 77.9706636111111,
       "gapSeenAt": "2026-12-11T05:37:03.665Z",
-      "nonTerminalAgeHours": 75.89278027777777,
+      "nonTerminalAgeHours": 76.4465475,
       "needsManualRecovery": false
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 811.7062552777778,
+      "fileAgeHours": 812.2600263888888,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 810.5614922222222,
+      "nonTerminalAgeHours": 811.1152594444444,
       "needsManualRecovery": true
     }
   ],
