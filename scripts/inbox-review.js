@@ -22,6 +22,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process'); // call-sheet-rows only
 const R = require('./lib/inbox-review');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+const { isTerminalStateType } = require('./lib/linear-state-types');
 const { castVote } = require('./lib/model-vote');
 const stats = { panelShort: 0, capped: [] }; // emails the panel could not judge; lists cut at their read cap
 
@@ -230,7 +232,7 @@ async function fileCards(groups, prior) {
   const filed = [];
   let failed = 0;
   // Never more than MAX_CARDS of these open at once: workers have other work.
-  const open = prior.filter((i) => !['completed', 'canceled'].includes(i.state && i.state.type)).length;
+  const open = prior.filter((i) => !isTerminalStateType(i.state && i.state.type)).length;
   for (const g of groups) {
     if (filed.length + open >= MAX_CARDS) break;
     const d = R.filingDecision(prior, g.key);
@@ -271,6 +273,7 @@ async function sendNote({ prior, filed, waiting, drafts, checked, unjudged, capp
 // ── Main ────────────────────────────────────────────────────────────────────
 
 async function main() {
+  if (hasHelpFlag(process.argv.slice(2))) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^[\s\S]*?\/\*\*/, '').replace(/^ \* ?/gm, '')); return; }
   const pub = args['pubkey-b64'] ? Buffer.from(String(args['pubkey-b64']), 'base64').toString('utf8') : null;
   if (DRY && !args.fixture && !pub) { log('dry run needs --pubkey-b64 (the report holds email text and must be sealed)'); process.exit(1); }
   const panel = args['no-panel'] ? null : require('./lib/model-vote').buildVoters({ maxUsd: MAX_USD, claudeMaxTokens: 1200 });

@@ -6,7 +6,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const R = require('./inbox-review.js');
-const { bodyOf } = require('../inbox-review.js');
+// The runner decodes with the newsletter reader's normalizeGmailMessage (bodyOf = .text).
+const { normalizeGmailMessage } = require('../read-theater-newsletters.js');
+const bodyOf = (m) => normalizeGmailMessage(m).text;
 
 const now = Date.parse('2026-12-14T15:00:00Z');
 const digest = {

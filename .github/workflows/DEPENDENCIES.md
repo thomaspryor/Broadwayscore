@@ -8,7 +8,7 @@ writer needs a known place in this graph.
 
 | Repo | Role | Workflows | Reached from this repo via |
 |---|---|---|---|
-| `thomaspryor/Broadwayscore` (main) | code + all pipelines (337 workflows here) | this directory | n/a |
+| `thomaspryor/Broadwayscore` (main) | code + all pipelines (338 workflows here) | this directory | n/a |
 | `thomaspryor/broadway-scorecard-data` (private) | core data: shows.json, reviews.json, commercial.json | `submit-indexnow.yml`, `theatr-review-discovery.yml` (own repo) | `checkout-core-data` (read), `push-core-data` (write) |
 | `thomaspryor/broadway-review-texts` (private) | review texts + aggregator archive | none checked in locally | `checkout-review-texts`/`checkout-aggregator-archive` (read), `push-review-texts`/`push-aggregator-archive` (write) |
 
@@ -352,7 +352,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | Secret | Used by (cross-repo writers) |
 |---|---|
 | `ALERT_TOKEN_SECRET` | 1 cross-repo writers (of 2 workflows using it): `data-health-check.yml` |
-| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 73 workflows using it) |
+| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 74 workflows using it) |
 | `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
@@ -382,20 +382,20 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID` | 2 cross-repo writers (of 3 workflows using it): `opening-night-broadcast.yml`, `sync-followers.yml` |
 | `FT_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
-| `GEMINI_API_KEY` | 34 cross-repo writers (of 53 workflows using it) |
+| `GEMINI_API_KEY` | 34 cross-repo writers (of 54 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
 | `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
-| `GITHUB_TOKEN` | 102 cross-repo writers (of 159 workflows using it) |
-| `GMAIL_CLIENT_ID` | 3 cross-repo writers (of 7 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
-| `GMAIL_CLIENT_SECRET` | 3 cross-repo writers (of 6 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
-| `GMAIL_REFRESH_TOKEN` | 3 cross-repo writers (of 5 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
+| `GITHUB_TOKEN` | 102 cross-repo writers (of 160 workflows using it) |
+| `GMAIL_CLIENT_ID` | 3 cross-repo writers (of 8 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
+| `GMAIL_CLIENT_SECRET` | 3 cross-repo writers (of 7 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
+| `GMAIL_REFRESH_TOKEN` | 3 cross-repo writers (of 6 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 7 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
 | `GUARDIAN_API_KEY` | 12 cross-repo writers (of 14 workflows using it) |
 | `HTML_HANDOFF_PRIVATE_KEY` | 1 cross-repo writers (of 2 workflows using it): `execute-approved-fix.yml` |
 | `IMPACT_ACCOUNT_SID` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
 | `IMPACT_AUTH_TOKEN` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
 | `LANE_RECORDING_KEY` | 1 cross-repo writers (of 2 workflows using it): `opening-night-lane-live.yml` |
-| `LINEAR_API_KEY` | 39 cross-repo writers (of 105 workflows using it) |
+| `LINEAR_API_KEY` | 39 cross-repo writers (of 106 workflows using it) |
 | `MEZZANINE_APP_ID` | 2 cross-repo writers (of 3 workflows using it): `fetch-all-image-formats.yml`, `update-mezzanine.yml` |
 | `MEZZANINE_SESSION_TOKEN` | 2 cross-repo writers (of 3 workflows using it): `fetch-all-image-formats.yml`, `update-mezzanine.yml` |
 | `NEW_YORKER_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
@@ -411,14 +411,14 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 39 cross-repo writers (of 61 workflows using it) |
+| `OPENAI_API_KEY` | 39 cross-repo writers (of 62 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
-| `OWNER_EMAIL` | 75 cross-repo writers (of 165 workflows using it) |
+| `OWNER_EMAIL` | 75 cross-repo writers (of 166 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
 | `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 7 workflows using it): `data-health-check.yml` |
 | `REDDIT_CLIENT_ID` | 4 cross-repo writers (of 5 workflows using it) |
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
-| `RESEND_API_KEY` | 78 cross-repo writers (of 170 workflows using it) |
+| `RESEND_API_KEY` | 78 cross-repo writers (of 171 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
 | `REVIEW_TEXTS_TOKEN` | 145 cross-repo writers (of 265 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 83 cross-repo writers (of 112 workflows using it) |

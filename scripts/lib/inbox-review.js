@@ -18,6 +18,8 @@
  */
 
 const { classifySubject } = require('./scheduled-email-count-rules');
+const { foldDiacritics } = require('./title-match');
+const { isTerminalStateType } = require('./linear-state-types');
 
 const KEY_PREFIX = 'inbox-review';
 
@@ -191,7 +193,7 @@ function scoreClaims(text) {
   return out;
 }
 
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
  * Compare claims against live scores. shows: [{t (title), cs (critic score), od (opening date)}].
@@ -230,7 +232,7 @@ function checkDecisionFacts(email, facts = {}, { nowMs = Date.now(), countFreshH
       const st = raw0 && typeof raw0 === 'object' ? raw0.type : raw0;
       const closedAt = raw0 && typeof raw0 === 'object' ? Date.parse(raw0.completedAt || raw0.canceledAt || '') : NaN;
       if (!(closedAt < (email.at || 0))) continue; // closed after the email (or unknown when): it was right when sent
-      if (st === 'completed' || st === 'canceled') out.push({ rule: 'stale-or-wrong', quote: `${subject.slice(0, 80)} (${id})`, why: `asks about a card that is already ${st === 'completed' ? 'done' : 'canceled'}` });
+      if (isTerminalStateType(st)) out.push({ rule: 'stale-or-wrong', quote: `${subject.slice(0, 80)} (${id})`, why: `asks about a card that is already ${st === 'completed' ? 'done' : 'closed'}` });
     }
   }
   const m = /\b(\d+) decisions? (?:for you|(?:are |is )?(?:still )?waiting on you)/i.exec(subject);
@@ -352,7 +354,7 @@ function cardsForKey(issues, key) {
  */
 function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefiles = 2, windowDays = 60 } = {}) {
   const mine = cardsForKey(issues, key);
-  if (mine.some((i) => !['completed', 'canceled'].includes(i.state && i.state.type))) return { file: false, why: 'open' };
+  if (mine.some((i) => !isTerminalStateType(i.state && i.state.type))) return { file: false, why: 'open' };
   const closedAt = (i) => Date.parse(i.completedAt || i.canceledAt || '') || 0;
   const closed = mine.filter((i) => closedAt(i)).sort((a, b) => closedAt(b) - closedAt(a));
   if (closed[0] && nowMs - closedAt(closed[0]) < coolDays * 86400e3) return { file: false, why: 'cooling' };
