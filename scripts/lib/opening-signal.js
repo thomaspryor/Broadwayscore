@@ -25,6 +25,7 @@
 // Mirror of the MIN_REVIEWS_FOR_SCORE* / T3_ONLY_EXTRA_REVIEWS constants in
 // src/config/score-buckets.ts.
 const { isBroadwayCategory } = require('./venue-classification');
+const { foldDiacritics } = require('./title-match');
 
 const MIN_REVIEWS_BY_CATEGORY = {
   broadway: 5,
@@ -538,7 +539,7 @@ function openingDateCorrectionFromRoundup(show, isDateReached) {
   const m = show.bwwRoundupUrl.replace(/[?#].*$/, '').match(/\/article\/([^/]*review-roundup[^/]*?)-(\d{4})(\d{2})(\d{2})(?:\.html)?\/?$/i);
   if (!m) return null;
   const slugWords = new Set(m[1].toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
-  const words = String(show.title || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  const words = foldDiacritics(String(show.title || '')).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2);
   if (!words.length || !words.every((w) => slugWords.has(w))) return null; // whole words: AMERICA != AMERICAN
   const roundupDate = `${m[2]}-${m[3]}-${m[4]}`;
   const parsed = Date.parse(roundupDate + 'T00:00:00Z');

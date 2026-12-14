@@ -56,3 +56,8 @@ test('prior production roundup of the same show does not release a dateless hold
   const held = { wrongProduction: true, wrongProductionNote: 'Dateless revival guard: no usable date', bwwRoundupUrl: old };
   assert.equal(shouldAutoClearDatelessRevival(held, { hasUsableDate: false, show: { ...stale, bwwRoundupUrl: old } }), false);
 });
+
+test('accented title matches the unaccented roundup slug (diacritics folded)', () => {
+  const cafe = { ...stale, title: 'Café Society', bwwRoundupUrl: 'https://www.broadwayworld.com/article/Review-Roundup-CAFE-SOCIETY-Opens-20261214' };
+  assert.equal(openingDateCorrectionFromRoundup(cafe, reached)?.date, '2026-12-13');
+});
