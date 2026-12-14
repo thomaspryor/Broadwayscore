@@ -40,6 +40,7 @@ const db = require('./lib/supabase-service-rest');
 const series = require('./lib/welcome-series');
 const tpl = require('./lib/welcome-series-templates');
 const welcome = require('./lib/welcome-email');
+const { routeAlert, resolveCondition } = require('./lib/owner-alert-router');
 
 const USAGE = `send-welcome-series.js — getting-started emails for new accounts (BRO-9316).
 
@@ -432,6 +433,7 @@ async function run({ dryRun }) {
   for (const h of history) (hist[h.user_id] = hist[h.user_id] || {})[h.step] = { at: h.sent_at, status: h.status, path: h.path };
   let sent = 0;
   let failures = 0;
+  let missed = 0;
   for (const u of users) {
     if (sent >= PER_RUN_CAP) break;
     const h = hist[u.id] || {};
@@ -443,6 +445,7 @@ async function run({ dryRun }) {
     if (decision.action === 'wait' || decision.action === 'done') continue;
     if (decision.action === 'miss') {
       console.log(`  ${label(u.id)}: ${decision.step} missed its window`);
+      missed++;
       if (!dryRun) await db.insertIgnoreDuplicates('welcome_series_emails', { user_id: u.id, step: decision.step, status: 'missed', path: f1.path });
       continue;
     }
@@ -471,8 +474,41 @@ async function run({ dryRun }) {
     sent++;
     await sleep(300);
   }
-  console.log(`Done: ${sent} sent${failures ? `, ${failures} failed (retried next run)` : ''}.`);
+  console.log(`Done: ${sent} sent${failures ? `, ${failures} failed (retried next run)` : ''}${missed ? `, ${missed} missed` : ''}.`);
+  if (!dryRun) await reportRun({ failures, missed });
   if (failures) process.exitCode = 1;
+}
+
+// Trouble goes to the Daily Digest through the alert router, once per
+// incident (the workflow commits the router's ledger). The workflow runs this
+// step with continue-on-error, so these lines are how a series problem is
+// seen: it never turns the old welcome email's run red.
+async function reportRun({ failures, missed }) {
+  if (failures) {
+    await routeAlert({
+      conditionKey: 'welcome-series:failed',
+      disposition: 'digest',
+      title: 'Getting-started email send failed',
+      description: `${failures} getting-started email(s) failed with a retryable error. The claims were released, so the next run retries.`,
+      severity: 'error',
+    });
+  } else {
+    resolveCondition('welcome-series:failed', { reason: 'a run completed with no send failures' });
+  }
+  // A missed step is never sent later. Runs come about hourly (cron plus
+  // cron-redispatch), so a miss means runs stopped for 12h or more.
+  if (missed) {
+    await routeAlert({
+      conditionKey: 'welcome-series:missed',
+      disposition: 'digest',
+      title: 'Getting-started emails missed their send window',
+      description: `${missed} getting-started email(s) were not sent within ${series.SEND_WINDOW_HOURS}h of when they were due and were dropped. Check that Send Welcome Emails is running about hourly.`,
+      severity: 'warning',
+    });
+  } else {
+    resolveCondition('welcome-series:missed', { reason: 'a run completed with no missed steps' });
+  }
+  resolveCondition('welcome-series:crash', { reason: 'a run completed without crashing' });
 }
 
 function testAddressAllowed(addr) {
@@ -496,7 +532,18 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((err) => { console.error('Fatal:', welcome.redactEmails(err.stack || err.message)); process.exit(1); });
+  main().catch(async (err) => {
+    console.error('Fatal:', welcome.redactEmails(err.stack || err.message));
+    const manual = process.argv.some(a => a === '--dry-run' || a.startsWith('--preview') || a.startsWith('--send-tests') || a === '--help' || a === '-h');
+    if (!manual) await routeAlert({
+      conditionKey: 'welcome-series:crash',
+      disposition: 'digest',
+      title: 'Getting-started email job crashed',
+      description: `send-welcome-series.js stopped before finishing: ${welcome.redactEmails(err.message).slice(0, 300)}`,
+      severity: 'error',
+    }).catch(() => {});
+    process.exit(1);
+  });
 }
 
 module.exports = { factsFor, buildFor, newsFor, scorecardFor };

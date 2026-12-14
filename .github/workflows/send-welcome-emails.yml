@@ -9,8 +9,21 @@ name: Send Welcome Emails
 # scripts/lib/welcome-email.js (ON since 2026-10-05). While it is null every
 # scheduled run exits in about a second without touching Supabase or Resend.
 #
+# Getting-started series (BRO-9316): the same job then runs
+# scripts/send-welcome-series.js, the three-email series for new accounts.
+# Its switch is SERIES_SEND_FROM in scripts/lib/welcome-series.js; while it is
+# null the series steps are skipped (no npm ci). Its sends are due at set
+# local times and dropped 12h late, so this workflow opts into
+# cron-redispatch at a 1h band: GitHub fires the */15 schedule only 2-3 times a
+# day, and the sweep keeps runs about hourly (social-autopost at the same band:
+# median gap 1.3h, longest 3.9h over 89h, Dec 2026). The series step is
+# continue-on-error and reports its own trouble to the Daily Digest
+# (welcome-series:* alert keys), so a series problem never turns the old
+# welcome email's run red or trips its 13h cron-health band.
+#
 # Watched by check-cron-health.yml (CRITICAL_CRONS, 13h). Its self-heal
-# redispatches with no inputs, which is why the dispatch default is 'run':
+# and cron-redispatch dispatch with redispatched=true and no mode, which is
+# why the dispatch default is 'run':
 # the redispatch must do what the schedule does, not a dry run that would
 # only make a dead schedule look healthy. A run that exits 1 (Resend setup
 # error, halted) also counts against that health check.
@@ -22,6 +35,8 @@ name: Send Welcome Emails
 #              Accounts older than MAX_ACCOUNT_AGE_HOURS (20h) are left out,
 #              as in a real run. Never sends, never claims.
 #   test-send  one email to delivered@resend.dev (Resend's test sink), no DB
+#   series-dry-run  read-only run of the getting-started series (works while
+#              its switch is off): who would get which email right now
 
 on:
   schedule:
@@ -29,14 +44,21 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'run | dry-run | test-send'
+        description: 'run | dry-run | test-send | series-dry-run'
         required: true
         default: 'run'
         type: choice
-        options: [run, dry-run, test-send]
+        options: [run, dry-run, test-send, series-dry-run]
       preview_since:
         description: 'dry-run only: ISO time to preview as if sending had been switched on then'
         required: false
+        type: string
+      redispatched:
+        # Set by scripts/cron-redispatch.js and check-cron-health's self-heal when GitHub dropped the schedule.
+        # redispatch-after-hours: 1  (series emails are due at set times and dropped 12h late, BRO-9316)
+        description: 'Set by cron-redispatch when GitHub dropped the schedule; behaves like the scheduled run'
+        required: false
+        default: 'false'
         type: string
 
 # write: the job commits the alert router's ledger (see the last step).
@@ -52,7 +74,8 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 12, not 5: the series adds npm ci (tsx) plus PostHog and Supabase reads.
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -66,6 +89,7 @@ jobs:
           node-version: '22'
 
       - name: Send welcome emails
+        if: inputs.mode != 'series-dry-run'
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -96,6 +120,52 @@ jobs:
             *) echo "::error::unknown mode $MODE"; exit 1 ;;
           esac
 
+      # Getting-started series (BRO-9316). Decided from the module itself, not
+      # a grep, so the yml cannot disagree with the code about the switch.
+      - name: Is the getting-started series on?
+        id: series
+        if: ${{ !cancelled() }}
+        env:
+          MODE: ${{ inputs.mode || 'run' }}
+        run: |
+          set -euo pipefail
+          on=$(node -e "process.stdout.write(require('./scripts/lib/welcome-series.js').SERIES_SEND_FROM ? 'yes' : 'no')")
+          case "$MODE" in
+            series-dry-run) run=yes ;;
+            run) run=$on ;;
+            *) run=no ;;
+          esac
+          echo "Series switch on: $on; mode $MODE; run series: $run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      # The series loads src/lib/stats-ui (TypeScript) through tsx, so it needs
+      # dependencies; the old welcome above does not.
+      - name: Install dependencies for the series
+        if: ${{ !cancelled() && steps.series.outputs.run == 'yes' }}
+        continue-on-error: true
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Send getting-started series
+        if: ${{ !cancelled() && steps.series.outputs.run == 'yes' }}
+        # Reports its own failures to the Daily Digest (welcome-series:*).
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          MODE: ${{ inputs.mode || 'run' }}
+        run: |
+          set -euo pipefail
+          if [ "$MODE" = series-dry-run ]; then
+            node scripts/send-welcome-series.js --dry-run
+          else
+            node scripts/send-welcome-series.js
+          fi
+
       # The script reports trouble through routeAlert() (Daily Digest lines,
       # once per incident). The router's ledger and digest queue live only on
       # this runner until committed, so commit them here or every run would
@@ -103,7 +173,7 @@ jobs:
       - name: Commit alert ledger
         if: always()
         run: |
-          echo "send-welcome-emails.js calls routeAlert( and resolveCondition( - staging the router ledger"
+          echo "send-welcome-emails.js and send-welcome-series.js call routeAlert( and resolveCondition( - staging the router ledger"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add data/audit/alert-ledger.json 2>/dev/null || true
@@ -117,11 +187,11 @@ jobs:
           fi
 
       - name: Notify on failure
-        # Scheduled runs only. The script reports its own failures to the
+        # Scheduled and redispatched runs only. The scripts report their own failures to the
         # Daily Digest. This step is severity 'warning', which notify-failure
         # logs without emailing; it leaves a trace for checkout/setup failures
         # the script never sees.
-        if: failure() && github.event_name == 'schedule'
+        if: failure() && (github.event_name == 'schedule' || inputs.redispatched == 'true')
         uses: ./.github/actions/notify-failure
         with:
           title: 'Send Welcome Emails Failed'

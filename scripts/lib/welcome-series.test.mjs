@@ -189,3 +189,21 @@ test('the switch can only be on when the series is scheduled and its stop link w
   assert.match(runner, /step: 'stop'|step === 'stop'|'stop'/, 'something must record a stop');
   assert.ok(!/stopUrl: `\$\{SITE\}\/email-settings`/.test(runner), 'stop link must be a signed one-click link, not the bare settings page');
 });
+
+// Sends are due at set local times and dropped 12h late, but GitHub fires the
+// */15 schedule only 2-3 times a day (Dec 2026). The workflow must run the
+// series, opt into cron-redispatch at a tight band, and stay watched.
+test('the series is wired into a workflow that runs about hourly', () => {
+  const wfDir = new URL('../../.github/workflows/', import.meta.url);
+  const wf = fs.readFileSync(new URL('send-welcome-emails.yml', wfDir), 'utf8');
+  assert.match(wf, /node scripts\/send-welcome-series\.js/, 'send-welcome-emails.yml must run the series');
+  assert.match(wf, /^\s+redispatched\s*:\s*$/m, 'the workflow must accept cron-redispatch');
+  const band = wf.match(/^\s*#\s*redispatch-after-hours:\s*(\d+(?:\.\d+)?)/m);
+  assert.ok(band && Number(band[1]) <= 2, 'redispatch band must be 2h or less');
+  assert.ok(Number(band[1]) < s.SEND_WINDOW_HOURS / 4, 'band must sit well inside the send window');
+  const health = fs.readFileSync(new URL('check-cron-health.yml', wfDir), 'utf8');
+  assert.match(health, /"send-welcome-emails\.yml\|\d+\|/, 'send-welcome-emails.yml must stay in CRITICAL_CRONS');
+  // The series step must not fail the old welcome's run.
+  const step = wf.slice(wf.indexOf('- name: Send getting-started series'));
+  assert.match(step.slice(0, 400), /continue-on-error: true/);
+});
