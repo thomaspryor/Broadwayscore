@@ -179,3 +179,24 @@ test('critic invite tokens are scrubbed and switch GA/replay off (BRO-7087)', as
   const ev = posthogBeforeSend({ event: '$pageview', properties: { $current_url: url } } as never) as unknown as { properties: { $current_url: string } };
   assert.ok(!ev.properties.$current_url.includes('bfe8280c58'));
 });
+
+test('email settings and unsubscribe links: address and token never reach analytics (BRO-9347)', async () => {
+  const { redactPrivateShareUrl, hasPrivateQueryToken, posthogBeforeSend } = await import('../../src/lib/analytics/redact-url');
+  const settings = 'https://broadwayscorecard.com/email-settings?e=reader%40example.com&t=abc123def456&utm_source=resend';
+  const out = redactPrivateShareUrl(settings);
+  assert.ok(!out.includes('reader%40example.com'), `address leaked: ${out}`);
+  assert.ok(!out.includes('abc123def456'), `token leaked: ${out}`);
+  assert.equal(out, 'https://broadwayscorecard.com/email-settings?e=:redacted&t=:redacted&utm_source=resend');
+  // Reversed order and the unsubscribe page's email= param.
+  assert.equal(redactPrivateShareUrl('/email-settings?t=tok&e=a@b.co'), '/email-settings?t=:redacted&e=:redacted');
+  assert.equal(redactPrivateShareUrl('/unsubscribe?email=a@b.co&market=west-end'), '/unsubscribe?email=:redacted&market=west-end');
+  // The settings page's own API calls (Sentry fetch breadcrumbs).
+  assert.equal(redactPrivateShareUrl('/api/email-prefs?e=a%40b.co&t=tok'), '/api/email-prefs?e=:redacted&t=:redacted');
+  // Other pages keep their e/t params (too generic to strip site-wide).
+  assert.equal(redactPrivateShareUrl('/browse?t=musical&e=1'), '/browse?t=musical&e=1');
+  const ev = posthogBeforeSend({ event: '$pageview', properties: { $current_url: settings } });
+  assert.ok(!JSON.stringify(ev).includes('abc123def456'));
+  assert.equal(hasPrivateQueryToken('?e=a%40b.co&t=x'), true);
+  assert.equal(hasPrivateQueryToken('?email=a%40b.co'), true);
+  assert.equal(hasPrivateQueryToken('?t=musical'), false);
+});

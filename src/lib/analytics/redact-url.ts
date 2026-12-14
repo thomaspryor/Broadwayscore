@@ -40,16 +40,35 @@ const PRIVATE_SHARE_SEGMENT_ENCODED = new RegExp(`%2F(${PREFIX_ALT})%2F(?:(?!%2F
 // `invite` is the critic invite link's bearer token (BRO-7087).
 const AUTH_TOKEN_PARAM = /\b(access_token|refresh_token|provider_token|provider_refresh_token|invite)=[^&#\s"'<>]+/gi;
 
+// Email settings and unsubscribe links (and the settings API calls) carry the reader's address (e= / email=) and a
+// never-expiring settings token (t=) in the query string (BRO-9315). Whoever holds
+// one can change that reader's email preferences, so neither may reach an analytics
+// tool (BRO-9347). Scoped to those two paths: `e` and `t` are too generic to strip
+// site-wide. Applied until stable so every matching param in one URL is caught.
+const EMAIL_LINK_PARAM = /(\/(?:email-settings|unsubscribe|api\/email-prefs(?:\/[a-z-]+)?)\/?\?(?:[^#\s"'<>]*?&)?)(e|t|email)=(?!:redacted)[^&#\s"'<>]+/gi;
+
+function redactEmailLinkParams(value: string): string {
+  let prev = '';
+  let out = value;
+  for (let i = 0; i < 4 && out !== prev; i++) {
+    prev = out;
+    out = out.replace(EMAIL_LINK_PARAM, '$1$2=:redacted');
+  }
+  return out;
+}
+
 export function redactPrivateShareUrl(value: string): string {
-  return value
+  return redactEmailLinkParams(value)
     .replace(AUTH_TOKEN_PARAM, '$1=:redacted')
     .replace(PRIVATE_SHARE_SEGMENT, PRIVATE_SHARE_REDACTED)
     .replace(PRIVATE_SHARE_SEGMENT_ENCODED, '%2F$1%2F%3Atoken');
 }
 
-/** True when the query string carries a critic invite token (BRO-7087): GA and replay stay off. */
+/** True when the query string carries a critic invite token (BRO-7087) or an email-link address/token (BRO-9347): GA and replay stay off. */
 export function hasPrivateQueryToken(search: string): boolean {
-  return /[?&]invite=/.test(search);
+  if (/[?&]invite=/.test(search)) return true;
+  // Email settings / unsubscribe links (BRO-9347): the reader's address and settings token.
+  return /[?&]email=/.test(search) || (/[?&]e=/.test(search) && /[?&]t=/.test(search));
 }
 
 /** True on a private share page (session replay is switched off there). */
