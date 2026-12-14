@@ -2131,8 +2131,10 @@ function unitBatchArgv(files, concurrency) {
 // log cards (2026-10-23..12-07) had last lock stamps clustered at ~30 and ~120 min after launch, each
 // counting every slot's card 'crashed mid-card' and re-filing 'Codex runner: landing cards'. A card run
 // in a cloud session now re-launches itself in its own session (setsid), so no tool limit reaches it;
-// only --hard-stop-minutes ends it.
+// its hard stop, and DETACHED_DEADLINE_GRACE_MS past it a self-SIGTERM, end it.
 const RUNNER_DETACHED_ENV = 'CODEX_RUNNER_DETACHED';
+// How long past --hard-stop-minutes a detached launch may still run before it stops itself (the tool's kill used to do this).
+const DETACHED_DEADLINE_GRACE_MS = 15 * 60_000;
 /**
  * Whether this daily-runner.js invocation should re-launch itself detached. Only a card run (not
  * --pr, --lock-status, --dry-run, --help, nor a --slot child, which its detached launcher started),
@@ -2315,6 +2317,7 @@ module.exports = {
   unitBatchArgv,
   containerSummaryNote,
   RUNNER_DETACHED_ENV,
+  DETACHED_DEADLINE_GRACE_MS,
   cloudDetachPlan,
   launchSummaryNote,
   codexExitTransient,

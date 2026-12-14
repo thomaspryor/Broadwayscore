@@ -906,20 +906,26 @@ test('daily-runner.js in a cloud session really re-launches itself in its own se
   for (const f of ['cli-help.js', 'spawn-detached-dispatch.js']) fs.copyFileSync(join(ROOT, 'scripts/lib', f), join(tmp, 'scripts/lib', f));
   fs.writeFileSync(join(tmp, 'scripts/lib/codex-runner.js'), `module.exports = require(${JSON.stringify(join(ROOT, 'scripts/lib/codex-runner.js'))});`);
   const marker = join(tmp, 'child.json');
-  fs.writeFileSync(join(tmp, 'scripts/lib/load-env.js'), `require('fs').writeFileSync(${JSON.stringify(marker)}, JSON.stringify({ pid: process.pid, ppid: process.ppid, detached: process.env.CODEX_RUNNER_DETACHED || null, argv: process.argv.slice(2) })); process.exit(0);`);
+  // The stub child records its own process group (a setsid child leads a new one) and prints a startup line,
+  // then exits at once, so the launcher's 15 s watch must see it end (an unreaped zombie is not alive).
+  fs.writeFileSync(join(tmp, 'scripts/lib/load-env.js'), `const cp = require('child_process'); const pgid = Number(cp.execFileSync('ps', ['-o', 'pgid=', '-p', String(process.pid)], { encoding: 'utf8' }).trim()); console.log('CHILD-STARTUP-LINE'); require('fs').writeFileSync(${JSON.stringify(marker)}, JSON.stringify({ pid: process.pid, pgid, detached: process.env.CODEX_RUNNER_DETACHED || null, argv: process.argv.slice(2) })); process.exit(0);`);
   const log = join(tmp, 'run.log');
   const res = spawnSync(process.execPath, [join(tmp, 'scripts/codex/daily-runner.js'), '--slots', '3', '--limit', '9'], {
     encoding: 'utf8', timeout: 60_000, stdio: ['ignore', fs.openSync(log, 'w'), 'pipe'],
-    env: { ...process.env, CLAUDE_CODE_REMOTE: 'true', GITHUB_ACTIONS: '', CODEX_RUNNER_DETACHED: '', CODEX_RUNNER_NO_DETACH: '' },
+    // stdout opened 'w' like the routine's '>' (offset 0); CODEX_RUN_LOG names the same file on any OS (no /proc on macOS).
+    env: { ...process.env, CLAUDE_CODE_REMOTE: 'true', GITHUB_ACTIONS: '', CODEX_RUNNER_DETACHED: '', CODEX_RUNNER_NO_DETACH: '', CODEX_RUN_LOG: log },
   });
   assert.equal(res.status, 0, res.stderr);
   const child = JSON.parse(readFileSync(marker, 'utf8'));
   assert.equal(child.detached, '1');
   assert.deepEqual(child.argv, ['--slots', '3', '--limit', '9'], 'the detached run keeps the launch flags');
-  assert.notEqual(child.pid, res.pid);
+  assert.equal(child.pgid, child.pid, 'the detached runner leads its own process group (setsid), out of the tool shell\'s');
+  const logText = readFileSync(log, 'utf8');
+  assert.ok(logText.startsWith('CHILD-STARTUP-LINE'), `the launcher's message must not overwrite the child's first lines:\n${logText.slice(0, 300)}`);
+  assert.match(logText, /ended within \d+ s of starting/, 'a child that exits at once is reported as ended, not as detached');
   // Off a cloud session nothing detaches: the stub load-env runs in the launching process itself.
   fs.rmSync(marker);
-  const local = spawnSync(process.execPath, [join(tmp, 'scripts/codex/daily-runner.js'), '--slots', '3'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, CLAUDE_CODE_REMOTE: '', CODEX_RUNNER_DETACHED: '' } });
+  const local = spawnSync(process.execPath, [join(tmp, 'scripts/codex/daily-runner.js'), '--slots', '3'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, CLAUDE_CODE_REMOTE: '', CODEX_RUNNER_DETACHED: '', CODEX_RUN_LOG: log } });
   assert.equal(local.status, 0, local.stderr);
   assert.equal(JSON.parse(readFileSync(marker, 'utf8')).detached, null);
 });

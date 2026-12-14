@@ -66,23 +66,31 @@ if (require.main === module && require(path.join(ROOT, 'scripts/lib/cli-help.js'
 }
 // BRO-7356: in a cloud session, a card run leaves the launching tool shell before any side effect, so
 // the Bash tool's background limit or a turn end cannot kill every slot mid-card (R.cloudDetachPlan).
-// Output goes on to the file the launch redirected stdout to (else /tmp/codex-run.log). Every early exit
+// Output goes on to the file the launch redirected stdout to (else CODEX_RUN_LOG, else /tmp/codex-run.log). Every early exit
 // still posts its stand-down note on the runner log card (BRO-6139); the first seconds are watched here
 // so a crash at start is shown to the launcher too.
 if (require.main === module && require(path.join(ROOT, 'scripts/lib/codex-runner.js')).cloudDetachPlan({ argv: process.argv.slice(2), env: process.env })) {
   const DD = require(path.join(ROOT, 'scripts/lib/spawn-detached-dispatch.js'));
-  let logFile = '/tmp/codex-run.log';
-  try { const p = fs.readlinkSync('/proc/self/fd/1'); if (path.isAbsolute(p) && fs.statSync(p).isFile()) logFile = p; } catch { /* not Linux, or stdout is a pipe */ }
+  let logFile = process.env.CODEX_RUN_LOG || '/tmp/codex-run.log';
+  if (!process.env.CODEX_RUN_LOG) { try { const p = fs.readlinkSync('/proc/self/fd/1'); if (path.isAbsolute(p) && fs.statSync(p).isFile()) logFile = p; } catch { /* not Linux, or stdout is a pipe */ } }
   process.env[require(path.join(ROOT, 'scripts/lib/codex-runner.js')).RUNNER_DETACHED_ENV] = '1';
   const { pid } = DD.spawnDetachedDispatch({ scriptPath: __filename, argv: process.argv.slice(2), logFile, cwd: process.cwd(), label: 'codex runner' });
-  const settle = DD.waitForSettleSync(pid, 15_000);
+  // An exited child stays a zombie until this process reaps it, and kill(pid, 0) still succeeds on a zombie.
+  const isAlive = (p) => { try { process.kill(p, 0); } catch { return false; } const st = spawnSync('ps', ['-o', 'stat=', '-p', String(p)], { encoding: 'utf8' }); if (st.error) return true; return st.status === 0 && !!st.stdout.trim() && !/^Z/.test(st.stdout.trim()); };
+  const settle = DD.waitForSettleSync(pid, 15_000, { isAlive });
+  let msg;
   if (!settle.alive) {
     let tailText = '';
     try { tailText = fs.readFileSync(logFile, 'utf8').split('\n').slice(-25).join('\n'); } catch { /* no log */ }
-    console.log(`codex runner (pid ${pid}) exited within ${Math.round(settle.waitedMs / 1000)} s of starting; its log ${logFile} ends:\n${tailText}`);
+    msg = `codex runner (pid ${pid}) ended within ${Math.round(settle.waitedMs / 1000)} s of starting (BRO-7356); its log ${logFile} ends:\n${tailText}`;
   } else {
-    console.log(`codex runner detached as pid ${pid} (its own session, BRO-7356); log: ${logFile}. Alive while \`kill -0 ${pid}\` succeeds; its "## Codex runner" summary posts when it ends.`);
+    msg = `codex runner detached as pid ${pid} (its own session, BRO-7356); log: ${logFile}. It is running while \`kill -0 ${pid}\` succeeds; its "## Codex runner" summary posts when it ends.`;
   }
+  // The launch's '>' left this process's offset at 0 while the child appends: append, never write over its first lines.
+  try { fs.appendFileSync(logFile, `${msg}\n`); } catch { /* the message still reaches the caller below when stdout is elsewhere */ }
+  let toLog = false;
+  try { const a = fs.fstatSync(1); const b = fs.statSync(logFile); toLog = a.dev === b.dev && a.ino === b.ino; } catch { /* stdout closed or no log */ }
+  if (!toLog) console.log(msg);
   process.exit(0);
 }
 require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
@@ -1731,6 +1739,14 @@ for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
     try { standDown('crash', `killed by ${sig} before the run summary${current ? ` (on ${current}, returned to Todo)` : ''}`); } catch { /* exit anyway */ }
     process.exit(1);
   });
+}
+// BRO-7356: a detached launch has no tool limit behind it any more, so it keeps its own outer deadline: past the hard
+// stop plus R.DETACHED_DEADLINE_GRACE_MS it SIGTERMs itself, and the handler above hands every slot's card back.
+// (The launcher waits on its slots asynchronously, so this timer fires; a lone --slots 1 runner blocked in a spawnSync
+// gets it once the call returns.)
+if (require.main === module && process.env[R.RUNNER_DETACHED_ENV] === '1' && !process.argv.includes('--slot') && Number.isFinite(HARD_END_MS)) {
+  setTimeout(() => { log(`still running ${R.DETACHED_DEADLINE_GRACE_MS / 60_000} min past the hard stop; stopping (BRO-7356)`); process.kill(process.pid, 'SIGTERM'); },
+    Math.max(0, HARD_END_MS + R.DETACHED_DEADLINE_GRACE_MS - Date.now())).unref();
 }
 
 // Slots any launch may run, over every lane; --lock-status reads every one of their locks.
