@@ -8804,7 +8804,7 @@
       "title": "Untracked brightdata spend: ledger explains only 62%, 80% of billed",
       "firstSeen": "2026-09-30T13:04:35.419Z",
       "incidentOpenedAt": "2026-12-12T17:06:39.643Z",
-      "lastSeen": "2026-12-13T16:09:13.460Z",
+      "lastSeen": "2026-12-14T17:33:59.322Z",
       "lastNotifiedAt": "2026-12-12T17:06:39.643Z",
       "lastSurfacedAt": null,
       "notifyCount": 4,
@@ -8812,7 +8812,7 @@
       "linearIdentifier": "BRO-9252",
       "notifyCountAtRelease": 3,
       "sweptTracker": "BRO-8132",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:the-standard-of-living-west-end-2026": {
       "status": "resolved",
@@ -9997,13 +9997,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 10 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 18 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-13T16:06:34.536Z",
-      "lastNotifiedAt": "2026-12-13T16:06:34.536Z",
+      "lastSeen": "2026-12-14T17:30:50.248Z",
+      "lastNotifiedAt": "2026-12-14T17:30:50.248Z",
       "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
-      "notifyCount": 70,
+      "notifyCount": 71,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -40412,13 +40412,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 3 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-13T16:06:47.642Z",
-      "lastNotifiedAt": "2026-12-13T16:06:47.642Z",
+      "lastSeen": "2026-12-14T17:31:08.408Z",
+      "lastNotifiedAt": "2026-12-14T17:31:08.408Z",
       "lastSurfacedAt": null,
-      "notifyCount": 32,
+      "notifyCount": 33,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -49525,13 +49525,13 @@
     "step-timeout-headroom:near-cap": {
       "status": "open",
       "disposition": "auto",
-      "title": "Opening-night timeout headroom: 1 step near its timeout cap",
+      "title": "Opening-night timeout headroom: 2 steps near their timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-12-12T17:04:46.850Z",
-      "lastSeen": "2026-12-13T16:07:26.497Z",
-      "lastNotifiedAt": "2026-12-13T16:07:26.497Z",
+      "lastSeen": "2026-12-14T17:31:49.776Z",
+      "lastNotifiedAt": "2026-12-14T17:31:49.776Z",
       "lastSurfacedAt": null,
-      "notifyCount": 12,
+      "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-9251"
     },
@@ -49541,15 +49541,14 @@
       "title": "Untracked scrapingbee spend: ledger explains only 0%, 0% of billed",
       "firstSeen": "2026-11-23T11:26:03.656Z",
       "incidentOpenedAt": "2026-12-11T04:44:52.539Z",
-      "lastSeen": "2026-12-13T16:09:13.421Z",
-      "lastNotifiedAt": "2026-12-11T04:44:52.539Z",
+      "lastSeen": "2026-12-14T17:33:58.679Z",
+      "lastNotifiedAt": "2026-12-14T17:33:58.679Z",
       "lastSurfacedAt": null,
-      "notifyCount": 3,
+      "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9184",
       "notifyCountAtRelease": 1,
-      "sweptTracker": "BRO-8131",
-      "silentRefires": 3
+      "sweptTracker": "BRO-8131"
     },
     "land:land/bro-8125-nyt": {
       "status": "resolved",
