@@ -37,8 +37,9 @@ const { postJSON, sleep, buildUnfollowUrl, buildFromAddress, buildReplyToAddress
 const { readerNews, groupShowsByReader } = require('./lib/show-updates');
 const { buildShowUpdatesEmail } = require('./lib/show-updates-email');
 
-// Off until Tom approves the design (BRO-9318, Dec 14 2026).
-const SHOW_UPDATES_SEND_ENABLED = false;
+// On: Tom approved the design (BRO-9318, Dec 14 2026). Set false to stop
+// sending; the weekly run then only reports and clears the week's news.
+const SHOW_UPDATES_SEND_ENABLED = true;
 
 const USAGE = `send-follow-notifications.js — weekly show updates email (BRO-9318).
 
@@ -333,7 +334,11 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error('Fatal error:', err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { prefsHelpers, SHOW_UPDATES_SEND_ENABLED };
