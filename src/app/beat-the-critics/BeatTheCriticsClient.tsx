@@ -7,6 +7,8 @@ import type { SerializedTonyShow } from '@/lib/data-tony-predictions';
 import { ScoreBadge } from '@/components/show-cards';
 import { SUBSCRIBED_KEY_PREFIX } from '@/hooks/useFormspreeSubscribed';
 import { catchEarlyImgError } from '@/lib/img-early-error';
+import { EmailTypoHint } from '@/components/EmailTypoHint';
+import { suggestEmailFix } from '@/lib/email-typo';
 
 // ─── Types ───
 
@@ -277,6 +279,9 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
   const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [emailError, setEmailError] = useState('');
+  // Typo hint (BRO-9313): offered once per typed address, never forced.
+  const [emailFix, setEmailFix] = useState<string | null>(null);
+  const emailFixOffered = useRef('');
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [countdownExpired, setCountdownExpired] = useState(() => Date.now() >= new Date('2026-06-08T00:00:00Z').getTime());
   const [pickStats, setPickStats] = useState<{ totalSubmissions: number; picks: Record<string, Record<string, number>> } | null>(null);
@@ -386,6 +391,9 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
       return;
     }
     setEmailError('');
+    const fix = email !== emailFixOffered.current ? suggestEmailFix(email) : null;
+    if (fix) { emailFixOffered.current = email; setEmailFix(fix); return; }
+    setEmailFix(null);
     emailSubmittingRef.current = true;
     setEmailSubmitting(true);
     try {
@@ -802,6 +810,15 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
                 {emailSubmitting ? 'Submitting...' : 'Submit'}
               </button>
             </div>
+            {emailFix && (
+              <div className="mb-3">
+                <EmailTypoHint
+                  suggestion={emailFix}
+                  onUse={() => { if (emailRef.current) emailRef.current.value = emailFix; setEmailFix(null); emailRef.current?.focus(); }}
+                  onKeep={() => { setEmailFix(null); emailRef.current?.focus(); }}
+                />
+              </div>
+            )}
             {emailError && <p className="text-red-400 text-xs mb-2">{emailError}</p>}
           </div>
         )}

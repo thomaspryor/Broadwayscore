@@ -7,7 +7,8 @@ const t = require('../../src/lib/email-typo.js');
 const { cleanSubscriberSet } = require('../sync-followers.js');
 
 test('certain typos are fixed: bad TLDs and known misspellings', () => {
-  assert.equal(t.certainEmailFix('Pat@Gmail.con'), 'pat@gmail.com');
+  assert.equal(t.certainEmailFix('Pat@Gmail.con'), 'Pat@gmail.com');
+  assert.equal(t.certainEmailFix('pat@comcast.con'), 'pat@comcast.net');
   assert.equal(t.certainEmailFix('pat@aolo.com'), 'pat@aol.com');
   assert.equal(t.certainEmailFix('pat@gmial.com'), 'pat@gmail.com');
   assert.equal(t.certainEmailFix('pat@outlook.cmo'), 'pat@outlook.com');
@@ -41,4 +42,26 @@ test('list sync corrects typos, drops fakes and reports the originals for remova
   const dropped = cleanSubscriberSet(s, 'test');
   assert.deepEqual([...s].sort(), ['a@gmail.com', 'b@aol.com', 'c@gmail.com']);
   assert.deepEqual([...dropped].sort(), ['a@gmail.con', 'b@aolo.com', 'leave@me.alone']);
+});
+
+test('every sign-up form with an email field offers the typo hint', async () => {
+  const { readFileSync, readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = new URL('../../src/', import.meta.url).pathname;
+  // Not sign-ups: feedback, review submission, critic claims, fantasy leagues.
+  const NOT_SIGNUP = new Set(['components/FeedbackForm.tsx', 'components/SubmitReviewForm.tsx', 'components/critics/CriticClaimPanel.tsx', 'components/fantasy/FantasyLeaderboardTable.tsx', 'app/fantasy/create-league/page.tsx', 'app/fantasy/draft/page.tsx']);
+  const missing = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) { if (name !== '__tests__') walk(p); continue; }
+      if (!/\.tsx$/.test(name)) continue;
+      const rel = p.slice(root.length);
+      const src = readFileSync(p, 'utf8');
+      if (!/type="email"/.test(src) || NOT_SIGNUP.has(rel)) continue;
+      if (!/useEmailTypoHint\(|<EmailTypoHint|suggestMoneyEmail\(/.test(src)) missing.push(rel);
+    }
+  };
+  walk(root);
+  assert.deepEqual(missing, [], `email sign-up forms without the typo hint: ${missing.join(', ')}`);
 });

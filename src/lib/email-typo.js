@@ -33,7 +33,8 @@ const DOMAIN_TYPOS = {
   'hotmail.co': 'hotmail.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com',
   'outlook.co': 'outlook.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com',
   'icloud.co': 'icloud.com', 'iclod.com': 'icloud.com', 'icoud.com': 'icloud.com', 'icould.com': 'icloud.com',
-  'iclould.com': 'icloud.com',
+  'iclould.com': 'icloud.com', 'gmil.com': 'gmail.com', 'homail.com': 'hotmail.com',
+  'yahoo.cm': 'yahoo.com', 'comcast.nt': 'comcast.net', 'verizon.nt': 'verizon.net', 'att.nt': 'att.net',
 };
 
 // Top-level domains that do not exist and are one slip from .com / .net.
@@ -45,10 +46,11 @@ const FAKE_DOMAINS = new Set(['bsc-test.dev', 'example.com', 'example.org', 'exa
 
 function split(email) {
   if (typeof email !== 'string') return null;
-  const e = email.trim().toLowerCase();
+  const e = email.trim();
   const at = e.lastIndexOf('@');
-  if (at < 1 || at === e.length - 1) return null;
-  return { local: e.slice(0, at), domain: e.slice(at + 1) };
+  if (at < 1 || at === e.length - 1 || /\s/.test(e)) return null;
+  // The local part keeps its case (some readers type Jane@); domains do not have one.
+  return { local: e.slice(0, at), domain: e.slice(at + 1).toLowerCase().replace(/\.$/, '') };
 }
 
 // Optimal string alignment distance (adjacent swaps count as one edit).
@@ -73,7 +75,11 @@ function certainDomainFix(domain) {
   if (dot > 0) {
     const tld = domain.slice(dot + 1);
     if (BAD_TLDS[tld]) {
-      const fixed = `${domain.slice(0, dot)}.${BAD_TLDS[tld]}`;
+      const sld = domain.slice(0, dot);
+      // comcast.con means comcast.net: prefer the provider's real TLD.
+      const known = COMMON_DOMAINS.find((d) => d.slice(0, d.lastIndexOf('.')) === sld);
+      if (known) return known;
+      const fixed = `${sld}.${BAD_TLDS[tld]}`;
       return DOMAIN_TYPOS[fixed] || fixed;
     }
   }
@@ -123,4 +129,4 @@ function isFakeEmail(email) {
   return RESERVED_TLDS.has(tld);
 }
 
-module.exports = { suggestEmailFix, certainEmailFix, isFakeEmail, COMMON_DOMAINS };
+module.exports = { suggestEmailFix, certainEmailFix, isFakeEmail, COMMON_DOMAINS, DOMAIN_TYPOS };
