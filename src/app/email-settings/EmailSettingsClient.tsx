@@ -100,7 +100,7 @@ export default function EmailSettingsClient() {
       if (!body.ok) { setPhase(res.status === 401 ? 'need-link' : 'error'); return; }
       setEmail(body.email);
       setState(body.state);
-      setPhase(body.state.exists ? 'ready' : 'not-found');
+      setPhase(body.state.exists || body.state.lists.some((l: List) => l.member) ? 'ready' : 'not-found');
     } catch {
       setPhase('error');
     }
