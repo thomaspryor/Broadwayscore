@@ -14,6 +14,29 @@ const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 const { resolveShowFormatForShow } = require('./show-format');
 const { scoreBadge, posterImg } = require('./email-components');
+const { emailPosterUrl } = require('./email-poster');
+
+// The follow email's imageUrl is the show's wide hero (showJson.hi), so it
+// can't go in a 2:3 tile as is. Use the show's own poster or 2:3 crop when the
+// show is known; otherwise keep the image's natural shape (BRO-9344 review).
+let showsById = null;
+function knownShow(showId) {
+  if (!showId) return null;
+  if (!showsById) {
+    showsById = new Map();
+    try {
+      const raw = require('../../data/shows.json');
+      for (const s of (Array.isArray(raw) ? raw : raw.shows || [])) showsById.set(s.id, s);
+    } catch (_) { /* no data in this checkout: natural-shape fallback */ }
+  }
+  return showsById.get(showId) || null;
+}
+function headerImageHtml(showId, title, imageUrl) {
+  const show = knownShow(showId);
+  if (show && emailPosterUrl(show)) return posterImg(show, { width: 64 });
+  if (!imageUrl) return '';
+  return `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" width="64" style="display:block;width:64px;height:auto;border-radius:8px;border:0;">`;
+}
 
 // Canonical brand values — see scripts/lib/brand-colors.js for full palette.
 // The hardcoded hex throughout this file (#d4a574, #0f0f14, etc.) must match
@@ -379,7 +402,7 @@ function buildEmailHtml(showTitle, changes, showUrl, showId, email, market, { im
   // Poster, title and today's Critic Score at the top, like the opening-night email (BRO-9313).
   const showHeader = `<tr><td style="padding:20px 20px 12px;">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
-          ${imageUrl ? `<td width="64" style="width:64px;vertical-align:middle;padding-right:14px;">${posterImg({ title: showTitle, images: { poster: imageUrl } }, { width: 64 })}</td>` : ''}
+          ${(() => { const img = headerImageHtml(showId, showTitle, imageUrl); return img ? `<td width="64" style="width:64px;vertical-align:middle;padding-right:14px;">${img}</td>` : ''; })()}
           <td style="vertical-align:middle;">
             <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#ffffff;line-height:1.3;font-family:${FONT};">${escapeHtml(showTitle)}</p>
             ${hasScore ? `<p style="margin:0;font-size:14px;font-weight:600;color:${sc.bg};font-family:${FONT};">${sc.label}</p>` : ''}

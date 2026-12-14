@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { implausibleAudienceEntry, unexplainedAudienceSwing } from './audience-mover-guard.mjs';
-import { badgeImg, rankBadgeImg, awardBadgeImg } from './badge-render.mjs';
+import { rankBadgeImg, awardBadgeImg } from './badge-render.mjs';
 import { beyondNycBlock, BEYOND_NYC_CSS } from './beyond-nyc-band.mjs';
 import { compactEmailHtml } from './compact-html.mjs';
 // Broadway edition: Out of Town, Tours, London and non-NYC opera list at most
@@ -353,22 +353,22 @@ function isGoldTier(score, category) { return scoreTier(score, category)?.id ===
 // Rendering the image at its own exact `size` sidesteps the old box-sizing
 // workarounds entirely — those existed only to compensate for browser box
 // model quirks that don't apply to a raster image.
-function badgeHtml(score, size = 64, category) {
-  const t = scoreTier(score, category);
-  const fontSize = Math.round(size * (t ? 0.47 : 0.22));
-  return badgeImg({ tier: t, score, size, fontSize, radius: 12, shadow: t ? t.glow : null });
+// Both delegate to the shared email kit (email-components.js scoreBadge), so
+// the newsletter's badge is the same image every other email sends. The last
+// argument is the show (preferred: getTierMarket reads AU regional as Gold 85)
+// or a bare category string (BRO-9344 review: two callers passed none, so a
+// West End 84 rendered Broadway gold).
+const { getTierMarket } = cjsRequire('../lib/market-label.js');
+function tierMarketOf(showOrCategory) {
+  if (showOrCategory && typeof showOrCategory === 'object') return getTierMarket(showOrCategory);
+  return showOrCategory || undefined;
+}
+function badgeHtml(score, size = 64, showOrCategory) {
+  return emailComponents.scoreBadge(score, tierMarketOf(showOrCategory), { size });
 }
 
-function smallBadge(score, size = 36, category) {
-  const t = scoreTier(score, category);
-  // Number font must scale with the box (design-system ScoreBadge ratio ~0.42,
-  // e.g. text-lg/18px in a 44px badge). Was hardcoded 15px, so enlarging the box
-  // left the numbers looking tiny (user, 2026-07-11). TBD is 3 chars → smaller ratio.
-  const fontSize = Math.round(size * (t ? 0.42 : 0.30));
-  const shadow = t
-    ? (t.id === 'gold' ? '0 0 8px rgba(218,165,32,0.4),0 2px 6px rgba(0,0,0,0.3)' : `0 2px 6px ${t.solid}40`)
-    : null;
-  return badgeImg({ tier: t, score, size, fontSize, radius: 8, shadow });
+function smallBadge(score, size = 36, showOrCategory) {
+  return emailComponents.scoreBadge(score, tierMarketOf(showOrCategory), { size });
 }
 
 function tierLabel(score, category) {
@@ -752,8 +752,8 @@ function showRow(show, opts = {}) {
   const audChip = audienceChip(show.id);
   const scoreCol = score != null
     ? `<td valign="middle" width="${SCORE_COL_W}" style="padding:12px 10px 12px 0;text-align:center;">
-        ${tierLabel(score, show.category)}
-        ${badgeHtml(score, SCORE_BADGE, show.category)}
+        ${tierLabel(score, getTierMarket(show))}
+        ${badgeHtml(score, SCORE_BADGE, show)}
         <div style="font-size:10px;color:#9ca3af;margin-top:6px;">${a.count} reviews</div>
         ${audChip}
       </td>`
@@ -1277,9 +1277,9 @@ function biggestMoverSection() {
       </td>
       <td valign="middle" width="96" align="center" style="padding:12px 10px 12px 4px;border-bottom:1px solid rgba(255,255,255,0.05);">
         <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;"><tr>
-          <td align="center" valign="middle">${smallBadge(m.before, 40, m.show.category)}</td>
+          <td align="center" valign="middle">${smallBadge(m.before, 40, m.show)}</td>
           <td valign="middle" style="padding:0 3px;color:#6b7280;font-size:14px;">→</td>
-          <td align="center" valign="middle">${smallBadge(m.after, 40, m.show.category)}</td>
+          <td align="center" valign="middle">${smallBadge(m.after, 40, m.show)}</td>
         </tr></table>
         <div style="font-size:11px;color:${dirColor};margin-top:6px;font-weight:700;">${dirArrow} ${dirWord} ${pluralize(ptsRounded, 'pt')}</div>
       </td>
@@ -1578,7 +1578,7 @@ function outlierSection() {
         <div style="font-size:13px;color:#d1d5db;margin-top:2px;">on <strong style="color:#fff;">${showLink(best.show, best.show.title)}</strong> ${marketPill(best.show.category)}</div>
       </td>
       <td valign="middle" width="60" align="center" style="padding:14px 14px 14px 4px;">
-        ${smallBadge(r.assignedScore, 48)}
+        ${smallBadge(r.assignedScore, 48, best.show)}
         <div style="font-size:10px;color:#9ca3af;margin-top:4px;font-weight:600;line-height:1.3;">${Math.abs(best.diff).toFixed(0)} ${directionWord}<br><span style="color:#6b7280;font-weight:400;">show avg ${best.peerAvg}</span></div>
       </td>
     </tr>
@@ -1708,7 +1708,7 @@ function announcedClosingsSection() {
         <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Closes <span style="color:#fbbf24;font-weight:600;">${closingFmt}</span></div>
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${!isLast?'border-bottom:1px solid rgba(255,255,255,0.05);':''}">
-        ${score != null ? smallBadge(score, 48, a.show.category) : ''}
+        ${score != null ? smallBadge(score, 48, a.show) : ''}
       </td>
     </tr>`;
   }).join('');
@@ -1804,7 +1804,7 @@ function closingSection() {
         <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Closes <span style="color:#fbbf24;font-weight:600;">${dayOf(s.closingDate)} ${fmt(s.closingDate)}</span></div>
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${borderBottom}">
-        ${score != null ? smallBadge(score, 48, s.category) : ''}
+        ${score != null ? smallBadge(score, 48, s) : ''}
       </td>
     </tr>`;
   };
@@ -1837,7 +1837,7 @@ function recentOpeningRows(list) {
         <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>
       </td>
-      <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s.category)}</td>
+      <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s)}</td>
     </tr>`;
   }).join('');
 }
@@ -2339,7 +2339,7 @@ function seasonStandingFor(openedShow, isReopening) {
         <div style="font-size:11px;color:#9ca3af;margin-top:${isHighlight ? '4' : '2'}px;">Opened ${fmt(x.s.openingDate)} · ${x.agg.count} reviews</div>
       </td>
       <td valign="middle" width="48" align="right" style="padding:10px 12px 10px 0;${!isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : ''}${rowBg}">
-        ${smallBadge(x.agg.avg, 48)}
+        ${smallBadge(x.agg.avg, 48, x.s)}
       </td>
     </tr>`;
   }).join('');
