@@ -144,6 +144,27 @@ function diffShows(baseline, current, opts = {}) {
   };
 }
 
+/** Prepare unprocessed free-text corrections for human review. Row numbers are 1-based. */
+function processCorrections(values) {
+  if (!Array.isArray(values) || !Array.isArray(values[0]) ||
+      !HEADER.every((cell, i) => values[0][i] === cell)) {
+    throw new Error('Sheet header does not match the expected columns.');
+  }
+  const corrections = [];
+  const updates = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    if (!Array.isArray(row)) throw new Error(`Invalid sheet row ${i + 1}.`);
+    const correction = String(row[8] || '').trim();
+    const source = String(row[9] || '').trim();
+    if (!correction || String(row[10] || '').trim()) continue;
+    corrections.push({ row: i + 1, show: String(row[0] || ''), correction, source });
+    updates.push({ row: i + 1, status: source ? 'Needs review' : 'Needs source',
+      note: source ? 'Correction received; awaiting review.' : 'Please add a source for this correction.' });
+  }
+  return { corrections, updates };
+}
+
 const DEFAULT_MAX_THIN = 150;
 // A credit counts as the show's director only when one of its parts is a plain "Director" / "Co-Director".
 // "Music Director", "Fight Director" and similar are other jobs. Combined credits ("Writer & Director",
@@ -237,5 +258,5 @@ function scrubSecrets(text, token) {
 
 module.exports = {
   HEADER, THIN_HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, hasDirector, changedFields, formatDate, people, isListable,
-  assertSaneBaseline, parseSince, scrubSecrets,
+  assertSaneBaseline, parseSince, scrubSecrets, processCorrections,
 };

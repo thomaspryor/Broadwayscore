@@ -16,6 +16,11 @@
  *
  * Instead of a diff, lists open and in-previews shows whose cast or creative team looks thin
  * (fewer than 3 cast, no director, fewer than 3 creative team). No --since or baseline needed.
+ *
+ *   node scripts/weekly-review-sheet.js --corrections-file=values.json [--out=review.json]
+ *
+ * Prepare review items and suggested status updates from a JSON array of sheet
+ * rows including the header. This does not write to the sheet or apply changes.
  */
 const fs = require('fs');
 const os = require('os');
@@ -23,7 +28,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 require('./lib/cli-help').exitOnHelp(module);
 const {
-  HEADER, THIN_HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, assertSaneBaseline, parseSince, scrubSecrets,
+  HEADER, THIN_HEADER, DEFAULT_MAX_UPDATES, diffShows, thinListings, assertSaneBaseline, parseSince, scrubSecrets, processCorrections,
 } = require('./lib/weekly-review-sheet');
 
 const LOOKBACK_DAYS = [3, 14, 60];
@@ -90,6 +95,16 @@ function runThinListings() {
 }
 
 function main() {
+  const correctionsFile = arg('corrections-file');
+  if (correctionsFile) {
+    const result = processCorrections(JSON.parse(fs.readFileSync(correctionsFile, 'utf8')));
+    const out = arg('out');
+    if (out) {
+      fs.writeFileSync(out, JSON.stringify(result, null, 2), { mode: 0o600 });
+      console.log(JSON.stringify({ corrections: result.corrections.length, updates: result.updates.length, out }));
+    } else console.log(JSON.stringify(result));
+    return;
+  }
   if (process.argv.includes('--thin-listings')) { runThinListings(); return; }
   const since = arg('since');
   const sinceMs = parseSince(since);
