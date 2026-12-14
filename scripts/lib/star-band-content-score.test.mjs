@@ -1,9 +1,12 @@
+// LIVE-DATA-LANE: rebuild-helpers loads show data at require time, so this scoring class guard runs in the corpus-drift lane (BRO-9354)
 // BRO-9343: a /5 star rating sets a BAND; the score inside it comes from the review's content,
 // never stars/5*100. Fails with the P0.5 content-score branch reverted (flat 40 / originalScore-priority0).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const { getBestScore } = require('./rebuild-helpers.js');
 const { displayedOriginalRating } = require('./displayed-original-rating.js');
 
