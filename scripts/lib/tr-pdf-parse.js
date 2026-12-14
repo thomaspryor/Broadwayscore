@@ -428,7 +428,9 @@ function filterByTitle(allReviews, showTitle) {
     // Path 2 on any single "love"; it needs the whole title, punctuation ignored.
     if (repeatsWord) {
       const hay = ` ${textLower.replace(/[^a-z0-9]+/g, ' ')} `;
-      if (!hay.includes(` ${titlePhrase} `)) return false;
+      const at = hay.indexOf(` ${titlePhrase} `);
+      // Same tail rule as Path 2: a title only in the last 30% is another review's comparison.
+      if (at < 0 || at > hay.length * 0.7) return false;
       return /musical|play|production|stage|theatre|theater|curtain|cast|director|choreograph|opening|premiere/i.test(textLower);
     }
 

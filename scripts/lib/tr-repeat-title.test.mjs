@@ -39,3 +39,8 @@ test('BRO-9310: a title repeating one of several words counts each word once', (
   assert.equal(mentionsTitle('Tina was there. The production cast was fine.', 'Tina: The Tina Turner Musical'), false);
   assert.equal(checkWrongShowMentionGuard({ title: 'Woody Sez, The Life & Music of Woody Guthrie' }, 'Woody Sez arrives at the Arts; the cast plays Guthrie songs.').fails, false);
 });
+
+test('BRO-9310: a repeated-word title named only at the tail is another review', () => {
+  const tail = 'The production at the Almeida is a quiet chamber piece; the cast and the director keep it moving with real love. ' + 'It runs long and the second act sags badly. '.repeat(6) + 'Not since Love, Love, Love has a family drama hit this hard.';
+  assert.deepEqual(filterByTitle([{ fullText: tail }], 'Love, Love, Love'), []);
+});
