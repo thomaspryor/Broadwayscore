@@ -12,14 +12,15 @@ const sub = (email, extra = {}) => ({ email, source: 'footer', _date: '2026-12-1
 
 test('switch: on from Tom\'s yes (Dec 14) with no backfill; null turns it off', () => {
   assert.ok(Date.parse(lw.LIST_WELCOME_SEND_FROM) >= Date.parse('2026-12-14T15:28:00Z'), 'no sign-up before Tom\'s yes is welcomed');
-  assert.deepEqual(lw.planListWelcomes({ ...base, sendFrom: null, submissions: [sub('a@gmail.com')], onList: new Set(['a@gmail.com']) }), []);
+  assert.deepEqual(lw.planListWelcomes({ ...base, sendFrom: null, submissions: [sub('a@gmail.com')], onListByMarket: { broadway: new Set(['a@gmail.com']), 'west-end': new Set() } }), []);
 });
 
 test('welcomes list-only sign-ups once, and skips accounts, sign-ins, old and off-list', () => {
-  const onList = new Set(['a@gmail.com', 'acct@gmail.com', 'auth@gmail.com', 'old@gmail.com', 'done@gmail.com', 'we@gmail.com', 'leave@me.alone']);
+  const bw = new Set(['a@gmail.com', 'acct@gmail.com', 'auth@gmail.com', 'old@gmail.com', 'done@gmail.com', 'leave@me.alone', 'unsub@gmail.com', 'both@gmail.com']);
   const plan = lw.planListWelcomes({
     ...base,
-    onList,
+    onListByMarket: { broadway: bw, 'west-end': new Set(['we@gmail.com', 'both@gmail.com']) },
+    unsubscribed: new Set(['unsub@gmail.com']),
     accountEmails: new Set(['acct@gmail.com']),
     welcomed: new Set([lw.welcomeKey('done@gmail.com')]),
     submissions: [
@@ -31,8 +32,13 @@ test('welcomes list-only sign-ups once, and skips accounts, sign-ins, old and of
       sub('done@gmail.com'),
       sub('gone@gmail.com'),
       sub('we@gmail.com', { market: 'west-end' }),
-      sub('a@gmail.com', { action: 'unsubscribe' }),
       sub('leave@me.alone'),
+      sub('unsub@gmail.com'),
+      // Joined West End then left it again: no West End welcome.
+      sub('both@gmail.com', { market: 'west-end' }),
+      sub('both@gmail.com', { market: 'west-end', action: 'unsubscribe' }),
+      // On the Broadway list already, but this sign-up was West End and they are not on that list.
+      sub('acct2@gmail.com', { market: 'west-end' }),
     ],
   });
   assert.deepEqual(plan.map((p) => p.email), ['a@gmail.com', 'we@gmail.com']);
@@ -41,7 +47,7 @@ test('welcomes list-only sign-ups once, and skips accounts, sign-ins, old and of
 });
 
 test('the email is in Tom\'s voice, says what they get, links a show, and has an unsubscribe line', () => {
-  const top = { title: 'Downstate', score: 87, url: 'https://broadwayscorecard.com/show/downstate?utm_source=list_welcome&utm_medium=email&utm_campaign=list_welcome' };
+  const top = { title: 'Downstate', score: 87, openedThisYear: true, url: 'https://broadwayscorecard.com/show/downstate?utm_source=list_welcome&utm_medium=email&utm_campaign=list_welcome' };
   for (const markets of [['broadway'], ['west-end'], ['broadway', 'west-end']]) {
     const m = lw.buildListWelcomeEmail({ email: 'pat@gmail.com', firstName: 'Pat', markets, topShow: top });
     assert.deepEqual(voiceProblems(m.text), [], markets.join('+'));
@@ -71,7 +77,12 @@ test('top show: open, in the market, 10+ reviews, prefers one that opened this y
     { id: 'ldn', t: 'London', s: 'london', st: 'open', od: '2026-06-01', cs: 90, cr: { rc: 20 } },
   ];
   const cat = new Map([['old', 'broadway'], ['new', 'broadway'], ['thin', 'broadway'], ['shut', 'broadway'], ['ldn', 'west-end']]);
-  assert.deepEqual(lw.pickTopShow(shows, cat, 'broadway', now), { title: 'New One', score: 86, url: 'https://broadwayscorecard.com/show/new-one?utm_source=list_welcome&utm_medium=email&utm_campaign=list_welcome' });
+  assert.deepEqual(lw.pickTopShow(shows, cat, 'broadway', now), { title: 'New One', score: 86, url: 'https://broadwayscorecard.com/show/new-one?utm_source=list_welcome&utm_medium=email&utm_campaign=list_welcome', openedThisYear: true });
+  // The wording matches the pick: "to open this year" for a recent show, so it never overclaims.
+  const m = lw.buildListWelcomeEmail({ email: 'p@x.com', topShow: lw.pickTopShow(shows, cat, 'broadway', now) });
+  assert.match(m.text, /best-reviewed show to open this year is New One/);
+  const old = lw.buildListWelcomeEmail({ email: 'p@x.com', topShow: lw.pickTopShow(shows.filter((s) => s.id !== 'new' && s.id !== 'thin'), cat, 'broadway', now) });
+  assert.match(old.text, /best-reviewed show running right now is Old Hit/);
   assert.equal(lw.pickTopShow(shows, cat, 'west-end', now).title, 'London');
   assert.equal(lw.pickTopShow([], cat, 'broadway', now), null);
 });

@@ -29,6 +29,8 @@ const MAX_SIGNUP_AGE_HOURS = 72;
 const PER_RUN_CAP = 50;
 
 const SITE = 'https://broadwayscorecard.com';
+// Every list welcome subject starts with this; the sender reads Resend's send log by it.
+const SUBJECT_PREFIX = 'Thanks for joining ';
 
 /** Stable, non-reversible key for an address (subscribers.json is private, but keep it tidy). */
 function welcomeKey(email) {
@@ -43,16 +45,17 @@ function idempotencyKeyFor(email) {
  * Who gets the welcome this run.
  * @param {object} p
  * @param {{email:string, source?:string, market?:string, firstName?:string, _date?:string, action?:string}[]} p.submissions
- *   new subscriber-form submissions this run (both markets; market from the form)
+ *   subscriber-form submissions, oldest first (both markets; West End ones carry market 'west-end')
  * @param {string|null} p.sendFrom   LIST_WELCOME_SEND_FROM (null = nobody)
  * @param {Date} p.now
  * @param {Set<string>} p.welcomed   welcomeKey()s already sent
- * @param {Set<string>} p.onList     lowercased addresses on either list after this sync
+ * @param {{broadway:Set<string>, 'west-end':Set<string>}} p.onListByMarket lowercased addresses on each list now
  * @param {Set<string>} p.accountEmails lowercased account addresses (skip: they get the account welcome)
+ * @param {Set<string>} [p.unsubscribed] lowercased addresses unsubscribed in Resend (global flag)
  * @param {(e:string)=>boolean} [p.isTest]
  * @returns {{email:string, firstName:string|null, markets:string[]}[]}
  */
-function planListWelcomes({ submissions, sendFrom, now, welcomed, onList, accountEmails, isTest = () => false }) {
+function planListWelcomes({ submissions, sendFrom, now, welcomed, onListByMarket, accountEmails, unsubscribed = new Set(), isTest = () => false }) {
   if (!sendFrom) return [];
   const from = Date.parse(sendFrom);
   const oldest = now.getTime() - MAX_SIGNUP_AGE_HOURS * 3600 * 1000;
@@ -60,21 +63,28 @@ function planListWelcomes({ submissions, sendFrom, now, welcomed, onList, accoun
   for (const s of submissions || []) {
     const email = String(s.email || s._replyto || '').trim().toLowerCase();
     if (!email || !email.includes('@')) continue;
+    const market = isLondonMarket(s.market) ? 'west-end' : 'broadway';
     const action = String(s.action || 'subscribe').toLowerCase();
+    if (action === 'unsubscribe') {
+      const prev = byEmail.get(email);
+      if (prev) prev.markets = prev.markets.filter((m) => m !== market);
+      continue;
+    }
     if (action !== 'subscribe') continue;
     const source = String(s.source || '');
     if (source === 'auth-auto' || source === 'health-check') continue;
     const at = Date.parse(s._date || '');
     if (!Number.isFinite(at) || at < from || at < oldest) continue;
-    if (welcomed.has(welcomeKey(email)) || accountEmails.has(email)) continue;
-    if (!onList.has(email) || isFakeEmail(email) || isTest(email)) continue;
+    if (welcomed.has(welcomeKey(email)) || accountEmails.has(email) || unsubscribed.has(email)) continue;
+    if (isFakeEmail(email) || isTest(email)) continue;
+    const list = onListByMarket[market];
+    if (!list || !list.has(email)) continue;
     const prev = byEmail.get(email) || { email, firstName: null, markets: [] };
-    const market = isLondonMarket(s.market) ? 'west-end' : 'broadway';
     if (!prev.markets.includes(market)) prev.markets.push(market);
     prev.firstName = prev.firstName || readerFirstName(s.firstName || s.name || '');
     byEmail.set(email, prev);
   }
-  return [...byEmail.values()].slice(0, PER_RUN_CAP);
+  return [...byEmail.values()].filter((w) => w.markets.length).slice(0, PER_RUN_CAP);
 }
 
 /**
@@ -95,7 +105,13 @@ function pickTopShow(shows, categoryById, market, now = new Date()) {
     title: best.t,
     score: Math.round(best.cs),
     url: `${SITE}/show/${best.s}?utm_source=list_welcome&utm_medium=email&utm_campaign=list_welcome`,
+    // A show from the last year may not top every long-runner, so the email says so.
+    openedThisYear: recent.length > 0,
   };
+}
+
+function startLine(topShow) {
+  return topShow.openedThisYear ? 'the best-reviewed show to open this year' : 'the best-reviewed show running right now';
 }
 
 /**
@@ -120,7 +136,7 @@ function buildListWelcomeEmail({ email, firstName = null, markets = ['broadway']
     ...gets.map((g) => `- ${g}`),
   ];
   if (topShow) {
-    lines.push('', `If you want somewhere to start, the best-reviewed show running right now is ${topShow.title}, with a Critic Score of ${topShow.score}:`, topShow.url);
+    lines.push('', `If you want somewhere to start, ${startLine(topShow)} is ${topShow.title}, with a Critic Score of ${topShow.score}:`, topShow.url);
   }
   lines.push('', 'If you ever have a question or an idea, just reply. It comes straight to me.', '', 'Tom');
   const text = lines.join('\n');
@@ -134,18 +150,19 @@ ${p(escapeHtml(hi))}
 ${p(`Thanks for joining the ${site} email list. I'm Tom, and I run the site on my own.`)}
 ${p('Here\'s what you\'ll get from me:')}
 <ul style="margin:0 0 16px;padding-left:22px;">${gets.map((g) => `<li style="margin:0 0 6px;">${escapeHtml(g)}</li>`).join('')}</ul>
-${topShow ? p(`If you want somewhere to start, the best-reviewed show running right now is <a href="${escapeHtml(topShow.url)}" style="color:#0a66c2;">${escapeHtml(topShow.title)}</a>, with a Critic Score of ${topShow.score}.`) : ''}
+${topShow ? p(`If you want somewhere to start, ${startLine(topShow)} is <a href="${escapeHtml(topShow.url)}" style="color:#0a66c2;">${escapeHtml(topShow.title)}</a>, with a Critic Score of ${topShow.score}.`) : ''}
 ${p('If you ever have a question or an idea, just reply. It comes straight to me.')}
 ${p('Tom')}
 <p style="margin:32px 0 0;font-size:13px;line-height:1.5;color:#595959;">You're getting this because you signed up at broadwayscorecard.com. <a href="${escapeHtml(unsub)}" style="color:#595959;">Unsubscribe</a></p>
 </div></body></html>`;
 
-  return { subject: `Thanks for joining ${site}`, text, html, problems: voiceProblems(text) };
+  return { subject: `${SUBJECT_PREFIX}${site}`, text, html, problems: voiceProblems(text) };
 }
 
 module.exports = {
   LIST_WELCOME_SEND_FROM,
   MAX_SIGNUP_AGE_HOURS,
+  SUBJECT_PREFIX,
   PER_RUN_CAP,
   welcomeKey,
   idempotencyKeyFor,
