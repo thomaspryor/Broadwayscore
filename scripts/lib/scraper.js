@@ -1303,6 +1303,18 @@ function raceTierAgainstDeadline(tierPromise, ms) {
   return Promise.race([tierPromise, deadline]).finally(() => clearTimeout(timer));
 }
 
+// BRO-7756: headless Chromium announces itself as "HeadlessChrome/<v>" in its
+// User-Agent. bachtrack.com started answering that UA with a 175-byte
+// "403 Forbidden" (2026-12), so the free Playwright tier read as a challenge
+// page, Bright Data returned the registration-walled shell (meta description
+// only, 188 chars) and ingest refused Matthew Bourne's Cinderella. Every
+// scraper page now presents a desktop Chrome UA; any site that blocks on the
+// headless token is covered, not just bachtrack.
+const PLAYWRIGHT_DESKTOP_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+function playwrightPageOptions() {
+  return { userAgent: PLAYWRIGHT_DESKTOP_UA };
+}
+
 async function fetchWithPlaywright(url, options = {}) {
   // BRO-4623: counted from here (not inside the inner tier) so an abandoned,
   // deadline-expired inner can never pin the count above zero and block the
@@ -1383,15 +1395,16 @@ async function _fetchWithPlaywrightInner(url, options = {}) {
     // Attach subscriber cookies (WSJ/FT/NYT/etc.) when available. Cookie-loader
     // returns Playwright-compatible objects {name, value, domain, path, ...}.
     const cookieDomain = hasCookiesForUrl(url);
+    const pageOptions = playwrightPageOptions();
     if (cookieDomain) {
-      context = await playwright.newContext();
+      context = await playwright.newContext(pageOptions);
       const cookies = loadCookiesForDomain(cookieDomain);
       if (cookies && cookies.length > 0) {
         await context.addCookies(cookies);
       }
     }
 
-    const page = context ? await context.newPage() : await playwright.newPage();
+    const page = context ? await context.newPage() : await playwright.newPage(pageOptions);
     // When caller asks us to wait for a specific selector, use
     // domcontentloaded (not networkidle) — pages that need selector-waiting
     // typically have ongoing analytics/ad XHRs that never let networkidle
@@ -2652,6 +2665,7 @@ module.exports = {
   fetchWithScrapingdog,
   fetchScrapingdogYouTube,
   fetchWithPlaywright,
+  playwrightPageOptions,
   raceTierAgainstDeadline,
   PLAYWRIGHT_TIER_DEADLINE_MS,
   PLAYWRIGHT_IDLE_CLOSE_MS,
