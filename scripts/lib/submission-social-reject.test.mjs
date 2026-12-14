@@ -11,9 +11,9 @@ test('blocked social hosts get a clear social-post rejection', () => {
     assert.equal(blockedSubmissionRejectKind(url), 'social-post');
   }
   const text = rejectEmailText('social-post', 'https://www.instagram.com/p/example/');
-  assert.match(text, /cannot automatically verify or archive/i);
+  assert.match(text, /can't check or archive/i);
   assert.match(text, /reviewer or publication/i);
-  assert.match(text, /Tom\nBroadway Scorecard™$/);
+  assert.match(text, /\n\nTom$/);
   assert.doesNotMatch(text, /will (?:add|include)/i);
 });
 

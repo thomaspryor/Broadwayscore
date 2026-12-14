@@ -21,8 +21,8 @@
 const { buildReplyText, buildMailtoLink } = require('./feedback-reply-drafts.js');
 const { READER_REPLY_CLOSING_LINE } = require('./reader-reply-closing');
 
-// Owner 2026-12-11 (BRO-9186): sign off as plain "Tom", no brand line.
-const SIGNATURE = 'Tom';
+// Owner voice (BRO-9186, BRO-9302): reader-voice.js holds the rules and the check.
+const { SIGNATURE, VOICE_RULES, greeting, voiceProblems } = require('./reader-voice');
 const BOT_LOGINS = new Set(['github-actions[bot]', 'github-actions']);
 const TRUSTED_ASSOC = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -93,16 +93,12 @@ function lateReplyLine({ reportedAt, fixedAt, now = Date.now() } = {}) {
   return day ? `Sorry it's taken me so long to get back to you. I fixed this on ${day}.` : "Sorry it's taken me so long to get back to you.";
 }
 
-function greeting(name) {
-  return name && name !== 'Anonymous' ? `Hi ${name},` : 'Hi there,';
-}
-
 /** Model output we refuse to put in front of a reader. */
 function explanationLooksSafe(p) {
   const s = String(p || '').trim();
   if (s.length < 40 || s.length > 900) return false;
   if (/BRO-\d|#\d{3,}|\b[0-9a-f]{9,40}\b|\.(?:js|ts|json|yml)\b|scripts\/|Claude|Linear|GitHub|\bLLM\b/i.test(s)) return false;
-  if (/[—]/.test(s)) return false; // owner style: no em dashes
+  if (voiceProblems(s).length) return false; // "we", trademark sign, em dash, corporate phrases
   if (/https?:|www\.|@|\b\d{3}[-. ]\d{3,4}\b/i.test(s)) return false; // no links, addresses or numbers to call
   return true;
 }
@@ -110,8 +106,8 @@ function explanationLooksSafe(p) {
 function buildExplainPrompt({ show, readerMessage, fixNote }) {
   return [
     'You write one short paragraph of an email from Tom, who runs Broadway Scorecard (a theater review aggregator), to a reader who reported a problem.',
-    // Owner voice, 2026-12-11 (BRO-9186): "not corporate, I'm just one guy with this labor of love project."
-    'Voice: Tom is one person running the site as a labor of love, not a company. Write the way a friendly person writes to someone who helped him: warm, casual and plain. Use "I", never "we", "our team" or "the team". No corporate phrases like "we apologize for any inconvenience", "rest assured" or "we value your feedback".',
+    // Owner voice (BRO-9186, BRO-9302): "not corporate, I'm just one guy with this labor of love project."
+    `Voice:\n${VOICE_RULES}`,
     'Explain in plain words what was wrong and what changed, based ONLY on the internal fix note below. 2 to 4 sentences, first person ("I").',
     'If the note says nothing was wrong or explains why things stay as they are, explain that kindly instead of claiming a fix.',
     'Rules: no greeting, no sign-off, no thanks line (those are added around it). No file names, ticket numbers, commit ids, code, tool or model names. No em dashes. No exclamation marks. Do not invent numbers that are not in the note.',

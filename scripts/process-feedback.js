@@ -201,7 +201,7 @@ async function categorizeFeedback(submissions) {
  * `kind` is the routing kind (e.g. 'missing-reviews'), known only after
  * content routing, so callers flush this after the routing loop.
  */
-async function sendThankYouEmail(email, name, category, showName, { kind, message } = {}) {
+async function sendThankYouEmail(email, name, category, showName, { kind, message, submittedAt = null } = {}) {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey || !email) return false;
 
@@ -221,6 +221,9 @@ async function sendThankYouEmail(email, name, category, showName, { kind, messag
       reader: { name, email, show: showName },
       originalMessage: message,
       transport: makeResendTransport(resendKey),
+      // BRO-9302: also a Gmail draft in the reader's Formspree thread.
+      gmailDraft: require('./lib/gmail-draft.js').createGmailDraft,
+      submittedAt,
     });
     if (res.sent) {
       console.log(`  ${res.mode === 'auto' ? 'Sent' : 'Drafted to owner:'} ${emailType} reply for ${maskEmail(email)}`);
@@ -606,6 +609,7 @@ async function main() {
       const sent = await sendThankYouEmail(sub.email, sub.name, emailCategory, sub.show, {
         kind: action ? action.kind : null,
         message: sub.message,
+        submittedAt: sub._date || sub.createdAt || null,
       });
       if (sent) emailsSent++;
     }
