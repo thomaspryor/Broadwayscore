@@ -13,7 +13,9 @@ commission?
 - **Variants**: `ads` / `no-ads`, 100% release rollout,
   `ensure_experience_continuity: false` (ads only render for signed-out
   visitors, so the test is anonymous-only)
-- **State today**: pre-launch, **0% `ads` / 100% `no-ads`**. `ADSENSE_CLIENT`
+- **State today**: **live at 50% `ads` / 50% `no-ads` since 2026-12-14 13:11 UTC**
+  (owner's go on the project-thread decision card). The 4 weeks run to
+  2026-01-11; readout then. Before launch it sat at 0% `ads`. `ADSENSE_CLIENT`
   and the `showInline` slot id are committed in `src/lib/ads.ts`, so the flag
   is the only switch: nobody sees an ad or loads the Google script until it
   moves off 0%.

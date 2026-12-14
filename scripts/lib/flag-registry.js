@@ -93,16 +93,16 @@ const REGISTERED_FLAGS = [
     expected: {
       exists: true,
       active: true,
-      // Ships dark at 0% ads (BRO-5893). The owner's "go" moves it to 50/50
-      // for the 4-week test: update this split in the same change.
-      variants: [{ key: 'ads', pct: 0 }, { key: 'no-ads', pct: 100 }],
+      // 50/50 since 2026-12-14 13:11 UTC (owner chose "Run the 4-week test",
+      // BRO-5893). Readout ~2026-01-11. No-ads = 100% is the kill switch.
+      variants: [{ key: 'ads', pct: 50 }, { key: 'no-ads', pct: 50 }],
       rollout: 100,
       // FALSE: ads only render for signed-out visitors (anonymous-only), so
       // sticky bucketing would be a no-op.
       ensure_experience_continuity: false,
     },
     ownerDoc: 'docs/experiments/ads.md',
-    note: 'AdSense show-page slot: kill switch + 50/50 test. Pre-launch at 0% ads; no-ads = kill switch.',
+    note: 'AdSense show-page slot: 50/50 test live since 2026-12-14; no-ads = kill switch.',
   },
   // 'related-shows-position' entry removed 2026-12-01 (BRO-5989 conclusion):
   // at the pre-registered 3,140 per arm the compact row after the reviews card
