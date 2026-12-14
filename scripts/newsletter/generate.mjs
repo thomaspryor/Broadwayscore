@@ -797,14 +797,14 @@ function sectionWrap(headingHtml, bodyHtml) {
 
 // "Beyond NYC" band (owner, 2026-12-14): the Broadway edition groups the
 // out-of-town, tour, London and opera sections after every NYC section, inside
-// one tinted panel with its own sky-blue accent and header, so the switch from
+// one pink-tinted panel in the West End Scorecard pink and header, so the switch from
 // New York to everywhere else is obvious at a glance. Returns null when none
 // of those sections rendered, so a quiet week shows no empty band.
-const BEYOND_NYC_ACCENT = '#38bdf8';
+const BEYOND_NYC_ACCENT = '#f472b6'; // West End Scorecard pink (owner, 2026-12-14)
 function beyondNycBlock(sectionRows) {
   const rows = sectionRows.filter(Boolean);
   if (!rows.length) return null;
-  return `<tr><td style="padding:36px 0 4px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0f1e33" style="background:#0f1e33;border-radius:18px;border:1px solid rgba(56,189,248,.45);border-top:3px solid ${BEYOND_NYC_ACCENT};">
+  return `<tr><td style="padding:36px 0 4px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#2a1226" style="background:#2a1226;border-radius:18px;border:2px solid rgba(244,114,182,.6);border-top:5px solid ${BEYOND_NYC_ACCENT};">
 <tr><td style="padding:18px 12px 0;"><div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:${BEYOND_NYC_ACCENT};">BEYOND NYC</div><div style="font-size:19px;font-weight:700;color:#fff;margin-top:4px;letter-spacing:-.01em;">Tryouts, tours, London &amp; more</div></td></tr>
 <tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.join('')}</table></td></tr>
 </table></td></tr>`;
@@ -3597,11 +3597,11 @@ const html = `<!DOCTYPE html>
   }
   [data-ogsc] [bgcolor="#0f0f14"], [data-ogsb] [bgcolor="#0f0f14"] { background-color: #0f0f14 !important; }
   [data-ogsc] [bgcolor="#1a1a24"], [data-ogsb] [bgcolor="#1a1a24"] { background-color: #1a1a24 !important; }
-  [data-ogsc] [bgcolor="#0f1e33"], [data-ogsb] [bgcolor="#0f1e33"] { background-color: #0f1e33 !important; }
+  [data-ogsc] [bgcolor="#2a1226"], [data-ogsb] [bgcolor="#2a1226"] { background-color: #2a1226 !important; }
   /* Plain (non-Gmail-injected) attribute selectors as a baseline. */
   [bgcolor="#0f0f14"] { background-color: #0f0f14 !important; }
   [bgcolor="#1a1a24"] { background-color: #1a1a24 !important; }
-  [bgcolor="#0f1e33"] { background-color: #0f1e33 !important; } /* Beyond NYC band */
+  [bgcolor="#2a1226"] { background-color: #2a1226 !important; } /* Beyond NYC band */
 
   /* Gmail Android proprietary: u + #body wraps content; force bg via class
      selectors Gmail won't strip. */
