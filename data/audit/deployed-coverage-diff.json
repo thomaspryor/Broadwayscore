@@ -1,53 +1,46 @@
 {
-  "generatedAt": "2026-12-13T22:29:12.444Z",
+  "generatedAt": "2026-12-14T00:07:08.188Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 404,
-  "clean": 401,
-  "defective": 3,
+  "checked": 403,
+  "clean": 396,
+  "defective": 7,
   "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 3
+    "score-drift": 7
   },
   "shows": [
     {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "openingDate": "2026-12-10",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: a-youngish-perspective"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 84.75 vs local 84.45 (Δ0.3)"
-        }
-      ],
-      "missingFromProd": [
-        "a-youngish-perspective"
-      ],
-      "localCount": 24,
-      "deployedCount": 23,
-      "firstDefectAt": "2026-12-13T22:29:08.449Z"
-    },
-    {
-      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
-      "title": "Miss Bennet Christmas At Pemberley",
-      "openingDate": "2026-12-02",
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 80.3 vs local 80.23 (Δ0.07)"
+          "detail": "deployed cs 46.31 vs local 46.21 (Δ0.1)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 22,
-      "deployedCount": 22,
-      "firstDefectAt": "2026-12-13T22:29:08.449Z"
+      "localCount": 30,
+      "deployedCount": 30,
+      "firstDefectAt": "2026-12-14T00:07:01.401Z"
+    },
+    {
+      "showId": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 69.56 vs local 68.57 (Δ0.99)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 15,
+      "deployedCount": 15,
+      "firstDefectAt": "2026-12-14T00:07:01.401Z"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
@@ -57,13 +50,77 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 78.08 vs local 78.26 (Δ0.18)"
+          "detail": "deployed cs 78.14 vs local 78.26 (Δ0.12)"
         }
       ],
       "missingFromProd": [],
       "localCount": 20,
       "deployedCount": 20,
       "firstDefectAt": "2026-12-13T22:29:08.449Z"
+    },
+    {
+      "showId": "the-kings-critique-off-broadway-2026",
+      "title": "The King's Critique",
+      "openingDate": "2026-11-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 58.1 vs local 58.49 (Δ0.39)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-14T00:07:01.401Z"
+    },
+    {
+      "showId": "the-rocky-horror-show-2026",
+      "title": "The Rocky Horror Show",
+      "openingDate": "2026-04-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.5 vs local 72.6 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 38,
+      "deployedCount": 38,
+      "firstDefectAt": "2026-12-14T00:07:01.401Z"
+    },
+    {
+      "showId": "moulin-rouge-the-musical-west-end-2021",
+      "title": "Moulin Rouge! The Musical",
+      "openingDate": "2022-01-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 70.17 vs local 69.96 (Δ0.21)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-14T00:07:01.401Z"
+    },
+    {
+      "showId": "little-shop-of-horrors-off-broadway-2019",
+      "title": "Little Shop of Horrors",
+      "openingDate": "2019-09-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.06 vs local 83.52 (Δ0.46)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-14T00:07:01.401Z"
     }
   ],
   "persistentDefective": 0,

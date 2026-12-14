@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:29:27.339Z",
+  "generatedAt": "2026-12-14T00:07:19.657Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -17,11 +17,6 @@
       "id": "the-rise-and-fall-of-little-voice-west-end-2026",
       "title": "The Rise and Fall of Little Voice",
       "openingDate": "2026-12-10"
-    },
-    {
-      "id": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "openingDate": "2026-12-07"
     },
     {
       "id": "a-view-from-the-bridge-off-broadway-2026",
@@ -42,11 +37,6 @@
       "id": "hole-off-broadway-2026",
       "title": "HOLE!",
       "openingDate": "2026-12-08"
-    },
-    {
-      "id": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "openingDate": "2026-12-07"
     },
     {
       "id": "potted-panto-west-end-2026",
@@ -84,16 +74,6 @@
       "openingDate": "2026-12-08"
     },
     {
-      "id": "souvenir-regional-2026",
-      "title": "Souvenir",
-      "openingDate": "2026-12-07"
-    },
-    {
-      "id": "a-view-from-the-bridge-regional-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-07"
-    },
-    {
       "id": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "openingDate": "2026-12-08"
@@ -127,16 +107,6 @@
       "id": "elfton-regional-2026",
       "title": "Elfton",
       "openingDate": "2026-12-09"
-    },
-    {
-      "id": "alice-in-wonderland-regional-2026",
-      "title": "Alice in Wonderland",
-      "openingDate": "2026-12-07"
-    },
-    {
-      "id": "whos-holiday-regional-2026",
-      "title": "Who's Holiday!",
-      "openingDate": "2026-12-07"
     }
   ],
   "skipped": [
@@ -154,10 +124,31 @@
     }
   ],
   "feedsChecked": 102,
-  "feedsFailed": [],
-  "itemsScanned": 1180,
-  "matchedGaps": 18,
-  "possibleGaps": 7,
+  "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    }
+  ],
+  "itemsScanned": 1146,
+  "matchedGaps": 14,
+  "possibleGaps": 6,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -244,15 +235,6 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
-      "headline": null,
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -286,24 +268,6 @@
       "publishDate": "2026-12-13"
     },
     {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/12/in-conversation-with-tim-casson-2/",
-      "headline": "IN CONVERSATION WITH: Tim Casson",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "adriandimanlig",
-      "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
-      "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren leads IMITATION OF LIFE, Joshua Henry co-stars in THE CONVERSATION",
-      "publishDate": "2026-12-10"
-    },
-    {
       "showId": "the-little-mermaid-regional-2026",
       "title": "The Little Mermaid",
       "level": "matched",
@@ -311,15 +275,6 @@
       "url": "https://ayoungishperspective.co.uk/2026/12/13/review-the-little-mermaid-dark-after-hours/",
       "headline": "REVIEW: The Little Mermaid: Dark After Hours",
       "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "whos-holiday-regional-2026",
-      "title": "Who's Holiday!",
-      "level": "matched",
-      "outletId": "one-minute-critic",
-      "url": "https://1minutecritic.com/whos-holiday-chicago-theater-wit-review/",
-      "headline": "The Grinch’s favorite Who is 40, fresh out of the clink, and ready to party",
-      "publishDate": "2026-12-05"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -374,15 +329,6 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "level": "possible",
-      "outletId": "london-theatre-reviews",
-      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
-      "headline": "Miss Saigon: the cast - News",
-      "publishDate": null
     }
   ]
 }
