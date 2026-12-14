@@ -55,6 +55,10 @@ export const NOTABILITY_THRESHOLDS = {
    *  can't game it. */
   minKnownPropertyReviews: 4,
   minKnownPropertyScore: 80,
+  /** Path D — any critically acclaimed show (owner rule, BRO-9320): a strong
+   *  score over a real review sample, revival or not. Protected like Path C. */
+  minAcclaimedReviews: 10,
+  minAcclaimedScore: 83,
   /** Cap on how many notable OB shows reach the homepage grid. */
   cap: 8,
 } as const;
@@ -87,7 +91,24 @@ export function isHomepageNotable(s: NotabilitySignals): boolean {
   if (isKnownProperty(s) && s.curatedAudience >= NOTABILITY_THRESHOLDS.minCuratedAudience) return true;
   // Path C — known property critics praised, even with thin audience tracking.
   if (isAcclaimedKnownPropertyRevival(s)) return true;
+  // Path D — critically acclaimed, whatever the property.
+  if (isCriticallyAcclaimed(s)) return true;
   return false;
+}
+
+/**
+ * Path D predicate (owner rule 2026-12-14, BRO-9320): any open off-Broadway
+ * show critics loved (score >= 83 over 10+ reviews) earns a protected homepage
+ * slot, so a small new-play rave is not lost to higher-volume shows in the cap race.
+ */
+export function isCriticallyAcclaimed(s: NotabilitySignals): boolean {
+  if (s.homepageExclude) return false;
+  if (s.status !== 'open' && s.status !== 'previews') return false;
+  if (s.type === 'opera') return false;
+  return (
+    s.reviewCount >= NOTABILITY_THRESHOLDS.minAcclaimedReviews &&
+    (s.criticScore ?? 0) >= NOTABILITY_THRESHOLDS.minAcclaimedScore
+  );
 }
 
 /**

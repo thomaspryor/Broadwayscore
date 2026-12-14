@@ -27,7 +27,7 @@ import { belongsOnWestEndListing, belongsOnOffWestEndHub } from './genre';
 import { isCategoryEnabled } from './markets';
 import { isTourScored, isTourBrowsable, isTourIndexable } from './tour-listing';
 import { getTourSchedule } from './data-tour-schedule';
-import { isHomepageNotable, isAcclaimedKnownPropertyRevival, notabilityRank, NOTABILITY_THRESHOLDS, type NotabilitySignals } from './homepage-notability';
+import { isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed, notabilityRank, NOTABILITY_THRESHOLDS, type NotabilitySignals } from './homepage-notability';
 import { getShowCommercial } from './data-commercial';
 import { getShowAwards } from './data-awards';
 import { BROWSE_PAGES, BrowsePageConfig, BrowseFilterContext, getAllBrowseSlugs as getBrowseSlugsFromConfig, getBrowsePageConfig } from '@/config/browse-pages';
@@ -413,7 +413,7 @@ export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): C
   // to prevent. These are rare (open known-property revivals with cs >= 80), so
   // the grid stays near the cap.
   const isProtected = (s: NotabilitySignals) =>
-    s.homepageInclude || isAcclaimedKnownPropertyRevival(s);
+    s.homepageInclude || isAcclaimedKnownPropertyRevival(s) || isCriticallyAcclaimed(s);
   const forced = eligible.filter(({ signals }) => isProtected(signals));
   const forcedIds = new Set(forced.map(e => e.show.id));
   const auto = eligible

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isHomepageNotable,
+  isCriticallyAcclaimed,
   notabilityRank,
   NOTABILITY_THRESHOLDS,
   type NotabilitySignals,
@@ -107,6 +108,21 @@ test('Path C — known property below score or review floor does NOT qualify', (
     isHomepageNotable(base({ isRevival: true, reviewCount: NOTABILITY_THRESHOLDS.minKnownPropertyReviews - 1, criticScore: 95, curatedAudience: 15 })),
     false,
   );
+});
+
+test('Path D — HOLE! (new play, rc=12, cs=83, T1=1) qualifies and is protected (BRO-9320)', () => {
+  const hole = base({ isRevival: false, reviewCount: 12, criticScore: 83, t1Count: 1, curatedAudience: 20 });
+  assert.equal(isHomepageNotable(hole), true);
+  assert.equal(isCriticallyAcclaimed(hole), true);
+});
+
+test('Path D — just below score or review floor does NOT qualify; closed/opera/excluded never do', () => {
+  const { minAcclaimedReviews: n, minAcclaimedScore: sc } = NOTABILITY_THRESHOLDS;
+  assert.equal(isHomepageNotable(base({ reviewCount: n, criticScore: sc - 0.5 })), false);
+  assert.equal(isHomepageNotable(base({ reviewCount: n - 1, criticScore: 95 })), false);
+  assert.equal(isCriticallyAcclaimed(base({ status: 'closed', reviewCount: n, criticScore: 95 })), false);
+  assert.equal(isCriticallyAcclaimed(base({ type: 'opera', reviewCount: n, criticScore: 95 })), false);
+  assert.equal(isHomepageNotable(base({ homepageExclude: true, reviewCount: n, criticScore: 95 })), false);
 });
 
 test('Gate — opera is excluded even with heavy critic turnout', () => {
