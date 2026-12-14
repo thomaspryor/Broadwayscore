@@ -14,18 +14,25 @@
  *   node scripts/audit-lookalike-images.js [--min=0.97] [--keys=thumbnail,poster] [--json] [--strict]
  *     --min     correlation threshold (default LOOKALIKE_MIN_SIMILARITY)
  *     --strict  exit 1 when any pair is found (default: always exit 0)
+ *     --cross-production-out=PATH  also write same-title productions 3+ years
+ *               apart that share art (wrong revival poster, BRO-9300) to PATH
+ *               as {flagged, unknownYear}, from the same image pass
  */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { findLookalikeImageGroups, signatureShowImageFiles, LOOKALIKE_MIN_SIMILARITY } = require('./lib/duplicate-images');
+const { findLookalikeImageGroups, signatureShowImageFiles, crossProductionPairs, LOOKALIKE_MIN_SIMILARITY } = require('./lib/duplicate-images');
 
 const USAGE = `audit-lookalike-images.js — unrelated shows whose art looks like the same picture (read-only).
 
 Usage:
   node scripts/audit-lookalike-images.js [--min=${LOOKALIKE_MIN_SIMILARITY}] [--keys=thumbnail,poster,hero] [--json] [--strict]
+                                        [--cross-production-out=PATH]
+  --cross-production-out=PATH  also write same-title productions 3+ years apart
+                               that share art (a revival showing an older
+                               production's poster) to PATH as JSON
   node scripts/audit-lookalike-images.js --help, -h   print this usage and exit
 `;
 
@@ -43,6 +50,14 @@ async function main(args) {
   const t0 = Date.now();
   const { entries, missing } = await signatureShowImageFiles(shows, path.join(__dirname, '..', 'public'), { keys });
   const pairs = findLookalikeImageGroups(entries, shows, { minSimilarity: min });
+  const crossOut = argVal(args, 'cross-production-out');
+  if (crossOut) {
+    const cross = crossProductionPairs(findLookalikeImageGroups(entries, shows, { minSimilarity: min, titleRelated: false }), shows);
+    fs.mkdirSync(path.dirname(path.resolve(crossOut)), { recursive: true });
+    fs.writeFileSync(crossOut, JSON.stringify(cross, null, 2) + '\n');
+    const line = `${cross.flagged.length} same-title pair(s) 3+ years apart share art (${cross.unknownYear.length} more with an unknown year) -> ${crossOut}`;
+    if (args.includes('--json')) console.error(line); else console.log(line);
+  }
   if (args.includes('--json')) {
     console.log(JSON.stringify(pairs, null, 2));
   } else {

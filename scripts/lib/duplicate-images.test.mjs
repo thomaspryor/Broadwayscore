@@ -13,6 +13,7 @@ const require = createRequire(import.meta.url);
 const {
   DUPLICATE_IMAGE_ALLOWLIST, titleKey, findDuplicateImageGroups, hashShowImageFiles, auditDuplicateImages,
   findLookalikeImageGroups, signatureShowImageFiles, LOOKALIKE_MIN_SIMILARITY,
+  makeRelated, crossProductionPairs, productionYear,
 } = require('./duplicate-images.js');
 const imagePhash = require('./image-phash.js');
 
@@ -244,4 +245,48 @@ test('coverage: every script that writes into public/images/shows refuses shared
   assert.ok(writers.length >= 10, `scan found only ${writers.length} art-dir writers; the patterns no longer match the code`);
   const unguarded = writers.filter((p) => !GUARDED.test(fs.readFileSync(p, 'utf8'))).map((p) => path.relative(ROOT, p));
   assert.deepEqual(unguarded, [], 'call sharedArtRefusal() (scripts/lib/duplicate-images.js) before writing show art, or add `// shared-art-guard-ok: <reason>` if the file never writes new art');
+});
+
+// BRO-9300: A View from the Bridge (La MaMa 2026) carried the 2015 Young Vic
+// poster. The same-title rule related the two shows, so no audit saw it.
+test('titleRelated:false stops same-title shows being related; default unchanged', () => {
+  const shows = [
+    { id: 'avftb-off-broadway-2026', title: 'A View from the Bridge', openingDate: '2026-12-13' },
+    { id: 'avftb-west-end-2015', title: 'A View From the Bridge', openingDate: '2015-02-16' },
+  ];
+  const opts = { allowlist: [], sharedAllowlist: {} };
+  assert.equal(makeRelated(shows, opts)(shows[0].id, shows[1].id), true);
+  assert.equal(makeRelated(shows, { ...opts, titleRelated: false })(shows[0].id, shows[1].id), false);
+  const entries = [e(shows[0].id, art(3)), e(shows[1].id, art(3))];
+  assert.deepEqual(findLookalikeImageGroups(entries, shows, opts), []);
+  assert.equal(findLookalikeImageGroups(entries, shows, { ...opts, titleRelated: false }).length, 1);
+});
+
+test('crossProductionPairs: same title 3+ years apart flagged, transfer, other titles and unknown years handled', () => {
+  const shows = [
+    { id: 'avftb-2026', title: 'A View from the Bridge', openingDate: '2026-12-13' },
+    { id: 'avftb-west-end-2015', title: 'A View from the Bridge', openingDate: '2015-02-16' },
+    { id: 'avftb-2015', title: 'A View from the Bridge', previewsStartDate: '2015-10-21' },
+    { id: 'avftb-regional', title: 'A View from the Bridge' },
+    { id: 'rope-2026', title: 'Rope', openingDate: '2026-01-01' },
+    { id: 'lost-boys-2026', title: 'The Lost Boys', openingDate: '2026-04-01' },
+  ];
+  const row = (a, b) => ({ ids: [a, b], similarity: 0.99, files: [] });
+  const { flagged, unknownYear } = crossProductionPairs([
+    row('avftb-2026', 'avftb-west-end-2015'), // 11 years: wrong revival art
+    row('avftb-2015', 'avftb-west-end-2015'), // same year: a transfer
+    row('avftb-2026', 'avftb-regional'), // no year known
+    row('lost-boys-2026', 'rope-2026'), // different titles: not this audit's class
+  ], shows);
+  assert.deepEqual(flagged.map((r) => r.ids), [['avftb-2026', 'avftb-west-end-2015']]);
+  assert.deepEqual(flagged[0].years, [2026, 2015]);
+  assert.deepEqual(unknownYear.map((r) => r.ids), [['avftb-2026', 'avftb-regional']]);
+  assert.equal(crossProductionPairs([row('avftb-2026', 'avftb-west-end-2015')], shows, { minYearGap: 20 }).flagged.length, 0);
+});
+
+test('productionYear: openingDate, then previews, then id suffix', () => {
+  assert.equal(productionYear({ id: 'x-1999', openingDate: '2001-03-01', previewsStartDate: '2000-01-01' }), 2001);
+  assert.equal(productionYear({ id: 'x-1999', previewsStartDate: '2000-01-01' }), 2000);
+  assert.equal(productionYear({ id: 'x-1999' }), 1999);
+  assert.equal(productionYear({ id: 'x-tour' }), null);
 });

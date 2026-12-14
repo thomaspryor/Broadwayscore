@@ -13,8 +13,12 @@
  * case, punctuation and a trailing "(YYYY)" ignored), linked productions
  * (cross-show-images.js lineageIds: transfers and tours), a priorRuns[].id link
  * either way, an ALLOWED_SHARED_IMAGES pair, or a DUPLICATE_IMAGE_ALLOWLIST pair
- * below. Anything else is reported. Same-title productions sharing a file
- * (wrong revival art) are scripts/audit-duplicate-images.js's job, not this one.
+ * below. Anything else is reported. Same-title productions sharing art (wrong
+ * revival art) are checked by crossProductionPairs: makeRelated with
+ * titleRelated:false, then only same-title pairs whose production years differ
+ * by 3+ (BRO-9300: A View from the Bridge at La MaMa 2026 showed the 2015
+ * Young Vic poster, hidden by the same-title rule). scripts/audit-duplicate-images.js
+ * covers only byte-identical copies.
  *
  * Byte-identical is not enough (BRO-6995): Rope (St. Clement's) served The Lost
  * Boys' poster as a re-encoded, re-cropped copy under a different source URL, so
@@ -61,7 +65,7 @@ function pairKey(a, b) {
  * Relatedness oracle over the show list: may a and b share a file?
  * Built once per call so lineage lookups are cached.
  */
-function makeRelated(shows, { allowlist = DUPLICATE_IMAGE_ALLOWLIST, sharedAllowlist = ALLOWED_SHARED_IMAGES } = {}) {
+function makeRelated(shows, { allowlist = DUPLICATE_IMAGE_ALLOWLIST, sharedAllowlist = ALLOWED_SHARED_IMAGES, titleRelated = true } = {}) {
   const byId = new Map((shows || []).filter(Boolean).map((s) => [s.id, s]));
   const allowed = new Set();
   for (const e of allowlist || []) {
@@ -84,7 +88,7 @@ function makeRelated(shows, { allowlist = DUPLICATE_IMAGE_ALLOWLIST, sharedAllow
     if (a === b) return true;
     const sa = byId.get(a);
     const sb = byId.get(b);
-    if (sa && sb) {
+    if (titleRelated && sa && sb) {
       const ka = titleKey(sa.title);
       if (ka && ka === titleKey(sb.title)) return true;
     }
@@ -294,6 +298,50 @@ function findLookalikeImageGroups(entries, shows, opts = {}) {
 }
 
 /**
+ * Production year of a show: openingDate, else previewsStartDate, else a
+ * trailing -YYYY in the id. null when none is known.
+ */
+function productionYear(show) {
+  if (!show) return null;
+  for (const d of [show.openingDate, show.previewsStartDate]) {
+    const m = typeof d === 'string' && d.match(/^(\d{4})/);
+    if (m) return Number(m[1]);
+  }
+  const m = typeof show.id === 'string' && show.id.match(/-(\d{4})$/);
+  return m ? Number(m[1]) : null;
+}
+
+const CROSS_PRODUCTION_MIN_YEAR_GAP = 3;
+
+/**
+ * Wrong-revival-art candidates (BRO-9300). Takes the rows of
+ * findLookalikeImageGroups run with titleRelated:false and keeps the pairs
+ * whose two shows share a title (titleKey) and whose production years differ
+ * by minYearGap or more. Closer years are usually one production moving
+ * (a West End to Broadway transfer) and are not reported. A pair with an
+ * unknown year goes to unknownYear rather than being dropped.
+ * Known miss: titleKey only strips a trailing "(YYYY)", so a revival with a
+ * subtitle does not match its original.
+ * @returns {{flagged: Array, unknownYear: Array}} rows gain years:[ya,yb]
+ */
+function crossProductionPairs(pairs, shows, { minYearGap = CROSS_PRODUCTION_MIN_YEAR_GAP } = {}) {
+  const byId = new Map((shows || []).filter(Boolean).map((s) => [s.id, s]));
+  const flagged = [];
+  const unknownYear = [];
+  for (const p of pairs || []) {
+    const [sa, sb] = (p.ids || []).map((id) => byId.get(id));
+    if (!sa || !sb) continue;
+    const ka = titleKey(sa.title);
+    if (!ka || ka !== titleKey(sb.title)) continue;
+    const years = [productionYear(sa), productionYear(sb)];
+    const row = { ...p, years };
+    if (years[0] == null || years[1] == null) unknownYear.push(row);
+    else if (Math.abs(years[0] - years[1]) >= minYearGap) flagged.push(row);
+  }
+  return { flagged, unknownYear };
+}
+
+/**
  * Signature every local images.<key> file the shows reference (same file
  * selection as hashShowImageFiles; one decode per file, run `concurrency`
  * at a time). Unreadable or flat files get sig null and are skipped by
@@ -334,6 +382,9 @@ async function signatureShowImageFiles(shows, publicDir, opts = {}) {
 
 module.exports = {
   LOOKALIKE_MIN_SIMILARITY,
+  CROSS_PRODUCTION_MIN_YEAR_GAP,
+  crossProductionPairs,
+  productionYear,
   findLookalikeImageGroups,
   signatureShowImageFiles,
   DUPLICATE_IMAGE_ALLOWLIST,

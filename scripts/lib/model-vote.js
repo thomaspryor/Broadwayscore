@@ -44,8 +44,21 @@ function buildVoters({ maxUsd, env = process.env } = {}) {
  */
 async function castVote(voters, prompt, parse) {
   return Promise.all(voters.map(async (v) => {
-    try { return { model: v.model, verdict: parse(await v.ask(prompt)) }; } catch (err) { return { model: v.model, verdict: null, error: String(err.message || err).slice(0, 120) }; }
+    try {
+      const text = await v.ask(prompt);
+      return { model: v.model, verdict: parse(text), why: whyOf(text) };
+    } catch (err) { return { model: v.model, verdict: null, error: String(err.message || err).slice(0, 120) }; }
   }));
 }
 
-module.exports = { buildVoters, castVote, CLAUDE_PRICE };
+/**
+ * The model's one-line reason ("why" in its JSON reply), for a second round only: it is handed to the other models,
+ * never logged or stored (it may echo the page). '' when the reply has none.
+ */
+function whyOf(text) {
+  const m = String(text || '').match(/\{[^{}]*\}/);
+  if (!m) return '';
+  try { const w = JSON.parse(m[0]).why; return typeof w === 'string' ? w.replace(/\s+/g, ' ').trim().slice(0, 200) : ''; } catch { return ''; }
+}
+
+module.exports = { buildVoters, castVote, whyOf, CLAUDE_PRICE };

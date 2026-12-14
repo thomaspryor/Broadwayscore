@@ -105,6 +105,59 @@ function weeklySlice(shows, now = new Date(), max = MAX_SHOWS_PER_RUN) {
   return { shows: sorted.filter((_, i) => i % slices === slice), slice, slices };
 }
 
+// BRO-9306: with ~900 shows in the pool the rotation reaches each show once
+// every ~30 weeks, so a local production that runs 3-6 weeks was effectively
+// never searched while it played (San Diego, Boston and SF hubs had 0-2 of
+// 7-11 current shows scored). Regional shows playing now, opened in the last
+// PRIORITY_WINDOW_DAYS, with fewer than MIN_SCORED_REVIEWS review rows take up
+// to PRIORITY_SLOTS slots each week; the old rotation always keeps the rest, so
+// the wider pool is never starved. The window bounds the no-backoff cost: an
+// open-ended run that finds nothing drops out of priority after ~4 months.
+// Tours stay on the plain rotation (their reviews come per stop).
+const MIN_SCORED_REVIEWS = 3;
+const PRIORITY_WINDOW_DAYS = 120;
+const PRIORITY_SLOTS = 20;
+const addDaysIso = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+function isPlayingNowNeedy(s, today) {
+  if (s.market !== 'regional') return false;
+  if (s.status !== 'open' && s.status !== 'previews') return false;
+  if (s.closingDate && s.closingDate < today) return false;
+  if (!s.openingDate) return s.status === 'previews';
+  if (s.openingDate > today) return s.status === 'previews';
+  return s.openingDate >= addDaysIso(today, -PRIORITY_WINDOW_DAYS);
+}
+function weeklyPick(shows, reviewCounts, now = new Date(), max = MAX_SHOWS_PER_RUN) {
+  if (!reviewCounts) {
+    const r = weeklySlice(shows, now, max);
+    return { shows: r.shows, priority: 0, slice: r.slice, slices: r.slices };
+  }
+  const today = now.toISOString().slice(0, 10);
+  const slots = Math.min(PRIORITY_SLOTS, max);
+  const needyAll = shows.filter((s) => isPlayingNowNeedy(s, today) && (reviewCounts[s.id] || 0) < MIN_SCORED_REVIEWS);
+  // Over the priority slots, the needy list rotates like the main pool (stable by id).
+  const needy = needyAll.length > slots ? weeklySlice(needyAll, now, slots).shows : needyAll;
+  const needyIds = new Set(needy.map((s) => s.id));
+  const rest = shows.filter((s) => !needyIds.has(s.id));
+  const room = max - needy.length;
+  const r = room > 0 ? weeklySlice(rest, now, room) : { shows: [], slice: 0, slices: 1 };
+  return { shows: [...needy, ...r.shows], priority: needy.length, needyTotal: needyAll.length, slice: r.slice, slices: r.slices };
+}
+
+/** Review rows per show, or null when reviews.json cannot be read (caller falls back to plain rotation). */
+function reviewCountsByShow() {
+  try {
+    const data = require(path.join(ROOT, 'data', 'reviews.json'));
+    const rows = Array.isArray(data) ? data : data && data.reviews;
+    if (!Array.isArray(rows) || rows.length === 0) throw new Error('no review rows');
+    const counts = {};
+    for (const r of rows) counts[r.showId] = (counts[r.showId] || 0) + 1;
+    return counts;
+  } catch (e) {
+    console.log(`::warning::could not read reviews.json for the priority pick (${e.message}); plain rotation this run`);
+    return null;
+  }
+}
+
 function selectRegionalShows() {
   const showsData = require(path.join(ROOT, 'data', 'shows.json'));
   return selectDiscoveryShows(showsData.shows, showFilter);
@@ -249,9 +302,9 @@ async function main() {
   let shows = selectRegionalShows();
   if (!showFilter) {
     const pool = shows.length;
-    const r = weeklySlice(shows);
+    const r = weeklyPick(shows, reviewCountsByShow());
     shows = r.shows;
-    if (r.slices > 1) console.log(`Pool of ${pool} over the ${MAX_SHOWS_PER_RUN}-show cap: searching weekly slice ${r.slice + 1} of ${r.slices}`);
+    console.log(`Pool of ${pool}: ${r.priority} of ${r.needyTotal || 0} under-reviewed shows playing now searched first; rotation slice ${r.slice + 1} of ${r.slices} fills the other ${r.shows.length - r.priority} (cap ${MAX_SHOWS_PER_RUN})`);
   }
   console.log(`Regional SERP discovery — ${shows.length} show(s) in pool${dryRun ? ' (dry-run)' : ''}`);
   if (shows.length === 0) {
@@ -294,7 +347,7 @@ async function main() {
   }
 }
 
-module.exports = { weeklySlice, MAX_SHOWS_PER_RUN };
+module.exports = { weeklySlice, weeklyPick, MAX_SHOWS_PER_RUN, MIN_SCORED_REVIEWS, PRIORITY_SLOTS };
 
 if (require.main === module) {
   main().catch((e) => {
