@@ -244,7 +244,7 @@ const fs = require('fs');
 const { readWorkflowFilesOrFailClosed } = require('./lib/workflow-glob-guard.js');
 const path = require('path');
 const https = require('https');
-const { findNeverRunWorkflows, hasNeverRunOkMarker } = require('./lib/workflow-run-coverage');
+const { findNeverRunWorkflows, hasNeverRunOkMarker, findRunRetentionHorizon } = require('./lib/workflow-run-coverage');
 const {
   indentOf,
   findJobBoundaries,
@@ -894,7 +894,8 @@ async function checkNeverRunWorkflowCoverage(files) {
   // BRO-4654: the scan costs ~1 call per workflow plus the listing pages, all
   // on a token whose hourly quota landings and deploys also need. Skip it
   // when that quota can't cover it plus a reserve for the required work.
-  const budget = await checkBudget({ cost: files.length + 3, token });
+  // +12: findRunRetentionHorizon's binary search (~log2 of the day range).
+  const budget = await checkBudget({ cost: files.length + 15, token });
   if (!budget.ok) return { skipped: true, reason: `GitHub API budget: ${budget.reason}` };
 
   try {
@@ -948,17 +949,42 @@ async function checkNeverRunWorkflowCoverage(files) {
           return false;
         }
       });
+    // BRO-9200: GitHub prunes this repo's old runs on a sliding window, so a
+    // workflow registered before the oldest retained run can read zero runs
+    // only because its runs aged out. Find that horizon; a lookup failure
+    // leaves it null (old behavior: flag, never hide).
+    let retentionHorizon = null;
+    try {
+      const createdTimes = knownWorkflows.map((wf) => Date.parse(wf.createdAt)).filter(Number.isFinite);
+      if (createdTimes.length) {
+        retentionHorizon = await findRunRetentionHorizon({
+          earliest: Math.min(...createdTimes),
+          now: Date.now(),
+          hasRunsBefore: async (isoDay) => {
+            const data = await apiGet(
+              `https://api.github.com/repos/${REPO}/actions/runs?per_page=1&created=${encodeURIComponent('<' + isoDay)}`,
+              token,
+            );
+            return Array.isArray(data.workflow_runs) && data.workflow_runs.length > 0;
+          },
+        });
+      }
+    } catch {
+      retentionHorizon = null;
+    }
     const offenders = findNeverRunWorkflows({
       workflows: knownWorkflows,
       runCountsByFile,
       now: Date.now(),
       minAgeDays: NEVER_RUN_MIN_AGE_DAYS,
       exemptFiles,
+      retentionHorizon,
     });
 
     return {
       skipped: false,
       offenders,
+      retentionHorizon: retentionHorizon === null ? null : new Date(retentionHorizon).toISOString(),
       totalChecked: knownWorkflows.length,
       unknownCount: unknownCountFiles.length,
     };
