@@ -42,7 +42,7 @@ on:
 # supersede step (deploy-coalesce.js) can see and spare them. Keep the 'pre-warm' and 'lane press-night' substrings.
 # BRO-8908: lane dispatches carry their source in the title so the lane can count its own in-flight builds across
 # shows (scripts/lib/opening-night-lane/deploy-port.js ghInFlightCounter). Every title consumer matches 'pre-warm'.
-run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || (inputs.source == 'lane-press-night' && 'Deploy to Vercel (lane press-night)') || (contains(fromJSON('["urgent","rebuild-fast","opening-night","opening-night-reveal","lane-press-night","press-night-watchdog"]'), inputs.source) && 'Deploy to Vercel (urgent)') || 'Deploy to Vercel' }}
+run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || (inputs.source == 'lane-press-night' && 'Deploy to Vercel (lane press-night)') || (contains(fromJSON('["urgent","rebuild-fast","opening-night","opening-night-reveal","lane-press-night","press-night-watchdog"]'), inputs.source) && 'Deploy to Vercel (urgent)' || (github.event.workflow_run.name == 'Rebuild Reviews (Fast)' && 'Deploy to Vercel (urgent)')) || 'Deploy to Vercel' }}
 
 permissions:
   contents: write
@@ -81,12 +81,14 @@ jobs:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     timeout-minutes: 3
     # BRO-9351: 2026-12-14 ~28 stacked dispatches (mostly source=land) each queued two jobs for a runner; an urgent run waited
-    # ~25 min per job. The gate takes ~1 min, so stack depth is capped here: per class one runs and one waits, the newest
-    # pending replaces older ones. Safe because every deploy builds main HEAD (the survivor carries what an evicted run
-    # carried). Urgent and routine never evict each other; a pre-warm run (wait_for_run) owns a unique group.
+    # ~25 min per job. Only CLEARLY routine triggers share a group (cron ticks and dispatches with source '' / land / deferred, which
+    # the gate judges routine anyway): one gate runs, one waits, the newest pending replaces older ones. Every other trigger keeps a
+    # unique per-run group, so it is never evicted: urgent and reveal-capable sources, workflow_run (a fast rebuild is an urgent
+    # candidate), and pre-warm runs. Eviction is safe for routine runs: a deploy builds main HEAD, so the newer run carries what
+    # the evicted one carried. Kill switch: repo var DEPLOY_GATE_COLLAPSE_DISABLED=true (every run gets its own group again).
     concurrency:
-      # concurrency-queue-ok: gate-only job (~1 min); a deploy builds main HEAD so the newest pending run ships whatever an evicted one carried
-      group: ${{ inputs.wait_for_run != '' && format('deploy-gate-prewarm-{0}', github.run_id) || (contains(fromJSON('["urgent","rebuild-fast","opening-night","opening-night-reveal","lane-press-night","press-night-watchdog"]'), inputs.source) && 'deploy-gate-urgent' || 'deploy-gate-routine') }}
+      # concurrency-queue-ok: gate-only job (~1 min); only routine triggers share the group and the newest pending routine run ships whatever an evicted one carried
+      group: ${{ (vars.DEPLOY_GATE_COLLAPSE_DISABLED != 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.wait_for_run == '' && contains(fromJSON('["","land","deferred"]'), inputs.source)))) && 'deploy-gate-routine' || format('deploy-gate-run-{0}', github.run_id) }}
       cancel-in-progress: false
     outputs:
       proceed: ${{ steps.check.outputs.proceed || steps.prewarm-gate.outputs.proceed }}

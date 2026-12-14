@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { decide } = require('./deploy-coalesce.js');
+const { URGENT_SOURCES } = require('./should-deploy-gate.js');
 
 const run = (id, o = {}) => ({ id, status: 'in_progress', head_branch: 'main', display_title: 'Deploy to Vercel', ...o });
 const jobs = (coreStatus, { deployStatus = 'in_progress', gate = 'success' } = {}) => [
@@ -198,14 +199,28 @@ test('BRO-9351: workflow marks urgent runs in run-name, gate passes selfUrgent, 
   assert.match(y, /run-name:.*Deploy to Vercel \(urgent\)/);
   assert.match(readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8'), /selfUrgent: process\.env\.GATE_URGENT === 'true'/);
   const gate = y.slice(y.indexOf('  should-deploy:'), y.indexOf('  deploy:\n'));
-  assert.match(gate, /concurrency:[\s\S]*group: \$\{\{[^\n]*deploy-gate-/);
   assert.match(gate, /cancel-in-progress: false/);
-  assert.match(gate, /deploy-gate-urgent/);
-  assert.match(gate, /deploy-gate-routine/);
-  assert.match(gate, /deploy-gate-prewarm-\{0\}/);
-  // One source list for marker + group: must equal the gate's URGENT_SOURCES.
-  const { URGENT_SOURCES } = require('./should-deploy-gate.js');
-  const lists = [...y.matchAll(/fromJSON\('(\[[^']*\])'\)/g)].map((m) => JSON.parse(m[1]));
-  assert.equal(lists.length, 2, 'run-name + should-deploy group each carry the list');
-  for (const l of lists) assert.deepEqual(l, URGENT_SOURCES);
+  // The collapse group is evaluated as GitHub would: only routine triggers share it, everything else is unique per run.
+  const expr = gate.match(/group: \$\{\{ (.*) \}\}/)[1];
+  const groupFor = ({ event, source = '', waitFor = '', off = '' }) => {
+    const github = { event_name: event, run_id: 77 };
+    const inputs = { source, wait_for_run: waitFor };
+    const vars = { DEPLOY_GATE_COLLAPSE_DISABLED: off };
+    const format = (f, ...a) => f.replace(/\{(\d)\}/g, (_, n) => a[n]);
+    const contains = (arr, v) => arr.includes(v);
+    const fromJSON = JSON.parse;
+    return new Function('github', 'inputs', 'vars', 'format', 'contains', 'fromJSON', `return (${expr});`)(github, inputs, vars, format, contains, fromJSON);
+  };
+  const UNIQUE = 'deploy-gate-run-77';
+  for (const src of ['', 'land', 'deferred']) assert.equal(groupFor({ event: 'workflow_dispatch', source: src }), 'deploy-gate-routine');
+  assert.equal(groupFor({ event: 'schedule' }), 'deploy-gate-routine');
+  for (const src of URGENT_SOURCES) assert.equal(groupFor({ event: 'workflow_dispatch', source: src }), UNIQUE, `${src} must never be evictable`);
+  assert.equal(groupFor({ event: 'workflow_run' }), UNIQUE);
+  assert.equal(groupFor({ event: 'workflow_dispatch', source: 'land', waitFor: '123' }), UNIQUE, 'pre-warm owns its group');
+  assert.equal(groupFor({ event: 'workflow_dispatch', source: 'land', off: 'true' }), UNIQUE, 'kill switch');
+  // One source list for the run-name marker: must equal the gate's URGENT_SOURCES.
+  const lists = [...y.matchAll(/fromJSON\('(\[[^']*\])'\)/g)].map((m) => JSON.parse(m[1])).filter((l) => l.length > 3);
+  assert.equal(lists.length, 1, 'run-name carries the urgent list');
+  assert.deepEqual(lists[0], URGENT_SOURCES);
+  assert.match(y, /workflow_run\.name == 'Rebuild Reviews \(Fast\)' && 'Deploy to Vercel \(urgent\)'/);
 });
