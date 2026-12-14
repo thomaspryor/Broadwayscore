@@ -111,8 +111,8 @@ jobs:
           SB_CREDIT_BUDGET: '50'
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
-          ARGS=""
-          if [ "${INPUT_DRY_RUN}" = "true" ]; then ARGS="--dry-run"; fi
+          ARGS="--time-budget-min=10"
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           node scripts/onboard-regional-outlets.js $ARGS
 
       - name: Push review texts

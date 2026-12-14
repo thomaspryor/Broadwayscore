@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const R = require('./lib/regional-outlet-onboarding');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 // Labels every ingest-review-from-url.js run this script starts (BRO-6588), as discover-regional-serp-reviews.js does.
 process.env.INGEST_CALLER = process.env.INGEST_CALLER || 'onboard-regional-outlets';
@@ -64,6 +65,8 @@ function ingest(showId, url, outletId) {
 }
 
 async function main() {
+  // Wall-clock budget (--time-budget-min=N): stop cleanly before the job's timeout; leftovers wait for next week.
+  const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
   const shows = readJson(path.join(ROOT, 'data', 'shows.json'), { shows: [] }).shows || [];
   const hubs = Object.keys(R.REGION_BY_CITY);
   const cityById = new Map(shows.filter((s) => s.category === 'regional' && hubs.includes(s.city)).map((s) => [s.id, s.city]));
@@ -85,6 +88,7 @@ async function main() {
     console.log(`::warning::only ${voters.length} model key(s) available; folding the ledger without voting`);
   } else {
     for (const domain of due.slice(0, MAX_VOTES)) {
+      if (budget.exceeded()) { console.log(`::warning::run budget used up after ${budget.elapsedMin()} min; remaining votes wait for the next run`); break; }
       const e = ledger.domains[domain];
       // Two readable pages from two different shows: one venue page quoting reviews must not pass. Walks the site's
       // URLs until two shows have a readable page; a site with none is set aside for 30 days.
@@ -135,6 +139,7 @@ async function main() {
     if (!e.decision || e.decision.result !== 'registered' || !registry.outlets[e.decision.outletId]) continue;
     const tally = { ingested: 0, skipped: 0, error: 0 };
     for (const u of e.urls) {
+      if (budget.exceeded()) break;
       if (u.ingest === 'ingested' || u.ingest === 'skipped' || (u.ingestTries || 0) >= 3) continue;
       u.ingest = ingest(u.showId, u.url, e.decision.outletId);
       u.ingestTries = (u.ingestTries || 0) + 1;
