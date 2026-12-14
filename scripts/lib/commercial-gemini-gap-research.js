@@ -23,9 +23,9 @@ const isRedirectUrl = (url) => /^https?:\/\/vertexaisearch\.cloud\.google\.com\/
 // times on each of the same shows.
 function gapPrompt(show) {
   const where = [show.openingDate ? `opening ${show.openingDate}` : (show.previewsStartDate ? `previews from ${show.previewsStartDate}` : null), show.venue].filter(Boolean).join(', ');
-  return `Search the web: what are the capitalization (total budget to mount it) and the weekly running cost of the Broadway production "${show.title}"${where ? ` (${where})` : ''}? Check trade press (Broadway Journal, Variety, Deadline, The New York Times, Playbill, Broadway News, Crain's, Forbes), producer and investor interviews and SEC Form D filings, and cite the source page for each figure. Make sure it is this Broadway production, not a tour, the West End or an earlier run. Distinguish the running cost from break-even grosses. Do not use Broadway Scorecard or Reddit as a source.
+  return `Search the web: what are the capitalization (total budget to mount it) and the weekly running cost of the Broadway production "${show.title}"${where ? ` (${where})` : ''}? Check trade press (Broadway Journal, Variety, Deadline, The New York Times, Playbill, Broadway News, Crain's, Forbes), producer and investor interviews and SEC Form D filings, and cite the source page for each figure. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company's name from an Equity audition notice or a producer announcement, search EDGAR for it, and give that page as companyUrl. Make sure it is this Broadway production, not a tour, the West End or an earlier run. Distinguish the running cost from break-even grosses. Do not use Broadway Scorecard or Reddit as a source.
 
-After your answer, end with one fenced json block: {"capitalization":null,"weeklyRunningCost":null}, replacing null with {"amount":dollars,"url":"source URL","title":"source title","quote":"short quotation from that source","date":"YYYY-MM-DD or null","sourceType":"producer|trade|sec"} only for a figure a source states.`;
+After your answer, end with one fenced json block: {"capitalization":null,"weeklyRunningCost":null}, replacing null with {"amount":dollars,"url":"source URL","title":"source title","quote":"short quotation from that source","date":"YYYY-MM-DD or null","sourceType":"producer|trade|sec","companyUrl":"for an SEC filing whose company name is not the show's: a page that names that company together with the show, else null"} only for a figure a source states.`;
 }
 
 function lastJsonBlock(text) {
@@ -49,6 +49,11 @@ function figuresFromAnswer(answer) {
     out[`${field}Source`] = `${f.title}: "${f.quote.slice(0, 500)}" ${f.url}`;
     if (!out.sources.some(s => s.url === f.url)) {
       out.sources.push({ url: f.url, type: SOURCE_TYPES[f.sourceType], date: /^\d{4}-\d{2}-\d{2}$/.test(f.date || '') ? f.date : null });
+    }
+    // The page tying a Form D's company to the show (commercial-source-verify reads it as the link, BRO-9171).
+    const company = typeof f.companyUrl === 'string' ? f.companyUrl.trim() : '';
+    if (f.sourceType === 'sec' && /^https:\/\//.test(company) && !isSelfUrl(company) && !isRedirectUrl(company) && !out.sources.some(s => s.url === company)) {
+      out.sources.push({ url: company, type: 'trade', date: null, linksFor: field });
     }
   }
   return out;
@@ -89,8 +94,9 @@ function mergeSecondResearcher(primary, figures, model) {
     base[f] = figures[f];
     base[`${f}Source`] = figures[`${f}Source`];
     const url = (figures[`${f}Source`].match(/(https?:\/\/\S+)$/) || [])[1];
-    const src = figures.sources.find(s => s.url === url);
-    if (src && !sources.some(s => s && s.url === src.url)) sources.push(src);
+    for (const src of figures.sources.filter(s => s.url === url || s.linksFor === f)) {
+      if (!sources.some(s => s && s.url === src.url)) sources.push(src);
+    }
   }
   base.sources = sources;
   // A figure from the second researcher has no confidence of its own: the row drops to low so only the page-checked

@@ -293,7 +293,7 @@ Try these in order. Move to the next source only if the previous didn't have wha
 1. **NYC tax credits** — check https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit for the show or its production company. The 25% credit ÷ 0.25 = production costs.
 2. **Reddit** — search site:reddit.com/r/Broadway "${title}" capitalization OR budget OR "weekly nut"
 3. **BroadwayWorld forums** — search site:forum.broadwayworld.com "${title}" capitalization OR budget
-4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings
+4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice or producer announcement, search EDGAR for that name, and list that page in sources too (the filing only counts once a cited page names the company with the show)
 5. **Trade press** — "${title}" broadway capitalization OR budget OR recouped
 
 ## Rules

@@ -4,6 +4,8 @@ const { normalizeSources } = require('./commercial-sources');
 const { foldDiacritics } = require('./title-match');
 const { buildShowTitleVariants } = require('./show-title-variants');
 const { archiveSnapshotFetchUrl } = require('./archive-snapshot-url');
+const { confirmFormD, pageLinksIssuerToShow } = require('./sec-form-d-page');
+
 
 function pageText(page) {
   return String(page || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
@@ -123,7 +125,8 @@ async function waybackSnapshotUrl(url, lookup = defaultWaybackLookup) {
   return archiveSnapshotFetchUrl(url, closest.timestamp);
 }
 
-function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fetchPage(...args), waybackLookup, maxFetches = 60 } = {}, budget = null) {
+function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fetchPage(...args), waybackLookup, maxFetches = 60, secIssuerLinks } = {}, budget = null) {
+  const linkedCiks = secIssuerLinks || {}; // CIK -> show slug links known up front (tests); cited pages link the rest
   const cache = new Map();
   let fetchesUsed = 0; // live reads plus archive reads: the maxFetches cap counts both
   // Cited pages that refuse every fetch provider (or answer with a homepage / stub) are read from web.archive.org.
@@ -158,6 +161,7 @@ function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fe
       if (entry[field] == null) continue;
       fieldCapped = false;
       sawFetchFailure = false;
+      const secUnlinked = []; // Form D pages that state the figure but name a company, not the show
       for (const source of sources) {
         let host;
         try { const url = new URL(source.url); if (url.protocol !== 'https:') continue; host = url.hostname.replace(/^www\./, ''); } catch { continue; }
@@ -179,8 +183,45 @@ function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fe
         let via = page.via;
         // A short live page that did load may still hold the figure; only an archive copy that lacks it falls back to it.
         if (!result.found && page.live && page.live.content) { result = verifyFigure(entry[field], page.live.content, { titles: showTitleForms(show.title), year, field }); via = undefined; }
+        // A Form D names the producing company, not the show, and is filed before opening: it confirms a
+        // capitalization when the figure is its own offering/sold amount, it was filed in the production's window,
+        // and the company's name (or a proven company-to-show link) ties it to this show (sec-form-d-page.js).
+        if (!result.found && sec && field === 'capitalization') {
+          const ctx = { url: source.url, titleForms: showTitleForms(show.title), year, linkedCiks, showId: show.slug || show.id };
+          let formD = confirmFormD(entry[field], page.content, ctx);
+          via = page.via;
+          if (!formD.found && page.live && page.live.content) { formD = confirmFormD(entry[field], page.live.content, ctx); via = undefined; }
+          if (formD.found) result = { found: true, quote: formD.quote, secIssuer: formD.issuer, cik: formD.cik, linkedBy: formD.linkedBy };
+          else if (formD.unlinked) secUnlinked.push({ formD, page, via, source, ctx });
+        }
         if (result.found) { evidence[field] = { ...result, source, ...(via ? { verifiedVia: via, archiveUrl: page.archiveUrl } : {}) }; fieldCapped = false; sawFetchFailure = false; break; }
         if (page.failed) sawFetchFailure = true;
+      }
+      // A Form D by a code-named company ("PR Musical LLC") counts once another cited page names that company
+      // next to the show (an Equity audition notice, a producer announcement): page evidence for the link too.
+      if (!evidence[field] && secUnlinked.length) {
+        for (const cand of secUnlinked) {
+          for (const other of sources) {
+            if (evidence[field] || other.url === cand.source.url) continue;
+            let host;
+            try { const u = new URL(other.url); if (u.protocol !== 'https:') continue; host = u.hostname.replace(/^www\./, ''); } catch { continue; }
+            if (host === 'broadwayscorecard.com' || host.endsWith('.broadwayscorecard.com') || host === 'vertexaisearch.cloud.google.com') continue;
+            if (!cache.has(other.url)) {
+              if (fetchesUsed >= maxFetches || (budget && budget.exceeded())) { capped = true; continue; }
+              cache.set(other.url, readPage(other.url));
+            }
+            const linkPage = await cache.get(other.url);
+            const said = [linkPage.content, linkPage.live && linkPage.live.content].some((c) => c && pageLinksIssuerToShow(c, cand.formD.issuer, cand.ctx.titleForms));
+            if (!said) continue;
+            const linked = confirmFormD(entry[field], cand.page.content, { ...cand.ctx, linkedCiks: { [cand.formD.cik]: cand.ctx.showId } });
+            const res = linked.found ? linked : (cand.page.live && cand.page.live.content ? confirmFormD(entry[field], cand.page.live.content, { ...cand.ctx, linkedCiks: { [cand.formD.cik]: cand.ctx.showId } }) : linked);
+            if (res.found) {
+              const linkVia = linked.found ? cand.page.via : undefined;
+              evidence[field] = { found: true, quote: res.quote, secIssuer: res.issuer, cik: res.cik, linkedBy: 'page', linkSource: other.url, source: cand.source, ...(linkVia ? { verifiedVia: linkVia, archiveUrl: cand.page.archiveUrl } : {}) };
+              sawFetchFailure = false;
+            }
+          }
+        }
       }
       if (fieldCapped) capped = true;
       if (sawFetchFailure && !evidence[field]) fetchFailed = true;

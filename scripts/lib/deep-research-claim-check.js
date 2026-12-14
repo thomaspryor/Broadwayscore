@@ -12,6 +12,7 @@ const { verifyFigure, pageText, showTitleForms } = require('./commercial-source-
 const { buildShowTitleVariants, normalizeForMention } = require('./show-title-variants');
 const { checkRecoupmentProduction } = require('./recoupment-production-guard');
 const { TRUSTED_RECOUPMENT_HOSTS } = require('./trusted-recoupment-domains');
+const { secIssuer, confirmFormD } = require('./sec-form-d-page');
 
 const FIELD_KEYS = { capitalization: 'capitalization', 'weekly running cost': 'weeklyRunningCost' };
 const OUTCOME_FIELD = 'outcome for investors';
@@ -113,7 +114,6 @@ function normalizeClaim(claim) {
 }
 
 // A Form D names the issuing company, not the show, so a figure there is matched to the show by hand.
-const secIssuer = (text) => (text.match(/Name of Issuer\s+(.{3,100}?)\s+(?:Jurisdiction|Street Address)/) || [])[1] || null;
 
 const headlines = (page) => [...String(page || '').matchAll(/<(title|h1)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => m[2].replace(/<[^>]+>/g, ' ').trim());
 
@@ -144,8 +144,14 @@ function classifyClaim(rawClaim, page, show) {
     if (hit.found) return { verdict: 'confirmed', reason: 'figure stated next to the title', quote: hit.quote, ...base };
     // Say why it failed, so a re-ask can name the problem.
     if (verifyFigure(claim.value, page, { titles, field }).found) return { verdict: 'wrong-production', reason: `figure is next to the title but its year is not ${year} (another production?)`, ...base };
-    const issuer = isSec(hostOf(claim.source_url)) ? secIssuer(text) : null;
-    if (issuer && verifyFigure(claim.value, page, { field }).found) return { verdict: 'sec-issuer', reason: `SEC filing states the figure for "${issuer}"; match that company to the show by hand`, issuer, ...base };
+    const issuer = isSec(hostOf(claim.source_url)) ? secIssuer(page) : null;
+    if (issuer && field === 'capitalization') {
+      // Same rule as the apply path (sec-form-d-page.js): the filing's own amount, filed in the production's window,
+      // by a company whose name names the show.
+      const formD = confirmFormD(claim.value, page, { url: claim.source_url, titleForms: titles, year });
+      if (formD.found) return { verdict: 'confirmed', reason: `SEC Form D by ${issuer}`, quote: formD.quote, ...base };
+    }
+    if (issuer && verifyFigure(claim.value, page, { field }).found) return { verdict: 'sec-issuer', reason: `SEC filing states the figure for "${issuer}"; it counts once a cited page names that company next to the show`, issuer, ...base };
     if (verifyFigure(claim.value, page, { titles }).found) return { verdict: 'wrong-context', reason: `figure is next to the title but is not described as ${claim.field}`, ...base };
     if (verifyFigure(claim.value, page, {}).found) return { verdict: 'wrong-context', reason: 'figure is on the page but not next to this show (likely another show\'s number)', ...base };
     return { verdict: 'not-on-page', reason: 'the page does not state this figure', ...base };

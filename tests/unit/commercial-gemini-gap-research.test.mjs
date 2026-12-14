@@ -83,3 +83,13 @@ test('deep research wires the second pass to gap shows only, after the first pas
   assert.match(src, /if \(fs\.existsSync\(GAP_TRIES_PATH\)\) execSync\(`git add/, 'the auto-commit stages the gap tries');
   assert.match(src, /if \(GAPS && !OUT_PATH\) \{/, '--out sandbox runs keep their exemption from the batch-progress skip');
 });
+
+test('a Form D figure keeps the page that names its company with the show, so the filing can be linked', () => {
+  const answer = { capitalization: { amount: 20500000, url: 'https://www.sec.gov/Archives/edgar/data/2021338/000202133824000002/primary_doc.xml', title: 'Form D', quote: 'Total Offering Amount $20,500,000', sourceType: 'sec', companyUrl: ' https://www.broadwayworld.com/equity-audition/WANTED-Make-Way-Broadway-LLC-2026-50829 ' } };
+  const figures = figuresFromAnswer(answer);
+  assert.deepEqual(figures.sources.map(s => s.url), ['https://www.sec.gov/Archives/edgar/data/2021338/000202133824000002/primary_doc.xml', 'https://www.broadwayworld.com/equity-audition/WANTED-Make-Way-Broadway-LLC-2026-50829']);
+  const { analysis } = mergeSecondResearcher(null, figures, 'gemini');
+  assert.equal(analysis.sources.length, 2, 'the linking page travels with the figure into the pending row');
+  const trade = figuresFromAnswer({ capitalization: { ...answer.capitalization, sourceType: 'trade', url: 'https://variety.com/x' } });
+  assert.equal(trade.sources.length, 1, 'companyUrl is only for SEC filings');
+});
