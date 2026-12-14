@@ -37,8 +37,7 @@ test('server code that reads public/ through fs is covered by a tracing exclude'
     if (!/\bfs\b|from ['"](node:)?fs['"]/.test(src)) continue;
     // fs access built from process.cwd() + 'public' (the BRO-6305 shape).
     if (!/process\.cwd\(\)[^;\n]*['"]public['"]/.test(src)) continue;
-    const coveredBy = excludes.find(e => e.startsWith('public/'));
-    if (!coveredBy) offenders.push(relative(ROOT, file));
+    if (!excludes.includes('public/images/**')) offenders.push(relative(ROOT, file));
   }
   assert.deepEqual(offenders, [], 'add the public/ subtree these files read to outputFileTracingExcludes');
 });

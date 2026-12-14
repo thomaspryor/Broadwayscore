@@ -70,7 +70,7 @@ export async function fetchImageDataUri(
     if (!sniffed) return null;
     contentType = sniffed;
     if (contentType === 'image/webp') {
-      buf = await sharp(buf).resize({ width, withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
+      buf = await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
       contentType = 'image/jpeg';
     }
     return `data:${contentType};base64,${buf.toString('base64')}`;
@@ -88,12 +88,16 @@ async function readLocalImage(file: string, width: number): Promise<string | nul
     return null;
   }
   const type = sniffImageType(buf);
-  if (!type) return null;
+  if (!type) {
+    console.warn(`og-image: ${file} exists but is not a known image type; using the optimizer (may serve the previous deploy's art)`);
+    return null;
+  }
   try {
-    const resized = sharp(buf).resize({ width, withoutEnlargement: true });
+    const resized = sharp(buf).rotate().resize({ width, withoutEnlargement: true });
     const out = type === 'image/png' ? await resized.png().toBuffer() : await resized.jpeg({ quality: 75 }).toBuffer();
     return `data:${type === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${out.toString('base64')}`;
-  } catch {
+  } catch (err) {
+    console.warn(`og-image: could not process ${file}; using the optimizer (may serve the previous deploy's art):`, err);
     return null;
   }
 }

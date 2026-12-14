@@ -29,7 +29,7 @@ for (const format of ['jpeg', 'png'] as const) {
 test('HTTP failures, unsupported formats, and corrupt WebP return null', async t => {
   for (const response of [new Response('missing', { status: 400 }), new Response('svg', { headers: { 'content-type': 'image/svg+xml' } }), new Response('bad webp', { headers: { 'content-type': 'image/webp' } })]) {
     const mock = t.mock.method(globalThis, 'fetch', async () => response);
-    assert.equal(await fetchImageDataUri('/images/shows/show/hero.webp', 1200), null);
+    assert.equal(await fetchImageDataUri('/images/shows/show/hero.webp', 1200, { localRoot: null }), null);
     mock.mock.restore();
   }
 });
@@ -37,7 +37,7 @@ test('HTTP failures, unsupported formats, and corrupt WebP return null', async t
 test('remote and traversal paths never reach the optimizer', async t => {
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => { throw new Error('must not fetch'); });
   for (const image of ['https://example.com/image.webp', '//example.com/image.webp', '/images/../private.webp']) {
-    assert.equal(await fetchImageDataUri(image, 1200), null);
+    assert.equal(await fetchImageDataUri(image, 1200, { localRoot: null }), null);
   }
   assert.equal(fetchMock.mock.calls.length, 0);
 });
@@ -52,31 +52,31 @@ test('transient failures (thrown fetch, 429, 503) are retried; a dead pointer (4
   ];
   let i = 0;
   const flaky = t.mock.method(globalThis, 'fetch', async () => steps[i++]());
-  const uri = await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1 });
+  const uri = await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1, localRoot: null });
   assert.equal(uri, `data:image/jpeg;base64,${bytes.toString('base64')}`);
   assert.equal(flaky.mock.calls.length, 3);
   flaky.mock.restore();
 
   const unavailable = t.mock.method(globalThis, 'fetch', async () => new Response('down', { status: 503 }));
-  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1 }), null);
+  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1, localRoot: null }), null);
   assert.equal(unavailable.mock.calls.length, 3, 'gives up after 3 attempts');
   unavailable.mock.restore();
 
   const missing = t.mock.method(globalThis, 'fetch', async () => new Response('nope', { status: 404 }));
-  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1 }), null);
+  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1, localRoot: null }), null);
   assert.equal(missing.mock.calls.length, 1, '404 is not retried');
 });
 
 test('a fetch that always throws returns null after 3 attempts, 500 is retried, no sleep after the last attempt', async t => {
   const thrower = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
   const started = Date.now();
-  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 50 }), null);
+  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 50, localRoot: null }), null);
   assert.equal(thrower.mock.calls.length, 3);
   assert.ok(Date.now() - started < 50 + 100 + 90, 'sleeps only between attempts (50 + 100 ms), not after the third');
   thrower.mock.restore();
 
   const server = t.mock.method(globalThis, 'fetch', async () => new Response('boom', { status: 500 }));
-  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1 }), null);
+  assert.equal(await fetchImageDataUri('/images/shows/a/hero.webp', 1200, { retryDelayMs: 1, localRoot: null }), null);
   assert.equal(server.mock.calls.length, 3);
   const options = server.mock.calls[0].arguments[1] as RequestInit;
   assert.ok(options.signal, 'each attempt has a timeout signal');
@@ -95,7 +95,7 @@ test('versioned show art (?v=<hash>) reaches the optimizer as a bare path', asyn
 test('WebP bytes labelled image/jpeg (a .jpg that is really WebP) are converted, not passed to Satori as JPEG', async t => {
   const webp = await sharp({ create: { width: 30, height: 30, channels: 3, background: 'green' } }).webp().toBuffer();
   t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(webp), { headers: { 'content-type': 'image/jpeg' } }));
-  const uri = await fetchImageDataUri('/images/shows/king-hedley-ii-regional-2026/poster.jpg', 1200);
+  const uri = await fetchImageDataUri('/images/shows/king-hedley-ii-regional-2026/poster.jpg', 1200, { localRoot: null });
   assert.match(uri!, /^data:image\/jpeg;base64,/);
   const meta = await sharp(Buffer.from(uri!.split(',')[1], 'base64')).metadata();
   assert.equal(meta.format, 'jpeg');
@@ -110,7 +110,9 @@ test('BRO-9300: a file shipped in public/ wins over the live optimizer (new art 
   const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
   const { join } = await import('node:path');
   const { tmpdir } = await import('node:os');
+  const { rmSync } = await import('node:fs');
   const root = mkdtempSync(join(tmpdir(), 'og-local-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'images/shows/new-show'), { recursive: true });
   const fresh = await sharp({ create: { width: 400, height: 600, channels: 3, background: 'red' } }).webp().toBuffer();
   writeFileSync(join(root, 'images/shows/new-show/poster.jpg'), fresh); // WebP bytes saved as .jpg
@@ -126,5 +128,39 @@ test('BRO-9300: a file shipped in public/ wins over the live optimizer (new art 
   // Absent locally (an ISR function, where public/images is not traced): falls back to the optimizer.
   const fallback = await fetchImageDataUri('/images/shows/missing-show/poster.jpg', 200, { localRoot: root });
   assert.equal(fallback, `data:image/jpeg;base64,${stale.toString('base64')}`);
+  assert.equal(fetchMock.mock.calls.length, 1);
+});
+
+test('BRO-9300: local PNG stays PNG with alpha, a small source is not enlarged, EXIF orientation is applied, a corrupt file falls back to the optimizer', async t => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'og-local-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'images/shows/s'), { recursive: true });
+  const png = await sharp({ create: { width: 50, height: 50, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 0.5 } } }).png().toBuffer();
+  writeFileSync(join(root, 'images/shows/s/a.png'), png);
+  // 40 wide x 20 tall pixels tagged orientation 6 (rotate 90): displays 20 wide x 40 tall.
+  const oriented = await sharp({ create: { width: 40, height: 20, channels: 3, background: 'green' } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+  writeFileSync(join(root, 'images/shows/s/o.jpg'), oriented);
+  writeFileSync(join(root, 'images/shows/s/bad.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x01]));
+  const stale = await sharp({ create: { width: 10, height: 10, channels: 3, background: 'blue' } }).jpeg().toBuffer();
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(stale), { headers: { 'content-type': 'image/jpeg' } }));
+  t.mock.method(console, 'warn', () => {});
+
+  const p = await fetchImageDataUri('/images/shows/s/a.png', 200, { localRoot: root });
+  assert.match(p!, /^data:image\/png;base64,/);
+  const pm = await sharp(Buffer.from(p!.split(',')[1], 'base64')).metadata();
+  assert.equal(pm.format, 'png');
+  assert.equal(pm.hasAlpha, true);
+  assert.equal(pm.width, 50, 'withoutEnlargement keeps a small source at its own width');
+
+  const o = await fetchImageDataUri('/images/shows/s/o.jpg', 200, { localRoot: root });
+  const om = await sharp(Buffer.from(o!.split(',')[1], 'base64')).metadata();
+  assert.deepEqual([om.width, om.height], [20, 40], 'EXIF orientation applied');
+
+  assert.equal(fetchMock.mock.calls.length, 0);
+  const bad = await fetchImageDataUri('/images/shows/s/bad.jpg', 200, { localRoot: root });
+  assert.equal(bad, `data:image/jpeg;base64,${stale.toString('base64')}`);
   assert.equal(fetchMock.mock.calls.length, 1);
 });
