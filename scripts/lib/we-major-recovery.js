@@ -252,6 +252,21 @@ function matchRoundups(rows, shows, roundups) {
  * first-run reviews. Pure; returns candidates for a reviewed priorRuns fix, never writes.
  * @returns {Array<{showId, venue, roundupDate, impliedOpening, link}>}
  */
+// The National's stages are one house for this check: a first run declared at the Cottesloe
+// answers a round-up that says "National Theatre".
+const NT_STAGES = ['national', 'olivier', 'lyttelton', 'cottesloe', 'dorfman'];
+const sameHouse = (a, b) => {
+  const nt = v => NT_STAGES.some(x => ` ${venueNorm(v)} `.includes(` ${x} `));
+  return nt(a) && nt(b);
+};
+// Stricter than venueInText for free text: a short one-word house ("Rose", "Palace", "Savoy") counts
+// only with "Theatre" after it, so "Mama Rose" or "Buckingham Palace" is not a venue.
+const namesHouse = (venue, text) => {
+  const { main } = venueNames(venue);
+  if (!main) return false;
+  if (main.includes(' ') || main.length >= 7) return venueInText(venue, text); // "minerva", "tricycle" read as names
+  return text.includes(` ${main} theatre `) || (norm(venue) !== main && text.includes(` ${norm(venue)} `));
+};
 function findPriorRunCandidates(shows, roundups, { from = '2000-01-01', to = '2100-01-01' } = {}) {
   const { roundupTitles } = require('./wos-roundup.js');
   const { decodeHtmlEntities } = require('./text-cleaning');
@@ -273,8 +288,8 @@ function findPriorRunCandidates(shows, roundups, { from = '2000-01-01', to = '21
     const lo = addDays(s.openingDate, -PRIOR_RUN_LOOKBACK_DAYS), hi = addDays(s.openingDate, -21);
     for (const p of prepared) {
       if (p.date < lo || p.date > hi || !p.titles.includes(t)) continue;
-      const other = venues.filter(v => !venueAgrees(v, s.venue) && venueInText(v, p.head));
-      if (!other.length || other.some(v => declared.some(d => venueAgrees(d, v)))) continue;
+      const other = venues.filter(v => !venueAgrees(v, s.venue) && !sameHouse(v, s.venue) && namesHouse(v, p.head));
+      if (!other.length || other.some(v => declared.some(d => venueAgrees(d, v) || sameHouse(d, v)))) continue;
       // Venue names are matched as words, so a round-up can name several (the first run's house and
       // the transfer house it mentions): the candidate lists them all for the reviewed fix to pick.
       out.push({ showId: s.id, title: s.title, venuesNamed: other, roundupDate: p.date, impliedOpening: addDays(p.date, -1), link: p.link, rowOpening: s.openingDate, rowVenue: s.venue });

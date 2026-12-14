@@ -150,3 +150,14 @@ test('BRO-9311 review fixes: comma venues match, prior-run window stops before t
   assert.equal(roundupFetchStart([{ ...vanya, priorRuns: [{ openingDate: '2011-06-01', venue: 'Minerva Theatre' }] }], rows, '2012-09-01'), '2011-05-18');
   assert.equal(roundupFetchStart([vanya], [], '2012-09-01'), '2012-01-05', 'rows outside the run do not move it');
 });
+
+test('BRO-9311: the transfer finder ignores a character or landmark that shares a short theatre name', () => {
+  const { findPriorRunCandidates } = require('./we-major-recovery.js');
+  const gypsy = { id: 'gypsy-west-end-2015', title: 'Gypsy', venue: 'Savoy Theatre', category: 'west-end',
+    discoverySource: 'we-historical:theatricalia', openingDate: '2015-04-15' };
+  const roundup = (body) => ({ date: '2014-10-16T00:00:00', link: 'https://www.whatsonstage.com/news/x/', title: { rendered: 'Review Round-up: <i>Gypsy</i>' }, acf: { body } });
+  const rosesOnly = [gypsy, { id: 'r', title: 'Other', venue: 'Rose Theatre', category: 'west-end' }];
+  assert.equal(findPriorRunCandidates(rosesOnly, [roundup('Imelda Staunton is Mama Rose in <i>Gypsy</i>.')]).length, 0);
+  const named = findPriorRunCandidates(rosesOnly, [roundup('<i>Gypsy</i> opened at the Rose Theatre in Kingston.')]);
+  assert.deepEqual(named.map(c => c.venuesNamed), [['Rose Theatre']]);
+});
