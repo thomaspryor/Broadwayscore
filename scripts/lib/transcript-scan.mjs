@@ -207,7 +207,7 @@ function attrOf(attrs, name) {
 const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? right|screenshots?|put (?:it |this |them )?live|go live|ship (?:it|this)|looks? good|design|layout|page)\b/i;
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\d{1,6});/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
+    .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
 }
 export function ownerWakeText(r, text) {
   if (process.env.THREAD_OWNER_TEXT_DISABLED === '1') return null;

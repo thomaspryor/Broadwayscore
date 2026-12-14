@@ -155,3 +155,8 @@ test('a card tap with anything after the question keeps the whole text', () => {
   const r = ownerRecord(wake('Chose &#34;Yes, ship it&#34; on the decision card asking &#34;Does it look right?&#34; but not the footer'));
   assert.notEqual(ownerWakeText(r, r.message.content), 'Yes, ship it');
 });
+
+test('an out-of-range numeric entity in a wake does not throw', () => {
+  const r = ownerRecord(wake('Yes &#99999999; ship it'));
+  assert.match(ownerWakeText(r, r.message.content), /Yes &#99999999; ship it/);
+});

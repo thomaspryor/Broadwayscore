@@ -77,7 +77,7 @@ async function clearLabelOnlyAsk(opts, client = require('./lib/linear-client')) 
   const words = link.sanitizeAnswer(opts.text || '').replace(/\s+/g, ' ').slice(0, 200);
   const what = 'answered';
   const body = `OWNER ANSWER: ${what}${words ? ` ("${words}")` : ''}, in ${opts.via}. This closes the screenshot ask the visual gate tagged awaiting-owner (BRO-9330).`;
-  const q = `query($id: String!) { issue(id: $id) { id labels(first: 50) { nodes { id name } } comments(last: 5) { nodes { body } } } }`;
+  const q = `query($id: String!) { issue(id: $id) { id labels(first: 50) { nodes { id name } } comments(first: 50, orderBy: createdAt) { nodes { body } } } }`;
   const read = async () => { const d = await client.graphql(q, { id: opts.id }); if (!d || !d.issue) throw new Error(`${opts.id} not found`); return d.issue; };
   const issue = await read();
   if (!issue.labels.nodes.some((l) => l.name === AWAITING_OWNER_LABEL)) return { status: 'answered' };
