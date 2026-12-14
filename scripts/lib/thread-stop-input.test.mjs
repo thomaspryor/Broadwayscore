@@ -20,6 +20,8 @@ test('the turn starts at the last wake or relay, not at tool results or Stop hoo
   assert.equal(currentTurn(recs).length, 4);
   const relay = { type: 'user', message: { content: '<coordinator-relay><relay>go</relay></coordinator-relay>' } };
   assert.equal(currentTurn([wake(), text('a'), relay, text('b')]).length, 1);
+  const withShot = { type: 'user', message: { content: [{ type: 'image', source: {} }, { type: 'text', text: '<wake reason="mention"></wake>' }] } };
+  assert.equal(currentTurn([wake(), tool('mcp__hearthbot__set_thread_resolved', { resolved: true }), withShot, text('b')]).length, 1, 'a wake with a screenshot still starts a turn');
 });
 
 test('resolving the thread is SAFE TO ARCHIVE, with the posted text before it', () => {
@@ -64,6 +66,7 @@ test('adaptStopInput rewrites last_assistant_message from the transcript; the CL
     const out = JSON.parse(adaptStopInput(JSON.stringify({ transcript_path: p, last_assistant_message: '', stop_hook_active: false })));
     assert.equal(out.stop_hook_active, false);
     assert.equal(out.thread_midwork, false);
+    assert.equal(out.thread_resolved, true);
     assert.match(out.last_assistant_message, /Fixed\.\n\nSAFE TO ARCHIVE/);
     const r = spawnSync('node', [join(ROOT, 'scripts/lib/thread-stop-input.mjs')], { input: 'not json', encoding: 'utf8' });
     assert.equal(r.status, 0);

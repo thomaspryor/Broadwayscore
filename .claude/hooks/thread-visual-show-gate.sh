@@ -6,4 +6,5 @@
 command -v node >/dev/null 2>&1 || exit 0
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)" || exit 0
 [ -f "$R/scripts/lib/thread-visual-show-gate.mjs" ] || exit 0
-exec timeout 15 node "$R/scripts/lib/thread-visual-show-gate.mjs"
+T=""; command -v timeout >/dev/null 2>&1 && T="timeout 15"
+exec $T node "$R/scripts/lib/thread-visual-show-gate.mjs"

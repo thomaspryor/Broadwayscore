@@ -38,7 +38,13 @@ const userText = (r) => {
 // What starts a thread turn: a wake (owner message, timer, status) or a relay from the coordinator or another thread.
 // Stop hook feedback, system reminders and tool results are user records too, but they continue the same turn.
 const TURN_START_RE = /^\s*(?:<wake\b|<coordinator-relay\b|<session-context\b|<relay\b)/;
-export const isTurnStart = (r) => !!r && r.type === 'user' && TURN_START_RE.test(userText(r) || '');
+// Any text block counts: a wake can carry an owner's screenshot next to its text.
+export const isTurnStart = (r) => {
+  if (!r || r.type !== 'user') return false;
+  const c = r.message && r.message.content;
+  if (typeof c === 'string') return TURN_START_RE.test(c);
+  return Array.isArray(c) && c.some((b) => b && b.type === 'text' && TURN_START_RE.test(b.text || ''));
+};
 
 /** The records of the turn now ending: everything after the last wake or relay. */
 export function currentTurn(records) {
@@ -49,6 +55,11 @@ export function currentTurn(records) {
 
 /** The closing text verify-edits.sh should judge for this turn. */
 export function threadClosing(turn, lastMsg = '') {
+  return threadState(turn, lastMsg).text;
+}
+
+/** { text, resolved }: the closing and whether the thread ends this turn resolved. */
+export function threadState(turn, lastMsg = '') {
   const parts = [];
   let resolved = null; let decision = false;
   // A call that errored did nothing: a refused card was never shown, a failed resolve left the thread open.
@@ -75,13 +86,13 @@ export function threadClosing(turn, lastMsg = '') {
   if (lastMsg && lastMsg.trim() && !parts.includes(lastMsg.trim())) parts.push(lastMsg.trim());
   const text = parts.join('\n\n');
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-  if (lines.length && STATUS_RE.test(lines[lines.length - 1])) return text;
+  if (lines.length && STATUS_RE.test(lines[lines.length - 1])) return { text, resolved: !!resolved };
   // A turn that neither resolves nor asks is mid-work: no verdict line is made up. verify-edits.sh then skips the
   // status-line gates for it (thread_midwork) and the stall gates read the posted prose as it is, so "I'll keep going"
   // with nothing running to wake the thread is still WAKEPROMISE's to block.
-  if (!resolved && !decision) return text;
+  if (!resolved && !decision) return { text, resolved: false };
   const verdict = resolved ? VERDICTS.resolved : VERDICTS.decision;
-  return text ? `${text}\n\n${verdict}` : verdict;
+  return { text: text ? `${text}\n\n${verdict}` : verdict, resolved: !!resolved };
 }
 
 /** True when this turn neither closed the thread nor asked the owner (and wrote no verdict line of its own). */
@@ -103,8 +114,8 @@ export function adaptStopInput(raw) {
   const input = JSON.parse(raw);
   if (!input || !input.transcript_path) return raw;
   const turn = currentTurn(readTranscript(input.transcript_path));
-  const closing = threadClosing(turn, input.last_assistant_message || '');
-  return JSON.stringify({ ...input, last_assistant_message: closing, thread_closing_adapted: true, thread_midwork: isMidwork(closing) });
+  const { text: closing, resolved } = threadState(turn, input.last_assistant_message || '');
+  return JSON.stringify({ ...input, last_assistant_message: closing, thread_closing_adapted: true, thread_midwork: isMidwork(closing), thread_resolved: resolved });
 }
 
 if (isMainModule(import.meta.url)) {

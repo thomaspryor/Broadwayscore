@@ -19,6 +19,7 @@
  */
 import { mkdirSync, appendFileSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { ledgerPath } from './lib/thread-visual-show-gate.mjs';
 
@@ -49,6 +50,7 @@ export function validate(a) {
 
 export function record(row, env = process.env) {
   const p = ledgerPath(env);
+  if (!env.CLAUDE_CODE_SESSION_ID) console.error('visual-compare: CLAUDE_CODE_SESSION_ID is not set, so the thread gate cannot tie this record to your session.');
   mkdirSync(dirname(p), { recursive: true });
   appendFileSync(p, JSON.stringify({ at: new Date().toISOString(), session: env.CLAUDE_CODE_SESSION_ID || '', ...row }) + '\n');
   return p;
@@ -61,7 +63,7 @@ async function shoot(page, target, selector, width, full) {
   } else {
     const abs = resolve(target);
     if (!existsSync(abs)) throw new Error(`no such file: ${abs}`);
-    if (/\.html?$/i.test(abs)) await page.goto('file://' + abs, { waitUntil: 'load' });
+    if (/\.html?$/i.test(abs)) await page.goto(pathToFileURL(abs).href, { waitUntil: 'load' });
     else return { buf: readFileSync(abs), fit: true }; // already an image: shown at the column's phone width
   }
   if (selector) {
@@ -78,7 +80,7 @@ async function main() {
   const bad = validate(a);
   if (bad) { console.error(`visual-compare: ${bad}`); process.exit(1); }
   if (a.waive !== undefined) {
-    const files = String(a.for).split(',').map((s) => resolve(s.trim())).filter(Boolean);
+    const files = String(a.for).split(',').map((s) => s.trim()).filter(Boolean).map((s) => resolve(s));
     const p = record({ kind: 'waiver', reason: a.waive.trim(), for: files });
     console.log(`Waiver recorded in ${p}. An independent review is still required before showing the owner.`);
     return;

@@ -14,7 +14,7 @@ if [ "${CLAUDE_CODE_ENTRYPOINT:-}" = remote_projects ] && [ "${THREAD_FULL_STOP_
   # A mid-work turn (no resolve, no decision card) has no closing verdict to check; the stall gates still judge its prose.
   [ "$(printf '%s' "$input" | jq -r '.thread_midwork // false' 2>/dev/null)" = true ] && export SESSION_STATUS_GATE_DISABLE=1
   # The thread was resolved before Stop ran, so a block must say to reopen it (the coordinator reads resolved as done).
-  case "$(printf '%s' "$input" | jq -r '.last_assistant_message // ""' 2>/dev/null | tail -n 1)" in "SAFE TO ARCHIVE — thread resolved"*) _ve_thread_resolved=1 ;; esac
+  [ "$(printf '%s' "$input" | jq -r '.thread_resolved // false' 2>/dev/null)" = true ] && _ve_thread_resolved=1
 fi
 _ve_thread_note() {
   [ "$1" = "2" ] && [ -n "${_ve_thread_resolved:-}" ] && printf '%s\n' "PROJECT THREAD (BRO-9346): you resolved this thread before these checks passed. Reopen it now (set_thread_resolved resolved=false), do the step above, then resolve it again. Do not tell the owner it is done until then." >&2

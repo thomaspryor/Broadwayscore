@@ -16,7 +16,7 @@
  */
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { isMainModule } from './is-main-module.mjs';
 
 export const IMAGE_RE = /\.(?:png|jpe?g|webp|gif)$/i;
@@ -42,10 +42,10 @@ export function readLedger(sessions, env = process.env) {
 export function shownVisuals(toolInput) {
   const files = new Set(); let frame = false;
   for (const o of (toolInput && toolInput.attached_outputs) || []) {
-    if (o && o.kind === 'file' && IMAGE_RE.test(String(o.ref || ''))) files.add(o.ref);
+    if (o && o.kind === 'file' && IMAGE_RE.test(String(o.ref || ''))) files.add(resolve(o.ref)); // visual-compare.mjs records resolved paths
     if (o && o.kind === 'frame') frame = true;
   }
-  for (const m of String((toolInput && toolInput.text) || '').matchAll(IMAGE_IN_TEXT_RE)) files.add(m[1]);
+  for (const m of String((toolInput && toolInput.text) || '').matchAll(IMAGE_IN_TEXT_RE)) files.add(resolve(m[1]));
   return { files: [...files], frame };
 }
 
@@ -120,6 +120,6 @@ if (isMainModule(import.meta.url)) {
     const sessions = [input.session_id, process.env.CLAUDE_CODE_SESSION_ID];
     const why = verdict({ toolInput: input.tool_input || {}, records: readTranscript(input.transcript_path), ledger: readLedger(sessions) });
     if (why) { process.stderr.write(`BLOCKED (thread visual-show gate, BRO-9346): ${why}\n`); process.exit(2); }
-  } catch { /* fail open */ }
+  } catch (e) { process.stderr.write(`thread-visual-show-gate: skipped (${e.message})\n`); /* fail open */ }
   process.exit(0);
 }
