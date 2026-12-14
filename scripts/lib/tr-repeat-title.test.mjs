@@ -44,3 +44,20 @@ test('BRO-9310: a repeated-word title named only at the tail is another review',
   const tail = 'The production at the Almeida is a quiet chamber piece; the cast and the director keep it moving with real love. ' + 'It runs long and the second act sags badly. '.repeat(6) + 'Not since Love, Love, Love has a family drama hit this hard.';
   assert.deepEqual(filterByTitle([{ fullText: tail }], 'Love, Love, Love'), []);
 });
+
+test('BRO-9310: short repeated titles and partial repeats (review panel)', () => {
+  // Short words: every check must still demand the whole title.
+  const goStray = 'Let us go to the Almeida, where the production and cast go far; go see it on stage.';
+  assert.equal(mentionsTitle(goStray, 'Go, Go, Go'), false);
+  assert.equal(checkWrongShowMentionGuard({ title: 'Go, Go, Go' }, goStray).fails, true);
+  assert.deepEqual(filterByTitle([{ fullText: goStray }], 'Go, Go, Go'), []);
+  const goReal = 'Go, Go, Go opens at the Bush; the production and cast are lively on stage.';
+  assert.equal(checkWrongShowMentionGuard({ title: 'Go, Go, Go' }, goReal).fails, false);
+  // Partial repeat: "Tina ... Turner" with no "musical" still counts (3 of 4 title words).
+  assert.equal(mentionsTitle('Tina returns to the Aldwych; the Turner songs carry the production.', 'Tina: The Tina Turner Musical'), true);
+  // Diacritics fold on both sides.
+  assert.equal(mentionsTitle('Cafe Cafe opens at the Gate; the cast shine.', 'Café, Café'), true);
+  // Back-to-back whole titles count twice.
+  const { computeMentionCounts } = require('./tr-wrongshow-guard.js');
+  assert.equal(computeMentionCounts(show, 'Love, Love, Love. Love, Love, Love.').mentions, 2);
+});

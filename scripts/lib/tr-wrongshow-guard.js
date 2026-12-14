@@ -44,11 +44,11 @@ function computeMentionCounts(show, fullText) {
 
   // BRO-9310: a title that repeats a word ("Love, Love, Love") counted any
   // "love" as a title mention. Count only the whole title, punctuation ignored.
-  if (new Set(showWords).size === 1 && showWords.length > 1) {
-    const norm = (x) => ` ${String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
-    const hay = norm(reviewLower);
+  // coreWords has no length floor, so "Go, Go, Go" is caught as well.
+  if (new Set(coreWords).size === 1 && coreWords.length > 1) {
+    const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const phrase = norm(title);
-    const n = phrase.trim() ? hay.split(phrase).length - 1 : 0;
+    const n = phrase ? (` ${norm(reviewLower)} `.match(new RegExp(`(?<= )${phrase}(?= )`, 'g')) || []).length : 0;
     return { mentions: n, minMentions: 1, showWords, coreWords };
   }
   const mentions = Math.max(titleMentions, wordMentions, coreMentions);

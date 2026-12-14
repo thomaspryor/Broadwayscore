@@ -404,13 +404,12 @@ function filterByTitle(allReviews, showTitle) {
   // Strategy: exact phrase match OR significant-word overlap with theatre context.
   const titleEscaped = titleLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const titleRegex = new RegExp(`\\b${titleEscaped}\\b`, 'gi');
-  let significantWords = titleLower.split(/\s+/)
+  const significantWords = titleLower.split(/\s+/)
     .map(w => w.replace(/[^a-z0-9]/g, ''))
     .filter(w => w.length > 3 && !['the', 'and', 'for', 'from', 'with'].includes(w));
-  const repeatsWord = new Set(significantWords).size === 1 && significantWords.length > 1;
-  // Other repeated words ("Tina: The Tina Turner Musical") count once each.
-  if (!repeatsWord) significantWords = [...new Set(significantWords)];
-  const titlePhrase = titleLower.replace(/[^a-z0-9]+/g, ' ').trim();
+  // Repeat check has no length floor, so "Go, Go, Go" is caught too.
+  const repeatsWord = isRepeatedWordTitle(showTitle);
+  const titlePhrase = foldTitleText(showTitle).replace(/[^a-z0-9]+/g, ' ').trim();
 
   const matched = allReviews.filter(r => {
     const textLower = r.fullText.toLowerCase();
@@ -427,7 +426,7 @@ function filterByTitle(allReviews, showTitle) {
     // BRO-9310: a title that repeats a word ("Love, Love, Love") would pass
     // Path 2 on any single "love"; it needs the whole title, punctuation ignored.
     if (repeatsWord) {
-      const hay = ` ${textLower.replace(/[^a-z0-9]+/g, ' ')} `;
+      const hay = ` ${foldTitleText(textLower).replace(/[^a-z0-9]+/g, ' ')} `;
       const at = hay.indexOf(` ${titlePhrase} `);
       // Same tail rule as Path 2: a title only in the last 30% is another review's comparison.
       if (at < 0 || at > hay.length * 0.7) return false;
@@ -593,19 +592,24 @@ const isHeadlineish = (l) => l.length <= 60 && !/[.!?"”]$/.test(l);
 // real reviews. The cut at the next date/caption already bounds each review to
 // one piece, so a mention of the title anywhere in it is the signal.
 const TITLE_STOP = new Set(['the', 'and', 'for', 'from', 'with', 'a', 'an', 'at', 'in', 'on', 'of', 'to']);
+const foldTitleText = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// A title that is one word said more than once ("Love, Love, Love", "Go Go Go").
+// No length floor: every title check must agree on which titles these are.
+function isRepeatedWordTitle(showTitle) {
+  const words = foldTitleText(showTitle).split(/[^a-z0-9]+/).filter(w => w && !TITLE_STOP.has(w));
+  return words.length > 1 && new Set(words).size === 1;
+}
 function mentionsTitle(fullText, showTitle) {
-  const text = fullText.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-  const words = showTitle.toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !TITLE_STOP.has(w));
+  const text = foldTitleText(fullText).replace(/[^a-z0-9]+/g, ' ');
+  const words = foldTitleText(showTitle).split(/[^a-z0-9]+/).filter(w => w && !TITLE_STOP.has(w));
   if (!words.length) return false;
   // BRO-9310: a title that is one word repeated ("Love, Love, Love", "Brace
   // Brace") passed the 70%-of-words rule on any single "love", so a 2012 issue
   // gave Love, Love, Love 23 reviews of other shows. Require the whole title.
-  // Other repeats ("Tina: The Tina Turner Musical") count each word once.
-  if (new Set(words).size === 1 && words.length > 1) {
-    const phrase = showTitle.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (isRepeatedWordTitle(showTitle)) {
+    const phrase = foldTitleText(showTitle).replace(/[^a-z0-9]+/g, ' ').trim();
     return ` ${text} `.includes(` ${phrase} `);
   }
-  if (new Set(words).size < words.length) return mentionsTitle(fullText, [...new Set(words)].join(' '));
   const count = (w) => (text.match(new RegExp(`\\b${w}\\b`, 'g')) || []).length;
   if (words.length === 1) {
     const w = words[0];
@@ -1011,6 +1015,7 @@ function skeletonKeepLines(lines, title, { maxHits = 8, radius = 110 } = {}) {
 
 module.exports = {
   keepMainCluster,
+  isRepeatedWordTitle,
   filterByTitle,
   countReviewHeaders,
   skeletonKeepLines,
