@@ -366,3 +366,16 @@ test('unavailableReasons folds keys past the cap into other', () => {
   assert.equal(bs.ARCHIVE.unavailableReasons.other, 5);
   assert.equal(bs.ARCHIVE.unavailableReasons.weird_error_3, 2);
 });
+
+test('busy keys are never folded into other, and prototype names are plain keys', () => {
+  const bs = {};
+  for (let i = 0; i < 25; i++) N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: `archive_unavailable: weird error ${i}` });
+  for (let i = 0; i < 8; i++) N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: rate_limited: web.archive.org' });
+  N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: CDX HTTP 429' });
+  assert.equal(bs.ARCHIVE.unavailableReasons.rate_limited, 8);
+  assert.equal(bs.ARCHIVE.unavailableReasons.cdx_http_429, 1);
+  assert.equal(N.archiveBusyShare({ byStrategy: bs }).busy, 9);
+  const b2 = {};
+  N.bumpStrategyOutcome(b2, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: constructor' });
+  assert.equal(b2.ARCHIVE.unavailableReasons.constructor, 1);
+});

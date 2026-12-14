@@ -606,6 +606,7 @@ function outletFloorLine(f) {
  */
 const MAX_UNAVAILABLE_KEYS = 20;
 const ARCHIVE_BUSY_HTTP_RE = /^(cdx_)?http_(429|503)$/;
+const isArchiveBusyKey = (k) => k === 'rate_limited' || ARCHIVE_BUSY_HTTP_RE.test(k);
 
 function archiveUnavailableSubtype(reason) {
   const parts = String(reason || '').split(':').map((x) => x.trim());
@@ -632,8 +633,10 @@ function bumpStrategyOutcome(byStrategy, strategy, extra = {}) {
   if (sub) {
     b.unavailableReasons = b.unavailableReasons || {};
     // Free-text errors must not grow the published row without bound.
-    if (!(sub in b.unavailableReasons) && Object.keys(b.unavailableReasons).length >= MAX_UNAVAILABLE_KEYS) sub = 'other';
-    b.unavailableReasons[sub] = (b.unavailableReasons[sub] || 0) + 1;
+    // Busy keys are never folded: archiveBusyShare reads them by name.
+    const has = (k) => Object.prototype.hasOwnProperty.call(b.unavailableReasons, k);
+    if (!has(sub) && !isArchiveBusyKey(sub) && Object.keys(b.unavailableReasons).length >= MAX_UNAVAILABLE_KEYS) sub = 'other';
+    b.unavailableReasons[sub] = (has(sub) ? b.unavailableReasons[sub] : 0) + 1;
   }
   return b;
 }
@@ -650,7 +653,7 @@ function archiveBusyShare(row) {
   // (CDX HTTP 429 alone is ~450 past attempts). Counting only rate_limited would
   // let raw overload pass the goal.
   const busy = Object.entries(a.unavailableReasons)
-    .filter(([k]) => k === 'rate_limited' || ARCHIVE_BUSY_HTTP_RE.test(k))
+    .filter(([k]) => isArchiveBusyKey(k))
     .reduce((n, [, v]) => n + (v || 0), 0);
   return { attempted: a.attempted, busy, share: busy / a.attempted };
 }

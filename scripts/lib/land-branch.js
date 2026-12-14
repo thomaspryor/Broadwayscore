@@ -686,6 +686,9 @@ function defaultChecks({ cwd, changedFiles, interveningTests = [], recheckScope 
     // consulted; failing closed keeps the dependency rule (node built-ins +
     // sibling libs only — no executor world pulled into a hand landing).
     isSafeCheckCommand: () => false,
+    // BRO-9244: live-world verify-* probes are collected by no runner (CI
+    // included) and may fail by design until their data exists.
+    skipTestFile: require('./unit-test-collection.js').isLiveWorldProbe,
     tier: 3,
     buildCheck: process.env.LAND_SKIP_BUILD !== '1' && (!small || recheckScope.build),
     prepareFrom: repoDir,

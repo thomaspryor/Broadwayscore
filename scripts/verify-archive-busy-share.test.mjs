@@ -27,11 +27,16 @@ const LEDGER = process.env.ARCHIVE_BUSY_LEDGER || path.join(HERE, '..', 'data', 
 const MAX_SHARE = 0.20;
 // A thin night (e.g. 1 busy of 3) proves nothing either way.
 const MIN_ATTEMPTS = 20;
-// The hosted recheck runs daily; an old row means tonight's evidence is missing.
-const MAX_AGE_HOURS = Number(process.env.ARCHIVE_BUSY_MAX_AGE_HOURS || 48);
+// The hosted recheck runs daily; a row older than ~1 day + cron slack means last
+// night's evidence is missing, and yesterday's pass must not stand in for it.
+const MAX_AGE_HOURS = Number(process.env.ARCHIVE_BUSY_MAX_AGE_HOURS || 30);
 
 test('nightly ARCHIVE busy share is under 20%', () => {
-  const rows = fs.readFileSync(LEDGER, 'utf8').split('\n').filter(Boolean)
+  const lines = fs.readFileSync(LEDGER, 'utf8').split('\n').filter((l) => l.trim());
+  // A torn or corrupt recent line could be tonight's row: refuse to judge past it.
+  const bad = lines.slice(-5).filter((l) => { try { JSON.parse(l); return false; } catch { return true; } });
+  assert.equal(bad.length, 0, `unreadable line(s) among the last 5 of ${LEDGER}: ${bad.map((l) => l.slice(0, 60)).join(' | ')}`);
+  const rows = lines
     .map((l) => { try { return JSON.parse(l); } catch { return null; } })
     // Scheduled nightlies only: a manual run in quiet hours must not stand in for one.
     .filter((r) => r && String(r.runId || '').startsWith('nightly-') && r.trigger === 'scheduled')
@@ -41,6 +46,7 @@ test('nightly ARCHIVE busy share is under 20%', () => {
   const r = rows[rows.length - 1];
   assert.ok(r, `no scheduled nightly row in ${LEDGER}`);
   const ageH = (Date.now() - Date.parse(r.ts)) / 3600e3;
+  assert.ok(Number.isFinite(ageH) && ageH >= -2, `${r.runId}: newest scheduled nightly has a bad or future timestamp (${r.ts})`);
   assert.ok(ageH <= MAX_AGE_HOURS, `${r.runId}: newest scheduled nightly is ${Math.round(ageH)}h old (needs <= ${MAX_AGE_HOURS}h)`);
   assert.equal(r.status, 'ran', `${r.runId}: newest scheduled nightly did not run (status ${r.status})`);
   const m = archiveBusyShare(r);

@@ -756,3 +756,15 @@ test('checksEnv drops a proxy URL that carries credentials (BRO-5661)', () => {
   assert.equal(e.https_proxy, 'http://h:1');
   assert.equal(e.NO_PROXY, 'localhost,.local');
 });
+
+// BRO-9244: a live-world probe (top-level scripts/verify-*, not OPT_IN) is never
+// a landing check, on either route; an OPT_IN verify test and a normal test are.
+test('decideChecks skips live-world verify-* probes when land injects the predicate, keeps OPT_IN and normal tests', () => {
+  const exists = present('scripts/verify-foo.test.mjs', 'scripts/verify-bar.test.mjs', 'scripts/verify-feedback-requests-live.test.mjs', 'scripts/plain.test.mjs');
+  const changed = ['scripts/verify-foo.test.mjs', 'scripts/verify-bar.js', 'scripts/verify-feedback-requests-live.test.mjs', 'scripts/plain.test.mjs'];
+  const { isLiveWorldProbe } = require('./unit-test-collection.js');
+  const col = decideChecks(changed, exists, { skipTestFile: isLiveWorldProbe }).find((c) => c.name === 'colocated-tests');
+  assert.deepEqual(col.argv.slice(3), ['scripts/plain.test.mjs', 'scripts/verify-feedback-requests-live.test.mjs']);
+  // No predicate injected: unchanged behaviour (every changed test runs).
+  assert.equal(decideChecks(changed, exists).find((c) => c.name === 'colocated-tests').argv.length, 3 + 4);
+});
