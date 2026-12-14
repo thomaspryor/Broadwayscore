@@ -53602,13 +53602,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-14T16:26:39.495Z",
+      "lastSeen": "2026-12-14T16:44:00.834Z",
       "lastNotifiedAt": "2026-12-14T02:58:06.377Z",
       "lastSurfacedAt": "2026-12-14T02:58:06.377Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 26
+      "silentRefires": 23
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -60003,7 +60003,7 @@
       "resolvedAt": "2026-12-14T15:49:52.346Z"
     },
     "land:land/bro-9301-fix-held": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9301-fix-held",
       "firstSeen": "2026-12-14T14:54:08.795Z",
@@ -60013,7 +60013,8 @@
       "lastSurfacedAt": "2026-12-14T14:54:08.795Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T16:44:00.690Z"
     },
     "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#c9bfc9dc88": {
       "status": "open",
@@ -60021,13 +60022,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T16:26:39.527Z",
+      "lastSeen": "2026-12-14T16:44:00.871Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 4
     },
     "land:land/bro-9300-og-local-read": {
       "status": "open",
