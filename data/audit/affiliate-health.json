@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-11",
+  "asOf": "2026-12-12",
   "shadow": false,
   "checks": [
     {
@@ -42,39 +42,39 @@
       "key": "affiliate:zero-conversions",
       "label": "7-day zero-conversion ceiling",
       "verdict": "pass",
-      "reason": "21 conversions in trailing 7d"
+      "reason": "22 conversions in trailing 7d"
     },
     {
       "key": "affiliate:click-flow-collapse",
       "label": "Site ticket-click flow",
       "verdict": "pass",
-      "reason": "889/901 = 99% of peak, above the 20% floor"
+      "reason": "878/901 = 97% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:impact-click-collapse",
       "label": "Impact click ingestion",
       "verdict": "pass",
-      "reason": "1633/2141 = 76% of peak, above the 20% floor"
+      "reason": "1584/2141 = 74% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:handoff-break",
       "label": "Click → Impact handoff",
       "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 91% over 3d"
+      "reason": "Impact/PostHog click ratio 121% over 3d"
     },
     {
       "key": "affiliate:bot-divergence",
       "label": "Bot click divergence",
       "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 0.9x over 3d"
+      "reason": "Impact/PostHog click ratio 1.2x over 3d"
     },
     {
       "key": "affiliate:payout-anomaly",
       "label": "Payout economics",
       "verdict": "pass",
-      "reason": "take-rate 3.70%, 0 zero-payout; 1 promo-code order(s) at $0 by contract, not counted"
+      "reason": "take-rate 3.39%, 0 zero-payout; 1 promo-code order(s) at $0 by contract, not counted"
     }
   ],
   "failingCount": 0,
-  "updatedAt": "2026-12-13T15:57:36.537Z"
+  "updatedAt": "2026-12-14T17:22:02.309Z"
 }
