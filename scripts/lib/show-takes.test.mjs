@@ -117,3 +117,15 @@ test('cleanup pass rewrites unclear lines, drops unsupported ones, and keeps a r
   assert.equal(out.gripes[0].support, 5);
   assert.ok(T.buildCleanupPrompt({ title: 'X', res, items }).includes('3. [gripes] "Seat issues"'));
 });
+
+test('bare one-word lines and gripes that do not say what was wrong are dropped (Spring Awakening, 2026-12-14)', () => {
+  const corpus = 'I saw Raúl Esparza. the direction was odd';
+  assert.equal(T.vagueProblem('Direction', 'gripes', corpus), 'one bare word');
+  assert.equal(T.vagueProblem('Sound and acoustics', 'gripes', corpus), 'says nothing about what was wrong');
+  assert.equal(T.vagueProblem('Distracting set design', 'gripes', corpus), null);
+  assert.equal(T.vagueProblem('Cast and vocals', 'loved', corpus), null);
+  assert.equal(T.vagueProblem('Esparza', 'loved', corpus), null);
+  const res = { loved: [], gripes: [{ phrase: 'Direction', support: 5, who: [0] }, { phrase: 'Muddy sound mix', support: 5, who: [0] }], split: [], dropped: [] };
+  const out = T.applyCleanup(res, { lines: [{ n: 1, verdict: 'keep' }, { n: 2, verdict: 'keep' }] }, [{ text: corpus }]);
+  assert.deepEqual(out.gripes.map(r => r.phrase), ['Muddy sound mix']);
+});

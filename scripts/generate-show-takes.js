@@ -78,13 +78,13 @@ function audienceItems(showId, dir) {
 
 const usage = { calls: 0, inTok: 0, outTok: 0 };
 
-async function callModel(model, prompt) {
+async function callModel(model, prompt, effort = 'low') {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error('OPENAI_API_KEY not set');
   usage.calls++;
   const r = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, input: prompt, text: { format: { type: 'json_object' } }, reasoning: { effort: 'low' } }),
+    body: JSON.stringify({ model, input: prompt, text: { format: { type: 'json_object' } }, reasoning: { effort } }),
     signal: AbortSignal.timeout(180000),
   });
   const j = await r.json();
@@ -104,7 +104,7 @@ async function generate(kind, { title, good, items }) {
   }
   let res = T.applyRules(answer, { kind, good, items, min, cap: false });
   if (res.loved.length + res.gripes.length + res.split.length) {
-    try { res = T.applyCleanup(res, await callModel(SHOW_TAKES_MODEL, T.buildCleanupPrompt({ title, res, items })), items); } catch (e) {
+    try { res = T.applyCleanup(res, await callModel(SHOW_TAKES_MODEL, T.buildCleanupPrompt({ title, res, items }), 'medium'), items); } catch (e) {
       console.warn(`  cleanup skipped: ${e.message.slice(0, 160)}`); // the rule-checked lines still stand
     }
   }

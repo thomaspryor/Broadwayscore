@@ -99,6 +99,25 @@ function sentenceCase(p, corpus = '') {
   }).join(' ');
 }
 
+const GENERIC = new Set(('story plot book script writing score music songs song lyrics vocals singing voices voice cast acting performance '
+  + 'performances staging direction director set sets design costumes lighting sound acoustics choreography dancing dance effects '
+  + 'production show experience atmosphere issues issue problems problem seats seating view theater theatre venue pacing length '
+  + 'humor humour comedy tone ending message themes theme characters energy orchestra band ensemble').split(' '));
+
+/**
+ * Owner 2026-12-14 ("Dirt and dog staging", then "Direction"): a line has to tell a newcomer
+ * something. One bare word is not enough unless it is a name, and a gripe made only of
+ * generic words ("Direction", "Sound and acoustics") does not say what was wrong.
+ */
+function vagueProblem(phrase, side, corpus = '') {
+  const words = phrase.split(/\s+/).filter(Boolean);
+  const isName = w => /^[A-Z]/.test(w) && new RegExp(`[a-z,] ${w.replace(/[^\w'’]/g, '')}\\b`).test(corpus);
+  if (words.length === 1 && !isName(words[0])) return 'one bare word';
+  const content = words.map(w => w.toLowerCase().replace(/[^a-z'’-]/g, '')).filter(w => w && !STOP.has(w));
+  if (side !== 'loved' && content.length && content.every(w => GENERIC.has(w)) && !words.some((w, i) => i > 0 && /^[A-Z]/.test(w))) return 'says nothing about what was wrong';
+  return null;
+}
+
 function phraseProblems(p) {
   const out = [];
   const words = p.split(/\s+/).filter(Boolean).length;
@@ -175,6 +194,7 @@ For each line decide:
 - "keep" if a reader who has NOT seen the show understands exactly what it means, it names one thing, and it says what was good or bad.
 - "rewrite" with a better "phrase" if the point is real but the wording is unclear, vague ("Seat issues", "Story"), joins two different things with "and"/"or", or is insider shorthand. Use only what the quotes say.
 - "drop" if the quotes do not really support it.
+A gripe or split must say WHAT was wrong or disputed: "Muddy sound mix", not "Sound"; "Cast crawling like dogs", not "Direction". A single bare word is never enough unless it is a person's name.
 ${PHRASE_RULES}
 Return JSON only: {"lines": [{"n": 1, "verdict": "keep"}, {"n": 2, "verdict": "rewrite", "phrase": "..."}, ...]}
 
@@ -203,6 +223,8 @@ function applyCleanup(res, answer, items) {
       const next = sentenceCase(cleanPhrase(v.phrase), corpus);
       if (!phraseProblems(next).length) phrase = next;
     }
+    const vague = vagueProblem(phrase, row.side, corpus);
+    if (vague) { out.dropped.push({ side: row.side, phrase, support: row.who.length, why: `cleanup: ${vague}` }); continue; }
     if (row.side === 'split') out.split.push({ ...src, topic: phrase });
     else out[row.side].push({ ...src, phrase });
   }
@@ -215,8 +237,8 @@ function isRealSplit(a, b, min) {
   return a >= min && b >= min && lo * 3 >= (a + b);
 }
 
-/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. */
-const RULES_VERSION = 3;
+/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. */
+const RULES_VERSION = 4;
 
 /** Whether a stored list is due for a redo. prev: the stored list (or undefined). */
 function isDue(kind, prev, cur, now = new Date()) {
@@ -233,4 +255,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem };
