@@ -60065,13 +60065,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T23:15:07.338Z",
+      "lastSeen": "2026-12-14T23:30:50.478Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 23
+      "silentRefires": 24
     },
     "land:land/bro-9300-og-local-read": {
       "status": "resolved",
@@ -60444,6 +60444,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-14T22:47:40.664Z"
+    },
+    "land:land/bro-9171-money-email": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: merged-tree-tests red on land/bro-9171-money-email",
+      "firstSeen": "2026-12-14T23:30:50.377Z",
+      "incidentOpenedAt": "2026-12-14T23:30:50.377Z",
+      "lastSeen": "2026-12-14T23:30:50.377Z",
+      "lastNotifiedAt": "2026-12-14T23:30:50.377Z",
+      "lastSurfacedAt": "2026-12-14T23:30:50.377Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
