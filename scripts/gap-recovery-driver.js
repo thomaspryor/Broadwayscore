@@ -208,6 +208,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       reviewKey, filePath, showId: row.showId, file: row.file, outletId: review.outletId || row.outletId,
       outlet: review.outlet, criticName: review.criticName, source: review.source, url: review.url || null,
       gapClass: row.gapClass, subclass: row.subclass, recency: row.recency, contentTier: review.contentTier || null,
+      exclusionRule: row.exclusionRule ?? null, onSite: row.onSite ?? null, ownerSkip: row.ownerSkip ?? null, // BRO-9329: gap-terminal owner batch
       showDate: (show && (show.openingDate || show.previewsStartDate)) || null,
       firstSeenMs: Date.parse(review.firstSeenAt || '') || null, // BRO-8529 intake lane (gap-plan-order.intakeFirst)
       tier: (outlets[review.outletId || row.outletId] && outlets[review.outletId || row.outletId].tier) || null,

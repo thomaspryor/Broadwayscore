@@ -1,0 +1,53 @@
+// BRO-9329: published-review-index decides whether a review-text file IS the published review (a real gap)
+// or its review is already on the site under another file (not a gap). Requires the real functions.
+import { test } from 'node:test';
+import assert from 'node:assert';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const P = require('./published-review-index.js');
+const GT = require('./gap-terminal.js');
+
+const idx = P.buildPublishedIndex([
+  { showId: 'wolf-hall-parts-one-and-two-2015', outletId: 'vulture', criticName: 'Jesse Green', url: 'https://www.vulture.com/2015/04/wolf-hall.html' },
+  { showId: 'suffs-2024', outletId: 'usatoday', criticName: 'Patrick Ryan', url: 'https://www.usatoday.com/suffs' },
+  { showId: 'suffs-2024', outletId: 'nytimes', criticName: 'Jesse Green', url: 'https://www.nytimes.com/suffs' },
+  { showId: 'x-2026', outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/x' },
+]);
+const st = (showId, r) => P.publishedStatus(idx, showId, r);
+
+test('the published file itself is "published" (its missing text is a real gap)', () => {
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/x' }).status, 'published');
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: null }).status, 'published');
+});
+
+test('owner-batch misattributions (2026-12-13) are superseded', () => {
+  assert.deepEqual(st('wolf-hall-parts-one-and-two-2015', { outletId: 'guardian', criticName: 'Jesse Green', url: null }), { status: 'superseded', how: 'critic_under_other_outlet' });
+  assert.equal(st('suffs-2024', { outletId: 'usatoday', criticName: 'Charles Isherwood' }).status, 'absent', 'a different named critic at the same outlet is a possible second review: stays');
+});
+
+test('unnamed stub, byline spelling variant, other file, same url', () => {
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Unknown' }).how, 'unknown_beside_published');
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantly' }).how, 'critic_spelling_variant');
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/other' }).how, 'same_critic_other_file');
+  assert.equal(st('x-2026', { outletId: 'nyt-blog', criticName: 'Someone Else', url: 'https://www.nytimes.com/x' }).how, 'same_url');
+  assert.equal(st('no-reviews-show', { outletId: 'nytimes', criticName: 'Ben Brantley' }).status, 'absent');
+  assert.equal(st('x-2026', { outletId: 'guardian', criticName: 'Unknown' }).status, 'absent');
+});
+
+test('owner batch skip: only on-site or no-score-yet reviews are askable', () => {
+  assert.equal(P.ownerBatchSkipReason({ onSite: 'published', exclusionRule: 'rejectionReason' }), null);
+  assert.equal(P.ownerBatchSkipReason({ onSite: 'absent', exclusionRule: null, hasScore: false }), null);
+  assert.equal(P.ownerBatchSkipReason({ onSite: 'absent', exclusionRule: 'noTextOrScoreSignal' }), null);
+  assert.equal(P.ownerBatchSkipReason({ onSite: 'absent', exclusionRule: 'unverifiableWebSearchRow' }), 'off_site:unverifiableWebSearchRow');
+  assert.equal(P.ownerBatchSkipReason({ onSite: 'absent', exclusionRule: null, hasScore: true }), 'off_site:scored_but_unpublished');
+  assert.equal(P.ownerBatchSkipReason({ onSite: 'superseded', exclusionRule: null }), 'off_site:superseded_by_published');
+  assert.equal(P.ownerBatchSkipReason({ exclusionRule: 'x' }), null, 'older plan rows without onSite stay askable');
+});
+
+test('groupTerminalCandidates never puts an ownerSkip row in the owner batch', () => {
+  const row = { reviewKey: '13-2008/broadway-space--ben-brantley.json', recency: 'historic', strategy: null, skipped: [], gapClass: 'NO_URL', subclass: 'BARE', outletId: 'nytimes', ownerSkip: 'off_site:rejectionReason' };
+  const g = GT.groupTerminalCandidates([row], new Map(), {});
+  assert.equal(Object.values(g.owner).flat().length, 0);
+  assert.equal(g.open['off_site:rejectionReason'], 1);
+});

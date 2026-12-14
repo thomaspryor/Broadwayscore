@@ -27,7 +27,8 @@ function makeCorpus() {
   w('show-a/guardian--a.json', review());
   w('show-a/guardian--b.json', review({ contentTier: 'truncated', truncationSignals: ['no_ending_punctuation'], fullText: BODY + ' • At the Almeida, London, until 7 June' }));
   w('show-a/standard--c.json', review({ outletId: 'standard', contentTier: 'stub', fullText: '', incompleteReason: 'thestage-browser-recovery: No article body element found' }));
-  w('show-a/standard--d.json', review({ outletId: 'standard', duplicateOf: 'x.json', contentTier: 'truncated' }));
+  // duplicateOf a file that exists (explainExclusion keeps a copy whose original is missing)
+  w('show-a/standard--d.json', review({ outletId: 'standard', duplicateOf: 'guardian--a.json', contentTier: 'truncated' }));
   w('show-a/_blocklist.json', { urls: [] });
   w('show-b/timeout--e.json', review({ outletId: 'timeout', contentTier: 'stub', fullText: '', url: null }));
   w('__test-holding/guardian--z.json', review({ contentTier: 'truncated' }));
@@ -125,7 +126,7 @@ test('the enum covers what classifyIncompleteReason can write', () => {
   }
 });
 
-test('a rejected non-review beside a complete same-outlet review is not a gap; alone it stays open (BRO-8092)', () => {
+test('a rejected non-review is not a gap; a garbage_text or invalid-tier body stays open (BRO-8092, BRO-9329)', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gapmetric-rnr-'));
   const w = (rel, obj) => {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
@@ -150,13 +151,42 @@ test('a rejected non-review beside a complete same-outlet review is not a gap; a
   // invalid tier from a garbage fetch, no not_a_review verdict: stays a gap (review finding)
   w('show-a/variety--invalid.json', review({ outletId: 'variety', criticName: 'I', url: 'https://variety.com/shop/inv-2/', contentTier: 'invalid', fullText: '' }));
   const by = Object.fromEntries(scanCorpus({ dir, shows, nowMs: NOW }).rows.map((r) => [r.file, r]));
-  assert.equal(by['variety--anna-tingley.json'].gapClass, 'EXCLUDED');
-  assert.equal(by['variety--anna-tingley.json'].subclass, 'rejected_non_review_beside_complete');
-  assert.equal(by['variety--anna-tingley.json'].open, false);
+  // BRO-9329: an off-site ensemble not_a_review verdict is the rebuild's exclusion (explainExclusion
+  // rejectionReason); a recovered text does not lift it, so it is not a gap with or without a sibling.
+  for (const f of ['variety--anna-tingley.json', 'financialtimes--sarah-hemming.json', 'guardian--y.json', 'nypost--johnny-oleksinski.json']) {
+    assert.equal(by[f].gapClass, 'EXCLUDED', f);
+    assert.equal(by[f].subclass, 'rejectionReason', f);
+  }
   assert.equal(by['variety--daniel-daddario.json'].gapClass, 'COMPLETE');
-  assert.equal(by['financialtimes--sarah-hemming.json'].open, true);
-  assert.equal(by['guardian--y.json'].open, true);
-  assert.equal(by['nypost--johnny-oleksinski.json'].open, true);
+  // garbage_text is about the fetched body: a good refetch clears it (clear-failure-flags), stays a gap
   assert.equal(by['variety--garbage.json'].open, true);
   assert.equal(by['variety--invalid.json'].open, true);
+});
+
+test('BRO-9329: a file whose review is published under another file is not a gap; the published file stays open', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gapmetric-pub-'));
+  const w = (rel, obj) => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), JSON.stringify(obj));
+  };
+  const shows = new Map([['show-h', { id: 'show-h', openingDate: '2015-04-09' }]]);
+  const stub = { contentTier: 'stub', fullText: '', url: null, llmScore: { score: 70 } };
+  // real shape: wolf-hall-parts-one-and-two-2015/guardian--jesse-green.json beside the published vulture--jesse-green
+  w('show-h/guardian--jesse-green.json', review({ showId: 'show-h', outletId: 'guardian', criticName: 'Jesse Green', ...stub }));
+  w('show-h/vulture--jesse-green.json', review({ showId: 'show-h', outletId: 'vulture', criticName: 'Jesse Green', ...stub }));
+  w('show-h/variety--marilyn-stasio.json', review({ showId: 'show-h', outletId: 'variety', criticName: 'Marilyn Stasio', ...stub, llmScore: null }));
+  const { buildPublishedIndex } = require('./published-review-index.js');
+  const published = buildPublishedIndex([{ showId: 'show-h', outletId: 'vulture', criticName: 'Jesse Green', url: null }]);
+  const by = Object.fromEntries(scanCorpus({ dir, shows, nowMs: NOW, published }).rows.map((r) => [r.file, r]));
+  assert.equal(by['guardian--jesse-green.json'].gapClass, 'EXCLUDED');
+  assert.equal(by['guardian--jesse-green.json'].subclass, 'superseded_by_published:critic_under_other_outlet');
+  assert.equal(by['vulture--jesse-green.json'].open, true);
+  assert.equal(by['vulture--jesse-green.json'].onSite, 'published');
+  assert.equal(by['vulture--jesse-green.json'].ownerSkip, null);
+  // absent for want of a score: open and askable
+  assert.equal(by['variety--marilyn-stasio.json'].open, true);
+  assert.equal(by['variety--marilyn-stasio.json'].ownerSkip, null);
+  // published: null skips the pass
+  const off = Object.fromEntries(scanCorpus({ dir, shows, nowMs: NOW, published: null }).rows.map((r) => [r.file, r]));
+  assert.equal(off['guardian--jesse-green.json'].open, true);
 });

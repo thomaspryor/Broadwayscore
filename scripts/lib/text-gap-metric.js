@@ -63,10 +63,13 @@ function loadFailedFetches(dir) {
  * @param {Set<string>} [opts.outletFilter]
  * @param {string|null} [opts.showFilter]
  * @param {(review:object)=>string} [opts.tierOf] effective tier (default: stored)
+ * @param {object|null} [opts.published] published-review-index (BRO-9329); default: data/reviews.json,
+ *   null skips the superseded-by-published pass
  * @returns {{rows:Array, excludedSidecars:number, filesRead:number, unreadable:number}}
  */
-function scanCorpus({ dir, shows, outlets = {}, nowMs, outletFilter = null, showFilter = null, tierOf = null }) {
+function scanCorpus({ dir, shows, outlets = {}, nowMs, outletFilter = null, showFilter = null, tierOf = null, published }) {
   const ff = loadFailedFetches(dir);
+  const pub = published === undefined ? require('./published-review-index').loadPublishedIndex() : published;
   const rows = [];
   let excludedSidecars = 0;
   let filesRead = 0;
@@ -88,6 +91,7 @@ function scanCorpus({ dir, shows, outlets = {}, nowMs, outletFilter = null, show
         show: shows.get(showId) || null,
         outletInfo: outlets[review.outletId] || null,
         nowMs,
+        filePath: path.join(dir, showId, name),
       });
       const reason = review.incompleteReason;
       const row = {
@@ -102,6 +106,7 @@ function scanCorpus({ dir, shows, outlets = {}, nowMs, outletFilter = null, show
     }
     excludeUnknownStubsBesideNamed(showRows);
     excludeRejectedNonReviewBesideComplete(showRows);
+    if (pub) excludeSupersededByPublished(showId, showRows, pub);
   }
   return { rows, excludedSidecars, filesRead, unreadable };
 }
@@ -174,6 +179,30 @@ function excludeRejectedNonReviewBesideComplete(showRows) {
     row.gapClass = 'EXCLUDED';
     row.subclass = 'rejected_non_review_beside_complete';
     row.open = false;
+  }
+}
+
+/**
+ * BRO-9329: a file whose review the site already publishes under ANOTHER file
+ * (same critic at a different url, an unnamed stub beside the outlet's published
+ * review, a byline spelling variant, the same named critic filed under the wrong
+ * outlet) is not a gap: recovering its text changes nothing a reader sees. E.g.
+ * wolf-hall-parts-one-and-two-2015/guardian--jesse-green.json beside the published
+ * vulture--jesse-green. A file that IS the published review stays open. Every row
+ * also gets onSite + ownerSkip (gap-terminal's owner batch asks only about
+ * reviews on the site or absent for want of a score). Mutates rows.
+ */
+function excludeSupersededByPublished(showId, showRows, pub) {
+  const P = require('./published-review-index');
+  for (const { row, review } of showRows) {
+    const st = P.publishedStatus(pub, showId, review);
+    row.onSite = st.status;
+    if (st.status === 'superseded' && row.open) {
+      row.gapClass = 'EXCLUDED';
+      row.subclass = `superseded_by_published:${st.how}`;
+      row.open = false;
+    }
+    row.ownerSkip = P.ownerBatchSkipReason({ onSite: row.onSite, exclusionRule: row.exclusionRule, hasScore: P.hasScoreSignal(review) });
   }
 }
 

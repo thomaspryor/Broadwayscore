@@ -218,6 +218,9 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
       ] });
       continue;
     }
+    // BRO-9329: the owner is asked only about reviews a reader sees, or would once scored
+    // (text-gap-metric ownerSkip). An off-site exclusion kept open for its text is not theirs to write off.
+    if (row.ownerSkip) { bump(row.ownerSkip); continue; }
     if (row.url && PAYWALL_CLASSES.has(row.gapClass)) {
       const routes = hasAdapter(row) ? [...PAYWALL_ACCESS_ROUTES, 'BROWSER_SESSION'] : [...PAYWALL_ACCESS_ROUTES];
       const p = paywallRouteEvidence(tries, routes);
