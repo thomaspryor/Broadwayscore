@@ -96,6 +96,24 @@ jobs:
             node scripts/audit-imageless-scored-shows.js
           fi
 
+      # BRO-9339 (Spring Awakening, BRO-9320): a poster with no recorded source, or a non-TodayTix one, is
+      # re-checked against the TodayTix API once a day. Up to 8 shows, ONE single-show fetch dispatch (never
+      # force_redownload: that re-archives every show and held a job ~1h). Runs in the 04-07 UTC window of this
+      # 4-hourly cron (shows near opening first, the rest on a rotating window). Advisory: a failure here must
+      # not fail the imageless audit. Pinned by tests/unit/poster-upgrade-wiring.test.mjs.
+      - name: Re-check unsourced posters against TodayTix
+        if: always() && inputs.dry_run != true
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          HOUR=$(date -u +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$HOUR" -lt 4 ] || [ "$HOUR" -gt 7 ]; }; then
+            echo "Poster re-check runs once a day in the 04-07 UTC window (hour $HOUR), skipping"
+            exit 0
+          fi
+          node scripts/select-poster-upgrades.js --limit=8 --dispatch
+
       # Explicit commit, not push-core-data (adversarial review, 2026-08-14):
       # push-core-data's composite action only syncs its fixed CORE_FILES
       # list (shows.json, reviews.json, ...) — data/audit/*.json is never in
