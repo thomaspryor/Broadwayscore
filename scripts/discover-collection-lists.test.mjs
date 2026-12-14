@@ -163,3 +163,22 @@ test('an unreadable roundup fails the run even when search pages loaded', () => 
   assert.match(runFailure({ attempted: 2, failures: ['a', 'b'], roundupFailures: [] }), /every page failed/);
   assert.equal(runFailure({ attempted: 0, failures: [], roundupFailures: [] }), null);
 });
+
+test('a shorter byline for a list already present is the same list', () => {
+  const { sameListByByline } = require('./discover-collection-lists.js');
+  const lists = [
+    { outlet: 'USA TODAY', critic: 'Patrick Ryan, Moises Mendez II, Morgan Evans' },
+    { outlet: 'Vulture', critic: 'Sara Holdren' },
+  ];
+  assert.equal(sameListByByline(lists, 'USA TODAY', 'Patrick Ryan'), true);
+  assert.equal(sameListByByline(lists, 'USA Today', 'Morgan Evans'), true);
+  assert.equal(sameListByByline(lists, 'Vulture', 'Jackson McHenry'), false);
+  assert.equal(sameListByByline(lists, 'The New York Times', 'Patrick Ryan'), false);
+});
+
+test('merge does not add USA TODAY twice under a shorter byline', () => {
+  const page = 'Patrick Ryan USA TODAY Downstate Othello The Wild Party';
+  const collection = { year: 2026, lists: [{ id: 'usat', outlet: 'USA TODAY', critic: 'Patrick Ryan, Moises Mendez II, Morgan Evans', url: 'https://usatoday.com/x', entries: [] }], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
+  const raw = { outlet: 'USA TODAY', critic: 'Patrick Ryan', url: 'https://forum.example.com/t', entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
+  assert.equal(mergeExtracted(collection, [raw], SHOWS, '2026-12-14').added.length, 0);
+});

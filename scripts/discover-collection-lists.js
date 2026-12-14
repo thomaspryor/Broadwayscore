@@ -90,6 +90,24 @@ function lastName(critic) {
   return parts[parts.length - 1];
 }
 
+/** Each critic's last name in a byline ("Patrick Ryan, Moises Mendez II and Morgan Evans"). */
+function bylineLastNames(critic) {
+  return String(critic || '').split(/\s*(?:,|&|\band\b)\s*/i)
+    .map(n => normalizeTitle(n).split(' ').filter(w => !/^(jr|sr|ii|iii|iv)$/.test(w)))
+    .filter(w => w.length).map(w => w[w.length - 1]);
+}
+
+/**
+ * Is this list already in the collection under a fuller or shorter byline? A roundup
+ * can credit "Patrick Ryan" for USA TODAY's three-writer list (BRO-9357): same outlet
+ * plus a shared last name is the same list. Two critics at one outlet (Vulture's
+ * Holdren and McHenry) share no last name, so both stay.
+ */
+function sameListByByline(lists, outlet, critic) {
+  const want = new Set(bylineLastNames(critic));
+  return lists.some(l => shortOutlet(l.outlet) === shortOutlet(outlet) && bylineLastNames(l.critic).some(n => want.has(n)));
+}
+
 function listIdentity(outlet, critic) {
   // Outlet and critic: a critic who also writes elsewhere, or two critics who
   // share a name, are different lists (ship-check, BRO-9163).
@@ -159,6 +177,7 @@ function mergeExtracted(collection, extracted, shows, today) {
     const why = invalidReason(raw, raw && raw.pageText);
     if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, source: raw && raw.source, why }); continue; }
     if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
+    if (sameListByByline(collection.lists.concat(added), raw.outlet, raw.critic)) continue; // same list, other byline
     if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
     const ident = listIdentity(raw.outlet, raw.critic);
     if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'per-run cap', retry: true }); continue; }
@@ -446,7 +465,7 @@ async function main() {
       try {
         const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
         if (!lists) throw new Error('answer was not the JSON asked for');
-        console.log(`[${slug}] ${p.url}: ${lists.length} lists found`);
+        console.log(`[${slug}] ${p.url}: ${lists.length} lists found${lists.length ? `: ${lists.map(l => `${l && l.outlet} / ${l && l.critic}`).join('; ')}` : ''}`);
         for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, fromPage: p.url, pageText: p.text });
         // Reading the same text again finds nothing new (a long page is cut at the
         // same place every time), so remember it unless a list from it must retry.
@@ -482,4 +501,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { sameListByByline, bylineLastNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
