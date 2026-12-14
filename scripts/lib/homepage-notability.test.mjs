@@ -22,13 +22,14 @@ test('thresholds are identical', () => {
 test('isHomepageNotable and the revival path agree on every combination of signals', () => {
   let n = 0;
   for (const status of ['open', 'previews', 'closed']) for (const type of ['musical', 'play', 'opera'])
-    for (const isRevival of [true, false]) for (const tags of [undefined, [], ['Classic'], ['lottery']])
+    for (const isRevival of [true, false]) for (const playedBroadway of [undefined, true]) for (const tags of [undefined, [], ['Classic'], ['lottery']])
       for (const t1Count of [0, 3, 4]) for (const reviewCount of [0, 3, 4, 9, 10, 17, 18]) for (const criticScore of [0, 79, 80, 82.9, 83])
         for (const curatedAudience of [0, 249, 250]) for (const homepageInclude of [undefined, true]) for (const homepageExclude of [undefined, true]) {
-          const s = { status, type, isRevival, tags, t1Count, reviewCount, criticScore, curatedAudience, homepageInclude, homepageExclude };
+          const s = { status, type, isRevival, playedBroadway, tags, t1Count, reviewCount, criticScore, curatedAudience, homepageInclude, homepageExclude };
           assert.equal(js.isHomepageNotable(s), homepage.isHomepageNotable(s), JSON.stringify(s));
           assert.equal(js.isAcclaimedKnownPropertyRevival(s), homepage.isAcclaimedKnownPropertyRevival(s), JSON.stringify(s));
           assert.equal(js.isCriticallyAcclaimed(s), homepage.isCriticallyAcclaimed(s), JSON.stringify(s));
+          assert.equal(js.isBroadwayTitleRevival(s), homepage.isBroadwayTitleRevival(s), JSON.stringify(s));
           n++;
         }
   assert.ok(n > 10000);

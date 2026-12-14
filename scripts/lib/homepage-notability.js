@@ -14,6 +14,7 @@ const NOTABILITY_THRESHOLDS = {
   minAcclaimedReviews: 10,
   minAcclaimedScore: 83,
   maxAcclaimedPicks: 4,
+  minBroadwayRevivalReviews: 10,
   cap: 8,
 };
 
@@ -42,6 +43,14 @@ function isCriticallyAcclaimed(s) {
     && (s.criticScore ?? 0) >= NOTABILITY_THRESHOLDS.minAcclaimedScore;
 }
 
+function isBroadwayTitleRevival(s) {
+  if (s.homepageExclude) return false;
+  if (s.status !== 'open' && s.status !== 'previews') return false;
+  if (s.type === 'opera') return false;
+  return !!s.isRevival && !!s.playedBroadway
+    && s.reviewCount >= NOTABILITY_THRESHOLDS.minBroadwayRevivalReviews;
+}
+
 function isHomepageNotable(s) {
   if (s.homepageExclude) return false;
   if (s.homepageInclude) return true;
@@ -52,7 +61,8 @@ function isHomepageNotable(s) {
   if (isKnownProperty(s) && s.curatedAudience >= NOTABILITY_THRESHOLDS.minCuratedAudience) return true;
   if (isAcclaimedKnownPropertyRevival(s)) return true;
   if (isCriticallyAcclaimed(s)) return true;
+  if (isBroadwayTitleRevival(s)) return true;
   return false;
 }
 
-module.exports = { NOTABILITY_THRESHOLDS, isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed };
+module.exports = { NOTABILITY_THRESHOLDS, isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed, isBroadwayTitleRevival };

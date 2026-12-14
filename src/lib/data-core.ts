@@ -27,7 +27,7 @@ import { belongsOnWestEndListing, belongsOnOffWestEndHub } from './genre';
 import { isCategoryEnabled } from './markets';
 import { isTourScored, isTourBrowsable, isTourIndexable } from './tour-listing';
 import { getTourSchedule } from './data-tour-schedule';
-import { isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed, notabilityRank, NOTABILITY_THRESHOLDS, type NotabilitySignals } from './homepage-notability';
+import { isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed, isBroadwayTitleRevival, notabilityRank, NOTABILITY_THRESHOLDS, type NotabilitySignals } from './homepage-notability';
 import { getShowCommercial } from './data-commercial';
 import { getShowAwards } from './data-awards';
 import { BROWSE_PAGES, BrowsePageConfig, BrowseFilterContext, getAllBrowseSlugs as getBrowseSlugsFromConfig, getBrowsePageConfig } from '@/config/browse-pages';
@@ -377,11 +377,34 @@ function curatedAudienceFootprint(showId: string): number {
   return total;
 }
 
+/** Title key for "has this title played Broadway" (Path E): case, accents,
+ *  punctuation and a leading article are ignored. */
+function broadwayTitleKey(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/^\s*(the|a|an)\s+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+let broadwayTitleKeys: Set<string> | null = null;
+function hasPlayedBroadway(title: string): boolean {
+  if (!broadwayTitleKeys) {
+    broadwayTitleKeys = new Set(getBroadwayShows().map(s => broadwayTitleKey(s.title)));
+  }
+  return broadwayTitleKeys.has(broadwayTitleKey(title));
+}
+
 function notabilitySignalsFor(show: ComputedShow): NotabilitySignals {
   return {
     status: show.status,
     type: show.type,
     isRevival: show.isRevival,
+    playedBroadway: show.isRevival ? hasPlayedBroadway(show.title) : false,
     tags: show.tags,
     t1Count: show.criticScore?.tier1Count ?? 0,
     reviewCount: show.criticScore?.reviewCount ?? 0,
@@ -396,9 +419,9 @@ function notabilitySignalsFor(show: ComputedShow): NotabilitySignals {
  * Off-Broadway shows notable enough to surface on the Broadway homepage grid.
  * The default homepage is Broadway-only; when Broadway openings are sparse the
  * grid goes stale, so we mix in a capped, high-signal set of OB shows. The rule
- * (auto paths A-D + manual override) lives in src/lib/homepage-notability.ts.
+ * (auto paths A-E + manual override) lives in src/lib/homepage-notability.ts.
  *
- * Manual homepageInclude and Path C picks are always kept (never cut by the cap);
+ * Manual homepageInclude, Path C and Path E picks are always kept (never cut by the cap);
  * up to maxAcclaimedPicks Path D picks are kept next; the remaining slots are filled by auto-qualifying shows ranked by notability.
  */
 export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): ComputedShow[] {
@@ -415,9 +438,11 @@ export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): C
   // by at most that many. Owner priority: a D rave outranks the volume-ranked
   // (Path A/B) picks.
   const manual = eligible.filter(({ signals }) => signals.homepageInclude);
-  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && isAcclaimedKnownPropertyRevival(signals));
+  // Path E (a revival of a Broadway title with 10+ reviews, owner rule BRO-9320)
+  // is kept whole with Path C: both are big-title revivals the volume rank misses.
+  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && (isAcclaimedKnownPropertyRevival(signals) || isBroadwayTitleRevival(signals)));
   const pathD = eligible
-    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && isCriticallyAcclaimed(signals))
+    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && !isBroadwayTitleRevival(signals) && isCriticallyAcclaimed(signals))
     .sort((a, b) => (b.signals.criticScore ?? 0) - (a.signals.criticScore ?? 0))
     .slice(0, NOTABILITY_THRESHOLDS.maxAcclaimedPicks);
   const forced = [...manual, ...pathC, ...pathD];
