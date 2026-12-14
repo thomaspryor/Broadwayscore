@@ -115,14 +115,20 @@ export async function syncMoneyStamp(email: string, mode: 'stamp' | 'clear'): Pr
 
 /** Read, plan, write. Returns the state just written (see stateAfter) or an error code. */
 export async function change(c: Client, email: string, action: Record<string, unknown>) {
-  let { raw, state } = await c.readState(email);
+  const { raw, state } = await c.readState(email);
   if (!raw) {
     // A reader who is not a contact (an account that only gets show updates) can
-    // still opt out: create the contact so the choice is stored where every
-    // sender reads it (Resend topics / unsubscribed). BRO-9347.
-    await c.createContact(email);
-    ({ raw, state } = await c.readState(email));
-    if (!raw) return { error: 'not-found' as const };
+    // still opt out (BRO-9347). Plan first, so a rejected action creates nothing;
+    // then create the contact and write the plan to the id the create returned
+    // (a read straight after the create can still 404 while Resend catches up).
+    const fresh = { ...state, exists: true };
+    const plan = prefs.planChange(fresh, action);
+    if (plan.error) return { error: plan.error };
+    const created = (await c.createContact(email)) as { id?: string } | null;
+    if (!created?.id) throw new Error('Resend create contact returned no id');
+    if (plan.money) await syncMoneyStamp(email, plan.money);
+    await c.apply(created.id, plan);
+    return { state: prefs.stateAfter(fresh, plan) };
   }
   const plan = prefs.planChange(state, action);
   if (plan.error) return { error: plan.error };
