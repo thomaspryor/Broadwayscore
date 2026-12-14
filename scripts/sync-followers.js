@@ -143,6 +143,98 @@ function unsubscribeFrom(set, email) {
   return hit;
 }
 
+/** Lowercased email of every account (they get the account welcome instead). */
+async function fetchAccountEmails() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Supabase env missing');
+  const out = new Set();
+  for (let page = 1; page <= 1000; page++) {
+    const r = await fetchJSON(`${url}/auth/v1/admin/users?page=${page}&per_page=200`, { apikey: key, Authorization: `Bearer ${key}` });
+    const users = Array.isArray(r) ? r : (r.users || []);
+    if (!users.length) return out;
+    for (const u of users) if (u && u.email) out.add(String(u.email).toLowerCase());
+  }
+  throw new Error('more than 200k accounts: raise the page cap');
+}
+
+/** Top show per market for the welcome's "somewhere to start" line; null when the data can't be read. */
+async function loadTopShows() {
+  const lw = require('./lib/list-welcome');
+  try {
+    const mobile = await fetchJSON('https://broadwayscorecard.com/data/mobile-shows.json', {});
+    const showsFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
+    const arr = Array.isArray(showsFile) ? showsFile : showsFile.shows;
+    const cat = new Map(arr.map(sh => [sh.id, sh.category]));
+    return { broadway: lw.pickTopShow(mobile.shows, cat, 'broadway'), 'west-end': lw.pickTopShow(mobile.shows, cat, 'west-end') };
+  } catch (err) {
+    console.error(`  List welcome: no top show (${err.message}); sending without that line`);
+    return { broadway: null, 'west-end': null };
+  }
+}
+
+/**
+ * BRO-9313: the one-time welcome for people who joined the list without an
+ * account. Transactional, one recipient per call, Idempotency-Key per address;
+ * the welcomed set (hashed) is saved in subscribers.json.
+ */
+async function sendListWelcomes({ submissions, onList, resendApiKey }) {
+  const lw = require('./lib/list-welcome');
+  const previewArg = process.argv.find(a => a.startsWith('--preview-list-welcome-since='));
+  const sendFrom = (DRY_RUN && previewArg) ? previewArg.split('=')[1] : lw.LIST_WELCOME_SEND_FROM;
+  if (!sendFrom) { console.log('\nList welcome: off (LIST_WELCOME_SEND_FROM is null)'); return; }
+  let accountEmails;
+  try {
+    accountEmails = await fetchAccountEmails();
+  } catch (err) {
+    console.error(`\nList welcome skipped: could not read accounts (${err.message})`);
+    if (!DRY_RUN) process.exitCode = 1;
+    return;
+  }
+  const state = readCityState();
+  const welcomed = new Set(state.listWelcomed || []);
+  const plan = lw.planListWelcomes({ submissions, sendFrom, now: new Date(), welcomed, onList, accountEmails, isTest: isTestEmail });
+  console.log(`\nList welcome: ${plan.length} to send (${accountEmails.size} accounts skipped by design)`);
+  if (!plan.length || DRY_RUN || !resendApiKey) return;
+
+  const { buildFromAddress, buildReplyToAddress } = require('./lib/email-templates');
+  const top = await loadTopShows();
+  let sent = 0, errors = 0;
+  for (const w of plan) {
+    const westEndOnly = w.markets.length === 1 && w.markets[0] === 'west-end';
+    const mail = lw.buildListWelcomeEmail({ ...w, topShow: top[westEndOnly ? 'west-end' : 'broadway'] });
+    if (mail.problems.length) { errors++; console.error(`  List welcome held for ${maskEmail(w.email)}: ${mail.problems.join(', ')}`); continue; }
+    try {
+      await postJSON('https://api.resend.com/emails', {
+        from: buildFromAddress(westEndOnly ? 'west-end' : 'broadway'),
+        reply_to: buildReplyToAddress(),
+        to: [w.email],
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        tags: [{ name: 'category', value: 'list_welcome' }],
+      }, { Authorization: `Bearer ${resendApiKey}`, 'Idempotency-Key': lw.idempotencyKeyFor(w.email) });
+      welcomed.add(lw.welcomeKey(w.email)); sent++;
+    } catch (err) {
+      // 409: this key was already used, i.e. an earlier run sent it.
+      if (err.status === 409) { welcomed.add(lw.welcomeKey(w.email)); continue; }
+      errors++;
+      if (errors <= 3) console.error(`  List welcome failed for ${maskEmail(w.email)}: ${String(err.message).slice(0, 120)}`);
+    }
+    await delay(600);
+  }
+  try {
+    const file = JSON.parse(fs.readFileSync(SUBSCRIBERS_PATH, 'utf8'));
+    file.listWelcomed = Array.from(welcomed).sort();
+    fs.writeFileSync(SUBSCRIBERS_PATH, JSON.stringify(file, null, 2));
+  } catch (err) {
+    console.error(`  List welcome: could not save the welcomed set (${err.message})`);
+    process.exitCode = 1;
+  }
+  console.log(`  List welcome: ${sent} sent${errors ? `, ${errors} errors` : ''}`);
+  if (errors) process.exitCode = 1;
+}
+
 function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -272,6 +364,7 @@ function readCityState() {
     if (prev.cityPushed) out.cityPushed = prev.cityPushed;
     if (prev.cityTaggedAt) out.cityTaggedAt = prev.cityTaggedAt;
     if (Array.isArray(prev.moneyImported)) out.moneyImported = prev.moneyImported;
+    if (Array.isArray(prev.listWelcomed)) out.listWelcomed = prev.listWelcomed;
     return out;
   } catch { return {}; }
 }
@@ -613,6 +706,9 @@ async function main() {
     console.log('No follow changes to save');
   }
 
+  // New subscribe submissions from both forms, for the list welcome (BRO-9313).
+  const welcomeSubmissions = [];
+
   // --- 2. Fetch general subscribers from Subscriber form ---
   const generalSubscribers = new Set();
   try {
@@ -648,6 +744,7 @@ async function main() {
       // Formspree returns newest-first — reverse to process chronologically
       subSubs.reverse();
       console.log(`Subscriber submissions: ${subSubs.length}`);
+      welcomeSubmissions.push(...subSubs);
 
       for (const sub of subSubs) {
         const email = (sub.email || sub._replyto || '').toLowerCase().trim();
@@ -761,6 +858,7 @@ async function main() {
     } else {
       weSubs.reverse();
       console.log(`WE subscriber submissions: ${weSubs.length}`);
+      welcomeSubmissions.push(...weSubs.map(sub => ({ ...sub, market: 'west-end' })));
 
       for (const sub of weSubs) {
         const email = (sub.email || sub._replyto || '').toLowerCase().trim();
@@ -840,6 +938,13 @@ async function main() {
   }
 
   // --- 6. City tags (BRO-6929): after the audiences exist, so contacts can be updated ---
+  // --- 6. One-time welcome for list-only sign-ups (BRO-9313; off until LIST_WELCOME_SEND_FROM is set) ---
+  await sendListWelcomes({
+    submissions: welcomeSubmissions,
+    onList: new Set([...subscribersList, ...weList].map(e => e.toLowerCase())),
+    resendApiKey,
+  });
+
   await syncCityTags({ subscribersList, followFormId, followToken, subscriberFormId, subscriberToken, resendApiKey });
 }
 
