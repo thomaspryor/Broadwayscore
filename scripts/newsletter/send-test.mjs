@@ -59,9 +59,10 @@ let html = htmlRaw.replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, unsubUrl);
 // Owner-only subject options (BRO-7168): the preview shows the runners-up from
 // subject-writer.mjs. This script only ever emails the owner, never a broadcast.
 try {
-  const { subjectAlternatesBox, injectSubjectBox } = await import('./subject-alternates-box.mjs');
+  const { subjectAlternatesBox, injectSubjectBox, sendTimeBox } = await import('./subject-alternates-box.mjs');
   const box = subjectAlternatesBox(JSON.parse(fs.readFileSync(metaPath, 'utf8')));
   if (box) html = injectSubjectBox(html, box);
+  html = injectSubjectBox(html, sendTimeBox(EDITION));
 } catch (e) { if (e && e.code !== 'ENOENT') console.warn('subject options box skipped:', e.message); }
 
 // Subject comes from the generator's meta.json sidecar (machine-readable,
