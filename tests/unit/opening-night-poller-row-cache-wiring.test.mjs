@@ -31,7 +31,9 @@ test('fast_path rebuild runs with the row cache on, restored first', () => {
 test('poller saves the row cache only through the cold-run decision (BRO-9291)', () => {
   const decide = steps[idx('Row cache save decision')];
   assert.ok(decide, 'decision step missing');
-  assert.match(decide.run, /row-cache-save-decision\.js/);
+  assert.match(decide.run, /row-cache-save-decision\.js decide/);
+  assert.match(decide.env.BORN_BEFORE, /row_cache_before\.outputs\.born/);
+  assert.ok(idx('Row cache restored bornAt') > idx('Restore row cache') && idx('Row cache restored bornAt') < idx('Rebuild reviews.json (fast_path)'), 'bornAt snapshot must sit between restore and rebuild');
   assert.ok(idx('Row cache save decision') > idx('Rebuild reviews.json (fast_path)'));
   const saves = steps.filter((s) => /actions\/cache\/save/.test(s.uses || '') && /rebuild-row-cache/.test(String(s.with?.path)));
   assert.equal(saves.length, 1);

@@ -1336,6 +1336,12 @@ jobs:
           restore-keys: |
             rebuild-row-cache-v1-
 
+      - name: Row cache restored bornAt
+        id: row_cache_before
+        if: inputs.fast_path && steps.find.outputs.has_shows == 'true' && (steps.poll.outputs.any_action == 'true' || steps.nyt_picks.outputs.picks_added == 'true')
+        continue-on-error: true
+        run: node scripts/lib/row-cache-save-decision.js snapshot .cache/rebuild-row-cache.json
+
       - name: Sync review-texts drift before rebuild
         timeout-minutes: 2
         if: inputs.fast_path && steps.find.outputs.has_shows == 'true' && (steps.poll.outputs.any_action == 'true' || steps.nyt_picks.outputs.picks_added == 'true') && (steps.lane_only.outputs.suppress != 'true' || steps.nyt_picks.outputs.picks_added == 'true')
@@ -1382,7 +1388,8 @@ jobs:
         continue-on-error: true
         env:
           RUN_REF: ${{ github.ref }}
-        run: node scripts/lib/row-cache-save-decision.js .cache/rebuild-row-cache.json
+          BORN_BEFORE: ${{ steps.row_cache_before.outputs.born }}
+        run: node scripts/lib/row-cache-save-decision.js decide .cache/rebuild-row-cache.json
 
       # hygiene-cache-runid-ok: saved only after a cold rebuild (decision step above), pruned to the newest 2 right after; same shape as rebuild-fast's timestamped key.
       - name: Save row cache

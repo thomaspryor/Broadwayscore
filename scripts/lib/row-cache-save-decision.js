@@ -17,23 +17,40 @@
 
 const fs = require('fs');
 
-const DEFAULT_COLD_WINDOW_MS = 45 * 60 * 1000;
+function readBornAt(cachePath) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    return raw && typeof raw.bornAt === 'number' ? raw.bornAt : null;
+  } catch { return null; }
+}
 
-function shouldSaveRowCache({ cachePath, now = Date.now(), coldWindowMs = DEFAULT_COLD_WINDOW_MS, ref = 'refs/heads/main' }) {
+/**
+ * `bornBefore` is the bornAt of the cache file restored BEFORE the rebuild (null
+ * when nothing was restored). A warm run replays entries and keeps that bornAt;
+ * a cold run stamps bornAt = now, so it differs. Comparing against the restored
+ * value (not an age window) keeps polls that restore a fresh cache from re-saving it.
+ */
+function shouldSaveRowCache({ cachePath, bornBefore = null, ref }) {
   if (ref !== 'refs/heads/main') return { save: false, reason: `ref ${ref} is not main` };
-  let raw;
-  try { raw = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (e) { return { save: false, reason: `no readable cache (${e.code || e.message})` }; }
-  if (!raw || typeof raw.bornAt !== 'number') return { save: false, reason: 'cache has no bornAt' };
-  const age = now - raw.bornAt;
-  if (age < 0 || age > coldWindowMs) return { save: false, reason: `warm run (cache born ${Math.round(age / 60000)} min ago)` };
-  return { save: true, reason: `cold run (cache born ${Math.round(age / 60000)} min ago)` };
+  const after = readBornAt(cachePath);
+  if (after === null) return { save: false, reason: 'no readable cache with bornAt' };
+  if (after === bornBefore) return { save: false, reason: 'warm run (bornAt unchanged since restore)' };
+  return { save: true, reason: `cold run (bornAt ${bornBefore === null ? 'was none' : 'changed'})` };
 }
 
 if (require.main === module) {
-  const cachePath = process.argv[2] || '.cache/rebuild-row-cache.json';
-  const d = shouldSaveRowCache({ cachePath, ref: process.env.RUN_REF });
-  console.log(`[row-cache-save] ${d.save ? 'save' : 'skip'}: ${d.reason}`);
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `save=${d.save}\n`);
+  const [cmd, cachePath = '.cache/rebuild-row-cache.json'] = process.argv.slice(2);
+  const out = (l) => process.env.GITHUB_OUTPUT && fs.appendFileSync(process.env.GITHUB_OUTPUT, l + '\n');
+  if (cmd === 'snapshot') {
+    const b = readBornAt(cachePath);
+    console.log(`[row-cache-save] restored bornAt=${b}`);
+    if (b !== null) out(`born=${b}`);
+  } else {
+    const born = process.env.BORN_BEFORE;
+    const d = shouldSaveRowCache({ cachePath, bornBefore: born ? Number(born) : null, ref: process.env.RUN_REF });
+    console.log(`[row-cache-save] ${d.save ? 'save' : 'skip'}: ${d.reason}`);
+    out(`save=${d.save}`);
+  }
 }
 
-module.exports = { shouldSaveRowCache, DEFAULT_COLD_WINDOW_MS };
+module.exports = { shouldSaveRowCache, readBornAt };
