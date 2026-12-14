@@ -58,7 +58,9 @@ test('digest section carries the parsed card, and every row renders a visible li
     { identifier: 'BRO-6111', title: 'DECISION NEEDED: Cut over', url: 'https://linear.app/x/issue/BRO-6111', description: BRO_6111, createdAt: '2026-10-20T00:00:00Z' },
     { identifier: 'BRO-6112', title: 'DECISION NEEDED: Add secrets', url: 'https://linear.app/x/issue/BRO-6112', description: BRO_6112, createdAt: '2026-10-24T00:00:00Z' },
   ];
-  const section = buildDecisionsSection(issues, { now: new Date('2026-10-24T12:00:00Z') });
+  // BRO-9349: pass the signing secret explicitly. Read from process.env, it made this test pass or fail
+  // depending on the shell (a set APPROVAL_HMAC_SECRET adds signed answer buttons).
+  const section = buildDecisionsSection(issues, { now: new Date('2026-10-24T12:00:00Z'), secret: '' });
   assert.equal(section.items[0].decision.question.startsWith('Retire the Mac'), true);
   const html = renderNamedDigestBlock('Decisions waiting on you', section, { actionCards: true });
   // Full question, no truncation ellipsis, no markdown escape leakage.
@@ -75,6 +77,13 @@ test('digest section carries the parsed card, and every row renders a visible li
   assert.match(html, /href="https:\/\/claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]*BRO-6111[^"]*"[^>]*text-decoration:underline/);
   assert.match(html, /href="https:\/\/linear\.app\/x\/issue\/BRO-6111"[^>]*>see the card</);
   assert.doesNotMatch(html, /color:#333;text-decoration:none/);
+  // BRO-9349: with signed answer buttons the recommended answer is the one filled button per card
+  // (BRO-9074: signed one-tap links stay primary); the Claude chat link is outlined, not a second filled one.
+  const signed = buildDecisionsSection(issues, { now: new Date('2026-10-24T12:00:00Z'), secret: 'test-secret-bro-9349' });
+  assert.ok(signed.items.every((it) => Array.isArray(it.answerButtons) && it.answerButtons.length > 0), 'signed section should carry answer buttons');
+  const signedHtml = renderNamedDigestBlock('Decisions waiting on you', signed, { actionCards: true });
+  assert.equal((signedHtml.match(/background-color:#1d4ed8/g) || []).length, 2);
+  assert.match(signedHtml, /href="https:\/\/claude\.ai\/code\/new[^"]*"[^>]*border:2px solid #1d4ed8[^>]*>Chat with Claude about this</);
 });
 
 test('non-decision rows (review queue) split the id, show a button, and drop unsafe urls', () => {
@@ -169,6 +178,28 @@ test('renderActionCard escapes hostile text and drops unsafe urls (no button wit
   assert.doesNotMatch(html, /<img|javascript:|data:text/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html, /background-color:#1d4ed8/, 'no safe URL, no button');
+});
+
+// BRO-9349 class guard: whatever links a card carries (signed answers, signed action link, Linear only,
+// none), full or compact, it renders at most ONE filled button. BRO-9074 added a filled Claude-chat
+// button next to the signed one; that only showed when APPROVAL_HMAC_SECRET happened to be set.
+test('every card shape renders at most one filled button, full and compact', () => {
+  const decision = { question: 'Pick one?', why: 'money', options: [{ key: 'A', name: 'Yes' }, { key: 'B', name: 'No' }], recommendation: 'A', defaultLine: 'nothing' };
+  const sign = 'https://broadwayscorecard.com/api/owner-decision?t=tok';
+  const shapes = {
+    answerButtons: { url: 'https://linear.app/x/issue/BRO-1', answerButtons: [{ key: 'A', label: 'Yes', url: `${sign}&o=A` }, { key: 'B', label: 'No', url: `${sign}&o=B` }, { key: 'own', label: 'Own words', url: `${sign}&o=own` }] },
+    signedAction: { url: 'https://broadwayscorecard.com/api/admin/approve?t=tok', cardUrl: 'https://linear.app/x/issue/BRO-1' },
+    linearOnly: { url: 'https://linear.app/x/issue/BRO-1' },
+    noLink: {},
+  };
+  for (const [name, extra] of Object.entries(shapes)) {
+    for (const compact of [false, true]) {
+      const item = { identifier: 'BRO-1', title: 'DECISION NEEDED: Pick one?', ageDays: 3, decision, ...extra };
+      const html = renderNamedDigestBlock('Decisions', { items: [item] }, { actionCards: true, ...(compact ? { maxFull: 0 } : {}) });
+      const filled = (html.match(/color:#ffffff;background-color:#1d4ed8/g) || []).length;
+      assert.ok(filled <= 1, `${name} ${compact ? 'compact' : 'full'}: ${filled} filled buttons`);
+    }
+  }
 });
 
 // ── what-else cousins (BRO-6131) ─────────────────────────────────────────────

@@ -1136,12 +1136,14 @@ function chatLinkOf(it) {
     return url && m.isChatUrl(url) ? { url, live: m.isSessionUrl(url) } : null;
   } catch { return null; }
 }
-function talkLinkHtml(it, { compact = false } = {}) {
+// `secondary`: the card already has a filled signed button (one-tap answer or action link). BRO-9074 keeps
+// that as the one primary button, so the chat link is outlined, never a second filled button (BRO-9349).
+function talkLinkHtml(it, { compact = false, secondary = false } = {}) {
   const chat = chatLinkOf(it);
   if (!chat) return '';
   const label = chat.live ? 'Talk to Claude about this' : 'Chat with Claude about this';
   const note = chat.live ? "opens the chat that asked; type your question, and say 'record my answer' to save one" : 'opens a Claude chat with the question typed in; tap send';
-  return `<div style="margin:${compact ? '6px' : '10px'} 0 0;"><a href="${esc(chat.url)}" style="display:inline-block;font-size:${compact ? '13px' : '14px'};font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:${compact ? '5px 14px' : '8px 16px'};border-radius:8px;">${label}</a> <span style="font-size:11px;color:#666;">(${note})</span></div>`;
+  return `<div style="margin:${compact ? '6px' : '10px'} 0 0;"><a href="${esc(chat.url)}" style="display:inline-block;font-size:${compact ? '13px' : '14px'};font-weight:700;${secondary ? 'color:#1d4ed8;background-color:#ffffff;border:2px solid #1d4ed8;' : 'color:#ffffff;background-color:#1d4ed8;'}text-decoration:none;padding:${compact ? '5px 14px' : '8px 16px'};border-radius:8px;">${label}</a> <span style="font-size:11px;color:#666;">(${note})</span></div>`;
 }
 
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,
@@ -1219,14 +1221,14 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
         : primary ? 'color:#ffffff;background-color:#1d4ed8;border:1px solid #1d4ed8;font-weight:700;'
           : 'color:#1d4ed8;background-color:#ffffff;border:2px solid #1d4ed8;font-weight:700;';
       return `<a href="${esc(b.url)}" style="display:block;text-align:center;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;margin:0 0 6px;${style}">${esc(cleanOwnerText(b.label))}</a>`;
-    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it)}</div>`
+    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it, { secondary: true })}</div>`
     : '';
   // BRO-9074: a plain Linear link is never the big button when a Claude chat is offered.
   const linearOnly = href && /^https:\/\/linear\.app\//.test(href) && chatLinkOf(it);
   const button = answerHtml ? answerHtml : linearOnly
     ? `${talkLinkHtml(it)}<div style="margin:4px 0 0;"><a href="${esc(href)}" style="font-size:11px;color:#666;">see the card</a></div>`
     : href
-    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it)}</div>`
+    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it, { secondary: true })}</div>`
     : talkLinkHtml(it);
   return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:10px 14px;margin:0 0 10px;">
     <div style="margin:0 0 3px;">${ref}${age}</div>
