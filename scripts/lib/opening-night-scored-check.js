@@ -62,7 +62,7 @@ function scoredShowIds(latencyLines, cutoffMs) {
 // failure this alert is for. Preview-period reviews do not count (a stalled opening-night
 // scorer must not be muted by an older score). Sources like human-review or
 // originalScore-* are not LLM evidence, so those shows still alert.
-const LLM_SCORE_SOURCE = /^(llm|anchored|adjudicated)/;
+const LLM_SCORE_SOURCE = /^(llm|anchored|adjudicated|starBand-content-score)/;
 
 // Shows with any review published on/after their opening day (any score source).
 function openingDayReviewShowIds(reviewsData, openingShows) {

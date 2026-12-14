@@ -319,7 +319,7 @@ function loadSiteScoreSpread(reviewsJsonPath, showId) {
   for (const r of rows) {
     if (!r || r.showId !== showId) continue;
     const src = String(r.scoreSource || '');
-    const anchored = src === 'anchored-v6';
+    const anchored = src === 'anchored-v6' || /^starBand-content-score/.test(src); // BRO-9343: in-band content scores are band-held like anchored rows
     if (!/^llm/i.test(src) && src !== 'human-review' && !anchored) continue;
     const k = canonicalUrl(r.url);
     if (!k) continue;

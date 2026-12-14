@@ -13,6 +13,7 @@ const { AGGREGATOR_SCORE_SOURCES: AGGREGATOR_SOURCES_SET } = require('./review-n
 const { isUncorroboratedGenericStar, adjudicationSidedWithStars, adjudicationContradictsRecordStar, adjudicationStarBasisGone, ratingPrintedInText } = require('./star-reliability');
 const { publishedScoreViolation } = require('./published-score-star-band');
 const { starBandBounds } = require('./star-band-bounds');
+const { parseStar } = require('./star-parse');
 const { isToBeCalculatedScored } = require('./scorable-text');
 
 // Low-reliability star EXTRACTION sources — automated CSS/generic pattern matches
@@ -926,8 +927,12 @@ function originalScoreFlatValue(raw, data, inc) {
  * The wrapper getBestScore() re-clamps into the published band, so the band here only bounds the slack.
  */
 const STAR_BAND_CONTENT_SLACK = 5;
-function contentScoreForStarBand(rating, data) {
+function contentScoreForStarBand(rating, data, flat) {
   const band = starBandBounds(rating);
+  // Scale guard: a bare "4 stars" from a four-star outlet parses to 100 upstream but reads as 4/5 here. Only
+  // treat it as a /5 rating when the flat value the caller computed agrees with stars/5*100.
+  const ps = parseStar(rating);
+  if (!band || !ps || typeof flat !== 'number' || Math.abs(ps.stars * 20 - flat) > 6) return null;
   const llm = data.llmScore && data.llmScore.score;
   if (!band || typeof llm !== 'number' || !(llm >= 1 && llm <= 100)) return null;
   if (data.llmScore.confidence === 'low' || !data.ensembleData || data.ensembleData.needsReview) return null;
@@ -1301,7 +1306,7 @@ function getBestScoreUnclamped(data, opts = {}) {
           }
         }
         // BRO-9343: ship the in-band content score, not the flat star percentage, when one exists.
-        const contentInBand = contentScoreForStarBand(effectiveOriginalScore, data);
+        const contentInBand = contentScoreForStarBand(effectiveOriginalScore, data, parsed);
         if (contentInBand !== null) {
           inc('starBandContentScore');
           return effectiveFromAggregatorStars
