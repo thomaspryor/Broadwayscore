@@ -119,3 +119,17 @@ test('a show named in --shows is not skipped by the attempt cap (run 49391025885
   assert.match(src, /const namedSlugSet = new Set\(SHOW_LIST \?/);
   assert.match(src, /!namedSlugSet\.has\(slug\) && existingEntry && researchAttemptsExhausted\(existingEntry/);
 });
+
+test('pending rows (researchedAt, no lastResearchedAt) age out too, and a held backfill row restarts its count', async () => {
+  const { holdForBackfill } = require('../../scripts/lib/commercial-apply-gate.js');
+  const { researchAttemptsExhausted } = require('../../scripts/lib/commercial-gap-targets.js');
+  const old = { researchAttempts: 3, researchedAt: '2026-10-01T00:00:00.000Z' };
+  const recent = { researchAttempts: 3, researchedAt: '2026-12-10T00:00:00.000Z' };
+  assert.equal(researchAttemptsExhausted(old, '2026-12-14T00:00:00.000Z'), false);
+  assert.equal(researchAttemptsExhausted(recent, '2026-12-14T00:00:00.000Z'), true);
+  assert.equal(holdForBackfill({}, old).researchAttempts, 1);
+  assert.equal(holdForBackfill({}, { researchAttempts: 1, researchedAt: new Date().toISOString() }).researchAttempts, 2);
+  assert.equal(holdForBackfill({}, old, { reset: true }).researchAttempts, 1);
+  const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+  assert.match(src, /isBackfill && !FORCE && !OUT_PATH && !namedSlugSet\.has\(slug\) && priorPending/);
+});

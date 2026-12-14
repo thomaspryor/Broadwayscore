@@ -632,7 +632,7 @@ async function main() {
   // Shows named in --shows skip the attempt cap below (a deliberate ask, never a sweep).
   const namedSlugSet = new Set(SHOW_LIST ? SHOW_LIST.map(s => toSlug(s.trim())) : []);
   if (SHOW_LIST) {
-    targetSlugs = [...new Set(SHOW_LIST.map(toSlug))];
+    targetSlugs = [...new Set(SHOW_LIST.map(s => toSlug(s.trim())))];
   } else if (GAPS) {
     console.log(`Missing figures (open/upcoming, no capitalization or weekly cost, not researched in 14 days): ${gapSlugSet.size} shows`);
     targetSlugs = [...new Set([...queuedSlugs, ...gapSlugSet])];
@@ -932,7 +932,7 @@ async function main() {
 
     const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);
     const priorPending = pendingAtStart[slug];
-    if (isBackfill && !FORCE && !OUT_PATH && priorPending && researchAttemptsExhausted(priorPending, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
+    if (isBackfill && !FORCE && !OUT_PATH && !namedSlugSet.has(slug) && priorPending && researchAttemptsExhausted(priorPending, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
       console.log(`  ${slug} — max backfill research attempts (${priorPending.researchAttempts}) reached, skipping`);
       continue;
     }

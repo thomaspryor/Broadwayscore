@@ -44,23 +44,29 @@ function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = G
   return out.map(({ slug, missing }) => ({ slug, missing }));
 }
 
-// The 3-attempt cap stops a show being re-researched over and over in one stretch, not forever: attempts older than
-// this many days no longer count. A lifetime cap had stopped 45 of 47 TBD shows for good (Dec 2026), so a recoupment,
+// The 3-attempt cap stops a show being re-researched over and over in one stretch, not forever: after its third try a
+// show rests until this many days have passed since its LAST try, then its count starts over (only the latest try
+// date is stored, so this is a rest after the last try, not a strict "3 per rolling 30 days"). A lifetime cap had stopped 45 of 47 TBD shows for good (Dec 2026), so a recoupment,
 // closing or cost report after their third try was never looked for, and the 6-month re-research never fired.
 const RESEARCH_ATTEMPT_WINDOW_DAYS = 30;
 const MAX_RESEARCH_ATTEMPTS = 3;
 
+// commercial.json records stamp lastResearchedAt; pending rows (backfill, no-data, lifecycle) stamp researchedAt.
+function lastTryAt(entry) {
+  return (entry && (entry.lastResearchedAt || entry.researchedAt)) || '';
+}
+
 /** Whether this show's research attempts are used up for now. Pure. */
 function researchAttemptsExhausted(entry, nowIso, max = MAX_RESEARCH_ATTEMPTS, windowDays = RESEARCH_ATTEMPT_WINDOW_DAYS) {
   if (!entry || (entry.researchAttempts || 0) < max) return false;
-  const last = Date.parse(entry.lastResearchedAt || '');
+  const last = Date.parse(lastTryAt(entry) || '');
   if (!Number.isFinite(last)) return true; // a maxed count with no date: keep the old behaviour
   return Date.parse(nowIso) - last < windowDays * 86400000;
 }
 
 /** The attempt count to store after a research pass starting now: a stale window starts over at 1. Pure. */
 function nextResearchAttempts(entry, nowIso, windowDays = RESEARCH_ATTEMPT_WINDOW_DAYS) {
-  const last = Date.parse((entry && entry.lastResearchedAt) || '');
+  const last = Date.parse(lastTryAt(entry) || '');
   const stale = Number.isFinite(last) && Date.parse(nowIso) - last >= windowDays * 86400000;
   return stale ? 1 : ((entry && entry.researchAttempts) || 0) + 1;
 }

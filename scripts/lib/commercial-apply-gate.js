@@ -10,6 +10,7 @@ const { addedPlaceholderSources } = require('./commercial-sources');
 const { capitalizationBasisFromText, retagCapitalizationBasis } = require('./public-source-text');
 
 const { carryOurRecoupEstimate, ourRecoupRangePct } = require('./our-recoup-estimate');
+const { nextResearchAttempts } = require('./commercial-gap-targets');
 
 const CONFIDENCE_ORDER = { high: 3, medium: 2, low: 1 };
 
@@ -141,7 +142,7 @@ function keepExistingPublicText(entry, existing) {
 function holdForBackfill(entry, prior, { reset = false } = {}) {
   entry.requiresHumanReview = true;
   entry.backfill = BACKFILL_TAG;
-  entry.researchAttempts = reset ? 1 : ((prior && prior.researchAttempts) || 0) + 1;
+  entry.researchAttempts = reset ? 1 : nextResearchAttempts(prior, new Date().toISOString());
   return entry;
 }
 
