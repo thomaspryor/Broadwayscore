@@ -188,8 +188,10 @@ test('a shorter byline for a list already present is the same list', () => {
 test('merge does not add USA TODAY twice under a shorter byline', () => {
   const page = 'Patrick Ryan USA TODAY Downstate Othello The Wild Party';
   const collection = { year: 2026, lists: [{ id: 'usat', outlet: 'USA TODAY', critic: 'Patrick Ryan, Moises Mendez II, Morgan Evans', url: 'https://usatoday.com/x', entries: [] }], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
-  const raw = { outlet: 'USA TODAY', critic: 'Patrick Ryan', url: 'https://forum.example.com/t', entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
-  assert.equal(mergeExtracted(collection, [raw], SHOWS, '2026-12-14').added.length, 0);
+  const raw = { outlet: 'USA TODAY', critic: 'Patrick Ryan', url: 'https://usatoday.com/other-copy', entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
+  const r = mergeExtracted(collection, [raw], SHOWS, '2026-12-14');
+  assert.equal(r.added.length, 0);
+  assert.equal(r.skipped.length, 0); // dropped as the same list, not rejected for another reason
 });
 
 test('a list known only from a forum post, with no article link, is not added', () => {

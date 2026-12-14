@@ -456,7 +456,11 @@ async function main() {
       const roundupSet = new Set(roundups);
       // Roundups always get read; the page cap applies to search hits after them.
       for (const url of urls.slice(0, Math.max(MAX_PAGES_PER_RUN, roundups.length))) {
-        if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up; remaining pages wait for the next run`); break; }
+        if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) {
+          console.warn(`[${slug}] run budget used up; remaining pages wait for the next run`);
+          for (const u of urls.slice(urls.indexOf(url))) if (roundupSet.has(u)) roundupFailures.push(`${u}: run budget used up before fetching`);
+          break;
+        }
         attempted++;
         try {
           pages.push(roundupSet.has(url) ? { ...(await readRoundup(url)), roundup: true } : { url, text: await readPage(url) });
