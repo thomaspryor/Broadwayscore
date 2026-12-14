@@ -46,7 +46,7 @@ const { dispatchImageFetch } = require('./lib/dispatch-image-fetch.js');
 
 const USAGE = `Usage: node scripts/audit-imageless-scored-shows.js [--dry-run] [--check-regional]
   --dry-run    Compute + print findings, skip dispatch/alert/write.
-  --check-regional  Read-only acceptance check: exit 1 for any scored UK/Chicago/DC
+  --check-regional  Read-only acceptance check: exit 1 for any scored UK/Chicago/DC/SF/LA/Boston/San Diego
                     regional show without an image or active noReliableArt marker.
 `;
 

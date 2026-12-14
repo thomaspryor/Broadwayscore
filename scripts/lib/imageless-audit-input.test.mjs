@@ -21,11 +21,15 @@ test('regional acceptance catches closed, fresh and undated scored gaps in all t
     regional('chicago', 'chicago-il', { discoveredAt: '2026-11-12T11:00:00Z' }),
     regional('dc', 'washington-dc'),
     regional('uk-without-city', undefined, { venue: 'Hope Mill Theatre, Manchester' }),
-    regional('other-regional', 'los-angeles-ca'),
+    regional('sf', 'san-francisco-ca', { status: 'closed' }),
+    regional('la', 'los-angeles-ca'),
+    regional('boston', 'boston-ma'),
+    regional('san-diego', 'san-diego-ca'),
+    regional('other-regional', 'nashville-tn'),
     { id: 'west-end', category: 'west-end', city: 'london-uk' },
   ];
   assert.deepEqual(findRegionalImageGaps(normalize(shows)).map(s => s.id),
-    ['uk', 'chicago', 'dc', 'uk-without-city']);
+    ['uk', 'chicago', 'dc', 'uk-without-city', 'sf', 'la', 'boston', 'san-diego']);
 });
 
 test('normalization counts reviews in each supported data shape and excludes unreviewed rows', () => {

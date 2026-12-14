@@ -44,12 +44,17 @@ function normalizeImageAuditInputs(showsData, reviewsData, { nowMs = Date.now(),
 
 // BRO-6901: acceptance is coverage of every scored UK/Chicago/DC regional row,
 // including closed and undated rows. The dispatcher's grace period is separate.
+// BRO-9103: the US census-city markets (SF, LA, Boston, San Diego) are covered too;
+// SF launched with an imageless scored row the UK/Chicago/DC-only check never saw.
+const COVERED_REGIONAL_CITIES = new Set([
+  'chicago-il', 'washington-dc', 'san-francisco-ca', 'los-angeles-ca', 'boston-ma', 'san-diego-ca',
+]);
 function findRegionalImageGaps(normalized) {
   return normalized.filter(show => show.category === 'regional'
-    && (show.city === 'chicago-il' || show.city === 'washington-dc'
+    && (COVERED_REGIONAL_CITIES.has(show.city)
       || (typeof show.city === 'string' && show.city.endsWith('-uk'))
       || isUkRegionalVenue(show.venue))
     && show.reviewCount > 0 && !show.hasImages && !show.noReliableArt);
 }
 
-module.exports = { normalizeImageAuditInputs, findRegionalImageGaps };
+module.exports = { normalizeImageAuditInputs, findRegionalImageGaps, COVERED_REGIONAL_CITIES };
