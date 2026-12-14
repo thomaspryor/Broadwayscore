@@ -194,16 +194,24 @@ test('the switch can only be on when the series is scheduled and its stop link w
 // */15 schedule only 2-3 times a day (Dec 2026). The workflow must run the
 // series, opt into cron-redispatch at a tight band, and stay watched.
 test('the series is wired into a workflow that runs about hourly', () => {
+  const { acceptsRedispatch, redispatchBandHours, parseCriticalCronEntries } = require('./re-dispatcher.js');
   const wfDir = new URL('../../.github/workflows/', import.meta.url);
   const wf = fs.readFileSync(new URL('send-welcome-emails.yml', wfDir), 'utf8');
   assert.match(wf, /node scripts\/send-welcome-series\.js/, 'send-welcome-emails.yml must run the series');
-  assert.match(wf, /^\s+redispatched\s*:\s*$/m, 'the workflow must accept cron-redispatch');
-  const band = wf.match(/^\s*#\s*redispatch-after-hours:\s*(\d+(?:\.\d+)?)/m);
-  assert.ok(band && Number(band[1]) <= 2, 'redispatch band must be 2h or less');
-  assert.ok(Number(band[1]) < s.SEND_WINDOW_HOURS / 4, 'band must sit well inside the send window');
-  const health = fs.readFileSync(new URL('check-cron-health.yml', wfDir), 'utf8');
-  assert.match(health, /"send-welcome-emails\.yml\|\d+\|/, 'send-welcome-emails.yml must stay in CRITICAL_CRONS');
-  // The series step must not fail the old welcome's run.
-  const step = wf.slice(wf.indexOf('- name: Send getting-started series'));
-  assert.match(step.slice(0, 400), /continue-on-error: true/);
+  const entry = parseCriticalCronEntries(fs.readFileSync(new URL('check-cron-health.yml', wfDir), 'utf8'))
+    .find((e) => e.workflow === 'send-welcome-emails.yml');
+  assert.ok(entry, 'send-welcome-emails.yml must stay in CRITICAL_CRONS');
+  assert.ok(acceptsRedispatch(wf), 'the workflow must accept cron-redispatch');
+  const band = redispatchBandHours(wf, entry.maxHours);
+  assert.ok(band <= 2 && band < s.SEND_WINDOW_HOURS / 4, `redispatch band ${band}h must sit well inside the ${s.SEND_WINDOW_HOURS}h send window`);
+  const stepOf = (name) => { const i = wf.indexOf(`- name: ${name}`); assert.ok(i >= 0, name); const j = wf.indexOf('\n      - ', i + 1); return wf.slice(i, j < 0 ? undefined : j); };
+  // A series problem must not redden the old welcome; series-dry-run must never run the old real send.
+  assert.match(stepOf('Send getting-started series'), /continue-on-error: true/);
+  assert.match(stepOf('Send getting-started series'), /timeout \d+ node scripts\/send-welcome-series\.js/);
+  assert.match(stepOf('Send welcome emails'), /if: inputs\.mode != 'series-dry-run'/);
+  // A refused preview_since run sends nothing from the series either.
+  assert.match(stepOf('Is the getting-started series on?'), /PREVIEW_SINCE[\s\S]*run=no/);
+  // The router ledger the series writes must still be committed.
+  assert.match(stepOf('Commit alert ledger'), /if: always\(\)[\s\S]*alert-ledger\.json/);
+  assert.match(stepOf('Notify on failure'), /inputs\.redispatched == 'true'/);
 });

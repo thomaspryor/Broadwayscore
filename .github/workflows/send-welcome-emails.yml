@@ -20,6 +20,9 @@ name: Send Welcome Emails
 # continue-on-error and reports its own trouble to the Daily Digest
 # (welcome-series:* alert keys), so a series problem never turns the old
 # welcome email's run red or trips its 13h cron-health band.
+# Rollback order: set SERIES_SEND_FROM back to null BEFORE removing the series
+# step here. While it is set, the old welcome skips the accounts the series
+# owns, so a workflow without the series step would leave them with nothing.
 #
 # Watched by check-cron-health.yml (CRITICAL_CRONS, 13h). Its self-heal
 # and cron-redispatch dispatch with redispatched=true and no mode, which is
@@ -127,8 +130,14 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           MODE: ${{ inputs.mode || 'run' }}
+          PREVIEW_SINCE: ${{ inputs.preview_since }}
         run: |
           set -euo pipefail
+          # preview_since means the operator wanted a preview: the old step
+          # refused, so the series must not send either.
+          if [ -n "$PREVIEW_SINCE" ]; then
+            echo "preview_since set: series skipped"; echo "run=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           on=$(node -e "process.stdout.write(require('./scripts/lib/welcome-series.js').SERIES_SEND_FROM ? 'yes' : 'no')")
           case "$MODE" in
             series-dry-run) run=yes ;;
@@ -158,12 +167,15 @@ jobs:
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           MODE: ${{ inputs.mode || 'run' }}
+        # Shell timeout, not step timeout-minutes (that ends the step as
+        # cancelled). 8 min keeps the concurrency group free for the old
+        # welcome; the script stops claiming sends at 5 min.
         run: |
           set -euo pipefail
           if [ "$MODE" = series-dry-run ]; then
-            node scripts/send-welcome-series.js --dry-run
+            timeout 480 node scripts/send-welcome-series.js --dry-run
           else
-            node scripts/send-welcome-series.js
+            timeout 480 node scripts/send-welcome-series.js
           fi
 
       # The script reports trouble through routeAlert() (Daily Digest lines,

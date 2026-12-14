@@ -52,6 +52,11 @@ Usage:
 const SITE = 'https://broadwayscorecard.com';
 const LOOKBACK_DAYS = 14;
 const PER_RUN_CAP = 20;
+// Stop claiming new sends this long after the run starts. The workflow kills
+// the step at 8 minutes; a claim (row written, then Resend called) cut off by
+// that kill would read as sent. Each Resend call times out at 30s, so the last
+// claim finishes well inside the limit.
+const CLAIM_DEADLINE_MS = 5 * 60e3;
 // The Scorecard math is the site's own (TypeScript); tsx lets plain node load it.
 const tsxRequire = (p) => require('tsx/cjs/api').require(p, __filename);
 
@@ -415,13 +420,18 @@ function describe(step, kind) {
 // ── Scheduled run ─────────────────────────────────────────────────────────
 
 async function run({ dryRun }) {
+  const startedAt = Date.now();
   const sendFrom = series.SERIES_SEND_FROM;
   if (!sendFrom && !dryRun) { console.log('Welcome series is OFF (SERIES_SEND_FROM is null). Nothing to do.'); return; }
   const now = new Date();
   const since = Math.max(now.getTime() - LOOKBACK_DAYS * 864e5, sendFrom ? new Date(sendFrom).getTime() : 0);
   const catalog = await loadCatalog();
   const users = (await listAccounts(since)).filter(u => dryRun || series.seriesEligible({ userId: u.id, createdAt: u.created_at }).eligible);
-  if (!users.length) { console.log('No accounts in the series window.'); return; }
+  if (!users.length) {
+    console.log('No accounts in the series window.');
+    if (!dryRun) await reportRun({ failures: 0, missed: 0 });
+    return;
+  }
   const ids = users.map(u => u.id);
   const [act, ph, history] = await Promise.all([
     loadActivity(ids), loadPosthog(ids, new Date(since).toISOString(), { required: !dryRun }),
@@ -436,6 +446,7 @@ async function run({ dryRun }) {
   let missed = 0;
   for (const u of users) {
     if (sent >= PER_RUN_CAP) break;
+    if (!dryRun && Date.now() - startedAt > CLAIM_DEADLINE_MS) { console.log('Claim deadline reached; the next run continues.'); break; }
     const h = hist[u.id] || {};
     if (h.stop) continue; // the reader stopped the series
     const tz = ph[u.id].tz;
