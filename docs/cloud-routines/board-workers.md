@@ -199,8 +199,8 @@ For each card:
 Before replying, wait for every land waiter you started (finish step 6 for
 each), every Codex cross-check you started, and for the Codex lane to exit: every few
 minutes (never in a tight loop) run `kill -0 <pid>` with the pid step 1 printed; it
-fails once the runner has ended (if the pid is lost, `node scripts/codex/daily-runner.js
---lock-status --lane cloud` exits 0 once no cloud slot holds its lock). Then read the
+fails once the runner has ended (if the pid is lost: `pgrep -f '^[^ ]*node [^ ]*scripts/codex/daily-runner[.]js'`
+finds none; it matches only node processes, never the shell that launched them). Then read the
 end of /tmp/codex-run.log and its "## Codex runner" summary. Then re-run, in the foreground, each cross-check from step 6 that
 skipped because the Codex runner was live (same command; it posts nothing
 twice for one commit, and its result never changes a card).
