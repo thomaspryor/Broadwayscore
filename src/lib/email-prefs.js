@@ -1,0 +1,246 @@
+'use strict';
+/**
+ * email-prefs.js (BRO-9315): what a reader's email settings are, and how each
+ * choice on /email-settings changes them in Resend. Resend is the one record
+ * of who gets what: the page, the daily job and the broadcasts all read it.
+ *
+ * Pure planning (planChange) is separate from the Resend calls
+ * (createPrefsClient) so tests exercise the decisions without a network.
+ */
+const { EMAIL_TOPICS } = require('./email-topics.js');
+const { normalizeEmail, TOKEN_PROPERTY } = require('./email-prefs-token.js');
+
+/** Reader lists (Resend segments) and the email types each one gets. */
+const LISTS = Object.freeze([
+  { key: 'broadway', segmentId: '472ec5ef-d7cc-4c48-8007-c0a6a302e7a4', topics: ['bw_weekly', 'bw_opening'] },
+  { key: 'west-end', segmentId: '0b17260b-6a72-4a5a-a700-7b7526f18d87', topics: ['we_weekly', 'we_opening'], joinable: true },
+  { key: 'money', segmentId: '8896da5c-a3a9-42d0-8491-99a4c770e241', topics: ['money'], joinable: true },
+  { key: 'fantasy', segmentId: '4fcd672e-e925-436c-95df-4df17ce67b42', topics: ['fantasy'] },
+  // BRO-9318: per-person show news goes to anyone following a show, list or not.
+  { key: 'shows', segmentId: null, topics: ['show_updates'], always: true },
+]);
+const PAUSED_SEGMENT_ID = 'eee3c658-39ce-4462-ad1c-e4f3584d31e7';
+const PAUSE_DAYS = 30;
+const WEEKLY_TOPICS = ['bw_weekly', 'we_weekly'];
+const TOPIC_KEYS = Object.keys(EMAIL_TOPICS);
+const topicKeyById = Object.fromEntries(TOPIC_KEYS.map((k) => [EMAIL_TOPICS[k].id, k]));
+
+/**
+ * Shape the page shows, from what Resend says about one contact.
+ * @param {{contact: object|null, topics: Array<{id, subscription}>, segmentIds: string[]}} raw
+ */
+function buildState({ contact, topics = [], segmentIds = [] }) {
+  if (!contact) return { exists: false, unsubscribed: false, pausedUntil: null, lists: [] };
+  const segs = new Set(segmentIds);
+  const on = {};
+  for (const k of TOPIC_KEYS) on[k] = true; // opt_in topics: subscribed unless opted out
+  for (const t of topics) {
+    const k = topicKeyById[t.id];
+    if (k) on[k] = t.subscription !== 'opt_out';
+  }
+  const props = contact.properties || {};
+  const pausedUntil = props.paused_until && Date.parse(props.paused_until) ? props.paused_until : null;
+  const lists = LISTS.map((l) => ({
+    key: l.key,
+    member: Boolean(l.always) || segs.has(l.segmentId),
+    joinable: Boolean(l.joinable),
+    topics: l.topics.map((k) => ({ key: k, on: Boolean(on[k]) })),
+  })).filter((l) => l.member || l.joinable);
+  return { exists: true, unsubscribed: Boolean(contact.unsubscribed), pausedUntil, lists };
+}
+
+const memberTopicKeys = (state) => state.lists.filter((l) => l.member).flatMap((l) => l.topics.map((t) => t.key));
+const onTopicKeys = (state) => state.lists.filter((l) => l.member).flatMap((l) => l.topics.filter((t) => t.on).map((t) => t.key));
+
+/**
+ * Decide the Resend writes for one choice. Pure.
+ * Returns { topics: {key: bool}, unsubscribed?: bool, properties?: object,
+ *           pausedSegment?: 'add'|'remove', joinSegment?: string, money?: 'stamp'|'clear', error? }.
+ *
+ * Rules:
+ * - Any choice made while paused ends the pause first (the reader is here, deciding).
+ * - Turning something on after "unsubscribe from everything" resubscribes the
+ *   reader with ONLY what they picked on; their other types are switched off,
+ *   so leaving and coming back never silently restores every email.
+ */
+function planChange(state, action, now = Date.now()) {
+  const out = { topics: {} };
+  if (!state || !state.exists) return { error: 'not-found' };
+  const member = new Set(memberTopicKeys(state));
+  const endPause = () => {
+    if (!state.pausedUntil) return;
+    out.properties = { ...(out.properties || {}), paused_until: null, paused_topics: null };
+    out.pausedSegment = 'remove';
+  };
+  const resubscribeWith = (keep) => {
+    out.unsubscribed = false;
+    for (const k of member) out.topics[k] = keep.includes(k);
+  };
+
+  switch (action && action.type) {
+    case 'set_topic': {
+      const k = action.topic;
+      if (!TOPIC_KEYS.includes(k) || !member.has(k)) return { error: 'bad-topic' };
+      endPause();
+      if (state.unsubscribed) {
+        if (!action.on) return out; // already getting nothing
+        resubscribeWith([k]);
+      } else {
+        out.topics[k] = Boolean(action.on);
+      }
+      if (k === 'money') out.money = action.on ? 'clear' : 'stamp';
+      return out;
+    }
+    case 'sunday_only': {
+      endPause();
+      const keep = WEEKLY_TOPICS.filter((k) => member.has(k));
+      if (!keep.length) return { error: 'no-weekly' };
+      if (state.unsubscribed) resubscribeWith(keep);
+      else for (const k of member) out.topics[k] = keep.includes(k);
+      if (member.has('money')) out.money = 'stamp';
+      return out;
+    }
+    case 'pause': {
+      if (state.unsubscribed) return { error: 'unsubscribed' };
+      const wasOn = state.pausedUntil ? null : onTopicKeys(state);
+      const until = new Date(now + PAUSE_DAYS * 86400000).toISOString().slice(0, 10);
+      for (const k of member) out.topics[k] = false;
+      out.properties = { paused_until: until };
+      if (wasOn) out.properties.paused_topics = wasOn.join(',');
+      out.pausedSegment = 'add';
+      return out;
+    }
+    case 'resume':
+      return planResume(state, action.pausedTopics);
+    case 'unsubscribe_all':
+      endPause();
+      out.unsubscribed = true;
+      return out;
+    case 'keep_roundup': {
+      const keep = WEEKLY_TOPICS.filter((k) => member.has(k));
+      if (!keep.length) return { error: 'no-weekly' };
+      endPause();
+      resubscribeWith(keep);
+      return out;
+    }
+    case 'join': {
+      const list = LISTS.find((l) => l.key === action.list && l.joinable);
+      if (!list) return { error: 'bad-list' };
+      endPause();
+      if (state.unsubscribed) out.unsubscribed = false;
+      if (state.unsubscribed) for (const k of member) out.topics[k] = false;
+      out.joinSegment = list.segmentId;
+      for (const k of list.topics) out.topics[k] = true;
+      if (list.key === 'money') out.money = 'clear';
+      return out;
+    }
+    default:
+      return { error: 'bad-action' };
+  }
+}
+
+/** Restore a paused reader. `pausedTopics` is the stored comma list (null = all member topics). */
+function planResume(state, pausedTopics) {
+  const member = memberTopicKeys(state);
+  const list = typeof pausedTopics === 'string' && pausedTopics ? pausedTopics.split(',') : member;
+  const out = { topics: {}, properties: { paused_until: null, paused_topics: null }, pausedSegment: 'remove' };
+  for (const k of member) out.topics[k] = list.includes(k);
+  return out;
+}
+
+/** True when a stored pause has run out. */
+function pauseIsDue(pausedUntil, now = Date.now()) {
+  const t = Date.parse(pausedUntil || '');
+  return Number.isFinite(t) && t <= now;
+}
+
+/**
+ * Thin Resend client for this feature. Retries a 429 (Retry-After) twice.
+ * @param {{apiKey: string, fetchImpl?: Function, gapMs?: number}} o
+ */
+function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0 }) {
+  if (!apiKey) throw new Error('email-prefs: RESEND_API_KEY missing');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function req(method, path, body) {
+    for (let attempt = 0; ; attempt++) {
+      if (gapMs) await sleep(gapMs);
+      const res = await fetchImpl(`https://api.resend.com${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.status === 429 && attempt < 2) {
+        const wait = Number(res.headers.get('retry-after')) || 1;
+        await sleep(Math.min(wait, 5) * 1000);
+        continue;
+      }
+      const text = await res.text();
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = new Error(`Resend ${res.status} on ${method} ${path.replace(/[^/]+@[^/]+/, '<email>')}`);
+        err.status = res.status;
+        throw err;
+      }
+      return json;
+    }
+  }
+
+  async function readState(email) {
+    const e = normalizeEmail(email);
+    const contact = await req('GET', `/contacts/${encodeURIComponent(e)}`);
+    if (!contact) return { raw: null, state: buildState({ contact: null }) };
+    const topics = (await req('GET', `/contacts/${contact.id}/topics`)) || { data: [] };
+    const segs = (await req('GET', `/contacts/${contact.id}/segments`)) || { data: [] };
+    const raw = { contact, topics: topics.data || [], segmentIds: (segs.data || []).map((s) => s.id) };
+    return { raw, state: buildState(raw) };
+  }
+
+  /** Apply a planChange result. Order: segment joins, flags/properties, topics, pause segment. */
+  async function apply(contactId, plan) {
+    if (plan.joinSegment) await req('POST', `/contacts/${contactId}/segments/${plan.joinSegment}`);
+    const patch = {};
+    if (plan.unsubscribed !== undefined) patch.unsubscribed = plan.unsubscribed;
+    if (plan.properties) patch.properties = plan.properties;
+    if (Object.keys(patch).length) await req('PATCH', `/contacts/${contactId}`, patch);
+    const topics = Object.entries(plan.topics || {}).map(([k, on]) => ({ id: EMAIL_TOPICS[k].id, subscription: on ? 'opt_in' : 'opt_out' }));
+    if (topics.length) await req('PATCH', `/contacts/${contactId}/topics`, { topics });
+    if (plan.pausedSegment === 'add') await req('POST', `/contacts/${contactId}/segments/${PAUSED_SEGMENT_ID}`);
+    if (plan.pausedSegment === 'remove') await req('DELETE', `/contacts/${contactId}/segments/${PAUSED_SEGMENT_ID}`);
+  }
+
+  async function setToken(email, token) {
+    return req('PATCH', `/contacts/${encodeURIComponent(normalizeEmail(email))}`, { properties: { [TOKEN_PROPERTY]: token } });
+  }
+
+  async function listContacts(path) {
+    const out = [];
+    let after = null;
+    for (let i = 0; i < 200; i++) {
+      const q = `limit=100${after ? `&after=${after}` : ''}`;
+      const j = await req('GET', `${path}${path.includes('?') ? '&' : '?'}${q}`);
+      const data = (j && j.data) || [];
+      out.push(...data);
+      if (!j || !j.has_more || !data.length) return out;
+      after = data[data.length - 1].id;
+    }
+    throw new Error('email-prefs: contact list exceeded page cap');
+  }
+
+  return { req, readState, apply, setToken, listContacts };
+}
+
+/** user@example.com -> us•••@example.com (what the page prints). */
+function maskEmail(email) {
+  const e = normalizeEmail(email);
+  const [user, domain] = e.split('@');
+  if (!domain) return '';
+  return `${user.slice(0, 2)}•••@${domain}`;
+}
+
+module.exports = {
+  LISTS, PAUSED_SEGMENT_ID, PAUSE_DAYS, WEEKLY_TOPICS,
+  buildState, planChange, planResume, pauseIsDue, createPrefsClient, maskEmail,
+};

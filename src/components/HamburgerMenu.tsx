@@ -204,6 +204,10 @@ export default function HamburgerMenu({
                   <MenuLink href="/my-shows" onClick={close} icon="🎭">
                     My Shows
                   </MenuLink>
+                  {/* BRO-9315: the same settings page the email footers open. */}
+                  <MenuLink href="/email-settings" onClick={close}>
+                    Email settings
+                  </MenuLink>
                 </div>
               )}
 

@@ -25,17 +25,20 @@ const EMAIL_TOPICS = Object.freeze({
   we_opening: { id: '2d2a8239-c2c0-40cf-a7dd-ec01f3018007', name: 'West End: opening night scores' },
   money: { id: 'a7f00f29-0d9b-4b06-b42c-78b932942e6b', name: 'Profitability Scorecard' },
   fantasy: { id: 'cfedcb51-c08b-4a73-9b82-cf2737d22b63', name: 'Broadway Fantasy League' },
+  // BRO-9318: one weekly per-person email about followed / want-to-see shows.
+  // Sent transactionally with topic_id, so Resend skips anyone opted out.
+  show_updates: { id: '9b6b0f2b-b73a-463c-bf7b-b881517e0f31', name: 'Show updates' },
 });
 
 const isLondon = (market) => market === 'west-end' || market === 'off-west-end';
 
 /**
  * Topic key for a reader email.
- * @param {'weekly'|'opening'|'money'|'fantasy'} kind
+ * @param {'weekly'|'opening'|'money'|'fantasy'|'show_updates'} kind
  * @param {string} [market] 'broadway' (default) | 'west-end' | 'off-west-end'
  */
 function topicKeyFor(kind, market) {
-  if (kind === 'money' || kind === 'fantasy') return kind;
+  if (kind === 'money' || kind === 'fantasy' || kind === 'show_updates') return kind;
   if (kind !== 'weekly' && kind !== 'opening') throw new Error(`Unknown email kind "${kind}"`);
   return `${isLondon(market) ? 'we' : 'bw'}_${kind}`;
 }
