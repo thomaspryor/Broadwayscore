@@ -23,10 +23,12 @@ const { detectBandFromReviewFile } = require('./star-reliability');
  * @returns {string|number|null}  the stored rating (older rows hold a bare number)
  */
 function displayedOriginalRating(source, data) {
-  if (source === 'originalScore-priority0' || source === 'originalScore-showscore-downgraded') {
+  if (source === 'originalScore-priority0' || source === 'originalScore-showscore-downgraded'
+      || source === 'starBand-content-score') {
     return data.originalScore || null;
   }
-  if (source === 'aggregatorStars-relay' || source === 'aggregatorStars-fallback') {
+  if (source === 'aggregatorStars-relay' || source === 'aggregatorStars-fallback'
+      || source === 'starBand-content-score-relay') {
     return data.aggregatorStars || null;
   }
   if (source === 'anchored-v6') {

@@ -74,7 +74,7 @@ test('parseVerdictTierId: no majority returns null so the score band decides', (
 });
 
 test('verdict only applies where the published score is the ensemble\'s', () => {
-  for (const ok of ['llm-v6', 'llmScore', 'llmScore-lowconf', 'llmScore-thumb-boosted', 'anchored-v6']) assert.equal(verdictAppliesToSource(ok), true, ok);
+  for (const ok of ['llm-v6', 'llmScore', 'llmScore-lowconf', 'llmScore-thumb-boosted', 'anchored-v6', 'starBand-content-score', 'starBand-content-score-relay']) assert.equal(verdictAppliesToSource(ok), true, ok);
   for (const no of ['originalScore-priority0', 'originalScore', 'adjudicated', 'human-review', 'assignedScore', 'aggregatorStars-relay', null, undefined]) assert.equal(verdictAppliesToSource(no), false, String(no));
 });
 

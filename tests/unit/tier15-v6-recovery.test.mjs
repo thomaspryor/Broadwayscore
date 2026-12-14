@@ -72,7 +72,7 @@ describe('getBestScore: tier-1.5 recovery beats the llm-v6 early return', () => 
     assert.equal(getBestScore(lowRel).source, 'llm-v6');
     const highRel = cleared({ ...base, originalScoreClearedReason: 'extraction-no-evidence-in-text (tier 1.5, was unicode-stars)' });
     assert.equal(tier15RecoveredStarForV6(highRel).extractedBy, 'unicode-stars');
-    assert.equal(getBestScore(highRel).score, 60);
+    assert.equal(getBestScore(highRel).score, 66); // BRO-9343: in-band content score (3/5 = 51-70), not flat 60
     const unknown = cleared({ ...base, originalScoreClearedReason: 'extraction-no-evidence-in-text' });
     assert.equal(tier15RecoveredStarForV6(unknown), null, 'unknown provenance is not trusted');
   });
@@ -86,11 +86,11 @@ describe('getBestScore: tier-1.5 recovery beats the llm-v6 early return', () => 
     // A stored normalized value within the stale guard's 6 points is what P0.5 ships.
     const d = cleared({ previousOriginalScore: '4 stars', originalScoreNormalized: 76, llmScore: { score: 70, confidence: 'high' } });
     assert.equal(tier15RecoveredStarForV6(d).flat, 76);
-    assert.equal(getBestScore(d).score, 76);
+    assert.equal(getBestScore(d).score, 71); // BRO-9343: llm 70 clamped into the 4/5 band (71-90), not flat 76
     // A stale one (>6 off an unambiguous string) is re-parsed in both places.
     const stale = cleared({ previousOriginalScore: '4 stars', originalScoreNormalized: 20, llmScore: { score: 70, confidence: 'high' } });
     assert.equal(tier15RecoveredStarForV6(stale).flat, 80);
-    assert.equal(getBestScore(stale).score, 80);
+    assert.equal(getBestScore(stale).score, 71); // BRO-9343: band from the re-parsed 4 stars (71-90), llm 70 clamped in
   });
 
   test('a date-like previous score (10/18) is not a rating', () => {

@@ -12,6 +12,7 @@ const { decodeHtmlEntities, cleanText } = require('./text-cleaning');
 const { AGGREGATOR_SCORE_SOURCES: AGGREGATOR_SOURCES_SET } = require('./review-normalization');
 const { isUncorroboratedGenericStar, adjudicationSidedWithStars, adjudicationContradictsRecordStar, adjudicationStarBasisGone, ratingPrintedInText } = require('./star-reliability');
 const { publishedScoreViolation } = require('./published-score-star-band');
+const { starBandBounds } = require('./star-band-bounds');
 const { isToBeCalculatedScored } = require('./scorable-text');
 
 // Low-reliability star EXTRACTION sources — automated CSS/generic pattern matches
@@ -810,6 +811,8 @@ const SCORE_SOURCE_LABELS = Object.freeze([
   'llm-v6',
   'originalScore-priority0',
   'aggregatorStars-relay',
+  'starBand-content-score',
+  'starBand-content-score-relay',
   'llmScore-override-star-conflict',
   'originalScore-inline-recovery',
   'llmScore-override-inline-recovery-conflict',
@@ -911,6 +914,28 @@ function originalScoreFlatValue(raw, data, inc) {
     return reparsed;
   }
   return normalizedFromExtraction ?? reparsed;
+}
+
+/**
+ * BRO-9343 (owner rule): a /5 star rating sets a BAND, the score inside it comes from the review's content,
+ * never stars/5*100. Returns the content (ensemble LLM) score when it may stand in for the flat star value,
+ * else null (the flat value then ships as before). Same eligibility as the P1 LLM path: ensemble present,
+ * not flagged needsReview, real original full text, content verification clean, confidence not low. The
+ * LLM must already sit within SLACK points of the band: a read that disagrees with the star by more is a
+ * conflict (flagged at P0.5), and clamping it to a band edge is no better than the flat value.
+ * The wrapper getBestScore() re-clamps into the published band, so the band here only bounds the slack.
+ */
+const STAR_BAND_CONTENT_SLACK = 5;
+function contentScoreForStarBand(rating, data) {
+  const band = starBandBounds(rating);
+  const llm = data.llmScore && data.llmScore.score;
+  if (!band || typeof llm !== 'number' || !(llm >= 1 && llm <= 100)) return null;
+  if (data.llmScore.confidence === 'low' || !data.ensembleData || data.ensembleData.needsReview) return null;
+  const hasOriginalFullText = data.fullText && data.fullText.trim().length > 100
+    && !data.fullTextRecoveredFrom && !isContentVerificationActive(data);
+  if (!hasOriginalFullText) return null;
+  if (llm < band[0] - STAR_BAND_CONTENT_SLACK || llm > band[1] + STAR_BAND_CONTENT_SLACK) return null;
+  return Math.min(band[1], Math.max(band[0], Math.round(llm)));
 }
 
 function getBestScoreUnclamped(data, opts = {}) {
@@ -1274,6 +1299,14 @@ function getBestScoreUnclamped(data, opts = {}) {
               return { score: llm, source: 'llmScore-override-star-conflict' };
             }
           }
+        }
+        // BRO-9343: ship the in-band content score, not the flat star percentage, when one exists.
+        const contentInBand = contentScoreForStarBand(effectiveOriginalScore, data);
+        if (contentInBand !== null) {
+          inc('starBandContentScore');
+          return effectiveFromAggregatorStars
+            ? { score: contentInBand, source: 'starBand-content-score-relay' }
+            : { score: contentInBand, source: 'starBand-content-score' };
         }
         return { score: parsed, source: p05Source };
       }

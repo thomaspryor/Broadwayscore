@@ -121,8 +121,12 @@ describe('getBestScore P0.5 gate', () => {
   });
 
   test('same file with "4/5 stars" scores from the published rating', () => {
+    // BRO-9343: the published star sets the band (71-90); the ensemble's in-band read sets the score.
     const result = getBestScore({ ...ROCKY_NUMERIC, originalScore: '4/5 stars' });
-    assert.deepEqual(result, { score: 80, source: 'originalScore-priority0' });
+    assert.equal(result.source, 'starBand-content-score');
+    assert.ok(result.score >= 71 && result.score <= 90, JSON.stringify(result));
+    // No usable content score: the flat star value still ships under the original label.
+    assert.deepEqual(getBestScore({ ...ROCKY_NUMERIC, originalScore: '4/5 stars', ensembleData: undefined }), { score: 80, source: 'originalScore-priority0' });
   });
 
   test('numeric originalScore + starRating "3/5" scores from the star form', () => {
@@ -144,9 +148,14 @@ describe('getBestScore P0.5 gate', () => {
     assert.ok(KNOWN_STAR_OUTLETS.has('guardian'));
     const result = getBestScore({
       outletId: 'guardian', source: 'westendtheatre', aggregatorStars: '4/5',
-      fullText: 'x'.repeat(300), llmScore: { score: 90, confidence: 'high' }, ensembleData: {},
+      fullText: 'x'.repeat(300), llmScore: { score: 90, confidence: 'high' },
     });
     assert.deepEqual(result, { score: 80, source: 'aggregatorStars-relay' });
+    // BRO-9343: with an ensemble content score the relay ships it in-band instead.
+    assert.deepEqual(getBestScore({
+      outletId: 'guardian', source: 'westendtheatre', aggregatorStars: '4/5',
+      fullText: 'x'.repeat(300), llmScore: { score: 90, confidence: 'high' }, ensembleData: {},
+    }), { score: 90, source: 'starBand-content-score-relay' });
   });
 
   test('ambiguous (off-ladder) originalScore falls through to a usable aggregatorStars relay', () => {
@@ -154,7 +163,7 @@ describe('getBestScore P0.5 gate', () => {
     // count as 'star-ladder' evidence), so it is a bare relayed number.
     const result = getBestScore({
       outletId: 'guardian', source: 'web-search', originalScore: 82, aggregatorStars: '4/5',
-      fullText: 'x'.repeat(300), llmScore: { score: 90, confidence: 'high' }, ensembleData: {},
+      fullText: 'x'.repeat(300), llmScore: { score: 90, confidence: 'high' },
     });
     assert.deepEqual(result, { score: 80, source: 'aggregatorStars-relay' });
   });

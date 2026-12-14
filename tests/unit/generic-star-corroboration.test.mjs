@@ -103,10 +103,10 @@ describe('adjudicationContradictsRecordStar (cousins: Dolls House Part 2, Waverl
   test('an adjudication that sided with the text/LLM is never second-guessed here', () => {
     assert.equal(adjudicationContradictsRecordStar(dolls({ adjudicationHistory: [{ sidedWith: 'llm' }] })), false);
   });
-  test('getBestScore ships the record star (80), not the contradicting 40', () => {
+  test('getBestScore ships a score inside the record star band (4/5 = 71-90), not the contradicting 40', () => {
     const r = getBestScore(dolls(), { stats: {} });
-    assert.equal(r.score, 80);
-    assert.equal(r.source, 'originalScore-priority0');
+    assert.ok(r.score >= 71 && r.score <= 90, JSON.stringify(r)); // BRO-9343: content score in band (was flat 80)
+    assert.equal(r.source, 'starBand-content-score');
   });
 });
 

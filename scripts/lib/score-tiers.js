@@ -149,7 +149,7 @@ function parseVerdictTierId(modelAgreement) {
  * @param {string | null | undefined} scoreSource
  */
 function verdictAppliesToSource(scoreSource) {
-  return typeof scoreSource === 'string' && /^(llm|anchored-v6)/.test(scoreSource);
+  return typeof scoreSource === 'string' && /^(llm|anchored-v6|starBand-content-score)/.test(scoreSource);
 }
 
 /**
