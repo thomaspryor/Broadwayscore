@@ -184,7 +184,12 @@ test('real-block keep-or-close questions are off by default', async () => {
   assert.equal(L.log.updates.length, 0, 'a default --apply run writes no keep-or-close question');
 });
 
-test('real-block cards (cap turned on): at most 3 keep-or-close questions a run, guards hold, the card lands in "Waiting on your answer"', async () => {
+test('real-block cards (cap turned on): at most 3 keep-or-close questions a run, guards hold, the card lands in "Waiting on your answer"', async (t) => {
+  // Cap mechanics only. The armed owner-escalation gate (BRO-8930, default since 2026-12-14) drops keep-or-close
+  // asks whose park names no owner category; that path is tested in tests/unit/owner-escalation-gate.test.mjs.
+  const prevEnforce = process.env.OWNER_ESCALATION_ENFORCE;
+  process.env.OWNER_ESCALATION_ENFORCE = '0';
+  t.after(() => { if (prevEnforce === undefined) delete process.env.OWNER_ESCALATION_ENFORCE; else process.env.OWNER_ESCALATION_ENFORCE = prevEnforce; });
   const sweep = require('./lib/owner-hold-sweep.js');
   const rb = (n, over) => mk(n, 'needs the API key from the vendor console', over);
   const fresh = new Date(NOW.getTime() - 3600000).toISOString();
