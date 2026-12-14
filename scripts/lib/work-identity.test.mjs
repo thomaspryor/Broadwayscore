@@ -136,12 +136,13 @@ test('playedBroadway: a played Broadway run of the same work counts; announced r
   assert.equal(playedBroadway(ob, []), false);
 });
 
-test('playedBroadway on real data: the Path E revivals match, the new play "The Heart" is irrelevant without isRevival', () => {
-  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'shows.json');
-  if (!fs.existsSync(file)) return;
+const SHOWS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'shows.json');
+test('playedBroadway on real data: the Path E revivals match', { skip: !fs.existsSync(SHOWS_FILE) && 'no data/shows.json' }, () => {
+  const file = SHOWS_FILE;
   const raw = JSON.parse(fs.readFileSync(file, 'utf8')); const all = raw.shows || raw;
   const byId = Object.fromEntries(all.map((x) => [x.id, x]));
   for (const id of ['spring-awakening-off-broadway-2026', 'a-view-from-the-bridge-off-broadway-2026', 'seven-guitars-off-broadway-2026']) {
-    if (byId[id]) assert.equal(playedBroadway(byId[id], all), true, id);
+    assert.ok(byId[id], `${id} missing from shows.json`);
+    assert.equal(playedBroadway(byId[id], all), true, id);
   }
 });

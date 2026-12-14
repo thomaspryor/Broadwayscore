@@ -141,7 +141,7 @@ function playedBroadway(show, allShows) {
   if (!show || !Array.isArray(allShows)) return false;
   const title = normalizeTitle(show.title);
   return allShows.some((s) => s && s.id !== show.id
-    && s.category === 'broadway'
+    && (s.category ?? 'broadway') === 'broadway' // data-core treats a missing category as Broadway
     && PLAYED_STATUSES.has(s.status)
     && (linked(show, s) || (normalizeTitle(s.title) === title && !differentWorks(show, s))));
 }
