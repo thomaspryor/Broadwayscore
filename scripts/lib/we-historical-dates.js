@@ -37,6 +37,23 @@ const THEATRICALIA_FIRST_PERFORMANCE_SOURCE = 'theatricalia-first-performance';
 const DAY_MS = 86400000;
 const MAX_PREVIEW_DAYS = 42;
 
+/** Preserve each date's actual source when a historical candidate is promoted. */
+function historicalDateProvenance(candidate) {
+  const dateSource = candidate.origin === 'review-led' ? 'theatre-record'
+    : candidate.origin === 'olt' ? 'official-london-theatre'
+      : candidate.origin === 'reference' ? 'theatricalia' : 'whatsonstage';
+  const evidenceUrls = [...new Set([
+    candidate.sourceUrls?.wos, candidate.sourceUrls?.olt, candidate.sourceUrls?.wosReview,
+    candidate.sourceUrls?.theatreRecord, candidate.sourceUrls?.theatricalia,
+    ...(candidate.dateEvidenceUrls || []),
+  ].filter(Boolean))];
+  return {
+    ...(candidate.openingDate ? { openingDateSource: candidate.openingDateSource || dateSource } : {}),
+    closingDateSource: candidate.closingDateSource || dateSource,
+    ...(evidenceUrls.length ? { evidenceUrls } : {}),
+  };
+}
+
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** WOS opening_date when it is a plausible press night after a known first preview, else null. */
@@ -126,6 +143,7 @@ function repairTheatricaliaOpening(show, reviews) {
 }
 
 module.exports = {
+  historicalDateProvenance,
   WOS_FIRST_PERFORMANCE_SOURCE, MODE_INFERENCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE, THEATRICALIA_FIRST_PERFORMANCE_SOURCE,
   plausibleOpeningDate, wosStartDates, pressNightFromReviewMode, repairWosOpening, repairTheatricaliaOpening,
 };

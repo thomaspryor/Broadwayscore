@@ -52,6 +52,7 @@ const { withMarketSuffix } = require('./lib/market-slug');
 const { productionIdYear } = require('./lib/todaytix-dates');
 const { venueFamily, decideWeHistoricalPromotion, isWeHistoricalVenue, historicalCategoryForVenue, findDeclaredPriorRun, WE_HISTORICAL_DISCOVERY_SOURCES } = require('./lib/we-historical-corroboration');
 const { buildReviewLedCandidates, findContinuingRun, reviewLedPath } = require('./lib/we-review-led-candidates');
+const { historicalDateProvenance } = require('./lib/we-historical-dates');
 const { candidatesPath } = require('./discover-historical-shows-we');
 const { oltPath } = require('./build-we-olt-season');
 const { referenceCandidates, loadGapJustifications } = require('./lib/we-season-reference');
@@ -183,8 +184,6 @@ function buildShowEntry(candidate, venueVocabulary, venueSpellings = new Map(), 
   const reviewLed = candidate.origin === 'review-led';
   const olt = candidate.origin === 'olt';
   const ref = candidate.origin === 'reference';
-  const dateSource = reviewLed ? 'theatre-record' : olt ? 'official-london-theatre' : ref ? 'theatricalia' : 'whatsonstage';
-  const evidenceUrls = [candidate.sourceUrls?.wos, candidate.sourceUrls?.olt, candidate.sourceUrls?.wosReview, candidate.sourceUrls?.theatreRecord, candidate.sourceUrls?.theatricalia].filter(Boolean);
   return {
     id,
     title: normalizedTitle,
@@ -204,9 +203,7 @@ function buildShowEntry(candidate, venueVocabulary, venueSpellings = new Map(), 
     season: candidate.season,
     discoverySource: reviewLed ? REVIEW_LED_DISCOVERY_SOURCE : olt ? OLT_DISCOVERY_SOURCE : ref ? REFERENCE_DISCOVERY_SOURCE : DISCOVERY_SOURCE,
     discoveredAt: new Date().toISOString(),
-    ...(candidate.openingDate ? { openingDateSource: candidate.openingDateSource || dateSource } : {}),
-    closingDateSource: dateSource,
-    ...(evidenceUrls.length ? { evidenceUrls } : {}),
+    ...historicalDateProvenance(candidate),
   };
 }
 
