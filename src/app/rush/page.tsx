@@ -11,6 +11,7 @@ import { RushTable } from '@/components/SortableLotteryRushTables';
 import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { formatTicketPrice } from '@/lib/formatting';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export const metadata: Metadata = {
   title: 'Broadway Rush Tickets - Same-Day Discount Tickets',
@@ -113,7 +114,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-fg-muted">
-            <div className="text-3xl">🎭</div>
+            <div className="text-3xl"><TicketGlyph /></div>
           </div>
         )}
         {/* Score overlay — mobile only */}

@@ -1,5 +1,6 @@
 import ReviewsList from '@/components/ReviewsList';
 import { getOutletBadge } from '@/config/outlet-logos';
+import TicketGlyph from '@/components/TicketGlyph';
 
 /**
  * Visual regression test fixture page.
@@ -56,7 +57,7 @@ export default function VisualFixturePage() {
             <div className="flex-shrink-0 w-28 sm:w-36 lg:w-40">
               <div className="aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/10 bg-surface-raised">
                 <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                  <span className="text-4xl text-fg-muted">🎭</span>
+                  <span className="text-4xl text-fg-muted"><TicketGlyph /></span>
                 </div>
               </div>
             </div>

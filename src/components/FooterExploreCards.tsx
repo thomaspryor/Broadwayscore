@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
 import { featureFlags } from '@/config/feature-flags';
 import { HUB_CITIES } from '@/lib/city-hub';
+import TicketGlyph from '@/components/TicketGlyph';
 
 /**
  * "Explore More Theatre" footer cards — reordered by current market.
@@ -35,7 +36,7 @@ export default function FooterExploreCards() {
 
   const oweCard = (
     <Link key="owe" href="/off-west-end" className="flex-auto p-3 sm:p-4 rounded-xl border border-white/[0.08] bg-white/[0.02] hover:border-violet-400/30 hover:bg-violet-400/[0.03] transition-colors text-center group">
-      <div className="text-xl mb-1">&#127917;</div>
+      <div className="text-xl mb-1"><TicketGlyph /></div>
       <div className="text-sm font-bold text-white group-hover:text-violet-400 transition-colors whitespace-nowrap">
         <span className="sm:hidden">Off-W.End</span>
         <span className="hidden sm:inline">Off-West End</span>

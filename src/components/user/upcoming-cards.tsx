@@ -13,6 +13,7 @@ import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { formatShowDate } from '@/lib/date-utils';
 import ShowImage from '@/components/ShowImage';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -31,7 +32,7 @@ export function CardLinkOrDiv({ href, className, children, ariaLabel }: { href: 
   return <div className={className}>{children}</div>;
 }
 
-/** Poster image that degrades to the 🎭 placeholder when the URL is missing
+/** Poster image that degrades to the ticket-icon placeholder when the URL is missing
  *  OR fails to load — a stored poster path that 404s otherwise renders as a
  *  broken-image icon in the diary grid (owner report, 2026-07-14). */
 export function Poster({ url, iconClass = 'text-3xl', title, sizes }: { url: string | null | undefined; iconClass?: string; title?: string; sizes?: string }) {
@@ -42,12 +43,12 @@ export function Poster({ url, iconClass = 'text-3xl', title, sizes }: { url: str
     if (title) {
       return (
         <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-2 text-fg-muted">
-          <span className={iconClass} aria-hidden="true">🎭</span>
+          <span className={iconClass} aria-hidden="true"><TicketGlyph /></span>
           <span className="text-xs font-semibold text-gray-300 text-center leading-snug line-clamp-3 break-words">{title}</span>
         </div>
       );
     }
-    return <div className={`w-full h-full flex items-center justify-center text-fg-muted ${iconClass}`}>🎭</div>;
+    return <div className={`w-full h-full flex items-center justify-center text-fg-muted ${iconClass}`}><TicketGlyph /></div>;
   }
   return <ShowImage key={url} sources={[url]} alt="" sizes={sizes} className="w-full h-full object-cover" fallback={placeholder()} />;
 }

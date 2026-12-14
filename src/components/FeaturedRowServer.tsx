@@ -16,6 +16,7 @@ import { scoreGateArg } from '@/config/scoring';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import HoverRateStars from '@/components/user/HoverRateStars';
 import ScrollRow from '@/components/ScrollRow';
+import TicketGlyph from '@/components/TicketGlyph';
 
 /**
  * Minimal structural shape used by the server shelf. HomepageShow / WestEndShow /
@@ -77,7 +78,7 @@ function ServerMiniShowCard({ show, priority, eager, caption }: { show: ServerSh
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-              <div className="text-2xl mb-1">🎭</div>
+              <div className="text-2xl mb-1"><TicketGlyph /></div>
             </div>
           )}
         </div>

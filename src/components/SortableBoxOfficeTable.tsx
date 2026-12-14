@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import ShowImage from '@/components/ShowImage';
 import { getOptimizedImageUrl } from '@/lib/images';
+import TicketGlyph from '@/components/TicketGlyph';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -106,7 +107,7 @@ function ShowThumbnail({ show }: { show: ShowGrossesData['show'] }) {
         className="w-full h-full object-cover"
         fallback={
           <div className="w-full h-full flex items-center justify-center text-fg-muted" aria-hidden="true">
-            <span className="text-base">🎭</span>
+            <span className="text-base"><TicketGlyph /></span>
           </div>
         }
       />

@@ -8,6 +8,7 @@ import type { SignInOptions } from '@/contexts/AuthContext';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import type { UserProfile } from '@/types/user';
+import TicketGlyph from '@/components/TicketGlyph';
 
 interface HamburgerMenuProps {
   isAuthenticated?: boolean;
@@ -167,7 +168,7 @@ export default function HamburgerMenu({
                   // phone taps on launch day.
                   <div data-testid="menu-account-card" className="rounded-xl border border-brand/30 bg-brand/[0.08] p-4">
                     <p className="flex items-center gap-2 text-sm font-bold text-white">
-                      <span className="text-base" aria-hidden="true">🎭</span> My Shows
+                      <span className="text-base" aria-hidden="true"><TicketGlyph /></span> My Shows
                     </p>
                     <ul className="mt-2 space-y-1 text-xs text-gray-400">
                       <li>Rate the shows you&apos;ve seen</li>
@@ -201,7 +202,7 @@ export default function HamburgerMenu({
               {/* Authenticated-only links */}
               {featureFlags.userAccounts && isAuthenticated && (
                 <div className="pb-3 mb-3 border-b border-white/[0.06]">
-                  <MenuLink href="/my-shows" onClick={close} icon="🎭">
+                  <MenuLink href="/my-shows" onClick={close} icon={<TicketGlyph />}>
                     My Shows
                   </MenuLink>
                   {/* BRO-9315: the same settings page the email footers open. */}
@@ -260,7 +261,7 @@ function MenuLink({
 }: {
   href: string;
   onClick: () => void;
-  icon?: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
