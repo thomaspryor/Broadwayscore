@@ -140,7 +140,7 @@ const path = require('node:path');
 const { parseTapOutput } = require('./tap-failure-parser.js');
 const { execErrorDetail } = require('./exec-error-detail.js');
 const { readTsxManifest } = require('./autonomous-checks.js');
-const { nodeUnitTestsForTree, treeUsesCollector, NODE_MANIFEST_REL } = require('./unit-test-collection.js');
+const { nodeUnitTestsForTree, treeUsesCollector, NODE_MANIFEST_REL, isLiveWorldProbe } = require('./unit-test-collection.js');
 
 // "A hang is worse than a failure" applies to this gate's two spawns. 8 min
 // per spawn (BRO-6184: a merged run was killed at 5 min / 648s on a loaded
@@ -552,7 +552,12 @@ function selectTestFiles(cwd, changedFiles, { onlyListed = false } = {}) {
   // (correspondingTestPaths) dies under node in both trees anyway, so
   // skipping it loses nothing. Each tree reads its own manifest.
   const tsxManifest = new Set([...readTsxManifest(cwd)].map((p) => path.normalize(p)));
-  return [...new Set(files)].filter((rel) => !tsxManifest.has(rel)).sort();
+  // BRO-9244: live-world probes (top-level scripts/verify-*, not OPT_IN) are
+  // collected by no runner (CI included); they assert on future data and may
+  // fail by design until it exists. One filter here covers both the changed-
+  // test route and the corresponding-sibling route. OPT_IN is read from this
+  // gate's own copy of unit-test-collection.js, not the tree under test.
+  return [...new Set(files)].filter((rel) => !tsxManifest.has(rel) && !isLiveWorldProbe(rel)).sort();
 }
 
 // BRO-8027: the environment the gate hands to the tests it runs. The gate's own

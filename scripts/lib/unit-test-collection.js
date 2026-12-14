@@ -245,10 +245,21 @@ function isCandidate(rel) {
 }
 
 /** Why a candidate is left out, or null when it is collected. */
+/**
+ * BRO-9244: a top-level scripts/verify-* or _skip-* live-world probe that no
+ * test runner collects (not OPT_IN). Shared by exclusionReason and the local
+ * landing floor (merge-post-merge-test-gate.js), so a probe that correctly
+ * fails until future data exists never blocks its own landing.
+ */
+function isLiveWorldProbe(rel, optIn = OPT_IN) {
+  const p = String(rel || '').split('\\').join('/');
+  return DEFAULT_EXCLUDE_RE.test(p) && !optIn.has(p);
+}
+
 function exclusionReason(rel, { otherRunnerEntries = new Set(), excluded = EXCLUDED, optIn = OPT_IN } = {}) {
   if (otherRunnerEntries.has(rel)) return 'listed in the tsx or e2e manifest (runs under tsx there)';
   if (excluded.has(rel)) return excluded.get(rel);
-  if (DEFAULT_EXCLUDE_RE.test(rel) && !optIn.has(rel)) return 'top-level scripts/verify-* or _skip-* probe (default-excluded; add to OPT_IN to collect)';
+  if (isLiveWorldProbe(rel, optIn)) return 'top-level scripts/verify-* or _skip-* probe (default-excluded; add to OPT_IN to collect)';
   return null;
 }
 
@@ -418,6 +429,7 @@ function hasRetiredHeader(text) {
 }
 
 module.exports = {
+  isLiveWorldProbe,
   runsElsewhere,
   MIN_NODE_BATCH,
   RETIRED_HEADER,
