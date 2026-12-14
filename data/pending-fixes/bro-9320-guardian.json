@@ -1,9 +1,12 @@
 {
   "issueNumber": "bro-9320-guardian",
   "planId": "3ce1e14f-550d-4763-a5b3-396e7270a664",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T20:28:48.000Z",
-  "submitter": { "name": null, "email": null },
+  "submitter": {
+    "name": null,
+    "email": null
+  },
   "plan": {
     "summary": "Owner-reported: the Guardian review of Spring Awakening (Studio Seaview, Richard Lawson, 2/5 stars) was flattened from its in-band content score 44 to 40 (2/5 as a percentage) when the Guardian API star rating landed. Owner rule: stars set the band (2/5 = 31-50); the score inside the band comes from the review. Restore 44 as a human score. The class fix is BRO-9343.",
     "steps": [
@@ -20,5 +23,14 @@
         "description": "Lawson rates it 2/5 (31-50 band); 44 is the ensemble's in-band content score before the API star flattened it to 40."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T20:39:59.840Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spring-awakening-off-broadway-2026/guardian--richard-lawson.json humanReviewScore: null -> 44"
+    }
+  ],
+  "executedIn": "ci"
 }
