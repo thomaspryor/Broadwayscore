@@ -33,8 +33,27 @@ for (const p of picked) console.error(`${p.id}: ${p.reason}`);
 const ids = picked.map((p) => p.id).join(',');
 console.log(process.argv.includes('--json') ? JSON.stringify(picked) : ids);
 
+// The fetch-images concurrency group holds one running + one pending run; a second dispatch evicts the
+// pending one (the audit's own self-heal dispatch may be it). Skip when a run is already queued: the
+// daily rotation retries tomorrow.
+async function hasQueuedFetch() {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
+  if (!token) return false;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/fetch-all-image-formats.yml/runs?status=queued&per_page=1`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) return false;
+    const j = await res.json();
+    return (j.total_count || 0) > 0;
+  } catch { return false; }
+}
+
 if (process.argv.includes('--dispatch') && ids) {
-  dispatchImageFetch(ids).then((r) => {
+  hasQueuedFetch().then(async (queued) => {
+    if (queued) { console.error('fetch-all-image-formats.yml already has a queued run; skipping so it is not evicted'); return; }
+    const r = await dispatchImageFetch(ids);
     if (!r.ok) { console.error(`dispatch failed: ${r.error}`); process.exit(1); }
     console.error(`dispatched fetch-all-image-formats.yml for ${picked.length} show(s)`);
   });

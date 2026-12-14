@@ -36,3 +36,9 @@ test('Critics Take generates every few hours, uncapped, not only on Sundays', ()
   assert.doesNotMatch(consensus, /github\.event\.schedule/);
   assert.match(consensus, /\[ -n "\$MAX_SHOWS" \]/);
 });
+
+test('CLI skips dispatch when a fetch run is already queued (no eviction of the self-heal dispatch)', () => {
+  const src = fs.readFileSync(new URL("../../scripts/select-poster-upgrades.js", import.meta.url), 'utf8');
+  assert.match(src, /status=queued/);
+  assert.match(src, /hasQueuedFetch\(\)/);
+});
