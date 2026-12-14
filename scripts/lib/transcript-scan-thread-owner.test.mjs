@@ -1,9 +1,9 @@
 // BRO-9330: in a Claude project thread every owner message arrives as a <wake> user record. Before this fix the
 // whole record was synthetic, so the visual gate never saw the owner's yes and tagged the Linear card instead
 // (BRO-9315 was emailed as "Decision needed" after "Looks great" in the thread).
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ownerWakeText, walkTranscript, queryApprovalOf } from './transcript-scan.mjs';
@@ -57,8 +57,11 @@ test('kill switch turns it off', () => {
   try { assert.equal(ownerWakeText(r, r.message.content), null); } finally { delete process.env.THREAD_OWNER_TEXT_DISABLED; }
 });
 
+const dirs = [];
+after(() => { for (const d of dirs) rmSync(d, { recursive: true, force: true }); });
 function transcript(records) {
   const dir = mkdtempSync(join(tmpdir(), 'thread-owner-'));
+  dirs.push(dir);
   const p = join(dir, 't.jsonl');
   writeFileSync(p, records.map((r) => JSON.stringify(r)).join('\n') + '\n');
   return p;
