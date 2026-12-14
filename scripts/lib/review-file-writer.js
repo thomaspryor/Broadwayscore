@@ -51,6 +51,7 @@ const { classifyContentTier } = require('./content-quality');
 const { clearFailureFlags } = require('./clear-failure-flags');
 const { pickRerouteTarget, shouldSkipRoundupAudit, isRoundupPageAsReview, isRoundupUrl, isLikelyTourReview, getWrongProductionReasonForUnknownCritic, getWrongProductionReasonForBww, isWrongShowUnknownLocked } = require('./review-guards');
 const { findSiblingProductionCastMismatch } = require('./sibling-production-cast');
+const { findSameTitleSiblingMismatch } = require('./same-title-sibling-guard'); // BRO-9342
 const { printedBylineOverride } = require('./byline-from-text');
 const { isStaleScoreInput, markRescoreNeeded } = require('./rescore-flagging');
 const { capturePublishedStar } = require('./published-star-capture');
@@ -1208,6 +1209,31 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
         fields.wrongProduction = true;
         fields.wrongProductionReason = siblingMismatch.reason;
         console.warn(`  ⚠️  ${siblingMismatch.reason} (${showId}/${outletId})`);
+      }
+    }
+  }
+
+  // --- Guard M: same-title sibling named in the text (BRO-9342) ---
+  // Bourne's Cinderella (Sadler's Wells) reviews landed live on the Lyric Hammersmith panto:
+  // Guard L needs this show's cast on file and its title match misses "Matthew Bourne's X".
+  // Text-only evidence (sibling venue / possessive creator, concurrent runs), see
+  // same-title-sibling-guard.js. Flag-not-skip with Guard L's human-clear and already-scored exemptions.
+  if (!fields.wrongProduction && !fields.wrongShow && !laneHolds('wrongProduction')
+      && input.source !== 'manual-entry') {
+    const sameTitleSib = findSameTitleSiblingMismatch(
+      input.fullText || fields.fullText, _getShowById(showId), _getAllShows(),
+    );
+    if (sameTitleSib) {
+      const existingM = _lookupExistingWrongProductionData(
+        reviewTextsDir, showId, outletId, criticName !== 'Unknown' ? criticName : null, input.url
+      );
+      if (_isHumanClearedWrongProduction(existingM) || (existingM && existingM.assignedScore != null)) {
+        console.warn(`  ⏭️  Skipping same-title-sibling wrongShow stamp for ${showId}/${outletId}: human override or already scored`);
+      } else {
+        fields.wrongShow = true;
+        fields.wrongShowReason = sameTitleSib.reason;
+        if (sameTitleSib.routeTo) fields.wrongShowNote = `BRO-9342: belongs to ${sameTitleSib.routeTo}`;
+        console.warn(`  ⚠️  ${sameTitleSib.reason} (${showId}/${outletId})`);
       }
     }
   }
