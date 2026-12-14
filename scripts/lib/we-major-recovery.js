@@ -158,6 +158,54 @@ function matchWosPosts(rows, shows, posts) {
 }
 
 
+// ---- WhatsOnStage review round-ups (free WP REST, category 69) -> missing slots --------
+
+/**
+ * Candidates from WOS round-up posts (lib/wos-roundup.js parses them): a round-up names a
+ * show (italic title, or its legacy listing link) and is dated the day after press night,
+ * so it counts for a row when a title matches, it is dated in [opening-14d, opening+60d],
+ * and its body names the row's venue, or it is the only title+date hit. Each linked critic
+ * whose outlet fills a missing slot becomes that slot's candidate URL; run --candidates
+ * ingests it through the same date-window and wrong-show guards.
+ */
+function matchRoundups(rows, shows, roundups) {
+  const { parseRoundupEntries, roundupTitles, roundupHints } = require('./wos-roundup.js');
+  const byId = new Map(shows.map(s => [s.id, s]));
+  const prepared = roundups.map(p => ({
+    date: String(p.date || '').slice(0, 10), link: p.link,
+    titles: roundupTitles(p).map(norm),
+    hints: (h => ({ headline: ` ${norm(h.headline)} `, slugs: h.slugs.map(x => ` ${norm(x)} `) }))(roundupHints(p)),
+    head: ` ${norm(String(p.acf?.body || p.body || '').replace(/<[^>]+>/g, ' ').slice(0, 2500))} `,
+    body: p.acf?.body || p.body || '',
+  }));
+  const out = [];
+  for (const r of rows) {
+    const s = byId.get(r.id);
+    if (!s || !s.openingDate) continue;
+    const lo = addDays(s.openingDate, -14), hi = addDays(s.openingDate, 60);
+    const t = norm(s.title);
+    // Plain-text evidence (headline words, WOS review slug) only for titles of 6+ letters,
+    // so "Ghost" or "Hair" never matches a headline that merely uses the word.
+    const named = p => p.titles.includes(t)
+      || (t.replace(/ /g, '').length >= 6 && (p.hints.headline.includes(` ${t} `) || p.hints.slugs.some(x => x.startsWith(` ${t} `))));
+    let hits = prepared.filter(p => p.date >= lo && p.date <= hi && named(p));
+    if (hits.length > 1) hits = hits.filter(p => venueInText(s.venue, p.head));
+    if (hits.length !== 1) continue;
+    const post = hits[0];
+    const missing = new Set(r.missing);
+    const bySlot = new Map();
+    for (const e of parseRoundupEntries(post.body)) {
+      if (!e.slot || !e.url || !missing.has(e.slot) || bySlot.has(e.slot)) continue;
+      bySlot.set(e.slot, e);
+    }
+    for (const [slot, e] of bySlot) {
+      out.push({ showId: r.id, slot, source: 'wos-roundup', roundup: post.link,
+        posts: [{ url: e.url, date: post.date, critic: e.critic, stars: e.stars }] });
+    }
+  }
+  return out;
+}
+
 // ---- Guardian Content API search results -> missing guardian slots ---------
 
 /**
@@ -305,5 +353,5 @@ function urlSlugNamesTitle(url, title, venue) {
 module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
-  norm, venueAgrees, matchWosPosts, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
+  norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
 };

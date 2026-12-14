@@ -4,7 +4,8 @@
  * (seasons 2016-17..2020-21). Subcommands:
  *
  *   report                       per-season averages + missing slots (reads data/)
- *   wos --out=FILE               free WhatsOnStage WP-API match for missing WoS slots
+ *   wos --out=FILE               free WhatsOnStage WP-API match for missing WoS slots, plus every
+ *                                outlet a WOS review round-up links (lib/wos-roundup.js)
  *   guardian --out=FILE          Guardian Content API match for missing guardian slots (needs GUARDIAN_API_KEY)
  *   observer --out=FILE          same API, publication "The Observer", for missing observer slots (BRO-7998)
  *   sitemap --out=FILE           Evening Standard monthly sitemaps match for missing standard slots (free)
@@ -72,7 +73,15 @@ async function cmdWos() {
   const hits = lib.matchWosPosts(rows, rd('data/shows.json').shows, posts);
   const missing = rows.filter(r => r.missing.includes('whatsonstage')).length;
   console.log(`WOS review posts ${posts.length}; shows missing WOS ${missing}; with a matching post ${hits.length}`);
-  if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(hits, null, 1));
+  // Review round-ups (category 69): each lists 5-7 critics with links, so they fill other
+  // outlets' slots too. Merged here so the workflow's existing `wos` step picks them up.
+  const { fetchWosRoundups } = require('./lib/wos-rest-listings.js');
+  const roundups = await fetchWosRoundups({ after: `${from}-09-01`, before: `${to + 1}-10-01` });
+  const fromRoundups = lib.matchRoundups(rows, rd('data/shows.json').shows, roundups);
+  const taken = new Set(hits.map(h => `${h.showId}|${h.slot}`));
+  const extra = fromRoundups.filter(c => !taken.has(`${c.showId}|${c.slot}`));
+  console.log(`WOS round-ups ${roundups.length}; candidate slots ${extra.length} on ${new Set(extra.map(c => c.showId)).size} shows`);
+  if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify([...hits, ...extra], null, 1));
 }
 
 
