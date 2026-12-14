@@ -818,5 +818,19 @@
       }
     ],
     "queuedAt": "2026-12-14T08:54:02.294Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site",
+    "description": "/critics/[slug]: 90 different missing addresses (e.g. /critics/view-my-complete, /critics/charles, /critics/kris-vire)\n/show/[slug]: 77 different missing addresses (e.g. /show/giant-public-theater-off-broadway-2012, /show/a-view-from-the-bridge-broadway, /show/penelope-off-broadway)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49251079970",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T09:11:33.857Z"
   }
 ]
