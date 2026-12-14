@@ -246,10 +246,24 @@ function checkDecisionFacts(email, facts = {}, { nowMs = Date.now(), countFreshH
 
 const MAX_BODY = 7000;
 
+/**
+ * What may leave for the model vendors: email text with contact details and other people's
+ * words taken out. Drops quoted messages ("On ... wrote:" and ">" lines), masks addresses,
+ * phone numbers, labelled name/contact fields and the name after a greeting. The rules the
+ * models judge (tone, jargon, numbers) never need any of these. PURE.
+ */
+function scrubForModels(text) {
+  return ownWords(String(text || ''))
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
+    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, '<phone>')
+    .replace(/^(\s*(?:name|full name|from|reply-to|e-?mail|phone|address|sender)\s*:).*$/gim, '$1 <redacted>')
+    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
+}
+
 /** The prompt one model answers for one email. guidelines: the owner's written rules (text). PURE. */
 function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNote = '' } = {}) {
   const rules = RULE_KEYS.map((k) => `- ${k}: ${RULES[k].text}`).join('\n');
-  const body = String(email.body || '').slice(0, MAX_BODY);
+  const body = scrubForModels(email.body).slice(0, MAX_BODY);
   return [
     'You review one automated email sent to Tom, the owner of Broadway Scorecard (a theater review aggregator he runs alone).',
     'Tom is not technical and reads email on his phone. Read this email the way he would and list only problems he would object to.',
@@ -260,10 +274,10 @@ function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNot
     'Problem types (use these keys exactly):',
     rules,
     '',
-    otherSubjects.length ? `Other automated emails he got in the same period (for spotting redundancy):\n${otherSubjects.slice(0, 40).map((s) => `- ${s}`).join('\n')}\n` : '',
+    otherSubjects.length ? `Other automated emails he got in the same period (for spotting redundancy):\n${otherSubjects.slice(0, 40).map((s) => `- ${scrubForModels(s)}`).join('\n')}\n` : '',
     factsNote ? `Live facts as of now:\n${factsNote}\n` : '',
     `EMAIL (${email.kind === 'reader-draft' ? 'a reply draft to a reader, for Tom to send' : 'sent to Tom'}, ${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
-    `Subject: ${email.subject}`,
+    `Subject: ${scrubForModels(email.subject)}`,
     body,
     '',
     'Answer with JSON only: {"findings":[{"rule":"<key>","quote":"<exact words from the email, max 120 chars>","why":"<one plain sentence>"}]}',
@@ -416,9 +430,10 @@ function buildNeedsReplyPrompt(t) {
     'Tom runs Broadway Scorecard (a theater review site) alone. Below is an email in his inbox he has not answered.',
     'Does it come from a real person (a reader, critic, press, partner, volunteer or business contact) about Broadway Scorecard or his theater work, and expect a reply from him?',
     'Newsletters, receipts, marketing, automated notices and personal errands are "no".',
-    `From: ${t.from}`,
-    `Subject: ${t.subject}`,
-    String(t.snippet || '').slice(0, 1500),
+    // Only the sender's domain and scrubbed text leave for the vendors, never a name or address.
+    `From: someone at ${(/@([\w.-]+)/.exec(String(t.from || '')) || [, 'an unknown domain'])[1]}`,
+    `Subject: ${scrubForModels(t.subject)}`,
+    scrubForModels(t.snippet).slice(0, 1500),
     'Answer with one word: yes or no.',
   ].join('\n');
 }
@@ -508,7 +523,7 @@ function fixedLine(title) {
 module.exports = {
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
-  generatorFor, isAutomated, visibleText, ownWords, deterministicChecks,
+  generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,
   scoreClaims, checkScoreClaims, checkDecisionFacts,
   buildPanelPrompt, parsePanelAnswer, mergePanel,
   conditionKey, groupRootCauses, cardFor, redact,

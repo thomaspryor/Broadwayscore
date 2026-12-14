@@ -149,6 +149,19 @@ test('unanswered: skips replied, automated, too-new and newsletter threads', () 
   assert.equal(R.parseYesNo('Yes.'), 'yes');
 });
 
+test('nothing that identifies a reader or sender reaches the model vendors', () => {
+  const draft = { kind: 'reader-draft', subject: 'Re: Feedback from jane.doe@example.org', at: 0, body: 'Hi Jane Doe,\n\nI fixed it. Call me at +1 (212) 555-0199.\n\nTom\n\nOn Dec 10, Jane Doe <jane.doe@example.org> wrote:\n> My secret complaint about Acme' };
+  const p = R.buildPanelPrompt(draft, { otherSubjects: ['Signup: jane.doe@example.org'] });
+  for (const bad of ['jane.doe@example.org', 'Jane', '555-0199', 'secret complaint', 'Acme']) assert.ok(!p.includes(bad), `prompt leaks ${bad}`);
+  assert.match(p, /I fixed it/);
+  const notice = R.buildPanelPrompt({ kind: 'automated', subject: 'New sign-up', at: 0, body: 'Name: Jane Doe\nEmail: jane@x.com\nPlan: free' });
+  assert.ok(!/Jane|jane@x/.test(notice));
+  assert.match(notice, /Plan: free/);
+  const q = R.buildNeedsReplyPrompt({ from: 'Jane Doe <jane@acme.com>', subject: 'Press tickets for Jane', snippet: 'Hi Tom, reach me at 212-555-0199 or jane@acme.com' });
+  for (const bad of ['Jane Doe', 'jane@acme.com', '555-0199']) assert.ok(!q.includes(bad), `reply prompt leaks ${bad}`);
+  assert.match(q, /someone at acme\.com/);
+});
+
 test('owner note comes every day, plain English with no ids', () => {
   const quiet = R.ownerNote({ checked: { emails: 14, drafts: 2 } });
   assert.equal(quiet.subject, 'Inbox check: all clear');
