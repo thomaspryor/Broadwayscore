@@ -563,5 +563,36 @@
       }
     ],
     "queuedAt": "2026-12-14T18:28:47.652Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9315-email-settings-v2",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9315-email-settings-v2",
+    "description": "land.yml did not land land/bro-9315-email-settings-v2: the scripts-lib-tests gate went red at 63cf3d899c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49359618671",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9315-email-settings-v2"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "63cf3d899c78e2ef6e9f17d6558e009655b2e18e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49359618671"
+      }
+    ],
+    "queuedAt": "2026-12-14T18:31:02.043Z"
   }
 ]
