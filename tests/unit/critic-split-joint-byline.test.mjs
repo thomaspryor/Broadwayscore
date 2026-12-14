@@ -61,3 +61,18 @@ test('fragments that are not names stay reported for a human', () => {
   // a co-author part that is an outlet name is a "Name and Outlet" tail, not a person
   assert.ok(keys([...rv('Jane Doe', 'Stage Door', 10), ...rv('Jane Doe and Stage Door', 'Stage Door')]).length > 0);
 });
+
+// BRO-8217 ship-check (Codex): the daily auto-alias step writes every 'merge' with no human.
+test('a two-name comma co-credit is never a merge; "Name, Outlet" tail still is', () => {
+  const pairs = (reviews) => findSplitPairs(buildPages(reviews), { distinct: new Set() });
+  const co = pairs([...rv('Sara Holdren', 'Vulture', 20), ...rv('Sara Holdren, Jesse David Fox', 'Vulture')]);
+  assert.ok(co.length > 0 && co.every(p => p.verdict === 'review'), JSON.stringify(co.map(p => p.verdict)));
+  const tail = pairs([...rv('Leslie Katz', 'X', 20), ...rv('Leslie Katz, Bay City News', 'X')]);
+  assert.ok(tail.some(p => p.verdict === 'merge'), JSON.stringify(tail.map(p => p.verdict)));
+});
+
+test('the subset rule does not swallow a combined credit with a non-name part', () => {
+  const reviews = [...rv('Jane Edwardes', 'T', 5), ...rv('Jane Edwardes, Thomas W Hodgkinson', 'T', 2),
+    ...rv('Jane Edwardes, Thomas W Hodgkinson, Photo by Matthew Murphy', 'T')];
+  assert.ok(keys(reviews).some(k => k.includes('photo')), JSON.stringify(keys(reviews)));
+});

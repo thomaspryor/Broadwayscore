@@ -79,9 +79,10 @@ function isJointOf(joint, other, known, outletSlugs = new Set()) {
     // credit whose people are a strict subset of this one ("Jane Edwardes, Thomas W
     // Hodgkinson" vs "David Dougill, Jane Edwardes, Thomas W Hodgkinson") is another
     // combined credit, never a typo of it.
+    const namesOnly = rawJointParts(n).every(raw => isPersonShaped(raw) && !outletSlugs.has(criticProfileKey(raw)));
     for (const o of other.spell.keys()) {
       const op = jointParts(o);
-      if (op && op.length < parts.length && op.every(x => parts.includes(x))) return true;
+      if (namesOnly && op && op.length < parts.length && op.every(x => parts.includes(x))) return true;
     }
     // "Susie Rosenbluth and Sue Weston" vs "Sue Weston": a co-author need not have a page
     // of their own. Every part must read as a person's name and not be an outlet ("Rick
@@ -89,7 +90,7 @@ function isJointOf(joint, other, known, outletSlugs = new Set()) {
     // ("Leslie Katz, Bay City News"), so a comma credit needs 3+ names.
     if (!parts.some(x => names.has(x))) return false;
     if (/,/.test(n) && parts.length < 3) return false;
-    return rawJointParts(n).every(raw => isPersonShaped(raw) && !outletSlugs.has(criticProfileKey(raw)));
+    return namesOnly;
   });
 }
 
@@ -157,6 +158,19 @@ function findSplitPairs(pages, opts = {}) {
     if (o.relation === 'extra' && targets.get(o.variant.slug).size > 1 && o.verdict === 'merge') {
       o.verdict = 'review';
       o.reason = 'joint byline: contains two critics\' names';
+    }
+  }
+  // BRO-8217: check-corpus-drift.yml writes every 'merge' daily with no human, so a variant
+  // that reads as a list of people ("Sara Holdren, Jesse David Fox": a two-name comma
+  // credit isJointOf leaves alone because "Name, Outlet" has the same shape) is never
+  // merged into one of them. "Leslie Katz, Bay City News" is not a list of people and
+  // still merges.
+  for (const o of out) {
+    if (o.verdict !== 'merge') continue;
+    const people = (n) => { const r = rawJointParts(n); return r.length >= 2 && r.every(x => isPersonShaped(x) && !outletSlugs.has(criticProfileKey(x))); };
+    if (o.variant.spellings.some(people)) {
+      o.verdict = 'review';
+      o.reason = 'possible joint credit (a list of names), needs a human';
     }
   }
   // A critic whose name is also an outlet (Carole Di Tosti's own blog) cannot be an alias
