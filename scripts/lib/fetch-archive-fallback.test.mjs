@@ -104,6 +104,22 @@ test('a refused CDX lookup that IA answers 403 "requires authorization" through 
   });
 });
 
+// BRO-9328: Dec 14 nightly, 7/16 ARCHIVE rate_limited rows were womanaroundtown.com, whose CDX IA answers 403 with an
+// empty body (site excluded). Direct that is "CDX HTTP 403"; relayed it must be the same refused route, not rate_limited.
+test('a refused CDX lookup that IA answers with a bare 403 through the proxy is CDX HTTP 403, counted by route exhaustion', async () => {
+  await withRefusingArchive(async () => {
+    const r = await FAF.archiveFetch(CDXQ, { fetchViaProxy: async () => ({ content: '', status: 403, targetBody: '' }) });
+    assert.equal(r.status, 403);
+    const GS = require('./gap-strategies.js');
+    const RE = require('./gap-route-exhaustion.js');
+    const deps = { ...GS.defaultDeps(), listCaptureTimestamps: (url, o) => FAF.listCaptureTimestamps(url, { ...o, fetchJson: async (u) => { const x = await FAF.archiveFetch(u, { fetchViaProxy: async () => ({ content: '', status: 403, targetBody: '' }) }); if (!x.ok) throw new Error(`CDX HTTP ${x.status}`); return JSON.parse(await x.text()); } }) };
+    const out = await GS.archive({ url: 'https://www.womanaroundtown.com/sections/playing-around/saint-joan-not-much/' }, deps);
+    assert.equal(out.outcome, 'non_evidence');
+    assert.match(out.reason, /^archive_unavailable: CDX HTTP 403\b/);
+    assert.ok(RE.ARCHIVE_REFUSED_RE.test(out.reason), 'route exhaustion counts it as a refused archive route');
+  });
+});
+
 test('an exact index lookup relayed with IA\'s upstream_error auth envelope is archive_auth_required, never rows', async () => {
   await withRefusingArchive(async () => {
     const env = '{"code":"upstream_error","message":"status_code=403"}';

@@ -364,6 +364,19 @@ test('lane tag sanitizes, and a tag that sanitizes to empty uses the shared coun
   assert.equal(RL.proxyBudgetKey('web.archive.org', { ARCHIVE_PROXY_LANE_TAG: 'nightly' }), 'web.archive.org.nightly.proxy');
 });
 
+// BRO-9328: IA's answer for an excluded site (womanaroundtown.com, Dec 14 curl) is 403 with an EMPTY body: a refused route.
+test('Wayback index proxy: a relayed 403 with an empty body is CDX HTTP 403 (indexRefused, charged, no retry); a bodied 403 is still a miss', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  const env = { ARCHIVE_RATE_DIR: dir, ARCHIVE_PROXY_DAILY_CAP: '5' };
+  let n = 0;
+  await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=www.womanaroundtown.com/x&output=json', new Error('rate_limited: q'), { dir, env, timeoutMs: 10000, fetchViaProxy: async () => { n++; return { content: '', status: 403, targetBody: '' }; } }),
+    (e) => e.indexRefused === true && e.status === 403 && e.proxyCharged === true && e.noRetry === true && /^CDX HTTP 403\b/.test(e.message) && !e.authRequired);
+  assert.equal(n, 1, 'one ask');
+  await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/cdx/search/cdx?url=y&output=json', new Error('rl'), { dir, env, timeoutMs: 10000, fetchViaProxy: async () => ({ content: '', status: 403, targetBody: 'Forbidden' }) }), (e) => e.kind === 'proxy_unavailable' && !e.indexRefused);
+  // the snapshot lane never reads a 403 as a refused index
+  await assert.rejects(RL.proxyIndexFetch('https://web.archive.org/web/20200101000000id_/https://x.com/a', new Error('rl'), { dir, env: { ...env, ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '5' }, host: RL.WAYBACK_SNAPSHOT_LANE, timeoutMs: 10000, fetchViaProxy: async () => ({ content: '', status: 403, targetBody: '' }) }), (e) => !e.indexRefused);
+});
+
 // BRO-9244: a transparent ScrapingBee answer carrying spb-initial-status-code is the TARGET's status (an answer, no SB
 // breaker trip); SB's own errors carry no such header and stay errors.
 test('isTransparentTargetStatus: only a relayed target non-200 in transparent mode', () => {

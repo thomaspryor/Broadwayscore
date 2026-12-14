@@ -388,6 +388,15 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   if (host === WAYBACK && got && got.status != null && got.status !== 200) {
     const AC = require('./archive-cdx');
     if (AC.classifyArchiveResponse(got.status, got.targetBody)) { logUse(); throw Object.assign(AC.authRequiredError(url), { proxyCharged: true, noRetry: true }); }
+    // BRO-9328: IA answers a CDX lookup for a site it excludes (womanaroundtown.com) with 403 and an EMPTY body. Direct,
+    // that is "CDX HTTP 403" (a refused route gap-route-exhaustion counts); relayed, it fell through to "proxy returned
+    // nothing" and the caller kept rate_limited, so the row retried every night (7/16 of the Dec 14 nightly's ARCHIVE
+    // rate_limited rows). The relayed answer now reads the same as the direct one. A 403 WITH a body stays a proxy miss.
+    if (got.status === 403 && !String(got.targetBody || '').trim() && !String(got.content || '').trim() && AC.isArchiveIndexUrl(url)) {
+      logUse();
+      const e = new Error('CDX HTTP 403 (via proxy, empty body: the archive excludes this site)');
+      throw Object.assign(e, { status: 403, indexRefused: true, proxyCharged: true, noRetry: true });
+    }
   }
   if (!got || typeof got.content !== 'string' || (got.status != null && got.status !== 200)) throw charged('proxy returned nothing');
   logUse();

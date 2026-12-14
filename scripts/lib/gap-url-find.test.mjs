@@ -427,3 +427,27 @@ test('BRO-8740: a caller mid-retry when another opens the breaker stops, and doe
   assert.equal(breaker['COMMON_CRAWL:openUntil'], openUntil);
   assert.equal(breaker['COMMON_CRAWL:cooldownMs'], cool);
 });
+
+// BRO-9328: a refused high-priority Wayback CDX lookup asked through the proxy that IA answers 403 with an EMPTY body (an
+// excluded site, womanaroundtown.com) is the same answer as the direct bare 403 ("HTTP 403", status 403), not rate_limited.
+test('BRO-9328: default fetchText reads a relayed bare CDX 403 as HTTP 403, not rate_limited', async () => {
+  const { mkdtempSync } = require('node:fs'); const { tmpdir } = require('node:os'); const path = require('node:path');
+  const RL = require('./archive-rate-limiter.js'); const SC = require('./scraper.js');
+  const realRL = RL.rateLimitedFetch; const realSB = SC.fetchWithScrapingBee;
+  const saved = { dir: process.env.ARCHIVE_RATE_DIR, cap: process.env.ARCHIVE_PROXY_DAILY_CAP };
+  process.env.ARCHIVE_RATE_DIR = mkdtempSync(path.join(tmpdir(), 'uf9328-')); process.env.ARCHIVE_PROXY_DAILY_CAP = '5';
+  let asked = 0;
+  RL.rateLimitedFetch = async () => { throw RL.rateLimitedError('web.archive.org', 'queue, 300s to wait', { waitTooLong: true }); };
+  SC.fetchWithScrapingBee = async () => { asked++; return { content: '', status: 403, targetBody: '' }; };
+  try {
+    await assert.rejects(UF.defaultDeps().fetchText('https://web.archive.org/cdx/search/cdx?url=www.womanaroundtown.com/x&output=json'),
+      (e) => e.status === 403 && /^HTTP 403$/.test(e.message) && !e.rateLimited && !e.proxyTried);
+    assert.equal(asked, 1);
+    // a relayed 403 WITH a body is still a proxy miss: the original rate_limited error stands
+    SC.fetchWithScrapingBee = async () => ({ content: '', status: 403, targetBody: 'Forbidden' });
+    await assert.rejects(UF.defaultDeps().fetchText('https://web.archive.org/cdx/search/cdx?url=y&output=json'), (e) => e.rateLimited === true && e.proxyTried === true);
+  } finally {
+    RL.rateLimitedFetch = realRL; SC.fetchWithScrapingBee = realSB;
+    for (const [k, v] of [['ARCHIVE_RATE_DIR', saved.dir], ['ARCHIVE_PROXY_DAILY_CAP', saved.cap]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
