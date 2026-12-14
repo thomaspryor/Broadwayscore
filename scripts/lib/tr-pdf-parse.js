@@ -593,11 +593,15 @@ const isHeadlineish = (l) => l.length <= 60 && !/[.!?"”]$/.test(l);
 // one piece, so a mention of the title anywhere in it is the signal.
 const TITLE_STOP = new Set(['the', 'and', 'for', 'from', 'with', 'a', 'an', 'at', 'in', 'on', 'of', 'to']);
 const foldTitleText = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-// A title that is one word said more than once ("Love, Love, Love", "Go Go Go").
-// No length floor: every title check must agree on which titles these are.
+// A title that is one common word said more than once ("Love, Love, Love",
+// "Go Go Go"): any review uses that word, so only the whole title names it.
+// Every word of the title must be the same ("Man to Man" is not one), and a
+// distinctive word ("Lemons Lemons Lemons...") keeps the usual rules, since
+// critics shorten that title to the word. All title checks share this test.
 function isRepeatedWordTitle(showTitle) {
-  const words = foldTitleText(showTitle).split(/[^a-z0-9]+/).filter(w => w && !TITLE_STOP.has(w));
-  return words.length > 1 && new Set(words).size === 1;
+  const words = foldTitleText(showTitle).split(/[^a-z0-9]+/).filter(Boolean);
+  if (words.length < 2 || new Set(words).size !== 1) return false;
+  return words[0].length <= 3 || GENERIC_TITLE_WORDS.has(words[0]);
 }
 function mentionsTitle(fullText, showTitle) {
   const text = foldTitleText(fullText).replace(/[^a-z0-9]+/g, ' ');

@@ -29,7 +29,8 @@ test('BRO-9310: titles without a repeated word keep their old rules', () => {
   const text = 'The new staging of The Book of Mormon at the Prince of Wales theatre; the musical cast is superb and Mormon jokes land.';
   assert.equal(mentionsTitle(text, 'The Book of Mormon'), true);
   assert.equal(checkWrongShowMentionGuard({ title: 'The Book of Mormon' }, text).fails, false);
-  assert.equal(mentionsTitle('Promises are kept in this production at the theatre.', 'Promises, Promises'), false);
+  // A distinctive repeated word keeps the old rule (critics shorten the title).
+  assert.equal(mentionsTitle('Promises are kept in this production at the theatre.', 'Promises, Promises'), true);
   assert.equal(mentionsTitle('Promises, Promises returns; the production and cast shine on stage.', 'Promises, Promises'), true);
 });
 
@@ -60,4 +61,14 @@ test('BRO-9310: short repeated titles and partial repeats (review panel)', () =>
   // Back-to-back whole titles count twice.
   const { computeMentionCounts } = require('./tr-wrongshow-guard.js');
   assert.equal(computeMentionCounts(show, 'Love, Love, Love. Love, Love, Love.').mentions, 2);
+});
+
+test('BRO-9310: only a title that repeats one common word needs the whole title', () => {
+  // A distinctive repeated word: critics write "Lemons", and that is enough.
+  const lemons = 'Lemons is a two-hander at the Harold Pinter; the production and cast are fine. Lemons runs 90 minutes, and Lemons rewards attention.';
+  assert.equal(checkWrongShowMentionGuard({ title: 'Lemons Lemons Lemons Lemons Lemons' }, lemons).fails, false);
+  // Different words around a repeat: not a repeated-word title.
+  const man = 'Man to Man returns to the Royal Court; the production and cast are superb on this stage.';
+  assert.equal(checkWrongShowMentionGuard({ title: 'Man to Man' }, man).fails, false);
+  assert.equal(mentionsTitle(man, 'Man to Man'), true);
 });

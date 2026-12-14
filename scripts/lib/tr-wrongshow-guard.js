@@ -17,6 +17,7 @@ const { normalizeOutlet, normalizeCritic, editionGroupKey } = require('./review-
 const { foldDiacritics } = require('./title-match');
 const { titleMatchWords, wordPattern } = require('./title-word-match');
 
+const { isRepeatedWordTitle } = require('./tr-pdf-parse');
 const LONG_WORD_STOPWORDS = ['the', 'and', 'for', 'from', 'with'];
 const CORE_WORD_STOPWORDS = ['the', 'and', 'for', 'from', 'with', 'a', 'an', 'at', 'in', 'on', 'of', 'to'];
 
@@ -44,8 +45,7 @@ function computeMentionCounts(show, fullText) {
 
   // BRO-9310: a title that repeats a word ("Love, Love, Love") counted any
   // "love" as a title mention. Count only the whole title, punctuation ignored.
-  // coreWords has no length floor, so "Go, Go, Go" is caught as well.
-  if (new Set(coreWords).size === 1 && coreWords.length > 1) {
+  if (isRepeatedWordTitle(title)) {
     const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const phrase = norm(title);
     const n = phrase ? (` ${norm(reviewLower)} `.match(new RegExp(`(?<= )${phrase}(?= )`, 'g')) || []).length : 0;
@@ -54,7 +54,7 @@ function computeMentionCounts(show, fullText) {
   const mentions = Math.max(titleMentions, wordMentions, coreMentions);
   // Single-word or very short titles need 2+ mentions (common words cause false positives).
   // Multi-word titles with distinctive words need only 1.
-  const minMentions = new Set(showWords).size >= 2 ? 1 : 2;
+  const minMentions = showWords.length >= 2 ? 1 : 2;
   return { mentions, minMentions, showWords, coreWords };
 }
 
