@@ -18,8 +18,8 @@ export async function fetchImageDataUri(
   width: number,
   {
     retryDelayMs = 400,
-    localRoot = path.join(process.cwd(), 'public'),
-  }: { retryDelayMs?: number; localRoot?: string | null } = {},
+    localRoot,
+  }: { retryDelayMs?: number; localRoot?: string | null /* undefined = <cwd>/public; null = skip the local read */ } = {},
 ): Promise<string | null> {
   // Same-origin /images/** only: the optimizer's GHSA-2xp9-vwfh-vxw4 exposure
   // assessment (scripts/audit-dependencies.js, tests/unit/image-optimizer-
@@ -39,8 +39,10 @@ export async function fetchImageDataUri(
     // At build time public/ is on disk; in an ISR function it is not
     // (outputFileTracingExcludes public/images/**), so that render falls back
     // to the optimizer, which by then serves this deploy's file.
-    if (localRoot) {
-      const local = await readLocalImage(path.join(localRoot, barePath), width);
+    if (localRoot !== null) {
+      // The path ends in the image file, never the public/ root (src-no-traced-data-dir guard).
+      const file = localRoot ? path.join(localRoot, barePath) : path.join(process.cwd(), 'public', barePath);
+      const local = await readLocalImage(file, width);
       if (local) return local;
     }
     const url = `${BASE_URL}/_next/image?url=${encodeURIComponent(barePath)}&w=${width}&q=75`;
