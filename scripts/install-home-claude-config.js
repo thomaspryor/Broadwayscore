@@ -144,14 +144,13 @@ const THREAD_HOOKS = [
   'worktree-enforce.sh', 'pre-push-visual-gate.sh', 'pre-push-review-gate.sh', 'pre-push-land-preflight.sh',
   'pr-write-guard.sh', 'block-resend-broadcasts.sh', 'bulk-dispatch-loop-guard.sh', 'github-main-guard.sh',
   'infra-plan-review-gate.sh', 'infra-post-write-audit.sh',
+  // BRO-9346 (owner, Dec 14: "same checks as my sessions"): these three are safety guards too.
+  'land-cancel-guard.sh', 'check-skill-redaction.sh', 'enterworktree-guard.sh',
 ];
 const THREAD_OFF = {
   'block-prompting-remote-tools.sh': 'owner 2026-12-11: threads schedule their own check-ins with send_later',
-  'check-skill-redaction.sh': 'not in the owner list',
   'pre-merge-review-gate.sh': 'not in the owner list (threads never merge PRs)',
-  'land-cancel-guard.sh': 'not in the owner list',
   'allow-linear-writes.sh': 'a permission auto-allow, not a guard',
-  'enterworktree-guard.sh': 'not in the owner list',
 };
 const THREAD_EVENTS = ['PreToolUse', 'PostToolUse'];
 const THREAD_GATE = '[ "$CLAUDE_CODE_ENTRYPOINT" = remote_projects ] || exit 0; ';
