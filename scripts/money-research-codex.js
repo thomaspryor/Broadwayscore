@@ -42,7 +42,7 @@ function mergeCodexRow(existing, row) {
   // Only Codex's own earlier row (or no row) is replaced. deep-research-commercial.js rows carry no detectedBy,
   // so an empty detectedBy is another detector's row too (BRO-9171 review).
   if (!Object.keys(ex).length || ex.detectedBy === row.detectedBy) return { ...ex, ...row };
-  // Row-level fields (capitalization, weeklyRunningCost and their sources) are NOT filled in from Codex: the
+  // Row-level fields (capitalization, weekly running cost and their sources) are NOT filled in from Codex: the
   // apply gate reads them at the row's detectedBy/confidence, so a medium-confidence Codex figure would be
   // applied as the other detector's high-confidence one (BRO-9171 review). Codex facts ride as claims only.
   const merged = { ...ex };
