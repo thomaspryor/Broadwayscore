@@ -2,7 +2,7 @@
 /**
  * deep-research-commercial.js
  *
- * Uses an OpenAI reasoning model with web search (default gpt-5.4-mini) to
+ * Uses an OpenAI reasoning model with web search (default gpt-5.6-sol) to
  * research Broadway show commercial/financial data. Outputs to
  * commercial-pending-review.json for auto-apply or human review.
  *
@@ -17,7 +17,8 @@
  *   --all-tbd            Research all TBD + uncovered open Broadway shows
  *   --max-shows=N        Max shows per run (default 10)
  *   --budget=N           Max spend in dollars (default 15)
- *   --model=MODEL        gpt-5.4-mini (default), or 'pro' for gpt-5.6-sol (replaces o3, shut down 2026-12-11)
+ *   --model=MODEL        gpt-5.6-sol (default), or gpt-5.4-mini (cheaper; weaker in the BRO-9171 bake-off)
+ *   --gaps               open/upcoming shows missing capitalization or weekly cost (daily schedule)
  *   --dry-run            Preview without writing files
  *   --queue              Also consume data/commercial-research-queue.json
  *   --force              Reset attempt counter and re-research
@@ -33,6 +34,7 @@ const path = require('path');
 const { normalizeSources } = require('./lib/commercial-sources');
 const { createRunBudget } = require('./lib/run-budget');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
+const { missingFigureTargets } = require('./lib/commercial-gap-targets');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
 const { rejectedClaimSource: rejectedClaimSourceIn, rejectedClaimEvidence, designationOnlyClaim } = require('./lib/commercial-claim-triage');
@@ -90,6 +92,8 @@ const OUT_PATH = typeof flags['out'] === 'string' ? path.resolve(flags['out']) :
 const DRY_RUN = flags['dry-run'] === true || !!OUT_PATH;
 const SHOW_LIST = flags['shows'] ? flags['shows'].split(',') : null;
 const ALL_TBD = flags['all-tbd'] === true;
+// --gaps (BRO-9171): running/upcoming shows missing capitalization or weekly cost (lib/commercial-gap-targets.js).
+const GAPS = flags['gaps'] === true;
 const MAX_SHOWS = parseInt(flags['max-shows']) || 10;
 const BUDGET = parseFloat(flags['budget']) || 15;
 const FORCE = flags['force'] === true;
@@ -116,7 +120,9 @@ const MODEL_MAP = {
 // The ONE default model: workflows omit --model so a model retirement is a
 // one-line change here (BRO-4990). o4-mini-deep and o3-deep were shut down
 // 2026-07-23, o4-mini 2026-10-23, o3 goes 2026-12-11 (see MODEL_SHUTDOWNS).
-const DEFAULT_MODEL = 'gpt-5.4-mini';
+// BRO-9171 bake-off (Dec 2026, 5 shows scored against source pages): gpt-5.6-sol found 24 verified new
+// facts with 0 errors at ~$1.2/show; the monthly cap (money-research-budget.js) bounds the spend.
+const DEFAULT_MODEL = 'gpt-5.6-sol';
 const MODEL_INPUT = flags['model'] || DEFAULT_MODEL;
 const MODEL = MODEL_MAP[MODEL_INPUT] || MODEL_INPUT;
 const IS_DEEP_RESEARCH = MODEL.includes('deep-research');
@@ -606,6 +612,10 @@ async function main() {
 
   if (SHOW_LIST) {
     targetSlugs = [...new Set(SHOW_LIST.map(toSlug))];
+  } else if (GAPS) {
+    const gaps = missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString());
+    console.log(`Missing figures (open/upcoming, no capitalization or weekly cost, not researched in 14 days): ${gaps.length} shows`);
+    targetSlugs = [...new Set([...queuedSlugs, ...gaps.map(g => g.slug)])];
   } else if (ALL_TBD) {
     // Shows with TBD designation (Broadway only, not maxed out)
     const tbdSlugs = Object.entries(commShows)
