@@ -59,6 +59,38 @@ function parseArgs(argv, { readEvent = eventInputs } = {}) {
   return opts;
 }
 
+const { AWAITING_OWNER_LABEL, WAITING_SINCE_COMMENT_RE } = require('./lib/owner-approval-channel.js');
+const { findDecisionQuestion } = require('./lib/decision-card-parse.js');
+function hasAwaitingOwnerLabel(issue) {
+  return ((issue && issue.labels && issue.labels.nodes) || []).some((l) => l && l.name === AWAITING_OWNER_LABEL);
+}
+// The tag is a screenshot ask only when the visual gate's own "Waiting on your approval" post is on the card. A tag put
+// there by hand or by another owner hold is a different question, and a Void must not close it.
+function isScreenshotTagAsk(issue) {
+  if (!hasAwaitingOwnerLabel(issue)) return false;
+  return ((issue.comments && issue.comments.nodes) || []).some((c) => WAITING_SINCE_COMMENT_RE.test(link.unescapeMarkdown(String((c && c.body) || '')).trim()));
+}
+const LABEL_CLEAR_RE = /^OWNER ANSWER: [^\n]*closes the screenshot ask the visual gate tagged awaiting-owner/;
+
+/** BRO-9330: close a tag-only ask. The comment first (it is what every owner surface reads), then the tag. */
+async function clearLabelOnlyAsk(opts, client = require('./lib/linear-client')) {
+  const words = link.sanitizeAnswer(opts.text || '').replace(/\s+/g, ' ').slice(0, 200);
+  const what = 'answered';
+  const body = `OWNER ANSWER: ${what}${words ? ` ("${words}")` : ''}, in ${opts.via}. This closes the screenshot ask the visual gate tagged awaiting-owner (BRO-9330).`;
+  const q = `query($id: String!) { issue(id: $id) { id labels(first: 50) { nodes { id name } } comments(last: 5) { nodes { body } } } }`;
+  const read = async () => { const d = await client.graphql(q, { id: opts.id }); if (!d || !d.issue) throw new Error(`${opts.id} not found`); return d.issue; };
+  const issue = await read();
+  if (!issue.labels.nodes.some((l) => l.name === AWAITING_OWNER_LABEL)) return { status: 'answered' };
+  // Idempotent: a retry after a failed tag removal does not post a second answer.
+  const recent = ((issue.comments && issue.comments.nodes) || []).map((c) => link.unescapeMarkdown(String(c.body || '')).trim());
+  if (!recent.some((b) => LABEL_CLEAR_RE.test(b))) await client.createComment(issue.id, body);
+  // Re-read the labels right before the write (the addLabelToIssue pattern), so a label added meanwhile survives.
+  const now = await read();
+  const keep = now.labels.nodes.filter((l) => l.name !== AWAITING_OWNER_LABEL).map((l) => l.id);
+  if (keep.length !== now.labels.nodes.length) await client.updateIssue(now.id, { labelIds: keep });
+  return { status: 'cleared' };
+}
+
 /**
  * The card's open decision and the choice key to record, or {error}.
  * Pure: takes the fetched issue.
@@ -71,7 +103,11 @@ function resolveDecision(issue, requested, facts = {}) {
   // Once the git facts are known, approve is judged exactly like a Void (same refusal texts); unknown facts (CI) keep the old refusal.
   const choice = requested === 'approve' && visual && typeof facts.holdSettled === 'boolean' ? 'void' : requested;
   // BRO-6411: void closes a visual ask whose change shipped another way. It never approves.
-  if (choice === 'void' && !visual) return { error: 'void is only for a card with a visual ask (VISUAL-APPROVAL line)' };
+  // BRO-9330: a Void on an ask that is only the awaiting-owner tag (the visual gate's screenshot post: no DECISION NEEDED
+  // line, no VISUAL-APPROVAL hold) was refused here, so the tag stayed and the owner was emailed after answering in a
+  // project thread (BRO-9315, Dec 14 2026; CLAUDE.md section 5 tells sessions to Void held asks). It closes the tag now.
+  if (choice === 'void' && !visual && isScreenshotTagAsk(issue) && !findDecisionQuestion(issue.description)) return { labelOnly: true, choiceKey: 'void' };
+  if (choice === 'void' && !visual) return { error: 'void is only for a card with a visual ask (VISUAL-APPROVAL line) or an awaiting-owner screenshot ask' };
   // BRO-8462: a Void while the held change still has code main lacks is false ("shipped another way" when nothing
   // shipped). BRO-8451: the owner's chat "Yes" was saved as Void, the hold was then deleted and the owner asked again.
   // facts.holdSettled comes from git in main(): false = the hold still differs from main. Unknown (CI) is not refused.
@@ -247,6 +283,7 @@ async function execute(opts) {
   // the session's check) cannot close an unshipped visual ask.
   const r = await decide(await fetchIssue(opts.id), opts.choice, opts.text);
   if (r.error) { console.error(`[record-owner-answer] refused: ${r.error}`); return 1; }
+  if (r.labelOnly) { console.log(`[record-owner-answer] ${opts.id}: ${(await clearLabelOnlyAsk(opts)).status} (tag-only ask)`); return 0; }
   // Public log: card id and choice key only, never the question or the owner's words.
   console.log(`[record-owner-answer] ${opts.id}: recording choice ${r.choiceKey}`);
   // The run that wrote it, so a chat answer can always be traced to its dispatch.
@@ -280,7 +317,11 @@ async function main(argv = process.argv.slice(2)) {
   } catch (e) { console.error(`[record-owner-answer] could not read the card: ${e.message}`); return 1; }
   if (r.decision) console.log(describe(r.decision));
   if (r.error) { console.error(`[record-owner-answer] refused: ${r.error}`); return 1; }
+  if (r.labelOnly) console.log(`${opts.id}: open ask is the awaiting-owner tag only (no DECISION NEEDED line); the answer closes it here, no signing secret needed`);
   if (opts.check) return 0;
+  if (r.labelOnly) {
+    try { console.log(`[record-owner-answer] ${opts.id}: ${(await clearLabelOnlyAsk(opts)).status}`); return 0; } catch (e) { console.error(`[record-owner-answer] could not close the tag-only ask: ${e.message}`); return 1; }
+  }
   const dispatch = require('./cloud-dispatch.js');
   let code;
   try {
@@ -302,4 +343,4 @@ if (require.main === module) {
   main().then((code) => { process.exitCode = code; }, (err) => { console.error(`[${path.basename(__filename)}] ${err.stack || err.message}`); process.exitCode = 1; });
 }
 
-module.exports = { holdBoundToSignedPatch, main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };
+module.exports = { clearLabelOnlyAsk, holdBoundToSignedPatch, main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };

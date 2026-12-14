@@ -23,7 +23,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const va = require('./lib/visual-approval.js');
 const link = require('../src/lib/owner-decision-link.js');
 
-const USAGE = 'Usage: node scripts/visual-approval.js status --issue=BRO-N | request --issue=BRO-N --what="<plain words>" [--dir=<crops dir>] [--summary="..."] [--dry-run] [--shared-style-change] [--land-check-ok="<why>"] [--page-shots-ok="<why whole pages show the change>"] [--ask-again]';
+const USAGE = 'Usage: node scripts/visual-approval.js status --issue=BRO-N | request --issue=BRO-N --what="<plain words>" [--dir=<crops dir>] [--summary="..."] [--dry-run] [--shared-style-change] [--land-check-ok="<why>"] [--page-shots-ok="<why whole pages show the change>"] [--ask-again] [--escalate]';
 
 function arg(argv, name) { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : ''; }
 
@@ -32,6 +32,9 @@ async function request(argv) {
   const what = arg(argv, 'what');
   const dryRun = argv.includes('--dry-run');
   if (!/^BRO-\d+$/.test(issueId) || !what) { console.error(USAGE); return 2; }
+  // BRO-9330: threads ask on a decision card; --escalate is the deliberate 24-hour escalation (owner rule 2026-12-11).
+  const thread = require('./lib/project-thread.js');
+  if (thread.isProjectThread() && !argv.includes('--escalate')) { console.error(`Refused: ${thread.THREAD_ASK} To escalate on purpose, re-run with --escalate.`); return 1; }
   const whatBad = va.whatProblem(what);
   if (whatBad) { console.error(`Refused: --what ${whatBad} The owner reads it as the question "Does the change to <what> look right?".`); return 1; }
   const cwd = process.cwd();

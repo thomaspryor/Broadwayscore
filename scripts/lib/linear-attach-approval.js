@@ -167,6 +167,10 @@ function issueFromContext(branch, repo) {
 }
 
 async function notifyBlockedApproval({ branch, repo, dir }, dependencies = {}) {
+  // BRO-9330: a project thread asks on a decision card; a Linear tag here becomes a second ask that outlives the answer.
+  if (require('./project-thread.js').isProjectThread(dependencies.env || process.env)) {
+    return { status: 'skipped', reason: 'project thread: no Linear ask. ' + require('./project-thread.js').THREAD_ASK };
+  }
   const issue = issueFromContext(branch, repo);
   if (!issue) return { status: 'skipped', reason: 'no unambiguous issue in branch/workspace' };
   const verdict = JSON.parse(fs.readFileSync(path.join(dir, 'verdict.json'), 'utf8'));

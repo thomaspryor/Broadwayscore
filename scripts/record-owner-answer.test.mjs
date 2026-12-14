@@ -170,3 +170,54 @@ test('holdBoundToSignedPatch (real): true for the signed patch, false for anothe
   assert.equal(roa.holdBoundToSignedPatch(`origin/${HOLD}`, 'f'.repeat(40), deps), false);
   assert.equal(roa.holdBoundToSignedPatch(`origin/${HOLD}`, null, deps), false);
 });
+
+// BRO-9330: a tag-only ask (the visual gate's awaiting-owner screenshot post) had no answer path, so a chat yes left it
+// on the Call Sheet and in the decision email (BRO-9315).
+test('a Void on a tag-only awaiting-owner ask closes the tag instead of being refused', async () => {
+  const { resolveDecision } = await import('./record-owner-answer.js').then((m) => m.default || m);
+  const issue = { identifier: 'BRO-1', description: 'Work notes, no question.', labels: { nodes: [{ name: 'awaiting-owner' }] },
+    comments: { nodes: [{ body: 'Waiting on your approval: 10 visual-qa crops attached above.' }] } };
+  assert.deepEqual(resolveDecision(issue, 'void'), { labelOnly: true, choiceKey: 'void' });
+  // A tag with no visual-gate post is some other owner hold: a Void must not close it.
+  assert.match(resolveDecision({ ...issue, comments: { nodes: [] } }, 'void').error, /void is only for/);
+  // approve keeps the signed record path (CI), as before.
+  assert.equal(resolveDecision(issue, 'approve').choiceKey, 'approve');
+  const untagged = { ...issue, labels: { nodes: [] } };
+  assert.match(resolveDecision(untagged, 'void').error, /void is only for/);
+  const asking = { ...issue, description: 'DECISION NEEDED: ship it?\n- A) yes\n- B) no' };
+  assert.notDeepEqual(resolveDecision(asking, 'void'), { labelOnly: true, choiceKey: 'void' });
+});
+
+test('clearLabelOnlyAsk comments first, then drops only the awaiting-owner tag', async () => {
+  const { clearLabelOnlyAsk } = await import('./record-owner-answer.js').then((m) => m.default || m);
+  const calls = [];
+  let labels = [{ id: 'L1', name: 'awaiting-owner' }, { id: 'L2', name: 'web' }];
+  const comments = [];
+  let reads = 0;
+  const client = {
+    graphql: async () => {
+      // A label added by someone else between the first read and the write must survive.
+      if (++reads === 2) labels = [...labels, { id: 'L3', name: 'added-meanwhile' }];
+      return { issue: { id: 'uuid-1', labels: { nodes: labels }, comments: { nodes: comments.map((body) => ({ body })) } } };
+    },
+    createComment: async (id, body) => { calls.push(['comment', id, body]); comments.push(body); },
+    updateIssue: async (id, input) => calls.push(['update', id, input]),
+  };
+  const out = await clearLabelOnlyAsk({ id: 'BRO-1', choice: 'void', text: 'Looks great', via: 'a project thread' }, client);
+  assert.equal(out.status, 'cleared');
+  assert.equal(calls[0][0], 'comment');
+  assert.match(calls[0][2], /^OWNER ANSWER: answered \("Looks great"\)/);
+  assert.deepEqual(calls[1], ['update', 'uuid-1', { labelIds: ['L2', 'L3'] }]);
+  // A retry while the tag is still there (the update failed) posts no second comment.
+  labels = [{ id: 'L1', name: 'awaiting-owner' }]; reads = 10; calls.length = 0;
+  await clearLabelOnlyAsk({ id: 'BRO-1', choice: 'void', text: 'Looks great', via: 'a project thread' }, client);
+  assert.deepEqual(calls.map((c) => c[0]), ['update']);
+  // Tag already gone: nothing to do.
+  labels = []; calls.length = 0;
+  assert.equal((await clearLabelOnlyAsk({ id: 'BRO-1', choice: 'void', text: '', via: 'x' }, client)).status, 'answered');
+  assert.equal(calls.length, 0);
+  calls.push(['comment', 'uuid-1', comments[0]]);
+  // The comment is one every owner surface reads as closing the ask.
+  const { commentClearsOwnerGate } = await import('./lib/headless-dispatchability.js').then((m) => m.default || m);
+  assert.equal(commentClearsOwnerGate(['Waiting on your approval: crops', calls[0][2]], 'Work notes'), true);
+});

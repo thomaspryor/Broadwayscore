@@ -217,6 +217,7 @@ async function enrichWithComments(issues, { getIssue, timeoutMs = 15_000, onErro
 
 module.exports = {
   AWAITING_OWNER_LABEL,
+  WAITING_SINCE_COMMENT_RE,
   STALE_AFTER_MS,
   isAwaitingOwner,
   waitingSince,

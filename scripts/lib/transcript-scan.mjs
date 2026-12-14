@@ -185,6 +185,51 @@ export function isSyntheticRecord(r, text) {
   return SYNTHETIC_TEXT_RE.test(text || '');
 }
 
+/**
+ * BRO-9330: the owner's own words inside a project-thread wake, or null.
+ * In a Claude project thread (CLAUDE_CODE_ENTRYPOINT=remote_projects) every owner message reaches the session as a
+ * `<wake>` user record, which SYNTHETIC_TEXT_RE marks synthetic, so no query could see the owner's yes there (the
+ * BRO-9315 email settings approval was re-asked by email after "Looks great" in the thread). Trust comes from fields
+ * the harness writes on the record (origin.kind "human" and projectsUserTurn), never from the text: a wake quoted
+ * in a tool result, a Linear comment or another Claude's relay carries neither. Inside it, only the message element
+ * that triggered the wake, written by a human with principal trust, counts. Anything else fails closed (null).
+ * Kill switch: THREAD_OWNER_TEXT_DISABLED=1.
+ */
+const WAKE_MESSAGE_RE = /<message\b([^>]*)>([\s\S]*?)<\/message>/g;
+// Whole attribute names only (x-from= is not from=); a repeated attribute is ambiguous, so it fails closed.
+function attrOf(attrs, name) {
+  const all = [...attrs.matchAll(new RegExp(`(?:^|\\s)${name}="([^"]*)"`, 'g'))];
+  return all.length === 1 ? all[0][1] : null;
+}
+// A tapped option counts as its label only when the card asked about the look of a change or putting it live; any other
+// card keeps the whole sentence (question included), which no rule reads as a plain yes, so a tap meant for something
+// else cannot clear the visual gate.
+const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? right|screenshots?|put (?:it |this |them )?live|go live|ship (?:it|this)|looks? good|design|layout|page)\b/i;
+function unescapeXml(s) {
+  return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\d{1,6});/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
+}
+export function ownerWakeText(r, text) {
+  if (process.env.THREAD_OWNER_TEXT_DISABLED === '1') return null;
+  // A user record (the turn's opening message) or the queued_command attachment a message sent mid-turn arrives in.
+  if (!r || (r.type !== 'user' && r.type !== 'queued_command')) return null;
+  if (r.isMeta || r.isSidechain || r.isCompactSummary || r.isSynthetic || r.isVisibleInTranscriptOnly || r.turnCompanion) return null;
+  if (!r.origin || r.origin.kind !== 'human' || r.projectsUserTurn !== true) return null;
+  if (typeof text !== 'string' || !/^\s*<wake\b/.test(text)) return null;
+  const parts = [];
+  for (const m of text.matchAll(WAKE_MESSAGE_RE)) {
+    const attrs = m[1];
+    if (attrOf(attrs, 'trigger') !== 'true' || attrOf(attrs, 'from') !== 'human' || attrOf(attrs, 'trust') !== 'principal') continue;
+    const body = unescapeXml(m[2]).trim();
+    // A tapped decision-card option arrives as: Chose "<label>" on the decision card asking "<question>". The label is
+    // the owner's answer (the platform verifies the tap came from the owner's own client), so it is what gets judged.
+    const pick = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/.exec(body);
+    parts.push(pick && VISUAL_CARD_QUESTION_RE.test(pick[2]) ? pick[1] : body);
+  }
+  const out = parts.filter(Boolean).join('\n');
+  return out || null;
+}
+
 /** BRO-7851: a synthetic record that STARTS a turn the owner did not start (a notification, peer or subagent
  *  hand-back, wake, cross-session message, compaction). Mid-turn harness text (system reminders, skill bodies,
  *  slash-command echoes, Stop hook feedback, interrupt markers) is synthetic but does not end the owner's turn. */
@@ -222,6 +267,13 @@ const IMAGE_ATTACH_PATTERNS = [
 //   {kind: 'attachment', detail, ts}     // detected image-paste
 //
 // Tolerant: skips malformed lines, treats truncated last line gracefully.
+// BRO-9330: a project-thread owner message becomes plain owner text (not synthetic, not a foreign turn).
+function userTextEvent(r, text, ts, messageId) {
+  const owner = ownerWakeText(r, text);
+  if (owner !== null) return { kind: 'user_text', text: owner, ts, messageId, synthetic: false, foreignTurn: false, threadOwner: true };
+  return { kind: 'user_text', text, ts, messageId, synthetic: isSyntheticRecord(r, text), foreignTurn: isForeignTurnRecord(r, text) };
+}
+
 export function walkTranscript(transcriptPath) {
   const events = [];
   if (!existsSync(transcriptPath)) return events;
@@ -251,7 +303,12 @@ export function walkTranscript(transcriptPath) {
       // notification and other harness-queued prompts emit nothing, exactly as
       // before BRO-7295, so they cannot forge a typed /ship-check in
       // review-coverage or move the in-flight turn boundary.
-      if (r.attachment.commandMode === 'prompt' && !isSyntheticRecord(r, t) && !isSyntheticRecord(r.attachment, t)) {
+      // The outer record must be a plain one too (not a sidechain, meta or synthetic copy).
+      const outerPlain = !(r.isMeta || r.isSidechain || r.isCompactSummary || r.isSynthetic || r.isVisibleInTranscriptOnly || r.turnCompanion);
+      const threadOwner = r.attachment.commandMode === 'prompt' && outerPlain ? ownerWakeText(r.attachment, t) : null;
+      if (threadOwner !== null) {
+        events.push({ kind: 'user_text', text: threadOwner, ts, messageId: r.uuid || null, midTurn: true, synthetic: false, threadOwner: true });
+      } else if (r.attachment.commandMode === 'prompt' && !isSyntheticRecord(r, t) && !isSyntheticRecord(r.attachment, t)) {
         events.push({ kind: 'user_text', text: t, ts, messageId: r.uuid || null, midTurn: true, synthetic: false });
       }
       continue;
@@ -269,7 +326,7 @@ export function walkTranscript(transcriptPath) {
       for (const c of content) {
         if (!c || typeof c !== 'object') {
           // raw string content — treat as user text
-          if (typeof c === 'string') events.push({ kind: 'user_text', text: c, ts, messageId, synthetic: isSyntheticRecord(r, c), foreignTurn: isForeignTurnRecord(r, c) });
+          if (typeof c === 'string') events.push(userTextEvent(r, c, ts, messageId));
           continue;
         }
         if (c.type === 'tool_result') {
@@ -280,7 +337,7 @@ export function walkTranscript(transcriptPath) {
             events.push({ kind: 'attachment', detail: 'tool_result_image', ts, messageId });
           }
         } else if (c.type === 'text') {
-          events.push({ kind: 'user_text', text: c.text || '', ts, messageId, synthetic: isSyntheticRecord(r, c.text || ''), foreignTurn: isForeignTurnRecord(r, c.text || '') });
+          events.push(userTextEvent(r, c.text || '', ts, messageId));
           if (containsImageAttachment(c.text || '')) {
             events.push({ kind: 'attachment', detail: 'user_text_image_marker', ts, messageId });
           }
