@@ -165,6 +165,7 @@ function saveAggregatorStub(filePath, stub) {
 }
 const { domainMatchesExpected, fetchPage, fetchJSON, verifyFetchedUrl } = require('./lib/scraper');
 const { validatePageMatchesShow } = require('./lib/page-validator');
+const { showScoreValidationTitle, jsonLdShowName } = require('./lib/show-score-page-check'); // BRO-9172
 const { titleWordsMatchWithConfidence, buildSiblingCategoriesFromShows, pageTitleConfirmsShow } = require('./lib/show-matching');
 const { isArchiveIdentityMismatch: isStagedoorArchiveMismatch } = require('./lib/stagedoor-identity');
 const { checkArchiveCategory } = require('./lib/archive-cache-guard');
@@ -4650,13 +4651,16 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
     // pages (see page-validator.js / scrape-show-score-audience.js fix) —
     // keeps the deterministic year-mismatch + short-title-partial-match
     // guards, drops only the flaky LLM step.
-    const ssValidation = await validatePageMatchesShow(showScoreResult.html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+    // BRO-9172: a reviewed per-show Show Score alias (exact page + page name)
+    // swaps only the compared title; the year and category checks still run.
+    const ssTitle = showScoreValidationTitle(show, showScoreResult.url, jsonLdShowName(showScoreResult.html));
+    const ssValidation = await validatePageMatchesShow(showScoreResult.html, ssTitle, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
     // checkArchiveCategory (BRO-3610), run ALONGSIDE validatePageMatchesShow —
     // see the DTLI site above for why both must pass (BRO-2565 review caught
     // "replace instead of add" as a regression).
     const ssCatCheck = checkArchiveCategory(showScoreResult.html, show, siblingCategoriesByShowId()[showId]);
     if (!ssValidation.valid || !ssCatCheck.ok) {
-      console.log(`    ✗ ShowScore page doesn't match "${show.title}": ${!ssValidation.valid ? ssValidation.reason : ssCatCheck.reason}`);
+      console.log(`    ✗ ShowScore page doesn't match "${ssTitle}": ${!ssValidation.valid ? ssValidation.reason : ssCatCheck.reason}`);
       showScoreResult = null;
     }
   }

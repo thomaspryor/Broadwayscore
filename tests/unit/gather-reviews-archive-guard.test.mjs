@@ -117,7 +117,7 @@ test('DTLI site: checkArchiveCategory runs ALONGSIDE validatePageMatchesShow, bo
 });
 
 test('Show Score site: checkArchiveCategory runs ALONGSIDE validatePageMatchesShow, both required', () => {
-  const validateIdx = SRC.indexOf('const ssValidation = await validatePageMatchesShow(showScoreResult.html, show.title,');
+  const validateIdx = SRC.indexOf('const ssValidation = await validatePageMatchesShow(showScoreResult.html, ssTitle,');
   assert.ok(validateIdx > 0, 'must still run the year/LLM identity check');
   const catIdx = SRC.indexOf('const ssCatCheck = checkArchiveCategory(showScoreResult.html, show,', validateIdx);
   assert.ok(catIdx > validateIdx, 'must ALSO call checkArchiveCategory, after the identity check');

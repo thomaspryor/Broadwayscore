@@ -9,6 +9,79 @@
 const { validatePageMatchesShow } = require('./page-validator');
 const { checkPageProductionWindow } = require('./show-score-production-window');
 const { subtitleHeadMatch } = require('./show-score-search');
+const { normalizeTitle } = require('./show-score-title-match');
+
+/**
+ * BRO-9172: reviewed per-show Show Score billing aliases. Show Score bills a few
+ * closed Broadway shows under a name the generic title checks refuse (a
+ * containing-title sibling, a dropped brand prefix, numerals for words). Each
+ * entry names ONE show id, the ONE page path it may use and the exact page
+ * name (JSON-LD) that page carries. Anything else (another show id, another
+ * path, a page that names something else) gets the show's own title and the
+ * normal checks. Year and production-window checks are never bypassed: the
+ * alias only swaps the title the checks compare against.
+ * Adding an entry is a reviewed data change, not a validator loosening:
+ * scripts/check-show-score-aliases.js and
+ * tests/unit/show-score-page-aliases.test.mjs cover every entry.
+ */
+const PAGE_ALIASES = Object.freeze({
+  'tina-2019': Object.freeze({
+    path: '/broadway-shows/tina-the-tina-turner-musical',
+    title: 'Tina \u2014 The Tina Turner Musical (Broadway)',
+  }),
+  'cirque-du-soleil-paramour-2016': Object.freeze({
+    path: '/broadway-shows/paramour',
+    title: 'Paramour',
+  }),
+  'shuffle-along-or-the-making-of-the-musical-sensation-of-1921-and-all-that-followed-2016': Object.freeze({
+    path: '/broadway-shows/shuffle-along',
+    title: 'Shuffle Along',
+  }),
+  'wolf-hall-parts-one-and-two-2015': Object.freeze({
+    path: '/broadway-shows/wolf-hall-parts-1-and-2',
+    title: 'Wolf Hall Parts 1 and 2',
+  }),
+});
+
+const SS_HOSTS = new Set(['www.show-score.com', 'show-score.com']);
+
+/** The reviewed alias for this show when `url` is exactly its allowed page, else null. PURE. */
+function pageAliasFor(show, url) {
+  if (!show || !show.id || !url || !Object.prototype.hasOwnProperty.call(PAGE_ALIASES, show.id)) return null;
+  const alias = PAGE_ALIASES[show.id];
+  let parsed;
+  try { parsed = new URL(url); } catch { return null; }
+  if (!SS_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+  if (parsed.pathname.replace(/\/+$/, '') !== alias.path) return null;
+  return alias;
+}
+
+/** The rated show's JSON-LD name on a Show Score page, or null. PURE. */
+function jsonLdShowName(html) {
+  for (const m of String(html || '').matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const data = JSON.parse(m[1]);
+      if (data && data.aggregateRating && data.name) return data.name;
+    } catch { /* not JSON */ }
+  }
+  return null;
+}
+
+/**
+ * BRO-9172: the title Show Score's page checks should compare against. The
+ * show's own title, unless a reviewed alias names this show, this exact page
+ * path, and the page's own JSON-LD name is the alias's page name. PURE.
+ * @param {{id:string,title:string}} show
+ * @param {string|null} url  page URL being checked
+ * @param {string|null} jsonLdName  the page's JSON-LD name (extractJsonLdName)
+ * @returns {string}
+ */
+function showScoreValidationTitle(show, url, jsonLdName) {
+  const own = show && show.title;
+  const alias = pageAliasFor(show, url);
+  if (!alias || !jsonLdName) return own;
+  return normalizeTitle(jsonLdName) === normalizeTitle(alias.title) ? alias.title : own;
+}
 
 async function checkShowScorePage(html, show, { jsonLdName = null, url = null, allShows = null, validate = validatePageMatchesShow } = {}) {
   // BRO-5866: same title, different production (Safe House 2026 on the 2025
@@ -21,12 +94,15 @@ async function checkShowScorePage(html, show, { jsonLdName = null, url = null, a
     openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
     pageType: 'audience-aggregator',
   };
-  const deterministic = await validate(html, show.title, { ...opts, skipLlm: true });
+  // BRO-9172: a reviewed alias swaps only the compared title; the window check
+  // above and the year check inside validate() still run.
+  const title = showScoreValidationTitle(show, url, jsonLdName);
+  const deterministic = await validate(html, title, { ...opts, skipLlm: true });
   if (deterministic.valid) return { valid: true, reason: deterministic.reason };
   const head = headFallback(deterministic, jsonLdName, show, allShows);
   if (head.valid) return { valid: true, reason: head.reason };
   if (jsonLdName) return { valid: false, reason: deterministic.reason };
-  const llm = await validate(html, show.title, opts);
+  const llm = await validate(html, title, opts);
   return { valid: !!llm.valid, reason: llm.reason };
 }
 
@@ -50,4 +126,4 @@ function headFallback(result, jsonLdName, show, allShows) {
   return { valid: true, headMatch: true, reason: `page names title head "${head}" (heading check said: ${result.reason})` };
 }
 
-module.exports = { checkShowScorePage, headFallback };
+module.exports = { checkShowScorePage, headFallback, showScoreValidationTitle, pageAliasFor, jsonLdShowName, PAGE_ALIASES };

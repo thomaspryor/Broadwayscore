@@ -34,7 +34,7 @@ const { JSDOM } = require('jsdom');
 const { calculateCombinedScore, getDesignation } = require('./lib/audience-weighting');
 const { isSourceFresh } = require('./lib/audience-freshness');
 const { validatePageMatchesShow } = require('./lib/page-validator');
-const { checkShowScorePage, headFallback } = require('./lib/show-score-page-check');
+const { checkShowScorePage, headFallback, showScoreValidationTitle, jsonLdShowName } = require('./lib/show-score-page-check');
 const { ratingFromJsonLd, isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
@@ -359,16 +359,7 @@ function generateCandidateUrls(show) {
  * Extract JSON-LD name from HTML
  */
 function extractJsonLdName(html) {
-  const jsonLdMatch = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi);
-  if (!jsonLdMatch) return null;
-  for (const match of jsonLdMatch) {
-    try {
-      const content = match.replace(/<script[^>]*>/, '').replace(/<\/script>/, '');
-      const data = JSON.parse(content);
-      if (data.aggregateRating && data.name) return data.name;
-    } catch (e) { /* skip */ }
-  }
-  return null;
+  return jsonLdShowName(html); // shared with gather-reviews (BRO-9172)
 }
 
 /**
@@ -518,8 +509,12 @@ async function discoverShowScoreUrl(show) {
       // has no year-mismatch or short-title-partial-match guard, so a
       // same-title-different-year revival, or a listing-page JSON-LD name
       // that loosely contains the show title, wouldn't otherwise be caught.
-      if (isValidShowScorePage(html, url, show.title, { allowOffBroadway: show.category === 'off-broadway', allowWestEnd: isLondonMarket(show.category) || allowsUkShowScorePage(show) })) {
-        let pageValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+      // BRO-9172: a reviewed per-show alias (this show, this exact page, this
+      // page name) swaps the compared title; year and window checks still run.
+      const validationTitle = html ? showScoreValidationTitle(show, url, extractJsonLdName(html)) : show.title;
+      if (validationTitle !== show.title) console.log(`  Reviewed Show Score alias for ${show.id}: "${validationTitle}"`);
+      if (isValidShowScorePage(html, url, validationTitle, { allowOffBroadway: show.category === 'off-broadway', allowWestEnd: isLondonMarket(show.category) || allowsUkShowScorePage(show) })) {
+        let pageValidation = await validatePageMatchesShow(html, validationTitle, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
         // BRO-9224: the page may bill only the title head ("Shuffle Along").
         pageValidation = headFallback(pageValidation, extractJsonLdName(html), show, showsData.shows);
         if (pageValidation.valid && pageValidation.headMatch) console.log(`  ${pageValidation.reason}`);
@@ -839,8 +834,11 @@ async function processShow(show, { rediscovered = false } = {}) {
 
     // Title validation: reject if page is for a different show
     const jsonLdName = extractJsonLdName(html);
-    if (jsonLdName && !titlesMatch(jsonLdName, show.title)) {
-      console.log(`  SKIP: Title mismatch — page="${jsonLdName}", expected="${show.title}"`);
+    // BRO-9172: same reviewed alias as discovery, or this step deletes the URL discovery kept.
+    const validationTitle = showScoreValidationTitle(show, url, jsonLdName);
+    if (validationTitle !== show.title) console.log(`  Reviewed Show Score alias: "${validationTitle}"`);
+    if (jsonLdName && !titlesMatch(jsonLdName, validationTitle)) {
+      console.log(`  SKIP: Title mismatch — page="${jsonLdName}", expected="${validationTitle}"`);
       console.log(`  Removing bad cached URL for ${show.id}`);
       if (urlData.shows) delete urlData.shows[show.id];
       if (!dryRun) saveUrlCache();
@@ -854,7 +852,7 @@ async function processShow(show, { rediscovered = false } = {}) {
     // genuinely correct pages.
     const pageCheck = await checkShowScorePage(html, show, { jsonLdName, url, allShows: showsData.shows });
     if (!pageCheck.valid) {
-      console.log(`  SKIP: Page validator rejected — ${pageCheck.reason}`);
+      console.log(`  SKIP: Page validator rejected${validationTitle !== show.title ? ` (checked as alias "${validationTitle}")` : ''} — ${pageCheck.reason}`);
       console.log(`  Removing bad cached URL for ${show.id}`);
       if (urlData.shows) delete urlData.shows[show.id];
       if (pageCheck.productionMismatch) {
