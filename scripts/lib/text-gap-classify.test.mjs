@@ -26,12 +26,66 @@ function expectClass(result, gapClass, subclass) {
   if (subclass !== undefined) assert.equal(result.subclass, subclass);
 }
 
-test('EXCLUDED: duplicate, live wrongShow, wrongProduction, roundup, non-review', () => {
-  for (const [field, sub] of [['duplicateOf', 'duplicate'], ['wrongShow', 'wrongShow'], ['wrongProduction', 'wrongProduction'], ['isRoundupArticle', 'roundup'], ['isNonReview', 'nonReview']]) {
+test('EXCLUDED: duplicate, live wrongShow, wrongProduction, roundup, non-review (canonical rule names, BRO-9329)', () => {
+  for (const [field, sub] of [['duplicateOf', 'duplicateOf'], ['wrongShow', 'wrongShow'], ['wrongProduction', 'wrongProduction'], ['isRoundupArticle', 'isRoundupArticle'], ['isNonReview', 'nonReview']]) {
     const r = classify(base({ [field]: field === 'duplicateOf' ? 'other.json' : true }));
     expectClass(r, 'EXCLUDED', sub);
     assert.equal(r.open, false);
+    assert.equal(r.exclusionRule, sub);
   }
+});
+
+// BRO-9329: every rule name review-guards' explainExclusion can return, read from its source so a new
+// rule is covered the day it lands. Early gates + body-stub reasons are returned through helpers.
+function canonicalRuleNames() {
+  const fs = require('fs');
+  const src = fs.readFileSync(require.resolve('./review-guards.js'), 'utf8');
+  const body = src.slice(src.indexOf('function explainExclusion('), src.indexOf('function isIncludableForRebuild('));
+  const names = new Set([...body.matchAll(/return '([A-Za-z][\w-]*)'/g)].map((m) => m[1]));
+  const early = src.slice(src.indexOf('function decideEarlyFileExclusion('), src.indexOf('function explainShowLevelExclusion('));
+  for (const m of early.matchAll(/'skipped\w+', '(\w+)'/g)) names.add(m[1]);
+  const stub = src.slice(src.indexOf('function getBodyStubExclusionReason('), src.indexOf('function isRegistrationWallStubExclusion('));
+  for (const m of stub.matchAll(/'(errorPage|registrationWallStub)'/g)) names.add(m[1]);
+  names.delete('no-data');
+  return names;
+}
+
+test('parity: every explainExclusion rule is EXCLUDED unless it is on the text-dependent allow-list (BRO-9329)', () => {
+  const rg = require('./review-guards.js');
+  const { TEXT_DEPENDENT_EXCLUSIONS } = require('./text-gap-classify.js');
+  const names = canonicalRuleNames();
+  assert.ok(names.size >= 40, `expected the full rule chain, read ${names.size}: ${[...names]}`);
+  // the allow-list names only real rules (a renamed rule must not silently stop matching)
+  for (const k of Object.keys(TEXT_DEPENDENT_EXCLUSIONS)) assert.ok(names.has(k), `allow-list rule ${k} is not an explainExclusion rule`);
+  const real = rg.explainExclusion;
+  try {
+    for (const rule of names) {
+      rg.explainExclusion = () => rule;
+      const kind = TEXT_DEPENDENT_EXCLUSIONS[rule];
+      if (kind === 'rejection') {
+        assert.equal(classify(base({ rejectionReason: 'garbage_text' })).open, true, `${rule}+garbage_text stays open`);
+        expectClass(classify(base({ rejectionReason: 'not_a_review' })), 'EXCLUDED', rule);
+      } else if (kind === true) {
+        const r = classify(base());
+        assert.equal(r.open, true, `${rule} is text-dependent: stays open`);
+        assert.equal(r.exclusionRule, rule);
+      } else {
+        expectClass(classify(base()), 'EXCLUDED', rule);
+      }
+    }
+  } finally { rg.explainExclusion = real; }
+});
+
+test('real rule chain: wrongAttribution and a not_a_review verdict close the row; garbage_text and no text keep it open', () => {
+  expectClass(classify(base({ wrongAttribution: true })), 'EXCLUDED', 'wrongAttribution');
+  expectClass(classify(base({ rejectionReason: 'not_a_review', rejectedAt: '2026-01-01T00:00:00Z', textFetchedAt: '2025-12-01T00:00:00Z' })), 'EXCLUDED', 'rejectionReason');
+  const garbage = classify(base({ rejectionReason: 'garbage_text' }));
+  assert.equal(garbage.open, true);
+  assert.equal(garbage.exclusionRule, 'rejectionReason');
+  const bare = classify(base({ fullText: '', contentTier: 'stub', url: null }));
+  assert.equal(bare.open, true);
+  assert.equal(bare.exclusionRule, 'noTextOrScoreSignal');
+  assert.equal(classify(base()).exclusionRule, null);
 });
 
 test('a human-cleared wrongProduction is not an exclusion (ship-check finding)', () => {

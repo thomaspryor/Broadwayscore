@@ -138,7 +138,7 @@ function clearFailureFlags(data, opts = {}) {
   // semantic rejections (wrong_production, wrong_show, not_a_review) describe content
   // issues that text length does not resolve. Clearing them let a Vulture FILM review
   // of Hamlet (rejected as wrong_production) back into reviews.json (2026-04-20).
-  const isTextFetchRejection = data.rejectionReason === 'garbage_text';
+  const isTextFetchRejection = isTextFetchRejectionReason(data.rejectionReason);
   if (data.rejectionReason && hasText && isTextFetchRejection && !skipRejectionReasonClear) {
     data.rejectionReason = null;
     cleared.push('rejectionReason');
@@ -237,8 +237,19 @@ function clearFailureFlags(data, opts = {}) {
   return cleared;
 }
 
+/**
+ * A rejection about the FETCHED BODY (garbage_text), not about the article: a good
+ * refetch clears it (above). Semantic verdicts (not_a_review, wrong_show,
+ * wrong_production) stay. Shared with text-gap-classify (BRO-9329), so the gap
+ * engine keeps open exactly the rejections a recovered text can lift.
+ */
+function isTextFetchRejectionReason(reason) {
+  return reason === 'garbage_text';
+}
+
 module.exports = {
   clearFailureFlags,
+  isTextFetchRejectionReason,
   hasCompletText,
   hasLlmScore,
   hasAggregatorSignal,

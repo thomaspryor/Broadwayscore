@@ -120,21 +120,59 @@ function hasTerminalRecord(review, recency = null) {
 }
 
 /**
+ * BRO-9329: the canonical exclusion rules a recovered text can lift, so the row
+ * stays an open gap. Every other explainExclusion rule closes the row (EXCLUDED,
+ * subclass = the rule name). Decided per rule; a new rule in review-guards is
+ * EXCLUDED by default (text-gap-classify.test.mjs parity test).
+ *   value true: always text-dependent
+ *   value 'rejection': only when the rejection is about the fetched body
+ *     (clear-failure-flags.isTextFetchRejectionReason: a good refetch clears it)
+ */
+const TEXT_DEPENDENT_EXCLUSIONS = Object.freeze({
+  noTextOrScoreSignal: true, // nothing stored yet: the text is the missing piece
+  wrongContentNoUsableSignal: true, // same, after a wrong-content flag was cleared
+  scoreStatusToBeCalculated: true, // discovery placeholder awaiting its real page
+  bodylessAggregatorScoreUncorroborated: true, // a body corroborates (or replaces) the relayed star
+  registrationWallStub: true, // stored body is a sign-up wall
+  errorPage: true, // stored body is an error page
+  contentTierInvalid: true, // stored body is garbage; a real fetch re-tiers it
+  fullTextWrongAuthorNoExcerpt: true, // stored body is another critic's piece
+  unverifiableWebSearchRow: true, // legacy web-search row: a real page's text makes it checkable (BRO-5081)
+  fabricatedEntry: true, // invented url: URL_FIND looks for the real link (BRO-7171)
+  rejectionReason: 'rejection',
+  rejectedAt: 'rejection',
+  rejectedByMultipleModels: 'rejection',
+});
+
+/** The rebuild's exclusion rule for this file, or null when it would publish it. */
+function canonicalExclusion(review, ctx = {}) {
+  return require('./review-guards').explainExclusion(review, ctx.show || null, ctx.filePath || undefined);
+}
+
+function keepsOpenForText(rule, review) {
+  const kind = TEXT_DEPENDENT_EXCLUSIONS[rule];
+  if (kind === 'rejection') return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason);
+  return kind === true;
+}
+
+/**
  * @param {object} review parsed review-text file
  * @param {object|null} [ffEntry] failed-fetches.json row for this file
  * @param {object} [ctx]
  * @param {object|null} [ctx.outletInfo] outlet-registry entry (accessModel)
  * @param {object|null} [ctx.show] shows.json record (dates)
  * @param {number} [ctx.nowMs] defaults to Date.now()
+ * @param {string} [ctx.filePath] the file's path (explainExclusion reads duplicateOf/syndication siblings)
  * @returns {{gapClass:string, subclass:string|null, open:boolean, recency:'recent'|'historic', dateKnown:boolean, incompleteReason:string|null, tier:string|null}}
  */
 function classifyTextGap(review, ffEntry = null, ctx = {}) {
   if (!review || typeof review !== 'object') throw new TypeError('classifyTextGap: review object required');
   const nowMs = ctx.nowMs ?? Date.now();
   const { recency, dateKnown } = recencyOf(ctx.show, nowMs);
+  let exclusionRule = null;
   const done = (gapClass, subclass = null, incompleteReason = null) => ({
     gapClass, subclass, open: !CLOSED_CLASSES.includes(gapClass), recency, dateKnown, incompleteReason,
-    tier: review.contentTier || null,
+    tier: review.contentTier || null, exclusionRule,
   });
 
   // A file whose only exclusions were judged on the saved error page it holds
@@ -144,22 +182,16 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
     if (hasTerminalRecord(review, dateKnown ? recency : null)) return done('TERMINAL', review.textUnrecoverable.reason);
     return done('URL_DEAD', 'saved_error_page', classifyIncompleteReason(review, ffEntry)?.incompleteReason || null);
   }
-  // Not a gap: other flows own these files.
-  const wrongShowLive = review.wrongShow && !require('./review-guards').wrongShowExplicitlyCleared(review);
-  if (review.duplicateOf) return done('EXCLUDED', 'duplicate');
-  if (wrongShowLive) return done('EXCLUDED', 'wrongShow');
-  // A human-cleared flag is not an exclusion (same carve-outs as review-guards' includability checks).
-  const wrongProductionLive = review.wrongProduction
-    && !(review.wrongProductionManualClear === true || review.wrongProductionOverride === true || review.humanReviewedWrongProduction === false);
-  if (wrongProductionLive) return done('EXCLUDED', 'wrongProduction');
-  if (review.isRoundupArticle) return done('EXCLUDED', 'roundup');
-  if (review.isNonReview) return done('EXCLUDED', 'nonReview');
+  // Not a gap: the rebuild never publishes it. One predicate (review-guards
+  // explainExclusion, the rebuild's own rule chain), never a hand-kept list
+  // (BRO-9329: the old inline list of six flags left ~1,200 reviews the site
+  // never shows open, retried nightly and put to the owner). A rule a recovered
+  // text can lift stays open: TEXT_DEPENDENT_EXCLUSIONS.
+  exclusionRule = canonicalExclusion(review, ctx);
+  if (exclusionRule && !keepsOpenForText(exclusionRule, review)) return done('EXCLUDED', exclusionRule);
   // A row the deleted LLM 'web-search' step invented (url 404, no text, its
-  // own excerpt). The rebuild, the collector and coverage-holes already skip
-  // it; counting it as an open gap sent 169 of them to subscriber browsers
-  // nightly (BRO-7171 weak-outlet audit 2026-11-09).
-  // A human found no such review exists, or the flagged row already holds
-  // full text (bulk-stamped WE rows, BRO-5858): nothing to find.
+  // own excerpt). A human found no such review exists, or the flagged row
+  // already holds full text (bulk-stamped WE rows, BRO-5858): nothing to find.
   const fabricated = review.fabricatedEntry === true;
   if (fabricated && (require('./legacy-web-search').isUserVerifiedFabrication(review) || review.contentTier === 'complete')) {
     return done('EXCLUDED', 'fabricated');
@@ -222,6 +254,9 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
 
 module.exports = {
   classifyTextGap,
+  canonicalExclusion,
+  keepsOpenForText,
+  TEXT_DEPENDENT_EXCLUSIONS,
   recencyOf,
   isFalseTruncationSuspect,
   GAP_CLASSES,
