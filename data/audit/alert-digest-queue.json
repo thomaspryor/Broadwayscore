@@ -1043,5 +1043,36 @@
       }
     ],
     "queuedAt": "2026-12-14T14:32:12.315Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9308-inbox-review",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9308-inbox-review",
+    "description": "land.yml did not land land/bro-9308-inbox-review: the unit-tests-node gate went red at b146fc5493. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49309753015",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9308-inbox-review"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "b146fc5493ce0f93b55892f8366ccbba9e81025c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49309753015"
+      }
+    ],
+    "queuedAt": "2026-12-14T14:38:53.338Z"
   }
 ]
