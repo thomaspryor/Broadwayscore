@@ -235,3 +235,22 @@ test('matchGuardianResults: observer slot takes only The Observer publication (B
   assert.equal(lib.matchGuardianResults(s, [r('The Observer')]).length, 0); // default stays guardian
   assert.throws(() => lib.matchGuardianResults(s, [], 'times'));
 });
+
+test('Guardian search: punctuated titles become a plain phrase, and a declared first run gets its own window and venue (BRO-9311)', () => {
+  assert.equal(lib.guardianQueryTitle('2:22 A Ghost Story'), '2 22 A Ghost Story');
+  assert.equal(lib.guardianQueryTitle('Heathers: The Musical'), 'Heathers The Musical');
+  assert.equal(lib.guardianQueryTitle('[title of show]'), 'title of show');
+  assert.equal(lib.guardianQueryTitle('Una Lucha Contra / A Fight Against'), 'Una Lucha Contra A Fight Against');
+  assert.equal(lib.guardianQueryTitle("Abigail's Party"), "Abigail's Party");
+  assert.equal(lib.guardianQueryTitle('Les Misérables'), 'Les Misérables');
+  const s = show({ title: 'Chariots of Fire', openingDate: '2012-07-03', venue: 'Gielgud Theatre',
+    priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-25', venue: 'Hampstead Theatre' }] });
+  const w = lib.guardianWindows(s);
+  assert.equal(w.length, 2);
+  assert.ok(w[1].hi < w[0].lo, 'the first-run window stops before the West End window');
+  const r = { webUrl: 'https://www.theguardian.com/stage/2012/may/22/chariots-of-fire-review', webTitle: 'Chariots of Fire – review',
+    webPublicationDate: '2012-05-22T20:00:00Z', fields: { headline: 'Chariots of Fire – review', publication: 'The Guardian', standfirst: 'Hampstead Theatre, London' }, tags: [{ id: 'tone/reviews' }] };
+  assert.equal(lib.matchGuardianResults(s, [r]).length, 0, 'not in the West End window');
+  assert.equal(lib.matchGuardianResults(s, [r], 'guardian', w[1]).length, 1, 'found in the first-run window, naming the first house');
+  assert.equal(lib.guardianWindows({ ...s, priorRuns: [{ ...s.priorRuns[0], inheritReviews: false }] }).length, 1);
+});

@@ -355,6 +355,28 @@ const scopeMarkers = (markers, from, to) => {
   const here = new Set(seasonLabels(from, to));
   return (markers || []).map(mk => ({ ...mk, seasons: (mk.seasons || []).filter(x => here.has(x)) }));
 };
+/**
+ * Guardian Content API search text for a title: the API answers HTTP 400 to a phrase holding
+ * ':' '/' '[' and similar ("2:22 A Ghost Story", "Heathers: The Musical", "[title of show]"),
+ * which cost 23 lookups on Dec 14. Punctuation becomes a space; the API tokenizes the article
+ * text the same way, so the phrase still matches.
+ */
+const guardianQueryTitle = title => String(title || '').replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * Search windows for a show's Guardian/Observer review: its own opening, then each declared
+ * first run that shares its reviews (BRO-9311: Chariots of Fire's Hampstead review).
+ */
+function guardianWindows(show) {
+  const out = [];
+  if (show && show.openingDate) out.push({ lo: addDays(show.openingDate, -14), hi: addDays(show.openingDate, 60), venue: show.venue });
+  for (const pr of inheritedRuns(show)) {
+    let hi = addDays(pr.closingDate || pr.openingDate, pr.closingDate ? 14 : 60);
+    if (out[0] && hi >= out[0].lo) hi = addDays(out[0].lo, -1);
+    const lo = addDays(pr.openingDate, -14);
+    if (lo <= hi && pr.venue) out.push({ lo, hi, venue: pr.venue });
+  }
+  return out;
+}
 /** Count one lookup for `season` into `tally`. */
 function tallyLookup(tally, season, failed) {
   const t = (tally[season] = tally[season] || { asked: 0, failed: 0 });
@@ -403,11 +425,11 @@ const PUBLICATION_OF = {
   guardian: /^(the guardian|theguardian\.com|guardian\.co\.uk)$/i,
   observer: /^the observer$/i,
 };
-function matchGuardianResults(show, results, slot = 'guardian') {
+function matchGuardianResults(show, results, slot = 'guardian', window = null) {
   const pubRe = PUBLICATION_OF[slot];
   if (!pubRe) throw new Error(`matchGuardianResults: unknown slot ${slot}`);
   if (!show || !show.openingDate) return [];
-  const lo = addDays(show.openingDate, -14), hi = addDays(show.openingDate, 60);
+  const { lo, hi, venue } = window || guardianWindows(show)[0];
   const t = norm(show.title);
   if (!t || t.length < 4) return [];
   const hits = results.filter(r => {
@@ -421,7 +443,7 @@ function matchGuardianResults(show, results, slot = 'guardian') {
     const headline = f.headline || r.webTitle || '';
     if (!` ${norm(headline)} `.includes(` ${t} `)) return false;
     const text = ` ${norm([f.standfirst, f.trailText, f.bodyText].filter(Boolean).join(' '))} `;
-    return venueInText(show.venue, text);
+    return venueInText(venue || show.venue, text); // a first run's review names its own house
   });
   return hits.length === 1 ? [{ url: hits[0].webUrl, date: String(hits[0].webPublicationDate).slice(0, 10) }] : [];
 }
@@ -524,5 +546,5 @@ module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
   norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
-  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
+  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, guardianQueryTitle, guardianWindows, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
 };

@@ -109,21 +109,33 @@ async function cmdGuardian(slot = 'guardian') {
   const out = [];
   let asked = 0, failed = 0;
   const tally = {};
+  // The key's daily quota is shared by the guardian and observer passes (and other jobs): a 429
+  // means it is spent, so stop instead of burning the rest, and count every row not searched as
+  // failed so its season is not marked searched (Dec 14: 72 lookups 429'd in one pass).
+  let quotaSpent = false;
   for (const r of rows) {
     const s = shows.get(r.id);
     if (!s || !s.openingDate) continue;
-    const q = new URLSearchParams({ section: 'stage', 'from-date': lib.addDays(s.openingDate, -14), 'to-date': lib.addDays(s.openingDate, 60),
-      q: `"${s.title}"`, 'show-fields': 'headline,standfirst,trailText,publication,bodyText,starRating', 'show-tags': 'tone', type: 'article', 'page-size': '50', 'api-key': key });
+    if (quotaSpent) { failed++; lib.tallyLookup(tally, r.season, true); continue; }
+    const posts = [];
+    let rowFailed = false;
+    for (const w of lib.guardianWindows(s)) {
+      const q = new URLSearchParams({ section: 'stage', 'from-date': w.lo, 'to-date': w.hi,
+        q: `"${lib.guardianQueryTitle(s.title)}"`, 'show-fields': 'headline,standfirst,trailText,publication,bodyText,starRating', 'show-tags': 'tone', type: 'article', 'page-size': '50', 'api-key': key });
+      try {
+        const res = await fetch(`https://content.guardianapis.com/search?${q}`, { signal: AbortSignal.timeout(20000) });
+        if (res.status === 429) { quotaSpent = true; rowFailed = true; console.log(`::warning::${label}: Guardian API quota spent (HTTP 429) at ${r.id}; remaining rows not searched, their seasons stay unmarked. Re-run tomorrow.`); break; }
+        if (!res.ok) { rowFailed = true; console.log(`${r.id}: HTTP ${res.status}`); }
+        else posts.push(...lib.matchGuardianResults(s, (await res.json()).response?.results || [], slot, w));
+      } catch (e) { rowFailed = true; console.log(`${r.id}: ${e.message}`); }
+      await sleep(1100); // developer keys allow 1 call a second
+    }
     asked++;
-    try {
-      const res = await fetch(`https://content.guardianapis.com/search?${q}`, { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: HTTP ${res.status}`); continue; }
-      const results = (await res.json()).response?.results || [];
-      const posts = lib.matchGuardianResults(s, results, slot);
-      if (posts.length) out.push({ showId: r.id, slot, posts });
-      lib.tallyLookup(tally, r.season, false);
-    } catch (e) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: ${e.message}`); }
-    await sleep(150);
+    if (rowFailed) failed++;
+    lib.tallyLookup(tally, r.season, rowFailed);
+    const seen = new Set();
+    const uniq = posts.filter(p => !seen.has(p.url) && seen.add(p.url));
+    if (uniq.length) out.push({ showId: r.id, slot, posts: uniq });
   }
   console.log(`${label} shows missing ${rows.length}; searched ${asked}; failed ${failed}; with candidates ${out.length}`);
   const [from, to] = seasonRange();
