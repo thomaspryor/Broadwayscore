@@ -2,7 +2,7 @@
 // BRO-6773: HTML for the monthly Profitability Scorecard email. Same dark look
 // as the Sunday newsletter (TOKENS from email-components). Copy follows
 // ~/.claude/anti-slop-rules.md: no em dashes, no filler openers.
-const { TOKENS, esc, sitePill } = require('../lib/email-components');
+const { TOKENS, esc, sitePill, posterImg } = require('../lib/email-components');
 const { applyUtm } = require('../lib/email-utm');
 const { usd, fmtDay } = require('./lib');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
@@ -40,12 +40,9 @@ function yoyLine(y, w) {
 // BRO-9171 (owner, Dec 14): rows read like the site's profitability card, not prose.
 // [thumbnail] [title + the site's tiles] [the site's range and bar]. Ranges come from the site's
 // own display (issue rows carry `site`), so the email never shows a sharper number than the page.
-const THUMB = 56;
+const THUMB = 48; // the shared 2:3 poster tile (email-components posterImg, BRO-9344), as wide as the site's list cards
 function thumbCell(x) {
-  const inner = x.thumb
-    ? `<img src="${esc(x.thumb)}" alt="${esc(x.title)}" width="${THUMB}" height="${THUMB}" style="display:block;width:${THUMB}px;height:${THUMB}px;object-fit:cover;border-radius:8px;background:${T.surfaceOverlay}">`
-    : `<div data-no-image="${esc(x.title)}" style="width:${THUMB}px;height:${THUMB}px;border-radius:8px;background:${T.surfaceOverlay}">&nbsp;</div>`;
-  return `<td width="${THUMB}" valign="top" style="width:${THUMB}px;padding:0 12px 0 0"><a href="${esc(x.url)}" style="text-decoration:none">${inner}</a></td>`;
+  return `<td width="${THUMB}" valign="top" style="width:${THUMB}px;padding:0 12px 0 0">${posterImg(x.poster || { title: x.title }, { width: THUMB, href: x.url, alt: x.title })}</td>`;
 }
 const bar = (w, color) => `<div style="width:96px;height:6px;background:${T.surfaceOverlay};border-radius:3px;margin:6px 0 0 auto"><div style="width:${Math.max(3, Math.min(100, Math.round(w)))}%;height:6px;background:${color};border-radius:3px"></div></div>`;
 // Each bit on its own line: "a · b" wrapped mid-row on a phone and left a dot at a line start.

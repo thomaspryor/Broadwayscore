@@ -436,7 +436,10 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
   assert.match(html, /~30–50%/); // the site's range, not the model's 35%
   assert.match(html, /Weekly cost ~\$600K/);
   assert.doesNotMatch(html, /35%|cents on the dollar/);
-  assert.match(html, /<img src="https:\/\/broadwayscorecard\.com\/images\/shows\/runHi\/thumbnail\.webp"|data-no-image="runHi"/);
+  // Every show row uses the shared 2:3 poster tile (BRO-9344): an image with the title as alt, or the empty tile.
+  const runRow = html.slice(html.indexOf('>runHi</a>') - 900, html.indexOf('>runHi</a>'));
+  assert.match(runRow, /<img src="[^"]+" alt="runHi" width="48"|data-no-image="1" style="width:48px;height:72px/);
+  assert.doesNotMatch(html, /object-fit/);
   assert.doesNotMatch(html, /—/);
 });
 

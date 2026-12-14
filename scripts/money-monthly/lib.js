@@ -320,6 +320,11 @@ function siteView(profitOf, show) {
     likely: likely ? likely.replace(/^Likely: /, '').replace(/ · .*$/, '') : null,
   };
 }
+// What the shared email poster tile needs (email-components posterImg): the show's id, title and images.
+function posterRef(show) {
+  return show ? { id: show.id, slug: show.slug, title: show.title, images: show.images || {} } : null;
+}
+
 function thumbOf(show) {
   const t = show && show.images && show.images.thumbnail;
   if (!t) return null;
@@ -374,13 +379,13 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     const show = bySlug.get(slug);
     if (!e || !show) continue;
     if (isRecoupmentNews(e, w) && !bulk.has(String(e.firstAdded || '').slice(0, 10))) {
-      recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, site: siteView(profitOf, show), thumb: thumbOf(show), url: link(slug) });
+      recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
     // Closings: a final label, or (BRO-9015) a commercial run that ended with no recoupment
     // announced. A recouped:true run still labeled TBD is a data gap, not a loss story: skipped.
     const final = isFinalDesignation(e.designation);
     if (show.status === 'closed' && inWin(show.closingDate) && isBroadway(show) && !e.nonprofitOrg && (final || !e.recouped)) {
-      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), returned: investorReturn(e), site: siteView(profitOf, show), thumb: thumbOf(show), url: link(slug) });
+      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), returned: investorReturn(e), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
     // A newly reported weekly running cost (dated citation in the window).
     const costPub = REPORTED_COST_METHODS.has(e.costMethodology) ? capitalizationPublishedDate(e.weeklyRunningCostSource, w.end) : null;
@@ -435,7 +440,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   }
   // One row per show for newly reported figures: capitalization, running cost, and the estimate move they caused.
   const figuresBySlug = new Map();
-  const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug)), thumb: thumbOf(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
+  const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug)), thumb: thumbOf(bySlug.get(slug)), poster: posterRef(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
   for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, was: c.was, wasUpTo: c.wasUpTo }; if (c.outlet) f.outlets.push(c.outlet); }
   for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
   for (let i = moves.length - 1; i >= 0; i--) {
@@ -459,15 +464,15 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     if (!e || !show || !isBroadway(show) || e.nonprofitOrg) continue;
     if (show.openingDate && show.openingDate >= season.start && show.openingDate <= w.end) {
       board.total++;
-      if (isRecoupedDesignation(e.designation)) board.recouped.push({ title: show.title, thumb: thumbOf(show), url: link(slug) });
-      else if (isLossDesignation(e.designation)) board.lost.push({ title: show.title, thumb: thumbOf(show), url: link(slug) });
+      if (isRecoupedDesignation(e.designation)) board.recouped.push({ title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+      else if (isLossDesignation(e.designation)) board.lost.push({ title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
       else if (show.status === 'open' || show.status === 'previews') board.running++;
       else if (show.status === 'closed') board.closedPending++;
     }
     // Running-show estimates: only medium or high data quality, not already recouped.
     if (show.status === 'open' && !e.recouped && !isFinalDesignation(e.designation) && CONFIDENT_QUALITY.has(e.modelDataQuality)) {
       const pct = midOf(e.modelRecoupmentPct);
-      if (pct != null) estimates.push({ slug, title: show.title, pct: Math.round(pct), quality: e.modelDataQuality, cap: capOf(e), site: siteView(profitOf, show), thumb: thumbOf(show), url: link(slug) });
+      if (pct != null) estimates.push({ slug, title: show.title, pct: Math.round(pct), quality: e.modelDataQuality, cap: capOf(e), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
   }
   // A show with new figures this issue is not listed again under running estimates.
