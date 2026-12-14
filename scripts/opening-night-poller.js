@@ -1724,6 +1724,18 @@ async function pollCycle() {
     process.exit(1);
   }
 
+  // BRO-9337: a stale-ahead openingDate must not hide an opening whose BWW Review Roundup is already out.
+  // In-memory only (shows.json is corrected by update-show-status); the windows below then see the real date.
+  {
+    const { openingDateCorrectionFromRoundup } = require('./lib/opening-signal');
+    const early = openingDateCorrectionFromRoundup(show, (d) => Date.parse(d) <= Date.now());
+    if (early) {
+      console.log(`  EARLY OPENING: BWW Review Roundup ${early.roundupDate} precedes stored openingDate ${show.openingDate}; polling as opened ${early.date}`);
+      show.openingDate = early.date;
+      if (show.status === 'previews' || show.status === 'upcoming') show.status = 'open';
+    }
+  }
+
   const restoreSpend = beginPressNightSpend(show);
   try {
     return await pollShow(show);

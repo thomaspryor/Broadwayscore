@@ -2073,7 +2073,7 @@ const crossShowFingerprints = new Map();
         // strip it the moment the review gains a usable date (the dated guard
         // then re-decides) or a human overrides. Runs before the wrongProduction
         // short-circuit so a held file can recover.
-        if (shouldAutoClearDatelessRevival(d, { hasUsableDate: !!reviewDate, classA: isClassAContaminated(d, showRecord) })) {
+        if (shouldAutoClearDatelessRevival(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
           const wasNote = d.wrongProductionNote || d.wrongProductionReason || '(no marker)';
           d.wrongProduction = false;
           d.wrongProductionAutoCleared = `rebuild: dateless-revival hold released (was: ${wasNote})`;

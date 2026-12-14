@@ -256,7 +256,7 @@ jobs:
             [ -n "$POLLER_OWNED_SHOWS" ] && echo "Shows owned by an active targeted poller run (left to it): $POLLER_OWNED_SHOWS"
             SHOWS=$(node -e "
               const shows = require('./data/shows.json').shows;
-              const { isStuckPreviewsPollCandidate } = require('./scripts/lib/opening-signal');
+              const { isStuckPreviewsPollCandidate, isEarlyOpeningPollCandidate } = require('./scripts/lib/opening-signal');
               const now = new Date();
               const cutoff = new Date(now);
               cutoff.setDate(cutoff.getDate() - $LOOKBACK);
@@ -279,6 +279,9 @@ jobs:
                   // for why both ends of the window exist).
                   return isStuckPreviewsPollCandidate(s, now);
                 }
+
+                // BRO-9337: stored date still ahead but the production's BWW Review Roundup is out (opened early).
+                if (isEarlyOpeningPollCandidate(s, now)) return true;
 
                 // Include 'previews' shows whose opening date has passed — update-show-status
                 // runs at 8 AM UTC but opening night polling starts at 9 PM ET (1 AM UTC),

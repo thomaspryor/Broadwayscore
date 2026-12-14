@@ -850,7 +850,18 @@ function bwwExcerptContradictsText(data) {
   return !frags.some((f) => text.includes(f.slice(0, 60)));
 }
 
-function shouldAutoClearDatelessRevival(data, { hasUsableDate, classA } = {}) {
+/**
+ * BRO-9337: a review listed in THIS production's BWW Review Roundup is production evidence on its own
+ * (Spring Awakening: dateless real reviews stayed held after the show opened). The review file carries the
+ * roundup URL it came from; it must be the show's own roundup.
+ */
+function listedInProductionRoundup(data, show) {
+  if (!data || !show || !show.bwwRoundupUrl || !data.bwwRoundupUrl) return false;
+  const norm = (u) => String(u).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  return norm(data.bwwRoundupUrl) === norm(show.bwwRoundupUrl);
+}
+
+function shouldAutoClearDatelessRevival(data, { hasUsableDate, classA, show } = {}) {
   if (classA === true) return false; // BRO-8231: strict class-A leak is never auto-cleared (makeClassAVeto)
   if (!data || data.wrongProduction !== true) return false;
   const note = data.wrongProductionNote || '';
@@ -875,6 +886,7 @@ function shouldAutoClearDatelessRevival(data, { hasUsableDate, classA } = {}) {
   if (humanOverride) return true;
   if (hasEnsembleConsensus(data, 'wrong_production')) return false;
   if (bwwExcerptContradictsText(data)) return false; // BRO-7293
+  if (listedInProductionRoundup(data, show)) return true; // BRO-9337
   return !!hasUsableDate;
 }
 
@@ -1447,6 +1459,7 @@ module.exports = {
   shouldAutoClearWrongProductionPriorRun,
   shouldAutoClearWrongProductionTourLeg,
   shouldAutoClearDatelessRevival,
+  listedInProductionRoundup,
   shouldAutoClearCollectedBeforePreviews,
   shouldAutoClearStaleDateGuard,
   isDatedGuardNote,

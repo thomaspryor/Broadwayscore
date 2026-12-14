@@ -24,7 +24,7 @@ const { shouldTrustShowScoreClosed } = require('./lib/showscore-closure-guard');
 const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-guard');
 const { isTodayTixBookingHorizon } = require('./lib/closing-date-evidence');
 const { hasBookableEvidence, buildBlockedReopenRecord, formatBlockedReopensSummary } = require('./lib/todaytix-reopen-guard');
-const { countByShow, isStuckInPreviews, reviewsPredateRun, openingDateStillAhead, openSignalFromReviews, openSignalFromDiscovery, openingDateCorrectionFromCluster, chooseOpeningDateBackfill, estimatePressNight, dayOutletsFromDiscoveredReviews, openingDateFixForOpenShow, REVIEW_DERIVED_SOURCES } = require('./lib/opening-signal');
+const { countByShow, isStuckInPreviews, reviewsPredateRun, openingDateStillAhead, openSignalFromReviews, openSignalFromDiscovery, openingDateCorrectionFromCluster, openingDateCorrectionFromRoundup, chooseOpeningDateBackfill, estimatePressNight, dayOutletsFromDiscoveredReviews, openingDateFixForOpenShow, REVIEW_DERIVED_SOURCES } = require('./lib/opening-signal');
 const { previewsFallbackOpening, PREVIEWS_FALLBACK_GRACE_DAYS } = require('./lib/opening-date-fallback');
 const { openingDateSourceHint } = require('./lib/opening-date-sources');
 const { decideAnnouncedPromotion, blockAnnouncedCatchUp, typeForListedShow } = require('./lib/announced-promotion');
@@ -895,13 +895,17 @@ async function updateShowStatuses() {
     // still ahead => the date is wrong. Correct it (and open the show) instead
     // of only logging. reviewDriven keeps it out of opening-night automation.
     if (previewsAheadOfOpening) {
-      const fix = openingDateCorrectionFromCluster(show, loadDiscoveredReviews(show.id), isDateReached);
+      // BRO-9337: the production's own BWW Review Roundup also proves it opened (Spring Awakening).
+      const fix = openingDateCorrectionFromCluster(show, loadDiscoveredReviews(show.id), isDateReached)
+        || openingDateCorrectionFromRoundup(show, isDateReached);
       if (fix) {
         changes.status = { from: show.status, to: 'open' };
         // A real opening tonight must still reach opening-night automation.
         if (fix.date < new Date().toISOString().slice(0, 10)) changes.reviewDriven = true;
         changes.openingDate = { from: show.openingDate, to: fix.date };
-        changes.note = `${fix.earlyOutlets} of ${fix.outlets} outlets reviewed on ${fix.date}, before stored openingDate ${show.openingDate}: date corrected`;
+        changes.note = fix.roundupDate
+          ? `BWW Review Roundup published ${fix.roundupDate}, before stored openingDate ${show.openingDate}: date corrected to ${fix.date}`
+          : `${fix.earlyOutlets} of ${fix.outlets} outlets reviewed on ${fix.date}, before stored openingDate ${show.openingDate}: date corrected`;
         console.log(`  ⚠️  ${show.title} (${show.id}): ${changes.note}`);
         if (!dryRun) {
           show.status = 'open';

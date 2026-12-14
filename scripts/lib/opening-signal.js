@@ -184,7 +184,7 @@ const PRESS_WAVE_MIN_OUTLETS = 2;
 const CONTRADICT_MIN_OUTLETS = 3;
 const CONTRADICT_MAX_DAYS = 14;
 // Sources that mean "a review guessed this"; confirmed sources (ibdb, playbill, a human pin) are never touched.
-const REVIEW_DERIVED_SOURCES = new Set(['review-derived-press-night', 'review-open-signal', 'discovery-open-signal']);
+const REVIEW_DERIVED_SOURCES = new Set(['review-derived-press-night', 'review-open-signal', 'discovery-open-signal', 'roundup-press-night']);
 
 /**
  * Press-wave night from [{date, outlet}]: the modal day among days that have at least `minOutlets`
@@ -520,6 +520,50 @@ function openingDateCorrectionFromCluster(show, files, isDateReached) {
 }
 
 /**
+ * BRO-9337 (Spring Awakening, BRO-9320): a BroadwayWorld "Review Roundup" article for THIS production
+ * is itself proof the show opened: BWW publishes it the morning after press night. When shows.json
+ * still holds a later openingDate (or previews status), the poller window, pre-opening guards and
+ * dateless-revival holds all key off stale data and hold real reviews. Pure.
+ *
+ * Evidence: show.bwwRoundupUrl whose slug is a Review Roundup naming this show's title words, ending in a
+ * YYYYMMDD publish date that has been reached. Press night = the day before that date.
+ * Never overrides a human pin or a confirmed (non review-derived) source.
+ *
+ * @returns {{date: string, roundupDate: string, source: 'roundup-press-night'}|null}
+ */
+function openingDateCorrectionFromRoundup(show, isDateReached) {
+  if (!show || (show.status !== 'previews' && show.status !== 'upcoming')) return null;
+  if (show.humanCorrectedOpeningDate) return null;
+  if (typeof show.bwwRoundupUrl !== 'string') return null;
+  const m = show.bwwRoundupUrl.match(/\/article\/([^/?#]*review-roundup[^/?#]*?)-(\d{4})(\d{2})(\d{2})(?:\.html)?$/i);
+  if (!m) return null;
+  const slug = m[1].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const words = String(show.title || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  if (!words.length || !words.every((w) => slug.includes(w))) return null;
+  const roundupDate = `${m[2]}-${m[3]}-${m[4]}`;
+  if (!isDateReached(roundupDate)) return null;
+  // Previews must have started (a roundup of an earlier production cannot move this run's date).
+  if (!show.previewsStartDate || !isDateReached(show.previewsStartDate)) return null;
+  const date = new Date(Date.parse(roundupDate + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (date < show.previewsStartDate) return null;
+  const stored = show.openingDate;
+  if (stored && /^\d{4}-\d{2}-\d{2}$/.test(stored)) {
+    if (stored <= date) return null; // stored date is already at/before press night: nothing is stale
+    if (show.openingDateSource && !REVIEW_DERIVED_SOURCES.has(show.openingDateSource)
+      && !['broadwayworld-opening-night', 'manual', 'broadway.org', 'todaytix'].includes(show.openingDateSource)) return null;
+  }
+  return { date, roundupDate, source: 'roundup-press-night' };
+}
+
+/** Poller candidate: a pre-open show with a stale/ahead date whose production roundup is already out. */
+function isEarlyOpeningPollCandidate(show, now) {
+  const reached = (d) => !Number.isNaN(Date.parse(d)) && Date.parse(d) <= now.getTime();
+  const fix = openingDateCorrectionFromRoundup(show, reached);
+  if (!fix) return false;
+  return (now.getTime() - Date.parse(fix.date)) / 86400000 <= 14;
+}
+
+/**
  * BRO-8446: fix an openingDate on a show that is already open (or closed) from its press wave.
  * Status-neutral by design: it never flips status, so it cannot reach opening-night automation.
  *  - null date + a 2+ outlet wave on one day -> fill it (the single-review flip left it null).
@@ -646,6 +690,8 @@ module.exports = {
   datesFromDiscoveredReviews,
   openSignalFromDiscovery,
   openingDateCorrectionFromCluster,
+  openingDateCorrectionFromRoundup,
+  isEarlyOpeningPollCandidate,
   CLUSTER_MIN_OUTLETS,
   chooseOpeningDateBackfill,
   outletKey,
