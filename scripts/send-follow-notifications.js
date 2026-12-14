@@ -34,7 +34,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { enforceLocalSendGuard } = require('./lib/local-send-guard');
 const { unfollowedShowIds, dropAgedChanges } = require('./lib/follow-digest-prune');
 const { postJSON, sleep, buildUnfollowUrl, buildFromAddress, buildReplyToAddress } = require('./lib/email-templates');
-const { isReaderNews, groupShowsByReader } = require('./lib/show-updates');
+const { readerNews, groupShowsByReader } = require('./lib/show-updates');
 const { buildShowUpdatesEmail } = require('./lib/show-updates-email');
 
 // Off until Tom approves the design (BRO-9318, Dec 14 2026).
@@ -233,7 +233,7 @@ async function main() {
     if (unsubscribed.has(key)) { skippedUnsub++; continue; }
     const items = [];
     for (const [showId, source] of reader.shows) {
-      const news = (digest.changes[showId] || []).filter(isReaderNews);
+      const news = readerNews(digest.changes[showId]);
       const show = showsMap.get(showId);
       if (!news.length || !show) continue;
       const st = state[showId] || {};

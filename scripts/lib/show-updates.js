@@ -264,6 +264,20 @@ function isReaderNews(c) {
 }
 
 /**
+ * The lines a reader sees for one show. A critic score move is news only
+ * when a fresh review (published in the last 45 days) came with it. Without
+ * one, the move comes from housekeeping: a review removed, rescored,
+ * relabeled, or an old one found late (Tom, Dec 14: Maybe Happy Ending went
+ * 85 to 86 two years after opening from a 2026 revisit and a relabeled 2024
+ * review). Tours still report moves, since new tour stops bring new reviews.
+ */
+function readerNews(changes) {
+  const news = (changes || []).filter(isReaderNews);
+  if (news.some(c => c.type === 'new-reviews')) return news;
+  return news.filter(c => c.type !== 'score-change');
+}
+
+/**
  * Per-reader grouping. followersByShow: { showId: [email] } (follow form);
  * watchlist: [{ email, showId }] (accounts). Returns Map email -> Set(showId).
  * Emails are compared lowercased; the first spelling seen is kept for sending.
@@ -287,6 +301,7 @@ function groupShowsByReader(followersByShow, watchlist) {
 }
 
 module.exports = {
+  readerNews,
   FINAL_WEEKS_DAYS,
   AWARD_BODIES,
   audienceLetter,

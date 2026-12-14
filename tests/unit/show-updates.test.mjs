@@ -163,3 +163,12 @@ test('critic score is rounded once: 82.45 shows as 82 in the badge and subject',
   assert.match(criticBadge(82.45, 'musical'), /82/);
   assert.doesNotMatch(criticBadge(82.45, 'musical'), />83</);
 });
+
+test('a critic score move with no fresh review is left out (housekeeping, not news)', () => {
+  const housekeeping = [{ type: 'score-change', from: 85, to: 86, message: 'Critic score up from 85 to 86' }];
+  assert.deepEqual(U.readerNews(housekeeping), []);
+  const withReview = [{ type: 'new-reviews', count: 2, message: '2 new critic reviews' }, { type: 'score-change', from: 85, to: 86, message: 'x' }];
+  assert.equal(U.readerNews(withReview).length, 2);
+  const otherNews = [{ type: 'final-weeks', message: 'Last two weeks' }, { type: 'score-change', from: 85, to: 86, message: 'x' }];
+  assert.deepEqual(U.readerNews(otherNews).map(c => c.type), ['final-weeks']);
+});
