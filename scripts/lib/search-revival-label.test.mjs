@@ -38,7 +38,7 @@ test('both entry kinds fall back to the first preview date when there is no open
 
 test('every search result list prints the year through searchResultYear, never od alone or the ID year', () => {
   const helper = fs.readFileSync(path.join(repoRoot, 'src/lib/search-year.ts'), 'utf8');
-  assert.match(helper, /\(show\.od \|\| show\.pd\)\?\.slice\(0, 4\)/);
+  assert.match(helper, /\[show\.od, show\.pd\]/);
   for (const f of ['src/components/HeaderSearch.tsx', 'src/components/show-cards/ShowSearchDropdown.tsx', 'src/components/CompareShowPicker.tsx']) {
     const src = fs.readFileSync(path.join(repoRoot, f), 'utf8');
     assert.match(src, /searchResultYear\(show\)/, f);
