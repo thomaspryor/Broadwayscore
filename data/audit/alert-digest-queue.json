@@ -501,5 +501,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-14T17:55:03.304Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9306-outlet-onboarding",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9306-outlet-onboarding",
+    "description": "land.yml did not land land/bro-9306-outlet-onboarding: the unit-tests-node gate went red at 9288516ab2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49356023765",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9306-outlet-onboarding"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9288516ab29b45f06f5d86296bb4e0b75be18952"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49356023765"
+      }
+    ],
+    "queuedAt": "2026-12-14T18:13:32.684Z"
   }
 ]
