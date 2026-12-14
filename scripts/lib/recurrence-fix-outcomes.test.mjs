@@ -92,3 +92,33 @@ test('improvementLine drops the filing- and close-dated "came back" counts once 
   const withFo = rc.improvementLine({ ...base, fixOutcomes: { judged: 1, held: 1, cameBack: 0 } });
   assert.doesNotMatch(withFo, /came back/);
 });
+
+// BRO-9301: the nightly auto-close waits for the quiet days since the NEWEST fix, not only
+// since the class's last case. Red-then-green: without checkClassFixTooRecent the 2-day-old
+// fix below closes (BRO-7574 closed 2 days after its land on 2026-12-08 and came back).
+const core = require('./autonomous-recheck-core.js');
+const { decideHandoff } = require('./recheck-handoff.js');
+const NOW = Date.parse('2026-12-08T14:00:00Z');
+const cardWith = (landedDaysAgo, slug = 'missed-at-first-pass-off-broadway-one-minute-critic') => {
+  const records = [
+    { createdAt: new Date(NOW - landedDaysAgo * DAY).toISOString(), body: `Session report (paused) Landed e9d39791aa. RECHECK-AFTER: 2026-11-30 VERIFY: node scripts/recurrence-detector.js --check-class ${slug} --quiet` },
+    { createdAt: null, body: 'an undated note' },
+  ];
+  return { card: { stateType: 'started', notes: '', comments: records.map((r) => r.body), commentRecords: records }, target: { verifyCmd: `node scripts/recurrence-detector.js --check-class ${slug} --quiet` } };
+};
+
+test('auto-close refuses a --check-class card whose fix is younger than its quiet days', () => {
+  const { card, target } = cardWith(2);
+  const v = core.decideAutoClose({ card, target, result: { status: 'pass' }, now: new Date(NOW) });
+  assert.equal(v.close, false);
+  assert.match(v.reason, /fix landed 2 day\(s\) ago; its class needs 28 quiet days after the fix/);
+  // Not a dead end: the refusal is a wait, so nothing is handed to a worker.
+  assert.equal(decideHandoff({ card, target, result: { status: 'pass' }, closeVerdict: v, nowMs: NOW }).handoff, false);
+});
+
+test('the floor lifts once the quiet days have passed since the fix; other commands are untouched', () => {
+  assert.equal(core.checkClassFixTooRecent(cardWith(30).card, cardWith(30).target.verifyCmd, NOW), null);
+  assert.match(core.checkClassFixTooRecent(cardWith(10, 'codex-runner-landing-cards').card, cardWith(10, 'codex-runner-landing-cards').target.verifyCmd, NOW), /needs 21 quiet days/);
+  assert.equal(core.checkClassFixTooRecent(cardWith(2).card, 'node scripts/check-health-row-absent.js --row-b64 eA==', NOW), null);
+  assert.equal(core.checkClassFixTooRecent({ stateType: 'started', commentRecords: [] }, cardWith(2).target.verifyCmd, NOW), null);
+});
