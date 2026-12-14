@@ -426,6 +426,8 @@ jobs:
         if: ${{ always() && vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true' }}
         continue-on-error: true
         env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           ROUNDUP_LAG_ALERT_DISABLED: ${{ vars.ROUNDUP_LAG_ALERT_DISABLED || '' }}
         run: node scripts/audit-roundup-link-coverage.js --alert
