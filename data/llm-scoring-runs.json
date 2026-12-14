@@ -449312,5 +449312,82 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T21:32:57.649Z",
+    "completedAt": "2026-12-14T21:37:08.392Z",
+    "totalReviews": 89745,
+    "processed": 356,
+    "skipped": 89079,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 2126616,
+      "output": 125577,
+      "cacheRead": 1482460,
+      "cacheWrite": 30135,
+      "total": 5605889
+    },
+    "costUsd": 1.9939580750000003,
+    "runId": "49396088759",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "wicked-tour-2021",
+        "outletId": "trib-live",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T21:37:45.438Z",
+    "completedAt": "2026-12-14T21:41:36.860Z",
+    "totalReviews": 89745,
+    "processed": 100,
+    "skipped": 89639,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 574049,
+      "output": 33905,
+      "cacheRead": 355400,
+      "cacheWrite": 41376,
+      "total": 1495148
+    },
+    "costUsd": 0.6739940000000001,
+    "runId": "49396088759",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-14T21:43:26.764Z",
+    "completedAt": "2026-12-14T21:46:48.580Z",
+    "totalReviews": 130,
+    "processed": 130,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 341421,
+      "output": 29527,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 370948
+    },
+    "costUsd": 0.32179075,
+    "runId": "49396088759",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-13T00:00:00.000Z"
   }
 ]
