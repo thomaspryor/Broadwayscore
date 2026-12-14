@@ -1,7 +1,7 @@
 {
   "_meta": {
     "bro": "BRO-9306",
-    "updatedAt": "2026-12-14T17:57:12.869Z",
+    "updatedAt": "2026-12-14T20:52:45.214Z",
     "seededFrom": "53 past regional-serp-discovery.json versions"
   },
   "domains": {
@@ -161,7 +161,25 @@
           "title": "Rhinoceros | A.R.T. - American Repertory Theater"
         }
       ],
-      "lastSeen": "2026-10-12T22:45:21.967Z"
+      "lastSeen": "2026-10-12T22:45:21.967Z",
+      "decision": {
+        "result": "not_outlet",
+        "at": "2026-12-14T20:52:45.214Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "not_outlet"
+          }
+        ]
+      }
     },
     "cambridgeusa.org": {
       "firstSeen": "2026-07-20T00:35:40.663Z",
@@ -251,7 +269,8 @@
         "a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026": "san-francisco-ca",
         "takes-all-kinds-marsh-regional-2026": "san-francisco-ca",
         "flight-risk-regional-2026": "san-francisco-ca",
-        "the-fre-regional-2026": "san-francisco-ca"
+        "the-fre-regional-2026": "san-francisco-ca",
+        "alice-formerly-of-wonderland-regional-2026": "san-francisco-ca"
       },
       "urls": [
         {
@@ -568,9 +587,14 @@
           "url": "https://www.facebook.com/SFChronicle/posts/at-oakland-theater-project-taylor-macs-the-fre-uses-silly-comedy-and-a-mud-fight/1656118823226188/",
           "showId": "the-fre-regional-2026",
           "title": "At Oakland Theater Project, Taylor Mac's “The Fre” uses silly ..."
+        },
+        {
+          "url": "https://www.facebook.com/BATCC/posts/alice-formerly-of-wonderland-sf-south-bay-review-by-steve-murray-show-runs-in-pa/1674554508035688/",
+          "showId": "alice-formerly-of-wonderland-regional-2026",
+          "title": "Alice, formerly of wonderland review in Palo Alto through Dec 27"
         }
       ],
-      "lastSeen": "2026-12-14T15:08:27.606Z"
+      "lastSeen": "2026-12-14T20:52:45.214Z"
     },
     "wbez.org": {
       "firstSeen": "2026-07-20T00:35:40.663Z",
@@ -584,25 +608,52 @@
         {
           "url": "https://www.wbez.org/theater-stages/2026/06/18/iceboy-nick-offerman-megan-mullally-goodman-theatre",
           "showId": "iceboy-regional-2026",
-          "title": "Megan Mullally and Nick Offerman are having a ball in “ ..."
+          "title": "Megan Mullally and Nick Offerman are having a ball in “ ...",
+          "ingest": "ingested",
+          "ingestTries": 1
         },
         {
           "url": "https://www.wbez.org/theater/2026/09/24/review-the-humanities-victory-gardens-zayd-ayers-dorhn-chicago-theater-campus-free-speech",
           "showId": "the-humanities-regional-2026",
-          "title": "Review: 'The Humanities' looks away from the campus culture wars ..."
+          "title": "Review: 'The Humanities' looks away from the campus culture wars ...",
+          "ingest": "ingested",
+          "ingestTries": 1
         },
         {
           "url": "https://www.wbez.org/theater-stages/2026/09/29/topdog-underdog-steppenwolf-review-glenn-davis-namir-smallwood",
           "showId": "topdog-underdog-regional-2026",
-          "title": "Review: “Topdog/Underdog” at Steppenwolf Theatre Co."
+          "title": "Review: “Topdog/Underdog” at Steppenwolf Theatre Co.",
+          "ingest": "ingested",
+          "ingestTries": 1
         },
         {
           "url": "https://www.wbez.org/theater-stages/2026/06/06/keerah-definition-theatre-review-netta-walker",
           "showId": "keerah-regional-2026",
-          "title": "Review: “Keerah” at Definition Theatre - WBEZ Chicago"
+          "title": "Review: “Keerah” at Definition Theatre - WBEZ Chicago",
+          "ingest": "ingested",
+          "ingestTries": 1
         }
       ],
-      "lastSeen": "2026-12-08T04:16:22.639Z"
+      "lastSeen": "2026-12-08T04:16:22.639Z",
+      "decision": {
+        "result": "registered",
+        "at": "2026-12-14T20:52:45.214Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "outlet"
+          }
+        ],
+        "outletId": "wbez"
+      }
     },
     "musicconnection.com": {
       "firstSeen": "2026-07-30T23:43:54.017Z",
@@ -648,7 +699,25 @@
           "title": "Meet the Cartozians at Calderwood Pavilion - Boston Theater"
         }
       ],
-      "lastSeen": "2026-12-01T05:44:37.066Z"
+      "lastSeen": "2026-12-01T05:44:37.066Z",
+      "decision": {
+        "result": "not_outlet",
+        "at": "2026-12-14T20:52:45.214Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "not_outlet"
+          }
+        ]
+      }
     },
     "conversationswithedtracy.com": {
       "firstSeen": "2026-07-30T23:44:18.419Z",
@@ -1028,15 +1097,38 @@
         {
           "url": "https://www.americantheatre.org/2026/08/11/does-rhinoceros-still-have-its-charge/",
           "showId": "rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026",
-          "title": "Does 'Rhinoceros' Still Have Its Charge? - American Theatre"
+          "title": "Does 'Rhinoceros' Still Have Its Charge? - American Theatre",
+          "ingest": "ingested",
+          "ingestTries": 1
         },
         {
           "url": "https://www.americantheatre.org/2026/09/11/fugue-off-brian-cox-plays-a-well-tempered-bach-in-the-score/",
           "showId": "the-score-regional-2026",
-          "title": "Fugue Off: Brian Cox Plays a Well-Tempered Bach in 'The Score'"
+          "title": "Fugue Off: Brian Cox Plays a Well-Tempered Bach in 'The Score'",
+          "ingest": "ingested",
+          "ingestTries": 1
         }
       ],
-      "lastSeen": "2026-10-12T22:45:21.967Z"
+      "lastSeen": "2026-10-12T22:45:21.967Z",
+      "decision": {
+        "result": "registered",
+        "at": "2026-12-14T20:52:45.214Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "outlet"
+          }
+        ],
+        "outletId": "americantheatre"
+      }
     },
     "linkedin.com": {
       "firstSeen": "2026-09-14T19:51:39.155Z",
@@ -1104,7 +1196,25 @@
           "title": "Primary Trust · Mark Taper Forum Los Angeles, CA"
         }
       ],
-      "lastSeen": "2026-11-24T02:29:56.968Z"
+      "lastSeen": "2026-11-24T02:29:56.968Z",
+      "decision": {
+        "result": "not_outlet",
+        "at": "2026-12-14T20:52:45.214Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "not_outlet"
+          }
+        ]
+      }
     },
     "vanguardculture.com": {
       "firstSeen": "2026-10-05T22:12:47.969Z",
@@ -1914,7 +2024,7 @@
           "title": "Not Exactly a Nun - Theatre Washington"
         }
       ],
-      "lastSeen": "2026-12-14T13:48:46.861Z"
+      "lastSeen": "2026-12-14T20:52:45.214Z"
     },
     "marintheatre.org": {
       "firstSeen": "2026-12-13T22:52:27.119Z",
@@ -2195,6 +2305,62 @@
         }
       ],
       "lastSeen": "2026-12-14T15:08:27.606Z"
+    },
+    "bostix.org": {
+      "firstSeen": "2026-12-14T20:52:45.214Z",
+      "shows": {
+        "charles-dickens-a-christmas-carol-regional-2026": "boston-ma"
+      },
+      "urls": [
+        {
+          "url": "https://bostix.org/event/charles-dickens-a-christmas-carol-3/",
+          "showId": "charles-dickens-a-christmas-carol-regional-2026",
+          "title": "Charles Dickens' \"A Christmas Carol\" - ArtsBoston Bostix Calendar"
+        }
+      ],
+      "lastSeen": "2026-12-14T20:52:45.214Z"
+    },
+    "sacorivertheatre.org": {
+      "firstSeen": "2026-12-14T20:52:45.214Z",
+      "shows": {
+        "charles-dickens-a-christmas-carol-regional-2026": "boston-ma"
+      },
+      "urls": [
+        {
+          "url": "https://www.sacorivertheatre.org/neil-mcgarrys-a-christmas-carol-fshal",
+          "showId": "charles-dickens-a-christmas-carol-regional-2026",
+          "title": "Neil McGarry's A CHRISTMAS CAROL - Saco River Theatre"
+        }
+      ],
+      "lastSeen": "2026-12-14T20:52:45.214Z"
+    },
+    "kpbs.org": {
+      "firstSeen": "2026-12-14T20:52:45.214Z",
+      "shows": {
+        "fargo-north-of-normal-regional-2026": "san-diego-ca"
+      },
+      "urls": [
+        {
+          "url": "https://www.kpbs.org/events/ongoing/fargo-north-of-normal",
+          "showId": "fargo-north-of-normal-regional-2026",
+          "title": "Lamb's Players Theatre Presents 'Fargo North of Normal' - KPBS"
+        }
+      ],
+      "lastSeen": "2026-12-14T20:52:45.214Z"
+    },
+    "danahallcreates.com": {
+      "firstSeen": "2026-12-14T20:52:45.214Z",
+      "shows": {
+        "refracted-light-regional-2025": "chicago-il"
+      },
+      "urls": [
+        {
+          "url": "https://www.danahallcreates.com/copy-of-refracted-light",
+          "showId": "refracted-light-regional-2025",
+          "title": "Refracted Light - Dana Hall"
+        }
+      ],
+      "lastSeen": "2026-12-14T20:52:45.214Z"
     }
   }
 }
