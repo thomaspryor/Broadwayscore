@@ -47197,7 +47197,7 @@
       "resolveReason": "absent"
     },
     "cookie-health:live-access-failed:thestage": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "thestage login cookies fail the live access check: reviews will score on paywall-truncated text",
       "firstSeen": "2026-11-20T21:46:20.664Z",
@@ -47209,7 +47209,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-9232",
       "notifyCountAtRelease": 1,
-      "sweptTracker": "BRO-7908"
+      "sweptTracker": "BRO-7908",
+      "resolvedAt": "2026-12-14T09:12:57.512Z",
+      "resolveReason": "cookies healthy again"
     },
     "opening-night-cv-wrongproduction-unhandled-cinderella-lyric-hammersmith-off-west-end-2026": {
       "status": "resolved",
