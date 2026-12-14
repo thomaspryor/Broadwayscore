@@ -123,3 +123,57 @@ jobs:
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
           resend_api_key: ${{ secrets.RESEND_API_KEY }}
           owner_email: ${{ secrets.OWNER_EMAIL }}
+
+  # BRO-9266: loved / gripes / split lists for open shows' Critic and Audience
+  # Scorecard cards. Its own job with a fresh core-data checkout, after the
+  # Critics' Take job has pushed and deployed, so it never delays or reverts that
+  # push. Writes show-takes.json at the core-data checkout root (checkout-core-data
+  # copies it into data/ for builds). A list regenerates only when its reviews
+  # moved (scripts/lib/show-takes.js isDue) and --max caps calls per run, so the
+  # first pass spreads over several runs. Advisory: never fails the workflow.
+  show-takes:
+    needs: update-consensus
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+
+      - name: Checkout core data
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Checkout review-texts (private repo)
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Show Takes lists
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SHOW: ${{ inputs.show }}
+        run: |
+          SHOW="${SHOW//[[:space:]]/}"
+          ARGS="--max=40"
+          if [ -n "$SHOW" ]; then ARGS="$ARGS --shows=$SHOW"; fi
+          timeout 1200 node scripts/generate-show-takes.js $ARGS
+
+      - name: Push Show Takes to private repo
+        if: always()
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: Update Show Takes lists'
