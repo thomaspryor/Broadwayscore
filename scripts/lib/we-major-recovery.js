@@ -168,14 +168,18 @@ function matchWosPosts(rows, shows, posts) {
  * whose outlet fills a missing slot becomes that slot's candidate URL; run --candidates
  * ingests it through the same date-window and wrong-show guards.
  */
+const NAMES_A_VENUE = / (?:theatre|theater|playhouse|opera house|coliseum|palladium|warehouse|vic|court|studios|arts centre|hall) /;
+
 function matchRoundups(rows, shows, roundups) {
-  const { parseRoundupEntries, roundupTitles, roundupHints } = require('./wos-roundup.js');
+  const { parseRoundupEntries, roundupTitles, roundupHeadline, roundupUrlFitsSlot } = require('./wos-roundup.js');
+  const { decodeHtmlEntities } = require('./text-cleaning');
   const byId = new Map(shows.map(s => [s.id, s]));
   const prepared = roundups.map(p => ({
     date: String(p.date || '').slice(0, 10), link: p.link,
     titles: roundupTitles(p).map(norm),
-    hints: (h => ({ headline: ` ${norm(h.headline)} `, slugs: h.slugs.map(x => ` ${norm(x)} `) }))(roundupHints(p)),
-    head: ` ${norm(String(p.acf?.body || p.body || '').replace(/<[^>]+>/g, ' ').slice(0, 2500))} `,
+    headline: ` ${norm(roundupHeadline(p))} `,
+    // Entities decoded first: Wyndham&#8217;s would otherwise read as "wyndham 8217 s" and miss the venue.
+    head: ` ${norm(decodeHtmlEntities(String(p.acf?.body || p.body || '').replace(/<[^>]+>/g, ' ')).slice(0, 2500))} `,
     body: p.acf?.body || p.body || '',
   }));
   const out = [];
@@ -184,23 +188,34 @@ function matchRoundups(rows, shows, roundups) {
     if (!s || !s.openingDate) continue;
     const lo = addDays(s.openingDate, -14), hi = addDays(s.openingDate, 60);
     const t = norm(s.title);
-    // Plain-text evidence (headline words, WOS review slug) only for titles of 6+ letters,
-    // so "Ghost" or "Hair" never matches a headline that merely uses the word.
-    const named = p => p.titles.includes(t)
-      || (t.replace(/ /g, '').length >= 6 && (p.hints.headline.includes(` ${t} `) || p.hints.slugs.some(x => x.startsWith(` ${t} `))));
+    // Plain headline words count only for titles of 6+ letters, so "Ghost" or "Hair"
+    // never matches a headline that merely uses the word.
+    const named = p => p.titles.includes(t) || (t.replace(/ /g, '').length >= 6 && p.headline.includes(` ${t} `));
     let hits = prepared.filter(p => p.date >= lo && p.date <= hi && named(p));
-    if (hits.length > 1) hits = hits.filter(p => venueInText(s.venue, p.head));
+    // Venue: a hit naming our venue wins; one naming some other theatre is another production
+    // (a tour, a regional run); a lone hit naming no theatre at all is kept (2013+ round-ups
+    // often open straight on the critics).
+    const ours = hits.filter(p => venueInText(s.venue, p.head));
+    if (ours.length) hits = ours;
+    else hits = hits.filter(p => !NAMES_A_VENUE.test(p.head));
     if (hits.length !== 1) continue;
     const post = hits[0];
     const missing = new Set(r.missing);
     const bySlot = new Map();
     for (const e of parseRoundupEntries(post.body)) {
-      if (!e.slot || !e.url || !missing.has(e.slot) || bySlot.has(e.slot)) continue;
-      bySlot.set(e.slot, e);
+      if (!e.slot || !e.url || !missing.has(e.slot)) continue;
+      // The link must be that outlet's own site: a "Guardian" label on another outlet's link
+      // would be filed under whatever outlet ingest resolves, past the slot's guards.
+      if (!roundupUrlFitsSlot(e.url, e.slot, BY_SLOT.get(e.slot))) continue;
+      // Every linked critic for the slot is kept, in post order: when the first link is dead or
+      // fails the wrong-show guard, run tries the next.
+      const list = bySlot.get(e.slot) || [];
+      if (!list.some(x => x.url === e.url)) list.push(e);
+      bySlot.set(e.slot, list);
     }
-    for (const [slot, e] of bySlot) {
+    for (const [slot, list] of bySlot) {
       out.push({ showId: r.id, slot, source: 'wos-roundup', roundup: post.link,
-        posts: [{ url: e.url, date: post.date, critic: e.critic, stars: e.stars }] });
+        posts: list.map(e => ({ url: e.url, date: post.date, critic: e.critic, stars: e.stars })) });
     }
   }
   return out;

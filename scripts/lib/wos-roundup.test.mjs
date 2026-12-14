@@ -48,8 +48,10 @@ test('2013+ layout: header paragraph with two <strong>s is one entry; Observer i
 test('slots: Sunday papers and unknown outlets fill nothing; thisislondon is the Standard', () => {
   assert.equal(roundupSlot('Sunday Times', 'https://www.thetimes.co.uk/x'), null);
   assert.equal(roundupSlot('Mail on Sunday', 'https://www.dailymail.co.uk/x'), null);
+  assert.equal(roundupSlot('Times', 'https://www.thesundaytimes.co.uk/sto/culture/x'), null, 'a generic Times label on a Sunday Times link');
   assert.equal(roundupSlot('Daily Express', 'https://www.express.co.uk/x'), null);
-  assert.equal(roundupSlot('', 'http://www.thisislondon.co.uk/theatre/review-1.do'), 'standard');
+  assert.equal(roundupSlot('', 'http://www.thisislondon.co.uk/theatre/review-1.do'), null, 'no outlet name: the link alone never names the outlet');
+  assert.equal(roundupSlot('This is London', 'http://www.thisislondon.co.uk/theatre/review-1.do'), 'standard');
   assert.equal(roundupSlot('Financial Times', null), 'ft');
   assert.equal(normalizeRoundupUrl('/legacy/redirect/E1/'), null);
 });
@@ -79,13 +81,30 @@ test('matchRoundups: another production (outside the date window, or another ven
   assert.ok(both.every(c => c.roundup === POST.link), 'two title+date hits: only the one naming our venue counts');
 });
 
-test('2013+ headlines: <em> titles, else plain headline or the WOS review slug, only for titles of 6+ letters', () => {
+test('2013+ headlines: <em> titles, else the plain headline, only for titles of 6+ letters (never the URL slug)', () => {
   assert.deepEqual(roundupTitles({ title: { rendered: 'Is <em>Stephen Ward</em> a hit?' }, acf: { body: '' } }), ['Stephen Ward']);
-  const show = { id: 'coriolanus-west-end-2013', title: 'Coriolanus', venue: 'Donmar Warehouse', openingDate: '2013-12-17' };
+  const show = { id: 'coriolanus-west-end-2013', title: 'Coriolanus', venue: 'Prince Edward Theatre', openingDate: '2013-12-17' };
   const post = { date: '2013-12-18T10:00:00', link: 'x', title: { rendered: 'Tom Hiddleston impresses with &#39;compelling&#39; Coriolanus' },
     acf: { body: `<p><strong>Michael Coveney</strong><br/><strong><em><a href="http://www.whatsonstage.com/london-theatre/reviews/12-2013/coriolanus-donmar-warehouse_33011.html">WhatsOnStage</a></em></strong><br/>★★★★</p>${BODY_2013}` } };
   assert.deepEqual(matchRoundups([{ id: show.id, missing: ['guardian'] }], [show], [post]).map(c => c.slot), ['guardian']);
   const hair = { ...show, id: 'hair-west-end-2013', title: 'Hair' };
   const hairPost = { ...post, title: { rendered: 'Critics let their hair down for a new comedy' } };
   assert.equal(matchRoundups([{ id: hair.id, missing: ['guardian'] }], [hair], [hairPost]).length, 0);
+});
+
+test('matchRoundups: a lone hit naming another theatre, or a link to another outlet\'s site, is dropped', () => {
+  const rows = [{ id: SHOW.id, missing: ['guardian', 'daily-mail'] }];
+  const elsewhere = { ...POST, acf: { body: `<i><a href="/legacy/redirect/L2/">Ghost the Musical</a></i> opened at the Manchester Opera House. ${BODY_2011.replace("the West End's Piccadilly Theatre", 'Manchester')}` } };
+  assert.equal(matchRoundups(rows, [SHOW], [elsewhere]).length, 0, 'one title+date hit that names a different venue');
+  const mislabelled = { ...POST, acf: { body: `<i><a href="/legacy/redirect/L1/">Ghost the Musical</a></i><b>Michael Billington<br/><a href="http://www.standard.co.uk/x-review.html"><i>The Guardian</i></a><br/><font>★★</font></b>` } };
+  assert.equal(matchRoundups([{ id: SHOW.id, missing: ['guardian'] }], [SHOW], [mislabelled]).length, 0, 'Guardian label on a standard.co.uk link');
+});
+
+test('matchRoundups: every linked critic for a slot is kept, so a dead first link is not the end', () => {
+  const two = { ...POST, acf: { body: `<i><a href="/legacy/redirect/L1/">Ghost the Musical</a></i>`
+    + `<b>Michael Billington<br/><a href="http://www.guardian.co.uk/stage/2011/jul/20/a"><i>The Guardian</i></a><br/><font>★★</font></b>`
+    + `<b>Lyn Gardner<br/><a href="http://www.guardian.co.uk/stage/2011/jul/20/b"><i>The Guardian</i></a><br/><font>★★★</font></b>` } };
+  const c = matchRoundups([{ id: SHOW.id, missing: ['guardian'] }], [SHOW], [two]);
+  assert.equal(c.length, 1);
+  assert.deepEqual(c[0].posts.map(p => p.critic), ['Michael Billington', 'Lyn Gardner']);
 });

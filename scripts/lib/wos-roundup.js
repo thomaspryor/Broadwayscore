@@ -21,7 +21,7 @@ const { decodeHtmlEntities } = require('./text-cleaning');
 
 const text = s => decodeHtmlEntities(String(s || '')).replace(/\s+/g, ' ').trim();
 
-// Outlet name or link host -> we-major-recovery slot. Order matters: the Observer
+// Outlet name (as WOS printed it) -> we-major-recovery slot. Order matters: the Observer
 // and Sunday papers share hosts with their dailies, so names are checked first.
 const NAME_SLOTS = [
   [/\bobserver\b/i, 'observer'],
@@ -29,7 +29,7 @@ const NAME_SLOTS = [
   [/\bfinancial times\b|^ft$/i, 'ft'],
   [/\btelegraph\b/i, 'telegraph'],
   [/\bguardian\b/i, 'guardian'],
-  [/\b(?:evening )?standard\b|\bthisislondon\b/i, 'standard'],
+  [/\b(?:evening )?standard\b|\bthis ?is ?london\b/i, 'standard'],
   [/\bdaily mail\b|^mail$/i, 'daily-mail'],
   [/\bindependent\b/i, 'independent'],
   [/\btime ?out\b/i, 'timeout'],
@@ -37,26 +37,17 @@ const NAME_SLOTS = [
   [/\bthe stage\b|^stage$/i, 'stage'],
   [/\barts ?desk\b/i, 'artsdesk'],
 ];
-const HOST_SLOTS = [
-  [/(^|\.)telegraph\.co\.uk$/, 'telegraph'],
-  [/(^|\.)(?:the)?guardian\.co(?:\.uk|m)$/, 'guardian'],
-  [/(^|\.)(?:thisislondon\.co\.uk|standard\.co\.uk)$/, 'standard'],
-  [/(^|\.)dailymail\.co\.uk$/, 'daily-mail'],
-  [/^(?:www\.)?independent\.co\.uk$/, 'independent'],
-  [/(^|\.)ft\.com$/, 'ft'],
-  [/(^|\.)timeout\.com$/, 'timeout'],
-  [/(^|\.)thetimes\.co\.uk$/, 'times'],
-  [/(^|\.)thestage\.co\.uk$/, 'stage'],
-  [/(^|\.)theartsdesk\.com$/, 'artsdesk'],
-];
 
 /** The slot for a critic's outlet, or null (WhatsOnStage itself, regional papers, blogs). */
 function roundupSlot(outletName, url) {
   const name = text(outletName);
-  for (const [re, slot] of NAME_SLOTS) if (re.test(name)) return slot;
   let host = '';
-  try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
-  for (const [re, slot] of HOST_SLOTS) if (re.test(host)) return slot;
+  try { host = new URL(url).hostname.toLowerCase(); } catch { host = ''; }
+  // A generic "Times" label on a Sunday Times link is the Sunday paper, a different outlet.
+  if (/(^|\.)thesundaytimes\.co\.uk$/.test(host)) return null;
+  // The slot comes from the outlet name WOS printed, never from the link (CLAUDE.md section 3);
+  // the link host only vetoes (here) or confirms (roundupUrlFitsSlot).
+  for (const [re, slot] of NAME_SLOTS) if (re.test(name)) return slot;
   return null;
 }
 
@@ -127,7 +118,7 @@ function parseRoundupEntries(bodyHtml) {
 /**
  * Show-title candidates for a round-up: the italic titles in the post title,
  * then the italic or legacy-listing link texts near the top of the body.
- * (2013+ headlines use <em>; some name the show in plain text, see roundupHints.)
+ * (2013+ headlines use <em>; some name the show in plain text, see roundupHeadline.)
  */
 function roundupTitles(post) {
   const titles = [];
@@ -138,17 +129,23 @@ function roundupTitles(post) {
   return [...new Set(titles.filter(Boolean))];
 }
 
-/**
- * Weaker title evidence for 2013+ round-ups whose headline has no italics
- * ("Tom Hiddleston impresses with 'compelling' Coriolanus"): the plain headline
- * text and the slugs of WhatsOnStage's own review links in the body
- * (".../reviews/12-2013/coriolanus-donmar-warehouse_33011.html" -> "coriolanus donmar warehouse").
- */
-function roundupHints(post) {
-  const headline = text(String(post?.title?.rendered || post?.title || '').replace(/<[^>]+>/g, ' '));
-  const body = String(post?.acf?.body || post?.body || '');
-  const slugs = [...body.matchAll(/href="[^"]*whatsonstage\.com\/[^"]*\/reviews\/[^"]*\/([a-z0-9-]+?)_\d+\.html/gi)].map(m => m[1].replace(/-/g, ' '));
-  return { headline, slugs };
+/** The post headline as plain text (2013+ headlines may name the show without italics). */
+function roundupHeadline(post) {
+  return text(String(post?.title?.rendered || post?.title || '').replace(/<[^>]+>/g, ' '));
 }
 
-module.exports = { parseRoundupEntries, roundupTitles, roundupHints, roundupSlot, normalizeRoundupUrl };
+/**
+ * True when a candidate link is on the slot's own site. m is the slot's MAJOR entry
+ * (lib/we-major-recovery.js). Old hosts: thisislondon.co.uk was the Evening Standard's
+ * site until 2011; Observer reviews live on the Guardian's host.
+ */
+function roundupUrlFitsSlot(url, slot, m) {
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  if (slot === 'standard' && /(^|\.)thisislondon\.co\.uk$/.test(host)) return true;
+  if (slot === 'observer' && /(^|\.)(?:theguardian\.com|observer\.co\.uk)$/.test(host)) return true;
+  const hosts = (m && (m.hosts || [m.domain])) || [];
+  return hosts.some(d => host === d || host.endsWith('.' + d));
+}
+
+module.exports = { parseRoundupEntries, roundupTitles, roundupHeadline, roundupUrlFitsSlot, roundupSlot, normalizeRoundupUrl };
