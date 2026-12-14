@@ -1356,7 +1356,7 @@ jobs:
         run: |
           echo "Fast path: rebuilding reviews.json inline..."
           # BRO-9291: bornAt of the restored row cache, so the save decision can tell a cold run from a warm one.
-          node scripts/lib/row-cache-save-decision.js snapshot .cache/rebuild-row-cache.json || true
+          node scripts/lib/row-cache-save-decision.js snapshot .cache/rebuild-row-cache.json
           if node scripts/rebuild-all-reviews.js; then
             echo "Rebuild succeeded"
           else
