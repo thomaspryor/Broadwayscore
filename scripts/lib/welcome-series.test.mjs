@@ -177,3 +177,15 @@ test('C promises Thursday updates only while that email is on', () => {
   assert.ok(!/Thursdays/.test(t.welcomeC({ ...base, want: [show('c')], showUpdatesOn: false }).text));
   assert.ok(/Thursdays/.test(t.welcomeC({ ...base, want: [show('c')], showUpdatesOn: true }).text));
 });
+
+// Class guard (ship-check, Dec 14): switching the series on while nothing
+// runs it would silence the old welcome for 4 in 5 new accounts, and a stop
+// link nobody honours breaks the "easy to leave" promise.
+test('the switch can only be on when the series is scheduled and its stop link works', () => {
+  if (s.SERIES_SEND_FROM === null) return;
+  const wf = fs.readFileSync(new URL('../../.github/workflows/send-welcome-emails.yml', import.meta.url), 'utf8');
+  assert.match(wf, /send-welcome-series\.js/, 'send-welcome-emails.yml must run scripts/send-welcome-series.js');
+  const runner = fs.readFileSync(new URL('../send-welcome-series.js', import.meta.url), 'utf8');
+  assert.match(runner, /step: 'stop'|step === 'stop'|'stop'/, 'something must record a stop');
+  assert.ok(!/stopUrl: `\$\{SITE\}\/email-settings`/.test(runner), 'stop link must be a signed one-click link, not the bare settings page');
+});

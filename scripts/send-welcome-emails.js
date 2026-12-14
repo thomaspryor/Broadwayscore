@@ -153,8 +153,12 @@ async function main() {
   // Fetch one more than the allowance so a backlog beyond the cap is visible.
   // Once the getting-started series is on (BRO-9316), it sends its own
   // welcome; this one-time email goes only to the series' control group.
-  const candidates = (await db.rpc('welcome_email_candidates', { p_since: since.toISOString(), p_limit: Math.max(allowance, 0) + 1 }))
-    .filter(u => !series.seriesEligible({ userId: u.id, createdAt: u.created_at }).eligible);
+  // Fetch the whole 20h window before filtering, or series accounts at the
+  // front of the queue would starve the control group behind them.
+  const candidates = (await db.rpc('welcome_email_candidates', {
+    p_since: since.toISOString(),
+    p_limit: series.SERIES_SEND_FROM ? 500 : Math.max(allowance, 0) + 1,
+  })).filter(u => !series.seriesEligible({ userId: u.id, createdAt: u.created_at }).eligible);
   console.log(`Candidates: ${candidates.length}${candidates.length > allowance ? ` (more than this run's allowance of ${allowance})` : ''}`);
 
   if (dryRun) {

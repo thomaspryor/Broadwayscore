@@ -80,7 +80,8 @@ async function loadCatalog() {
     byId[s.id] = {
       id: s.id, title: s.t, slug: s.s || s.id, venue: s.v || '', status: s.st,
       thumb: (s.img && (s.img.th || s.img.po)) || null,
-      criticScore: typeof s.cs === 'number' && s.cr && s.cr.rc >= 5 ? s.cs : null,
+      // Only a score the show page itself shows (`pq`, scripts/lib/mobile-critic-score.js).
+      criticScore: typeof s.cs === 'number' && s.cr && s.cr.pq === 1 ? s.cs : null,
       audienceGrade: (s.ag && s.ag.g) || null,
       opening: s.od || null, closing: s.cd || null,
       lottery: lr.lottery && lr.lottery.price ? lr.lottery.price : null,
@@ -107,55 +108,78 @@ async function loadCatalog() {
 
 // ── Accounts and activity ─────────────────────────────────────────────────
 
+/**
+ * Accounts created since `sinceMs` with a confirmed address, oldest first.
+ * welcome_series_accounts() (supabase/migrations/20261214_welcome_series_emails.sql)
+ * reads auth.users in SQL, so no run scans every account.
+ */
 async function listAccounts(sinceMs) {
+  try {
+    return await db.rpc('welcome_series_accounts', { p_since: new Date(sinceMs).toISOString() });
+  } catch (e) {
+    // Before the migration is applied (previews only; a real run needs the table too).
+    if (!/PGRST202|Could not find the function|404/.test(String(e.message))) throw e;
+    console.warn('welcome_series_accounts() missing; paging the auth admin API instead');
+    return listAccountsAdmin(sinceMs);
+  }
+}
+
+async function listAccountsAdmin(sinceMs) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, '');
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const out = [];
-  for (let page = 1; page < 50; page++) {
+  for (let page = 1; ; page++) {
     const res = await fetch(`${base}/auth/v1/admin/users?page=${page}&per_page=200`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(60000),
     });
     if (!res.ok) throw new Error(`admin/users: HTTP ${res.status}`);
     const users = (await res.json()).users || [];
     for (const u of users) {
-      if (!u.email || !u.email_confirmed_at || u.deleted_at) continue;
-      if (new Date(u.created_at).getTime() < sinceMs) continue;
+      if (!u.email || !u.email_confirmed_at || u.deleted_at || new Date(u.created_at).getTime() < sinceMs) continue;
       const meta = u.user_metadata || {};
       out.push({ id: u.id, email: u.email, created_at: u.created_at, metaName: meta.full_name || meta.name || null });
     }
     if (users.length < 200) break;
   }
-  if (out.length) {
-    const ids = out.map(u => u.id).join(',');
-    const profiles = await db.selectRows('profiles', `select=id,display_name&id=in.(${ids})`);
-    const names = Object.fromEntries(profiles.map(p => [p.id, p.display_name]));
-    for (const u of out) u.display_name = names[u.id] || u.metaName;
+  const profiles = await selectIn('profiles', 'id,display_name', 'id', out.map(u => u.id));
+  const names = Object.fromEntries(profiles.map(p => [p.id, p.display_name]));
+  return out.map(u => ({ id: u.id, email: u.email, created_at: u.created_at, display_name: names[u.id] || u.metaName }));
+}
+
+/** PostgREST `in.(...)` lists stay short: one request per 80 ids. */
+async function selectIn(table, select, column, ids) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += 80) {
+    out.push(...await db.selectRows(table, `select=${select}&${column}=in.(${ids.slice(i, i + 80).join(',')})&limit=10000`));
   }
   return out;
 }
 
 async function loadActivity(userIds) {
   const act = Object.fromEntries(userIds.map(id => [id, { reviews: [], watchlist: [], seenUnrated: [] }]));
-  for (let i = 0; i < userIds.length; i += 80) {
-    const ids = userIds.slice(i, i + 80).join(',');
-    const [reviews, watch, seen] = await Promise.all([
-      db.selectRows('reviews', `select=user_id,show_id,rating,date_seen,created_at&user_id=in.(${ids})`),
-      db.selectRows('watchlist', `select=user_id,show_id,created_at&user_id=in.(${ids})`),
-      db.selectRows('seen_unrated', `select=user_id,show_id,created_at&user_id=in.(${ids})`),
-    ]);
-    for (const r of reviews) act[r.user_id].reviews.push(r);
-    for (const r of watch) act[r.user_id].watchlist.push(r);
-    for (const r of seen) act[r.user_id].seenUnrated.push(r);
-  }
+  const [reviews, watch, seen] = await Promise.all([
+    selectIn('reviews', 'user_id,show_id,rating,date_seen,created_at', 'user_id', userIds),
+    selectIn('watchlist', 'user_id,show_id,created_at', 'user_id', userIds),
+    selectIn('seen_unrated', 'user_id,show_id,created_at', 'user_id', userIds),
+  ]);
+  for (const r of reviews) act[r.user_id].reviews.push(r);
+  for (const r of watch) act[r.user_id].watchlist.push(r);
+  for (const r of seen) act[r.user_id].seenUnrated.push(r);
   return act;
 }
 
 /** Signed-in show-page views and time zone per account, from PostHog. */
-async function loadPosthog(userIds, sinceIso) {
+async function loadPosthog(userIds, sinceIso, { required = false } = {}) {
   const out = Object.fromEntries(userIds.map(id => [id, { tz: null, views: [] }]));
   const key = process.env.POSTHOG_PERSONAL_API_KEY;
   const project = process.env.POSTHOG_PROJECT_ID;
-  if (!key || !project || !userIds.length) return out;
+  if (!userIds.length) return out;
+  if (!key || !project) {
+    // Without it every path-E account would look like F and every reader Eastern.
+    if (required) throw new Error('POSTHOG_PERSONAL_API_KEY / POSTHOG_PROJECT_ID not set');
+    console.warn('WARNING: no PostHog key, so no viewed shows or time zones (path E reads as F)');
+    return out;
+  }
   const idList = userIds.map(id => `'${id.replace(/[^0-9a-f-]/gi, '')}'`).join(',');
   const query = `SELECT coalesce(properties.user_id, distinct_id) AS uid, properties.$pathname AS path,
       min(timestamp) AS first_at, any(properties.$geoip_time_zone) AS tz
@@ -173,7 +197,10 @@ async function loadPosthog(userIds, sinceIso) {
     if (!o) continue;
     if (tz && !o.tz) o.tz = tz;
     const m = /^\/show\/([^/?#]+)/.exec(p || '');
-    if (m) o.views.push({ slug: decodeURIComponent(m[1]), at: firstAt });
+    if (!m) continue;
+    let slug;
+    try { slug = decodeURIComponent(m[1]); } catch { continue; }
+    o.views.push({ slug, at: firstAt });
   }
   return out;
 }
@@ -200,6 +227,8 @@ function factsFor(user, act, ph, catalog, cutoffMs = Infinity) {
   return {
     ratedIds, unratedIds, wantIds, viewedIds,
     seenCount: reviews.length, // My Shows > Scorecard counts diary rows (MIN_ENTRIES_FOR_STATS)
+    // Seen-without-stars shows not yet in the diary: rating one adds a row.
+    seenAddable: unratedIds.filter(id => !seenIds.has(id)).length,
     path: series.classifyPath({ rated: ratedIds.length, seenNoStars: unratedIds.length, want: wantIds.length, viewed: viewedIds.length }),
     reviews,
   };
@@ -262,10 +291,13 @@ function buildFor(step, user, f, ctx) {
     const sc = scorecardFor(f.reviews, catalog);
     const rated = ratedRows(f.reviews, catalog);
     const data = {
-      ...base, ratedCount: f.ratedIds.length, seenCount: f.seenCount, rated, ...sc, showUpdatesOn,
+      ...base, ratedCount: f.ratedIds.length, seenCount: f.seenCount, seenAddable: f.seenAddable, rated, ...sc, showUpdatesOn,
       want: playingRows(f.wantIds, catalog), seen: rowsFor(f.unratedIds, catalog), viewed: playingRows(f.viewedIds, catalog),
     };
-    if (f.path === 'B' && !rated.length) return { kind: 'F', ...tpl.welcomeF(data) };
+    // A path whose list came out empty (no scored ratings, a save removed
+    // since the first hour) gets the search welcome rather than an empty card.
+    const list = { A: rated, B: rated, C: data.want, D: data.seen, E: data.viewed }[f.path];
+    if (list && !list.length) return { kind: 'F', ...tpl.welcomeF(data) };
     // Path A has two looks: the critic comparison opens at 5 rated with scores, like the site.
     const kind = f.path === 'A' && !(sc.critics.comparable >= 5) ? 'A-early' : f.path;
     return { kind, ...tpl.WELCOME_BUILDERS[f.path](data) };
@@ -294,7 +326,9 @@ function tagged(email, step, kind) {
 }
 
 async function resendSend({ to, email, idempotencyKey, step, kind }) {
-  const res = await fetch('https://api.resend.com/emails', {
+  let res;
+  try {
+    res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json', Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -307,7 +341,10 @@ async function resendSend({ to, email, idempotencyKey, step, kind }) {
     }),
     signal: AbortSignal.timeout(30000),
   });
-  const body = await res.text();
+  } catch (e) {
+    return { statusCode: 0, body: String(e && e.message) };
+  }
+  const body = await res.text().catch(() => '');
   return { statusCode: res.status, body };
 }
 
@@ -383,14 +420,15 @@ async function run({ dryRun }) {
   if (!users.length) { console.log('No accounts in the series window.'); return; }
   const ids = users.map(u => u.id);
   const [act, ph, history] = await Promise.all([
-    loadActivity(ids), loadPosthog(ids, new Date(since).toISOString()),
-    db.selectRows('welcome_series_emails', `select=user_id,step,status,sent_at,path&user_id=in.(${ids.join(',')})`)
+    loadActivity(ids), loadPosthog(ids, new Date(since).toISOString(), { required: !dryRun }),
+    selectIn('welcome_series_emails', 'user_id,step,status,sent_at,path', 'user_id', ids)
       // A dry run works before the table exists (it only reads).
       .catch((e) => { if (dryRun) { console.log(`(no send history: ${e.message.slice(0, 80)})`); return []; } throw e; }),
   ]);
   const hist = {};
   for (const h of history) (hist[h.user_id] = hist[h.user_id] || {})[h.step] = { at: h.sent_at, status: h.status, path: h.path };
   let sent = 0;
+  let failures = 0;
   for (const u of users) {
     if (sent >= PER_RUN_CAP) break;
     const h = hist[u.id] || {};
@@ -408,7 +446,7 @@ async function run({ dryRun }) {
     const fNow = factsFor(u, act[u.id], ph[u.id], catalog);
     const f = decision.step === 'welcome' && (f1.path === 'E' || f1.path === 'F') ? f1
       : { ...fNow, path: (h.welcome && h.welcome.path) || (['E', 'F'].includes(fNow.path) ? f1.path : fNow.path) };
-    const email = buildFor(decision.step, u, f, { catalog, now, stopUrl: `${SITE}/email-settings`, showUpdatesOn: false, welcomeAt: h.welcome && h.welcome.at });
+    const email = buildFor(decision.step, u, f, { catalog, now, stopUrl: `${SITE}/email-settings`, showUpdatesOn: false, welcomeAt: h.welcome && h.welcome.status === 'sent' ? h.welcome.at : null });
     if (!email) {
       console.log(`  ${label(u.id)}: ${decision.step} has nothing worth sending`);
       if (!dryRun) await db.insertIgnoreDuplicates('welcome_series_emails', { user_id: u.id, step: decision.step, status: 'skipped', path: f.path });
@@ -419,21 +457,35 @@ async function run({ dryRun }) {
     const claimed = await db.insertIgnoreDuplicates('welcome_series_emails', { user_id: u.id, step: decision.step, status: 'sent', path: f.path, kind: email.kind });
     if (claimed.length !== 1) continue;
     const r = await resendSend({ to: u.email, email: tagged(email, decision.step, email.kind), idempotencyKey: series.idempotencyKeyFor(u.id, decision.step), step: decision.step, kind: email.kind });
-    if (r.statusCode !== 200) {
-      console.error(`  ${label(u.id)}: Resend ${r.statusCode}; claim released`);
+    // 409 on an Idempotency-Key means Resend already took this step for this
+    // account (an earlier attempt whose answer was lost): keep the claim.
+    if (r.statusCode !== 200 && r.statusCode !== 409) {
+      console.error(`  ${label(u.id)}: Resend ${r.statusCode}; claim released, next run retries`);
       await db.deleteRows('welcome_series_emails', `user_id=eq.${u.id}&step=eq.${decision.step}`);
+      failures++;
       continue;
     }
     sent++;
     await sleep(300);
   }
-  console.log(`Done: ${sent} sent.`);
+  console.log(`Done: ${sent} sent${failures ? `, ${failures} failed (retried next run)` : ''}.`);
+  if (failures) process.exitCode = 1;
+}
+
+function testAddressAllowed(addr) {
+  const a = String(addr).trim().toLowerCase();
+  const owner = String(process.env.OWNER_EMAIL || '').trim().toLowerCase();
+  return /@resend\.dev$/.test(a) || (!!owner && a === owner);
 }
 
 async function main() {
   if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); return; }
   const previewDir = argValue('--preview');
   const sendTests = argValue('--send-tests');
+  if (sendTests && !testAddressAllowed(sendTests)) {
+    console.error('--send-tests goes only to OWNER_EMAIL or a @resend.dev test address.');
+    process.exit(2);
+  }
   if (previewDir) return preview(path.resolve(previewDir), sendTests);
   const dryRun = process.argv.includes('--dry-run');
   enforceLocalSendGuard('send-welcome-emails.yml', { previewFlags: ['--dry-run', '--preview='] });
