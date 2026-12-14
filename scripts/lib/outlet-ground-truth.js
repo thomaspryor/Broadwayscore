@@ -71,11 +71,12 @@ function reviewPostsForShow(posts, show, source) {
   for (const p of posts) {
     const link = p && typeof p.link === 'string' ? p.link : '';
     if (!link || !source.linkFilter.test(link)) continue;
-    const headline = `${_strip(p.title && p.title.rendered)} ${_strip(p.excerpt && p.excerpt.rendered)}`;
-    let slug = '';
-    try { slug = new URL(link).pathname; } catch { slug = link; }
-    if (findMatchingShows(headline, slug, [show]).length === 0) continue;
-    out.push({ url: link, date: p.date ? String(p.date).slice(0, 10) : null, headline: _strip(p.title && p.title.rendered) });
+    const headline = _strip(p.title && p.title.rendered);
+    const excerpt = _strip(p.excerpt && p.excerpt.rendered);
+    // Excerpts name people and other shows; use them only to corroborate a
+    // short title already in the headline, never as the title itself.
+    if (findMatchingShows(headline, '', [show], excerpt, { publishDate: p.date }).length === 0) continue;
+    out.push({ url: link, date: p.date ? String(p.date).slice(0, 10) : null, headline });
   }
   return out;
 }
