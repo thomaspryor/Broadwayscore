@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-14T20:27:08.805Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-14T20:27:09.167Z"
+    "lastRun": "2026-12-14T21:34:04.716Z"
   },
   "drafts": {
     "anon-a-tempest-at-our-kitchen-table-off-broadway-2026": {
@@ -4247,7 +4247,7 @@
       "url": "https://broadwayscorecard.com/show/spring-awakening-off-broadway",
       "notability": 9,
       "createdAt": "2026-12-14T17:21:23.470Z",
-      "status": "ready",
+      "status": "posted",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
       "title": "Reviews are in for Spring Awakening at Studio Seaview. 59/100 from 11 critics, and the big complaint is that it's too gentle",
@@ -4268,7 +4268,11 @@
       "emailedScore": 59,
       "emailedReviewCount": 11,
       "reminderAt": "2026-12-14T20:20:40.508Z",
-      "updateCount": 1
+      "updateCount": 1,
+      "postedAt": "2026-12-14T20:53:43.000Z",
+      "postedUrl": "https://www.reddit.com/r/Broadway/comments/1ykxvrd/the_spring_awakening_reviews_are_in_too/",
+      "postedSubreddit": "Broadway",
+      "postedScore": 1
     }
   }
 }
