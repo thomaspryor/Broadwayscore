@@ -21,6 +21,7 @@
     "audit:lookalike-images": "node scripts/audit-lookalike-images.js",
     "audit:featured-row-mincount": "node scripts/audit-featured-row-mincount.js",
     "audit:text-contrast": "node scripts/audit-text-contrast.js",
+    "audit:same-title-sibling": "node scripts/audit-same-title-sibling-guard.js",
     "audit:aggregator-health": "node scripts/audit-aggregator-health.js",
     "audit:critics": "node scripts/audit-critic-outlets.js",
     "audit:verified-miss-presence": "node scripts/audit-verified-miss-presence.js",
