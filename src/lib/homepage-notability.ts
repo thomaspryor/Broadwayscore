@@ -60,6 +60,9 @@ export const NOTABILITY_THRESHOLDS = {
    *  score over a real review sample, revival or not. Protected like Path C. */
   minAcclaimedReviews: 10,
   minAcclaimedScore: 83,
+  /** Most Path D shows protected at once (best score first), so a run of raves
+   *  cannot crowd out the rest of the grid. */
+  maxAcclaimedPicks: 4,
   /** Cap on how many notable OB shows reach the homepage grid. */
   cap: 8,
 } as const;
