@@ -601,8 +601,18 @@ async function main() {
     }
 
     const touchedFiles = new Set();
+    // BRO-9310: how many of this link's reviews are dated before the show (held
+    // or not), so a pick of another era's production (Old Times 2013 took the
+    // 2004 Donmar issue) is recognised even when the critics match held files.
+    let datedCount = 0;
+    let wrongEraCount = 0;
     for (const review of reviews) {
       if (!review.fullText || review.fullText.length < 100) continue;
+      const eraDate = parseDate(review.date);
+      if (eraDate) {
+        datedCount++;
+        if (isLikelyWrongProduction(eraDate, show.previewsStartDate || show.openingDate, 90)) wrongEraCount++;
+      }
 
       if (review.outlet.toLowerCase().includes('theatre record') ||
           review.outlet.toLowerCase().includes('summary') ||
@@ -845,7 +855,7 @@ async function main() {
       console.log('  All reviews already exist');
     }
     probeNote(show.id, { saved: newCount, skippedExisting: heldCount, skippedGuarded: skippedCount - heldCount });
-    return { newCount, skippedCount, heldCount };
+    return { newCount, skippedCount, heldCount, otherEra: datedCount > 0 && wrongEraCount === datedCount };
   }
 
   // ─── Shared: search TR, collect results, merge deduped ───
@@ -932,9 +942,9 @@ async function main() {
     console.log(`  Link: ${bestResult.link}`);
 
     const pickedResult = await processShowFromLink(show, bestResult.link, { picked: true });
-    // The pick yielded nothing new or held (another production's issue: Beautiful
-    // Thing 2013 took the 1994 Donmar one, whose reviews the date guard refuses).
-    if (pickedResult && pickedResult.newCount === 0 && !pickedResult.heldCount) {
+    // The pick yielded nothing new or held, or only reviews from before the show
+    // (another production's issue: Beautiful Thing 2013 took the 1994 Donmar one).
+    if (pickedResult && pickedResult.newCount === 0 && (!pickedResult.heldCount || pickedResult.otherEra)) {
       const more = await tryEstimatedIssues(show, bestResult.link);
       if (more) return { newCount: more.newCount, skippedCount: pickedResult.skippedCount + more.skippedCount, heldCount: more.heldCount };
     }
