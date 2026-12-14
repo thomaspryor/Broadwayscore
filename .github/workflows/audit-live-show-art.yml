@@ -63,7 +63,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p tmp
-          node scripts/audit-lookalike-images.js --json > tmp/lookalike-images.json
+          node scripts/audit-lookalike-images.js --json --cross-production-out=tmp/lookalike-cross-production.json > tmp/lookalike-images.json
 
       - name: Summarize
         if: always()
@@ -75,6 +75,12 @@ jobs:
             else
               echo "No report written (see the audit step log)."
             fi
+            # BRO-9300: a revival showing an older production's poster
+            if [ -f tmp/lookalike-cross-production.json ]; then
+              echo ""
+              echo "### Same-title productions sharing art (advisory)"
+              node -e 'const c=require("./tmp/lookalike-cross-production.json");console.log(`${c.flagged.length} pair(s) 3+ years apart, ${c.unknownYear.length} with an unknown year`);for(const r of c.flagged)console.log(`- \`${r.ids[0]}\` (${r.years[0]}) and \`${r.ids[1]}\` (${r.years[1]})`)'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload report
@@ -85,6 +91,7 @@ jobs:
           path: |
             tmp/live-art-audit.json
             tmp/lookalike-images.json
+            tmp/lookalike-cross-production.json
           if-no-files-found: ignore
           retention-days: 30
 
