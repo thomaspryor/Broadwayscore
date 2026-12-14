@@ -1016,7 +1016,7 @@
   {
     "conditionKey": "land-preexisting:lint-workflows::gitleaks-code-paths scanner-missing",
     "title": "Test red on main: gitleaks-code-paths scanner-missing",
-    "description": "lint-workflows::gitleaks-code-paths scanner-missing fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9351. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49412716112",
+    "description": "lint-workflows::gitleaks-code-paths scanner-missing fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9352-claude-md-excludes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49412061436",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -1035,10 +1035,10 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49412716112"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49412061436"
       }
     ],
-    "queuedAt": "2026-12-14T23:48:09.151Z"
+    "queuedAt": "2026-12-14T23:48:13.488Z"
   },
   {
     "conditionKey": "t1-gaps:needs-manual-recovery",
