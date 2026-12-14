@@ -150,8 +150,33 @@ function holdForBackfill(entry, prior, { reset = false } = {}) {
 // must pass it through here, so a re-research never silently drops the hold
 // and lets the weekly bulk apply publish unreviewed backfill.
 // tests/unit/backfill-hold-coverage.test.mjs enforces this.
+// A research answer that read or cited our own site (BRO-9171, Dec 14) is low confidence, so only its figures can
+// publish, and only where the verified pass finds them on a fetched page (our own pages are dropped from its
+// sources). It is never held for a person: Tom's rule is that checks and models settle disputes, not a hand read.
+function markSelfReferenced(analysis, selfRefs) {
+  analysis._selfReferenced = selfRefs && selfRefs.length ? selfRefs.slice(0, 5) : true;
+  analysis.confidence = 'low';
+  return analysis;
+}
+
+// A hold set by the old self-reference rule (before Dec 14) and by no other writer: not backfill, not a reader
+// tip, not lifecycle research. Only such a hold is dropped when new research replaces the row.
+function holdCameOnlyFromSelfReference(prev) {
+  return Boolean(prev && prev._selfReferenced && !prev.backfill && !prev.tipIssue
+    && !(Array.isArray(prev.tipIssues) && prev.tipIssues.length) && !prev.researchTrigger && prev.detectedBy !== 'github-tip');
+}
+
+// In the verified pass only the figures are checked against a page, so a row that is low confidence, or that read
+// our own site, publishes its figures alone: its label, recoupment and notes were never confirmed. This holds
+// whatever --min-confidence says (the daily pass runs with the default, 'all', which let them through).
+function figuresOnlyInVerifiedPass(row, minConfidence) {
+  if (row._selfReferenced) return true;
+  if (hasRecoupedClaim(row)) return false;
+  return row.confidence === 'low' || !meetsConfidenceThreshold(row, minConfidence);
+}
+
 function carryHumanReviewHold(prev, next) {
-  if (prev && prev.requiresHumanReview === true && next.requiresHumanReview !== true) {
+  if (prev && prev.requiresHumanReview === true && !holdCameOnlyFromSelfReference(prev) && next.requiresHumanReview !== true) {
     next.requiresHumanReview = true;
     if (prev.backfill && !next.backfill) next.backfill = prev.backfill;
     if (prev.researchAttempts && !next.researchAttempts) next.researchAttempts = prev.researchAttempts;
@@ -487,6 +512,9 @@ module.exports = {
   heldReleaseRefusal,
   withoutRecoupmentClaim,
   keepExistingPublicText,
+  markSelfReferenced,
+  holdCameOnlyFromSelfReference,
+  figuresOnlyInVerifiedPass,
   holdForBackfill,
   carryHumanReviewHold,
   applyFigureEvidence,

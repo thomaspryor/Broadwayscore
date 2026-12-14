@@ -465,6 +465,43 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.equal(gate.carryHumanReviewHold(undefined, { designation: 'Flop' }).requiresHumanReview, undefined);
   });
 
+  it('BRO-9171: a self-referenced answer is low confidence, never held for a person, and an old self-reference hold is not carried', () => {
+    const a = gate.markSelfReferenced({ capitalization: 17000000, confidence: 'high' }, ['https://broadwayscorecard.com/biz']);
+    assert.deepEqual([a.confidence, a.requiresHumanReview, a._selfReferenced], ['low', undefined, ['https://broadwayscorecard.com/biz']]);
+    assert.equal(gate.requiresHumanReview(a), false);
+    assert.equal(gate.markSelfReferenced({}, [])._selfReferenced, true);
+    const oldHold = { requiresHumanReview: true, _selfReferenced: true, confidence: 'low' };
+    assert.equal(gate.carryHumanReviewHold(oldHold, { capitalization: 17000000 }).requiresHumanReview, undefined);
+    // A backfill hold that also touched our site stays held.
+    const backfillSelfRef = { requiresHumanReview: true, _selfReferenced: true, backfill: 'BRO-4990' };
+    assert.equal(gate.carryHumanReviewHold(backfillSelfRef, { capitalization: 1 }).requiresHumanReview, true);
+    // A hold another writer set stays, even on a row that once read our site.
+    for (const other of [{ tipIssue: 12 }, { tipIssues: [12] }, { researchTrigger: 'closing' }, { detectedBy: 'github-tip' }]) {
+      const prev = { requiresHumanReview: true, _selfReferenced: true, ...other };
+      assert.equal(gate.holdCameOnlyFromSelfReference(prev), false, JSON.stringify(other));
+      assert.equal(gate.carryHumanReviewHold(prev, { capitalization: 1 }).requiresHumanReview, true, JSON.stringify(other));
+    }
+    // The research script uses the helper, never a hand-set hold.
+    const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+    const block = src.slice(src.indexOf('Self-reference: answer touched'), src.indexOf('Self-reference: answer touched') + 400);
+    assert.match(block, /markSelfReferenced\(analysis, selfRefs\)/);
+    assert.doesNotMatch(block, /requiresHumanReview = true/);
+  });
+
+  it('BRO-9171: the verified pass publishes only figures for low or self-referenced rows, whatever --min-confidence says', () => {
+    const f = gate.figuresOnlyInVerifiedPass;
+    assert.equal(f({ confidence: 'low', capitalization: 1 }, 'all'), true, 'the daily pass runs with the default "all"');
+    assert.equal(f({ confidence: 'medium', _selfReferenced: true }, 'all'), true);
+    assert.equal(f({ confidence: 'low', _selfReferenced: true, recouped: true, _recoupedClaim: true }, 'all'), true, 'a self-referenced claim never publishes');
+    assert.equal(f({ confidence: 'medium' }, 'all'), false);
+    assert.equal(f({ confidence: 'high' }, 'high'), false);
+    assert.equal(f({ confidence: 'medium' }, 'high'), true);
+    assert.equal(f({ confidence: 'low', recouped: true, _recoupedClaim: true }, 'all'), false, 'claims go to the claim verifier');
+    const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
+    assert.match(src, /if \(VERIFIED_ONLY && gate\.figuresOnlyInVerifiedPass\(row, MIN_CONFIDENCE\)\)/);
+    assert.match(src, /'notes', '_recoupedClaim'\]\) delete row\[f\]/);
+  });
+
   it('a noData attempt record is never appliable', () => {
     assert.equal(gate.isReviewHold({ noData: true, requiresHumanReview: true }), true);
     assert.equal(gate.isReviewHold({ designation: 'Flop' }), false);
