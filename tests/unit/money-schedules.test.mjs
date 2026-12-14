@@ -1,5 +1,5 @@
 // BRO-9171 follow-up: monthly research cap, Codex merge/rotation, closing-date blind-spot audit.
-import { describe, it } from 'node:test';
+import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -29,6 +29,7 @@ describe('monthly money-research cap', () => {
 describe('cost log read and wiring (review fixes)', () => {
   const fs = require('fs'); const os = require('os'); const path = require('path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mrb-'));
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
   it('a missing log is no spend; a malformed or non-list log throws instead of reopening the budget', () => {
     assert.deepEqual(budget.readCostLog(path.join(dir, 'none.json')), []);
     fs.writeFileSync(path.join(dir, 'bad.json'), '{oops');
