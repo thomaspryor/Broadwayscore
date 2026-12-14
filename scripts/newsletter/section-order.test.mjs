@@ -80,3 +80,22 @@ test('WE openings + lead stories exclude opera', () => {
     assert.match(fnBody(fn), /!isOperaShow\(s\)/, `${fn} must filter out opera`);
   }
 });
+
+// Beyond NYC cap (owner, 2026-12-14, BRO-9314): Out of Town, Tours, London
+// (Broadway edition) and non-NYC opera list at most BEYOND_NYC_MAX shows.
+test('Beyond NYC sections are capped at 5 with a See more link', () => {
+  assert.match(src, /const BEYOND_NYC_MAX = 5;/);
+  const fnBody = (name) => { const i = src.indexOf(`function ${name}(`); return src.slice(i, src.indexOf('\n}\n', i)); };
+  assert.match(fnBody('outOfTownOpenings'), /withScore\.slice\(0, BEYOND_NYC_MAX\)/);
+  assert.match(fnBody('outOfTownOpenings'), /See \$\{extra\} more out-of-town opening/);
+  assert.match(fnBody('newTourScoresSection'), /withScore\.slice\(0, BEYOND_NYC_MAX\)/);
+  const lon = fnBody('londonSection');
+  assert.match(lon, /!IS_WE && withScore\.length > BEYOND_NYC_MAX/);
+  assert.match(lon, /i < BEYOND_NYC_MAX \|\| ledeIds\.has\(x\.s\.id\)/, 'shows the lede can name survive the cap');
+  assert.ok(lon.indexOf('withScore.splice(0, withScore.length, ...kept)') < lon.indexOf('markFeatured('), 'cap before marking featured');
+  assert.match(fnBody('operaOpeningsSection'), /market === 'beyond' && withScore\.length > BEYOND_NYC_MAX/);
+});
+
+test('the written email goes through compactEmailHtml (Gmail clip, BRO-9314)', () => {
+  assert.match(src, /fs\.writeFileSync\(`\$\{outDir\}\/\$\{slug\}\.html`, compactEmailHtml\(/);
+});

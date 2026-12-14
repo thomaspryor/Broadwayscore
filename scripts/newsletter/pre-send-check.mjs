@@ -36,6 +36,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { findCopyBanViolations, findBlankImageTiles } from './copy-bans.mjs';
+import { clipCheck, effectiveStyle } from './compact-html.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require_ = createRequire(import.meta.url);
@@ -237,10 +238,20 @@ if (titleMatch && titleMatch[1].trim()) {
 }
 
 // ── SOFT: pill inline styles ──────────────────────────────────────────────────
-const pillSpans = html.match(/<span class="gp"[^>]*>/g) || [];
-const pillsMissingMargin = pillSpans.filter(s => !s.includes('margin-right'));
+const pillSpans = html.match(/<span class="gp[" ][^>]*>/g) || [];
+// effectiveStyle: compact-html.mjs may have hoisted the margin into a class.
+const pillsMissingMargin = pillSpans.filter(s => !effectiveStyle(html, s).includes('margin-right'));
 if (pillsMissingMargin.length > 0) {
   softIssues.push(`${pillsMissingMargin.length} pill span(s) missing inline margin-right — PLAY+REVIVAL will squish`);
+}
+
+// ── Gmail clip (BRO-9314) ─────────────────────────────────────────────────────
+// Gmail cuts any email over 102 KB as received, after Resend's click-tracking
+// rewrites. Hard only when the HTML alone is over; the estimate is a note.
+{
+  const clip = clipCheck(html);
+  for (const v of clip.hard) hardFailures.push(v);
+  for (const v of clip.soft) softIssues.push(v);
 }
 
 // ── SOFT: subject checks ──────────────────────────────────────────────────────

@@ -620,6 +620,20 @@ async function main() {
         continue;
       }
 
+      // BRO-9310: an estimated issue has no production header to confirm the
+      // match, and an issue also prints reviews of other shows that name ours.
+      // Press-night reviews of these seasons sit 2 days before to 10 days after
+      // opening; the stray matches seen were 9 to 54 days early (Old Times 2013,
+      // Betrayal 2011). Keep only dated reviews in the press-night window (or a
+      // declared prior run). Checked before the held-file match, so a stray by a
+      // critic we already hold cannot end the search on the wrong issue.
+      if (estimated && !(eraDate && (isInPressWindow(eraDate, show)
+          || isWithinPriorRun(new Date(eraDate), show.priorRuns) || isWithinTourLeg(new Date(eraDate), show.tourLegs)))) {
+        console.log(`    SKIP: ${review.outlet} — estimated-issue-outside-press-window (review ${eraDate || 'undated'} vs opening ${show.openingDate || show.previewsStartDate})`);
+        skippedCount++;
+        continue;
+      }
+
       const parentOutletId = getOutletId(review.outlet);
       const outletId = splitOutletForLabel(parentOutletId, review.outlet, review.critic);
       const outletDisplay = getRegistryDisplayName(outletId) || review.outlet;
@@ -850,7 +864,11 @@ async function main() {
     // reopening listing, The Play That Goes Wrong's 2020 return) is covered too.
     // BRO-6365: a picked production whose PDF parsed cleanly but yielded nothing
     // for this show (pigeon-english, still-no-idea) has no record of any of its files.
-    if (shouldSweepNoRecord({ reviewCount: reviews.length, picked, isPDF, parsedOk: reviews.parsedOk }) && fs.existsSync(showDir)) {
+    // BRO-9310: never from an estimated issue (no production header proves it is
+    // ours), nor from a pick whose dated reviews all predate the show (another
+    // era's production): its silence says nothing about this production's files.
+    const otherEra = datedCount > 0 && wrongEraCount === datedCount;
+    if (!estimated && !otherEra && shouldSweepNoRecord({ reviewCount: reviews.length, picked, isPDF, parsedOk: reviews.parsedOk }) && fs.existsSync(showDir)) {
       for (const f of fs.readdirSync(showDir)) {
         const fp = path.join(showDir, f);
         if (!f.endsWith('.json') || touchedFiles.has(fp)) continue;
@@ -865,7 +883,7 @@ async function main() {
       console.log('  All reviews already exist');
     }
     probeNote(show.id, { saved: newCount, skippedExisting: heldCount, skippedGuarded: skippedCount - heldCount });
-    return { newCount, skippedCount, heldCount, otherEra: datedCount > 0 && wrongEraCount === datedCount };
+    return { newCount, skippedCount, heldCount, otherEra };
   }
 
   // ─── Shared: search TR, collect results, merge deduped ───

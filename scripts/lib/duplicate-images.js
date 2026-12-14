@@ -18,7 +18,9 @@
  * titleRelated:false, then only same-title pairs whose production years differ
  * by 3+ (BRO-9300: A View from the Bridge at La MaMa 2026 showed the 2015
  * Young Vic poster, hidden by the same-title rule). scripts/audit-duplicate-images.js
- * covers only byte-identical copies.
+ * covers only byte-identical copies. The write-time guard findContentOwner (fetchers,
+ * archive, city-season-sync) applies the same year gap at intake via
+ * makeRelated's minTitleYearGap, so such art is refused before it is saved (BRO-9304).
  *
  * Byte-identical is not enough (BRO-6995): Rope (St. Clement's) served The Lost
  * Boys' poster as a re-encoded, re-cropped copy under a different source URL, so
@@ -46,6 +48,38 @@ const DUPLICATE_IMAGE_ALLOWLIST = [
     ids: ['othello-bedlam-off-broadway-2026', 'bedlams-othello-off-broadway-2026'],
     reason: 'Bedlam\'s Othello at the West End Theatre (NYC): the May 2026 run and its November return; the shared "BEDLAM presents Othello" production photo is that company\'s art (viewed 2026-10-15)',
   },
+  {
+    ids: ['kinky-boots-tour-2025', 'kinky-boots-west-end-2015'],
+    reason: 'Kinky Boots brand logo art, the licensor\'s one key art for every staging (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['peter-pan-goes-wrong-2023', 'peter-pan-goes-wrong-west-end-2015', 'peter-pan-goes-wrong-west-end-2023'],
+    reason: 'Mischief Theatre\'s one Peter Pan Goes Wrong key art across the West End and Broadway runs (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['shrek-the-musical-2008', 'shrek-the-musical-west-end-2011'],
+    reason: 'DreamWorks Shrek the Musical logo art, the licensor\'s key art for both stagings (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['white-christmas-west-end-2014', 'white-christmas-west-end-2019'],
+    reason: 'Dominion Theatre White Christmas key art reused for the 2019 return of the same staging (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['dirty-dancing-west-end-2013', 'dirty-dancing-west-end-2027'],
+    reason: 'Dirty Dancing brand logo art used by the West End stagings (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['showstopper-the-improvised-musical-crucible-regional-2025', 'showstopper-the-improvised-musical-west-end-2023'],
+    reason: 'The Showstopper company\'s own key art for every run of the show (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['small-island-west-end-2019', 'small-island-west-end-2022'],
+    reason: 'National Theatre Small Island: the 2022 Olivier revival of the 2019 production uses its key art (viewed 2026-12-14, BRO-9304)',
+  },
+  {
+    ids: ['little-shop-of-horrors-hope-mill-regional-2026', 'little-shop-of-horrors-off-broadway-2019'],
+    reason: 'Little Shop of Horrors licensed key art; Hope Mill\'s own ticketing app serves the same image (viewed 2026-12-14, BRO-9304)',
+  },
 ];
 
 /** Title key: lowercase, no accents, no trailing "(YYYY)", letters and digits only. */
@@ -65,7 +99,12 @@ function pairKey(a, b) {
  * Relatedness oracle over the show list: may a and b share a file?
  * Built once per call so lineage lookups are cached.
  */
-function makeRelated(shows, { allowlist = DUPLICATE_IMAGE_ALLOWLIST, sharedAllowlist = ALLOWED_SHARED_IMAGES, titleRelated = true } = {}) {
+function makeRelated(shows, { allowlist = DUPLICATE_IMAGE_ALLOWLIST, sharedAllowlist = ALLOWED_SHARED_IMAGES, titleRelated = true, minTitleYearGap = null } = {}) {
+  // minTitleYearGap (BRO-9304): when a positive number, a same-title pair whose two production
+  // years are both known and differ by that many years or more is NOT related by title alone
+  // (a 2026 revival must not inherit the 2015 production's poster). Allowlist, priorRuns and
+  // lineage links still relate them. null or 0 keeps the old rule, which the audits use.
+  const gapRule = minTitleYearGap != null && minTitleYearGap > 0;
   const byId = new Map((shows || []).filter(Boolean).map((s) => [s.id, s]));
   const allowed = new Set();
   for (const e of allowlist || []) {
@@ -90,7 +129,12 @@ function makeRelated(shows, { allowlist = DUPLICATE_IMAGE_ALLOWLIST, sharedAllow
     const sb = byId.get(b);
     if (titleRelated && sa && sb) {
       const ka = titleKey(sa.title);
-      if (ka && ka === titleKey(sb.title)) return true;
+      if (ka && ka === titleKey(sb.title)) {
+        if (!gapRule) return true;
+        const ya = productionYear(sa);
+        const yb = productionYear(sb);
+        if (ya == null || yb == null || Math.abs(ya - yb) < minTitleYearGap) return true;
+      }
     }
     const k = pairKey(a, b);
     if (allowed.has(k) || priorLinks.has(k)) return true;
@@ -175,7 +219,8 @@ function hashShowImageFiles(shows, publicDir) {
  */
 function findContentOwner(showId, bytes, shows, publicDir, opts = {}) {
   if (!showId || !bytes || !bytes.length) return null;
-  const related = makeRelated(shows, opts);
+  // The write-time guard also refuses same-title art from a production 3+ years apart (BRO-9304).
+  const related = makeRelated(shows, { minTitleYearGap: CROSS_PRODUCTION_MIN_YEAR_GAP, ...opts });
   const size = bytes.length;
   let hash = null;
   for (const s of shows || []) {
