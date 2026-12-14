@@ -77,6 +77,12 @@ const QUIET_DAYS = 21;
 // such opening the answer is "no opportunity yet" (exit 3, unverifiable), never "quiet".
 const QUIET_DAYS_BY_CLASS = Object.freeze({ 'missed-at-first-pass': 28, 'text-missed-at-first-pass': 28 });
 const quietDaysFor = (key) => QUIET_DAYS_BY_CLASS[String(key || '').split(':')[0]] || QUIET_DAYS;
+// The same rule for a VERIFY slug (`missed-at-first-pass-off-broadway-x`), which has no colons (BRO-9301).
+const quietDaysForSlug = (slug) => {
+  const s = String(slug || '');
+  const hit = Object.keys(QUIET_DAYS_BY_CLASS).sort((a, b) => b.length - a.length).find((p) => s === p || s.startsWith(`${p}-`) || s.startsWith(`${p}:`));
+  return hit ? QUIET_DAYS_BY_CLASS[hit] : QUIET_DAYS;
+};
 // Graded openings kept in the snapshot so --check-class can count chances for a miss to recur.
 const OPENINGS_KEEP_DAYS = 120;
 const NEW_ROOT_CAP = 3;
@@ -1140,6 +1146,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  fixOutcomes, fixAttemptTimes, caseTimesFrom, withFixOutcomesHistory, fetchRootCardsWithComments,
+  fixOutcomes, fixAttemptTimes, caseTimesFrom, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
   sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };
