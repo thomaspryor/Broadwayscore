@@ -21,7 +21,13 @@ const { getSeasonDates } = require('./we-seasons');
 const fs = require('fs');
 const path = require('path');
 const { THEATRICALIA_FIRST_PERFORMANCE_SOURCE } = require('./we-historical-dates');
-const RUN_DATE_EVIDENCE = require('../../data/audit/we-season-reference/run-date-evidence.json');
+const RUN_DATE_EVIDENCE_FILE = path.join(__dirname, '..', '..', 'data', 'audit', 'we-season-reference', 'run-date-evidence.json');
+let runDateEvidence = null;
+/** Verified run dates for one season, read on first use (tests pass dateEvidence and never read it). */
+function seasonRunDateEvidence(season) {
+  if (!runDateEvidence) runDateEvidence = JSON.parse(fs.readFileSync(RUN_DATE_EVIDENCE_FILE, 'utf8'));
+  return runDateEvidence.seasons?.[season] || [];
+}
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_MS = 86400000;
@@ -352,7 +358,7 @@ function referenceDateOverrides(row, evidence) {
  * Verified archive evidence can supply exact dates and their own provenance;
  * it is kept outside the regenerated reference list and matched to one run.
  */
-function referenceCandidates({ season, reference, shows, justifications = [], dateEvidence = RUN_DATE_EVIDENCE.seasons[season] || [] }) {
+function referenceCandidates({ season, reference, shows, justifications = [], dateEvidence = seasonRunDateEvidence(season) }) {
   const missing = referenceCoverage({ reference, shows, justifications }).missing.sort((a, b) => a.start.localeCompare(b.start));
   // A return run of a production this list already adds (The Father:
   // Wyndham's to Nov 2015, Duke of York's from Feb 2016) is that row, not a second one.

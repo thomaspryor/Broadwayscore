@@ -6,8 +6,13 @@ const require = createRequire(import.meta.url);
 const ref = require('../../scripts/lib/we-season-reference');
 const { parseShortDate } = require('../../scripts/lib/show-score-status');
 const { historicalDateProvenance } = require('../../scripts/lib/we-historical-dates');
-const reference = require('../../data/audit/we-season-reference/2015-2016.json').reference;
-const dateEvidence = require('../../data/audit/we-season-reference/run-date-evidence.json').seasons['2015-2016'];
+// Frozen fixtures, never the live data/audit files: bots rewrite those, and a
+// test that reads them can turn main red on a data commit (live-data-lane lint).
+const FIXTURE_ROOT = new URL('../fixtures/we-historical-sourced-dates/', import.meta.url).pathname;
+const reference = require('../fixtures/we-historical-sourced-dates/reference-2015-2016.json').reference;
+const EVIDENCE = require('../fixtures/we-historical-sourced-dates/data/audit/we-season-reference/run-date-evidence.json').seasons;
+const dateEvidence = EVIDENCE['2015-2016'];
+const candidatesFor = (season, rows) => ref.referenceCandidates({ season, reference: rows, shows: [], dateEvidence: EVIDENCE[season] || [] });
 
 test('RULE21: incomplete closing dates stay unknown in both source parsers', () => {
   assert.equal(ref.parseTheatricaliaDates('23rd April – July 2013').end, null);
@@ -19,7 +24,7 @@ test('RULE21: incomplete closing dates stay unknown in both source parsers', () 
 });
 
 test('RULE21: real reference candidates receive archived run dates, not guessed press nights', () => {
-  const candidates = ref.referenceCandidates({ season: '2015-2016', reference, shows: [] });
+  const candidates = candidatesFor('2015-2016', reference);
   const here = candidates.find(c => c.title === 'Here We Go');
   assert.equal(here.previewsStartDate, '2015-11-25');
   assert.equal(here.openingDate, '2015-11-27');
@@ -31,12 +36,12 @@ test('RULE21: real reference candidates receive archived run dates, not guessed 
   assert.equal(people.previewsStartDate, '2015-08-25');
   assert.equal(people.openingDate, '2015-09-01');
   assert.equal(people.closingDate, '2015-11-04');
-  const unknown = ref.referenceCandidates({ season: '2015-2016', reference: [{ ...reference.find(r => r.title === 'Here We Go'), venue: 'Dorfman Theatre' }], shows: [] })[0];
+  const unknown = candidatesFor('2015-2016', [{ ...reference.find(r => r.title === 'Here We Go'), venue: 'Dorfman Theatre' }])[0];
   assert.equal(unknown.closingDate, null, 'evidence must match the exact production and venue');
 });
 
 test('archived dates retain their provenance in the existing promotion writer', () => {
-  const here = ref.referenceCandidates({ season: '2015-2016', reference, shows: [] }).find(c => c.title === 'Here We Go');
+  const here = candidatesFor('2015-2016', reference).find(c => c.title === 'Here We Go');
   const provenance = historicalDateProvenance(here);
   assert.equal(provenance.openingDateSource, 'national-theatre-archive');
   assert.equal(provenance.closingDateSource, 'national-theatre-archive');
@@ -52,11 +57,11 @@ test('archived dates retain their provenance in the existing promotion writer', 
 test('date evidence cannot cross a season, reference run, venue or source URL', () => {
   const here = reference.find(r => r.title === 'Here We Go');
   for (const changed of [{ start: '2016-12-01' }, { url: 'https://example.com/different-production' }, { venue: 'Dorfman Theatre' }, { title: 'Here We Go Again' }]) {
-    const candidate = ref.referenceCandidates({ season: '2015-2016', reference: [{ ...here, ...changed }], shows: [] })[0];
+    const candidate = candidatesFor('2015-2016', [{ ...here, ...changed }])[0];
     assert.equal(candidate.closingDate, null);
     assert.equal(candidate.dateEvidenceUrls, undefined);
   }
-  const otherSeason = ref.referenceCandidates({ season: '2014-2015', reference: [here], shows: [] })[0];
+  const otherSeason = candidatesFor('2014-2015', [here])[0];
   assert.equal(otherSeason.closingDate, null);
 });
 
@@ -75,7 +80,7 @@ test('ambiguous, partial, unsourced and impossible date evidence fails closed', 
 });
 
 test('RULE21: All On Her Own belongs to the existing Harlequinade double bill', () => {
-  const justifications = ref.loadGapJustifications(new URL('../..', import.meta.url).pathname, '2015-2016');
+  const justifications = ref.loadGapJustifications(FIXTURE_ROOT, '2015-2016');
   assert.deepEqual(ref.validateGapJustifications(justifications, reference), []);
   const result = ref.referenceCoverage({ reference, justifications, shows: [{
     id: 'harlequinade-west-end-2015', title: 'Harlequinade', category: 'west-end',
