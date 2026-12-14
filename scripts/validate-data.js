@@ -4691,6 +4691,22 @@ function validateLongRuntimes(shows) {
   warn(`[runtime-over-3.5h] ${rows.length} show runtime(s) over 3.5h need a check (verify, then set runtimeVerified by a fix plan): ${list}`);
 }
 
+// BRO-9303: an Off-Broadway venue a research model put under 100 seats but with no confirmed
+// count gets no Off-Off-Broadway label (reader report #1228). Advisory (rule 19): fix by adding
+// the venue to data/venue-rooms.json from the venue's own page.
+function validateOobCapacityGaps(shows) {
+  info('Checking small Off-Broadway venues for a confirmed seat count...');
+  const fs = require('fs');
+  const path = require('path');
+  const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8')); } catch { return null; } };
+  const venues = read('venue-info.json')?.venues;
+  if (!venues) { info('[oob-capacity-gap] venue-info.json not found, skipped'); return; }
+  const { oobCapacityGaps } = require('./lib/oob-capacity-gaps');
+  const gaps = oobCapacityGaps(shows, venues, read('venue-rooms.json')?.rooms || {}, read('audit/venue-info-disagreements.json')?.disputes || {});
+  if (gaps.length === 0) { ok('Every small Off-Broadway venue has a confirmed seat count'); return; }
+  warn(`[oob-capacity-gap] ${gaps.length} Off-Broadway venue(s) a model put under 100 seats have no confirmed count, so no Off-Off-Broadway label (add to data/venue-rooms.json from the venue's own page): ${gaps.map((g) => `${g.venue} (${g.suggested.join('/')}, ${g.shows} show${g.shows === 1 ? '' : 's'})`).join(', ')}`);
+}
+
 // BRO-7917: the iOS reminder and Stats use each show's runtime. Advisory
 // (warn-level, rule 19) count of live shows that have none.
 function validateLiveRuntimeCoverage(shows) {
@@ -5889,6 +5905,7 @@ function runValidation() {
   validateRuntimeFormats(shows);
   validateLiveRuntimeCoverage(shows);
   validateLongRuntimes(shows);
+  validateOobCapacityGaps(shows);
   validateHubOpenRuns(shows);
   console.log('');
   validateCreativeTeamDuplicateNames(shows);

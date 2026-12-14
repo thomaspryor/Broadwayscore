@@ -19541,7 +19541,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-14T11:20:27.599Z",
+      "lastSeen": "2026-12-14T13:38:11.189Z",
       "lastNotifiedAt": "2026-12-14T10:03:20.645Z",
       "lastSurfacedAt": null,
       "notifyCount": 104,
@@ -19575,7 +19575,7 @@
         "cinderella-lyric-hammersmith-off-west-end-2026",
         "matthew-bournes-cinderella-off-west-end-2026"
       ],
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -39992,7 +39992,7 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-13T05:42:55.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-14T12:42:19.125Z",
+      "lastSeen": "2026-12-14T14:22:53.639Z",
       "lastNotifiedAt": "2026-12-14T05:44:37.310Z",
       "lastSurfacedAt": "2026-12-14T05:44:37.310Z",
       "notifyCount": 27,
@@ -40000,7 +40000,7 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 6
+      "silentRefires": 9
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -53602,13 +53602,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-14T12:33:12.691Z",
+      "lastSeen": "2026-12-14T14:23:08.832Z",
       "lastNotifiedAt": "2026-12-14T02:58:06.377Z",
       "lastSurfacedAt": "2026-12-14T02:58:06.377Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 16
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -55532,12 +55532,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-05T01:47:46.924Z",
       "incidentOpenedAt": "2026-12-05T01:47:46.924Z",
-      "lastSeen": "2026-12-14T11:20:27.491Z",
+      "lastSeen": "2026-12-14T13:38:11.029Z",
       "lastNotifiedAt": "2026-12-14T11:20:27.491Z",
       "lastSurfacedAt": "2026-12-12T16:53:59.212Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-9245"
+      "linearIdentifier": "BRO-9245",
+      "silentRefires": 1
     },
     "press-night:preflight:kevin-off-broadway-2026:2026-12-05:pf24": {
       "status": "resolved",
@@ -59460,13 +59461,12 @@
       "title": "Review gap — \"Matthew Bourne's Cinderella\" missing 1 cited review(s)",
       "firstSeen": "2026-12-12T18:04:11.603Z",
       "incidentOpenedAt": "2026-12-12T18:04:11.603Z",
-      "lastSeen": "2026-12-13T20:46:02.870Z",
-      "lastNotifiedAt": "2026-12-13T14:17:02.766Z",
-      "lastSurfacedAt": "2026-12-13T14:17:02.766Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-14T13:38:11.067Z",
+      "lastNotifiedAt": "2026-12-14T13:38:11.067Z",
+      "lastSurfacedAt": "2026-12-14T13:38:11.067Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "express-retry-still-thin:sacrilegious-off-west-end-2026": {
       "status": "open",
@@ -59737,13 +59737,13 @@
       "title": "Placeholder synopsis on How to Write a Holiday",
       "firstSeen": "2026-12-14T00:10:21.455Z",
       "incidentOpenedAt": "2026-12-14T00:10:21.455Z",
-      "lastSeen": "2026-12-14T09:04:12.519Z",
+      "lastSeen": "2026-12-14T14:15:12.606Z",
       "lastNotifiedAt": "2026-12-14T00:10:21.455Z",
       "lastSurfacedAt": "2026-12-14T00:10:21.455Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page#1b9c708a3d": {
       "status": "open",
@@ -59848,7 +59848,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-6298": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-6298",
       "firstSeen": "2026-12-14T08:54:02.293Z",
@@ -59858,7 +59858,8 @@
       "lastSurfacedAt": "2026-12-14T08:54:02.293Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T14:11:15.085Z"
     },
     "land:land/bro-9172-show-score-alias": {
       "status": "resolved",
@@ -59873,6 +59874,72 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-14T12:33:12.587Z"
+    },
+    "land:land/bro-9294-newsletter-nyc-first": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9294-newsletter-nyc-first",
+      "firstSeen": "2026-12-14T13:21:07.541Z",
+      "incidentOpenedAt": "2026-12-14T13:21:07.541Z",
+      "lastSeen": "2026-12-14T13:21:07.541Z",
+      "lastNotifiedAt": "2026-12-14T13:21:07.541Z",
+      "lastSurfacedAt": "2026-12-14T13:21:07.541Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T13:50:01.154Z"
+    },
+    "land:land/bro-9301-board-stalls": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9301-board-stalls",
+      "firstSeen": "2026-12-14T14:03:47.896Z",
+      "incidentOpenedAt": "2026-12-14T14:03:47.896Z",
+      "lastSeen": "2026-12-14T14:03:47.896Z",
+      "lastNotifiedAt": "2026-12-14T14:03:47.896Z",
+      "lastSurfacedAt": "2026-12-14T14:03:47.896Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-empty-cast:bill-bailey-vaudevillean-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on bill-bailey-vaudevillean-off-west-end-2026",
+      "firstSeen": "2026-12-14T14:15:12.506Z",
+      "incidentOpenedAt": "2026-12-14T14:15:12.506Z",
+      "lastSeen": "2026-12-14T14:15:12.506Z",
+      "lastNotifiedAt": "2026-12-14T14:15:12.506Z",
+      "lastSurfacedAt": "2026-12-14T14:15:12.506Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-empty-cast:the-kings-ransom-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on the-kings-ransom-off-west-end-2026",
+      "firstSeen": "2026-12-14T14:15:12.538Z",
+      "incidentOpenedAt": "2026-12-14T14:15:12.538Z",
+      "lastSeen": "2026-12-14T14:15:12.538Z",
+      "lastNotifiedAt": "2026-12-14T14:15:12.538Z",
+      "lastSurfacedAt": "2026-12-14T14:15:12.538Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-empty-cast:how-to-write-a-holiday-regional-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on how-to-write-a-holiday-regional-2026",
+      "firstSeen": "2026-12-14T14:15:12.570Z",
+      "incidentOpenedAt": "2026-12-14T14:15:12.570Z",
+      "lastSeen": "2026-12-14T14:15:12.570Z",
+      "lastNotifiedAt": "2026-12-14T14:15:12.570Z",
+      "lastSurfacedAt": "2026-12-14T14:15:12.570Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

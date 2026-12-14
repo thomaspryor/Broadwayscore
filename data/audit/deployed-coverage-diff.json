@@ -1,57 +1,13 @@
 {
-  "generatedAt": "2026-12-14T11:22:22.622Z",
+  "generatedAt": "2026-12-14T13:40:13.776Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 402,
-  "clean": 400,
-  "defective": 2,
-  "byType": {
-    "missing-from-prod": 2,
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "the-unauthorized-hallmark-ish-parody-musical-tour-2026",
-      "title": "The Unauthorized Hallmark(ish) Parody Musical",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: buzznews"
-        }
-      ],
-      "missingFromProd": [
-        "buzznews"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-14T11:22:12.897Z"
-    },
-    {
-      "showId": "the-notebook-tour-2025",
-      "title": "The Notebook",
-      "openingDate": "2025-09-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: boston-globe"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 75.84 vs local 75.17 (Δ0.67)"
-        }
-      ],
-      "missingFromProd": [
-        "boston-globe"
-      ],
-      "localCount": 56,
-      "deployedCount": 55,
-      "firstDefectAt": "2026-12-14T11:22:12.897Z"
-    }
-  ],
+  "clean": 402,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
