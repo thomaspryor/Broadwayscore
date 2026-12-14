@@ -121,8 +121,10 @@ jobs:
           # blanket-sweep-audit-ok: data/audit/url-mismatch-suspects.json multi-writer diagnostic file, so it cannot be registered apiFallbackSafe; this step accepts losing only the last-resort Git Data API push fallback for its commit (BRO-4751)
           # blanket-sweep-audit-ok: data/audit/image-search-attempts.json multi-writer diagnostic file, so it cannot be registered apiFallbackSafe; this step accepts losing only the last-resort Git Data API push fallback for its commit (BRO-4751)
           ARGS=""
-          if [ -n "${INPUT_SHOW_ID}" ]; then
-            ARGS="--show=${INPUT_SHOW_ID}"
+          # BRO-9320: same normalized list as the archive step (no spaces/quotes).
+          SHOW_LIST=$(printf '%s' "${INPUT_SHOW_ID}" | tr -d '[:space:]"'"'"'' | sed -e 's/,,*/,/g' -e 's/^,//' -e 's/,$//')
+          if [ -n "${SHOW_LIST}" ]; then
+            ARGS="--show=${SHOW_LIST}"
           elif [ "${{ inputs.bad_images }}" == "true" ]; then
             ARGS="--bad-images"
           elif [ "${{ inputs.only_missing }}" == "true" ] || [ "${{ github.event_name }}" == "schedule" ]; then
@@ -174,10 +176,11 @@ jobs:
 
       # BRO-9320: scoped to show_id. Unscoped, a one-show force_redownload
       # dispatch re-archived every show (~1h) and, under always(), kept running
-      # after a cancel, holding the concurrency group. success() || failure()
-      # still archives after a failed fetch but stops on cancel.
+      # after a cancel, holding the concurrency group. Scoped, a cancelled
+      # one-show run archives only that show. always() stays: the commit steps
+      # below run after a cancel too, and must not publish raw CDN URLs.
       - name: Archive images locally
-        if: (success() || failure()) && env.POSTERS_ONLY != 'true'
+        if: always() && env.POSTERS_ONLY != 'true'
         env:
           INPUT_SHOW_ID: ${{ inputs.show_id }}
           INPUT_BAD_IMAGES: ${{ inputs.bad_images }}
@@ -188,8 +191,9 @@ jobs:
           if [ "${INPUT_BAD_IMAGES}" == "true" ] || [ "${INPUT_FORCE_REDOWNLOAD}" == "true" ]; then
             ARCHIVE_ARGS+=("--force")
           fi
-          if [ -n "${INPUT_SHOW_ID}" ]; then
-            ARCHIVE_ARGS+=("--show=${INPUT_SHOW_ID}")
+          SHOW_LIST=$(printf '%s' "${INPUT_SHOW_ID}" | tr -d '[:space:]"'"'"'' | sed -e 's/,,*/,/g' -e 's/^,//' -e 's/,$//')
+          if [ -n "${SHOW_LIST}" ]; then
+            ARCHIVE_ARGS+=("--show=${SHOW_LIST}")
           fi
           node scripts/archive-show-images.js "${ARCHIVE_ARGS[@]}"
 
