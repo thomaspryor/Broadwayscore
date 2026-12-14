@@ -748,7 +748,7 @@ async function main() {
   // daily run (--gaps --queue --max-shows=1) does not drop the rest of a queue burst.
   // Shows finished earlier in this 48h batch are skipped in the loop below; drop them first in --gaps mode so
   // they do not take the run's only slot (same expiry rule as the progress load below).
-  if (GAPS) {
+  if (GAPS && !OUT_PATH) {
     try {
       const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
       const anchor = p.startedAt || p.lastRunAt;
@@ -955,7 +955,13 @@ async function main() {
 
       // Second researcher on gap shows (owner 2026-12-14: as many sources as possible; wrong figures are caught by
       // the page check in the verified-only apply). Gemini fills only figures the first pass left empty.
-      if (gapSlugSet.has(slug) && process.env.GEMINI_API_KEY && needsSecondResearcher(analysis)) {
+      // Same limits the first pass is held to: run budget, weekly cap, and time (a Gemini call can take 3 min).
+      const secondPassRoom = runBudgetRemaining > 0.25 && weeklySpend < WEEKLY_SPEND_CAP
+        && (!timeBudget.enabled || timeBudget.remainingMs() > 240000);
+      if (gapSlugSet.has(slug) && process.env.GEMINI_API_KEY && needsSecondResearcher(analysis) && !secondPassRoom) {
+        console.log('    Gemini second pass skipped: run budget, weekly cap or time budget used up');
+      }
+      if (gapSlugSet.has(slug) && process.env.GEMINI_API_KEY && needsSecondResearcher(analysis) && secondPassRoom) {
         try {
           const second = await researchGapGemini(show);
           totalCost += second.cost;
@@ -1215,6 +1221,8 @@ async function main() {
 
       // Stage data files only
       execSync('git add data/commercial-research-queue.json data/commercial-pending-review.json data/deep-research-progress.json data/deep-research-cost-log.json data/commercial-research-spend.json', gitOpts);
+      // Gap try stamps: without them the next run re-researches the same gap shows (BRO-9171).
+      if (fs.existsSync(GAP_TRIES_PATH)) execSync(`git add ${JSON.stringify(path.relative(cwd, GAP_TRIES_PATH))}`, gitOpts);
 
       const msg = `data: Deep research batch — ${researchedCount} shows, $${totalCost.toFixed(2)} spent`;
       require('./lib/git-commit-safe').gitCommit(msg, { ...gitOpts, allowEmpty: true });

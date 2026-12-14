@@ -423,6 +423,12 @@ async function main() {
         skipped++;
         continue;
       }
+      if (outcome.drop && outcome.drop.length) {
+        // The confirmed figure applies; the unconfirmed one is left out of the record (an existing value stays).
+        console.log(`  ✂️  "${showId}" — applying the confirmed figure only; dropped ${outcome.drop.join(', ')} (${outcome.reason})`);
+        row = { ...row };
+        for (const f of outcome.drop) { delete row[f]; delete row[`${f}Source`]; }
+      }
     }
     // A cited page that could not be FETCHED (network, credentials, 4xx/5xx) is not "the page does not confirm
     // the figure": leave the entry pending for a few runs instead of downgrading a figure nobody checked.
