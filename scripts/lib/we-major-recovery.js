@@ -377,6 +377,52 @@ function guardianWindows(show) {
   }
   return out;
 }
+/**
+ * One Guardian/Observer search pass over rows (pure apart from the injected `search`/`wait`).
+ * search(show, window, q) resolves {status, results}. A 429 is retried once after a pause (a
+ * per-second burst); a second 429 means the key's daily quota is spent: the pass stops and every
+ * row not searched counts as failed, and its season is withheld from the marker however small
+ * its share (Dec 14: 72 lookups 429'd in one pass). Returns {out, tally, asked, failed, ok,
+ * quotaSpent, blockedSeasons}.
+ */
+async function guardianPass({ rows, shows, slot, search, wait = async () => {}, log = () => {} }) {
+  const out = [], tally = {}, blockedSeasons = new Set();
+  let asked = 0, failed = 0, ok = 0, quotaSpent = false;
+  for (const r of rows) {
+    const s = shows.get(r.id);
+    if (!s || !s.openingDate) continue;
+    asked++;
+    const q = guardianQueryTitle(s.title);
+    if (quotaSpent || !q) { failed++; tallyLookup(tally, r.season, true); if (quotaSpent) blockedSeasons.add(r.season); continue; }
+    for (const pr of Array.isArray(s.priorRuns) ? s.priorRuns : []) if (pr && pr.inheritReviews !== false && pr.openingDate && !pr.venue) log(`${r.id}: prior run ${pr.openingDate} has no venue; not searched`);
+    const posts = [];
+    let rowFailed = false;
+    for (const w of guardianWindows(s)) {
+      let res;
+      try {
+        res = await search(s, w, q);
+        if (res.status === 429) { await wait(5000); res = await search(s, w, q); }
+      } catch (e) { rowFailed = true; log(`${r.id}: ${e.message}`); await wait(1100); continue; }
+      if (res.status === 429) { quotaSpent = true; rowFailed = true; blockedSeasons.add(r.season); log(`::warning::${slot.toUpperCase()}: Guardian API quota spent (HTTP 429 twice) at ${r.id}; rows not yet searched stay unsearched and their seasons unmarked. Re-run after the quota resets.`); break; }
+      if (res.status !== 200) { rowFailed = true; log(`${r.id}: HTTP ${res.status}`); }
+      else posts.push(...matchGuardianResults(s, res.results || [], slot, w));
+      await wait(1100); // developer keys allow 1 call a second
+    }
+    if (rowFailed) failed++; else ok++;
+    tallyLookup(tally, r.season, rowFailed);
+    const seen = new Set();
+    const uniq = posts.filter(p => !seen.has(p.url) && seen.add(p.url));
+    if (uniq.length) out.push({ showId: r.id, slot, posts: uniq });
+  }
+  return { out, tally, asked, failed, ok, quotaSpent, blockedSeasons };
+}
+/** coveredSeasonMarker minus seasons a pass could not finish (quota spent mid-season). */
+function passMarker(source, from, to, tally, blockedSeasons) {
+  const m = coveredSeasonMarker(source, from, to, tally);
+  if (!m) return null;
+  const seasons = m.seasons.filter(x => !(blockedSeasons && blockedSeasons.has(x)));
+  return seasons.length ? { ...m, seasons } : null;
+}
 /** Count one lookup for `season` into `tally`. */
 function tallyLookup(tally, season, failed) {
   const t = (tally[season] = tally[season] || { asked: 0, failed: 0 });
@@ -546,5 +592,5 @@ module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
   norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
-  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, guardianQueryTitle, guardianWindows, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
+  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, guardianQueryTitle, guardianWindows, guardianPass, passMarker, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
 };

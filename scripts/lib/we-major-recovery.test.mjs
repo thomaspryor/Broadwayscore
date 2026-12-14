@@ -254,3 +254,29 @@ test('Guardian search: punctuated titles become a plain phrase, and a declared f
   assert.equal(lib.matchGuardianResults(s, [r], 'guardian', w[1]).length, 1, 'found in the first-run window, naming the first house');
   assert.equal(lib.guardianWindows({ ...s, priorRuns: [{ ...s.priorRuns[0], inheritReviews: false }] }).length, 1);
 });
+
+test('guardianPass: a spent quota stops the pass, counts unsearched rows, and withholds their seasons however few (BRO-9311)', async () => {
+  const mk = (id, season) => ({ id, season, missing: ['guardian'] });
+  const rows = [...Array.from({ length: 30 }, (_, i) => mk(`a${i}`, '2020-2021')), mk('b0', '2021-2022'), mk('c0', '2022-2023')];
+  const shows = new Map(rows.map(r => [r.id, show({ id: r.id, title: `Show ${r.id}`, openingDate: '2021-01-10' })]));
+  let calls = 0;
+  // 31 calls succeed, then the quota is gone: row 32 (season 2022-23) is the only one not searched.
+  const search = async () => (++calls > 31 ? { status: 429 } : { status: 200, results: [] });
+  const p = await lib.guardianPass({ rows, shows, slot: 'guardian', search });
+  assert.equal(p.quotaSpent, true);
+  assert.equal(p.asked, 32); assert.equal(p.failed, 1); assert.equal(p.ok, 31);
+  assert.deepEqual(lib.passMarker('guardian', 2020, 2022, p.tally, p.blockedSeasons).seasons, ['2020-2021', '2021-2022']);
+  // Quota gone at row 30 of a 30-row season: 1 of 30 unsearched (3%, under the 5% tolerance) still blocks it.
+  calls = 0;
+  const p2 = await lib.guardianPass({ rows, shows, slot: 'guardian', search: async () => (++calls > 29 ? { status: 429 } : { status: 200, results: [] }) });
+  assert.deepEqual(lib.passMarker('guardian', 2020, 2022, p2.tally, p2.blockedSeasons), null);
+  // A single burst 429 is retried and the pass carries on.
+  calls = 0;
+  const p3 = await lib.guardianPass({ rows, shows, slot: 'guardian', search: async () => (++calls === 3 ? { status: 429 } : { status: 200, results: [] }) });
+  assert.equal(p3.quotaSpent, false); assert.equal(p3.failed, 0);
+  // A punctuated title is searched as a plain phrase; a punctuation-only title is a failed lookup, never q="".
+  const seen = [];
+  const odd = new Map([['x', show({ id: 'x', title: '2:22 A Ghost Story', openingDate: '2021-08-03' })], ['y', show({ id: 'y', title: '?!', openingDate: '2021-08-03' })]]);
+  const p4 = await lib.guardianPass({ rows: [mk('x', '2021-2022'), mk('y', '2021-2022')], shows: odd, slot: 'guardian', search: async (s, w, q) => { seen.push(q); return { status: 200, results: [] }; } });
+  assert.deepEqual(seen, ['2 22 A Ghost Story']); assert.equal(p4.failed, 1);
+});
