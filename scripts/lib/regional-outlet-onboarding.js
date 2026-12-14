@@ -179,7 +179,8 @@ function siteNameFrom(samples) {
  */
 function buildEntry(domain, ledgerEntry, registry, name = null) {
   const { ALLOWED_OUTLET_REGIONS } = require('./outlet-registry-field-shape');
-  const base = domain.replace(/\.(com|org|net|news|co|us|blog|substack\.com)$/i, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+  const { foldDiacritics } = require('./title-match');
+  const base = foldDiacritics(domain).replace(/\.(com|org|net|news|co|us|blog|substack\.com)$/i, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
   let id = base || domain.replace(/[^a-z0-9]+/gi, '-');
   for (let n = 2; registry.outlets[id]; n++) id = `${base}-${n}`;
   const counts = {};
