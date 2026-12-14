@@ -86,7 +86,15 @@ test('a site split evenly across hubs gets no region', () => {
 });
 
 test('registering refuses a name or domain another outlet owns, and indexes the new aliases', () => {
-  const realReg = () => JSON.parse(require('node:fs').readFileSync(new URL('../../data/outlet-registry.json', import.meta.url)));
+  // A small fixture shaped like data/outlet-registry.json (tests never read live data, BRO-8107).
+  const realReg = () => ({
+    _meta: { lastUpdated: '2026-01-01T00:00:00.000Z' },
+    outlets: {
+      variety: { displayName: 'Variety', tier: 1, aliases: ['variety', 'variety magazine'], domain: 'variety.com' },
+      'pacific-sun': { displayName: 'Pacific Sun', tier: 3, aliases: ['pacificsun', 'pacific sun'], domain: 'pacificsun.com' },
+    },
+    _aliasIndex: { variety: 'variety', 'variety magazine': 'variety' },
+  });
   const l = R.foldAudit({ domains: {} }, audit([['sf-a', 'https://fakevariety.net/1'], ['sf-b', 'https://fakevariety.net/2']]), cityOf, NOW);
   let reg = realReg();
   const hijack = R.buildEntry('fakevariety.net', l.domains['fakevariety.net'], reg, 'Variety');
