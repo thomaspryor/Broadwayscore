@@ -107,8 +107,8 @@ function boxOfficeSection(y, w) {
 
 function trackSection(t) {
   const body = t.rows.map((r) => `<tr><td style="padding:7px 0;border-bottom:1px solid ${T.borderSubtle};color:${r.key === 'all' ? T.text : T.textMuted};font-size:14px;${r.key === 'all' ? 'font-weight:600;' : ''}">${esc(r.label)}</td><td align="right" style="padding:7px 8px;border-bottom:1px solid ${T.borderSubtle};color:${T.textMuted};font-size:13px;white-space:nowrap">${r.recouped} of ${r.total}</td><td width="110" style="padding:7px 0;border-bottom:1px solid ${T.borderSubtle}"><table cellpadding="0" cellspacing="0" width="110"><tr><td style="color:${T.text};font-size:14px;font-weight:700;width:40px">${r.pct}%</td><td><div style="width:64px;height:6px;background:${T.surfaceOverlay};border-radius:3px"><div style="width:${Math.max(3, r.pct)}%;height:6px;background:${T.brand};border-radius:3px"></div></div></td></tr></table></td></tr>`).join('');
-  const span = t.through > t.since ? `${t.since} and ${t.through}` : String(t.since);
-  return section('How often shows pay back', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Broadway shows that opened between ${esc(span)} and have since closed, where the outcome is known. Share that paid back their investors.</div><table width="100%" cellpadding="0" cellspacing="0">${body}</table>`);
+  const span = t.through > t.since ? `between ${t.since} and ${t.through}` : `in ${t.since}`;
+  return section('How often shows pay back', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Broadway shows that opened ${esc(span)} and have since closed, where the outcome is known. Share that paid back their investors.</div><table width="100%" cellpadding="0" cellspacing="0">${body}</table>`);
 }
 
 function closingRow(c) {
@@ -167,4 +167,4 @@ ${parts.join('\n')}
   return applyUtm(html, { source: 'money-list', medium: 'email', campaign: campaign || `money-monthly-${issue.window.monthKey}`, listLink: true });
 }
 
-module.exports = { seasonTiles, renderHtml };
+module.exports = { seasonTiles, trackSection, renderHtml };

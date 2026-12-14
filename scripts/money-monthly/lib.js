@@ -220,7 +220,7 @@ function sumPeriod(weeks, keys) {
     for (const [slug, v] of Object.entries(weeks[k] || {})) {
       if (!v || typeof v.gross !== 'number') continue;
       o.gross += v.gross; o.showWeeks++;
-      if (Number.isFinite(v.attendance)) {
+      if (Number.isFinite(v.attendance) && v.attendance > 0) {
         o.pricedGross += v.gross; o.attendance += v.attendance;
         if (Number.isFinite(v.seatsOffered) && v.seatsOffered > 0) { o.fillAttendance += v.attendance; o.seats += v.seatsOffered; }
       }
@@ -477,7 +477,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   estimates.sort((a, b) => b.pct - a.pct);
   const scoreboard = board.total >= 3 ? board : null;
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, lastWeek: box.lastWeek } : null;
-  const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => bySlug.get(slug) || null) : null;
+  const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; }) : null;
 
   const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
   const sections = {

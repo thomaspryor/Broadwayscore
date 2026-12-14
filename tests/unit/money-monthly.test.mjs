@@ -530,3 +530,27 @@ test('BRO-9171 review fix: a tagged revival counts as a revival in the track rec
   const rev = t.rows.find((r) => /Revival/.test(r.label));
   assert.ok(rev && rev.total === 12, `revivals counted from the tag: ${JSON.stringify(t.rows)}`);
 });
+
+test('BRO-9171 review fixes (Gemini): off-Broadway never named, zero attendance never prices a ticket, one-year track span reads right', () => {
+  const wk = (gross, attendance, seats) => ({ gross, attendance, seatsOffered: seats, performances: 8 });
+  const weeks = {
+    '2025-10-05': { stay: wk(1000, 10, 20), ob: wk(300, 3, 6) },
+    '2026-10-04': { stay: wk(1000, 10, 20), zero: wk(900, 0, 20), tourish: wk(700, 7, 14) },
+  };
+  const shows = [
+    show({ slug: 'stay', title: 'Stay' }),
+    show({ slug: 'ob', title: 'Off B', category: 'off-broadway', status: 'closed', closingDate: '2026-01-01' }),
+    show({ slug: 'zero', title: 'Zero' }),
+    show({ slug: 'tourish', title: 'Tour', type: 'tour', openingDate: '2026-04-01' }),
+  ];
+  const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
+  assert.equal(y.departures.count, 0, 'an off-Broadway show is never "closed since last year"');
+  assert.equal(y.arrivals.count, 0, 'a tour is never "new since last year"');
+  assert.equal(Math.round(y.price.now), 100, 'a week with zero attendance is left out of the average ticket');
+  const { trackSection } = require('../../scripts/money-monthly/render.js');
+  const one = trackSection({ since: 2024, through: 2024, rows: [{ key: 'all', label: 'All shows', recouped: 1, total: 4, pct: 25 }] });
+  assert.match(one, /opened in 2024 and have since closed/);
+  assert.doesNotMatch(one, /between 2024 and have/);
+  const two = trackSection({ since: 2010, through: 2026, rows: [] });
+  assert.match(two, /opened between 2010 and 2026 and have/);
+});
