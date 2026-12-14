@@ -11,6 +11,8 @@ const NOTABILITY_THRESHOLDS = {
   minCuratedAudience: 250,
   minKnownPropertyReviews: 4,
   minKnownPropertyScore: 80,
+  minAcclaimedReviews: 10,
+  minAcclaimedScore: 83,
   cap: 8,
 };
 
@@ -31,6 +33,14 @@ function isAcclaimedKnownPropertyRevival(s) {
     && (s.criticScore ?? 0) >= NOTABILITY_THRESHOLDS.minKnownPropertyScore;
 }
 
+function isCriticallyAcclaimed(s) {
+  if (s.homepageExclude) return false;
+  if (s.status !== 'open' && s.status !== 'previews') return false;
+  if (s.type === 'opera') return false;
+  return s.reviewCount >= NOTABILITY_THRESHOLDS.minAcclaimedReviews
+    && (s.criticScore ?? 0) >= NOTABILITY_THRESHOLDS.minAcclaimedScore;
+}
+
 function isHomepageNotable(s) {
   if (s.homepageExclude) return false;
   if (s.homepageInclude) return true;
@@ -40,7 +50,8 @@ function isHomepageNotable(s) {
   if (s.reviewCount >= NOTABILITY_THRESHOLDS.minReviews) return true;
   if (isKnownProperty(s) && s.curatedAudience >= NOTABILITY_THRESHOLDS.minCuratedAudience) return true;
   if (isAcclaimedKnownPropertyRevival(s)) return true;
+  if (isCriticallyAcclaimed(s)) return true;
   return false;
 }
 
-module.exports = { NOTABILITY_THRESHOLDS, isHomepageNotable, isAcclaimedKnownPropertyRevival };
+module.exports = { NOTABILITY_THRESHOLDS, isHomepageNotable, isAcclaimedKnownPropertyRevival, isCriticallyAcclaimed };
