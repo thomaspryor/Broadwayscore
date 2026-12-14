@@ -41,6 +41,7 @@ on:
       - 'scripts/bww-regional-coverage.js'
       - 'scripts/bww-regional-add-plan.js'
       - 'scripts/competitor-watch.js'
+      - 'scripts/email-traffic-report.js' # BRO-9305: competitor-watch-weekly.test.mjs reads it
       - 'src/**'
       - 'data/city-hubs.json' # BRO-6833: city-hub-wiring.test.ts
       - 'tests/**'
