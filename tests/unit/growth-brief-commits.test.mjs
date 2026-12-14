@@ -73,3 +73,12 @@ test('API reads a busy path past 500 commits and warns when a path hits the page
   assert.ok(warns.some((m) => /public/.test(m) && /cap/i.test(m)), `expected a page-cap warning naming public, got ${JSON.stringify(warns)}`);
   assert.ok(!warns.some((m) => /scripts/.test(m) && /cap/i.test(m)), 'scripts finished under the cap and must not warn');
 });
+
+test('API keeps the other paths when one path throws (timeout, bad JSON)', async () => {
+  const out = await withApi(async (u) => {
+    if (u.includes('path=src&')) throw new Error('timeout');
+    if (u.includes('path=scripts&')) return { ok: true, json: async () => [row('k1', 'Dev', '2026-11-24T00:00:00Z', 'kept')] };
+    return { ok: true, json: async () => [] };
+  }, () => recentCommitsFromApi(win));
+  assert.deepEqual(out.map((c) => c.subject), ['kept']);
+});
