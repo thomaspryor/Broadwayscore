@@ -30,4 +30,7 @@ test('initials keep their capitals; surname-first names greet the first name', (
   assert.equal(greeting('Mosley, Ann'), 'Hi Ann,');
   assert.equal(greeting('AL GREEN'), 'Hi Al,');
   assert.equal(greeting('Smith, J.'), 'Hi there,');
+  assert.equal(greeting('Ann Lee, PhD'), 'Hi Ann,');
+  assert.equal(greeting('John Smith, Jr.'), 'Hi John,');
+  assert.equal(greeting('LY Nguyen'), 'Hi LY,');
 });
