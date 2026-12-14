@@ -66,3 +66,28 @@ test('the Done gate in linear-brain.js calls it', async () => {
   const ses = fs.readFileSync(new URL('../linear-session.js', import.meta.url), 'utf8');
   assert.match(ses, /require\('\.\/lib\/follow-ups-line\.js'\)\.evaluateFollowUps/);
 });
+
+// BRO-9347: every close template a worker copies must carry the line at the start of a
+// line (a literal \n before it), or a verbatim copy is refused from BLOCK_FROM. The first
+// version appended " + FOLLOW-UPS: none" inline, which LINE_RE never matches.
+test('close templates put FOLLOW-UPS on its own line and pass the gate', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const files = [
+    ...readdirSync('docs/cloud-routines').filter(f => f.endsWith('.md')).map(f => `docs/cloud-routines/${f}`),
+    'cloud-memory/linear-board-workflow.md', 'scripts/cloud-worker-pick.js',
+  ];
+  let checked = 0;
+  for (const f of files) {
+    for (const line of readFileSync(f, 'utf8').split('\n')) {
+      if (!/--state Done --comment/.test(line)) continue;
+      checked++;
+      const m = line.match(/\\n(?:\\n)?FOLLOW-UPS: (none|BRO-\d+)/);
+      assert.ok(m, `${f}: close template lacks a "\\nFOLLOW-UPS: none" line: ${line.slice(0, 160)}`);
+      const filled = `Outcome: fixed.\nPR-EVIDENCE: merged deployed checked (https://x/commit/abc)\n\nFOLLOW-UPS: ${m[1]}`;
+      assert.equal(evaluateFollowUps({ commentText: filled }, after).ok, true, f);
+    }
+  }
+  assert.ok(checked >= 9, `expected at least 9 close templates, found ${checked}`);
+  // The inline form the first draft used is refused.
+  assert.equal(evaluateFollowUps({ commentText: 'Did X. + PR-EVIDENCE: y + FOLLOW-UPS: none' }, after).ok, false);
+});

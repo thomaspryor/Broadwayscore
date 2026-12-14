@@ -28,7 +28,7 @@ After the land, `node scripts/enrich-olivier-awards.js --dry-run | tail -20` sho
 ## 4. Close
 
 Remove the worktree once landed: `git worktree remove --force .claude/worktrees/annual-olivier`.
-Comment the Outcome (what you checked, the output) and set the card Done with `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>"`. 
+Comment the Outcome (what you checked, the output) and set the card Done with `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>\n\nFOLLOW-UPS: none"` (or `FOLLOW-UPS: BRO-123` naming the card you filed for each leftover)`. 
 ## 5. Reply
 
 One line: `WORKER RESULT: annual annual-olivier-winners <done|paused|failed: reason>`.

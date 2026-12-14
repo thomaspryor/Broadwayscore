@@ -1017,7 +1017,7 @@ function renderWriteBackLeak(now = Date.now()) {
     lines.push(`  • ${l.identifier} "${String(l.title).slice(0, 56)}" — done ${l.ageHours}h ago, still ${l.stateName}`);
   }
   if (leak.length > 8) lines.push(`  …and ${leak.length - 8} more`);
-  lines.push('  close one: node scripts/linear-brain.js update <BRO-N> --state Done   (needs PR-EVIDENCE or a VERIFY: line)');
+  lines.push('  close one: node scripts/linear-brain.js update <BRO-N> --state Done   (needs PR-EVIDENCE or a VERIFY: line, and a FOLLOW-UPS: none | BRO-N line)');
   return lines.join('\n');
 }
 

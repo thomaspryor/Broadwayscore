@@ -132,7 +132,7 @@ For each card:
    VERIFY, grep the code it names). Already fixed: close it with a check the
    Done gate re-runs on fresh main, either the card's own acceptance command
    or a test that proves it:
-   `node scripts/linear-brain.js update <id> --state Done --comment "Already fixed on main: <evidence>` + a blank line + `VERIFY: <node --test command>"`
+   `node scripts/linear-brain.js update <id> --state Done --comment "Already fixed on main: <evidence>` + `\n\nVERIFY: <node --test command>\n\nFOLLOW-UPS: none"`
    (or `PR-EVIDENCE: merged deployed checked (<commit url>)` when you have the
    commit). A refusal saying the command did not pass means it is NOT fixed:
    work it. Obsolete: cancel with a reason. Then move on.
@@ -181,7 +181,7 @@ For each card:
    unknown or the Codex runner is live, and always exits 0. It never stops or
    delays closing the card: do not wait on it here, and ignore its failures
    (section 3 lets it finish so it can save the Codex login). VERIFY passes:
-   `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>"`.
+   `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>\n\nFOLLOW-UPS: none"` (or `FOLLOW-UPS: BRO-123, BRO-456` naming the cards you filed for leftovers)`.
    Otherwise `node scripts/linear-session.js report --issue=<id> --status=paused --summary="<what is left and why>"`
    (with `RECHECK-AFTER: YYYY-MM-DD` and a safe recheck command when the
    result is only observable later).

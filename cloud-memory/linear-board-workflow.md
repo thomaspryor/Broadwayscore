@@ -20,7 +20,7 @@ Keep the BRO-N from that output; it is the session's card (there is no "list In 
 **During:** new discoveries get their own issue (`linear-brain.js create ... --park`), batched, only if not fixable now. `linear-brain.js find "<phrase>"` returns the first open issue matching a title/body phrase (dedup check before filing).
 
 **Session end:**
-- Outcome + Key Files as a comment, then close: `node scripts/linear-brain.js update BRO-N --state Done --comment "<Outcome>\nPR-EVIDENCE: merged deployed checked (<commit or PR URL>)"`.
+- Outcome + Key Files as a comment, then close: `node scripts/linear-brain.js update BRO-N --state Done --comment "<Outcome>\nPR-EVIDENCE: merged deployed checked (<commit or PR URL>)\nFOLLOW-UPS: none | BRO-N, ..."`. From 2026-12-21 the Done gate refuses a close without the FOLLOW-UPS line (each leftover filed as its own card).
 - Claimed issue: `node scripts/linear-session.js report --issue=BRO-N --status=done --summary="..." --key-files="a,b" --verification="..."`.
 - Pause / RECHECK-AFTER: Linear has no Paused state. `linear-session.js report --issue=BRO-N --status=paused --summary="RECHECK-AFTER: YYYY-MM-DD ..."` (sets Backlog), or `linear-brain.js update BRO-N --state Backlog --comment "..."`.
 - Done is gated (exit 5) without `PR-EVIDENCE:` or a safe-form `VERIFY:` / `## Acceptance criteria` command. A refused update is not a close-out; the Stop hook (NOWRAPUP) checks for a successful one after the last work.

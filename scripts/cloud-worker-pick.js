@@ -393,7 +393,7 @@ const APP_REPO_INSTRUCTIONS = (id) => [
   "Run the card's VERIFY and the already-fixed check of step 3 inside that checkout (a check like npx tsc passes in Broadwayscore and proves nothing about the app).",
   "Then read the app repo's CLAUDE.md and follow it: main branch only, its four test steps before every commit (typecheck, lint + lint:design, npm test, expo export), push main, wait for its ci.yml run, then ship as its rule 1b says.",
   `Put ${id} in the app commit message (the Done gate checks the commit names the card).`,
-  `Close with: node scripts/linear-brain.js update ${id} --state Done --comment "<Outcome>\n\nPR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/<sha>)". Skip step 6's Codex cross-check (it reads only Broadwayscore).`,
+  `Close with: node scripts/linear-brain.js update ${id} --state Done --comment "<Outcome>\n\nPR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/<sha>)\n\nFOLLOW-UPS: none" (or FOLLOW-UPS: BRO-123 naming the card filed for each leftover). Skip step 6's Codex cross-check (it reads only Broadwayscore).`,
   'A bad app commit is undone with git revert on the app main, pushed the same way.',
 ].join(' ');
 

@@ -63,7 +63,7 @@ Before planning any watch that runs while the owner sleeps (Berlin; US opening-n
 
 ## Closing a Linear issue from cloud
 
-- **Cite the landed commit:** `PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/Broadwayscore/commit/<sha>)`, sha from `git log origin/main` (land rebases). A prod URL alone is refused.
+- **Cite the landed commit:** `PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/Broadwayscore/commit/<sha>)`, sha from `git log origin/main` (land rebases). A prod URL alone is refused. Add a line `FOLLOW-UPS: none` (or `FOLLOW-UPS: BRO-123, BRO-456`, each leftover filed as its own card): the Done gate refuses a close without it from 2026-12-21.
 - **Live check without VERCEL_TOKEN:** `node scripts/check-prod-deploy.js <sha>` (one-shot; exit 0 live, 1 not yet, 2 unknown; `--wait`/`--json` still need the token; can't see a dashboard rollback).
 - **A card that needs the owner's call** starts with `DECISION NEEDED: <plain-English question>`, then options and your recommendation. That line emails the owner and stops workers taking the card; "needs owner approval" wording never reaches the owner. Whoever acts on the answer deletes it. Emailing the owner: `docs/owner-email-guidelines.md`. **Owner answered in chat? Record it:** `node scripts/record-owner-answer.js BRO-N --choice A|B|own --text "<words>"` (its own question only). Visual ask shipped another way: `--choice void`.
 - **Board status questions:** show the `node scripts/board-report.js --markdown` table, never hand-built categories. Read a card before saying it waits on the owner (BRO-6411).

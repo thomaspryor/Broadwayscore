@@ -29,7 +29,7 @@ If the source has not published yet, comment that on the card, pause it with `no
 ## 4. Close
 
 Nothing to land: the workflow already committed the data, and no worktree was made.
-Comment the Outcome (what you checked, the output) and set the card Done with `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>"`. 
+Comment the Outcome (what you checked, the output) and set the card Done with `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>\n\nFOLLOW-UPS: none"` (or `FOLLOW-UPS: BRO-123` naming the card you filed for each leftover)`. 
 ## 5. Reply
 
 One line: `WORKER RESULT: annual annual-tony-winners <done|paused|failed: reason>`.
