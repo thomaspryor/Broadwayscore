@@ -18,8 +18,14 @@ function slugOf(url) {
 /** Pure: the id of the same-titled New York show an article belongs to, or null. */
 function siblingRunArticleOwner(show, articleUrl, publishDate, allShows) {
   if (!show || !articleUrl || !publishDate || !Array.isArray(allShows)) return null;
-  if (NYC_CATEGORIES.has(show.category) || !['regional', 'tour'].includes(show.category)) return null;
-  if (!NYC_SLUG_RE.test(slugOf(articleUrl))) return null;
+  // Regional only: a tour roundup legitimately says "Broadway" (Broadway in <city>, national tours).
+  if (show.category !== 'regional') return null;
+  const slug = slugOf(articleUrl);
+  if (!NYC_SLUG_RE.test(slug)) return null;
+  // A slug that names this staging's own theatre or city is its own roundup.
+  const flat = slug.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const place = String(show.venue || '').split(',').map((x) => x.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')).filter((x) => x.length >= 5);
+  if (place.some((x) => flat.includes(x))) return null;
   const pub = Date.parse(publishDate);
   if (!Number.isFinite(pub)) return null;
   const mine = normTitle(show.title);

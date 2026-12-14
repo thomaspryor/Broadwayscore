@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const { siblingRunArticleOwner } = require('../../scripts/lib/sibling-run-article-owner.js');
 
 const nyc = { id: 'a-christmas-carol-off-broadway-2026', title: 'A Christmas Carol', category: 'off-broadway', openingDate: '2026-12-03' };
-const cygnet = { id: 'a-christmas-carol-regional-2026', title: 'A Christmas Carol', category: 'regional', previewsStartDate: '2026-11-24' };
+const cygnet = { venue: 'Cygnet Theatre, San Diego, CA', id: 'a-christmas-carol-regional-2026', title: 'A Christmas Carol', category: 'regional', previewsStartDate: '2026-11-24' };
 const andyKarl = 'https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway';
 
 test('the Andy Karl New York roundup belongs to the Off-Broadway show, not Cygnet (the 2026-12-12 case)', () => {
@@ -26,6 +26,12 @@ test('no same-titled New York show: kept', () => {
 });
 test('two same-titled New York shows in the window: ownership unclear, kept', () => {
   assert.equal(siblingRunArticleOwner(cygnet, andyKarl, '2026-12-04', [nyc, { ...nyc, id: 'other', openingDate: '2026-12-10' }, cygnet]), null);
+});
+test('a slug naming the regional theatre is its own roundup', () => {
+  assert.equal(siblingRunArticleOwner(cygnet, 'https://www.broadwayworld.com/article/Review-Roundup-A-CHRISTMAS-CAROL-at-Cygnet-Theatre-Broadway-San-Diego', '2026-12-04', [nyc, cygnet]), null);
+});
+test('a tour show is never skipped on a Broadway slug', () => {
+  assert.equal(siblingRunArticleOwner({ ...cygnet, category: 'tour' }, andyKarl, '2026-12-04', [nyc]), null);
 });
 test('a missing publish date keeps the article', () => {
   assert.equal(siblingRunArticleOwner(cygnet, andyKarl, null, [nyc, cygnet]), null);
