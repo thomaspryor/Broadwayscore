@@ -11,6 +11,7 @@ import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { BestValueTable, type BestValueRow } from './BestValueTable';
 import { formatTicketPrice } from '@/lib/formatting';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export const metadata: Metadata = {
   title: 'Best Value Broadway Tickets - Cheapest Ways to See Shows',
@@ -168,7 +169,7 @@ function ValueShowCard({ show, discountData, cheapestPrice, index }: ValueShowCa
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-fg-muted">
-            <div className="text-3xl">🎭</div>
+            <div className="text-3xl"><TicketGlyph /></div>
           </div>
         )}
       </div>

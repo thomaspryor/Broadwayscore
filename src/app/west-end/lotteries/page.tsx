@@ -11,6 +11,7 @@ import { LotteryTable } from '@/components/SortableLotteryRushTables';
 import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { formatTicketPrice } from '@/lib/formatting';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export const metadata: Metadata = {
   title: { absolute: 'West End Lottery Tickets: Win Cheap London Theatre Tickets' },
@@ -104,7 +105,7 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-fg-muted">
-            <div className="text-3xl">🎭</div>
+            <div className="text-3xl"><TicketGlyph /></div>
           </div>
         )}
         <div className="absolute bottom-1.5 right-1.5 sm:hidden">

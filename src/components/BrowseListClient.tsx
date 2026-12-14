@@ -10,6 +10,7 @@ import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
+import TicketGlyph from '@/components/TicketGlyph';
 
 // Serialized show data passed from server component
 export interface BrowseShow {
@@ -374,7 +375,7 @@ export default function BrowseListClient({
         </div>
       ) : (
         <div className="card p-6 sm:p-8 text-center">
-          <div className="text-3xl sm:text-4xl mb-4">🎭</div>
+          <div className="text-3xl sm:text-4xl mb-4"><TicketGlyph /></div>
           <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Match</h2>
           <p className="text-gray-400 text-sm sm:text-base">
             Try adjusting your filters to see more shows.

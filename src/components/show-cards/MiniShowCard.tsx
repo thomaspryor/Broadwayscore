@@ -11,6 +11,7 @@ import { getMarketLabel, getTierMarket } from '@/lib/market-utils';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import HoverRateStars from '@/components/user/HoverRateStars';
 import type { ShowCardShow } from './types';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export interface MiniShowCardProps {
   show: ShowCardShow;
@@ -80,7 +81,7 @@ const MiniShowCard = memo(function MiniShowCard({ show, priority = false, eager 
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             fallback={
               <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-                <div className="text-2xl mb-1">🎭</div>
+                <div className="text-2xl mb-1"><TicketGlyph /></div>
                 {(show.status === 'previews' || show.status === 'upcoming') && (
                   <div className="text-[10px] text-fg-muted text-center font-medium">Images<br/>coming soon</div>
                 )}

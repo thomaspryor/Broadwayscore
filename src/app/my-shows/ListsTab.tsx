@@ -18,6 +18,7 @@ import { Modal, ShowSearchDropdown } from '@/components/show-cards';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { SITE_URL } from '@/lib/site-url';
 import { shareOrCopy } from '@/lib/share-link';
+import TicketGlyph from '@/components/TicketGlyph';
 
 interface ShowMap {
   [showId: string]: ShowLookup;
@@ -320,7 +321,7 @@ function ListRow({ list, showMap, onClick }: { list: UserList; showMap: ShowMap;
             {show.posterUrl ? (
               <img src={show.posterUrl} alt="" className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-fg-muted text-sm">🎭</div>
+              <div className="w-full h-full flex items-center justify-center text-fg-muted text-sm"><TicketGlyph /></div>
             )}
           </div>
         ))}
@@ -515,7 +516,7 @@ function ListDetailView({
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-12">
-          <div className="text-4xl mb-3">🎭</div>
+          <div className="text-4xl mb-3"><TicketGlyph /></div>
           <h3 className="text-lg font-bold text-white mb-1">No shows yet</h3>
           <p className="text-sm text-gray-400 mb-4">Add shows to start building this list.</p>
           <button
@@ -717,7 +718,7 @@ function ListItemContent({
         {show?.posterUrl ? (
           <img src={show.posterUrl} alt="" className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg">🎭</div>
+          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg"><TicketGlyph /></div>
         )}
       </div>
 

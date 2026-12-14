@@ -10,6 +10,7 @@ import { ToggleBar, StatGrid, OutletTierChip } from '@/components/show-cards';
 import Breadcrumb from '@/components/Breadcrumb';
 import { getReviewKey } from '../../../../../scripts/lib/review-list-key';
 import { nestQuotes } from '@/lib/nest-quotes';
+import TicketGlyph from '@/components/TicketGlyph';
 
 type SortMode = 'recent' | 'highest' | 'lowest';
 
@@ -38,7 +39,7 @@ function ReviewCard({ review, showYear, loading = 'lazy' }: { review: ProfileRev
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketGlyph /></span>
           </div>
         )}
       </Link>

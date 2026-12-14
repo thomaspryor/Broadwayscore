@@ -26,6 +26,7 @@ import { removeLocalShow } from '@/lib/local-watchlist';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
 import { TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
+import TicketGlyph from '@/components/TicketGlyph';
 
 const ShowPageWatchlistButton = dynamic(() => import('@/components/user/ShowPageWatchlistButton'), { ssr: false });
 const ratingEditorChunk = createLazyChunk(() => import('@/components/user/RatingEditor'));
@@ -244,7 +245,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
             sources={[show.posterUrl]}
             alt={show.title}
             sizes="(min-width: 640px) 128px, 96px"
-            fallback={<div className="w-full h-full flex items-center justify-center text-fg-muted text-3xl">🎭</div>}
+            fallback={<div className="w-full h-full flex items-center justify-center text-fg-muted text-3xl"><TicketGlyph /></div>}
             className="w-full h-full object-cover"
           />
         </div>

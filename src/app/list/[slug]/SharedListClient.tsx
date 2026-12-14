@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getSupabaseClient } from '@/lib/supabase';
 import { ScoreBadge } from '@/components/show-cards';
 import { getOptimizedImageUrl } from '@/lib/images';
+import TicketGlyph from '@/components/TicketGlyph';
 
 interface ListData {
   id: string;
@@ -248,7 +249,7 @@ export default function SharedListClient({ slug }: { slug: string }) {
         {/* List items */}
         {items.length === 0 ? (
           <div className="text-center py-16">
-            <div className="text-4xl mb-3">🎭</div>
+            <div className="text-4xl mb-3"><TicketGlyph /></div>
             <p className="text-sm text-gray-400">This list is empty.</p>
           </div>
         ) : (
@@ -322,7 +323,7 @@ function SharedListItem({
         {posterSrc ? (
           <img src={posterSrc} alt={title} className="w-full h-full object-cover" loading="lazy" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg">🎭</div>
+          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg"><TicketGlyph /></div>
         )}
       </div>
 

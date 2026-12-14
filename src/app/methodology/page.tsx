@@ -6,6 +6,7 @@ import { BuyMeACoffeeWidget } from '@/components/BuyMeACoffeeWidget';
 import { getLegendEntries } from '@/config/commercial';
 import { FIZZLE_MIN_RETURNED_PCT, WAIT_AND_SEE_MIN_RETURNED_PCT } from '../../../scripts/lib/commercial-designations';
 import { methodologyOutletList } from '@/lib/methodology-tiers';
+import TicketGlyph from '@/components/TicketGlyph';
 
 // Static OG image (API routes don't work with static export)
 const ogImageUrl = `${BASE_URL}/og/home.png`;
@@ -379,7 +380,7 @@ export default function MethodologyPage() {
 
             <div className="bg-surface-overlay rounded-lg p-4 border border-white/5">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-purple-400">🎭</span>
+                <span className="text-purple-400"><TicketGlyph /></span>
                 <span className="text-white font-medium">Mezzanine</span>
               </div>
               <p className="text-gray-300 text-sm">

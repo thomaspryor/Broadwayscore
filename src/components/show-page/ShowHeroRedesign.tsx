@@ -78,6 +78,7 @@ import { saveLocalRating } from '@/lib/local-ratings';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
 import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
+import TicketGlyph from '@/components/TicketGlyph';
 import { newPhotoId } from '@/lib/review-photo-model';
 import { featureFlags } from '@/config/feature-flags';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -649,7 +650,7 @@ function Inner({
                 className="w-full h-full object-cover"
                 fallback={
                   <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                    <span className="text-4xl text-fg-muted">🎭</span>
+                    <span className="text-4xl text-fg-muted"><TicketGlyph /></span>
                   </div>
                 }
               />

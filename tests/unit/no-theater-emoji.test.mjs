@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 const MASKS = '\u{1F3AD}';
 // Lower this as the remaining uses are replaced. Never raise it.
-const BASELINE = 72;
+const BASELINE = 0;
 const CLEAN_FILES = ['src/app/my-shows/MyShowsClient.tsx'];
 
 function walk(dir, out = []) {
@@ -26,6 +26,12 @@ test('cleaned files contain no theater masks emoji', () => {
 });
 
 test('theater masks emoji count under src/ never grows', () => {
-  const count = walk('src').reduce((n, f) => n + readFileSync(f, 'utf8').split(MASKS).length - 1, 0);
+  // Also count the escaped spellings (&#127917; / &#x1F3AD; / \u{1F3AD} / \uD83C\uDFAD): the footer's
+  // Off-West End card hid one as an HTML entity and the literal-only count missed it (BRO-9347).
+  const ESCAPED = /&#127917;|&#x0*1f3ad;|\\u\{0*1f3ad\}|\\ud83c\\udfad/gi;
+  const count = walk('src').reduce((n, f) => {
+    const text = readFileSync(f, 'utf8');
+    return n + text.split(MASKS).length - 1 + (text.match(ESCAPED) || []).length;
+  }, 0);
   assert.ok(count <= BASELINE, `Found ${count} uses of the banned theater masks emoji (baseline ${BASELINE}). Use an SVG icon instead.`);
 });

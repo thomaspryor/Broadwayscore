@@ -23,6 +23,7 @@ import { showFormatTitle } from '@/lib/show-format';
 import { getBrowseSlug } from '@/lib/browse-slugs';
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
 import { scoreGateArg } from '@/config/scoring';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export function generateStaticParams() {
   return getAllComparisonSlugs().map((shows) => ({ shows }));
@@ -369,7 +370,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                         ]}
                         alt={show.title}
                         className="w-full h-full object-cover"
-                        fallback={<div className="w-full h-full flex items-center justify-center bg-surface-overlay"><span className="text-2xl text-fg-muted">🎭</span></div>}
+                        fallback={<div className="w-full h-full flex items-center justify-center bg-surface-overlay"><span className="text-2xl text-fg-muted"><TicketGlyph /></span></div>}
                       />
                     </div>
                     <h2 className="font-bold text-white text-sm sm:text-base hover:text-brand transition-colors mb-1.5">

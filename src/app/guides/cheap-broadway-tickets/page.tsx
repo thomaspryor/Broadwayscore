@@ -8,6 +8,7 @@ import { ScoreBadge } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
 import { featureFlags } from '@/config/feature-flags';
 import Breadcrumb from '@/components/Breadcrumb';
+import TicketGlyph from '@/components/TicketGlyph';
 
 const currentYear = new Date().getFullYear();
 
@@ -611,7 +612,7 @@ export default function CheapBroadwayTicketsGuide() {
                         loading="lazy"
                         fallback={
                           <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                            <span className="text-2xl text-fg-muted">🎭</span>
+                            <span className="text-2xl text-fg-muted"><TicketGlyph /></span>
                           </div>
                         }
                       />

@@ -13,6 +13,7 @@ import { getScoreTier, ScoreBadge, StatusBadge, FormatPill, ProductionPill, Togg
 import type { ScoreTier } from '@/components/show-cards';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { safeReplaceState } from '@/lib/safe-replace-state';
+import TicketGlyph from '@/components/TicketGlyph';
 
 // Serialized show type — pre-computed by server component
 export interface NVPShow {
@@ -306,7 +307,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 will-change-transform"
                     fallback={
                       <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-                        <div className="text-2xl mb-0.5">🎭</div>
+                        <div className="text-2xl mb-0.5"><TicketGlyph /></div>
                         {(show.status === 'previews' || show.status === 'upcoming') && (
                           <div className="text-[9px] text-fg-muted text-center font-medium leading-tight">Images<br/>soon</div>
                         )}
@@ -395,7 +396,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
         </div>
       ) : (
         <div className="card p-8 text-center">
-          <div className="text-4xl mb-4">🎭</div>
+          <div className="text-4xl mb-4"><TicketGlyph /></div>
           <h2 className="text-xl font-bold text-white mb-2">No Shows Found</h2>
           <p className="text-gray-400">No NVP shows match your current filters.</p>
         </div>
@@ -413,7 +414,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
             {offBroadway.map((show) => (
               <div key={show.title} className="card p-4 flex items-center gap-4 opacity-70">
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-surface-overlay flex-shrink-0 flex items-center justify-center">
-                  <span className="text-3xl">🎭</span>
+                  <span className="text-3xl"><TicketGlyph /></span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-bold text-white text-lg truncate">{show.title}</h2>

@@ -222,6 +222,7 @@ Use these classes directly in `className`. Don't recreate their styling.
 | Custom card borders | `.card` or `.card-interactive` class |
 | Hardcoded hex in `style={{}}` | Tailwind classes from this guide |
 | Custom red/yellow/green | Domain tokens (score-skip, score-tepid, status-open) |
+| Theater masks emoji (🎭, `&#127917;`), owner ban | `TicketGlyph` from `@/components/TicketGlyph` (em-sized ticket outline; poster/empty-state fallback). Guard: `tests/unit/no-theater-emoji.test.mjs` (baseline 0, counts escaped spellings too; BRO-9175/9347) |
 
 ## Enforcement
 

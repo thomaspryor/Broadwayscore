@@ -11,6 +11,7 @@ import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { StandingRoomTable } from '@/components/SortableLotteryRushTables';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { formatTicketPrice } from '@/lib/formatting';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export const metadata: Metadata = {
   title: 'Broadway Standing Room Only (SRO) Tickets',
@@ -94,7 +95,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-fg-muted">
-            <div className="text-3xl">🎭</div>
+            <div className="text-3xl"><TicketGlyph /></div>
           </div>
         )}
       </div>

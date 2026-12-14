@@ -12,6 +12,7 @@ import { TrophyIcon } from '@/components/icons';
 import Breadcrumb from '@/components/Breadcrumb';
 import { catchEarlyImgError } from '@/lib/img-early-error';
 import { getInitials } from '@/lib/name-initials';
+import TicketGlyph from '@/components/TicketGlyph';
 
 type SortCol = 'date' | 'score';
 type SortDir = 'asc' | 'desc';
@@ -42,7 +43,7 @@ function ShowCard({ show, loading = 'lazy', tonyInfo }: { show: ActorProfile['sh
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketGlyph /></span>
           </div>
         )}
       </div>

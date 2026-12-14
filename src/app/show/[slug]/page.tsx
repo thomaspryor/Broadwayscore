@@ -78,6 +78,7 @@ import { getBrowseSlug } from '@/lib/browse-slugs';
 import HeroRankLine from '@/components/show-page/HeroRankLine';
 import { AwardsNavLink } from '@/components/AwardsNavLink';
 import { showFormatTitle, showFormatTextClass, showFormatPlural } from '@/lib/show-format';
+import TicketGlyph from '@/components/TicketGlyph';
 import { getTourSchedule, getTourScheduleSource, getTourNowNextForShow, getTourTicketLinks, getTourStopTickets } from '@/lib/data-tour-schedule';
 import { stopForReview, stopKey } from '@/lib/tour-schedule';
 import TourScheduleCard from '@/components/show-page/TourScheduleCard';
@@ -660,7 +661,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                   className="w-full h-full object-cover"
                   fallback={
                     <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                      <span className="text-4xl text-fg-muted">🎭</span>
+                      <span className="text-4xl text-fg-muted"><TicketGlyph /></span>
                     </div>
                   }
                 />
