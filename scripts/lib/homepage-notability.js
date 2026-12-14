@@ -15,6 +15,7 @@ const NOTABILITY_THRESHOLDS = {
   minAcclaimedScore: 83,
   maxAcclaimedPicks: 4,
   minBroadwayRevivalReviews: 10,
+  maxBroadwayRevivalPicks: 4,
   cap: 8,
 };
 

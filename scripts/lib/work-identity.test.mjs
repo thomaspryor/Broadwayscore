@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { workIdentity, differentWorks, writerSurnames, undistinguishableSibling, sameWorkFromText } = require('./work-identity.js');
+const { playedBroadway, workIdentity, differentWorks, writerSurnames, undistinguishableSibling, sameWorkFromText } = require('./work-identity.js');
 const { applyAddShow } = require('./add-show-action.js');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -114,4 +114,34 @@ test('live data: no audited different-work pair is still linked, and the Galileo
   assert.deepEqual(leaks, [], `audited different works the matcher still links: ${leaks.join(', ')}`);
   const m = byId['galileo-2026']; const r = byId['galileo-regional-2025'];
   if (m && r && (r.workKey || (r.creativeTeam || []).length)) assert.equal(differentWorks(m, r), true);
+});
+
+// BRO-9320 homepage Path E: "has this work played Broadway?" Fixtures, so a bot data
+// commit cannot move it.
+test('playedBroadway: a played Broadway run of the same work counts; announced runs and different works do not', () => {
+  const ob = { id: 'sa-ob', title: 'Spring Awakening', category: 'off-broadway', status: 'open', isRevival: true, type: 'musical' };
+  const bwClosed = { id: 'sa-bw', title: 'Spring Awakening', category: 'broadway', status: 'closed', type: 'musical' };
+  assert.equal(playedBroadway(ob, [ob, bwClosed]), true);
+  // Announced/upcoming Broadway runs have not played yet.
+  assert.equal(playedBroadway(ob, [ob, { ...bwClosed, status: 'announced' }]), false);
+  assert.equal(playedBroadway(ob, [ob, { ...bwClosed, status: 'upcoming' }]), false);
+  // Not Broadway at all.
+  assert.equal(playedBroadway(ob, [ob, { ...bwClosed, category: 'west-end' }]), false);
+  // A different work that shares the title (workKey says so).
+  assert.equal(playedBroadway(ob, [ob, { ...bwClosed, workKey: 'spring-awakening-other' }]), false);
+  // An explicit transfer link counts even when the title differs.
+  assert.equal(playedBroadway({ ...ob, title: 'Spring Awakening (Revival)', transferOf: 'sa-bw' }, [bwClosed]), true);
+  // Punctuation/case are ignored, as on the show page.
+  assert.equal(playedBroadway({ ...ob, title: 'spring awakening!' }, [bwClosed]), true);
+  assert.equal(playedBroadway(ob, []), false);
+});
+
+test('playedBroadway on real data: the Path E revivals match, the new play "The Heart" is irrelevant without isRevival', () => {
+  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'shows.json');
+  if (!fs.existsSync(file)) return;
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8')); const all = raw.shows || raw;
+  const byId = Object.fromEntries(all.map((x) => [x.id, x]));
+  for (const id of ['spring-awakening-off-broadway-2026', 'a-view-from-the-bridge-off-broadway-2026', 'seven-guitars-off-broadway-2026']) {
+    if (byId[id]) assert.equal(playedBroadway(byId[id], all), true, id);
+  }
 });

@@ -69,6 +69,8 @@ export const NOTABILITY_THRESHOLDS = {
    *  BRO-9320): a big title is news whatever its score, once the critics have
    *  turned out for it. */
   minBroadwayRevivalReviews: 10,
+  /** Most Path E shows protected at once (most-reviewed first). */
+  maxBroadwayRevivalPicks: 4,
   /** Cap on how many notable OB shows reach the homepage grid. */
   cap: 8,
 } as const;
