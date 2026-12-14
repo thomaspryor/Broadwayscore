@@ -60065,7 +60065,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T19:44:39.823Z",
+      "lastSeen": "2026-12-14T19:45:11.784Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60164,7 +60164,7 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
-      "lastSeen": "2026-12-14T19:44:39.855Z",
+      "lastSeen": "2026-12-14T19:45:11.817Z",
       "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
       "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
       "notifyCount": 1,
@@ -60240,7 +60240,7 @@
       "silentRefires": 2
     },
     "land:land/bro-9318-show-updates-v2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9318-show-updates-v2",
       "firstSeen": "2026-12-14T18:28:47.652Z",
@@ -60250,7 +60250,8 @@
       "lastSurfacedAt": "2026-12-14T18:28:47.652Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T19:45:11.664Z"
     },
     "land:land/bro-9315-email-settings-v2": {
       "status": "open",
