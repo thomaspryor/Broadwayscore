@@ -1583,7 +1583,7 @@ test('generatedDocFresh: true only when the generator says fresh; fails closed (
   fs.writeFileSync(path.join(dir, 'scripts', 'generate-workflow-dependencies.js'), '');
   assert.equal(generatedDocFresh(dir, { exec: () => {} }), true);
   assert.equal(generatedDocFresh(dir, { exec: () => { throw new Error('exit 1'); } }), false);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   // The real generator on this checkout's own tree answers fresh.
   assert.equal(generatedDocFresh(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')), true);
 });
