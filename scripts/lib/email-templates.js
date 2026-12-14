@@ -479,7 +479,10 @@ function openingSubjectForShow(show, market) {
   if (show.score == null || !Number.isFinite(show.score)) return `${title} is now open, and the critic reviews are in`;
   const score = Math.round(show.score);
   const n = show.reviewCount || 0;
-  const from = n > 0 ? ` from ${n} critic${n === 1 ? '' : 's'}` : '';
+  // A returning production's count includes reviews of its earlier run, so
+  // "from N critics" would overstate this run; leave the count out there.
+  const carried = Number.isInteger(show.newReviewCount) && show.newReviewCount < n;
+  const from = n > 0 && !carried ? ` from ${n} critic${n === 1 ? '' : 's'}` : '';
   const tier = getScoreTierId(score, market);
   const opensTo = {
     'must-see': 'raves',
@@ -502,7 +505,7 @@ function openingPreheader(shows) {
     return first.length > 150 ? `${first.slice(0, 147).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}...` : first;
   }
   return shows.length === 1
-    ? `What ${shows[0].reviewCount || 'the'} critics said, scored and summed up.`
+    ? `What ${(!(Number.isInteger(shows[0].newReviewCount) && shows[0].newReviewCount < shows[0].reviewCount) && shows[0].reviewCount) || 'the'} critics said, scored and summed up.`
     : shows.map((s) => `${s.showTitle}${s.score != null ? ` ${Math.round(s.score)}` : ''}`).join(', ');
 }
 

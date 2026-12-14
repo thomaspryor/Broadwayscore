@@ -24,18 +24,30 @@ const FUZZY_TARGETS = COMMON_DOMAINS.filter((d) => d.split('.')[0].length >= 5);
 // Known misspellings that edit distance alone would not catch, or that sit too
 // close to a real short domain.
 const DOMAIN_TYPOS = {
-  'aolo.com': 'aol.com', 'aol.co': 'aol.com', 'aoll.com': 'aol.com', 'aol.cm': 'aol.com',
-  'gmail.co': 'gmail.com', 'gmail.om': 'gmail.com', 'gmail.cm': 'gmail.com',
+  'aolo.com': 'aol.com', 'aoll.com': 'aol.com', 'aol.cm': 'aol.com',
+  'gmail.om': 'gmail.com', 'gmail.cm': 'gmail.com',
   'gmai.com': 'gmail.com', 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com',
   'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmal.com': 'gmail.com',
   'gmail.comm': 'gmail.com', 'gmailcom': 'gmail.com', 'g.mail.com': 'gmail.com',
-  'yahoo.co': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yhoo.com': 'yahoo.com',
-  'hotmail.co': 'hotmail.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com',
-  'outlook.co': 'outlook.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com',
-  'icloud.co': 'icloud.com', 'iclod.com': 'icloud.com', 'icoud.com': 'icloud.com', 'icould.com': 'icloud.com',
+  'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yhoo.com': 'yahoo.com',
+  'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com',
+  'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com',
+  'iclod.com': 'icloud.com', 'icoud.com': 'icloud.com', 'icould.com': 'icloud.com',
   'iclould.com': 'icloud.com', 'gmil.com': 'gmail.com', 'homail.com': 'hotmail.com',
   'yahoo.cm': 'yahoo.com', 'comcast.nt': 'comcast.net', 'verizon.nt': 'verizon.net', 'att.nt': 'att.net',
 };
+
+// .co is a real top-level domain, so these are only ever a hint, never fixed
+// on the list without the reader's say (someone could own that mailbox).
+const HINT_ONLY_TYPOS = {
+  'gmail.co': 'gmail.com', 'aol.co': 'aol.com', 'yahoo.co': 'yahoo.com',
+  'hotmail.co': 'hotmail.com', 'outlook.co': 'outlook.com', 'icloud.co': 'icloud.com',
+};
+
+// Provider names that run real mail domains in many countries (yahoo.ca,
+// hotmail.fr, outlook.de, live.co.uk): an exact provider name with another
+// ending is someone's real address, not a typo of the .com.
+const MULTI_COUNTRY_PROVIDERS = new Set(['yahoo', 'hotmail', 'outlook', 'live', 'msn', 'aol', 'ymail', 'rocketmail', 'btinternet', 'sky', 'gmx', 'mail', 'proton', 'protonmail']);
 
 // Top-level domains that do not exist and are one slip from .com / .net.
 const BAD_TLDS = { con: 'com', cmo: 'com', cpm: 'com', vom: 'com', xom: 'com', ocm: 'com', comm: 'com', coom: 'com', cim: 'com', ner: 'net', nte: 'net', nett: 'net' };
@@ -94,6 +106,8 @@ function likelyDomainFix(domain) {
   // Gmail and iCloud only exist at .com (gmail.fr, icloud.net are slips).
   const m = /^(gmail|icloud)\.[a-z.]+$/.exec(domain);
   if (m) return `${m[1]}.com`;
+  if (HINT_ONLY_TYPOS[domain]) return HINT_ONLY_TYPOS[domain];
+  if (MULTI_COUNTRY_PROVIDERS.has(domain.split('.')[0])) return null;
   let best = null;
   for (const target of FUZZY_TARGETS) {
     const dist = distance(domain, target);
@@ -107,7 +121,7 @@ function likelyDomainFix(domain) {
 /** "name@gmail.com" when the address looks mistyped, else null. For a hint only; never blocks. */
 function suggestEmailFix(email) {
   const p = split(email);
-  if (!p || !p.domain.includes('.') && !DOMAIN_TYPOS[p.domain]) return null;
+  if (!p || (!p.domain.includes('.') && !DOMAIN_TYPOS[p.domain])) return null;
   const fixed = likelyDomainFix(p.domain);
   return fixed ? `${p.local}@${fixed}` : null;
 }
@@ -129,4 +143,4 @@ function isFakeEmail(email) {
   return RESERVED_TLDS.has(tld);
 }
 
-module.exports = { suggestEmailFix, certainEmailFix, isFakeEmail, COMMON_DOMAINS, DOMAIN_TYPOS };
+module.exports = { suggestEmailFix, certainEmailFix, isFakeEmail, COMMON_DOMAINS, DOMAIN_TYPOS, HINT_ONLY_TYPOS };

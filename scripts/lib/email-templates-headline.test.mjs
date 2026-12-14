@@ -110,6 +110,9 @@ test('opening-night subjects lead with verdict and score, no em dash (BRO-9313)'
   // London Gold needs 85, so 83 there is strong, not raves.
   assert.match(buildBroadcastSubjectLine([{ showTitle: 'Monument', score: 83, reviewCount: 9 }], 'west-end'), /strong reviews/);
   for (const s of [one(83), one(48), buildBroadcastSubjectLine(mk(3), 'broadway')]) assert.doesNotMatch(s, /\u2014|—/);
+  // A returning production counts its earlier run's reviews too: no "from N critics" then.
+  assert.equal(buildBroadcastSubjectLine([{ showTitle: 'Ragtime', score: 80, reviewCount: 40, newReviewCount: 6 }], 'broadway'), 'Ragtime opens to strong reviews, 80/100');
+  assert.equal(buildBroadcastSubjectLine([{ showTitle: 'Ragtime', score: 80, reviewCount: 6, newReviewCount: 6 }], 'broadway'), 'Ragtime opens to strong reviews, 80/100 from 6 critics');
 });
 
 test('opening-night email carries hidden preview text from the critics\' take', () => {

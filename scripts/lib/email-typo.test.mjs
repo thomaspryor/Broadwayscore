@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const t = require('../../src/lib/email-typo.js');
-const { cleanSubscriberSet } = require('../sync-followers.js');
+const { cleanSubscriberSet, planAudienceCleanup, unsubscribeFrom } = require('../sync-followers.js');
 
 test('certain typos are fixed: bad TLDs and known misspellings', () => {
   assert.equal(t.certainEmailFix('Pat@Gmail.con'), 'Pat@gmail.com');
@@ -13,7 +13,10 @@ test('certain typos are fixed: bad TLDs and known misspellings', () => {
   assert.equal(t.certainEmailFix('pat@gmial.com'), 'pat@gmail.com');
   assert.equal(t.certainEmailFix('pat@outlook.cmo'), 'pat@outlook.com');
   assert.equal(t.certainEmailFix('pat@comcast.nte'), 'pat@comcast.net');
-  assert.equal(t.certainEmailFix('pat@yahoo.co'), 'pat@yahoo.com');
+  // .co is a real ending: a hint at sign-up, never a silent fix on the list.
+  assert.equal(t.certainEmailFix('pat@yahoo.co'), null);
+  assert.equal(t.suggestEmailFix('pat@yahoo.co'), 'pat@yahoo.com');
+  assert.equal(t.certainEmailFix('pat@gmail.co'), null);
 });
 
 test('the sign-up hint also catches one-letter slips toward big providers', () => {
@@ -24,7 +27,7 @@ test('the sign-up hint also catches one-letter slips toward big providers', () =
 });
 
 test('real domains are left alone', () => {
-  for (const d of ['gmail.com', 'yahoo.co.uk', 'hotmail.co.uk', 'hotmail.fr', 'mail.com', 'gmx.com', 'me.com', 'mac.com', 'live.com', 'aol.com', 'aim.com', 'nyu.edu', 'student.lvusd.org', 'moim.com', 'verizon.net', 'hive.com', 'googlemail.com']) {
+  for (const d of ['yahoo.ca', 'yahoo.co.jp', 'yahoo.co.in', 'yahoo.fr', 'outlook.de', 'live.co.uk', 'hotmail.it', 'gmail.com', 'yahoo.co.uk', 'hotmail.co.uk', 'hotmail.fr', 'mail.com', 'gmx.com', 'me.com', 'mac.com', 'live.com', 'aol.com', 'aim.com', 'nyu.edu', 'student.lvusd.org', 'moim.com', 'verizon.net', 'hive.com', 'googlemail.com']) {
     assert.equal(t.suggestEmailFix(`pat@${d}`), null, d);
     assert.equal(t.certainEmailFix(`pat@${d}`), null, d);
   }
@@ -42,6 +45,25 @@ test('list sync corrects typos, drops fakes and reports the originals for remova
   const dropped = cleanSubscriberSet(s, 'test');
   assert.deepEqual([...s].sort(), ['a@gmail.com', 'b@aol.com', 'c@gmail.com']);
   assert.deepEqual([...dropped].sort(), ['a@gmail.con', 'b@aolo.com', 'leave@me.alone']);
+});
+
+test('audience cleanup retries removals and never re-subscribes an opt-out', () => {
+  const { remove, skipAdd } = planAudienceCleanup([
+    { email: 'a@gmail.con', unsubscribed: false },
+    { email: 'B@Gmail.con', unsubscribed: true },
+    { email: 'leave@me.alone', unsubscribed: false },
+    { email: 'c@gmail.com', unsubscribed: false },
+    { email: 'd@yahoo.co', unsubscribed: false },
+  ]);
+  assert.deepEqual([...remove].sort(), ['a@gmail.con', 'leave@me.alone']);
+  assert.deepEqual([...skipAdd], ['b@gmail.com']);
+});
+
+test('an unsubscribe typed with the old typo also removes the corrected address', () => {
+  const s = new Set(['a@gmail.com', 'z@gmail.com']);
+  assert.equal(unsubscribeFrom(s, 'a@gmail.con'), true);
+  assert.deepEqual([...s], ['z@gmail.com']);
+  assert.equal(unsubscribeFrom(s, 'nobody@gmail.com'), false);
 });
 
 test('every sign-up form with an email field offers the typo hint', async () => {
