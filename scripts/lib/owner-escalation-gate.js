@@ -12,7 +12,8 @@
  * which covers linear-brain create --park, replay-push-rescue.yml and card-parked-feedback.js), owner-hold-sweep's
  * keep-or-close template, and the decision emailer / Call Sheet (owner-decision-notify.js openOwnerDecisions).
  *
- * Advisory first (CLAUDE.md rule 19): callers warn and log. OWNER_ESCALATION_ENFORCE=1 makes them refuse or hold.
+ * Landed advisory (CLAUDE.md rule 19), armed 2026-12-14: callers refuse or hold. OWNER_ESCALATION_ENFORCE=0 makes them
+ * warn and log only.
  * OWNER_ESCALATION_GATE_DISABLED=1 turns the check off (always passes).
  *
  * Rules were written from the 2026-12-07 audit's 25 cards only. The frozen held-out set
@@ -32,7 +33,7 @@ const DECLARED_RE = /^\s*[-*>]*\s*\**owner (?:call|category)\**\s*:\s*\**\s*([a-
 const CLAUDE_REASONS = [
   ['keep-or-close-template', /\bkeep\s+["“][^"”]{3,}["”]\s+waiting for you,? or close it\b|\bwaits on something only you can give\b/i,
     'a machine-written keep-or-close question. Mac-only or credential work goes to the Mac lane or the access queue, not to the owner'],
-  ['rule-requires-yes', /\b(?:project|our|the|CLAUDE\.md|process|gate|visual gate|these) (?:rules?|requires?|policy)\b[^.]{0,60}\b(?:your yes|owner'?s? (?:yes|approval)|needs? (?:your|the owner'?s?) (?:yes|approval))|\b(?:rules?|project) (?:asks?|requires?) (?:for )?your (?:yes|approval)\b|\brule \d+\b[^.]{0,80}\b(?:yes|approv)/i,
+  ['rule-requires-yes', /\b(?:project|our|the|CLAUDE\.md|process|gate|visual gate|these) (?:rules?|requires?|policy)\b[^.]{0,60}\b(?:your yes|owner'?s? (?:yes|approval)|needs? (?:your|the owner'?s?) (?:yes|approval))|\b(?:rules?|project) (?:asks?|requires?) (?:for )?your (?:yes|approval)\b|\brule \d+\b[^.]{0,80}\b(?:yes|approv)|\bowner'?s? (?:yes|approval)\b[^.]{0,30}\(rules? \d+/i,
     'it asks only because a rule or gate wants a yes. Build or decide the technical part, and ask the owner only about what they will see, pay or send'],
   ['worker-cannot', /\b(?:a |this |the )?(?:cloud )?worker(?:'s)? (?:cannot|can't|could not|is unable|lacks?|permissions? refused)\b|\bworkers? cannot (?:open|read|reach|get)\b|\brefused by the (?:safety|permission) check\b|\bno pre-?approved route\b|\bpermissions? refused\b|\bnot in the session'?s authori[sz]ed\b|\bcannot (?:be )?push(?:ed)?\b/i,
     'a session or worker cannot reach something. Route it (Mac lane, a session with the right repo or access, a workflow), do not ask the owner'],
@@ -54,9 +55,12 @@ const OWNER_RES = {
   'owner-account': /\byour own (?:logins?|accounts?|e-?mail|address|card|device|phone|id)\b|\bphoto[- ]?id\b|\bidentity (?:check|verification)\b|\bfrom you personally\b|\bunder your (?:own )?(?:logins?|name|account)\b|\byour (?:payment|credit card|bank|tax)\b|\bonly (?:accepts?|takes?) [^.]{0,30}from you\b/i,
   irreversible: /\b(?:cannot|can't|can not) be undone\b|\birreversibl[ey]\b|\bpermanent(?:ly)?\b|\bfor good\b|\bno way back\b|\bdrop (?:the )?table\b|\bforce-?push\b/i,
 };
-const SUBSCRIPTION_RE = /\b(?:subscription|subscribe|recurring|per (?:day|week|month)|a (?:day|week|month)|\/(?:day|wk|week)\b|\/mo\b|monthly|annual|plan upgrade|paid (?:plan|tier|upgrade|channel upgrade)|upgrade (?:the |our )?plan|cancel(?:s|ling|ing)? (?:a |the |our )?(?:paid )?(?:subscription|plan|premium))\b|\bpremium\b/i;
+const SUBSCRIPTION_RE = /\b(?:subscription|subscribe|recurring|\/mo\b|monthly|annual|plan upgrade|paid (?:plan|tier|upgrade|channel upgrade)|upgrade (?:the |our )?plan|cancel(?:s|ling|ing)? (?:a |the |our )?(?:paid )?(?:subscription|plan|premium))\b|\bpremium\b/i;
+// A bare frequency ("a day", "per week", "/day") is a recurring cost only next to a dollar figure: "misses surface a day
+// late" (BRO-9138) and "a few Linux minutes a day" (BRO-8011) were read as paid plans in the 7-day recheck.
+const FREQUENCY_RE = /\b(?:per (?:day|week|month)|a (?:day|week|month))\b|\/(?:day|wk|week)\b/i;
 const MONEY_RE = /\$\s?\d|\b\d+(?:\.\d+)?\s?(?:dollars|usd)\b|\bmoney\b|\bspend(?:s|ing)?\b|\bcosts?\b|\bpaid\b|\bbudget\b|\bcredits?\b|\bcharges?\b|\bbilling\b/i;
-const CREDITS_ONLY_RE = /\b(?:search|serp|voice|scrape|scraping|api|llm|bright ?data|scrapingbee) credits?\b|\bcredits? (?:from|in|on) (?:a |the |our )?(?:plan|quota)\b|\balready[- ]paid\b|\bplan (?:you|we) already pay\b/i;
+const CREDITS_ONLY_RE = /\b(?:search|serp|voice|scrape|scraper|scraping|api|llm|bright ?data|scrapingbee) credits?\b|\b(?:linux|actions|ci|runner|build) minutes\b|\bcredits? (?:from|in|on) (?:a |the |our )?(?:plan|quota)\b|\balready[- ]paid\b|\bplan (?:you|we) already pay\b/i;
 
 // A new service or vendor is the owner's at any price: the floor covers spend inside a plan already paid for.
 const NEW_VENDOR_RE = /\b(?:sign(?:ing)? up (?:for|with)|new (?:service|vendor|provider|tool subscription)|(?:open|create) (?:a |an )?(?:new )?(?:paid )?account (?:with|on|at))\b/i;
@@ -76,6 +80,7 @@ function moneyVerdict(text) {
   if (SUBSCRIPTION_RE.test(text) || NEW_VENDOR_RE.test(text)) return 'money';
   if (!MONEY_RE.test(text)) return null;
   const amounts = dollarAmounts(text);
+  if (amounts.length && FREQUENCY_RE.test(text)) return 'money'; // "$10 per month": recurring, any size
   if (amounts.length) return amounts[0] >= SPEND_FLOOR_USD ? 'money' : 'below-floor';
   // Prepaid credits inside a plan already paid for, with no dollar figure: Claude's (spend floor, BRO-8930).
   if (CREDITS_ONLY_RE.test(text)) return 'below-floor';
@@ -114,7 +119,9 @@ function checkOwnerAsk(ask, { env = process.env } = {}) {
   for (const cat of ['email', 'owner-account']) {
     if (OWNER_RES[cat].test(qw)) return { owner: true, category: cat, code: null, explain: null };
   }
-  const hardMoney = SUBSCRIPTION_RE.test(a.text) || NEW_VENDOR_RE.test(a.text) || (dollarAmounts(a.text)[0] || 0) >= SPEND_FLOOR_USD;
+  const amounts = dollarAmounts(a.text);
+  const hardMoney = SUBSCRIPTION_RE.test(a.text) || NEW_VENDOR_RE.test(a.text) || (amounts[0] || 0) >= SPEND_FLOOR_USD ||
+    (amounts.length > 0 && FREQUENCY_RE.test(a.text));
   if (hardMoney) return { owner: true, category: 'money', code: null, explain: null };
   for (const [code, re, explain] of CLAUDE_REASONS) {
     if (re.test(qw)) return { owner: false, category: null, code, explain };
@@ -164,10 +171,12 @@ function refusalMessage(verdict, { advisory = true } = {}) {
     `Ask the owner only for: money ($${SPEND_FLOOR_USD} or more, or a new or cancelled plan), an irreversible step, an email to a real person, ` +
     'a public post or claim, a product or taste choice, or the owner\'s own accounts or ID. If it really is one of those, ' +
     `add a line "Owner call: <money|irreversible|email|public|product|owner-account>" to the block. Worked examples: ${DOC}.` +
-    (advisory ? ' (Advisory for now; OWNER_ESCALATION_ENFORCE=1 makes this a refusal.)' : '');
+    (advisory ? ' (Advisory: OWNER_ESCALATION_ENFORCE=0 is set.)' : '');
 }
 
-function enforced(env = process.env) { return env.OWNER_ESCALATION_ENFORCE === '1'; }
+// Armed 2026-12-14 after the 7-day advisory recheck (11 live asks, 0 owner asks wrongly flagged). Rollback to
+// advisory: OWNER_ESCALATION_ENFORCE=0. Off entirely: OWNER_ESCALATION_GATE_DISABLED=1.
+function enforced(env = process.env) { return env.OWNER_ESCALATION_ENFORCE !== '0'; }
 
 /**
  * Convenience for callers holding raw text (a card description, a report, a chat message):
@@ -188,8 +197,8 @@ const OWNER_PARK_RE = /\bowner\b|\bthomas\b|\ba person (?:reads|decides|checks)\
 /**
  * One call for every entry point (BRO-8930). Checks the first DECISION NEEDED block in `text`, or, when
  * there is none and `parkReason` hands the card to the owner, the park reason as the question.
- * @returns {{verdict:?object, refuse:boolean, message:?string}} refuse is true only under
- *   OWNER_ESCALATION_ENFORCE=1; otherwise message is the advisory the caller prints.
+ * @returns {{verdict:?object, refuse:boolean, message:?string}} refuse is true unless
+ *   OWNER_ESCALATION_ENFORCE=0, which makes message the advisory the caller prints.
  */
 function gateText(text, opts = {}) {
   // Fail open: a gate bug must never stop a card, a report, a Stop hook or an email (ship-check BRO-8930).
@@ -211,9 +220,10 @@ function gateTextUnsafe(text, { env = process.env, parkReason = '', source = '',
 function defaultLog(line) {
   const fs = require('fs');
   const path = require('path');
-  const dir = path.join(__dirname, '../../.cache');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.appendFileSync(path.join(dir, 'owner-escalation-advisory.log'), line);
+  // OWNER_ESCALATION_LOG_FILE: tests point this at a temp file so their refusals never read as live evidence.
+  const file = process.env.OWNER_ESCALATION_LOG_FILE || path.join(__dirname, '../../.cache/owner-escalation-advisory.log');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.appendFileSync(file, line);
 }
 
 module.exports = { checkOwnerAskJudged, gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };

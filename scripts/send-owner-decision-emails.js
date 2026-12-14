@@ -111,7 +111,7 @@ async function main(argv = process.argv.slice(2)) {
   // BRO-8925: the shared open list (OWNER-CLEARED and answered cards dropped, as on the board and Call Sheet).
   let decisions = openOwnerDecisions(issues, { secret });
   if (opts.only) decisions = decisions.filter((d) => d.identifier === opts.only);
-  // BRO-8930: questions the owner-escalation gate says are Claude's. Advisory: listed; OWNER_ESCALATION_ENFORCE=1: not emailed.
+  // BRO-8930: questions the owner-escalation gate says are Claude's. Not emailed (armed 2026-12-14); OWNER_ESCALATION_ENFORCE=0: listed only.
   decisions = emailableOwnerDecisions(decisions, { log: console.log });
   console.log(`[owner-decision-emails] ${decisions.length} open decision(s) on ${issues.length} open card(s)`);
 

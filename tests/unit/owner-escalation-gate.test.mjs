@@ -10,8 +10,13 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const gate = require('../../scripts/lib/owner-escalation-gate.js');
+import os from 'node:os';
+import path from 'node:path';
 const ENFORCE = { OWNER_ESCALATION_ENFORCE: '1' };
+const ADVISORY = { OWNER_ESCALATION_ENFORCE: '0' };
 const quiet = { log: () => {} };
+// Entry points that take no logger (report guard, Stop hook) still log: keep it out of the live advisory log.
+process.env.OWNER_ESCALATION_LOG_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oeg-')), 'advisory.log');
 
 // A technical ask (B): the machine keep-or-close template the sweep used to write for Mac-only parks.
 const TECH = [
@@ -96,11 +101,13 @@ test('the doc carries the categories, the $25 floor and the 8 worked B examples'
   for (const id of ['BRO-2255', 'BRO-6250', 'BRO-6380', 'BRO-7049', 'BRO-7236', 'BRO-7866', 'BRO-8372', 'BRO-8923']) assert.ok(doc.includes(id), id);
 });
 
-test('advisory by default: gateText never refuses without OWNER_ESCALATION_ENFORCE=1', () => {
-  assert.equal(gate.gateText(TECH, { env: {}, ...quiet }).refuse, false);
-  assert.match(gate.gateText(TECH, { env: {}, ...quiet }).message, /advisory/);
+test('armed by default (2026-12-14 recheck); OWNER_ESCALATION_ENFORCE=0 rolls back to advisory', () => {
+  assert.equal(gate.enforced({}), true);
+  assert.equal(gate.gateText(TECH, { env: {}, ...quiet }).refuse, true, 'no env: refuses');
+  assert.equal(gate.gateText(TECH, { env: ADVISORY, ...quiet }).refuse, false);
+  assert.match(gate.gateText(TECH, { env: ADVISORY, ...quiet }).message, /advisory/);
   assert.equal(gate.gateText(TECH, { env: ENFORCE, ...quiet }).refuse, true);
-  assert.equal(gate.gateText(OWNER, { env: ENFORCE, ...quiet }).refuse, false);
+  assert.equal(gate.gateText(OWNER, { env: {}, ...quiet }).refuse, false);
   assert.equal(gate.gateText('', { env: ENFORCE, parkReason: 'Spam-held reader batch: a person reads it first.', ...quiet }).refuse, true);
   assert.equal(gate.gateText('', { env: ENFORCE, parkReason: 'waiting for the Mac lane', ...quiet }).verdict, null, 'a park that names no owner is not an ask');
 });
@@ -144,7 +151,7 @@ test('entry point: Stop hook (decision-restate stopHook) refuses a technical ask
   assert.match(tech.message, /Decide it yourself/);
   assert.equal((await stopHook(raw(TECH_RULE), { env: ENFORCE, listComments, log: () => {} })).code, 2);
   assert.equal((await stopHook(raw(OWNER), { env: ENFORCE, listComments, log: () => {} })).code, 0);
-  const adv = await stopHook(raw(TECH), { env: {}, listComments, log: () => {} });
+  const adv = await stopHook(raw(TECH), { env: ADVISORY, listComments, log: () => {} });
   assert.equal(adv.code, 0);
   assert.match(adv.message, /owner-escalation advisory/);
   assert.equal((await stopHook(raw(`${TECH}\nNO-VERIFY: owner asked for this question`), { env: ENFORCE, listComments, log: () => {} })).code, 0);
@@ -159,7 +166,7 @@ test('entry point: linear-session report guard (report-owner-question-guard) ref
     assert.match(tech.reason, /Decide it yourself/);
     assert.equal(checkHiddenOwnerQuestion({ status: 'paused', summary: OWNER, description: 'card' }).hidden, false);
   });
-  withEnv({ OWNER_DECISION_CLARITY_HOLD_DISABLED: '1' }, () => {
+  withEnv({ ...ADVISORY, OWNER_DECISION_CLARITY_HOLD_DISABLED: '1' }, () => {
     const adv = checkHiddenOwnerQuestion({ status: 'paused', summary: TECH, description: 'card' });
     assert.equal(adv.hidden, false);
     assert.match(adv.advisory, /owner-escalation advisory/);
@@ -184,7 +191,7 @@ test('entry point: linear-brain create (createLinearIssue) with --park and owner
     assert.notEqual(await create({ title: 'Critic outreach email', description: OWNER, park: 'owner call: email to real people from the owner address' }), 'refused');
     assert.notEqual(await create({ title: 'Plain work card', description: 'Fix the parser.\nVERIFY: node --test tests/unit/x.test.mjs', dispatch: true }), 'refused');
   });
-  await withEnv({ OWNER_ESCALATION_ENFORCE: '' }, async () => {
+  await withEnv(ADVISORY, async () => {
     assert.notEqual(await create({ title: 'Fix the nightly Mac cron', description: TECH, park: 'owner call: keep or close this Mac-only card' }), 'refused', 'advisory never refuses');
   });
   const brain = fs.readFileSync(new URL('../../scripts/linear-brain.js', import.meta.url), 'utf8');
@@ -227,9 +234,9 @@ test('entry point: owner-hold-sweep keep-or-close template asks only when the pa
   assert.match(q, /Owner call: owner-account/);
   assert.equal(gate.gateText(q, { env: ENFORCE, ...quiet }).refuse, false);
   // Advisory: the Mac question is still written, and the gate flags it.
-  const adv = sweep.realBlockQuestion(mac, { env: {} });
+  const adv = sweep.realBlockQuestion(mac, { env: ADVISORY });
   assert.ok(adv);
-  assert.equal(gate.gateText(adv, { env: {}, ...quiet }).verdict.code, 'keep-or-close-template');
+  assert.equal(gate.gateText(adv, { env: ADVISORY, ...quiet }).verdict.code, 'keep-or-close-template');
 });
 
 test('entry point: send-owner-decision-emails.js and the Call Sheet drop refused asks, keep owner asks', () => {
@@ -246,7 +253,7 @@ test('entry point: send-owner-decision-emails.js and the Call Sheet drop refused
     assert.match(logged.join('\n'), /BRO-101: not the owner's \(keep-or-close-template\), not emailed/);
     assert.deepEqual(buildRows(issues, { secret: 'x' }).map((r) => r.card), ['BRO-102']);
   });
-  withEnv({ OWNER_ESCALATION_ENFORCE: '', OWNER_DECISION_CLARITY_HOLD_DISABLED: '1' }, () => {
+  withEnv({ ...ADVISORY, OWNER_DECISION_CLARITY_HOLD_DISABLED: '1' }, () => {
     const open = notify.openOwnerDecisions(issues, { secret: 'x' });
     assert.deepEqual(notify.emailableOwnerDecisions(open).map((d) => d.identifier).sort(), ['BRO-101', 'BRO-102'], 'advisory keeps both');
   });
@@ -295,8 +302,6 @@ test('a price that only appears in the options still counts as money over a tech
 
 // ---- BRO-8947: second-stage judge (advisory, fail-open, two-model consensus) ----
 const judge = require('../../scripts/lib/owner-escalation-judge.js');
-const os = require('node:os');
-const path = require('node:path');
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const tmpCache = (t) => path.join(makeTmpDir(t, 'oe-judge-'), 'cache.json');
 const verdictJson = (label, confidence = 0.95) => JSON.stringify({ label, category: label === 'A' ? 'money' : 'none', confidence, reason: 'test' });
@@ -374,4 +379,21 @@ test('fresh frozen held-out set (BRO-8947): 0 owner asks blocked, recall stays a
   assert.equal(A, 17); assert.equal(BC, 26);
   assert.equal(wrongA, 0, 'no owner ask may be blocked');
   assert.ok(caught / BC >= 0.80, `recall ${caught}/${BC} fell below 80%`);
+});
+
+// 7-day advisory recheck (2026-12-14): every distinct DECISION NEEDED raised on Linear after the gate landed.
+// Labelled after the week, and the two frequency rules below were written from it, so it is a regression set,
+// not held-out. Before the fix: BRO-9138 ("misses surface a day late") and BRO-8011 ("a few Linux minutes a day")
+// read as paid plans and passed.
+test('live week 2026-12-07..14: 0 owner asks blocked; frequency words alone are not money', () => {
+  const rows = JSON.parse(fs.readFileSync(new URL('../fixtures/owner-escalation/live-week-2026-12-14.json', import.meta.url), 'utf8'));
+  const v = (r) => gate.checkOwnerAsk({ question: r.question, why: r.why, options: r.options, text: r.text }, { env: {} });
+  const wrongA = rows.filter((r) => r.label === 'A' && !v(r).owner).map((r) => r.id);
+  assert.deepEqual(wrongA, [], 'no owner ask may be blocked');
+  for (const id of ['BRO-9138', 'BRO-8011', 'BRO-8741']) assert.equal(v(rows.find((r) => r.id === id)).owner, false, id);
+  const c = (q, why = '') => gate.checkOwnerAsk({ question: q, why }, { env: {} });
+  assert.equal(c('Switch the ping on?', 'it runs a few times a day').owner, true, 'frequency with no money: not a money verdict, nothing Claude-ish either');
+  assert.notEqual(c('Switch the ping on?', 'it runs a few times a day').category, 'money');
+  assert.equal(c('Add the $5 a month add-on?', 'small').category, 'money', 'a priced recurring charge stays money at any size');
+  assert.equal(c('Turn the workflow back on?', 'it costs a few Linux minutes a day').code, 'below-spend-floor');
 });

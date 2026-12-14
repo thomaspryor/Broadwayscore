@@ -124,7 +124,7 @@ function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET,
     const issue = byId.get(d.identifier);
     if (ownerDecisionClosedReason(issue, d, { secret, now: nowMs })) continue;
     // BRO-8930: a question the owner-escalation gate says is Claude's (or should not exist). Advisory: kept and
-    // logged; OWNER_ESCALATION_ENFORCE=1 drops it from every asking surface (askableOwnerDecisions).
+    // logged; the armed gate (default since 2026-12-14; OWNER_ESCALATION_ENFORCE=0 rolls back) drops it from every asking surface (askableOwnerDecisions).
     const gate = require('./owner-escalation-gate.js').gateText(issue.description || '', { env, source: `owner-surface:${d.identifier}`, log: () => {} });
     out.push({ ...d, unclear: d.question ? clarityHold({ question: d.question, description: issue.description }) : null,
       notOwners: gate.verdict && !gate.verdict.owner ? gate.verdict.code : null, notOwnersRefused: gate.refuse });
@@ -133,8 +133,8 @@ function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET,
 }
 
 /**
- * BRO-8930: the open decisions the emailer sends. Drops the ones the owner-escalation gate refused (only under
- * OWNER_ESCALATION_ENFORCE=1) and logs every one it flags, so the advisory phase shows what enforcing would drop.
+ * BRO-8930: the open decisions the emailer sends. Drops the ones the owner-escalation gate refused (armed by
+ * default since 2026-12-14) and logs every one it flags; under OWNER_ESCALATION_ENFORCE=0 it only logs.
  */
 function emailableOwnerDecisions(decisions, { log = () => {} } = {}) {
   for (const d of decisions || []) {
