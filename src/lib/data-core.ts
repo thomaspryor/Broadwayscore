@@ -396,10 +396,10 @@ function notabilitySignalsFor(show: ComputedShow): NotabilitySignals {
  * Off-Broadway shows notable enough to surface on the Broadway homepage grid.
  * The default homepage is Broadway-only; when Broadway openings are sparse the
  * grid goes stale, so we mix in a capped, high-signal set of OB shows. The rule
- * (two auto paths + manual override) lives in src/lib/homepage-notability.ts.
+ * (auto paths A-D + manual override) lives in src/lib/homepage-notability.ts.
  *
- * Manual homepageInclude picks are always kept (never cut by the cap); the
- * remaining slots are filled by auto-qualifying shows ranked by notability.
+ * Manual homepageInclude picks are always kept (never cut by the cap); score-based
+ * picks (Paths C/D) are protected up to `limit`; the remaining slots are filled by auto-qualifying shows ranked by notability.
  */
 export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): ComputedShow[] {
   const eligible = getOffBroadwayShows()
@@ -407,14 +407,19 @@ export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): C
     .filter(({ signals }) => isHomepageNotable(signals));
 
   // Protected picks bypass the volume-ranked cap race: manual homepageInclude,
-  // plus acclaimed known-property revivals (Path C). The latter rank low on
-  // review volume (few ticket-platform/T1 reviews) and would always lose the cap
-  // to higher-volume but lower-quality shows — exactly the burial Path C exists
-  // to prevent. These are rare (open known-property revivals with cs >= 80), so
-  // the grid stays near the cap.
-  const isProtected = (s: NotabilitySignals) =>
-    s.homepageInclude || isAcclaimedKnownPropertyRevival(s) || isCriticallyAcclaimed(s);
-  const forced = eligible.filter(({ signals }) => isProtected(signals));
+  // plus score-based picks (Path C acclaimed known-property revivals, Path D any
+  // show at 83+ over 10+ reviews, BRO-9320). Score-based picks rank low on review
+  // volume and would otherwise lose the cap to higher-volume, lower-quality shows,
+  // the burial those paths exist to prevent. Manual picks are never cut; the
+  // score-based ones are themselves capped at `limit` (best score first), so the
+  // grid holds at most limit + manual picks however many raves are running.
+  const manual = eligible.filter(({ signals }) => signals.homepageInclude);
+  const acclaimed = eligible
+    .filter(({ signals }) => !signals.homepageInclude &&
+      (isAcclaimedKnownPropertyRevival(signals) || isCriticallyAcclaimed(signals)))
+    .sort((a, b) => (b.signals.criticScore ?? 0) - (a.signals.criticScore ?? 0))
+    .slice(0, limit);
+  const forced = [...manual, ...acclaimed];
   const forcedIds = new Set(forced.map(e => e.show.id));
   const auto = eligible
     .filter(({ show }) => !forcedIds.has(show.id))
