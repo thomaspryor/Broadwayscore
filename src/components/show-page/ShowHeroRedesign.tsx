@@ -306,14 +306,13 @@ function Inner({
     && isPreOpeningStatus(show.status) && !isLiveTour(show)
     && !arrivalLineCentered && !shouldShowReviewsSyncing(show);
 
-  // Mobile score cards. Two side by side leave ~50px for the text next to the
-  // badge on a phone, so "Recommended" ran past the card border (BRO-4525).
-  // Below sm the pair stacks badge over text; one card or sm+ stays a row.
+  // One score layout at every width (owner 2026-12-14, BRO-9327): the phone
+  // design from BRO-9111 (caps label, verdict, count, score box on the right)
+  // replaced the old dual cards (640-1023px) and the badge + "Audience:" pill
+  // (1024px+). The show page column is capped at max-w-3xl, so the box at
+  // the row's right edge lines up with the breakdown bar at every width.
+  // Guard: tests/unit/hero-one-score-layout.test.mjs.
   const dualScoreCards = !!(hasAudience && audienceGrade);
-  const scoreCardLayout = dualScoreCards
-    ? 'flex-col items-center text-center gap-2 sm:flex-row sm:text-left sm:gap-3'
-    : 'items-center gap-3';
-  const scoreCardTextClass = dualScoreCards ? 'min-w-0 w-full sm:w-auto sm:flex-1' : 'min-w-0 flex-1';
 
   // ─── Effects ───────────────────────────────────────────────────────────
 
@@ -701,53 +700,17 @@ function Inner({
             />
           )}
 
-          {/* Desktop-only inline score block — lives INSIDE the right column,
-              alongside title/meta. Mobile renders dual cards in a separate
-              full-width row below the header. */}
-          {hasEnoughCriticReviews && (
-            <div className="hidden lg:flex items-center flex-wrap gap-4 pt-3">
-              <a href="#critic-reviews" className="flex items-center gap-4 hover:opacity-90 transition-opacity">
-                <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
-                <div>
-                  {tier && (
-                    <p className="text-2xl font-extrabold leading-tight tracking-tight" style={{ color: tier.color }}>
-                      {tier.label}
-                    </p>
-                  )}
-                  <p className="text-sm text-fg-muted mt-1">
-                    {arrivalLine ?? <>Based on {reviewCount} Critic {reviewCount === 1 ? 'Review' : 'Reviews'}</>}
-                  </p>
-                  {reviewAgeNote && (
-                    <p className="text-xs text-fg-muted mt-1 leading-snug" data-testid="hero-review-age-note">
-                      {reviewAgeNote}
-                    </p>
-                  )}
-                </div>
-              </a>
-              {hasAudience && audienceGrade && (
-                <a
-                  href="#audience"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold hover:brightness-125 transition-all"
-                  style={{ background: `${audienceGrade.color}1f`, color: audienceGrade.color }}
-                >
-                  <span className="opacity-60">Audience:</span>
-                  <span>{audienceGrade.grade} · {audienceGrade.label}</span>
-                </a>
-              )}
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Mobile/sm score row — dual cards. Hidden on desktop (score block lives
-          inline in the title column on lg+). Awaiting card replaces both when
-          there aren't enough critic reviews. */}
+      {/* Critic score row (every width). Awaiting card replaces it when there
+          aren't enough critic reviews. */}
       {preOpening ? null : !hasEnoughCriticReviews ? (
         <AwaitingCard show={show} reviewCount={reviewCount} reviewsRemaining={reviewsRemaining} noReviewsExpected={noReviewsExpected} arrivalLine={arrivalLineCentered} />
       ) : (
         <>
-        {/* Phones: label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
-        <a href="#critic-reviews" className="sm:hidden flex items-center gap-3 !mt-5" data-testid="hero-critic-row">
+        {/* Label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
+        <a href="#critic-reviews" className="flex items-center gap-3 !mt-5" data-testid="hero-critic-row">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Critic Score</p>
             {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
@@ -756,46 +719,6 @@ function Inner({
           </div>
           <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
         </a>
-        <div className={`hidden sm:grid lg:hidden gap-2.5 ${dualScoreCards ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          <a href="#critic-reviews" className={`card p-3 sm:p-4 flex ${scoreCardLayout} hover:bg-surface-overlay transition-colors`}>
-            <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
-            <div className={scoreCardTextClass}>
-              {tier && (
-                <p className="text-xs sm:text-sm font-bold leading-tight break-normal" style={{ color: tier.color }}>
-                  {tier.label}
-                </p>
-              )}
-              <p className="text-xs text-fg-muted mt-0.5 leading-snug">
-                {arrivalLine ?? <>{reviewCount} critic {reviewCount === 1 ? 'review' : 'reviews'}</>}
-              </p>
-            </div>
-          </a>
-          {dualScoreCards && (
-            <a href="#audience" className={`card p-3 sm:p-4 flex ${scoreCardLayout} hover:bg-surface-overlay transition-colors`}>
-              <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold"
-                style={{ background: audienceGrade.color, color: audienceGrade.textColor }}
-              >
-                {audienceGrade.grade}
-              </div>
-              <div className={scoreCardTextClass}>
-                <p className="text-xs sm:text-sm font-bold leading-tight break-normal" style={{ color: audienceGrade.color }}>
-                  {audienceGrade.label}
-                </p>
-                {audienceCount > 0 && (
-                  <p className="text-xs text-fg-muted mt-0.5 leading-snug">
-                    {audienceCount.toLocaleString('en-US')} audience {audienceCount === 1 ? 'review' : 'reviews'}
-                  </p>
-                )}
-                {audienceCount > 0 && audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS && (
-                  <p className="text-xs text-fg-muted mt-0.5 leading-snug italic" data-testid="hero-small-sample">
-                    Small sample
-                  </p>
-                )}
-              </div>
-            </a>
-          )}
-        </div>
         </>
       )}
 
@@ -804,10 +727,9 @@ function Inner({
           Critic Reviews" in the score block above. */}
       {/* Rank line removed from the phone hero (owner 2026-12-08: "confusing"). */}
 
-      {/* Mobile-only review-age caveat for long-running shows (desktop renders
-          it inline in the score block above). */}
+      {/* Review-age caveat for long-running shows, under the critic row. */}
       {hasEnoughCriticReviews && reviewAgeNote && (
-        <p className="lg:hidden -mt-1 text-xs text-fg-muted leading-snug" data-testid="hero-review-age-note-mobile">
+        <p className="-mt-1 text-xs text-fg-muted leading-snug" data-testid="hero-review-age-note-mobile">
           {reviewAgeNote}
         </p>
       )}
@@ -845,16 +767,16 @@ function Inner({
         <p className="mt-2 text-sm leading-relaxed text-fg-muted" data-testid="hero-credits">{creditSentences.join(' ')}</p>
       )}
 
-      {/* Phones: audience grade under Critics' Take, above the buttons (owner 2026-12-11). */}
+      {/* Audience grade under Critics' Take, above the buttons (owner 2026-12-11; all widths since BRO-9327). */}
       {!preOpening && hasEnoughCriticReviews && dualScoreCards && (
-        <a href="#audience" className="sm:hidden flex items-center gap-3 !mt-4" data-testid="hero-audience-row">
+        <a href="#audience" className="flex items-center gap-3 !mt-4" data-testid="hero-audience-row">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
             <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
             {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted">Based on <span className={COUNT_UNDERLINE}>{audienceCount.toLocaleString('en-US')} {audienceCount === 1 ? 'rating' : 'ratings'}</span>{audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? ' (small sample)' : ''}</p>}
           </div>
           <div
-            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold"
+            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold sm:w-20 sm:h-20"
             style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
           >
             {audienceGrade!.grade}
