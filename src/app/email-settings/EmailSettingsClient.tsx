@@ -64,8 +64,17 @@ function Toggle({ on, label, disabled, onChange }: { on: boolean; label: string;
 
 export default function EmailSettingsClient() {
   const params = useSearchParams();
-  const e = params.get('e') || '';
-  const t = params.get('t') || '';
+  // Read the link's address and settings token once, then take them out of the
+  // address bar: the token never expires, and a URL left there ends up in
+  // analytics, screenshots and shared links (BRO-9347).
+  const [{ e, t }] = useState(() => ({ e: params.get('e') || '', t: params.get('t') || '' }));
+  useEffect(() => {
+    if (!e && !t) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('e');
+    url.searchParams.delete('t');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [e, t]);
   const hasLink = Boolean(e && t && t !== 'none');
   const { user, loading: authLoading } = useAuth();
 
