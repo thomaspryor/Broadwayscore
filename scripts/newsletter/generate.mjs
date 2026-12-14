@@ -804,7 +804,7 @@ const BEYOND_NYC_ACCENT = '#f472b6'; // West End Scorecard pink (owner, 2026-12-
 function beyondNycBlock(sectionRows) {
   const rows = sectionRows.filter(Boolean);
   if (!rows.length) return null;
-  return `<tr><td style="padding:36px 0 4px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#2a1226" style="background:#2a1226;border-radius:18px;border:2px solid rgba(244,114,182,.6);border-top:5px solid ${BEYOND_NYC_ACCENT};">
+  return `<tr><td style="padding:36px 0 4px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#2a1226" style="background:#2a1226;border-radius:18px;border:1px solid rgba(244,114,182,.7);border-top:5px solid ${BEYOND_NYC_ACCENT};">
 <tr><td style="padding:18px 12px 0;"><div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:${BEYOND_NYC_ACCENT};">BEYOND NYC</div><div style="font-size:19px;font-weight:700;color:#fff;margin-top:4px;letter-spacing:-.01em;">Tryouts, tours, London &amp; more</div></td></tr>
 <tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.join('')}</table></td></tr>
 </table></td></tr>`;
