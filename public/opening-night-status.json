@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:17:00.461Z",
+  "generatedAt": "2026-12-14T23:54:25.091Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -12,28 +12,28 @@
       "status": "previews",
       "slug": "wild-rose-off-broadway",
       "thumbnail": "/images/shows/wild-rose-off-broadway-2026/thumbnail.jpg",
-      "siteScore": null,
-      "liveScore": null,
-      "scoreDrift": null,
-      "belowThreshold": true,
-      "reviewsNeeded": 5,
+      "siteScore": 64.89,
+      "liveScore": 65,
+      "scoreDrift": 0.10999999999999943,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 0,
+      "total": 3,
       "t1": 0,
-      "t2": 0,
-      "t3": 0,
-      "positive": 0,
-      "mixed": 0,
+      "t2": 2,
+      "t3": 1,
+      "positive": 1,
+      "mixed": 2,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "0/12 total",
+          "3/12 total",
           "T1:0/3",
-          "T2:0/3",
-          "hi-conf:0/8"
+          "T2:2/3",
+          "hi-conf:3/8"
         ],
-        "highConfidence": 0,
+        "highConfidence": 3,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -117,10 +117,6 @@
           "isDualMarket": false
         },
         {
-          "name": "TheaterMania",
-          "isDualMarket": false
-        },
-        {
           "name": "BroadwayWorld",
           "isDualMarket": true
         },
@@ -159,10 +155,6 @@
         {
           "name": "The Daily Beast",
           "isDualMarket": false
-        },
-        {
-          "name": "New York Theatre Guide",
-          "isDualMarket": true
         },
         {
           "name": "New York Theater",
@@ -399,6 +391,20 @@
         {
           "name": "Time Out Sydney",
           "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-14T23:54:25.091Z",
+          "rc": 3,
+          "s": 64.89,
+          "t1": 0,
+          "t2": 2,
+          "t3": 1,
+          "p": 1,
+          "m": 2,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
