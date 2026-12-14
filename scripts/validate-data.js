@@ -3452,7 +3452,7 @@ function validateP0ScoreCoverage() {
     stats[oid].total++;
     const src = r.scoreSource || '';
     if (src.startsWith('originalScore')) stats[oid].p0++;
-    else if (src.startsWith('llm')) stats[oid].llm++;
+    else if (src.startsWith('llm') || src.startsWith('starBand-content-score')) stats[oid].llm++; // BRO-9343: in-band content score is an LLM score
     else stats[oid].other++;
   }
 
