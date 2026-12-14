@@ -95,9 +95,11 @@ async function readLocalImage(file: string, width: number): Promise<string | nul
     return null;
   }
   try {
+    // PNG, and WebP with an alpha channel, stay PNG so transparent art is not flattened onto black.
+    const keepPng = type === 'image/png' || (type === 'image/webp' && (await sharp(buf).metadata()).hasAlpha === true);
     const resized = sharp(buf).rotate().resize({ width, withoutEnlargement: true });
-    const out = type === 'image/png' ? await resized.png().toBuffer() : await resized.jpeg({ quality: 75 }).toBuffer();
-    return `data:${type === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${out.toString('base64')}`;
+    const out = keepPng ? await resized.png().toBuffer() : await resized.jpeg({ quality: 75 }).toBuffer();
+    return `data:${keepPng ? 'image/png' : 'image/jpeg'};base64,${out.toString('base64')}`;
   } catch (err) {
     console.warn(`og-image: could not process ${file}; using the optimizer (may serve the previous deploy's art):`, err);
     return null;

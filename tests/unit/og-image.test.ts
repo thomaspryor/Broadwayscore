@@ -103,7 +103,7 @@ test('WebP bytes labelled image/jpeg (a .jpg that is really WebP) are converted,
 
 test('bytes that are no known image under an image/jpeg label return null', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response('<html>not an image</html>', { headers: { 'content-type': 'image/jpeg' } }));
-  assert.equal(await fetchImageDataUri('/images/shows/x/poster.jpg', 1200), null);
+  assert.equal(await fetchImageDataUri('/images/shows/x/poster.jpg', 1200, { localRoot: null }), null);
 });
 
 test('BRO-9300: a file shipped in public/ wins over the live optimizer (new art reaches the share card in the same deploy)', async t => {
@@ -163,4 +163,54 @@ test('BRO-9300: local PNG stays PNG with alpha, a small source is not enlarged, 
   const bad = await fetchImageDataUri('/images/shows/s/bad.jpg', 200, { localRoot: root });
   assert.equal(bad, `data:image/jpeg;base64,${stale.toString('base64')}`);
   assert.equal(fetchMock.mock.calls.length, 1);
+});
+
+test('BRO-9300: the default local root (no localRoot option) reads <cwd>/public/images, the path production uses', async t => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'og-cwd-'));
+  const cwd = process.cwd();
+  t.after(() => { process.chdir(cwd); rmSync(root, { recursive: true, force: true }); });
+  mkdirSync(join(root, 'public/images/shows/d'), { recursive: true });
+  writeFileSync(join(root, 'public/images/shows/d/poster.jpg'), await sharp({ create: { width: 300, height: 450, channels: 3, background: 'red' } }).jpeg().toBuffer());
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => { throw new Error('must not fetch'); });
+  process.chdir(root);
+  const uri = await fetchImageDataUri('/images/shows/d/poster.jpg?v=1', 150);
+  assert.match(uri!, /^data:image\/jpeg;base64,/);
+  assert.equal((await sharp(Buffer.from(uri!.split(',')[1], 'base64')).metadata()).width, 150);
+  assert.equal(fetchMock.mock.calls.length, 0, 'default root found the shipped file');
+});
+
+test('BRO-9300: traversal paths are refused before the local read, even when the target file exists on disk', async t => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'og-trav-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'images'), { recursive: true });
+  writeFileSync(join(root, 'private.jpg'), await sharp({ create: { width: 10, height: 10, channels: 3, background: 'red' } }).jpeg().toBuffer());
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => { throw new Error('must not fetch'); });
+  assert.equal(await fetchImageDataUri('/images/../private.jpg', 100, { localRoot: root }), null);
+  assert.equal(await fetchImageDataUri('/private.jpg', 100, { localRoot: root }), null);
+  assert.equal(fetchMock.mock.calls.length, 0);
+});
+
+test('BRO-9300: a local WebP with transparency stays PNG with alpha; the optimizer WebP branch applies EXIF orientation', async t => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'og-alpha-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'images/shows/w'), { recursive: true });
+  writeFileSync(join(root, 'images/shows/w/a.webp'), await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 0, g: 0, b: 255, alpha: 0.3 } } }).webp().toBuffer());
+  const uri = await fetchImageDataUri('/images/shows/w/a.webp', 100, { localRoot: root });
+  assert.match(uri!, /^data:image\/png;base64,/);
+  assert.equal((await sharp(Buffer.from(uri!.split(',')[1], 'base64')).metadata()).hasAlpha, true);
+
+  const oriented = await sharp({ create: { width: 40, height: 20, channels: 3, background: 'green' } }).webp().withMetadata({ orientation: 6 }).toBuffer();
+  t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(oriented), { headers: { 'content-type': 'image/webp' } }));
+  const o = await fetchImageDataUri('/images/shows/w/remote.webp', 200, { localRoot: null });
+  const om = await sharp(Buffer.from(o!.split(',')[1], 'base64')).metadata();
+  assert.deepEqual([om.width, om.height], [20, 40], 'optimizer WebP is rotated by its EXIF orientation');
 });
