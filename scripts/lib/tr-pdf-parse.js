@@ -336,6 +336,7 @@ function parseRawPdfReviews(text, showTitle, venue) {
         const outlet = line;
         const date = nextLine;
         const critic = (lines[i + 2] || '').trim();
+        const headerLine = i;
         const historicalOwner = sectionOwnedBy(historicalRuns, i, showTitle, lines);
         const owned = historicalOwner === false || sectionOwnedBy(runs, i, showTitle, lines) === false || venueOwnedBy(lines, i, venue, showTitle) === false || captionForeign(lines, i, showTitle, sectionOwnedBy(runs, i, showTitle, lines), venueOwnedBy(lines, i, venue, showTitle)) ? false : null;
         i += 3;
@@ -355,7 +356,9 @@ function parseRawPdfReviews(text, showTitle, venue) {
 
         if (owned !== false && fullText.length > 200 && fullText.length < 15000) {
           // Cap at 15K chars — longer means multiple reviews concatenated
-          allReviews.push({ outlet, date, critic, fullText });
+          let last = i - 1;
+          while (last > headerLine && !lines[last].trim()) last--;
+          allReviews.push({ outlet, date, critic, fullText, line: headerLine, end: last });
         }
         continue;
       }
@@ -363,7 +366,7 @@ function parseRawPdfReviews(text, showTitle, venue) {
     i++;
   }
 
-  const matched = finishPdfReviews(filterByTitle(allReviews, showTitle));
+  const matched = finishPdfReviews(keepMainCluster(filterByTitle(allReviews, showTitle)));
   if (matched.length || !/^\d+$/.test(showTitle)) return matched;
   // Numeric titles such as 1984 may occur only once, below the opening 300
   // characters. Recover those only from a bounded, explicitly named old run.
@@ -488,6 +491,35 @@ function filterByTitle(allReviews, showTitle) {
     return false;
   });
   return cleaned;
+}
+
+// BRO-9310: raw and default modes read every review in a whole issue and keep
+// the ones that name our show. Theatre Record prints all reviews of one
+// production together, so a title-matched review far from that run is another
+// production's review that mentions ours (2013 Passion Play took The Hothouse,
+// London Wall and Travels with My Aunt this way; Stephen Ward took two panto
+// reviews 3,000 lines further on). Split the matches where more than
+// CLUSTER_GAP lines separate one review's end from the next one's header, and
+// keep only the largest run when it is clearly the production (3+ reviews and
+// no other run as large). Reviews without line numbers pass untouched.
+const CLUSTER_GAP = 400;
+const CLUSTER_MIN = 3;
+function keepMainCluster(reviews, { gap = CLUSTER_GAP, min = CLUSTER_MIN } = {}) {
+  const placed = reviews.filter(r => Number.isInteger(r.line));
+  if (placed.length < min) return reviews;
+  const sorted = placed.slice().sort((a, b) => a.line - b.line);
+  const groups = [[sorted[0]]];
+  for (let k = 1; k < sorted.length; k++) {
+    const prev = groups[groups.length - 1];
+    const reach = Math.max(...prev.map(r => (Number.isInteger(r.end) ? r.end : r.line)));
+    if (sorted[k].line - reach > gap) groups.push([sorted[k]]); else prev.push(sorted[k]);
+  }
+  if (groups.length === 1) return reviews;
+  const size = Math.max(...groups.map(g => g.length));
+  const largest = groups.filter(g => g.length === size);
+  if (size < min || largest.length > 1) return reviews;
+  const keep = new Set(largest[0]);
+  return reviews.filter(r => !Number.isInteger(r.line) || keep.has(r));
 }
 
 function finishPdfReviews(cleaned) {
@@ -621,10 +653,12 @@ function parseDefaultPdfReviews(text, showTitle, venue) {
       .map(({ l }) => l);
     const fullText = stripTrailingCaption(cutAtProductionHeader(body)).join('\n').trim();
     if (fullText.length > 200 && fullText.length < DEFAULT_MAX_CHARS && sectionOwnedBy(runs, m.start, showTitle, lines) !== false && venueOwnedBy(lines, m.start, venue, showTitle) !== false && !captionForeign(lines, m.start, showTitle, sectionOwnedBy(runs, m.start, showTitle, lines), venueOwnedBy(lines, m.start, venue, showTitle))) {
-      all.push({ outlet: lines[m.start], date: lines[m.dateIdx], critic, fullText });
+      let last = end - 1;
+      while (last > m.start && !lines[last]) last--;
+      all.push({ outlet: lines[m.start], date: lines[m.dateIdx], critic, fullText, line: m.start, end: last });
     }
   });
-  return finishPdfReviews(all.filter(r => mentionsTitle(r.fullText, showTitle)));
+  return finishPdfReviews(keepMainCluster(all.filter(r => mentionsTitle(r.fullText, showTitle))));
 }
 
 // "14.10.16" and "14 October 2016" both reduce to the ISO day (unparseable
@@ -940,6 +974,7 @@ function skeletonKeepLines(lines, title, { maxHits = 8, radius = 110 } = {}) {
 }
 
 module.exports = {
+  keepMainCluster,
   countReviewHeaders,
   skeletonKeepLines,
   productionRuns,
