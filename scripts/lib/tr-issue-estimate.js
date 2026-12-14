@@ -111,7 +111,7 @@ function candidateIssueLinks(show, samples, { max = 3 } = {}) {
 function loadAzSamples(root = path.join(__dirname, '..', '..')) {
   const dir = path.join(root, 'data', 'audit');
   let names = [];
-  try { names = fs.readdirSync(dir).filter(n => /^we-historical-az-\d{4}-\d{4}\.json$/.test(n)); } catch (_) { return new Map(); }
+  try { names = fs.readdirSync(dir).filter(n => /^we-historical-az-\d{4}-\d{4}\.json$/.test(n)).sort(); } catch (_) { return new Map(); }
   const docs = [];
   for (const n of names) {
     try { docs.push(JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'))); } catch (_) { /* unreadable audit file: skip it */ }

@@ -608,16 +608,18 @@ async function main() {
     let wrongEraCount = 0;
     for (const review of reviews) {
       if (!review.fullText || review.fullText.length < 100) continue;
-      const eraDate = parseDate(review.date);
-      if (eraDate) {
-        datedCount++;
-        if (isLikelyWrongProduction(eraDate, show.previewsStartDate || show.openingDate, 90)) wrongEraCount++;
-      }
-
       if (review.outlet.toLowerCase().includes('theatre record') ||
           review.outlet.toLowerCase().includes('summary') ||
           review.outlet.toLowerCase().includes('editor')) {
         continue;
+      }
+
+      const eraDate = parseDate(review.date);
+      if (eraDate) {
+        datedCount++;
+        // A declared earlier run (return engagement, transfer) is this show's own era.
+        if (isLikelyWrongProduction(eraDate, show.previewsStartDate || show.openingDate, 90)
+            && !isWithinPriorRun(new Date(eraDate), show.priorRuns) && !isWithinTourLeg(new Date(eraDate), show.tourLegs)) wrongEraCount++;
       }
 
       // BRO-9310: an estimated issue has no production header to confirm the
@@ -675,16 +677,6 @@ async function main() {
       if (isLikelyWrongProduction(pubDate, showEarliestDate, 90)
           && !(pubDate && (isWithinPriorRun(new Date(pubDate), show.priorRuns) || isWithinTourLeg(new Date(pubDate), show.tourLegs)))) {
         skipReason = `wrong-production-date (review ${pubDate} vs show ${showEarliestDate})`;
-      }
-
-      // BRO-9310: an estimated issue has no production header to confirm the
-      // match, and an issue also prints reviews of other shows that name ours.
-      // Press-night reviews of these seasons sit 2 days before to 10 days after
-      // opening; the stray matches seen were 9 to 54 days early (Old Times 2013,
-      // Betrayal 2011). Keep only the press-night window (or a declared prior run).
-      if (!skipReason && estimated && !isInPressWindow(pubDate, show)
-          && !(pubDate && (isWithinPriorRun(new Date(pubDate), show.priorRuns) || isWithinTourLeg(new Date(pubDate), show.tourLegs)))) {
-        skipReason = `estimated-issue-outside-press-window (review ${pubDate} vs opening ${show.openingDate || showEarliestDate})`;
       }
 
       // BRO-5420: the guard above only refuses reviews dated BEFORE the show. A
