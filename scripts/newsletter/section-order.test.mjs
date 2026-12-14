@@ -28,6 +28,30 @@ test('London openings stay after the closings block (owner, 2026-07-12)', () => 
   assert.ok(bwSlots.indexOf('london-openings') > bwSlots.indexOf('announced-closings'));
 });
 
+// NYC first, then a "Beyond NYC" band (owner, 2026-12-14).
+const NYC = ['broadway-openings', 'offbroadway-openings', 'upcoming-openings', 'biggest-movers',
+  'closing-this-week', 'rave-pan-of-the-week', 'most-read-pages', 'box-office'];
+const BEYOND = ['out-of-town-openings', 'new-tour-scores', 'london-openings', 'opera-openings'];
+
+test('NYC sections run in the owner order: Coming Up, Movers, Closing, Rave & Pan, Trending, Box Office', () => {
+  const idx = NYC.map(n => bwSlots.indexOf(n));
+  idx.forEach((i, k) => assert.ok(i >= 0, `${NYC[k]} present`));
+  for (let k = 1; k < idx.length; k++) assert.ok(idx[k] > idx[k - 1], `${NYC[k]} after ${NYC[k - 1]}`);
+  assert.equal(bwSlots.filter(s => s === 'upcoming-openings').length, 1, 'Coming Up has one home');
+});
+
+test('every out-of-town / tour / London / opera section comes after every NYC section', () => {
+  const lastNyc = Math.max(...bwSlots.filter(s => !BEYOND.includes(s)).map(s => bwSlots.lastIndexOf(s)));
+  for (const b of BEYOND) assert.ok(bwSlots.indexOf(b) > lastNyc, `${b} after the NYC block`);
+});
+
+test('the out-of-town sections render inside the Beyond NYC band', () => {
+  const bw = src.slice(bwStart, bwEnd);
+  assert.ok(bw.includes('beyondNycBlock(['), 'Broadway order wraps them in beyondNycBlock');
+  const block = bw.slice(bw.indexOf('beyondNycBlock(['));
+  for (const b of BEYOND) assert.ok(block.includes(`_slot('${b}'`), `${b} inside the band`);
+});
+
 // West End edition: opera is not West End theatre (owner, 2026-11-08: ENO's
 // Iphigenie en Tauride led the WE subject line and hero card). It gets its own
 // Opera Openings section, below the West End and Broadway theatre sections.

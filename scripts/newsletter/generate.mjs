@@ -786,13 +786,28 @@ function sectionHeading(title, countNote, opts = {}) {
     ? `<a href="${opts.href}" style="color:#fff;text-decoration:none;">${title}</a>`
     : title;
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
-    <td><h2 class="showttl">${titleHtml}</h2></td>
+    <td${title.length <= 22 ? ' style="white-space:nowrap;padding-right:10px;"' : ''}><h2 class="showttl">${titleHtml}</h2></td>
     ${countNote ? `<td align="right"><span style="font-size:13px;color:#9ca3af;font-weight:400;">${countNote}</span></td>` : ''}
   </tr></table>`;
 }
 
 function sectionWrap(headingHtml, bodyHtml) {
   return `<tr><td style="padding:24px 4px 12px;">${headingHtml}</td></tr><tr><td style="padding:0 4px 4px;">${bodyHtml}</td></tr>`;
+}
+
+// "Beyond NYC" band (owner, 2026-12-14): the Broadway edition groups the
+// out-of-town, tour, London and opera sections after every NYC section, inside
+// one tinted panel with its own sky-blue accent and header, so the switch from
+// New York to everywhere else is obvious at a glance. Returns null when none
+// of those sections rendered, so a quiet week shows no empty band.
+const BEYOND_NYC_ACCENT = '#38bdf8';
+function beyondNycBlock(sectionRows) {
+  const rows = sectionRows.filter(Boolean);
+  if (!rows.length) return null;
+  return `<tr><td style="padding:36px 0 4px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0f1e33" style="background:#0f1e33;border-radius:18px;border:1px solid rgba(56,189,248,.45);border-top:3px solid ${BEYOND_NYC_ACCENT};">
+<tr><td style="padding:18px 12px 0;"><div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:${BEYOND_NYC_ACCENT};">BEYOND NYC</div><div style="font-size:19px;font-weight:700;color:#fff;margin-top:4px;letter-spacing:-.01em;">Tryouts, tours, London &amp; more</div></td></tr>
+<tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.join('')}</table></td></tr>
+</table></td></tr>`;
 }
 
 // "Opening event" helper — a show qualifies for an Openings section if its
@@ -2871,33 +2886,35 @@ const sectionOrder = IS_WE ? [
   _slot('upcoming-openings', upcomingTop || upcomingBottom),
   _slot('most-read-pages', popular),
 ].filter(Boolean) : [
+  // NYC first, everything else after (owner, 2026-12-14): every NYC section
+  // sits together, in the order Tom gave (Coming Up, Movers, Closing, Rave &
+  // Pan, Trending, Box Office), then a "Beyond NYC" band holds out-of-town
+  // tryouts, tours, London and opera. Replaces the 2026-07-12 "London after
+  // closings" and 2026-05-24 "OB-only Coming Up drops to the bottom" rules.
   _slot('broadway-openings', bwO.html),
   _slot('offbroadway-openings', obO.html),
-  _slot('out-of-town-openings', otO.html),
-  // Tours sit with the other openings-type news, right after Out of Town
-  // (owner, 2026-11-02). Was after London/Opera openings.
-  _slot('new-tour-scores', tours),
-  _slot('upcoming-openings', upcomingTop),
+  _slot('upcoming-openings', upcoming),
   _slot('biggest-movers', mover),
   _slot('award-score-movers', awardMover),
   _slot('closing-this-week', clo),
   _slot('announced-closings', announced),
-  // London (+ Opera) openings sit right after the closings block — user
-  // direction 2026-07-12. Replaces the old gold-float-up / non-gold-at-bottom
-  // split; London Openings now has one fixed home for every week.
-  _slot('london-openings', lon),
-  _slot('opera-openings', opera),
-  _slot('box-office', box),
-  _slot('recoupment', commercial),
   // Social Buzz removed 2026-07-05 pending fix: mention-volume metric is
   // compressed into a ~170-210 band so the same show (Every Brilliant Thing)
   // holds #1 for weeks and the section reads as unchanged. Re-enable once the
   // social-pulse fetcher produces discriminating volumes. _slot('social-buzz', bz),
   _slot('rave-pan-of-the-week', ravepan),
+  _slot('most-read-pages', popular),
+  _slot('box-office', box),
+  _slot('recoupment', commercial),
   _slot('casting-updates', cas),
   ...(_dropSet.has('season-standing') ? [] : seasonStandings),
-  _slot('upcoming-openings', upcomingBottom),
-  _slot('most-read-pages', popular),
+  beyondNycBlock([
+    _slot('out-of-town-openings', otO.html),
+    // Tours stay right after Out of Town (owner, 2026-11-02).
+    _slot('new-tour-scores', tours),
+    _slot('london-openings', lon),
+    _slot('opera-openings', opera),
+  ]),
 ].filter(Boolean);
 
 const headerCounts = (IS_WE ? [] : [
@@ -3580,9 +3597,11 @@ const html = `<!DOCTYPE html>
   }
   [data-ogsc] [bgcolor="#0f0f14"], [data-ogsb] [bgcolor="#0f0f14"] { background-color: #0f0f14 !important; }
   [data-ogsc] [bgcolor="#1a1a24"], [data-ogsb] [bgcolor="#1a1a24"] { background-color: #1a1a24 !important; }
+  [data-ogsc] [bgcolor="#0f1e33"], [data-ogsb] [bgcolor="#0f1e33"] { background-color: #0f1e33 !important; }
   /* Plain (non-Gmail-injected) attribute selectors as a baseline. */
   [bgcolor="#0f0f14"] { background-color: #0f0f14 !important; }
   [bgcolor="#1a1a24"] { background-color: #1a1a24 !important; }
+  [bgcolor="#0f1e33"] { background-color: #0f1e33 !important; } /* Beyond NYC band */
 
   /* Gmail Android proprietary: u + #body wraps content; force bg via class
      selectors Gmail won't strip. */
