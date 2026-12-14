@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-14T01:31:53.978Z",
+  "generatedAt": "2026-12-14T02:41:04.542Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 400,
-  "clean": 399,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-citadel-theatre-company",
-      "title": "It's a Wonderful Life: A Live Radio Play",
-      "openingDate": "2026-11-12",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 69.59 vs local 80.91 (Δ11.32)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 14,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-12-14T01:31:50.695Z"
-    }
-  ],
+  "clean": 400,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
