@@ -33,6 +33,12 @@ const TOPIC_COPY: Record<string, { name: string; freq: string; about: string }> 
   show_updates: { name: 'Show updates', freq: 'Weekly at most', about: 'News about the shows you follow or want to see, only when there is some.' },
 };
 
+// One line under each list a reader can add from this page.
+const LIST_BLURB: Record<string, string> = {
+  'west-end': "London's Sunday roundup and opening night scores.",
+  money: TOPIC_COPY.money.about,
+};
+
 function formatDay(iso: string) {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -300,7 +306,7 @@ export default function EmailSettingsClient() {
               <div key={l.key} className="flex items-start gap-3 py-4 border-b border-white/[0.06] last:border-b-0">
                 <div className="flex-1">
                   <p className="font-semibold text-white">{LIST_LABEL[l.key]}</p>
-                  <p className="text-sm text-fg-muted mt-1">{l.key === 'west-end' ? "London's Sunday roundup and opening night scores." : TOPIC_COPY.money.about}</p>
+                  <p className="text-sm text-fg-muted mt-1">{LIST_BLURB[l.key] ?? TOPIC_COPY.money.about}</p>
                 </div>
                 <button type="button" disabled={busy} onClick={() => act({ type: 'join', list: l.key }, `${LIST_LABEL[l.key]} emails switched on.`)} className="flex-none min-h-[44px] text-sm font-semibold text-brand border border-brand/40 rounded-full px-4 py-2 hover:bg-brand-muted">
                   Add

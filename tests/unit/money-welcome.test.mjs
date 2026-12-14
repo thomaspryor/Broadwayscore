@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.env.EMAIL_PREFS_SECRET ||= 'test-secret-for-unit-tests';
 const w = require('../../scripts/lib/money-welcome.js');
 
 const row = (email, extra = {}) => ({ email, welcomed_at: null, unsubscribed_at: null, ...extra });

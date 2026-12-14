@@ -61,7 +61,7 @@ const { buildFromAddress, buildReplyToAddress, resolveNewsletterEdition } = cjsR
 const { shallowFetchArgs } = cjsRequire(path.join(repo, 'scripts/lib/shallow-fetch-args.js'));
 // BRO-9315: the Sunday roundup is its own Resend topic, so its unsubscribe link
 // drops only the roundup (not opening nights, West End or Profitability).
-const { topicIdFor } = cjsRequire(path.join(repo, 'src/lib/email-topics.js'));
+const { topicIdFor } = cjsRequire('../../src/lib/email-topics.js');
 // NOTE: deliberately NO send-lock here. The GitHub-backed send-lock (used by the
 // actual SEND wrappers) commits data/email-send.lock to the public repo's main
 // branch on acquire AND release — 2 commits per run, each tripping CI/deploys.
