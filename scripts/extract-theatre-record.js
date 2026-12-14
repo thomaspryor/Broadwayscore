@@ -608,16 +608,18 @@ async function main() {
     let wrongEraCount = 0;
     for (const review of reviews) {
       if (!review.fullText || review.fullText.length < 100) continue;
-      const eraDate = parseDate(review.date);
-      if (eraDate) {
-        datedCount++;
-        if (isLikelyWrongProduction(eraDate, show.previewsStartDate || show.openingDate, 90)) wrongEraCount++;
-      }
-
       if (review.outlet.toLowerCase().includes('theatre record') ||
           review.outlet.toLowerCase().includes('summary') ||
           review.outlet.toLowerCase().includes('editor')) {
         continue;
+      }
+
+      const eraDate = parseDate(review.date);
+      if (eraDate) {
+        datedCount++;
+        // A declared earlier run (return engagement, transfer) is this show's own era.
+        if (isLikelyWrongProduction(eraDate, show.previewsStartDate || show.openingDate, 90)
+            && !isWithinPriorRun(new Date(eraDate), show.priorRuns) && !isWithinTourLeg(new Date(eraDate), show.tourLegs)) wrongEraCount++;
       }
 
       // BRO-9310: an estimated issue has no production header to confirm the
