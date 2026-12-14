@@ -1,0 +1,199 @@
+// BRO-9308: the daily inbox reviewer catches the problems the owner kept finding himself.
+// Fixtures are shortened copies of real emails from Dec 12-14 2026 (no addresses).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const R = require('./inbox-review.js');
+// The runner decodes with the newsletter reader's normalizeGmailMessage (bodyOf = .text).
+const { normalizeGmailMessage } = require('../read-theater-newsletters.js');
+const bodyOf = (m) => normalizeGmailMessage(m).text;
+
+const now = Date.parse('2026-12-14T15:00:00Z');
+const digest = {
+  kind: 'automated',
+  at: now - 3 * 3600e3,
+  subject: 'Morning digest — 2 decisions for you, 3 openings this week',
+  body: [
+    'Stuck 9 cards (the attached report lists them).',
+    'West End socials (BRO-6399) waiting 1 days.',
+    '215 older review texts are waiting for your yes or no.',
+    'Read more https://linear.app/x/issue/BRO-6915/critic-outreach',
+  ].join('\n'),
+};
+
+const rules = (fs) => fs.map((f) => f.rule).sort();
+
+test('the Dec 14 digest trips every deterministic rule the owner complained about', () => {
+  const f = R.deterministicChecks(digest);
+  assert.deepEqual([...new Set(rules(f))], ['asks-owner-wrongly', 'dead-end', 'jargon', 'number-no-context'], 'em dashes are fine in emails to the owner');
+  assert.ok(f.find((x) => x.rule === 'jargon').quote.includes('BRO-6399'));
+});
+
+test('a card id inside a link is not visible jargon', () => {
+  const f = R.deterministicChecks({ kind: 'automated', subject: 'Weekly traffic', body: 'Details https://linear.app/x/issue/BRO-6915/a' });
+  assert.equal(f.length, 0);
+});
+
+test('a clean email gets no findings', () => {
+  assert.deepEqual(R.deterministicChecks({ kind: 'automated', subject: 'Your traffic, week of Dec 7', body: '8,400 visits, up 12% on the week before. Most came from Google.' }), []);
+});
+
+test('reader drafts: full-name greeting, "we", trademark, unsigned, not threaded', () => {
+  const bad = { kind: 'reader-draft', subject: 'Re: Feedback', threaded: false, body: 'Hi Mark Smith,\n\nThanks — We fixed the Broadway Scorecard™ page.\n\nBest,\nThe team' };
+  const why = R.deterministicChecks(bad).map((f) => f.why);
+  assert.ok(why.includes('greets the reader by full name'));
+  assert.ok(why.includes('"we" instead of "I"'));
+  assert.ok(why.includes('trademark sign'));
+  assert.ok(why.some((w) => /em dash/.test(w)));
+  assert.ok(why.includes('not signed "Tom"'));
+  assert.ok(why.some((w) => /Formspree thread/.test(w)));
+  const good = { kind: 'reader-draft', subject: 'Re: Feedback', threaded: true, body: 'Hi Mark,\n\nThanks so much for writing in. I fixed the page, it is live now.\n\nAnything else you spot, tell me.\n\nTom\n\nOn Dec 10, Mark wrote:\n> we love the site' };
+  assert.deepEqual(R.deterministicChecks(good), []);
+  // The reader's own em dash or "truly" in the quoted message is theirs, not the owner's.
+  const quoted = { ...good, body: good.body + ' \u2014 truly the best, see BRO-1234' };
+  assert.deepEqual(R.deterministicChecks(quoted), []);
+});
+
+test('"Draft reply:" notice emails are flagged as the wrong kind of draft', () => {
+  const f = R.deterministicChecks({ kind: 'automated', subject: 'Draft reply: reader', body: 'Here is a reply you could send.' });
+  assert.equal(f[0].rule, 'reader-voice');
+});
+
+test('score claims are checked against live scores; ambiguous titles and old emails are left alone', () => {
+  const shows = [{ t: 'HOLE!', cs: 79.6 }, { t: 'Cats', cs: 60 }, { t: 'Cats', cs: 70 }];
+  const email = { at: now - 3600e3, subject: 'Reddit post ready: HOLE! scores 83/100', body: 'Cats (65/100)' };
+  const f = R.checkScoreClaims(email, shows, { nowMs: now });
+  assert.equal(f.length, 1);
+  assert.match(f[0].why, /80/);
+  assert.equal(R.checkScoreClaims({ ...email, at: now - 72 * 3600e3 }, shows, { nowMs: now }).length, 0);
+  assert.equal(R.checkScoreClaims({ ...email, subject: 'HOLE! scores 80/100' }, shows, { nowMs: now }).length, 0);
+});
+
+test('a decision email about a finished card, and a wrong decision count, are stale', () => {
+  const email = { at: Date.now() - 3600e3, subject: 'Decision needed: Make revivals easy to tell apart in search', body: 'Card BRO-9287' };
+  const done = new Date(Date.now() - 5 * 3600e3).toISOString();
+  const f = R.checkDecisionFacts(email, { cardStates: { 'BRO-9287': { type: 'completed', completedAt: done } } });
+  assert.equal(f[0].rule, 'stale-or-wrong');
+  // Answered after the email arrived: the email was right when sent.
+  const later = new Date(Date.now() - 600e3).toISOString();
+  assert.equal(R.checkDecisionFacts(email, { cardStates: { 'BRO-9287': { type: 'completed', completedAt: later } } }).length, 0);
+  assert.equal(R.checkDecisionFacts(email, { cardStates: { 'BRO-9287': 'completed' } }).length, 0); // no close time: never guess
+  // A count only counts while it is fresh (the owner may have answered since).
+  assert.equal(R.checkDecisionFacts({ at: Date.now() - 10 * 3600e3, subject: '9 decisions are waiting on you', body: '' }, { openDecisions: 2 }).length, 0);
+  const count = R.checkDecisionFacts({ at: Date.now() - 3600e3, subject: '9 decisions are waiting on you', body: '' }, { openDecisions: 2 });
+  assert.match(count[0].why, /2/);
+  assert.equal(R.checkDecisionFacts({ at: Date.now(), subject: '2 decisions are waiting on you', body: '' }, { openDecisions: 2 }).length, 0);
+});
+
+test('generators: digest, decision, traffic, reader drafts and unknown each map to a fix target', () => {
+  assert.equal(R.generatorFor({ subject: 'Decision needed: X' }).key, 'owner-decision-email');
+  assert.equal(R.generatorFor({ subject: 'Your traffic, week of Dec 7' }).key, 'traffic-report');
+  assert.equal(R.generatorFor({ kind: 'reader-draft', subject: 'Re: hi' }).key, 'reader-reply-draft');
+  assert.equal(R.generatorFor({ subject: 'Something new entirely' }).key, 'unknown');
+  assert.ok(R.generatorFor(digest).script, 'the digest maps to a script');
+});
+
+test('panel: a rule stands only when two models raise it', () => {
+  const ans = (rs) => JSON.stringify({ findings: rs.map((rule) => ({ rule, quote: 'q', why: 'w' })) });
+  const votes = [
+    { model: 'claude', findings: R.parsePanelAnswer(`Sure:\n${ans(['false-precision', 'prose-wall'])}`) },
+    { model: 'openai', findings: R.parsePanelAnswer(ans(['false-precision', 'made-up-rule'])) },
+    { model: 'gemini', findings: R.parsePanelAnswer('not json') },
+  ];
+  assert.equal(votes[2].findings, null);
+  assert.deepEqual(R.mergePanel(votes).map((f) => f.rule), ['false-precision']);
+  assert.deepEqual(R.mergePanel([votes[0], { model: 'gemini', findings: null }]), [], 'one answering model never files');
+});
+
+test('prompt carries the rubric, other subjects for redundancy, and live facts', () => {
+  const p = R.buildPanelPrompt(digest, { guidelines: 'First line says what is needed.', otherSubjects: ['2 decisions are waiting on you'], factsNote: '- Open owner decisions right now: 2' });
+  for (const k of R.RULE_KEYS) assert.ok(p.includes(`- ${k}:`));
+  assert.ok(p.includes('2 decisions are waiting on you'));
+  assert.ok(p.includes('Open owner decisions right now: 2'));
+});
+
+test('root causes group by generator and rule; cards carry the key, redact addresses, name a regression', () => {
+  const g = R.groupRootCauses([
+    { email: digest, generator: R.generatorFor(digest), findings: R.deterministicChecks(digest) },
+    { email: { ...digest, subject: 'Morning digest for reader@example.com' }, generator: R.generatorFor(digest), findings: [{ rule: 'jargon', quote: 'BRO-1', why: 'x' }] },
+  ]);
+  const jargon = g.find((x) => x.rule === 'jargon');
+  assert.equal(jargon.examples.length, 2);
+  const card = R.cardFor(jargon, { cameBack: 'BRO-9400' });
+  assert.match(card.notes, /^inbox-review-key: inbox-review:/);
+  assert.ok(!card.notes.includes('reader@example.com'));
+  const readerCard = R.cardFor({ key: 'inbox-review:reader-reply-draft:reader-voice', generator: { key: 'reader-reply-draft', label: 'Reader reply drafts', script: 'x' }, rule: 'reader-voice', examples: [{ subject: 'Re: Mark Smith feedback', at: 0, quote: 'Hi Mark Smith,', why: 'greets the reader by full name' }] });
+  assert.ok(!/Mark/.test(readerCard.notes), 'reader words never go on a card');
+  const signup = R.cardFor({ key: 'k', generator: { key: 'money-signup', label: 'Money sign-up notice', script: 'x' }, rule: 'jargon', examples: [{ subject: 'New sign-up: Jane Doe', at: 0, quote: 'Jane Doe, Acme Corp', why: 'Jane' }] });
+  assert.ok(!/Jane|Acme/.test(signup.notes), 'subscriber details never go on a card');
+  assert.match(readerCard.notes, /made-up fixture/);
+  assert.match(card.notes, /came back after BRO-9400/);
+  assert.match(card.notes, /## Acceptance criteria/);
+  assert.equal(card.conditionKey, jargon.key);
+});
+
+test('unanswered: skips replied, automated, too-new and newsletter threads', () => {
+  const personal = { from: 'Mom <m@example.org>', subject: 'Dinner Sunday?', snippet: 'Are you free', lastAt: now - 30 * 3600e3, ownerReplied: false, automated: false };
+  assert.equal(R.unansweredCandidates([personal], { nowMs: now }).length, 0, 'personal mail never goes to the models');
+  const base = { from: 'Ana <ana@example.org>', subject: 'Press tickets', snippet: 'Would you like to review?', lastAt: now - 30 * 3600e3, ownerReplied: false, automated: false };
+  const out = R.unansweredCandidates([
+    base,
+    { ...base, ownerReplied: true },
+    { ...base, automated: true },
+    { ...base, lastAt: now - 2 * 3600e3 },
+    { ...base, snippet: 'Click to unsubscribe' },
+  ], { nowMs: now });
+  assert.equal(out.length, 1);
+  assert.equal(R.parseYesNo('Yes.'), 'yes');
+});
+
+test('owner note comes every day, plain English with no ids', () => {
+  const quiet = R.ownerNote({ checked: { emails: 14, drafts: 2 } });
+  assert.equal(quiet.subject, 'Inbox check: all clear');
+  assert.match(quiet.html, /I read 14 automated emails and 2 reply drafts/);
+  assert.match(quiet.html, /Nothing needs you/);
+  const g = { generator: { label: 'Morning digest' }, rule: 'dead-end' };
+  const note = R.ownerNote({ checked: { emails: 14, drafts: 0 }, found: [R.foundLine(g)], fixed: [R.fixedLine('Owner emails: fix "jargon" in Morning digest')], waiting: [{ url: 'https://mail.google.com/x', from: 'Ana', subject: 'Press tickets', age: '2 days' }] });
+  assert.equal(note.subject, 'Inbox check: 1 fix live, 1 new problem being fixed, 1 email waiting on your reply');
+  assert.match(note.html, /Morning digest: points to an attachment/);
+  assert.match(note.html, /Waiting on you: the replies below/);
+  const drafty = R.ownerNote({ checked: { emails: 3, drafts: 1 }, drafts: [{ url: 'https://mail.google.com/x', to: 'ana' }] });
+  assert.ok(!/Nothing needs you/.test(drafty.html), 'a waiting draft is something that needs him');
+  const short = R.ownerNote({ checked: { emails: 3, drafts: 0 }, unjudged: 2 });
+  assert.equal(short.subject, 'Inbox check: 2 emails not checked', 'never "all clear" when the panel could not judge');
+  assert.match(short.html, /could not judge 2 emails/);
+  assert.ok(!/BRO-\d|—/.test(note.subject + note.html));
+  assert.match(note.html, /no more internal jargon/);
+});
+
+test('message bodies: text/plain preferred, HTML stripped to readable text', () => {
+  const enc = (s) => Buffer.from(s).toString('base64url');
+  assert.equal(bodyOf({ internalDate: '0', payload: { mimeType: 'multipart/alternative', parts: [{ mimeType: 'text/html', body: { data: enc('<p>x</p>') } }, { mimeType: 'text/plain', body: { data: enc('plain') } }] } }), 'plain');
+  const html = { mimeType: 'text/html', body: { data: enc('<p>One &amp; two</p>') }, payload: undefined };
+  assert.match(bodyOf({ internalDate: '0', payload: html }), /One & two/);
+});
+
+test('filing: a real card description (key line first, text appended by linear-brain) matches its key only', () => {
+  const g = { key: 'inbox-review:morning-digest:jargon', generator: { key: 'morning-digest', label: 'Morning digest', script: 'x' }, rule: 'jargon', examples: [] };
+  const desc = `${R.cardFor(g).notes}\n\nFiled with --no-verify: the daily inbox reviewer re-reads every email`;
+  const issues = [{ identifier: 'BRO-1', description: desc, state: { type: 'started' } }];
+  assert.equal(R.cardsForKey(issues, g.key).length, 1);
+  assert.equal(R.cardsForKey(issues, 'inbox-review:morning-digest:jargon-x').length, 0);
+  assert.equal(R.cardsForKey(issues, 'inbox-review:morning-digest:jar').length, 0);
+  assert.deepEqual(R.filingDecision(issues, g.key), { file: false, why: 'open' });
+  const t = Date.parse('2026-12-14T12:00:00Z');
+  const done = (days) => [{ identifier: 'BRO-1', description: desc, state: { type: 'completed' }, completedAt: new Date(t - days * 86400e3).toISOString() }];
+  assert.equal(R.filingDecision(done(1), g.key, { nowMs: t }).why, 'cooling');
+  const canceled = [{ identifier: 'BRO-2', description: desc, state: { type: 'canceled' }, canceledAt: new Date(t - 86400e3).toISOString() }];
+  assert.equal(R.filingDecision(canceled, g.key, { nowMs: t }).why, 'cooling', 'a canceled card cools too');
+  const three = [5, 10, 20].map((d, k) => ({ identifier: `BRO-${k}`, description: desc, state: { type: 'completed' }, completedAt: new Date(t - d * 86400e3).toISOString() }));
+  assert.equal(R.filingDecision(three, g.key, { nowMs: t }).why, 'gave-up');
+  assert.deepEqual(R.filingDecision(done(5), g.key, { nowMs: t }), { file: true, cameBack: 'BRO-1' });
+  assert.deepEqual(R.filingDecision([], g.key, { nowMs: t }), { file: true, cameBack: null });
+});
+
+test('the reviewer never judges its own note', () => {
+  assert.ok(R.OWN_NOTE.test(R.ownerNote({ waiting: [{ url: 'u', from: 'a', subject: 's', age: '1 day' }] }).subject));
+});
