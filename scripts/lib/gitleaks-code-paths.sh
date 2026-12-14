@@ -32,12 +32,14 @@ for d in scripts src .github; do
   # Log groups only in the standalone workflow: Actions groups do not nest, and the gauntlet
   # already wraps lint-workflows in one.
   [ "$SARIF" = 1 ] && echo "::group::working tree — $d"
-  args=(detect --no-git --source "$d" --config .gitleaks.toml --no-banner --redact --exit-code 1)
+  # --source=DIR (not "--source DIR"): build-script-dependencies.js reads `source "$x"` as a dynamic shell source.
+  args=(detect --no-git --source="$d" --config .gitleaks.toml --no-banner --redact --exit-code 1)
   if [ "$SARIF" = 1 ]; then
     args+=(--report-format sarif --report-path "gitleaks-tree-$(basename "$d").sarif")
   elif [ -n "$JSON_DIR" ]; then
     args+=(--report-format json --report-path "$JSON_DIR/$(basename "$d").json")
   fi
+  # set-u-safe: args always holds detect plus its flags, never empty
   gitleaks "${args[@]}" || rc=1
   [ "$SARIF" = 1 ] && echo "::endgroup::"
 done

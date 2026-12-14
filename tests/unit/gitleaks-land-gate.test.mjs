@@ -12,12 +12,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const { makeTmpDir } = createRequire(import.meta.url)('../../scripts/lib/tmpdir-for-tests.js');
 const SCRIPT = path.join(ROOT, 'scripts', 'lib', 'gitleaks-code-paths.sh');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const hasGitleaks = spawnSync('gitleaks', ['version'], { encoding: 'utf8' }).status === 0;
@@ -41,8 +42,8 @@ test('every land.yml job that installs actionlint also installs gitleaks', () =>
   }
 });
 
-function fixtureTree(content) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gitleaks-gate-'));
+function fixtureTree(t, content) {
+  const dir = makeTmpDir(t, 'gitleaks-gate-');
   fs.copyFileSync(path.join(ROOT, '.gitleaks.toml'), path.join(dir, '.gitleaks.toml'));
   fs.mkdirSync(path.join(dir, 'scripts'));
   fs.writeFileSync(path.join(dir, 'scripts', 'thing.test.mjs'), content);
@@ -50,15 +51,15 @@ function fixtureTree(content) {
 }
 const run = (cwd) => spawnSync('bash', [SCRIPT], { cwd, encoding: 'utf8' });
 
-test('the scan refuses a fake token literal in a scripts/ test', { skip: !hasGitleaks && 'gitleaks not installed' }, () => {
+test('the scan refuses a fake token literal in a scripts/ test', { skip: !hasGitleaks && 'gitleaks not installed' }, (t) => {
   // The exact shape that landed on 2026-12-12; built here at runtime so this file stays clean.
   const literal = `  const token = '${['ghp', 'SECRET123'].join('_')}';\n`;
-  const r = run(fixtureTree(`test('x', () => {\n${literal}});\n`));
+  const r = run(fixtureTree(t, `test('x', () => {\n${literal}});\n`));
   assert.equal(r.status, 1, r.stdout + r.stderr);
 });
 
-test('the scan passes the runtime-built form', { skip: !hasGitleaks && 'gitleaks not installed' }, () => {
-  const r = run(fixtureTree("test('x', () => {\n  const token = ['ghp', 'SECRET123'].join('_');\n});\n"));
+test('the scan passes the runtime-built form', { skip: !hasGitleaks && 'gitleaks not installed' }, (t) => {
+  const r = run(fixtureTree(t, "test('x', () => {\n  const token = ['ghp', 'SECRET123'].join('_');\n});\n"));
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
@@ -67,9 +68,9 @@ test('the live repo code paths are clean', { skip: !hasGitleaks && 'gitleaks not
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
-test('missing gitleaks is exit 2 (the gauntlet treats it as skip locally, failure in CI)', () => {
+test('missing gitleaks is exit 2 (the gauntlet treats it as skip locally, failure in CI)', (t) => {
   // PATH = an empty dir, so a gitleaks in /usr/bin (Linux containers) is not found either.
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'no-gitleaks-'));
+  const empty = makeTmpDir(t, 'no-gitleaks-');
   const r = spawnSync('/bin/bash', [SCRIPT], { cwd: ROOT, encoding: 'utf8', env: { PATH: empty } });
   assert.equal(r.status, 2, r.stdout + r.stderr);
 });
