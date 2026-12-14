@@ -39,13 +39,13 @@ function runCodex(prompt, timeoutMs) {
  */
 function mergeCodexRow(existing, row) {
   const ex = existing || {};
-  if (!(ex.detectedBy && ex.detectedBy !== row.detectedBy)) return carryHumanReviewHold(ex, { ...ex, ...row });
+  if (!(ex.detectedBy && ex.detectedBy !== row.detectedBy)) return { ...ex, ...row };
   const merged = { ...ex, ...Object.fromEntries(Object.entries(row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost', 'moneyClaims'].includes(k) && ex[k] == null)) };
   const claims = Array.isArray(ex.moneyClaims) ? [...ex.moneyClaims] : [];
   const seen = new Set(claims.map(c => `${c.field}|${c.value}`));
   for (const c of row.moneyClaims || []) if (!seen.has(`${c.field}|${c.value}`)) { claims.push(c); seen.add(`${c.field}|${c.value}`); }
   if (claims.length) merged.moneyClaims = claims;
-  return carryHumanReviewHold(ex, merged);
+  return merged;
 }
 
 /** `limit` queued slugs; with a date, start at an offset that moves `limit` places a day so a daily run covers the whole queue. */
@@ -75,7 +75,7 @@ async function main() {
     const row = buildResearchRow(parseResearchOutput(r.text).claims, { now });
     console.log(`${slug}: codex exit ${r.status} in ${Math.round((Date.now() - t0) / 1000)}s, ${row ? `${row.moneyClaims.length} fact(s): ${row.moneyClaims.map(c => `${c.field}=${c.value}`).join(', ')}` : 'no sourced facts'}${r.status ? ` ${r.stderr}` : ''}`);
     if (row && !flag('dry-run')) {
-      pending.shows[slug] = mergeCodexRow(pending.shows[slug], row);
+      pending.shows[slug] = carryHumanReviewHold(pending.shows[slug], mergeCodexRow(pending.shows[slug], row));
       wrote++;
     }
   }

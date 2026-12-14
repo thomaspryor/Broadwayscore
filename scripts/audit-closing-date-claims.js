@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
+const { exitFlushed } = require('./lib/exit-flushed');
 
 const STALE_DAYS = 90;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -100,4 +101,4 @@ function main(argv = process.argv.slice(2)) {
 }
 
 module.exports = { unappliedExtensions, staleAllowlist, STALE_DAYS };
-if (require.main === module) process.exit(main());
+if (require.main === module) exitFlushed(main());
