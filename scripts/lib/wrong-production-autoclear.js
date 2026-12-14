@@ -858,7 +858,14 @@ function bwwExcerptContradictsText(data) {
 function listedInProductionRoundup(data, show) {
   if (!data || !show || !show.bwwRoundupUrl || !data.bwwRoundupUrl) return false;
   const norm = (u) => String(u).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
-  return norm(data.bwwRoundupUrl) === norm(show.bwwRoundupUrl);
+  if (norm(data.bwwRoundupUrl) !== norm(show.bwwRoundupUrl)) return false;
+  // The roundup must be this run's, not a prior production's of the same title: its publish date
+  // (YYYYMMDD ending the slug) is on/after previews start when that is known.
+  const d = norm(show.bwwRoundupUrl).match(/-(\d{4})(\d{2})(\d{2})(?:\.html)?$/);
+  if (show.previewsStartDate && /^\d{4}-\d{2}-\d{2}$/.test(show.previewsStartDate)) {
+    if (!d || `${d[1]}-${d[2]}-${d[3]}` < show.previewsStartDate) return false;
+  }
+  return true;
 }
 
 function shouldAutoClearDatelessRevival(data, { hasUsableDate, classA, show } = {}) {

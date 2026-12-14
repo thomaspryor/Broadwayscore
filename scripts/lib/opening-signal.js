@@ -535,16 +535,18 @@ function openingDateCorrectionFromRoundup(show, isDateReached) {
   if (!show || (show.status !== 'previews' && show.status !== 'upcoming')) return null;
   if (show.humanCorrectedOpeningDate) return null;
   if (typeof show.bwwRoundupUrl !== 'string') return null;
-  const m = show.bwwRoundupUrl.match(/\/article\/([^/?#]*review-roundup[^/?#]*?)-(\d{4})(\d{2})(\d{2})(?:\.html)?$/i);
+  const m = show.bwwRoundupUrl.replace(/[?#].*$/, '').match(/\/article\/([^/]*review-roundup[^/]*?)-(\d{4})(\d{2})(\d{2})(?:\.html)?\/?$/i);
   if (!m) return null;
-  const slug = m[1].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slugWords = new Set(m[1].toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
   const words = String(show.title || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2);
-  if (!words.length || !words.every((w) => slug.includes(w))) return null;
+  if (!words.length || !words.every((w) => slugWords.has(w))) return null; // whole words: AMERICA != AMERICAN
   const roundupDate = `${m[2]}-${m[3]}-${m[4]}`;
+  const parsed = Date.parse(roundupDate + 'T00:00:00Z');
+  if (Number.isNaN(parsed) || new Date(parsed).toISOString().slice(0, 10) !== roundupDate) return null; // 20260230 rolls over
   if (!isDateReached(roundupDate)) return null;
   // Previews must have started (a roundup of an earlier production cannot move this run's date).
   if (!show.previewsStartDate || !isDateReached(show.previewsStartDate)) return null;
-  const date = new Date(Date.parse(roundupDate + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const date = new Date(parsed - 86400000).toISOString().slice(0, 10);
   if (date < show.previewsStartDate) return null;
   const stored = show.openingDate;
   if (stored && /^\d{4}-\d{2}-\d{2}$/.test(stored)) {

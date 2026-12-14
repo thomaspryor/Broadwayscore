@@ -1149,7 +1149,7 @@ function decideInclusion(review, show, guards, filePath) {
     if (!wrongProductionCleared && review.wrongProduction === true
         && typeof autoClear.shouldAutoClearDatelessRevival === 'function') {
       const reviewDate = resolveReviewDate(review);
-      wrongProductionCleared = autoClear.shouldAutoClearDatelessRevival(review, { hasUsableDate: !!reviewDate, show, classA: classAVeto(guards)(review, show) });
+      wrongProductionCleared = autoClear.shouldAutoClearDatelessRevival(review, { hasUsableDate: !!reviewDate, show: show?.raw || show, classA: classAVeto(guards)(review, show) });
     }
 
     // Collected-before-previews auto-clear (BRO-4855) — mirrors the rebuild's

@@ -42,3 +42,17 @@ test('dateless-revival hold releases for a review listed in this production roun
   assert.equal(listedInProductionRoundup({ bwwRoundupUrl: 'https://www.broadwayworld.com/article/Review-Roundup-OTHER-20261214' }, stale), false);
   assert.equal(shouldAutoClearDatelessRevival({ ...held, humanReviewedWrongProduction: true }, { hasUsableDate: false, show: stale }), false);
 });
+
+test('review hardening: query string, upcoming status, whole-word title, invalid calendar date', () => {
+  assert.equal(openingDateCorrectionFromRoundup({ ...stale, bwwRoundupUrl: URL_ + '?utm=x#top' }, reached).date, '2026-12-13');
+  assert.equal(openingDateCorrectionFromRoundup({ ...stale, status: 'upcoming' }, reached).date, '2026-12-13');
+  const am = { ...stale, title: 'America', bwwRoundupUrl: 'https://www.broadwayworld.com/article/Review-Roundup-AMERICAN-Buffalo-20261214' };
+  assert.equal(openingDateCorrectionFromRoundup(am, reached), null); // substring only
+  assert.equal(openingDateCorrectionFromRoundup({ ...stale, bwwRoundupUrl: URL_.replace('20261214', '20260230') }, () => true), null);
+});
+
+test('prior production roundup of the same show does not release a dateless hold', () => {
+  const old = 'https://www.broadwayworld.com/article/Review-Roundup-SPRING-AWAKENING-Opens-20150101';
+  const held = { wrongProduction: true, wrongProductionNote: 'Dateless revival guard: no usable date', bwwRoundupUrl: old };
+  assert.equal(shouldAutoClearDatelessRevival(held, { hasUsableDate: false, show: { ...stale, bwwRoundupUrl: old } }), false);
+});
