@@ -67,6 +67,11 @@ const ALLOWLIST = new Set([
   // MONEY_WELCOME_ENABLED=true, never a broadcast or audience send.
   'scripts/send-money-welcome.js',
   'scripts/send-welcome-emails.js',
+  // Getting-started series for new accounts (BRO-9316). Owner sign-off
+  // 2026-12-14 ("Yes, switch on when ready"). Transactional, one recipient per
+  // call, claim-before-send per account and step, off until SERIES_SEND_FROM is
+  // set; its failure alerts go through routeAlert.
+  'scripts/send-welcome-series.js',
   // Grandfathered — not yet migrated (Sprint 2/3 targets). Remove each line as
   // it's migrated onto owner-alert-router.js.
   'scripts/sync-followers.js',
