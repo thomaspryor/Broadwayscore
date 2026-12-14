@@ -2296,6 +2296,7 @@ on:
       # other is how the death-note dispatch loop started.
       - 'tests/unit/critic-consensus-eligibility.test.mjs'
       - 'scripts/generate-critic-consensus.js'
+      - 'scripts/generate-guide-editorials.js'
       - 'tests/unit/time-to-publish-sla.test.mjs'
       - 'tests/unit/stage-latency.test.mjs'
       - 'tests/unit/opening-night-sla.test.mjs'
