@@ -42,7 +42,7 @@ test('missing/corrupt cache or non-main ref does not save', () => {
 
 test('real row cache: a run that replayed nothing stamps bornAt=now, so the decision saves', () => {
   const p = tmpCache();
-  const rc = lib.create({ mode: 'on', cachePath: p });
+  const rc = lib.createRowCache({ mode: 'on', cachePath: p, log: () => {} });
   assert.ok(rc.save('k'));
   assert.equal(shouldSaveRowCache({ cachePath: p }).save, true);
 });

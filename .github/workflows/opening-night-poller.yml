@@ -1384,6 +1384,7 @@ jobs:
           RUN_REF: ${{ github.ref }}
         run: node scripts/lib/row-cache-save-decision.js .cache/rebuild-row-cache.json
 
+      # hygiene-cache-runid-ok: saved only after a cold rebuild (decision step above), pruned to the newest 2 right after; same shape as rebuild-fast's timestamped key.
       - name: Save row cache
         if: ${{ !cancelled() && steps.row_cache_decide.outputs.save == 'true' }}
         continue-on-error: true
