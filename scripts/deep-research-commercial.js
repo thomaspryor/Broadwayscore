@@ -32,6 +32,8 @@ const fs = require('fs');
 const path = require('path');
 const { normalizeSources } = require('./lib/commercial-sources');
 const { createRunBudget } = require('./lib/run-budget');
+const { monthToDateSpend, monthlyRunsLeft, readCostLog } = require('./money-research-budget');
+const { MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
@@ -542,6 +544,14 @@ async function main() {
     console.log(`Weekly spend cap reached ($${currentWeeklySpend.toFixed(2)} >= $${WEEKLY_SPEND_CAP}). Exiting.`);
     process.exit(0);
   }
+  // BRO-9171: owner-approved monthly money-research cap (research-cost.js MONTHLY_RESEARCH_CAP_USD), read from the
+  // cost log so it holds across the weekly, Friday and on-demand callers.
+  const monthCostLog = readCostLog(COST_LOG_PATH);
+  const monthStartSpend = monthToDateSpend(monthCostLog, new Date().toISOString());
+  if (monthlyRunsLeft(monthCostLog, new Date().toISOString()) === 0) {
+    console.log(`Monthly money-research cap reached ($${monthStartSpend.toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Exiting.`);
+    process.exit(0);
+  }
 
   // Load commercial data for attempt tracking
   let commercial;
@@ -793,6 +803,10 @@ async function main() {
     }
     if (weeklySpend >= WEEKLY_SPEND_CAP) {
       console.log(`\nWeekly spend cap reached ($${weeklySpend.toFixed(2)}). Stopping.`);
+      break;
+    }
+    if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), totalCost) === 0) {
+      console.log(`\nMonthly money-research cap reached ($${(monthStartSpend + totalCost).toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Stopping.`);
       break;
     }
     if (timeBudget.enabled && timeBudget.remainingMs() < MIN_REMAINING_MS_TO_START) {
