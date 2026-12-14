@@ -1,11 +1,11 @@
 {
   "_meta": {
     "season": "2026-2027",
-    "draftOpens": "2026-10-30",
-    "draftDeadline": "2026-11-30T04:59:59Z",
-    "scoringStart": "2026-11-02",
+    "draftOpens": "2027-01-15",
+    "draftDeadline": "2027-02-15T04:59:59Z",
+    "scoringStart": "2027-01-18",
     "scoringEnd": "2027-06-13",
-    "earlyBirdCutoff": "2026-11-01",
+    "earlyBirdCutoff": "2027-01-17",
     "tonyWindow": {
       "label": "2026-27",
       "start": "2026-04-27",
@@ -13,20 +13,20 @@
     },
     "budget": 100,
     "teamSize": 8,
-    "generatedAt": "2026-12-14T07:36:11.135Z",
+    "generatedAt": "2026-12-14T23:42:06.626Z",
     "pricing": {
       "source": "frozen",
-      "frozenAt": "2026-10-28T22:18:45.961Z",
+      "frozenAt": "2026-12-14T23:42:06.626Z",
       "method": "preseason-ev",
-      "k": 0.1443443268305485
+      "k": 0.15543309311855302
     }
   },
   "shows": {
     "wanted-2022": {
-      "price": 13,
+      "price": 9,
       "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
+        "criticScore": false,
+        "audienceGrade": false,
         "boxOffice": true,
         "tonys": true
       },
@@ -44,10 +44,10 @@
       "image": "/images/shows/wanted-2022/thumbnail.webp"
     },
     "galileo-2026": {
-      "price": 19,
+      "price": 11,
       "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
+        "criticScore": false,
+        "audienceGrade": false,
         "boxOffice": true,
         "tonys": true
       },
@@ -65,7 +65,7 @@
       "image": "/images/shows/galileo-2026/thumbnail.webp"
     },
     "dolly-an-original-musical-2026": {
-      "price": 34,
+      "price": 30,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -85,32 +85,11 @@
       "slug": "dolly-an-original-musical",
       "image": "/images/shows/dolly-an-original-musical-2026/thumbnail.webp"
     },
-    "school-girls-or-the-african-mean-girls-play-2026": {
-      "price": 6,
+    "inter-alia-2026": {
+      "price": 9,
       "eligible": {
         "criticScore": false,
         "audienceGrade": false,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "School Girls; Or, The African Mean Girls Play",
-      "type": "play",
-      "category": "broadway",
-      "status": "closed",
-      "openingDate": "2026-09-28",
-      "closingDate": "2026-11-15",
-      "isRevival": true,
-      "criticScore": 83.99,
-      "audienceGrade": "A+",
-      "audienceGradeSince": "2026-10-16",
-      "slug": "school-girls-or-the-african-mean-girls-play",
-      "image": "/images/shows/school-girls-or-the-african-mean-girls-play-2026/thumbnail.webp"
-    },
-    "inter-alia-2026": {
-      "price": 16,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
         "boxOffice": true,
         "tonys": true
       },
@@ -128,7 +107,7 @@
       "image": "/images/shows/inter-alia-2026/thumbnail.webp"
     },
     "paranormal-activity-2026": {
-      "price": 11,
+      "price": 7,
       "eligible": {
         "criticScore": false,
         "audienceGrade": false,
@@ -149,7 +128,7 @@
       "image": "/images/shows/paranormal-activity-2026/thumbnail.webp"
     },
     "other-desert-cities-2026": {
-      "price": 20,
+      "price": 12,
       "eligible": {
         "criticScore": false,
         "audienceGrade": false,
@@ -163,14 +142,14 @@
       "openingDate": "2026-10-18",
       "closingDate": "2027-01-17",
       "isRevival": true,
-      "criticScore": 67.05,
+      "criticScore": 67.02,
       "audienceGrade": "B+",
       "audienceGradeSince": "2026-10-16",
       "slug": "other-desert-cities",
       "image": "/images/shows/other-desert-cities-2026/thumbnail.webp"
     },
     "evita-2026": {
-      "price": 36,
+      "price": 39,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -191,10 +170,10 @@
       "image": "/images/shows/evita-2026/thumbnail.webp"
     },
     "the-fantasticks-2026": {
-      "price": 10,
+      "price": 7,
       "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
+        "criticScore": false,
+        "audienceGrade": false,
         "boxOffice": true,
         "tonys": true
       },
@@ -212,7 +191,7 @@
       "image": "/images/shows/the-fantasticks-2026/thumbnail.webp"
     },
     "gloria-2026": {
-      "price": 12,
+      "price": 14,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -233,7 +212,7 @@
       "image": "/images/shows/gloria-2026/thumbnail.jpg"
     },
     "billy-crystal-860-2026": {
-      "price": 7,
+      "price": 4,
       "eligible": {
         "criticScore": false,
         "audienceGrade": false,
@@ -254,7 +233,7 @@
       "image": "/images/shows/billy-crystal-860-2026/thumbnail.webp"
     },
     "paddington-the-musical-2026": {
-      "price": 26,
+      "price": 28,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -275,10 +254,10 @@
       "image": "/images/shows/paddington-the-musical-2026/thumbnail.webp"
     },
     "awake-and-sing-2026": {
-      "price": 9,
+      "price": 6,
       "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
+        "criticScore": false,
+        "audienceGrade": false,
         "boxOffice": true,
         "tonys": true
       },
@@ -295,29 +274,8 @@
       "slug": "awake-and-sing",
       "image": "/images/shows/awake-and-sing-2026/thumbnail.webp"
     },
-    "a-few-good-men-2026": {
-      "price": 10,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "A Few Good Men",
-      "type": "play",
-      "category": "broadway",
-      "status": "open",
-      "openingDate": "2026-10-29",
-      "closingDate": "2027-01-10",
-      "isRevival": true,
-      "criticScore": 64.45,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "a-few-good-men",
-      "image": "/images/shows/a-few-good-men-2026/thumbnail.webp"
-    },
     "the-sound-of-music-2027": {
-      "price": 23,
+      "price": 25,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -337,29 +295,8 @@
       "slug": "the-sound-of-music",
       "image": "/images/shows/the-sound-of-music-2027/thumbnail.webp"
     },
-    "the-imaginary-invalid-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "The Imaginary Invalid",
-      "type": "play",
-      "category": "broadway",
-      "status": "closed",
-      "openingDate": "2026-10-22",
-      "closingDate": "2026-11-22",
-      "isRevival": true,
-      "criticScore": 69.2,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-16",
-      "slug": "the-imaginary-invalid",
-      "image": "/images/shows/the-imaginary-invalid-2026/thumbnail.webp"
-    },
     "purple-rain-2026": {
-      "price": 20,
+      "price": 21,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -378,27 +315,6 @@
       "audienceGradeSince": null,
       "slug": "purple-rain",
       "image": "/images/shows/purple-rain-2026/thumbnail.jpg"
-    },
-    "much-ado-about-nothing-2026": {
-      "price": 23,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "Much Ado About Nothing",
-      "type": "play",
-      "category": "broadway",
-      "status": "open",
-      "openingDate": "2026-11-19",
-      "closingDate": "2027-01-10",
-      "isRevival": true,
-      "criticScore": 77.34,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-11-01",
-      "slug": "much-ado-about-nothing",
-      "image": "/images/shows/much-ado-about-nothing-2026/thumbnail.webp"
     },
     "mix-and-master-2027": {
       "price": 10,
@@ -421,8 +337,29 @@
       "slug": "mix-and-master",
       "image": "/images/shows/mix-and-master-2027/thumbnail.jpg"
     },
+    "montauk-2026": {
+      "price": 11,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": true,
+        "tonys": true
+      },
+      "title": "Montauk",
+      "type": "play",
+      "category": "broadway",
+      "status": "upcoming",
+      "openingDate": "2027-04-19",
+      "closingDate": null,
+      "isRevival": false,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "montauk",
+      "image": "/images/shows/montauk-2026/thumbnail.jpg"
+    },
     "warriors-2026": {
-      "price": 28,
+      "price": 30,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -442,29 +379,8 @@
       "slug": "warriors",
       "image": "/images/shows/warriors-2026/thumbnail.jpg"
     },
-    "here-there-are-blueberries-2026": {
-      "price": 11,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "Here There Are Blueberries",
-      "type": "play",
-      "category": "broadway",
-      "status": "open",
-      "openingDate": "2026-11-09",
-      "closingDate": "2027-01-10",
-      "isRevival": false,
-      "criticScore": 82.06,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-11-08",
-      "slug": "here-there-are-blueberries",
-      "image": "/images/shows/here-there-are-blueberries-2026/thumbnail.webp"
-    },
     "small-mouth-sounds-2027": {
-      "price": 24,
+      "price": 26,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -485,10 +401,10 @@
       "image": "/images/shows/small-mouth-sounds-2027/thumbnail.webp"
     },
     "downstate-2026": {
-      "price": 11,
+      "price": 8,
       "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
+        "criticScore": false,
+        "audienceGrade": false,
         "boxOffice": true,
         "tonys": true
       },
@@ -506,7 +422,7 @@
       "image": "/images/shows/downstate-2026/thumbnail.webp"
     },
     "damn-yankees-2027": {
-      "price": 26,
+      "price": 28,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -526,29 +442,8 @@
       "slug": "damn-yankees",
       "image": "/images/shows/damn-yankees-2027/thumbnail.jpg"
     },
-    "its-a-wonderful-life-a-live-radio-play-2026": {
-      "price": 11,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "It’s A Wonderful Life: A Live Radio Play",
-      "type": "play",
-      "category": "broadway",
-      "status": "open",
-      "openingDate": "2026-11-23",
-      "closingDate": "2027-01-03",
-      "isRevival": false,
-      "criticScore": 66.35,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-11-08",
-      "slug": "its-a-wonderful-life-a-live-radio-play",
-      "image": "/images/shows/its-a-wonderful-life-a-live-radio-play-2026/thumbnail.webp"
-    },
     "dirty-dancing-2027": {
-      "price": 15,
+      "price": 16,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -569,7 +464,7 @@
       "image": "/images/shows/dirty-dancing-2027/thumbnail.webp"
     },
     "three-days-of-rain-2026": {
-      "price": 16,
+      "price": 18,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -590,7 +485,7 @@
       "image": "/images/shows/three-days-of-rain-2026/thumbnail.jpeg"
     },
     "rhinoceros-2027": {
-      "price": 12,
+      "price": 14,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -610,911 +505,8 @@
       "slug": "rhinoceros",
       "image": "/images/shows/rhinoceros-2027/thumbnail.jpg"
     },
-    "imitation-of-life-off-broadway-2026": {
-      "price": 6,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Imitation of Life",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-12-09",
-      "closingDate": "2027-01-03",
-      "isRevival": false,
-      "criticScore": 60.59,
-      "audienceGrade": "B-",
-      "audienceGradeSince": "2026-11-29",
-      "slug": "imitation-of-life-off-broadway",
-      "image": "/images/shows/imitation-of-life-off-broadway-2026/thumbnail.webp"
-    },
-    "msblackforpresident-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Ms. Blakk for President",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-11-08",
-      "closingDate": "2026-12-13",
-      "isRevival": false,
-      "criticScore": 70.27,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-11-01",
-      "slug": "msblackforpresident",
-      "image": "/images/shows/msblackforpresident-off-broadway-2026/thumbnail.jpg"
-    },
-    "seven-guitars-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Seven Guitars",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-11-23",
-      "closingDate": "2027-01-17",
-      "isRevival": true,
-      "criticScore": 85.02,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-11-15",
-      "slug": "seven-guitars-off-broadway",
-      "image": "/images/shows/seven-guitars-off-broadway-2026/thumbnail.webp"
-    },
-    "wild-rose-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Wild Rose",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "previews",
-      "openingDate": "2026-12-14",
-      "closingDate": "2027-01-10",
-      "isRevival": true,
-      "criticScore": null,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-11-29",
-      "slug": "wild-rose-off-broadway",
-      "image": "/images/shows/wild-rose-off-broadway-2026/thumbnail.jpg"
-    },
-    "clifford-odets-waiting-for-lefty-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Clifford Odets’ Waiting for Lefty",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-02",
-      "closingDate": "2026-12-06",
-      "isRevival": true,
-      "criticScore": 71.6,
-      "audienceGrade": "C+",
-      "audienceGradeSince": "2026-11-01",
-      "slug": "clifford-odets-waiting-for-lefty-off-broadway",
-      "image": "/images/shows/clifford-odets-waiting-for-lefty-off-broadway-2026/thumbnail.jpg"
-    },
-    "well-see-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "We'll See",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-03",
-      "closingDate": "2026-11-29",
-      "isRevival": false,
-      "criticScore": 76.14,
-      "audienceGrade": "C+",
-      "audienceGradeSince": "2026-11-01",
-      "slug": "well-see-off-broadway",
-      "image": "/images/shows/well-see-off-broadway-2026/thumbnail.jpg"
-    },
-    "the-unbelievers-off-broadway-2026": {
-      "price": 3,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Unbelievers",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-05",
-      "closingDate": "2026-11-29",
-      "isRevival": false,
-      "criticScore": 68.57,
-      "audienceGrade": "C",
-      "audienceGradeSince": "2026-10-19",
-      "slug": "the-unbelievers-off-broadway",
-      "image": "/images/shows/the-unbelievers-off-broadway-2026/thumbnail.webp"
-    },
-    "the-verge-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Verge",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-05",
-      "closingDate": "2026-11-29",
-      "isRevival": true,
-      "criticScore": 56.83,
-      "audienceGrade": "D",
-      "audienceGradeSince": "2026-11-06",
-      "slug": "the-verge-off-broadway",
-      "image": "/images/shows/the-verge-off-broadway-2026/thumbnail.webp"
-    },
-    "222-a-ghost-story-off-broadway-2026": {
-      "price": 3,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "2:22 - A Ghost Story",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-11-05",
-      "closingDate": "2027-01-17",
-      "isRevival": false,
-      "criticScore": 63.44,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-10-25",
-      "slug": "222-a-ghost-story-off-broadway",
-      "image": "/images/shows/222-a-ghost-story-off-broadway-2026/thumbnail.jpg"
-    },
-    "the-visitors-off-broadway-2026": {
-      "price": 3,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Visitors",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-09",
-      "closingDate": "2026-12-06",
-      "isRevival": false,
-      "criticScore": 69.04,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-25",
-      "slug": "the-visitors-off-broadway",
-      "image": "/images/shows/the-visitors-off-broadway-2026/thumbnail.webp"
-    },
-    "la-distance-bam-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "La Distance",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-18",
-      "closingDate": "2026-11-29",
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-11-29",
-      "slug": "la-distance-bam-off-broadway",
-      "image": "/images/shows/la-distance-bam-off-broadway-2026/thumbnail.webp"
-    },
-    "the-ripple-the-wave-that-carried-me-home-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "the ripple, the wave that carried me home",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-10",
-      "closingDate": "2026-11-29",
-      "isRevival": false,
-      "criticScore": 72.73,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-11-01",
-      "slug": "the-ripple-the-wave-that-carried-me-home-off-broadway",
-      "image": "/images/shows/the-ripple-the-wave-that-carried-me-home-off-broadway-2026/thumbnail.jpg"
-    },
-    "a-kidman-carol-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "A Kidman Carol",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-11-30",
-      "closingDate": "2026-12-30",
-      "isRevival": false,
-      "criticScore": 68.46,
-      "audienceGrade": "B-",
-      "audienceGradeSince": "2026-11-22",
-      "slug": "a-kidman-carol-off-broadway",
-      "image": "/images/shows/a-kidman-carol-off-broadway-2026/thumbnail.webp"
-    },
-    "to-the-playground-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "To The Playground",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-12-04",
-      "closingDate": "2026-12-20",
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "to-the-playground-off-broadway",
-      "image": "/images/shows/to-the-playground-off-broadway-2026/thumbnail.jpg"
-    },
-    "spring-awakening-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Spring Awakening",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "previews",
-      "openingDate": "2026-12-17",
-      "closingDate": "2027-04-04",
-      "isRevival": true,
-      "criticScore": null,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-11-29",
-      "slug": "spring-awakening-off-broadway",
-      "image": "/images/shows/spring-awakening-off-broadway-2026/thumbnail.jpg"
-    },
-    "miles-for-mary-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Miles for Mary",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "upcoming",
-      "openingDate": "2027-02-23",
-      "closingDate": "2027-03-21",
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "miles-for-mary",
-      "image": "/images/shows/miles-for-mary-off-broadway-2026/thumbnail.jpg"
-    },
-    "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Come Back to the 5 & Dime Jimmy Dean, Jimmy Dean",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "upcoming",
-      "openingDate": "2027-03-01",
-      "closingDate": "2027-03-28",
-      "isRevival": true,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway",
-      "image": "/images/shows/come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026/thumbnail.webp"
-    },
-    "the-good-thief-off-broadway-2026": {
-      "price": 4,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Good Thief",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-11-17",
-      "closingDate": "2026-12-13",
-      "isRevival": true,
-      "criticScore": 82.52,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "the-good-thief",
-      "image": "/images/shows/the-good-thief-off-broadway-2026/thumbnail.jpg"
-    },
-    "the-kings-critique-off-broadway-2026": {
-      "price": 4,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The King's Critique",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-11-12",
-      "closingDate": "2026-12-20",
-      "isRevival": false,
-      "criticScore": 58.1,
-      "audienceGrade": "B-",
-      "audienceGradeSince": "2026-11-08",
-      "slug": "the-kings-critique-off-broadway",
-      "image": "/images/shows/the-kings-critique-off-broadway-2026/thumbnail.webp"
-    },
-    "the-curious-case-of-benjamin-button-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Curious Case of Benjamin Button",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-10-21",
-      "closingDate": "2026-12-20",
-      "isRevival": false,
-      "criticScore": 76.28,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "the-curious-case-of-benjamin-button-off-broadway",
-      "image": "/images/shows/the-curious-case-of-benjamin-button-off-broadway-2026/thumbnail.webp"
-    },
-    "pre-existing-condition-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Pre-Existing Condition",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-09-14",
-      "closingDate": "2027-01-09",
-      "isRevival": true,
-      "criticScore": 72.46,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "pre-existing-condition-off-broadway",
-      "image": "/images/shows/pre-existing-condition-off-broadway-2026/thumbnail.webp"
-    },
-    "the-hope-theory-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Hope Theory",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-09-17",
-      "closingDate": "2026-12-06",
-      "isRevival": false,
-      "criticScore": 70.52,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "the-hope-theory-off-broadway",
-      "image": "/images/shows/the-hope-theory-off-broadway-2026/thumbnail.jpg"
-    },
-    "degenerates-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Degenerates",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-09-29",
-      "closingDate": "2026-11-08",
-      "isRevival": false,
-      "criticScore": 77.98,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "degenerates-off-broadway",
-      "image": "/images/shows/degenerates-off-broadway-2026/thumbnail.webp"
-    },
-    "the-hairy-ape-irish-repertory-theatre-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Hairy Ape",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-04",
-      "closingDate": "2026-11-15",
-      "isRevival": true,
-      "criticScore": 77.28,
-      "audienceGrade": "B-",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "the-hairy-ape-irish-repertory-theatre-off-broadway",
-      "image": "/images/shows/the-hairy-ape-irish-repertory-theatre-off-broadway-2026/thumbnail.jpg"
-    },
-    "anon-a-tempest-at-our-kitchen-table-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "ANON – a tempest at our kitchen table",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-14",
-      "closingDate": "2026-11-01",
-      "isRevival": false,
-      "criticScore": 66.88,
-      "audienceGrade": "C",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "anon-a-tempest-at-our-kitchen-table-off-broadway",
-      "image": "/images/shows/anon-a-tempest-at-our-kitchen-table-off-broadway-2026/thumbnail.jpg"
-    },
-    "midnight-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Midnight",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-10-15",
-      "closingDate": "2027-01-03",
-      "isRevival": false,
-      "criticScore": 71.23,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "midnight-off-broadway",
-      "image": "/images/shows/midnight-off-broadway-2026/thumbnail.webp"
-    },
-    "school-pictures-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "School Pictures",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-18",
-      "closingDate": "2026-11-29",
-      "isRevival": true,
-      "criticScore": 85.15,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "school-pictures-off-broadway",
-      "image": "/images/shows/school-pictures-off-broadway-2026/thumbnail.jpg"
-    },
-    "two-girls-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Two Girls",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-18",
-      "closingDate": "2026-11-29",
-      "isRevival": false,
-      "criticScore": 72.05,
-      "audienceGrade": "B-",
-      "audienceGradeSince": "2026-10-24",
-      "slug": "two-girls-off-broadway",
-      "image": "/images/shows/two-girls-off-broadway-2026/thumbnail.jpg"
-    },
-    "king-of-the-yees-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "King of the Yees",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-19",
-      "closingDate": "2026-11-15",
-      "isRevival": false,
-      "criticScore": 78.35,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-10-19",
-      "slug": "king-of-the-yees",
-      "image": "/images/shows/king-of-the-yees-off-broadway-2026/thumbnail.jpg"
-    },
-    "i-became-we-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "I Became We",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-27",
-      "closingDate": "2026-11-22",
-      "isRevival": false,
-      "criticScore": 82.34,
-      "audienceGrade": "A",
-      "audienceGradeSince": "2026-10-25",
-      "slug": "i-became-we-off-broadway",
-      "image": "/images/shows/i-became-we-off-broadway-2026/thumbnail.jpg"
-    },
-    "the-heart-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Heart",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-10-29",
-      "closingDate": "2027-09-12",
-      "isRevival": false,
-      "criticScore": 76.02,
-      "audienceGrade": "B+",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "the-heart-off-broadway",
-      "image": "/images/shows/the-heart-off-broadway-2026/thumbnail.webp"
-    },
-    "the-greatest-story-ever-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Greatest Story Ever",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-29",
-      "closingDate": "2026-11-08",
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "the-greatest-story-ever-off-broadway",
-      "image": "/images/shows/the-greatest-story-ever-off-broadway-2026/thumbnail.jpg"
-    },
-    "slam-frank-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Slam Frank",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-10-04",
-      "closingDate": "2027-03-02",
-      "isRevival": false,
-      "criticScore": 67.33,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "slam-frank-off-broadway",
-      "image": "/images/shows/slam-frank-off-broadway-2026/thumbnail.jpg"
-    },
-    "a-ghost-in-your-ear-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "A Ghost In Your Ear",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-14",
-      "closingDate": "2026-12-12",
-      "isRevival": false,
-      "criticScore": 71.09,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-10-18",
-      "slug": "a-ghost-in-your-ear-off-broadway",
-      "image": "/images/shows/a-ghost-in-your-ear-off-broadway-2026/thumbnail.webp"
-    },
-    "fish-off-broadway-2026": {
-      "price": 1,
-      "eligible": {
-        "criticScore": false,
-        "audienceGrade": false,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Fish",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-10-11",
-      "closingDate": "2026-11-01",
-      "isRevival": false,
-      "criticScore": 76.38,
-      "audienceGrade": "B",
-      "audienceGradeSince": "2026-10-19",
-      "slug": "fish-off-broadway",
-      "image": "/images/shows/fish-off-broadway-2026/thumbnail.jpg"
-    },
-    "a-view-from-the-bridge-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "A View from the Bridge",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-12-13",
-      "closingDate": "2027-02-27",
-      "isRevival": true,
-      "criticScore": 81.79,
-      "audienceGrade": "A+",
-      "audienceGradeSince": "2026-12-06",
-      "slug": "a-view-from-the-bridge-off-broadway",
-      "image": "/images/shows/a-view-from-the-bridge-off-broadway-2026/thumbnail.jpg"
-    },
-    "elektra-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Elektra",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-20",
-      "closingDate": "2026-12-06",
-      "isRevival": true,
-      "criticScore": 66.57,
-      "audienceGrade": "C-",
-      "audienceGradeSince": "2026-11-29",
-      "slug": "elektra",
-      "image": "/images/shows/elektra-off-broadway-2026/thumbnail.jpg"
-    },
-    "montauk-2026": {
-      "price": 10,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": true,
-        "tonys": true
-      },
-      "title": "Montauk",
-      "type": "play",
-      "category": "broadway",
-      "status": "upcoming",
-      "openingDate": "2027-04-19",
-      "closingDate": null,
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "montauk",
-      "image": "/images/shows/montauk-2026/thumbnail.jpg"
-    },
-    "hole-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "HOLE!",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-12-08",
-      "closingDate": "2027-01-10",
-      "isRevival": false,
-      "criticScore": 83.12,
-      "audienceGrade": "A+",
-      "audienceGradeSince": "2026-12-06",
-      "slug": "hole-off-broadway",
-      "image": "/images/shows/hole-off-broadway-2026/thumbnail.jpg"
-    },
-    "tristan-and-yseult-off-broadway-2026": {
-      "price": 4,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Tristan & Yseult",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "closed",
-      "openingDate": "2026-11-04",
-      "closingDate": "2026-11-22",
-      "isRevival": false,
-      "criticScore": 79.66,
-      "audienceGrade": "A-",
-      "audienceGradeSince": "2026-11-08",
-      "slug": "tristan-and-yseult-off-broadway",
-      "image": "/images/shows/tristan-and-yseult-off-broadway-2026/thumbnail.jpg"
-    },
-    "ohio-greenwich-house-theater-off-broadway-2027": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Ohio / Greenwich House Theater",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "upcoming",
-      "openingDate": "2027-01-17",
-      "closingDate": null,
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "ohio-greenwich-house-theater-off-broadway",
-      "image": "/images/shows/ohio-greenwich-house-theater-off-broadway-2027/thumbnail.jpg"
-    },
-    "ohio-off-broadway-2027": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Ohio",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "upcoming",
-      "openingDate": "2027-01-26",
-      "closingDate": "2027-03-27",
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "ohio-off-broadway",
-      "image": "/images/shows/ohio-off-broadway-2027/thumbnail.webp"
-    },
-    "penelope-an-epic-new-musical-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Penelope: An Epic New Musical",
-      "type": "musical",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-12-11",
-      "closingDate": "2027-01-21",
-      "isRevival": false,
-      "criticScore": 85.32,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "penelope-an-epic-new-musical-off-broadway",
-      "image": "/images/shows/penelope-an-epic-new-musical-off-broadway-2026/thumbnail.webp"
-    },
     "the-comedy-about-spies-2027": {
-      "price": 11,
+      "price": 12,
       "eligible": {
         "criticScore": true,
         "audienceGrade": true,
@@ -1533,48 +525,6 @@
       "audienceGradeSince": null,
       "slug": "the-comedy-about-spies",
       "image": "/images/shows/the-comedy-about-spies-2027/thumbnail.webp"
-    },
-    "the-grief-eater-near-north-bender-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "The Grief Eater Near North Bender",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "upcoming",
-      "openingDate": "2027-02-11",
-      "closingDate": "2027-03-21",
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "the-grief-eater-near-north-bender-off-broadway",
-      "image": "/images/shows/the-grief-eater-near-north-bender-off-broadway-2026/thumbnail.jpg"
-    },
-    "faydra-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Faydra",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "upcoming",
-      "openingDate": "2027-02-25",
-      "closingDate": null,
-      "isRevival": false,
-      "criticScore": null,
-      "audienceGrade": null,
-      "audienceGradeSince": null,
-      "slug": "faydra-off-broadway",
-      "image": "/images/shows/faydra-off-broadway-2026/thumbnail.webp"
     },
     "welcome-table-off-broadway-2026": {
       "price": 6,
@@ -1596,27 +546,6 @@
       "audienceGradeSince": null,
       "slug": "welcome-table-off-broadway",
       "image": "/images/shows/welcome-table-off-broadway-2026/thumbnail.webp"
-    },
-    "saigon-off-broadway-2026": {
-      "price": 5,
-      "eligible": {
-        "criticScore": true,
-        "audienceGrade": true,
-        "boxOffice": false,
-        "tonys": false
-      },
-      "title": "Saigon",
-      "type": "play",
-      "category": "off-broadway",
-      "status": "open",
-      "openingDate": "2026-12-07",
-      "closingDate": "2026-12-20",
-      "isRevival": false,
-      "criticScore": 84.61,
-      "audienceGrade": "B-",
-      "audienceGradeSince": "2026-12-12",
-      "slug": "saigon-off-broadway",
-      "image": "/images/shows/saigon-off-broadway-2026/thumbnail.webp"
     },
     "texas-in-paris-off-broadway-2027": {
       "price": 5,
@@ -1659,6 +588,27 @@
       "audienceGradeSince": null,
       "slug": "too-bad-for-her-off-broadway",
       "image": "/images/shows/too-bad-for-her-off-broadway-2026/thumbnail.jpg"
+    },
+    "ohio-off-broadway-2027": {
+      "price": 5,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Ohio",
+      "type": "musical",
+      "category": "off-broadway",
+      "status": "upcoming",
+      "openingDate": "2027-01-26",
+      "closingDate": "2027-03-27",
+      "isRevival": false,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "ohio-off-broadway",
+      "image": "/images/shows/ohio-off-broadway-2027/thumbnail.webp"
     },
     "youre-a-good-man-charlie-brown-off-broadway-2027": {
       "price": 5,
@@ -1723,6 +673,27 @@
       "slug": "pretend-its-pretend-off-broadway",
       "image": "/images/shows/pretend-its-pretend-off-broadway-2026/thumbnail.webp"
     },
+    "the-grief-eater-near-north-bender-off-broadway-2026": {
+      "price": 5,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "The Grief Eater Near North Bender",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "upcoming",
+      "openingDate": "2027-02-11",
+      "closingDate": "2027-03-21",
+      "isRevival": false,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "the-grief-eater-near-north-bender-off-broadway",
+      "image": "/images/shows/the-grief-eater-near-north-bender-off-broadway-2026/thumbnail.jpg"
+    },
     "the-surge-off-broadway-2026": {
       "price": 5,
       "eligible": {
@@ -1743,6 +714,216 @@
       "audienceGradeSince": null,
       "slug": "the-surge-off-broadway",
       "image": "/images/shows/the-surge-off-broadway-2026/thumbnail.webp"
+    },
+    "miles-for-mary-off-broadway-2026": {
+      "price": 5,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Miles for Mary",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "upcoming",
+      "openingDate": "2027-02-23",
+      "closingDate": "2027-03-21",
+      "isRevival": false,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "miles-for-mary",
+      "image": "/images/shows/miles-for-mary-off-broadway-2026/thumbnail.jpg"
+    },
+    "faydra-off-broadway-2026": {
+      "price": 5,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Faydra",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "upcoming",
+      "openingDate": "2027-02-25",
+      "closingDate": null,
+      "isRevival": false,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "faydra-off-broadway",
+      "image": "/images/shows/faydra-off-broadway-2026/thumbnail.webp"
+    },
+    "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026": {
+      "price": 5,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Come Back to the 5 & Dime Jimmy Dean, Jimmy Dean",
+      "type": "musical",
+      "category": "off-broadway",
+      "status": "upcoming",
+      "openingDate": "2027-03-01",
+      "closingDate": "2027-03-28",
+      "isRevival": true,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway",
+      "image": "/images/shows/come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026/thumbnail.webp"
+    },
+    "seven-guitars-off-broadway-2026": {
+      "price": 2,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Seven Guitars",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-11-23",
+      "closingDate": "2027-01-17",
+      "isRevival": true,
+      "criticScore": 85.02,
+      "audienceGrade": "A-",
+      "audienceGradeSince": "2026-11-15",
+      "slug": "seven-guitars-off-broadway",
+      "image": "/images/shows/seven-guitars-off-broadway-2026/thumbnail.webp"
+    },
+    "a-view-from-the-bridge-off-broadway-2026": {
+      "price": 2,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "A View from the Bridge",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-12-13",
+      "closingDate": "2027-02-27",
+      "isRevival": true,
+      "criticScore": 85.22,
+      "audienceGrade": "A+",
+      "audienceGradeSince": "2026-12-06",
+      "slug": "a-view-from-the-bridge-off-broadway",
+      "image": "/images/shows/a-view-from-the-bridge-off-broadway-2026/thumbnail.jpg"
+    },
+    "the-heart-off-broadway-2026": {
+      "price": 2,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "The Heart",
+      "type": "musical",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-10-29",
+      "closingDate": "2027-09-12",
+      "isRevival": false,
+      "criticScore": 76.02,
+      "audienceGrade": "B+",
+      "audienceGradeSince": "2026-10-18",
+      "slug": "the-heart-off-broadway",
+      "image": "/images/shows/the-heart-off-broadway-2026/thumbnail.webp"
+    },
+    "222-a-ghost-story-off-broadway-2026": {
+      "price": 1,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "2:22 - A Ghost Story",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-11-05",
+      "closingDate": "2027-01-17",
+      "isRevival": false,
+      "criticScore": 63.44,
+      "audienceGrade": "B",
+      "audienceGradeSince": "2026-10-25",
+      "slug": "222-a-ghost-story-off-broadway",
+      "image": "/images/shows/222-a-ghost-story-off-broadway-2026/thumbnail.jpg"
+    },
+    "penelope-an-epic-new-musical-off-broadway-2026": {
+      "price": 2,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Penelope: An Epic New Musical",
+      "type": "musical",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-12-11",
+      "closingDate": "2027-01-21",
+      "isRevival": false,
+      "criticScore": 86.55,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "penelope-an-epic-new-musical-off-broadway",
+      "image": "/images/shows/penelope-an-epic-new-musical-off-broadway-2026/thumbnail.webp"
+    },
+    "spring-awakening-off-broadway-2026": {
+      "price": 1,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Spring Awakening",
+      "type": "musical",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-12-13",
+      "closingDate": "2027-04-04",
+      "isRevival": true,
+      "criticScore": 59.7,
+      "audienceGrade": "B+",
+      "audienceGradeSince": "2026-11-29",
+      "slug": "spring-awakening-off-broadway",
+      "image": "/images/shows/spring-awakening-off-broadway-2026/thumbnail.webp"
+    },
+    "slam-frank-off-broadway-2026": {
+      "price": 1,
+      "eligible": {
+        "criticScore": false,
+        "audienceGrade": false,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Slam Frank",
+      "type": "musical",
+      "category": "off-broadway",
+      "status": "open",
+      "openingDate": "2026-10-04",
+      "closingDate": "2027-03-02",
+      "isRevival": false,
+      "criticScore": 67.33,
+      "audienceGrade": "B",
+      "audienceGradeSince": "2026-10-18",
+      "slug": "slam-frank-off-broadway",
+      "image": "/images/shows/slam-frank-off-broadway-2026/thumbnail.jpg"
     }
   },
   "scoring": {

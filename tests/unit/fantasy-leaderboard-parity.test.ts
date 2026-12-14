@@ -14,6 +14,8 @@ import { createRequire } from 'node:module';
 import { entryPickPoints as tsEntryPickPoints, isValidLeaderboardEntry as tsValidEntry, getFantasyShows } from '../../src/lib/data-fantasy';
 import { scoringFromDate as tsScoringFrom, isScoreLockedForEntry as tsLocked, nyDate as tsNyDate } from '../../src/config/fantasy';
 import type { FantasyShowScore } from '../../src/config/fantasy';
+// Fixtures are written against the October 2026 calendar and move with the season (BRO-9358).
+const { seasonDate } = createRequire(import.meta.url)('./support/fantasy-season-dates.cjs') as { seasonDate: (d: string) => string };
 
 const require = createRequire(import.meta.url);
 const js = require('../../scripts/lib/fantasy-helpers.js');
@@ -21,21 +23,21 @@ const js = require('../../scripts/lib/fantasy-helpers.js');
 const scores: FantasyShowScore[] = [
   {
     criticScorePoints: 30, audienceGradePoints: 25, boxOfficePoints: 12.5, awardsPoints: 40, totalPoints: 107.5,
-    openingDate: '2026-11-15',
-    weeklyBoxOffice: { '2026-10-11': 2.5, '2026-10-25': 3, '2026-11-01': 3, '2026-11-22': 4 },
+    openingDate: seasonDate('2026-11-15'),
+    weeklyBoxOffice: { [seasonDate('2026-10-11')]: 2.5, [seasonDate('2026-10-25')]: 3, [seasonDate('2026-11-01')]: 3, [seasonDate('2026-11-22')]: 4 },
     breakdown: { criticTier: 'Critical Gold', audienceGrade: 'A+', boxOfficeWeeks: 4, boxOfficeTotal: '$4.2M', awards: [] },
   },
   {
     criticScorePoints: 0, audienceGradePoints: 0, boxOfficePoints: 7, awardsPoints: 0, totalPoints: 7,
-    openingDate: '2026-08-25',
-    weeklyBoxOffice: { '2026-10-11': 7 },
+    openingDate: seasonDate('2026-08-25'),
+    weeklyBoxOffice: { [seasonDate('2026-10-11')]: 7 },
     breakdown: { criticTier: 'Recommended (locked)', audienceGrade: 'A-', boxOfficeWeeks: 1, boxOfficeTotal: '$0.8M', awards: [] },
   },
   {
     // Audience grade public in previews (Nov 2) before a Nov 20 opening.
     criticScorePoints: 20, audienceGradePoints: 16, boxOfficePoints: 0, awardsPoints: 0, totalPoints: 36,
-    openingDate: '2026-11-20',
-    audienceGradeSince: '2026-11-02',
+    openingDate: seasonDate('2026-11-20'),
+    audienceGradeSince: seasonDate('2026-11-02'),
     weeklyBoxOffice: {},
     breakdown: { criticTier: 'Recommended', audienceGrade: 'A-', boxOfficeWeeks: 0, boxOfficeTotal: '$0', awards: [] },
   },
@@ -47,15 +49,15 @@ const scores: FantasyShowScore[] = [
 ];
 
 const createdAts = [
-  '2026-10-01T12:00:00Z',
-  '2026-11-01T23:30:00-04:00',
-  '2026-11-02T12:00:00Z',
-  '2026-10-25T23:30:00-04:00',
-  '2026-10-26T02:00:00Z',
-  '2026-11-15T23:00:00-05:00',
-  '2026-11-16T12:00:00Z',
+  seasonDate('2026-10-01T12:00:00Z'),
+  seasonDate('2026-11-01T23:30:00-04:00'),
+  seasonDate('2026-11-02T12:00:00Z'),
+  seasonDate('2026-10-25T23:30:00-04:00'),
+  seasonDate('2026-10-26T02:00:00Z'),
+  seasonDate('2026-11-15T23:00:00-05:00'),
+  seasonDate('2026-11-16T12:00:00Z'),
   // Inside the deadline grace: stamped 12:00:30am ET Nov 30, counts as Nov 29.
-  '2026-11-30T05:00:30Z',
+  seasonDate('2026-11-30T05:00:30Z'),
   '2027-03-31T23:00:00-04:00',
 ];
 
@@ -94,27 +96,27 @@ describe('TS ↔ JS parity: which entries count', () => {
     { name: 'empty', picks: [] },
     { name: 'nine picks', picks: ids.slice(0, 9) },
     { name: 'after the deadline', picks: cheap, created_at: '2030-01-01T00:00:00Z' },
-    { name: 'just before the deadline', picks: cheap, created_at: '2026-11-30T04:59:00Z' },
+    { name: 'just before the deadline', picks: cheap, created_at: seasonDate('2026-11-30T04:59:00Z') },
   ];
   for (const c of cases) {
     test(`isValidLeaderboardEntry agrees: ${c.name}`, () => {
-      const entry = { picks: c.picks as string[], created_at: c.created_at ?? '2026-11-01T12:00:00Z' };
+      const entry = { picks: c.picks as string[], created_at: c.created_at ?? seasonDate('2026-11-01T12:00:00Z') };
       assert.equal(tsValidEntry(entry), js.isValidLeaderboardEntry(entry, shows));
     });
   }
   test('the valid and invalid cases really split', () => {
-    assert.equal(tsValidEntry({ picks: cheap, created_at: '2026-11-01T12:00:00Z' }), true);
-    assert.equal(tsValidEntry({ picks: priciest, created_at: '2026-11-01T12:00:00Z' }), false);
+    assert.equal(tsValidEntry({ picks: cheap, created_at: seasonDate('2026-11-01T12:00:00Z') }), true);
+    assert.equal(tsValidEntry({ picks: priciest, created_at: seasonDate('2026-11-01T12:00:00Z') }), false);
   });
 });
 
 describe('audience grade public in previews', () => {
   const preview = scores[2];
   test('drafted the day before the grade appeared: audience points count', () => {
-    assert.equal(tsEntryPickPoints(preview, preview.openingDate, '2026-11-01T23:30:00-04:00').audience, 16);
+    assert.equal(tsEntryPickPoints(preview, preview.openingDate, seasonDate('2026-11-01T23:30:00-04:00')).audience, 16);
   });
   test('drafted once the grade was public: no audience points, critic points still count', () => {
-    const p = tsEntryPickPoints(preview, preview.openingDate, '2026-11-02T12:00:00Z');
+    const p = tsEntryPickPoints(preview, preview.openingDate, seasonDate('2026-11-02T12:00:00Z'));
     assert.equal(p.audience, 0);
     assert.equal(p.critic, 20);
   });

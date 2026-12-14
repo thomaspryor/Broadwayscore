@@ -63,7 +63,11 @@ describe('draftable show catalog (data/fantasy-league.json)', () => {
     // right before the draft and still have no reviews) or Date.now().
     const draftOpensMs = Date.parse(leagueData._meta.draftOpens);
     assert.ok(Number.isFinite(draftOpensMs), '_meta.draftOpens must be a valid date');
-    const weekAgo = new Date(draftOpensMs - 7 * 86400000).toISOString().slice(0, 10);
+    // Before the draft opens (a catalog built weeks ahead, like the January
+    // 2027 relaunch, BRO-9358), a show opening later this month has no
+    // reviews yet either, so the anchor is today until draft day arrives.
+    const anchorMs = Math.min(draftOpensMs, Date.now());
+    const weekAgo = new Date(anchorMs - 7 * 86400000).toISOString().slice(0, 10);
     const locked = Object.entries(shows).filter(([, s]) => s.eligible.criticScore === false && (!s.openingDate || s.openingDate <= weekAgo));
     for (const [id, show] of locked) {
       assert.ok(

@@ -7,6 +7,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
+import { createRequire } from 'node:module';
 
 import {
   validatePicks,
@@ -33,6 +34,8 @@ import {
 } from '../../src/config/fantasy';
 import { isValidLeaderboardEntry, getFantasyShows } from '../../src/lib/data-fantasy';
 import type { FantasyShow } from '../../src/config/fantasy';
+// Fixtures are written against the October 2026 calendar and move with the season (BRO-9358).
+const { seasonDate } = createRequire(import.meta.url)('./support/fantasy-season-dates.cjs') as { seasonDate: (d: string) => string };
 
 // Minimal show catalog for testing
 const shows: Record<string, FantasyShow> = {
@@ -215,16 +218,16 @@ describe('canonicalFantasyEmail (one entry per inbox)', () => {
 describe('per-drafter locks', () => {
   const base = { eligible: { criticScore: true, audienceGrade: true, boxOffice: true, tonys: true } };
   test('a show that opened after the draft opened is "already open" for later drafters', () => {
-    assert.equal(isShowOpenForDrafter({ ...base, openingDate: '2026-11-08' }, new Date('2026-11-07T12:00:00Z')), false);
-    assert.equal(isShowOpenForDrafter({ ...base, openingDate: '2026-11-08' }, new Date('2026-11-09T12:00:00Z')), true);
+    assert.equal(isShowOpenForDrafter({ ...base, openingDate: seasonDate('2026-11-08') }, new Date(seasonDate('2026-11-07T12:00:00Z'))), false);
+    assert.equal(isShowOpenForDrafter({ ...base, openingDate: seasonDate('2026-11-08') }, new Date(seasonDate('2026-11-09T12:00:00Z'))), true);
   });
   test('a show locked for everyone stays locked', () => {
-    assert.equal(isShowOpenForDrafter({ eligible: { ...base.eligible, criticScore: false }, openingDate: '2026-10-01' }, new Date('2026-09-01T12:00:00Z')), true);
+    assert.equal(isShowOpenForDrafter({ eligible: { ...base.eligible, criticScore: false }, openingDate: seasonDate('2026-10-01') }, new Date(seasonDate('2026-09-01T12:00:00Z'))), true);
   });
   test('audience points lock from the New York day the grade appeared', () => {
-    assert.equal(isAudienceLockedForEntry('2026-11-02', '2026-11-02T03:00:00Z'), false, '11pm Nov 1 in New York');
-    assert.equal(isAudienceLockedForEntry('2026-11-02', '2026-11-02T15:00:00Z'), true);
-    assert.equal(isAudienceLockedForEntry(null, '2026-11-02T15:00:00Z'), false);
+    assert.equal(isAudienceLockedForEntry(seasonDate('2026-11-02'), seasonDate('2026-11-02T03:00:00Z')), false, '11pm Nov 1 in New York');
+    assert.equal(isAudienceLockedForEntry(seasonDate('2026-11-02'), seasonDate('2026-11-02T15:00:00Z')), true);
+    assert.equal(isAudienceLockedForEntry(null, seasonDate('2026-11-02T15:00:00Z')), false);
   });
 });
 
@@ -237,11 +240,11 @@ describe('what a pick can still earn', () => {
     assert.equal(earnsBoxOffice({ eligible: { ...elig, boxOffice: false }, closingDate: null }), false);
   });
   test('confirmation notes match the scoring rules', () => {
-    const opened = { eligible: elig, openingDate: '2026-11-08', closingDate: null, audienceGradeSince: null };
-    assert.equal(pickLimitNote(opened, '2026-11-09T12:00:00Z'), 'already open: box office and awards only');
-    assert.equal(pickLimitNote({ ...opened, eligible: { ...elig, boxOffice: false } }, '2026-11-09T12:00:00Z'), 'already open: awards only');
-    assert.equal(pickLimitNote({ ...opened, audienceGradeSince: '2026-11-01' }, '2026-11-02T12:00:00Z'), 'audience grade already public: no audience points');
-    assert.equal(pickLimitNote(opened, '2026-11-01T12:00:00Z'), null);
+    const opened = { eligible: elig, openingDate: seasonDate('2026-11-08'), closingDate: null, audienceGradeSince: null };
+    assert.equal(pickLimitNote(opened, seasonDate('2026-11-09T12:00:00Z')), 'already open: box office and awards only');
+    assert.equal(pickLimitNote({ ...opened, eligible: { ...elig, boxOffice: false } }, seasonDate('2026-11-09T12:00:00Z')), 'already open: awards only');
+    assert.equal(pickLimitNote({ ...opened, audienceGradeSince: seasonDate('2026-11-01') }, seasonDate('2026-11-02T12:00:00Z')), 'audience grade already public: no audience points');
+    assert.equal(pickLimitNote(opened, seasonDate('2026-11-01T12:00:00Z')), null);
   });
 });
 
@@ -263,8 +266,8 @@ describe('rolling box office details (BRO-5478)', () => {
   });
   test('a show that closes before a late drafter\'s first week earns that drafter awards only', () => {
     const elig = { criticScore: true, audienceGrade: true, boxOffice: true, tonys: true };
-    const show = { eligible: elig, openingDate: '2026-09-28', closingDate: '2026-11-15', audienceGradeSince: null };
-    const late = '2026-11-20T16:00:00Z';
+    const show = { eligible: elig, openingDate: seasonDate('2026-09-28'), closingDate: seasonDate('2026-11-15'), audienceGradeSince: null };
+    const late = seasonDate('2026-11-20T16:00:00Z');
     assert.equal(earnsBoxOffice(show, scoringFromDate(late)), false);
     assert.equal(pickLimitNote(show, late), 'already open: awards only');
     assert.equal(earnsBoxOffice(show, SCORING_START), true, 'a launch-week drafter still gets its last weeks');
@@ -314,10 +317,19 @@ describe('practice drafts', () => {
 });
 
 // The link's intent decides practice vs real (BRO-5487): a practice request is
-// never a real entry, at any instant. Midnight EDT on draft day is 04:00Z.
+// never a real entry, at any instant. Midnight in New York on draft day is
+// 04:00Z under EDT (an October draft) and 05:00Z under EST (January, BRO-9358).
+const nyMidnightUtc = (day: string): Date => {
+  for (const h of [4, 5]) {
+    const d = new Date(`${day}T0${h}:00:00Z`);
+    const hourNy = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(d);
+    if (hourNy === '00') return d;
+  }
+  throw new Error(`no New York midnight found for ${day}`);
+};
 describe('draftMode', () => {
-  const justBefore = new Date(`${DRAFT_OPENS}T03:59:59Z`);
-  const midnight = new Date(`${DRAFT_OPENS}T04:00:00Z`);
+  const midnight = nyMidnightUtc(DRAFT_OPENS);
+  const justBefore = new Date(midnight.getTime() - 1000);
   const afterDeadline = new Date(Date.parse(DRAFT_DEADLINE) + 1000);
   test('a practice link is practice until midnight, then practice-over, never open', () => {
     assert.strictEqual(draftMode(true, justBefore), 'practice');
@@ -336,7 +348,8 @@ describe('draftMode', () => {
 describe('isValidLeaderboardEntry draft-open floor (BRO-5487)', () => {
   const [anyId] = Object.keys(getFantasyShows()).filter(id => getFantasyShows()[id].price <= 20);
   test('a real-season row stamped before the draft opened does not count', () => {
-    assert.strictEqual(isValidLeaderboardEntry({ picks: [anyId], created_at: `${DRAFT_OPENS}T03:59:59Z` }), false);
-    assert.strictEqual(isValidLeaderboardEntry({ picks: [anyId], created_at: `${DRAFT_OPENS}T04:00:01Z` }), true);
+    const opens = nyMidnightUtc(DRAFT_OPENS).getTime();
+    assert.strictEqual(isValidLeaderboardEntry({ picks: [anyId], created_at: new Date(opens - 1000).toISOString() }), false);
+    assert.strictEqual(isValidLeaderboardEntry({ picks: [anyId], created_at: new Date(opens + 1000).toISOString() }), true);
   });
 });

@@ -183,7 +183,10 @@ describe('listing date', () => {
     assert.match(LISTED_FROM, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(LISTED_FROM <= draftDeadlineDate(), `listedFrom ${LISTED_FROM} is after the deadline ${draftDeadlineDate()}`);
     // A stale date from last season would list the game a year early.
-    assert.ok(LISTED_FROM.startsWith(FANTASY_SEASON.slice(0, 4)), `listedFrom ${LISTED_FROM} is not in season ${FANTASY_SEASON}`);
+    // A season spans two calendar years ("2026-2027"), and a launch can fall in
+    // either: the 2026-27 season relaunched in January 2027 (BRO-9358).
+    const [startYear, endYear] = FANTASY_SEASON.split('-');
+    assert.ok([startYear, endYear].includes(LISTED_FROM.slice(0, 4)), `listedFrom ${LISTED_FROM} is not in season ${FANTASY_SEASON}`);
   });
   test('the public can find the game before the early-bird cutoff', () => {
     // Otherwise people with the direct link (testers, friends) get box office
