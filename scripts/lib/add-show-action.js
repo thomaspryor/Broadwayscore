@@ -16,6 +16,7 @@ const { MARKET_BEFORE_TOUR_RE } = require('./tour-family');
 const { marketSuffixMismatch } = require('./show-id-market-suffix');
 const { setSynopsis } = require('./synopsis-source');
 const { isCrossCountryShowPair } = require('./prior-run-market');
+const { isShoutedTitle, isExemptFromTitleCase } = require('./title-display-case');
 
 const REQUIRED = ['id', 'title', 'slug', 'venue', 'status', 'type', 'category', 'market'];
 const ALLOWED = new Set([
@@ -132,6 +133,9 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
   if (show.city != null && !ID_RE.test(show.city)) return { ok: false, reason: `add-show: city "${show.city}" must be a metro slug (scripts/lib/venue-metro.js)` };
   if (!STATUSES.includes(show.status)) return { ok: false, reason: `add-show: bad status "${show.status}"` };
   if (!CATEGORIES.includes(show.category)) return { ok: false, reason: `add-show: bad category "${show.category}"` };
+  // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
+  // blocks every workflow that validates before pushing core data. Refuse it here, the same test validate-data runs.
+  if (isShoutedTitle(show.title) && !isExemptFromTitleCase(show.id, show.title)) return { ok: false, reason: `add-show: title "${show.title}" looks shouted; use the source's own casing (og:title / JSON-LD name / the theatre's page) or add the id to KEEP_SHOUTED_IDS if the caps are real branding` };
   const shape = marketShapeProblem(shows, show);
   if (shape) return { ok: false, reason: shape };
   if (!venueTbd && sanitizeVenueForWrite(show.venue) === null) return { ok: false, reason: `add-show: venue "${show.venue}" is a placeholder` };

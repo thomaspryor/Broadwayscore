@@ -51,3 +51,17 @@ test('a longer-word match is not a spelling', () => {
   const text = 'ANGELS IN AMERICA Nov 20 - Dec 27. angels in americanas';
   assert.deepEqual(S.fromPageRows(llm('ANGELS IN AMERICA'), { ...base, pageText: text }), []);
 });
+
+// BRO-9317: BroadwayWorld's listing rows are capitals ("THE FULL MONTY"); the theatre's own page metadata carries
+// the real casing. casedFromMeta reads it; a page whose metadata is capitals too gives nothing.
+test('casedFromMeta: the og:title segment with the same words is used', () => {
+  const html = '<meta property="og:title" content="The Full Monty | Smash Hit Musical Comedy  | San Jose Stage"/>';
+  assert.equal(S.casedFromMeta('THE FULL MONTY', html), 'The Full Monty');
+  assert.equal(S.casedFromMeta('TOPDOG/UNDERDOG', '<title>Topdog/Underdog - San Jose Stage</title>'), 'Topdog/Underdog');
+});
+
+test('casedFromMeta: capitals-only metadata or a different title gives null', () => {
+  assert.equal(S.casedFromMeta('THE FULL MONTY', '<script>{"name": "THE FULL MONTY at San Jose Stage Company"}{"name": "THE FULL MONTY"}</script>'), null);
+  assert.equal(S.casedFromMeta('THE FULL MONTY', '<title>The Full Monty Returns</title>'), null);
+  assert.equal(S.casedFromMeta('THE FULL MONTY', ''), null);
+});

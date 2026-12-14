@@ -141,6 +141,31 @@ function casedSpelling(title, pageText) {
 const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'with', 'from', 'is', 'as', 'but', 'nor', 'vs']);
 
 /**
+ * BRO-9317: the cased spelling a page's structured metadata gives (og:title, <title>, JSON-LD "name"), or null.
+ * BroadwayWorld's regional listing prints every title in capitals ("THE FULL MONTY"); the theatre's own page says
+ * "The Full Monty | Smash Hit Musical Comedy | San Jose Stage". A metadata value counts only when one of its
+ * " | " / " - " segments has exactly the shouted title's words and is not itself shouted. Never guessed from the string.
+ */
+function casedFromMeta(title, html) {
+  const key = (t) => String(t).toLowerCase().replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const want = key(title);
+  if (!want) return null;
+  const decode = (v) => String(v).replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&#x27;/gi, "'").replace(/&rsquo;|&#8217;/g, '\u2019').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const h = String(html || '');
+  const vals = [];
+  for (const re of [/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/gi, /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/gi, /<title[^>]*>([^<]+)<\/title>/gi, /"name"\s*:\s*"([^"]{1,200})"/g]) {
+    for (const m of h.matchAll(re)) vals.push(decode(m[1]));
+  }
+  for (const v of vals) {
+    for (const seg of v.split(/\s+[|\u2013\u2014-]\s+/)) {
+      const t = seg.trim();
+      if (key(t) === want && /\p{Ll}/u.test(t) && !isShoutedTitle(t, { minWords: 1 })) return t;
+    }
+  }
+  return null;
+}
+
+/**
  * LLM rows read from a theatre's season page -> season rows. Nothing the page does not say survives:
  * the title must appear in the page text, the start or end month must be named within ~400 chars of it, and a production link
  * must be one of the page's own links.
@@ -408,4 +433,4 @@ function planArt(cands) {
   });
 }
 
-module.exports = { planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };
+module.exports = { casedFromMeta, casedSpelling, planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };

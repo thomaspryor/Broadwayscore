@@ -21,6 +21,7 @@ const F = require('./lib/city-review-finder');
 const S = require('./lib/city-season');
 const { getFinder, SEASON_SOURCES, MULTI_HOUSE_COMPANIES, seasonFetchOptions } = require('./lib/city-finder-config');
 const { pageToText, readSeasonPage } = require('./lib/season-page-reader');
+const { isShoutedTitle, isExemptFromTitleCase } = require('./lib/title-display-case');
 
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -99,6 +100,35 @@ async function settleDates(row, getPage) {
   const houses = MULTI_HOUSE_COMPANIES[row.theatre];
   const venue = houses && r ? S.venueFromShowPage({ text, html: r.content }, houses) : null;
   return venue ? { ...out, row: { ...out.row, venue } } : out;
+}
+
+/**
+ * BRO-9317: the cased title for a shouted row, from the theatre's own pages only (BroadwayWorld's metadata is
+ * capitals too): the production page, then the season pages' links whose last path segment is the title's slug.
+ * Each page counts through its metadata (S.casedFromMeta) or a mixed-case spelling in its text (S.casedSpelling).
+ * Returns { title, from } or null.
+ */
+async function casedTitle(row, city, getPage) {
+  const urls = [productionPage(row)];
+  const theatre = city.theatres.find((t) => t.name === row.theatre);
+  const slug = S.slugify(row.title);
+  for (const u of (theatre && SEASON_SOURCES[theatre.name] && SEASON_SOURCES[theatre.name].pages) || []) {
+    const r = await getPage(u);
+    if (!r) continue;
+    const { text, links } = pageToText(r.content, r.finalUrl);
+    const fromText = S.casedSpelling(row.title, text);
+    if (fromText) return { title: fromText, from: u };
+    for (const l of links || []) {
+      try { if (S.slugify(decodeURIComponent(new URL(l).pathname.split('/').filter(Boolean).pop() || '')) === slug) urls.push(l); } catch { /* skip */ }
+    }
+  }
+  for (const u of [...new Set(urls.filter((x) => x && !/broadwayworld\.com/i.test(x)))]) {
+    const r = await getPage(u);
+    if (!r) continue;
+    const t = S.casedFromMeta(row.title, r.content) || S.casedSpelling(row.title, pageToText(r.content, r.finalUrl).text);
+    if (t) return { title: t, from: u };
+  }
+  return null;
 }
 
 /** First usable art for a row: the listing image, else the production page's og:image. Returns a Buffer or null. */
@@ -193,8 +223,17 @@ async function main() {
   const report = { city: city.key, today, read: { bww: bww.length, pages: pages.length }, pageStats, added: [], existing: [], skipped: [] };
   const cands = [];
   for (const merged of rows) {
-    const { row, held } = await settleDates(merged, getPage);
-    if (held) { report.skipped.push(`${row.title}: held, ${held}`); continue; }
+    const settled = await settleDates(merged, getPage);
+    let row = settled.row;
+    if (settled.held) { report.skipped.push(`${row.title}: held, ${settled.held}`); continue; }
+    // BRO-9317: BroadwayWorld's listing prints titles in capitals; a shouted title fails validate-data and blocks every
+    // core-data push. Use the casing the theatre's own pages give, or hold the row.
+    if (isShoutedTitle(row.title) && !isExemptFromTitleCase(null, row.title)) {
+      const cased = await casedTitle(row, city, getPage);
+      if (!cased) { report.skipped.push(`${row.title}: held, shouted title and no theatre page gives its casing`); continue; }
+      log.push(`${row.title}: casing from ${cased.from}: ${cased.title}`);
+      row = { ...row, title: cased.title };
+    }
     if (row !== merged && (row.start !== merged.start || row.end !== merged.end)) log.push(`${row.title}: production page run ${row.start}..${row.end} replaces ${merged.start}..${merged.end}`);
     if (!S.usableWindow({ ...row, start: row.firstPerformance || row.start }, today)) { report.skipped.push(`${row.title}: production page run ${row.start}..${row.end} is outside the window`); continue; }
     const have = S.findExisting(row, [...hubShows, ...pending]);
@@ -238,4 +277,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => cleanup && cleanup());
-module.exports = { main, download, writeArt, settleDates };
+module.exports = { main, download, writeArt, settleDates, casedTitle };

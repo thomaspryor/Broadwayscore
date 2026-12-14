@@ -1,0 +1,51 @@
+{
+  "issueNumber": "bro-9317",
+  "planId": "411e2083-414d-4df5-9a81-c7b5e0590b62",
+  "status": "pending",
+  "createdAt": "2026-12-14T14:38:25.496Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Fix shouted title THE FULL MONTY (city-season BWW import) to the theatre's own 'The Full Monty', type musical; unblocks validate-data on every core-data push",
+    "steps": [
+      "retitle-show",
+      "shows.json: the-full-monty-regional-2027.type",
+      "shows.json: the-full-monty-regional-2027.evidenceUrls"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "the-full-monty-regional-2027",
+        "expectTitle": "THE FULL MONTY",
+        "newTitle": "The Full Monty",
+        "reason": "BroadwayWorld listing printed the title in caps; San Jose Stage's own page og:title is 'The Full Monty | Smash Hit Musical Comedy' (https://www.thestage.org/season-44/the-full-monty)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-full-monty-regional-2027",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "shows.json: the-full-monty-regional-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-full-monty-regional-2027",
+        "field": "evidenceUrls",
+        "oldValue": [
+          "https://www.broadwayworld.com/san-francisco/regional/THE-FULL-MONTY-4427073"
+        ],
+        "newValue": [
+          "https://www.broadwayworld.com/san-francisco/regional/THE-FULL-MONTY-4427073",
+          "https://www.thestage.org/season-44/the-full-monty"
+        ],
+        "description": "shows.json: the-full-monty-regional-2027.evidenceUrls"
+      }
+    ]
+  }
+}
