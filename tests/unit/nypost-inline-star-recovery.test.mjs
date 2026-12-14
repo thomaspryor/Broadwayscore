@@ -188,8 +188,8 @@ describe('inline-recovery LLM-conflict guard (P0 landmine 2 closed)', () => {
     const stats = {};
     const flags = [];
     const result = getBestScore(data, { stats, flagForHumanReview: (d, reason, detail) => flags.push({ reason, detail }) });
-    assert.strictEqual(result.source, 'originalScore-inline-recovery');
-    assert.strictEqual(result.score, 60); // 3/5 stars = 60
+    assert.strictEqual(result.source, 'starBand-content-score'); // BRO-9354: in-band content score beats flat 60
+    assert.strictEqual(result.score, 55); // 3/5 band is 51-70; the LLM's 55 sits inside it
     assert.strictEqual(flags.length, 0, 'same bucket — no flag');
   });
 });
