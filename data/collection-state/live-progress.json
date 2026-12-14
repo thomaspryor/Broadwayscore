@@ -1,39 +1,21 @@
 {
-  "updatedAt": "2026-12-14T07:38:06.435Z",
-  "processed": 160,
-  "failed": 60,
-  "successRate": "72.7%",
+  "updatedAt": "2026-12-14T07:57:53.592Z",
+  "processed": 199,
+  "failed": 101,
+  "successRate": "66.3%",
   "tierBreakdown": {
-    "playwright": 124,
+    "playwright": 143,
     "amp": 1,
-    "browserbase": 4,
-    "directCookies": 0,
+    "browserbase": 6,
+    "directCookies": 3,
     "scrapingdog": 9,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 6,
-    "archive": 21
+    "brightdata": 4,
+    "archiveToday": 13,
+    "archive": 35
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 16,
   "recentActivity": [
-    {
-      "t": "2026-12-14T06:41:28.117Z",
-      "event": "bb-session",
-      "session": "4e8fa8f7",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-14T06:48:59.777Z",
-      "event": "bb-session",
-      "session": "5b40ef87",
-      "url": "https://cherylmarkosky.com/2026/12/12/bww-review-matthew-bournes-cinderella-sadl"
-    },
-    {
-      "t": "2026-12-14T06:49:06.941Z",
-      "event": "bb-session",
-      "session": "1999b0e5",
-      "url": "https://cherylmarkosky.com/2026/12/12/bww-review-matthew-bournes-cinderella-sadl"
-    },
     {
       "t": "2026-12-14T07:29:19.805Z",
       "event": "bb-session",
@@ -56,6 +38,96 @@
       "event": "bb-session",
       "session": "d2acd4d3",
       "url": "https://deadline.com/schmigadoon-broadway-closing-date-2-1237244140"
+    },
+    {
+      "t": "2026-12-14T07:41:03.730Z",
+      "event": "bb-session",
+      "session": "3da266b1",
+      "url": "https://www.newyorker.com/goings-on-about-town/maybe-happy-ending-12-02-24"
+    },
+    {
+      "t": "2026-12-14T07:41:04.481Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-14T07:42:26.264Z",
+      "event": "bb-session",
+      "session": "752914a2",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-14T07:42:26.935Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-14T07:44:49.891Z",
+      "event": "bb-session",
+      "session": "eb10d91d",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-14T07:45:15.248Z",
+      "event": "bb-session",
+      "session": "811d4834",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-14T07:45:47.215Z",
+      "event": "bb-session",
+      "session": "9133fad8",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-14T07:47:45.007Z",
+      "event": "bb-session",
+      "session": "4a1d3a9a",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/and-juliet-11-28-22"
+    },
+    {
+      "t": "2026-12-14T07:47:45.697Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-14T07:49:22.066Z",
+      "event": "bb-session",
+      "session": "aa1c9d69",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-14T07:51:07.659Z",
+      "event": "bb-session",
+      "session": "18ea9a1a",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/harry-potter-and-the-curs"
+    },
+    {
+      "t": "2026-12-14T07:51:08.227Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-14T07:55:51.557Z",
+      "event": "bb-session",
+      "session": "cb6f376b",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-14T07:55:52.185Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-14T07:56:09.060Z",
+      "event": "bb-session",
+      "session": "620fa8e6",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-14T07:56:09.628Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
