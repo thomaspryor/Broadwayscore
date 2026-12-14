@@ -134,10 +134,12 @@ test('a crop is tied to the poster it was cut from', async (t) => {
   // Same show, different poster bytes: the old crop no longer applies.
   const tmp = path.join(os.tmpdir(), `ep-${process.pid}.png`);
   fs.writeFileSync(tmp, Buffer.from('not the same poster'));
-  const rel = path.relative(path.join(process.cwd(), 'public'), tmp);
-  const moved = { ...show, images: { poster: '/' + rel } };
-  assert.equal(ep.currentCropAbs(moved), null);
-  fs.rmSync(tmp);
+  try {
+    const publicDir = new URL('../../public/', import.meta.url).pathname;
+    const moved = { ...show, images: { poster: '/' + path.relative(publicDir, tmp) } };
+    assert.ok(ep.sourceAbsPath(moved), 'the replaced poster resolves to a real file');
+    assert.equal(ep.currentCropAbs(moved), null);
+  } finally { fs.rmSync(tmp, { force: true }); }
 });
 
 test('stars use the site star icons', () => {

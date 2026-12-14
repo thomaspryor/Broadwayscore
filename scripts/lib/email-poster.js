@@ -117,16 +117,18 @@ async function writeEmailPoster(show) {
   const name = `poster-${sourceHash(abs)}.jpg`;
   const out = path.join(SHOWS_IMG_DIR, show.id, 'email', name);
   if (fs.existsSync(out)) return 'kept';
+  let buf;
   try {
-    const buf = await sharp(abs).rotate()
+    buf = await sharp(abs).rotate()
       .resize({ width: CROP_WIDTH, height: CROP_HEIGHT, fit: 'cover', position: 'attention' })
       .flatten({ background: '#2a2a38' })
       .jpeg({ quality: 80, mozjpeg: true })
       .toBuffer();
-    fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, buf);
-    return 'written';
   } catch { return 'unreadable'; }
+  // Disk errors (full, read-only) throw: a run must not report them as a bad image.
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, buf);
+  return 'written';
 }
 
 module.exports = {
@@ -138,6 +140,7 @@ module.exports = {
   cropRelPath,
   cropAbsPath,
   currentCropAbs,
+  sourceAbsPath,
   sourceHash,
   isTwoByThree,
   emailPoster,

@@ -35,7 +35,7 @@ function headerImageHtml(showId, title, imageUrl) {
   const show = knownShow(showId);
   if (show && emailPosterUrl(show)) return posterImg(show, { width: 64 });
   if (!imageUrl) return '';
-  return `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" width="64" style="display:block;width:64px;height:auto;border-radius:8px;border:0;">`;
+  return `<img src="${escapeHtml(imageUrl).replace(/"/g, '&quot;')}" alt="${escapeHtml(title).replace(/"/g, '&quot;')}" width="64" style="display:block;width:64px;height:auto;border-radius:8px;border:0;">`;
 }
 
 // Canonical brand values — see scripts/lib/brand-colors.js for full palette.

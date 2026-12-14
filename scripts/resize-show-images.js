@@ -90,7 +90,7 @@ async function main() {
       if (fs.existsSync(showsPath)) {
         const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
         const byId = new Map((Array.isArray(raw) ? raw : raw.shows).map(s => [s.id, s]));
-        const ids = new Set(files.filter(f => f.role !== 'hero').map(f => f.rel.split('/')[0]));
+        const ids = new Set(files.map(f => f.rel.split('/')[0]));
         for (const id of ids) {
           const show = byId.get(id);
           if (!show) continue;

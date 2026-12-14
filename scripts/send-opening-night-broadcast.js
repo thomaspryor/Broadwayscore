@@ -701,7 +701,7 @@ async function main() {
     const html = buildBroadcastOpeningNightHtml(showsForEmail, null, MARKET);
     console.log(`Email HTML length: ${html.length} chars`);
     console.log('Has Resend unsubscribe variable:', html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
-    console.log('Has score card:', html.includes('font-size:32px'));
+    console.log('Has score card:', html.includes('/api/newsletter-badge?'));
     process.exit(0);
   }
 
