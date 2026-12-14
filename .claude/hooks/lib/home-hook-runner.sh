@@ -57,6 +57,7 @@ if [ -n "$tool_event" ] && [ "${REPO_SCOPED#* "$hook" }" != "$REPO_SCOPED" ]; th
       target=$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.notebook_path // empty' 2>/dev/null)
       [ -n "$target" ] && target=$(dirname -- "$target")
       ;;
+    mcp__hearthbot__*) target="$R" ;;  # BRO-9346: a post to the owner is judged wherever the thread's cwd is (app repo too)
     Bash)
       cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)
       # A leading `cd X` (or `git -C X`) decides where the command acts.

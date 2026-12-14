@@ -31,6 +31,12 @@
 # as every other hook in this directory.
 # Planning-tier check (CLAUDE.md §20, BRO-6249); before the self-skip so no kill switch but PLANNING_TIER_MODE=off hides it.
 input=$(cat) || exit 0
+# BRO-9346: a project thread's post that shows the owner an image or Artifact needs a live-site side-by-side and a review
+# first (scripts/lib/thread-visual-show-gate.mjs; threads only, fails open). Merged here instead of a new hook file.
+if printf '%s' "$input" | grep -qE '"tool_name" *: *"mcp__hearthbot__(post_message|edit_message)"'; then
+  _tv="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib/thread-visual-show-gate.mjs"
+  [ -f "$_tv" ] && command -v node >/dev/null 2>&1 && { printf '%s' "$input" | node "$_tv"; exit $?; }; exit 0
+fi
 if [ "$PLANNING_TIER_MODE" != "off" ] && printf '%s' "$input" | grep -q '"tool_name" *: *"Write"'; then
   PT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}/scripts/lib/planning-tier-hook.js"
   if [ -f "$PT" ] && command -v node >/dev/null 2>&1; then printf '%s' "$input" | node "$PT"; [ "$?" = "2" ] && exit 2; fi

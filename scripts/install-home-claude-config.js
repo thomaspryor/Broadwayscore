@@ -130,8 +130,6 @@ const THREAD_HOOKS = [
   'worktree-enforce.sh', 'pre-push-visual-gate.sh', 'pre-push-review-gate.sh', 'pre-push-land-preflight.sh',
   'pr-write-guard.sh', 'block-resend-broadcasts.sh', 'bulk-dispatch-loop-guard.sh', 'github-main-guard.sh',
   'infra-plan-review-gate.sh', 'infra-post-write-audit.sh',
-  // BRO-9346: images and Artifacts shown to the owner need a live-site side-by-side and an independent review first.
-  'thread-visual-show-gate.sh',
 ];
 const THREAD_OFF = {
   'block-prompting-remote-tools.sh': 'owner 2026-12-11: threads schedule their own check-ins with send_later',

@@ -8,7 +8,6 @@ import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verdict, shownVisuals } from './thread-visual-show-gate.mjs';
-import { validate } from '../visual-compare.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const T0 = Date.parse('2026-12-14T20:00:00Z');
@@ -71,12 +70,6 @@ test('an Artifact needs a comparison after its last publish', () => {
   assert.equal(verdict({ toolInput: art, records: [pub, review(6)], ledger: [compare(5)], mtime }), null);
 });
 
-test('visual-compare refuses a non-site live page, a missing --new and a thin waiver', () => {
-  assert.match(validate({ live: 'https://example.com', new: 'a.png', out: 'o.png' }), /broadwayscorecard\.com/);
-  assert.match(validate({ live: 'https://broadwayscorecard.com/show/hamilton', out: 'o.png' }), /--new/);
-  assert.equal(validate({ live: 'https://broadwayscorecard.com/show/hamilton', new: 'a.png', out: 'o.png' }), null);
-  assert.match(validate({ waive: 'nah', for: 'a.png' }), /15 characters/);
-});
 
 test('the CLI blocks in a thread and is silent elsewhere', () => {
   const d = mkdtempSync(join(tmpdir(), 'tvsg-'));

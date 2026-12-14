@@ -12,7 +12,7 @@
  *   2. an independent review after the last of those records that did not error: the /second-opinion, /ship-check or
  *      /code-review skill, or an Agent with subagent_type review-panelist.
  * Threads only (CLAUDE_CODE_ENTRYPOINT=remote_projects). Fails open on any error. Kill switch:
- * THREAD_VISUAL_SHOW_GATE_DISABLED=1. Wired by .claude/hooks/thread-visual-show-gate.sh.
+ * THREAD_VISUAL_SHOW_GATE_DISABLED=1. Run by .claude/hooks/worktree-enforce.sh (a thread guard already).
  */
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
