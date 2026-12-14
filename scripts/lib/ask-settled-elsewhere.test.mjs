@@ -162,3 +162,104 @@ test('a vote with a failed voter is incomplete (not remembered as open)', () => 
   assert.equal(S.completeVote([{ verdict: 'OPEN' }, { verdict: null }]), false);
   assert.equal(S.completeVote([{ verdict: 'OPEN' }]), false);
 });
+
+// Premise check: BRO-6844 (Dec 13) was filed by a PostHog scan claiming the homepage had one tracked
+// promo spot; the code already had two more (seasonal, lazy-loaded), so the ask never applied.
+const DESC_6844 = [
+  'PARKED: Weekly PostHog friction scan finding', '', '## Problem', '',
+  'The only tracked promo on the homepage is the above-fold fantasy draft spot (46 clicks).', '',
+  '## Evidence', '', 'Only 1 promo placement tracked (homepage_above_fold_fantasy_draft: 46 clicks)', '',
+  'Filed by: workflow:PostHog-Monday-Analysis (kind: above fold promo)',
+].join('\n');
+
+test('premise check: a scan-filed card yields its scan, its claim and the code ids it names', () => {
+  assert.equal(S.scanSource(DESC_6844), 'PostHog-Monday-Analysis');
+  assert.equal(S.scanSource('Owner asked for this.\nFiled by hand'), null);
+  assert.match(S.premiseText(DESC_6844), /only tracked promo.*Only 1 promo placement/);
+  assert.deepEqual(S.codeTerms(S.premiseText(DESC_6844)), ['homepage_above_fold_fantasy_draft']);
+  assert.deepEqual(S.codeTerms('fhash_dbdb1e76_x created_at a_b'), [], 'tags and short ids are not code claims');
+});
+
+test('premise check: the term\'s siblings come from the key it is assigned to, across files', () => {
+  const fam = S.familyOf('            trackingId="homepage_above_fold_fantasy_draft"', 'homepage_above_fold_fantasy_draft');
+  assert.deepEqual(fam, { key: 'trackingId', prefix: 'homepage_' });
+  assert.equal(S.familyOf('// homepage_above_fold_fantasy_draft', 'homepage_above_fold_fantasy_draft'), null);
+  const vals = S.familyValues([
+    'src/app/page.tsx:180:  trackingId="homepage_above_fold_fantasy_draft"',
+    'src/components/HomePageClient.tsx:1041:  trackingId="homepage_off_broadway_below_tony_predictions"',
+    'src/components/HomePageClient.tsx:1057:  trackingId={"homepage_tony_winning_below_btc"}',
+    'src/components/Other.tsx:3:  trackingId="show_page_promo"',
+  ], fam);
+  assert.deepEqual(vals.map((v) => v.value), ['homepage_above_fold_fantasy_draft', 'homepage_off_broadway_below_tony_predictions', 'homepage_tony_winning_below_btc']);
+});
+
+test('premise check: codeFacts finds the lower spots in another file of a real git checkout', () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path'); const { execSync } = require('child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9290-'));
+  fs.mkdirSync(path.join(root, 'src/app'), { recursive: true }); fs.mkdirSync(path.join(root, 'src/components'));
+  fs.writeFileSync(path.join(root, 'src/app/page.tsx'), '<Promo trackingId="homepage_above_fold_fantasy_draft" />\n');
+  fs.writeFileSync(path.join(root, 'src/components/Home.tsx'), '<Promo trackingId="homepage_tony_winning_below_btc" />\n');
+  execSync('git init -q && git add -A', { cwd: root });
+  const { codeFacts } = require('../check-asks-settled.js');
+  const [f] = codeFacts(['homepage_above_fold_fantasy_draft'], root);
+  assert.deepEqual(f.files, ['src/app/page.tsx']);
+  const [item] = S.codeItems([f]);
+  assert.match(item.text, /homepage_tony_winning_below_btc \(src\/components\/Home\.tsx\)/);
+  assert.deepEqual(S.codeItems(codeFacts(['homepage_removed_spot_xyz'], root)), [], 'absence is no evidence');
+  // A test fixture naming an id is not the site: it neither proves the id exists nor adds siblings.
+  fs.writeFileSync(path.join(root, 'src/components/Home.test.tsx'), '<Promo trackingId="homepage_fixture_only_spot" />\n');
+  execSync('git add -A', { cwd: root });
+  assert.deepEqual(S.codeItems(codeFacts(['homepage_fixture_only_spot'], root)), []);
+  assert.doesNotMatch(S.codeItems(codeFacts(['homepage_above_fold_fantasy_draft'], root))[0].text, /fixture/);
+  // Paths are checked as files, not as text inside files.
+  assert.match(S.codeItems(codeFacts(['src/components/Home.tsx'], root))[0].text, /the file src\/components\/Home\.tsx exists/);
+  assert.deepEqual(S.codeItems(codeFacts(['src/components/Gone.tsx'], root)), []);
+  fs.mkdirSync(path.join(root, 'src/app/shows/[slug]'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/app/shows/[slug]/page.tsx'), 'export default 1\n');
+  execSync('git add -A', { cwd: root });
+  assert.match(S.codeItems(codeFacts(['src/app/shows/[slug]/page.tsx'], root))[0].text, /exists/, 'brackets are literal, not a glob');
+  fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
+
+test('premise check: a failed search (no git checkout) gives no evidence, never "not there"', () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9290-nogit-'));
+  const { codeFacts } = require('../check-asks-settled.js');
+  const [f] = codeFacts(['homepage_above_fold_fantasy_draft'], bare);
+  assert.equal(f.files, null);
+  assert.deepEqual(S.codeItems([f]), []);
+  const unknownSiblings = S.codeItems([{ term: 'home_a_b', files: ['src/x.tsx'], family: { key: 'trackingId', prefix: 'home_' }, siblings: null }]);
+  assert.doesNotMatch(unknownSiblings[0].text, /No other/, 'a failed sibling search is not "no other value"');
+  fs.rmSync(bare, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
+
+test('premise check: terms come from the raw claim (sanitize would rewrite paths) and a re-ask after a clear skips the code', () => {
+  assert.deepEqual(S.codeTerms(S.premiseRaw('## Problem\nscripts/lib/owner-decision-notify.js is wrong\n')), ['scripts/lib/owner-decision-notify.js']);
+  assert.equal(S.clearedByThisCheckBefore({ comments: { nodes: [{ body: `OWNER-CLEARED: x\n${S.SETTLED_MARKER}` }] } }), true);
+  assert.equal(S.clearedByThisCheckBefore({ comments: { nodes: [{ body: 'OWNER-CLEARED: by hand' }] } }), false);
+  assert.match(S.familyOf('$k="home_spot_x"', 'home_spot_x').key, /^\w+$/, 'keys are plain identifiers (safe in a regex)');
+});
+
+test('premise check: the vote is told about the scan only for scan-filed asks, and code items do not churn the fingerprint', () => {
+  const d = { identifier: 'BRO-6844', title: 'Above-fold promo is the only tracked placement', question: 'Add a second promo spot lower on the homepage?', description: DESC_6844 };
+  const items = [{ kind: 'code', ref: 'homepage_above_fold_fantasy_draft', at: 1, text: 'Code today: x' }];
+  const p = S.buildJudgePrompt(d, items, Date.parse('2026-12-07T00:00:00Z'));
+  assert.match(p, /automated scan \(PostHog-Monday-Analysis\)/);
+  assert.match(p, /claim behind the question is false/);
+  assert.doesNotMatch(S.buildJudgePrompt({ ...d, description: 'Owner taste call.' }, items, 0), /automated scan/);
+  assert.equal(S.evidenceFingerprint(d, items), S.evidenceFingerprint(d, [{ ...items[0], at: 999 }]), 'the check time is not new evidence');
+  assert.notEqual(S.evidenceFingerprint(d, items), S.evidenceFingerprint(d, [{ ...items[0], text: 'Code today: y' }]), 'changed code is');
+  assert.notEqual(S.evidenceFingerprint(d, items), S.evidenceFingerprint({ ...d, description: DESC_6844.replace('46 clicks', '90 clicks') }, items), 'an edited claim is');
+  const body = S.settledComment({ items, votes: [{ model: 'a', verdict: 'SETTLED' }, { model: 'b', verdict: 'SETTLED' }], fp: 'f' });
+  assert.match(body, /^OWNER-CLEARED: already done, or the scan behind it no longer matches the site/);
+  assert.equal(openOwnerDecisions([{ identifier: 'BRO-6844', title: d.title, description: `DECISION NEEDED: ${d.question}`,
+    comments: { nodes: [{ body, createdAt: '2026-12-13T00:00:00Z' }] } }], { secret: null }).length, 0);
+});
+
+test('premise check: scan cards without a Problem section still yield their claim', () => {
+  const evidenceOnly = 'Tags: friction\n\n## Evidence\n\nOnly homepage_above_fold_fantasy_draft is tracked\n\nFiled by: workflow:PostHog-Monday-Analysis';
+  assert.match(S.premiseText(evidenceOnly), /^Only homepage_above_fold_fantasy_draft is tracked$/);
+  const noSections = 'The trackingId show_page_buy_button never fires.\nFiled by: workflow:Weekly-Scan (kind: x)';
+  assert.equal(S.scanSource(noSections), 'Weekly-Scan');
+  assert.deepEqual(S.codeTerms(S.premiseRaw(noSections)), ['show_page_buy_button']);
+});

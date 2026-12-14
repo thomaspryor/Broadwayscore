@@ -7,6 +7,10 @@
  * decide whether asking again would be stale. A settled ask gets an OWNER-CLEARED comment naming
  * the evidence, which drops it from every owner surface. Rules: scripts/lib/ask-settled-elsewhere.js.
  *
+ * Premise check: an ask filed by an automated scan ("Filed by: workflow:...") also gets what the code
+ * holds today for the identifiers the scan cites (git grep), so an ask whose claim was false (BRO-6844:
+ * "only one promo spot" while two more existed) is cleared the same way.
+ *
  *   node scripts/check-asks-settled.js                 check and record
  *   node scripts/check-asks-settled.js --dry-run       print verdicts, write nothing
  *   node scripts/check-asks-settled.js --only=BRO-N    one card
@@ -72,6 +76,51 @@ async function walk(graphql, query, vars, maxPages = 60) {
 }
 
 /** The owner's mail for a Gmail query: [{id, at, subject, snippet, from, sent}]. Never throws. */
+
+// The site's own code only: scripts/ holds scans, tests and fixtures that name ids without proving they exist.
+const CODE_DIRS = ['src', 'supabase', 'public/*.html'];
+const NOT_SITE_CODE = /(?:^|\/)(?:tests?|__tests__|fixtures?)\/|\.(?:test|spec)\./;
+
+function git(args, root) {
+  const { spawnSync } = require('child_process');
+  return spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 8 << 20, timeout: 20000 });
+}
+
+/**
+ * git grep the site code at `rev` (default: the checkout). [] when nothing matches; null when the
+ * search failed (timeout, buffer, no git): a failure must never read as "not there".
+ */
+function grepLines(args, root, rev = null) {
+  const r = git(['grep', '-n', '-I', '--no-color', ...args, ...(rev ? [rev] : []), '--', ...CODE_DIRS], root);
+  if (r.error || (r.status !== 0 && r.status !== 1)) return null;
+  const strip = rev ? (l) => l.slice(rev.length + 1) : (l) => l;
+  return (r.stdout || '').split('\n').filter(Boolean).map(strip).filter((l) => !NOT_SITE_CODE.test(l.split(':')[0])).slice(0, 400);
+}
+
+/** The commit on main as of a moment, for replays (null when git cannot say). */
+function revAt(asOfMs, root) {
+  const r = git(['rev-list', '-1', `--before=${new Date(asOfMs).toISOString()}`, 'HEAD'], root);
+  return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null;
+}
+
+/** What the site code holds (at `rev`, default the checkout) for each identifier a scan's claim names (premise check). */
+function codeFacts(terms, root = require('path').resolve(__dirname, '..'), rev = null) {
+  return terms.map((term) => {
+    if (/\//.test(term)) {
+      const r = git(rev ? ['ls-tree', '-r', '--name-only', rev, '--', `:(literal)${term}`] : ['ls-files', '--', `:(literal)${term}`], root);
+      return { term, isPath: true, files: r.status === 0 ? r.stdout.split('\n').filter(Boolean) : null, family: null, siblings: [] };
+    }
+    const lines = grepLines(['-F', '-e', term], root, rev);
+    if (!lines) return { term, files: null, family: null, siblings: [] };
+    const files = [...new Set(lines.map((l) => l.split(':')[0]))];
+    const family = lines.map((l) => S.familyOf(l.split(':').slice(2).join(':'), term)).find(Boolean) || null;
+    const sibLines = family ? grepLines(['-E', '-e', `${family.key}[[:space:]]*[=:][[:space:]]*\\{?[[:space:]]*["'\`]${family.prefix}`], root, rev) : [];
+    // A failed sibling search is unknown, never "no other value".
+    const siblings = !family ? [] : sibLines ? S.familyValues(sibLines, family) : null;
+    return { term, files, family, siblings };
+  });
+}
+
 async function searchMail(q, { token, fetchImpl = fetch, max = 8 }) {
   if (!q || !token) return [];
   const { MESSAGES_URL } = require('./lib/gmail-draft.js');
@@ -158,6 +207,17 @@ async function main() {
     const found = Array.isArray(d.mail) ? d.mail : (auth.token ? await searchMail(S.gmailQuery(terms, sinceMs, d), { token: auth.token }) : []);
     const mail = found.filter((m) => m.at > sinceMs && m.at <= asOf);
     const items = S.evidenceItems(d, visible(issue), candidates, mail, sinceMs);
+    // Premise check: an ask a scan filed rests on a claim about the site; show the vote what the code holds today.
+    const description = d.description || issue.description || '';
+    // Not after this check cleared the card once: a question posted again after that is a deliberate re-ask.
+    // A replay reads the code as it was at its as-of moment.
+    const premiseActive = !!S.scanSource(description) && !S.clearedByThisCheckBefore(visible(issue));
+    if (premiseActive) {
+      const rev = d.asOf ? revAt(asOf, require('path').resolve(__dirname, '..')) : null;
+      if (!d.asOf || rev) items.push(...S.codeItems(codeFacts(S.codeTerms(S.premiseRaw(description)), undefined, rev)));
+    }
+    // The vote hears about the scan's claim only while the code check is on (not on a deliberate re-ask).
+    d.description = premiseActive ? description : '';
     // The workflow log is public: in CI print card ids and verdicts only, never card text, names or mail subjects.
     const head = PUBLIC_LOG ? `${d.identifier} (asked ${new Date(sinceMs).toISOString().slice(0, 10)})`
       : `${d.identifier} (asked ${new Date(sinceMs).toISOString().slice(0, 10)}, words: ${terms.join(', ') || 'none'})`;
@@ -169,7 +229,7 @@ async function main() {
     const votes = raw.map((v) => ({ model: v.model, verdict: S.parseVerdict(v.verdict), reason: S.reasonOf(v.verdict), error: v.error }));
     const t = S.tally(votes);
     console.log(`- ${head}: ${t.settled ? 'SETTLED' : 'stays'} (${votes.map((v) => `${v.model}=${v.verdict || 'none'}`).join(' ')})`);
-    if (PUBLIC_LOG) console.log(`    ${items.filter((i) => i.kind === 'card').map((i) => i.ref).join(' ') || 'no cards'}; ${items.filter((i) => i.kind === 'mail').length} email(s)`);
+    if (PUBLIC_LOG) console.log(`    ${items.filter((i) => i.kind === 'card').map((i) => i.ref).join(' ') || 'no cards'}; ${items.filter((i) => i.kind === 'mail').length} email(s); ${items.filter((i) => i.kind === 'code').length} code check(s)`);
     else {
       for (const [n, it] of items.entries()) console.log(`    ${n + 1}. ${it.text.slice(0, 160)}`);
       for (const v of votes) if (v.reason) console.log(`    ${v.model}: ${v.reason}`);
@@ -208,4 +268,4 @@ if (require.main === module) {
   main().then((code) => exitFlushed(code), (e) => { console.error(e); exitFlushed(1); });
 }
 
-module.exports = { parseArgs, searchMail };
+module.exports = { parseArgs, searchMail, codeFacts };
