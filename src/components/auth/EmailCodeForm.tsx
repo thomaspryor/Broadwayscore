@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useEmailTypoHint } from '@/components/EmailTypoHint';
 
 /** Supabase mailer_otp_length (scripts/apply-supabase-email-auth.mjs). */
 export const EMAIL_CODE_LENGTH = 6;
@@ -33,6 +34,8 @@ export default function EmailCodeForm({ onSendCode, onVerifyCode, onBack, disabl
   const [notice, setNotice] = useState<string | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
+  // A typo here signs someone into a brand-new account they can't reach again.
+  const { pauseForHint, clearHint, hint } = useEmailTypoHint({ email, setEmail, focusInput: () => emailRef.current?.focus() });
   // State updates lag a tick, so autofill firing onChange twice could verify
   // twice and spend the code; a ref blocks the second call at once.
   const verifying = useRef(false);
@@ -52,6 +55,7 @@ export default function EmailCodeForm({ onSendCode, onVerifyCode, onBack, disabl
       setError('Enter a valid email address.');
       return;
     }
+    if (!resend && pauseForHint()) return;
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -103,13 +107,14 @@ export default function EmailCodeForm({ onSendCode, onVerifyCode, onBack, disabl
           spellCheck={false}
           placeholder="you@example.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); clearHint(); }}
           disabled={busy || disabled}
           className={inputClass}
         />
         <button type="submit" disabled={busy || disabled} className={primaryClass}>
           {busy ? 'Sending...' : 'Email me a sign-in code'}
         </button>
+        {hint}
         {error && <p role="alert" className="text-sm text-score-skip text-center">{error}</p>}
         <p className="text-xs text-gray-400 text-center">No password needed. We&apos;ll email you a code.</p>
         <div className="text-center">

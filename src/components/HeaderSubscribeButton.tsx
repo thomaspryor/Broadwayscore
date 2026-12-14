@@ -8,6 +8,7 @@ import CreateAccountNudge from '@/components/CreateAccountNudge';
 import { EMAIL_LIST_COPY, marketLabel as labelFor } from '@/config/email-list-copy';
 import { featureFlags } from '@/config/feature-flags';
 import { useAuth } from '@/contexts/AuthContext';
+import { useEmailTypoHint } from '@/components/EmailTypoHint';
 
 /**
  * Opening night emails signup button + modal.
@@ -31,6 +32,7 @@ export default function HeaderSubscribeButton() {
     userGroup: 'main-site-subscriber',
     source: 'header',
   });
+  const { pauseForHint, clearHint, hint } = useEmailTypoHint({ email, setEmail });
   const marketLabel = labelFor(market);
   // Signed-out success shows the account nudge; keep the modal open so it can be clicked.
   const showsNudge = featureFlags.userAccounts && !isAuthenticated;
@@ -45,9 +47,10 @@ export default function HeaderSubscribeButton() {
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pauseForHint()) return;
     const ok = await submit(email);
     if (ok) setEmail('');
-  }, [email, submit]);
+  }, [email, submit, pauseForHint]);
 
   // Signed-in visitors are already on the list (auto-subscribe on sign-in).
   if (!isOpen && (isSubscribed || isAuthenticated || (featureFlags.userAccounts && authLoading))) return null;
@@ -88,7 +91,7 @@ export default function HeaderSubscribeButton() {
                     id="header-modal-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => { setEmail(e.target.value); clearHint(); }}
                     placeholder="email@example.com"
                     required
                     autoFocus
@@ -102,6 +105,7 @@ export default function HeaderSubscribeButton() {
                     {status === 'submitting' ? 'Sending...' : EMAIL_LIST_COPY.cta}
                   </button>
                 </form>
+                {hint}
 
                 {status === 'error' && errorMessage && (
                   <p className="mt-2 text-xs text-red-400 text-center">{errorMessage}</p>

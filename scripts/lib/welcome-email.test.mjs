@@ -62,8 +62,9 @@ test('button links to My Shows with welcome UTMs', () => {
   const { html, text } = w.buildWelcomeEmail({ displayName: 'Ada', email: EMAIL });
   const u = new URL(w.MY_SHOWS_URL);
   assert.equal(u.origin + u.pathname, 'https://broadwayscorecard.com/my-shows');
-  assert.equal(u.searchParams.get('utm_source'), 'email');
-  assert.equal(u.searchParams.get('utm_medium'), 'welcome');
+  // utm_source names the email, utm_medium the channel (BRO-9313; matches the other emails).
+  assert.equal(u.searchParams.get('utm_source'), 'welcome');
+  assert.equal(u.searchParams.get('utm_medium'), 'email');
   assert.equal(u.searchParams.get('utm_campaign'), 'welcome');
   assert.ok(html.includes(`href="${w.MY_SHOWS_URL.replace(/&/g, '&amp;')}"`));
   assert.ok(text.includes(w.MY_SHOWS_URL));
@@ -251,6 +252,6 @@ test('idempotency key is stable per account', () => {
 
 test('footer tells new account holders they also get the opening night emails (BRO-4893)', () => {
   const { text, html } = w.buildWelcomeEmail({ displayName: 'Ann Lee', email: 'ann@example.com' });
-  assert.match(text, /also gets our opening night emails/);
-  assert.match(html, /also gets our opening night emails/);
+  assert.match(text, /also gets the Sunday weekly and opening night emails/);
+  assert.match(html, /also gets the Sunday weekly and opening night emails/);
 });
