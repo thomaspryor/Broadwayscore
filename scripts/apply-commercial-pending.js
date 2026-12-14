@@ -239,6 +239,13 @@ async function main() {
     // (its verify-attempt counter is written back below).
     let row = RELEASE_HELD ? gate.withoutRecoupmentClaim(entry) : entry;
 
+    // A row that read our own site is settled only by the verified pass (gate.needsPageCheck, BRO-9171).
+    if (!VERIFIED_ONLY && gate.needsPageCheck(row)) {
+      console.log(`  🔎 "${showId}" — research read our own site; only the verified pass (--verified-only) can apply its figures`);
+      skipped++;
+      continue;
+    }
+
     // Confidence filter
     if (!VERIFIED_ONLY && !meetsConfidenceThreshold(row)) {
       console.log(`  ⏭️  "${showId}" — confidence ${entry.confidence || 'unknown'} below threshold ${MIN_CONFIDENCE}`);

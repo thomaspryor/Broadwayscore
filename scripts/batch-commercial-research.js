@@ -545,6 +545,11 @@ function applyPending() {
     if (!resolved) {
       console.warn(`  ⚠️ "${showId}" — no slug resolvable from shows.json; keying by "${commercialKey}" (validate-data will flag)`);
     }
+    if (require('./lib/commercial-apply-gate').needsPageCheck(entry)) {
+      console.log(`  🔎 "${showId}" — research read our own site; only apply-commercial-pending.js --verified-only can apply it`);
+      skipped++;
+      continue;
+    }
     if (require('./lib/commercial-apply-gate').requiresHumanReview(entry)) {
       console.log(`  👀 "${showId}" — backfill research, needs human review (apply-commercial-pending.js --show=${showId})`);
       skipped++;

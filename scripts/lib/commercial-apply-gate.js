@@ -11,6 +11,7 @@ const { capitalizationBasisFromText, retagCapitalizationBasis } = require('./pub
 
 const { carryOurRecoupEstimate, ourRecoupRangePct } = require('./our-recoup-estimate');
 const { nextResearchAttempts } = require('./commercial-gap-targets');
+const { isLifecycleTrigger } = require('./commercial-lifecycle');
 
 const CONFIDENCE_ORDER = { high: 3, medium: 2, low: 1 };
 
@@ -83,8 +84,10 @@ function isReviewHold(entry) {
 // queued) is unreviewed LLM output about shows that never had a record. It
 // must not reach live /biz in bulk (launch freeze, owner plan 2026-10-10), so
 // it applies only one show at a time via --show=SLUG, after a human checks it.
+// A legacy hold set only by the old self-reference rule no longer waits for a person (BRO-9171): the row is
+// settled by the verified pass instead (needsPageCheck, figuresOnlyInVerifiedPass).
 function requiresHumanReview(entry) {
-  return entry.requiresHumanReview === true;
+  return entry.requiresHumanReview === true && !holdCameOnlyFromSelfReference(entry);
 }
 
 const BACKFILL_TAG = 'BRO-4990';
@@ -162,15 +165,22 @@ function markSelfReferenced(analysis, selfRefs) {
 // A hold set by the old self-reference rule (before Dec 14) and by no other writer: not backfill, not a reader
 // tip, not lifecycle research. Only such a hold is dropped when new research replaces the row.
 function holdCameOnlyFromSelfReference(prev) {
-  return Boolean(prev && prev._selfReferenced && !prev.backfill && !prev.tipIssue
-    && !(Array.isArray(prev.tipIssues) && prev.tipIssues.length) && !prev.researchTrigger && prev.detectedBy !== 'github-tip');
+  return Boolean(prev && prev._selfReferenced && !prev.backfill && !prev.tipIssue && !prev.truthReview
+    && !(Array.isArray(prev.tipIssues) && prev.tipIssues.length) && !isLifecycleTrigger(prev.researchTrigger)
+    && prev.detectedBy !== 'github-tip' && prev.ownerApproved !== true);
+}
+
+// A row that read our own site publishes nothing until a fetched page that is not ours confirms its figures, so
+// only the verified pass may apply it. A recoupment claim the claim verifier confirmed on its own page is exempt.
+function needsPageCheck(entry) {
+  return Boolean(entry && entry._selfReferenced && !entry.claimVerifiedAt);
 }
 
 // In the verified pass only the figures are checked against a page, so a row that is low confidence, or that read
 // our own site, publishes its figures alone: its label, recoupment and notes were never confirmed. This holds
 // whatever --min-confidence says (the daily pass runs with the default, 'all', which let them through).
 function figuresOnlyInVerifiedPass(row, minConfidence) {
-  if (row._selfReferenced) return true;
+  if (needsPageCheck(row)) return true;
   if (hasRecoupedClaim(row)) return false;
   return row.confidence === 'low' || !meetsConfidenceThreshold(row, minConfidence);
 }
@@ -515,6 +525,7 @@ module.exports = {
   markSelfReferenced,
   holdCameOnlyFromSelfReference,
   figuresOnlyInVerifiedPass,
+  needsPageCheck,
   holdForBackfill,
   carryHumanReviewHold,
   applyFigureEvidence,

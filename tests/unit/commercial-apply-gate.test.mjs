@@ -475,8 +475,14 @@ describe('backfill hold helpers (BRO-4990)', () => {
     // A backfill hold that also touched our site stays held.
     const backfillSelfRef = { requiresHumanReview: true, _selfReferenced: true, backfill: 'BRO-4990' };
     assert.equal(gate.carryHumanReviewHold(backfillSelfRef, { capitalization: 1 }).requiresHumanReview, true);
+    // A stored legacy hold no longer waits for a person (manual re-research rows carry researchTrigger "manual").
+    assert.equal(gate.requiresHumanReview({ ...oldHold, researchTrigger: 'manual' }), false);
+    assert.equal(gate.needsPageCheck(oldHold), true);
+    assert.equal(gate.needsPageCheck({ ...oldHold, claimVerifiedAt: '2026-12-14' }), false, 'a page-verified claim stands on its own page');
+    assert.equal(gate.figuresOnlyInVerifiedPass({ _selfReferenced: true, claimVerifiedAt: 'x', confidence: 'high', recouped: true, _recoupedClaim: true }, 'all'), false);
     // A hold another writer set stays, even on a row that once read our site.
-    for (const other of [{ tipIssue: 12 }, { tipIssues: [12] }, { researchTrigger: 'closing' }, { detectedBy: 'github-tip' }]) {
+    for (const other of [{ tipIssue: 12 }, { tipIssues: [12] }, { researchTrigger: 'closing-announcement:2026-12-01' }, { detectedBy: 'github-tip' }, { truthReview: { verdict: 'held' } }, { backfill: 'BRO-4990' }]) {
+      assert.equal(gate.requiresHumanReview({ requiresHumanReview: true, _selfReferenced: true, ...other }), true, JSON.stringify(other));
       const prev = { requiresHumanReview: true, _selfReferenced: true, ...other };
       assert.equal(gate.holdCameOnlyFromSelfReference(prev), false, JSON.stringify(other));
       assert.equal(gate.carryHumanReviewHold(prev, { capitalization: 1 }).requiresHumanReview, true, JSON.stringify(other));
@@ -500,6 +506,8 @@ describe('backfill hold helpers (BRO-4990)', () => {
     const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
     assert.match(src, /if \(VERIFIED_ONLY && gate\.figuresOnlyInVerifiedPass\(row, MIN_CONFIDENCE\)\)/);
     assert.match(src, /'notes', '_recoupedClaim'\]\) delete row\[f\]/);
+    assert.match(src, /if \(!VERIFIED_ONLY && gate\.needsPageCheck\(row\)\)/, 'non-verified modes never apply a self-referenced row');
+    assert.match(fs.readFileSync(path.resolve('scripts/batch-commercial-research.js'), 'utf8'), /needsPageCheck\(entry\)/);
   });
 
   it('a noData attempt record is never appliable', () => {
