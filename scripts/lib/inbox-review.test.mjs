@@ -216,7 +216,7 @@ test('an HTML-only reply draft keeps its lines: signed "Tom" is seen and the quo
   // Shape of a real Gmail draft (dry run Dec 14: all 3 drafts were wrongly flagged "not signed Tom").
   const html = '<html><body><div dir="auto">Hi Victoria,<br/><br/>Thanks so much for writing in.<br/><br/>Tom</div></body></html><br><div class="gmail_extra"><div>On Tue, Feb 17, 2026 08:29 PM, Formspree &lt;noreply@formspree.io&gt; wrote:<br><blockquote>Name: Victoria Example<br>We love it</blockquote></div></div>';
   const body = R.htmlToLines(html);
-  assert.match(body, /\nTom\n/);
+  assert.match(body, /\nTom(?:\n|$)/);
   const f = R.deterministicChecks({ subject: 'Re: New submission', body, kind: 'reader-draft', threaded: true });
   assert.deepEqual(f.filter((x) => x.rule === 'reader-voice').map((x) => x.why), []);
   assert.ok(!/Victoria Example|We love it/.test(R.scrubForModels(body)));
@@ -235,4 +235,18 @@ test('the scrubber leaves dates, ids and the owner\'s name alone, and drops link
 test('the panel is told what is expected, so previews, Reddit drafts and Resend steps are not flagged', () => {
   const p = R.buildPanelPrompt({ subject: '[PREVIEW] x', body: 'y', kind: 'automated', at: 0 });
   for (const w of ['privacy placeholders', '[PREVIEW', 'Reddit', 'Resend', '82 Critics']) assert.ok(p.includes(w), w);
+});
+
+test('review fixes: phone formats, line-anchored quote cut, header tags, entities, a reader named Tom', () => {
+  for (const n of ['2125550123', '1-212-555-0123', '(212) 555-0123', '(212)555-0123', '212.555.0123', '+12125550123', '+44-20-7946-0958', '+44 (0) 20 7946 0958', '020 7946 0958', '07700 900123']) {
+    assert.ok(!/\d{4}/.test(R.scrubForModels(`Call ${n} today`)), n);
+  }
+  assert.match(R.scrubForModels('Week of 2026-12-14 at 10,097 visits'), /2026-12-14.*10,097/);
+  const nl = 'Critics are split. On Friday the Times wrote: it is great.\nScore 82 from 9 critics.';
+  assert.match(R.ownWords(nl), /Score 82/);
+  assert.equal(R.ownWords('Thanks!\nTom\n\nOn Tue, Feb 17, 2026 at 8:29 PM Formspree <\nnoreply@formspree.io> wrote:\nName: X').trim(), 'Thanks!\nTom');
+  assert.match(R.htmlToLines('<header>Hi</header><p>Body</p><style>x</style><link rel="x">'), /^Hi\nBody$/);
+  assert.equal(R.htmlToLines('It&rsquo;s &#x27;ok&#x27; &amp;lt;b&amp;gt;'), "It’s 'ok' &lt;b&gt;");
+  assert.match(R.htmlToLines('<div>Hi</div><blockquote class="gmail_quote">Name: Reader</blockquote>'), /^Hi$/);
+  assert.match(R.scrubForModels('Hi Tom Smith,'), /Hi <name>/);
 });

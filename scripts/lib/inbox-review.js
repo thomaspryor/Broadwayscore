@@ -133,20 +133,25 @@ function quoteAround(text, re) {
 
 /** The owner's own words in a reply: drops the quoted message ("On ... wrote:" and ">" lines). PURE. */
 function ownWords(text) {
-  // The quote marker may sit mid-line when the body came from flattened HTML.
-  return String(text || '').replace(/(?:^|\n|\s)On [^\n]{5,160}? wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+  // Line-anchored so a newsletter sentence like "On Friday the Times wrote:" is never cut; the marker
+  // may wrap onto a second line (Gmail wraps long headers).
+  return String(text || '').replace(/(?:^|\n)[ \t]*On [^\n]{5,200}?(?:\n[^\n]{0,120}?)? wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
 }
 
 /** HTML to text that keeps line breaks (br, p, div, li, blockquote), so signatures and lists survive. PURE. */
 function htmlToLines(html) {
+  const named = { nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', trade: '\u2122', copy: '\u00a9', amp: '&' };
+  const cp = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
   return String(html || '')
-    .replace(/<(?:style|script|head)[\s\S]*?<\/(?:style|script|head)>/gi, '')
+    // A reply's quoted message (Gmail marks it) never counts as the owner's words, marker or not.
+    .replace(/<(?:div|blockquote)\b[^>]*class="[^"]*\bgmail_(?:quote|extra)\b[\s\S]*$/i, '')
+    .replace(/<(style|script|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(?:p|div|li|tr|h[1-6]|blockquote|table)>/gi, '\n')
-    .replace(/<(?:li)[^>]*>/gi, '\n- ')
+    .replace(/<\/(?:p|div|li|tr|h[1-6]|blockquote|table|header|footer|section|article)\s*>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '\n- ')
     .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    // One pass, so "&amp;lt;" becomes "&lt;" and is not decoded twice.
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (m, d, h, n) => (d ? cp(Number(d)) : h ? cp(parseInt(h, 16)) : (named[n.toLowerCase()] ?? m)))
     .replace(/[ \t\r\f\v]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -269,16 +274,18 @@ const MAX_BODY = 7000;
  * phone numbers, labelled name/contact fields and the name after a greeting. The rules the
  * models judge (tone, jargon, numbers) never need any of these. PURE.
  */
-const PHONE = /(?<![\w/=-])(?:(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\+\d{2}[\d ]{8,13}\d)(?![\w-])/g;
+// Broad on purpose (a missed phone number goes to three vendors); dates and ids are kept by phoneOrKeep.
+const PHONE = /(?<![\w/=.-])\+?\(?\d[\d\s().-]{7,}\d(?![\w])/g;
+const phoneOrKeep = (m) => (/^\d{4}-\d{2}-\d{2}(?:[ T]\d|$)/.test(m.trim()) ? m : '<phone>');
 function scrubForModels(text) {
   return ownWords(String(text || ''))
     // Links: keep where they go, drop query strings (tracking noise, tokens, subscriber ids).
     .replace(/(https?:\/\/[^\s?#)>\]]+)[?#][^\s)>\]]*/g, '$1')
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
-    .replace(PHONE, '<phone>')
+    .replace(PHONE, phoneOrKeep)
     .replace(/^(\s*(?:name|full name|from|reply-to|e-?mail|phone|address|sender)\s*:).*$/gim, '$1 <redacted>')
     // The owner's own name is not private; a reader's is.
-    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+(?!Tom\b)[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
+    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+(?!Tom\b(?!\s+[A-Z]))[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
 }
 
 /** Things that look like problems in a plain-text read but are expected (dry run Dec 14: 48 of 52 flagged). */
