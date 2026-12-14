@@ -39,10 +39,17 @@ async function handle(req: NextRequest) {
     if (Number.isFinite(last) && Date.now() - last < COOLDOWN_MS) return done;
     await c.req('PATCH', `/contacts/${contact.id}`, { properties: { prefs_link_sent_at: new Date().toISOString() } });
     const url = token.settingsUrl(email, key);
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:480px">
-<p>Hi,</p><p>Someone (hopefully you) asked for a link to your Broadway Scorecard email settings.</p>
-<p><a href="${url}" style="display:inline-block;background:#c99a6b;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px">Open my email settings</a></p>
-<p style="color:#666;font-size:13px">If you didn't ask for this, you can ignore it. Nothing changes unless you open the link.</p></div>`;
+    // Dark and branded like every other reader email (BRO-9344): it was the
+    // last white, Arial, off-palette (#c99a6b, white button text) one.
+    const html = `<div style="background-color:#0f0f14;background:#0f0f14;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ffffff">
+<div style="max-width:440px;margin:0 auto">
+<p style="margin:0 0 20px;font-size:22px;font-weight:800;letter-spacing:-0.02em"><span style="color:#ffffff">Broadway</span><span style="color:#d4a574">Scorecard</span></p>
+<div style="background-color:#1a1a24;background:#1a1a24;border:1px solid rgba(212,165,116,0.12);border-radius:12px;padding:28px 24px;text-align:center">
+<p style="margin:0 0 20px;font-size:16px;line-height:24px;color:rgba(255,255,255,0.85)">Someone (hopefully you) asked for a link to your Broadway Scorecard email settings.</p>
+<a href="${url}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:#d4a574;color:#0f0f14;border:1px solid #d4a574;font-size:15px;font-weight:700;line-height:1.2;text-decoration:none">Open my email settings</a>
+</div>
+<p style="margin:20px 0 0;font-size:13px;color:rgba(255,255,255,0.6);line-height:20px;text-align:center">If you didn't ask for this, you can ignore it. Nothing changes unless you open the link.</p>
+</div></div>`;
     await c.req('POST', '/emails', {
       from: FROM, to: [email], subject: 'Your email settings link',
       html, text: `Open your Broadway Scorecard email settings: ${url}\n\nIf you didn't ask for this, ignore it.`,

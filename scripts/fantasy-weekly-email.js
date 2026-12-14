@@ -365,7 +365,7 @@ async function main() {
   <tr><td style="padding:4px 12px 4px 0;color:#666">Subject</td><td>${subject}</td></tr>
 </table>
 ${warningsHtml}
-<p><a href="${draftUrl}" style="background:#0066cc;color:#fff;padding:12px 24px;border-radius:4px;text-decoration:none;display:inline-block;font-weight:bold;">Review &amp; Send Draft in Resend &rarr;</a></p>
+<p><a href="${draftUrl}" style="background:#d4a574;color:#0f0f14;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:bold;">Review &amp; Send Draft in Resend &rarr;</a></p>
 <p style="color:#888;font-size:12px;margin-top:16px;">Direct link: ${draftUrl}</p>`;
 
       await postJSON('https://api.resend.com/emails', {

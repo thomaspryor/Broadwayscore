@@ -34,6 +34,7 @@ const repo = path.resolve(__dirname, '..', '..');
 // Bridge to the canonical CJS email-templates lib. Imports use repo-relative
 // paths now (was hardcoded /Users/tompryor/... — broke on CI).
 const cjsRequire = createRequire(import.meta.url);
+const emailComponents = cjsRequire('../lib/email-components.js');
 const _sentEdits = cjsRequire('../lib/newsletter-sent-edits.js'); // owner's draft-vs-sent edits (BRO-8561)
 const AUDIENCE_GRADE_CONFIG = cjsRequire('../../src/config/audience-grade.json');
 const { grossesWeekLabel } = cjsRequire('../lib/grosses-week-label.js');
@@ -323,11 +324,8 @@ function minReviews(category) {
 }
 
 function getImage(show) {
-  if (show.images && show.images.thumbnail) {
-    const p = show.images.thumbnail.startsWith('/') ? show.images.thumbnail : '/' + show.images.thumbnail;
-    return 'https://broadwayscorecard.com' + p;
-  }
-  return null;
+  // The shared email tile image (2:3 poster or its crop), BRO-9344.
+  return emailComponents.emailPosterUrl(show);
 }
 
 // Badge styling per tier. The local ids (gold/rec/worth/skip/miss) key
@@ -655,30 +653,23 @@ function noImageTile(show, size) {
   return `<div data-no-image="${name}" style="width:${size}px;height:${size}px;border-radius:8px;background:#2a2a38;">&nbsp;</div>`;
 }
 
+// Show tiles (BRO-9344): every image of a show in the email is the shared
+// 2:3 poster tile (email-components posterImg). The old square thumb() drew
+// the thumbnail field cropped by CSS, which Gmail ignores, so the ~60% of
+// thumbnails that are portrait were squashed into squares, next to true
+// square crops. `size` is the old square's side; the tile keeps that row
+// height budget (width 3/4 of it, height 1.5x the width).
 function thumb(show, size = 64) {
-  const url = getImage(show);
-  const inner = url
-    ? `<img src="${url}" alt="${show.title}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;object-fit:cover;border-radius:8px;background:#2a2a38;">`
-    : noImageTile(show, size);
-  // Wrap in an anchor so the thumbnail itself is tappable — every show
-  // mention in the email leads to its show page.
-  return show && show.slug
-    ? `<a href="${SITE}/show/${show.slug}" class="tdec">${inner}</a>`
-    : inner;
+  if (!show) return noImageTile(show, size);
+  const href = show.slug ? `${SITE}/show/${show.slug}` : null;
+  return emailComponents.posterImg(show, { width: Math.round(size * 0.75), href });
 }
 
-// Poster image (taller, 2:3) for opening cards that have a poster available.
-// Falls back to square thumb if no poster.
-function posterOrThumb(show, posterW = 80, posterH = 120) {
-  if (show.images && show.images.poster) {
-    const p = show.images.poster.startsWith('/') ? show.images.poster : '/' + show.images.poster;
-    const url = 'https://broadwayscorecard.com' + p;
-    const img = `<img src="${url}" alt="${show.title}" width="${posterW}" height="${posterH}" style="display:block;width:${posterW}px;height:${posterH}px;object-fit:cover;border-radius:8px;background:#2a2a38;">`;
-    return show && show.slug
-      ? `<a href="${SITE}/show/${show.slug}" class="tdec">${img}</a>`
-      : img;
-  }
-  return thumb(show, posterW);
+// Poster tile for opening cards (2:3), same shared tile at the card's width.
+function posterOrThumb(show, posterW = 80) {
+  if (!show) return noImageTile(show, posterW);
+  const href = show.slug ? `${SITE}/show/${show.slug}` : null;
+  return emailComponents.posterImg(show, { width: posterW, href });
 }
 
 // Compute a show's rank by critic score among open shows in the same market.
@@ -2071,7 +2062,7 @@ function boxOfficeSection() {
     const borderStyle = isLast ? '' : 'border-bottom:1px solid rgba(255,255,255,0.05);';
     // Tightened: thumb 40→36, vertical padding 10→7. Each row ~10px shorter.
     return `<tr>
-      <td valign="middle" width="68" style="padding:7px 8px 7px 0;${borderStyle}">${showLink(entry.show, getImage(entry.show) ? `<img src="${getImage(entry.show)}" alt="${entry.show.title}" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#2a2a38;">` : noImageTile(entry.show, 56))}</td>
+      <td valign="middle" width="68" style="padding:7px 8px 7px 0;${borderStyle}">${thumb(entry.show, 56)}</td>
       <td valign="middle" style="padding:7px 0;${borderStyle}">
         <div style="font-size:10px;color:#d4a574;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">${label}</div>
         <div style="font-size:16px;color:#fff;font-weight:700;margin-top:1px;">${showLink(entry.show, entry.show.title)}</div>
@@ -2331,7 +2322,7 @@ function seasonStandingFor(openedShow, isReopening) {
         <div style="font-size:14px;font-weight:700;color:${isHighlight ? '#d4a574' : '#6b7280'};">${rank}</div>
       </td>
       <td valign="middle" width="48" style="padding:10px 10px 10px 0;${rowBg}">
-        ${getImage(x.s) ? `<img src="${getImage(x.s)}" alt="${x.s.title}" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#2a2a38;${isHighlight ? 'box-shadow:0 0 0 2px #d4a574;' : ''}">` : noImageTile(x.s, 56)}
+        ${thumb(x.s, 56)}
       </td>
       <td valign="middle" style="padding:10px 0;${!isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : ''}${rowBg}">
         <div style="font-size:14px;font-weight:${isHighlight ? '700' : '600'};color:${isHighlight ? '#fff' : '#f3f4f6'};line-height:1.3;">${showLink(x.s, x.s.title)}</div>

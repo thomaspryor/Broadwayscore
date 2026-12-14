@@ -21,7 +21,11 @@
  *
  * Exports:
  *   TOKENS                — surface/text/brand hex constants
- *   scoreBadge(score, market)  — 56×56 site ScoreBadge replica
+ *   scoreBadge(score, market, {size}) — the site ScoreBadge as a PNG <img> (number only)
+ *   tierLabel(score, market)   — "Recommended" etc. in its tier color (site ShowListCard)
+ *   posterImg(show, {width})   — the one email show tile: 2:3 poster (email-poster.js)
+ *   starRow(rating)            — read-only stars in the site's star colors
+ *   button(label, href, {variant}) — site gold primary / outlined secondary button
  *   criticTier(score, market)  — { bg, fg, label, glow } for a critic score
  *   audienceGrade(score)       — { grade, label, color, textColor } (mirrors src/lib)
  *   audienceChip(audience)     — small Audience pill: "Audience: A+ · 87"
@@ -38,6 +42,8 @@
 // ---------------------------------------------------------------------------
 
 const { resolveShowFormat } = require('./show-format');
+const { badgeImg } = require('../newsletter/badge-render.mjs');
+const { emailPosterUrl, POSTER_RATIO } = require('./email-poster');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 
 const TOKENS = {
@@ -110,16 +116,80 @@ function audienceGrade(score) {
 // Builders — produce HTML strings
 // ---------------------------------------------------------------------------
 
-// ScoreBadge (md size). Square, 56×56, rounded-xl, just the number.
-function scoreBadge(score, market) {
-  if (score == null) {
-    return `<span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid ${TOKENS.border};color:#9ca3af;font-weight:700;font-size:14px;line-height:1;">TBD</span>`;
+// ScoreBadge — THE email critic score badge (BRO-9344). Same as the site's
+// ScoreBadge: a square in the tier color with only the rounded number (no
+// "CRITICS" caption, no label inside). Rendered as a PNG by
+// /api/newsletter-badge because Gmail iOS dark mode flips CSS text color on a
+// colored box (BRO-1392); pixels can't be recolored. Five emails used to
+// hand-roll their own badge (CSS spans/tds at 40/56/72/80px, one with a
+// caption); the email-design guard (email-design-guard.test.mjs) now fails
+// on any badge built outside this file.
+const BADGE_TIER_ID = { 'must-see': 'gold', recommended: 'rec', 'worth-seeing': 'worth', skippable: 'skip', 'stay-away': 'miss' };
+const GOLD_GLOW = '0 0 16px rgba(218,165,32,0.45)';
+
+function scoreBadge(score, market, { size = 56 } = {}) {
+  if (score == null || !Number.isFinite(Number(score))) {
+    return badgeImg({ tier: null, score: null, size, fontSize: Math.round(size * 0.24), radius: size >= 48 ? 12 : 8 });
   }
-  const t = criticTier(score, market);
-  const extra = t.glow
-    ? 'box-shadow:0 0 16px rgba(218,165,32,0.45),0 2px 8px rgba(0,0,0,0.25);border:2px solid #C8960E;'
-    : 'box-shadow:0 2px 8px rgba(0,0,0,0.25);';
-  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:12px;background:${t.bg};color:${t.fg};font-weight:800;font-size:22px;letter-spacing:-0.02em;line-height:1;${extra}">${score}</span>`;
+  const rounded = Math.round(Number(score));
+  const id = getScoreTierId(rounded, market);
+  const tier = { id: BADGE_TIER_ID[id], label: SCORE_TIER_LABELS[id] };
+  return badgeImg({
+    tier, score: rounded, size,
+    fontSize: Math.round(size * 0.47),
+    radius: size >= 48 ? 12 : 8,
+    shadow: id === 'must-see' ? GOLD_GLOW : null,
+  });
+}
+
+// Tier label above/beside the badge, in the tier's color (site ShowListCard:
+// "Critical Gold" / "Recommended" / ... over the badge).
+const TIER_TEXT_COLOR = { 'must-see': '#FFD700', recommended: '#22c55e', 'worth-seeing': '#14b8a6', skippable: '#d97706', 'stay-away': '#ef4444' };
+function tierLabel(score, market, { fontSize = 12 } = {}) {
+  if (score == null) return '';
+  const id = getScoreTierId(Math.round(Number(score)), market);
+  return `<span style="font-size:${fontSize}px;font-weight:700;line-height:1.2;color:${TIER_TEXT_COLOR[id]};white-space:nowrap;">${esc(SCORE_TIER_LABELS[id])}</span>`;
+}
+
+// Poster tile — every email shows a show as a 2:3 poster of fixed size
+// (BRO-9344). Never pick images.thumbnail yourself: ~38% are square crops.
+function posterImg(show, { width = 64, href = null, alt = null } = {}) {
+  const height = Math.round(width * POSTER_RATIO);
+  const url = emailPosterUrl(show);
+  const box = `width:${width}px;height:${height}px;border-radius:8px;`;
+  const inner = url
+    ? `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" height="${height}" style="display:block;${box}border:0;background:${TOKENS.surfaceOverlay};">`
+    : `<div style="${box}background:${TOKENS.surfaceOverlay};"></div>`;
+  return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
+}
+
+// Stars — read-only "You gave it" stars. Site colors: filled #FFD700
+// (StarRating.tsx), empty outline #6B7280. PNG icons so half stars render
+// in every client and Gmail dark mode can't recolor them.
+const STAR_ICON = {
+  full: 'https://broadwayscorecard.com/email/icons/star-full.png',
+  half: 'https://broadwayscorecard.com/email/icons/star-half.png',
+  empty: 'https://broadwayscorecard.com/email/icons/star-empty.png',
+};
+const STAR_COLORS = { filled: '#FFD700', empty: '#6B7280' };
+function starRow(rating, { size = 15, showEmpty = true } = {}) {
+  const r = Math.max(0, Math.min(5, Math.round(Number(rating) * 2) / 2));
+  const out = [];
+  for (let i = 1; i <= 5; i++) {
+    const kind = r >= i ? 'full' : r >= i - 0.5 ? 'half' : 'empty';
+    if (kind === 'empty' && !showEmpty) continue;
+    out.push(`<img src="${STAR_ICON[kind]}" width="${size}" height="${size}" alt="" style="display:inline-block;width:${size}px;height:${size}px;border:0;vertical-align:-2px;margin-right:1px;">`);
+  }
+  const label = `${r} out of 5 stars`;
+  return `<span role="img" aria-label="${label}" title="${label}" style="white-space:nowrap;">${out.join('')}</span>`;
+}
+
+// Buttons — site primary (gold fill, dark text) and secondary (outlined).
+function button(label, href, { variant = 'primary', fontSize = 15 } = {}) {
+  const style = variant === 'secondary'
+    ? `background:${TOKENS.surfaceRaised};color:${TOKENS.brand};border:1px solid rgba(212,165,116,0.35);`
+    : `background:${TOKENS.brand};color:${TOKENS.surface};border:1px solid ${TOKENS.brand};`;
+  return `<a href="${esc(href)}" style="display:inline-block;padding:12px 24px;border-radius:8px;${style}font-size:${fontSize}px;font-weight:700;line-height:1.2;text-decoration:none;">${esc(label)}</a>`;
 }
 
 // AudienceChip — small pill, "Audience: A+ · 87" format.
@@ -184,10 +254,17 @@ function sitePill(label, { color = TOKENS.textMuted, bg = TOKENS.surfaceOverlay,
 
 module.exports = {
   TOKENS,
+  emailPosterUrl,
   esc,
   criticTier,
   audienceGrade,
   scoreBadge,
+  tierLabel,
+  posterImg,
+  starRow,
+  STAR_COLORS,
+  button,
+  BADGE_TIER_ID,
   audienceChip,
   formatPill,
   productionPill,

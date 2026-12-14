@@ -13,6 +13,7 @@ const BRAND = require('./brand-colors');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 const { resolveShowFormatForShow } = require('./show-format');
+const { scoreBadge, posterImg } = require('./email-components');
 
 // Canonical brand values — see scripts/lib/brand-colors.js for full palette.
 // The hardcoded hex throughout this file (#d4a574, #0f0f14, etc.) must match
@@ -354,11 +355,17 @@ function changeRowHtml(change, showUrl) {
       </td></tr>`;
 }
 
-/** The 72px score badge used by the opening-night emails, unchanged (score badges are not restyled). */
-function scoreBadgeCellHtml(sc, scoreDisplay) {
-  return `<td width="72" height="72" bgcolor="${sc.bg}" style="width:72px;height:72px;background-color:${sc.bg};background:${sc.bgGradient || sc.bg};border-radius:12px;text-align:center;vertical-align:middle;font-size:32px;line-height:72px;mso-line-height-rule:exactly;">
-              <font color="${sc.text}"><span style="font-size:32px;font-weight:800;color:${sc.text};font-family:${FONT};line-height:72px;mso-line-height-rule:exactly;">${scoreDisplay}</span></font>
-            </td>`;
+/**
+ * The 72px score badge in the opening-night and follow-update emails: the
+ * shared email badge (email-components scoreBadge, a PNG so Gmail dark mode
+ * can't flip its text color; BRO-9344). Market-aware: West End Gold is 85.
+ */
+function scoreBadgeCellHtml(score, market, href = null) {
+  const img = scoreBadge(score, market, { size: 72 });
+  const inner = href ? `<a href="${href}" style="display:block;text-decoration:none;">${img}</a>` : img;
+  // font-size/line-height 0: an inline image in a td otherwise sits on a text
+  // baseline and the cell grows past 72px (the 72x77 bug, owner 2026-11-17).
+  return `<td width="72" height="72" style="width:72px;height:72px;vertical-align:middle;font-size:0;line-height:0;">${inner}</td>`;
 }
 
 function buildEmailHtml(showTitle, changes, showUrl, showId, email, market, { imageUrl = null, score = null } = {}) {
@@ -372,12 +379,12 @@ function buildEmailHtml(showTitle, changes, showUrl, showId, email, market, { im
   // Poster, title and today's Critic Score at the top, like the opening-night email (BRO-9313).
   const showHeader = `<tr><td style="padding:20px 20px 12px;">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
-          ${imageUrl ? `<td width="64" style="width:64px;vertical-align:middle;padding-right:14px;"><img src="${escapeHtml(imageUrl)}" alt="" width="64" style="display:block;width:64px;height:auto;border-radius:8px;" /></td>` : ''}
+          ${imageUrl ? `<td width="64" style="width:64px;vertical-align:middle;padding-right:14px;">${posterImg({ title: showTitle, images: { poster: imageUrl } }, { width: 64 })}</td>` : ''}
           <td style="vertical-align:middle;">
             <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#ffffff;line-height:1.3;font-family:${FONT};">${escapeHtml(showTitle)}</p>
             ${hasScore ? `<p style="margin:0;font-size:14px;font-weight:600;color:${sc.bg};font-family:${FONT};">${sc.label}</p>` : ''}
           </td>
-          ${hasScore ? `<td width="72" style="width:72px;vertical-align:middle;padding-left:12px;"><table cellpadding="0" cellspacing="0"><tr>${scoreBadgeCellHtml(sc, Math.round(score))}</tr></table></td>` : ''}
+          ${hasScore ? `<td width="72" style="width:72px;vertical-align:middle;padding-left:12px;"><table cellpadding="0" cellspacing="0"><tr>${scoreBadgeCellHtml(score, market)}</tr></table></td>` : ''}
         </tr></table>
       </td></tr>
       <tr><td style="padding:0 20px;"><div style="border-top:1px solid rgba(255,255,255,0.08);"></div></td></tr>`;
@@ -483,7 +490,7 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
       <tr><td style="padding:24px;">
         <table cellpadding="0" cellspacing="0">
           <tr>
-            ${scoreBadgeCellHtml(sc, scoreDisplay)}
+            ${scoreBadgeCellHtml(openingChange.score, market)}
             <td style="padding-left:16px;vertical-align:middle;">
               <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:${sc.bg};font-family:${FONT};">${sc.label}</p>
               <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.5);font-family:${FONT};">${reviewSubtitle}</p>
@@ -646,9 +653,7 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
       <tr><td style="padding:24px;">
         <table cellpadding="0" cellspacing="0">
           <tr>
-            <td width="72" height="72" bgcolor="${sc.bg}" style="width:72px;height:72px;background-color:${sc.bg};background:${sc.bgGradient || sc.bg};border-radius:12px;text-align:center;vertical-align:middle;font-size:32px;line-height:72px;mso-line-height-rule:exactly;">
-              <a href="${reviewsHref}" style="text-decoration:none;display:block;height:72px;font-size:32px;line-height:72px;mso-line-height-rule:exactly;"><font color="${sc.text}"><span style="font-size:32px;font-weight:800;color:${sc.text};font-family:${FONT};line-height:72px;mso-line-height-rule:exactly;">${scoreDisplay}</span></font></a>
-            </td>
+            ${scoreBadgeCellHtml(show.score, market, reviewsHref)}
             <td style="padding-left:16px;vertical-align:middle;">
               <a href="${reviewsHref}" style="text-decoration:none;color:inherit;"><p style="margin:0 0 4px;font-size:18px;font-weight:700;color:${sc.bg};font-family:${FONT};">${sc.label}</p>
               <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.5);font-family:${FONT};">${reviewSubtitle}</p></a>

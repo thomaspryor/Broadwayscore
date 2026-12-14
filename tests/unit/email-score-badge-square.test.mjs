@@ -1,10 +1,9 @@
 // The opening-night email's score badge must be square (owner 2026-11-17, The
-// Fantasticks email rendered 72x77). Cause: the link around the number had no
-// font-size, so its line box used the default font, and baseline-aligning that
-// strut with the 32px number added ~5px of height. Every box inside the badge must
-// carry the number's font-size and an exact 72px line. A browser measurement runs
-// when Chromium is available (cloud containers and the Mac); the static rule runs
-// everywhere.
+// Fantasticks email rendered 72x77). Since BRO-9344 the badge is the shared
+// email badge: a 72x72 PNG (email-components scoreBadge) in a cell with
+// font-size/line-height 0, so no text line box can stretch the cell. The
+// static rule checks that shape; a browser measurement runs when Chromium is
+// available (cloud containers and the Mac).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -27,15 +26,13 @@ function badgeCells(html) {
 }
 
 for (const [name, build] of Object.entries(TEMPLATES)) for (const market of ['broadway', 'west-end']) {
-  test(`badge boxes all carry the number's font-size and a 72px line (${name}, ${market})`, () => {
+  test(`badge cell is one 72x72 badge image with no text line box (${name}, ${market})`, () => {
     const cells = badgeCells(build(market));
     assert.ok(cells.length >= 1, 'no score badge found');
     for (const cell of cells) {
-      const tags = cell.match(/<(td|a|span)\b[^>]*style="[^"]*"/g) || [];
-      for (const tag of tags) {
-        assert.match(tag, /font-size:32px/, `missing font-size:32px: ${tag.slice(0, 80)}`);
-        assert.match(tag, /line-height:72px/, `missing line-height:72px: ${tag.slice(0, 80)}`);
-      }
+      assert.match(cell, /font-size:0;line-height:0/, `cell can grow: ${cell.slice(0, 120)}`);
+      assert.match(cell, /<img src="https:\/\/broadwayscorecard\.com\/api\/newsletter-badge\?[^"]*size=72[^"]*" width="72" height="72"/);
+      assert.doesNotMatch(cell.replace(/<[^>]+>/g, ''), /\S/, 'no loose text in the badge cell');
     }
   });
 }

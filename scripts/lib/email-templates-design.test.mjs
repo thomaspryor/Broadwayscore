@@ -35,7 +35,7 @@ test('follow update shows the poster and whole-number score badge, and plain lin
     { type: 'status-change', message: 'Status changed: previews → open' },
   ], 'https://broadwayscorecard.com/show/downstate', 'downstate', 'a@b.com', 'broadway', { imageUrl: 'https://broadwayscorecard.com/p.webp', score: 86.6 });
   assert.match(html, /<img src="https:\/\/broadwayscorecard\.com\/p\.webp"/);
-  assert.match(html, />87<\/span>/);
+  assert.match(html, /api\/newsletter-badge\?tier=gold&score=87&size=72/);
   assert.match(html, /Critic Score went from 82 to 87/);
   assert.match(html, /Now open/);
   assert.doesNotMatch(html, /→|82\.4|text-decoration:underline/);
