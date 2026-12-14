@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-14T07:04:58.590Z",
-  "processed": 73,
-  "failed": 37,
-  "successRate": "66.4%",
+  "updatedAt": "2026-12-14T07:38:06.435Z",
+  "processed": 160,
+  "failed": 60,
+  "successRate": "72.7%",
   "tierBreakdown": {
-    "playwright": 57,
-    "amp": 0,
-    "browserbase": 2,
+    "playwright": 124,
+    "amp": 1,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 9,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 4,
-    "archive": 9
+    "brightdata": 3,
+    "archiveToday": 6,
+    "archive": 21
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 6,
   "recentActivity": [
     {
       "t": "2026-12-14T06:41:28.117Z",
@@ -33,6 +33,29 @@
       "event": "bb-session",
       "session": "1999b0e5",
       "url": "https://cherylmarkosky.com/2026/12/12/bww-review-matthew-bournes-cinderella-sadl"
+    },
+    {
+      "t": "2026-12-14T07:29:19.805Z",
+      "event": "bb-session",
+      "session": "8276ddda",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/dirty-dancing-the-musical-comin"
+    },
+    {
+      "t": "2026-12-14T07:32:22.111Z",
+      "event": "bb-session",
+      "session": "9fcb581b",
+      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
+    },
+    {
+      "t": "2026-12-14T07:32:22.736Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-14T07:33:24.858Z",
+      "event": "bb-session",
+      "session": "d2acd4d3",
+      "url": "https://deadline.com/schmigadoon-broadway-closing-date-2-1237244140"
     }
   ]
 }
