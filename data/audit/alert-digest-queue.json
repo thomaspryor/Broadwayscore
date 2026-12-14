@@ -1368,5 +1368,36 @@
       }
     ],
     "queuedAt": "2026-12-14T16:13:42.369Z"
+  },
+  {
+    "conditionKey": "land:land/we-rootcause",
+    "title": "Landing blocked: unit-tests-node red on land/we-rootcause",
+    "description": "land.yml did not land land/we-rootcause: the unit-tests-node gate went red at 98ce6fce1d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49326438537",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/we-rootcause"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "98ce6fce1dda9db1f3050b7a36e2b4d291d9a10d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49326438537"
+      }
+    ],
+    "queuedAt": "2026-12-14T16:19:48.785Z"
   }
 ]
