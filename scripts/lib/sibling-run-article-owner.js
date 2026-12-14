@@ -7,6 +7,7 @@
 // Broadway/Off-Broadway show that opened about when the article ran, never to a regional staging.
 const { normTitle } = require('./show-score-miscitation');
 const { foldDiacritics } = require('./title-match');
+const { toDateMs } = require('./date-utils');
 
 const NYC_CATEGORIES = new Set(['broadway', 'off-broadway']);
 const NYC_TITLE_RE = /(^|[^a-z0-9])(off-?\s?broadway|on\s+broadway|broadway|pac\s?nyc|nyc|new\s+york)([^a-z0-9]|$)/i;
@@ -30,13 +31,13 @@ function siblingRunArticleOwner(show, articleTitle, publishDate, allShows) {
   // on file has no such evidence, so it is kept too.
   const place = placeWords(show);
   if (!place.length || place.some((w) => title.includes(w))) return null;
-  const pub = Date.parse(publishDate);
+  const pub = toDateMs(publishDate);
   if (!Number.isFinite(pub)) return null;
   const mine = normTitle(show.title);
   if (!mine || title.replace(/[^a-z0-9]+/g, ' ').indexOf(mine) < 0) return null;
   const owners = allShows.filter((s) => {
     if (!s || s.id === show.id || !NYC_CATEGORIES.has(s.category) || normTitle(s.title) !== mine) return false;
-    const opened = Date.parse(s.openingDate || s.previewsStartDate || '');
+    const opened = toDateMs(s.openingDate || s.previewsStartDate || '');
     return Number.isFinite(opened) && Math.abs(pub - opened) <= WINDOW_DAYS * 86400000;
   });
   // Two New York shows of one title in the window: ownership is unclear, keep the article.
