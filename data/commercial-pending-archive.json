@@ -625,57 +625,44 @@
     },
     "superseded:joe-turners-come-and-gone": {
       "capitalization": 8500000,
-      "capitalizationSource": "SEC Form D index for Moreturner LLC lists $8,500,000 as the amount to be raised; the show's privacy policy says the site is managed on behalf of Moreturner LLC.",
-      "weeklyRunningCost": 850000,
-      "costMethodology": "industry-estimate",
-      "recouped": false,
+      "capitalizationSource": "SEC EDGAR (Aug 12, 2025): MORETURNER LLC Form D lists “Total Offering Amount $8,500,000”; the official show website identifies Moreturner Limited Liability Company as the production entity. https://www.sec.gov/Archives/edgar/data/2077900/000207790025000001/xslFormDX01/primary_doc.xml; https://joeturnerbway.com/terms-conditions/",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
       "recoupedDate": null,
-      "recoupedSource": "r/Broadway grosses-analysis posts (late July 2026) estimated the show at roughly 20%-40% recouped, but no producer confirmation found.",
-      "estimatedRecoupmentPct": [
-        20,
-        40
-      ],
-      "designation": "Fizzle",
-      "notes": "Best public capitalization proxy found was Moreturner LLC's $8.5M SEC Form D raise. The only public weekly-cost figure I found was an industry estimate of $850k/week. I did not find a public producer statement that the Broadway run recouped before closing on July 26, 2026.",
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "SEC offering verifies an $8.5 million capitalization. No verified weekly nut or public recoupment announcement was found for this limited revival.",
       "confidence": "medium",
       "sources": [
         {
-          "type": "manual",
-          "url": "https://joeturnerbway.com/privacy-policy-2/",
-          "date": null
-        },
-        {
           "type": "sec",
-          "url": "https://disclosurequest.com/results?page=1359",
+          "url": "https://www.sec.gov/Archives/edgar/data/2077900/000207790025000001/xslFormDX01/primary_doc.xml",
           "date": "2025-08-12"
         },
         {
-          "type": "reddit",
-          "url": "https://www.reddit.com/r/Broadway/comments/1uwgeks/grosses_analysis_week_ending_july_12/",
-          "date": "2026-07-12"
-        },
-        {
-          "type": "reddit",
-          "url": "https://www.reddit.com/r/Broadway/comments/1v98bd9/grosses_analysis_week_ending_july_26/",
-          "date": "2026-07-26"
+          "type": "manual",
+          "url": "https://joeturnerbway.com/terms-conditions/",
+          "date": null
         },
         {
           "type": "trade",
-          "url": "https://www.playbill.com/production/joe-turners-come-and-gone-broadway-ethel-barrymore-theatre-2026",
-          "date": "2026-07-26"
+          "url": "https://playbill.com/production/joe-turners-come-and-gone-broadway-ethel-barrymore-theatre-2026",
+          "date": null
         }
       ],
       "title": "Joe Turner's Come and Gone",
       "slug": "joe-turners-come-and-gone",
       "openingDate": "2026-04-25",
       "status": "closed",
-      "researchedAt": "2026-10-24T20:48:05.959Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "sweep-requeue-low-conf",
+      "researchedAt": "2026-12-14T23:12:06.113Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "joe-turners-come-and-gone",
-      "archivedAt": "2026-10-26T18:05:28.719Z",
+      "archivedAt": "2026-12-14T23:36:32.954Z",
       "archivedReason": "record-already-designated",
-      "archivedDetail": "the record already carries the designation \"Fizzle\"; a research row does not overwrite it"
+      "archivedDetail": "the record already carries the designation \"Trickle\"; a research row does not overwrite it"
     },
     "superseded:beaches": {
       "capitalization": null,
@@ -827,15 +814,15 @@
     },
     "superseded:celebrity-autobiography": {
       "capitalization": 3750000,
-      "capitalizationSource": "SEC Form D filed by Can't Make This Stuff Up Ltd Liability Co (the production vehicle tied to Celebrity Autobiography); it lists a total offering amount of $3.75M and says the minimum capitalization was $2.7M.",
+      "capitalizationSource": "SEC EDGAR (Apr 2, 2026): “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": "AP/Yahoo report on the closing said the Broadway production had not announced a recoupment of its capitalization by the time it closed.",
+      "recoupedSource": "Deadline (Jun 16, 2026) reported that no recoupment had been announced and described the weekly grosses as unsustainable. Playbill subsequently reported a final Broadway gross of $386,666.25, below the Form D minimum capitalization of $2.7 million. Non-recoupment is therefore inferred from verified figures rather than a producer announcement.",
       "estimatedRecoupmentPct": null,
       "designation": "Did Not Recoup",
-      "notes": "Publicly available data show a $3.75M offering / $2.7M minimum capitalization range, but no verified weekly nut. Playbill lists total gross at $386,666.25 as of the June 21, 2026 close, and no recoupment announcement was found.",
+      "notes": "The Form D specifies a $2.7 million minimum and $3.75 million maximum capitalization; the maximum is reported as the production capitalization. The official show site connects Can’t Make This Stuff Up, LLC with Celebrity Autobiography, while the filing names lead producer Douglas Denoff and Angelo Fraboni Productions. No verified weekly nut or percentage returned was found.",
       "confidence": "medium",
       "sources": [
         {
@@ -844,30 +831,35 @@
           "date": "2026-04-02"
         },
         {
-          "type": "trade",
-          "url": "https://www.ibdb.com/broadway-cast-staff/douglas-denoff-477363",
+          "type": "manual",
+          "url": "https://celebrityautobiography.com/",
           "date": null
         },
         {
           "type": "trade",
-          "url": "https://www.playbill.com/production/celebrity-autobiography-broadway-sam-s-shubert-theatre-2026",
-          "date": null
+          "url": "https://shubert.nyc/press/rita-wilson-kenan-thompson-jeff-hiller-many-more-to-open-new-broadway-season-with-celebrity-autobiography-at-the-shubert-theatre/",
+          "date": "2026-05-04"
         },
         {
           "type": "trade",
-          "url": "https://malaysia.news.yahoo.com/struggling-celebrity-autobiography-announces-early-014344583.html",
+          "url": "https://nz.news.yahoo.com/struggling-celebrity-autobiography-announces-early-014344583.html",
           "date": "2026-06-16"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/production/celebrity-autobiography-broadway-sam-s-shubert-theatre-2026",
+          "date": null
         }
       ],
       "title": "Celebrity Autobiography",
       "slug": "celebrity-autobiography",
       "openingDate": "2026-05-18",
       "status": "closed",
-      "researchedAt": "2026-10-24T21:30:41.571Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-14T23:13:38.545Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "celebrity-autobiography",
-      "archivedAt": "2026-10-26T18:05:28.719Z",
+      "archivedAt": "2026-12-14T23:36:32.954Z",
       "archivedReason": "record-already-designated",
       "archivedDetail": "the record already carries the designation \"Flop\"; a research row does not overwrite it"
     },
@@ -7288,7 +7280,7 @@
     },
     "unverified:damn-yankees": {
       "capitalization": 18500000,
-      "capitalizationSource": "Apr. 3, 2026 — SEC Form D: \"totalOfferingAmount\" 18500000; clarification: \"Maximum of $21,500,000 at discretion of Managing Member.\" https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/primary_doc.xml",
+      "capitalizationSource": "SEC EDGAR (Apr 2, 2026): “Total Offering Amount $18,500,000”; “Maximum of $21,500,000 at discretion of Managing Member.” https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -7296,13 +7288,18 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Verified public financial data is limited to the SEC Form D offering amount. I could not verify a public weekly running cost, and the production has not opened yet, so recoupment is not applicable at this time.",
-      "confidence": "medium",
+      "notes": "Upcoming production. The filed base offering is $18.5 million, with an authorized discretionary maximum of $21.5 million. No verified weekly running cost is public, and performances have not begun.",
+      "confidence": "high",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/primary_doc.xml",
-          "date": "2026-04-03"
+          "url": "https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-04-02"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/DAMN-YANKEES-DY-Broadway-LLC-2026-50533",
+          "date": "2026-04-15"
         },
         {
           "type": "trade",
@@ -7314,11 +7311,11 @@
       "slug": "damn-yankees",
       "openingDate": "2027-04-20",
       "status": "upcoming",
-      "researchedAt": "2026-11-07T22:53:39.999Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-14T23:18:42.563Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "damn-yankees",
-      "archivedAt": "2026-11-12T10:01:11.457Z",
+      "archivedAt": "2026-12-14T23:36:32.954Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -8249,5 +8246,5 @@
       "archivedDetail": "no trusted cited page states the capitalization / weeklyRunningCost figure"
     }
   },
-  "lastUpdated": "2026-12-14T22:57:31.385Z"
+  "lastUpdated": "2026-12-14T23:36:32.954Z"
 }
