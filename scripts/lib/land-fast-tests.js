@@ -322,7 +322,10 @@ function importGraphFor(root, changed) {
 function colocatedTests(root, changed) {
   try {
     const AC = require(path.join(root, 'scripts/lib/autonomous-checks.js'));
-    const checks = AC.decideChecks(changed, (f) => fs.existsSync(path.join(root, f)), { tier: 1, tsxManifest: AC.readTsxRunTests(root) });
+    // BRO-9244: same live-probe skip land-branch.js injects (top-level verify-* probes, not OPT_IN).
+    let skipTestFile;
+    try { skipTestFile = require(path.join(root, 'scripts/lib/unit-test-collection.js')).isLiveWorldProbe; } catch { /* older tree */ }
+    const checks = AC.decideChecks(changed, (f) => fs.existsSync(path.join(root, f)), { tier: 1, tsxManifest: AC.readTsxRunTests(root), skipTestFile });
     const out = [];
     for (const c of checks) {
       if (c.name !== 'colocated-tests' && c.name !== 'colocated-tests-tsx') continue;

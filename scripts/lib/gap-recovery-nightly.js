@@ -612,6 +612,7 @@ function archiveUnavailableSubtype(reason) {
   const parts = String(reason || '').split(':').map((x) => x.trim());
   if (parts[0] !== 'archive_unavailable') return null;
   // Bounded, stable keys for the published row: "CDX HTTP 403" -> "cdx_http_403".
+  // diacritic-guard-ok: snake_cases an ASCII error-reason token into a JSON key, never a show title
   const key = String(parts[1] || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
   return key || 'unknown';
 }
