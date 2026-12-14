@@ -28,7 +28,7 @@ test('figures keep only stated, sourced, plausible amounts and never our own sit
   assert.equal(got[wrcField], 900000);
   assert.equal(got.sources.length, 1, 'one source per URL');
   assert.equal(got.sources[0].type, 'trade');
-  for (const bad of [{ url: 'https://broadwayscorecard.com/biz' }, { quote: '' }, { sourceType: 'reddit' }, { amount: '20000000' }, { amount: 100 }, { url: 'not a url' }]) {
+  for (const bad of [{ url: 'https://broadwayscorecard.com/biz' }, { quote: '' }, { sourceType: 'reddit' }, { amount: '20000000' }, { amount: 100 }, { url: 'not a url' }, { url: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZ' }]) {
     assert.equal(figuresFromAnswer({ capitalization: fig(bad) }).capitalization, undefined, JSON.stringify(bad));
   }
   assert.equal(figuresFromAnswer({ [wrcField]: fig({ amount: 50000 }) })[wrcField], undefined, 'weekly cost below $100K dropped');
