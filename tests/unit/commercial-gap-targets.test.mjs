@@ -58,6 +58,8 @@ test('deep-research-commercial.js has a --gaps mode that uses the helper', () =>
   const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
   assert.match(src, /flags\['gaps'\]/);
   assert.match(src, /missingFigureTargets\(/);
+  // A gap target is not stopped by the 3-attempt give-up cap (the 14-day recheck throttles it instead).
+  assert.match(src, /!gapSlugSet\.has\(slug\) && existingEntry && \(existingEntry\.researchAttempts/);
 });
 
 test('the workflow runs --gaps --queue on its daily schedule', () => {
