@@ -172,15 +172,26 @@ jobs:
           fi
           node scripts/fetch-show-images-auto.js --full-size-posters $ARGS --limit=80 --max-runtime=40
 
+      # BRO-9320: scoped to show_id. Unscoped, a one-show force_redownload
+      # dispatch re-archived every show (~1h) and, under always(), kept running
+      # after a cancel, holding the concurrency group. success() || failure()
+      # still archives after a failed fetch but stops on cancel.
       - name: Archive images locally
-        if: always() && env.POSTERS_ONLY != 'true'
+        if: (success() || failure()) && env.POSTERS_ONLY != 'true'
+        env:
+          INPUT_SHOW_ID: ${{ inputs.show_id }}
+          INPUT_BAD_IMAGES: ${{ inputs.bad_images }}
+          INPUT_FORCE_REDOWNLOAD: ${{ inputs.force_redownload }}
         run: |
           echo "Downloading CDN images to local storage..."
-          ARCHIVE_ARGS=""
-          if [ "${{ inputs.bad_images }}" == "true" ] || [ "${{ inputs.force_redownload }}" == "true" ]; then
-            ARCHIVE_ARGS="--force"
+          ARCHIVE_ARGS=()
+          if [ "${INPUT_BAD_IMAGES}" == "true" ] || [ "${INPUT_FORCE_REDOWNLOAD}" == "true" ]; then
+            ARCHIVE_ARGS+=("--force")
           fi
-          node scripts/archive-show-images.js $ARCHIVE_ARGS
+          if [ -n "${INPUT_SHOW_ID}" ]; then
+            ARCHIVE_ARGS+=("--show=${INPUT_SHOW_ID}")
+          fi
+          node scripts/archive-show-images.js "${ARCHIVE_ARGS[@]}"
 
       # BRO-5331: advisory. Vision-audits shows whose thumbnail this run wrote or
       # replaced; the fetch --verify gate trusts TodayTix API art, so a wrong

@@ -11,12 +11,14 @@
  *   node scripts/archive-show-images.js              # Archive all shows
  *   node scripts/archive-show-images.js --force       # Re-download even if local file exists
  *   node scripts/archive-show-images.js --show=hamilton-2015  # Archive specific show
+ *   node scripts/archive-show-images.js --show=a-2026,b-2026  # Archive a list (ids or slugs)
  */
 
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
+const { parseShowListArg } = require('./lib/parse-show-list-arg');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { encodeToCap, exceedsWidthCap } = require('./lib/show-image-caps');
@@ -154,7 +156,10 @@ async function main() {
   if (hasHelpFlag(args)) { console.log(USAGE); return; }
   const force = args.includes('--force');
   const checkAspectFlag = args.includes('--check-aspect');
-  const showFilter = args.find(a => a.startsWith('--show='))?.split('=')[1];
+  // BRO-9320: a list, same as fetch-show-images-auto.js. The image workflow
+  // passes its show_id input here so a one-show dispatch never re-archives
+  // every show (a --force run did, ~1h, and blocked the next run).
+  const showFilter = parseShowListArg(args);
 
   const showsData = loadShows();
 
@@ -167,11 +172,14 @@ async function main() {
 
   let shows = showsData.shows;
   if (showFilter) {
-    shows = shows.filter(s => s.id === showFilter || s.slug === showFilter);
+    shows = shows.filter(s => s && (showFilter.has(s.id) || showFilter.has(s.slug)));
     if (shows.length === 0) {
-      console.error(`Show not found: ${showFilter}`);
+      console.error(`Show not found: ${[...showFilter].join(',') || '(empty --show)'}`);
       process.exit(1);
     }
+    const found = new Set(shows.flatMap(s => [s.id, s.slug]));
+    const missing = [...showFilter].filter(id => !found.has(id));
+    if (missing.length) console.warn(`Show(s) not found, skipped: ${missing.join(',')}`);
   }
 
   let totalDownloaded = 0;
