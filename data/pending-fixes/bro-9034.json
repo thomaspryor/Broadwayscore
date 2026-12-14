@@ -1,0 +1,40 @@
+{
+  "issueNumber": "bro-9034",
+  "planId": "2f527a7b-7c7c-4601-b49e-938b1edeb764",
+  "status": "pending",
+  "createdAt": "2026-12-14T05:00:37.704Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Merge two byline spelling variants: Harlan Laura Jones excerpt duplicate of the complete Laura Jones review; Caroline Crawford, Bay City News to Caroline Crawford",
+    "steps": [
+      "byline carries the wire credit; same critic as the galileo-berkeley-rep-regional-2024 page",
+      "review-file-op",
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "continuity-regional-2026/localnewsmatters--caroline-crawford-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Caroline Crawford, Bay City News",
+        "newValue": "Caroline Crawford",
+        "description": "byline carries the wire credit; same critic as the galileo-berkeley-rep-regional-2024 page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "continuity-regional-2026/localnewsmatters--caroline-crawford-bay-city-news.json",
+        "destPath": "continuity-regional-2026/localnewsmatters--caroline-crawford.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mary-page-marlowe-west-end-2025/broadwayworld--harlan-laura-jones.json"
+      }
+    ]
+  }
+}
