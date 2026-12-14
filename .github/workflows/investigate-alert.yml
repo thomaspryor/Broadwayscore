@@ -191,29 +191,39 @@ jobs:
 
           // --- Step 3: Send investigation email via Resend ---
 
-          // Owner emails look like plain text (owner, 2026-12-14): words and links only.
-          const esc = (t) => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-          const P = 'style="margin:0 0 12px;"';
           const approveSection = approveUrl
-            ? `<p ${P}><a href="${approveUrl}">Approve fix: ${esc(diagnosis.fixDescription || diagnosis.fixId)}</a></p>
-              <p ${P}>The link expires in 24 hours. Fix that will run: ${esc(diagnosis.fixId)}</p>`
-            : `<p ${P}><b>No automated fix available.</b> Someone has to look at this by hand.</p>`;
+            ? `<div style="margin:24px 0;">
+                <a href="${approveUrl}" style="background:#27ae60;color:white;padding:14px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block;font-size:16px;">
+                  Approve Fix: ${(diagnosis.fixDescription || diagnosis.fixId).replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+                </a>
+                <p style="color:#999;font-size:11px;margin-top:8px;">Link expires in 24 hours &nbsp;|&nbsp; Fix that will run: <code>${diagnosis.fixId}</code></p>
+              </div>`
+            : `<div style="margin:24px 0;padding:12px 16px;background:#fff3cd;border-radius:6px;border-left:4px solid #f39c12;">
+                <strong>No automated fix available.</strong> Manual investigation required.
+              </div>`;
 
           const watchForSection = diagnosis.watchFor
-            ? `<p ${P}>Watch for: ${esc(diagnosis.watchFor)}</p>`
+            ? `<p style="color:#666;font-size:13px;margin-top:4px;">Watch for: ${diagnosis.watchFor.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>`
             : '';
 
           const runLink = runUrl
-            ? `<p ${P}><a href="${runUrl}">View the failed run</a></p>`
+            ? `<p style="margin-top:16px;"><a href="${runUrl}" style="color:#3498db;">View failed run &rarr;</a></p>`
             : '';
 
-          const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;">
-            <p ${P}><b>[Investigation] ${esc(alertTitle)}</b></p>
-            <p ${P}>Analyzed by Claude, ${new Date().toUTCString()}</p>
-            <p ${P}><b>Root cause</b><br>${esc(diagnosis.rootCause)}</p>
+          const html = `<div style="font-family:system-ui,sans-serif;max-width:600px;padding:20px;">
+            <h2 style="color:#e74c3c;margin-bottom:4px;">[Investigation] ${alertTitle.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</h2>
+            <p style="color:#999;font-size:12px;margin-top:4px;">Analyzed by Claude &mdash; ${new Date().toUTCString()}</p>
+
+            <h3 style="margin-bottom:8px;">Root cause</h3>
+            <div style="background:#f8f9fa;padding:14px;border-radius:6px;border-left:4px solid #e74c3c;">
+              ${diagnosis.rootCause.replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+            </div>
+
             ${approveSection}
             ${watchForSection}
+            <hr style="border:none;border-top:1px solid #eee;margin:20px 0;">
             ${runLink}
+            <p style="color:#999;font-size:11px;">Broadway Scorecard automated investigation</p>
           </div>`;
 
           const emailBody = JSON.stringify({

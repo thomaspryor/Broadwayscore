@@ -368,7 +368,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
       from: `${FROM_NAME} <${FROM_EMAIL}>`,
       to: [OWNER_EMAIL],
       subject,
-      html: require('./owner-plain-email.js').plainOwnerHtml(html),
+      html,
       attachments: [...charts.attachments, { filename: 'traffic-sources-report.md', content: Buffer.from(md).toString('base64') }],
     }, { Authorization: `Bearer ${RESEND_API_KEY}` });
     return { sent: true, subject, to: OWNER_EMAIL };

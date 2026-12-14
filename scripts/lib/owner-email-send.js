@@ -7,7 +7,6 @@
  */
 const { postJSON } = require('./email-templates');
 const { buildIdempotencyKey, sendWithRetry } = require('./resend-send-retry');
-const { plainOwnerHtml } = require('./owner-plain-email.js'); // owner emails look like plain text (2026-12-14)
 
 const FROM = 'BWSC Growth <updates@broadwayscorecard.com>';
 
@@ -16,7 +15,7 @@ async function sendOwnerEmail({ subject, html, attachments = [], to, keyPrefix, 
   if (!to || /[,;\s]/.test(to)) throw new Error('exactly one recipient address is required');
   const key = buildIdempotencyKey(keyPrefix, weekKey, to, payloadHash);
   const res = await sendWithRetry(
-    () => post('https://api.resend.com/emails', { from: FROM, to: [to], subject, html: plainOwnerHtml(html), attachments }, { Authorization: `Bearer ${apiKey}`, 'Idempotency-Key': key }),
+    () => post('https://api.resend.com/emails', { from: FROM, to: [to], subject, html, attachments }, { Authorization: `Bearer ${apiKey}`, 'Idempotency-Key': key }),
     retryOpts,
   );
   if (!res || !res.id) throw new Error(`Resend did not return an email id (${JSON.stringify(res).slice(0, 200)})`);

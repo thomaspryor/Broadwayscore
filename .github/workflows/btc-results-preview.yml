@@ -122,19 +122,38 @@ jobs:
 
           node -e "
             const previewContent = require('fs').readFileSync('data/beat-the-critics-results-preview.md', 'utf8');
+            const escapedPreview = previewContent.replace(/\`/g, '\\\\`').replace(/\\\$/g, '\\\\\$');
 
-            // Owner emails look like plain text (owner, 2026-12-14): words and links only.
             const html = \`<!DOCTYPE html>
           <html>
           <head><meta charset=\"utf-8\"></head>
-          <body>
-            <div style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;\">
-              <p style=\"margin:0 0 12px;\"><b>Beat the Critics results are ready</b></p>
-              <p style=\"margin:0 0 12px;\">${{ steps.preview.outputs.submission_count }} submissions. Top score: ${{ steps.preview.outputs.top_score }}.</p>
-              <p style=\"margin:0 0 12px;\"><a href=\"${SAMPLE_HTML_URL}\">View the sample email</a><br><a href=\"${RUN_URL}\">View the workflow run</a></p>
-              <p style=\"margin:0 0 12px;\"><b>Commands to send the results</b><br>node scripts/send-btc-results.js --dry-run<br>node scripts/send-btc-results.js --send-to=thomas.pryor@gmail.com<br>node scripts/send-btc-results.js</p>
-              <p style=\"margin:0 0 12px;\"><b>Full preview</b></p>
-              <pre style=\"white-space:pre-wrap;font-family:inherit;margin:0;\">\${previewContent.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+          <body style=\"margin:0;padding:0;background:#0a0a0a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">
+            <div style=\"max-width:700px;margin:0 auto;padding:32px 16px;\">
+              <div style=\"background:#111111;border:1px solid #1f1f1f;border-radius:16px;padding:28px;\">
+                <div style=\"font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;\">Broadway Scorecard</div>
+                <h1 style=\"font-size:24px;font-weight:900;color:#ffffff;margin:0 0 8px;\">Beat the Critics — Results Ready</h1>
+                <p style=\"color:#9ca3af;font-size:14px;margin:0 0 24px;\">
+                  <strong style=\"color:#ffffff;\">${{ steps.preview.outputs.submission_count }}</strong> submissions &middot;
+                  Top score: <strong style=\"color:#ff1368;\">${{ steps.preview.outputs.top_score }}</strong>
+                </p>
+
+                <div style=\"margin-bottom:24px;\">
+                  <a href=\"${SAMPLE_HTML_URL}\" style=\"display:inline-block;padding:10px 20px;background:linear-gradient(135deg,#ff1368,#d4106a);color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:700;margin-right:12px;\">View Sample Email →</a>
+                  <a href=\"${RUN_URL}\" style=\"display:inline-block;padding:10px 20px;background:#1f1f1f;color:#9ca3af;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;\">View Workflow Run</a>
+                </div>
+
+                <div style=\"background:#0a0a0a;border:1px solid #1f1f1f;border-radius:8px;padding:20px;margin-bottom:24px;\">
+                  <div style=\"font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;\">Send Results Command</div>
+                  <code style=\"color:#22c55e;font-size:13px;display:block;margin-bottom:6px;\">node scripts/send-btc-results.js --dry-run</code>
+                  <code style=\"color:#22c55e;font-size:13px;display:block;margin-bottom:6px;\">node scripts/send-btc-results.js --send-to=thomas.pryor@gmail.com</code>
+                  <code style=\"color:#ff1368;font-size:13px;display:block;\">node scripts/send-btc-results.js</code>
+                </div>
+
+                <div style=\"background:#0a0a0a;border:1px solid #1f1f1f;border-radius:8px;padding:20px;\">
+                  <div style=\"font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;\">Full Preview</div>
+                  <pre style=\"color:#9ca3af;font-size:12px;white-space:pre-wrap;overflow-x:auto;margin:0;\">\${previewContent.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+                </div>
+              </div>
             </div>
           </body>
           </html>\`;

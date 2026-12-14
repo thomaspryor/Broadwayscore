@@ -137,8 +137,7 @@ async function sendEmailAlert({ title, description, severity = 'error', fields =
   // answer buttons. The subject still comes from `title`; the caller escapes.
   const built = buildAlertEmail({ title, description, severity, fields, url, subjectLabel });
   const subject = built.subject;
-  // Owner emails look like plain text (owner, 2026-12-14; owner-plain-email.js).
-  const html = require('./owner-plain-email.js').plainOwnerHtml(typeof htmlOverride === 'string' ? htmlOverride : built.html);
+  const html = typeof htmlOverride === 'string' ? htmlOverride : built.html;
   idempotencyKey = idempotencyKey || defaultIdempotencyKey(subject + html, Date.now());
   const data = JSON.stringify({
     from: 'Broadway Scorecard <alerts@broadwayscorecard.com>',

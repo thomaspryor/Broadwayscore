@@ -47,7 +47,7 @@ function threadHeaders(issueNumber, { root = false } = {}) {
 function buildOwnerPayload({ issueNumber, subject, html, text, root = false, env = process.env }) {
   const owner = env.OWNER_EMAIL;
   if (!owner) return null;
-  const payload = { from: FROM, to: [owner], subject, html: require('./owner-plain-email.js').plainOwnerHtml(html), headers: threadHeaders(issueNumber, { root }) };
+  const payload = { from: FROM, to: [owner], subject, html, headers: threadHeaders(issueNumber, { root }) };
   if (text) payload.text = text;
   return payload;
 }

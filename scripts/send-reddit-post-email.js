@@ -153,7 +153,7 @@ async function main() {
       continue;
     }
     try {
-      const res = await postJSON('https://api.resend.com/emails', { from: FROM, to: [SEND_TO], subject, html: require('./lib/owner-plain-email.js').plainOwnerHtml(html), headers: { [SHOW_HEADER]: draft.showId }, ...(attachments.length ? { attachments } : {}) },
+      const res = await postJSON('https://api.resend.com/emails', { from: FROM, to: [SEND_TO], subject, html, headers: { [SHOW_HEADER]: draft.showId }, ...(attachments.length ? { attachments } : {}) },
         { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Idempotency-Key': guard.idempotencyKey });
       history.emails.push({ to: [SEND_TO], subject, created_at: new Date().toISOString() });
       const stamp = new Date().toISOString();

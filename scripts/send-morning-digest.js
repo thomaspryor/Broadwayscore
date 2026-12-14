@@ -997,7 +997,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
  * an HTML attachment because Gmail cannot collapse a section; no report means no attachment key.
  */
 function buildResendPayload({ to, subject, bodyHtml, reportHtml, dayKey }) {
-  const payload = { from: 'Broadway Scorecard <alerts@broadwayscorecard.com>', to: [to], subject, html: require('./lib/owner-plain-email.js').plainOwnerHtml(bodyHtml) }; // owner emails look like plain text (2026-12-14)
+  const payload = { from: 'Broadway Scorecard <alerts@broadwayscorecard.com>', to: [to], subject, html: bodyHtml };
   if (reportHtml) {
     payload.attachments = [{ filename: `morning-digest-report-${dayKey}.html`, content: Buffer.from(reportHtml, 'utf8').toString('base64'), content_type: 'text/html' }];
   }
