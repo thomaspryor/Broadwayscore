@@ -14,6 +14,8 @@
  *   flagged      verdict says another production (the rebuild excludes it) -> not a leak
  *   acked        a reviewer judged it a transfer / same production  -> data/audit/url-place-judged.json
  *                (ack = { why, url }; an ack whose url differs from the file's is stale and ignored)
+ *   held         the weekly drain ran the verifier but would not store its verdict (low-confidence
+ *                "another production", BRO-9323): urlPlaceHeld marker bound to url + text hash -> needs a look
  * Pure selectors take the loaded reviews; the file readers only join review-text files.
  * Rows carry file paths, outlet ids and place names, never review text.
  */
@@ -46,8 +48,30 @@ function loadAcks(file = ACK_FILE) {
 }
 
 /**
+ * BRO-9323: a drain that holds a verdict (printed, not written) used to leave NO trace, so the row stayed
+ * "unjudged" and the daily audit re-filed the card every time (3 cards in 30 days). The drain now stamps
+ * `urlPlaceHeld = { url, contentHash, reason, at }` on the file. The marker only counts while the url and
+ * the stored text still match what was judged; a re-scrape re-opens the row.
+ */
+function buildUrlPlaceHeld(d, reason, now = new Date()) {
+  return {
+    url: d.url || null,
+    contentHash: d.fullText ? require('./content-verifier').contentHash(d.fullText) : null,
+    reason: String(reason || '').slice(0, 300),
+    at: now.toISOString(),
+  };
+}
+
+function urlPlaceHeldIsCurrent(d) {
+  const h = d && d.urlPlaceHeld;
+  if (!h || !h.url || h.url !== d.url) return false;
+  if (h.contentHash && d.fullText && h.contentHash !== require('./content-verifier').contentHash(d.fullText)) return false;
+  return true;
+}
+
+/**
  * State of one review-text file against its show, or null when its url names no other place.
- * @returns {{place:string, state:'unjudged'|'contradicted'|'flagged'}|null}
+ * @returns {{place:string, state:'unjudged'|'held'|'contradicted'|'flagged'}|null}
  */
 function classifyUrlPlaceFile(d, show) {
   if (!d || !show || !d.url) return null;
@@ -58,7 +82,7 @@ function classifyUrlPlaceFile(d, show) {
   // Already carries an exclusion flag: the rebuild drops it, nothing to judge or queue.
   if (d.wrongProduction === true || d.wrongShow === true || d.isNonReview === true) return { place, state: 'flagged' };
   const cv = d.contentVerification;
-  if (!cv || computeCvIsStale(d)) return { place, state: 'unjudged' };
+  if (!cv || computeCvIsStale(d)) return { place, state: urlPlaceHeldIsCurrent(d) ? 'held' : 'unjudged' };
   return { place, state: cv.wrongProduction === true ? 'flagged' : 'contradicted' };
 }
 
@@ -96,8 +120,8 @@ function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {} }) {
 
 /** Hits still needing a verdict (the daily check's "unjudged" count). */
 const unjudged = (hits) => hits.filter((h) => h.state === 'unjudged' && !h.acked);
-/** Fresh "right production" verdicts that disagree with the url place. */
-const contradicted = (hits) => hits.filter((h) => h.state === 'contradicted' && !h.acked);
+/** Needs a person: a fresh "right production" verdict that disagrees with the url place, or a verdict the drain held. */
+const contradicted = (hits) => hits.filter((h) => (h.state === 'contradicted' || h.state === 'held') && !h.acked);
 
 /** Findings in the shape reverify-stale-cv-promoted.js's --file mode takes. */
 function selectUrlPlaceUnjudged(opts) {
@@ -113,4 +137,4 @@ function urlPlaceMayStoreExclusion(result) {
   return Boolean(result && result.wrongProduction === true && result.confidence === 'high' && !result.wrongArticle && !result.isFilmTv);
 }
 
-module.exports = { ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };
+module.exports = { buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };

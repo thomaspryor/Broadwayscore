@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
-const { classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged, urlPlaceMayStoreExclusion, loadAcks, ACK_FILE } = require('./url-place-included.js');
+const { classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged, urlPlaceMayStoreExclusion, loadAcks, ACK_FILE, buildUrlPlaceHeld, urlPlaceHeldIsCurrent } = require('./url-place-included.js');
 const { decideUrlPlaceAlerts, UNJUDGED_KEY, CONTRADICTED_KEY } = require('./url-place-included-alert.js');
 
 const SHOW = { id: 'peter-pan-off-west-end-2026', title: 'Peter Pan', category: 'off-west-end', venue: 'Polka Theatre', previewsStartDate: '2026-11-14', openingDate: '2026-11-14' };
@@ -123,3 +123,24 @@ test('audit --strict exits 1 on contradicted rows, not only unjudged', () => {
   assert.equal(exitCode({ unjudged: [], contradicted: [] }), 0);
 });
 
+
+// BRO-9323 class guard: a verdict the drain holds must leave a terminal marker, or the row stays
+// "unjudged" and the daily audit re-files the card after every weekly drain (3 cards in 30 days).
+test('BRO-9323: a held row is "held" (needs a look), not unjudged, until its url or text changes', () => {
+  assert.equal(classifyUrlPlaceFile(base, SHOW).state, 'unjudged');
+  const held = { ...base, urlPlaceHeld: buildUrlPlaceHeld(base, 'low confidence') };
+  assert.equal(classifyUrlPlaceFile(held, SHOW).state, 'held');
+  assert.equal(urlPlaceHeldIsCurrent(held), true);
+  const hits = [{ state: 'held', acked: false }, { state: 'unjudged', acked: false }, { state: 'held', acked: true }];
+  assert.equal(unjudged(hits).length, 1, 'held rows leave the re-verify queue / unjudged card');
+  assert.equal(contradicted(hits).length, 1, 'held rows surface as needs-a-look');
+  assert.equal(classifyUrlPlaceFile({ ...held, url: URL_BRUM + 'x' }, SHOW).state, 'unjudged', 'new url re-opens');
+  assert.equal(classifyUrlPlaceFile({ ...held, fullText: 'y'.repeat(300) }, SHOW).state, 'unjudged', 'new text re-opens');
+});
+
+test('BRO-9323: reverify --url-place stamps urlPlaceHeld on its hold path (source guard)', () => {
+  const src = fs.readFileSync(new URL('../reverify-stale-cv-promoted.js', import.meta.url), 'utf8');
+  const hold = src.slice(src.indexOf('if (holdReason) {'), src.indexOf('if (!dryRun) {', src.indexOf('if (holdReason) {')));
+  assert.match(hold, /buildUrlPlaceHeld\(/);
+  assert.match(hold, /--url-place/);
+});

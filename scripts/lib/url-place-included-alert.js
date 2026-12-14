@@ -29,8 +29,8 @@ function decideUrlPlaceAlerts(out) {
     buildAuditAlert({
       conditionKey: CONTRADICTED_KEY,
       rows: (out.contradicted || []).map(row),
-      title: (n) => `${n} included review${n === 1 ? '' : 's'} judged "right production" while the url names another place`,
-      intro: 'The content verifier called these the right production, but the url path stages the show somewhere else. Many are transfers or roundups; some are tour reviews the verifier missed.',
+      title: (n) => `${n} included review${n === 1 ? '' : 's'} whose url names another place need a person's look`,
+      intro: 'Either the content verifier called these the right production while the url path stages the show somewhere else, or the weekly drain got a verdict it would not store on its own (low-confidence "another production", BRO-9323). Many are transfers or roundups; some are tour reviews.',
       hint: `Read each whole article. Another production: set wrongProduction via a pending-fix plan (node scripts/new-fix-plan.js --review-edit=...). Same production: add "<show>/<file>": {"why": "<why>", "url": "<the review's current url>"} to data/audit/url-place-judged.json (the url binds the ack to this article; a re-scraped different url re-opens it). ${DONE}`,
       resolveReason: 'no included url-place review contradicts its verdict',
     }),
