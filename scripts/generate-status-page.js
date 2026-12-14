@@ -284,7 +284,7 @@ function generateHTML() {
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
   .card-top { display: flex; gap: 12px; align-items: flex-start; }
   .card-thumb { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #334155; }
-  .card-thumb-placeholder { width: 72px; height: 72px; border-radius: 8px; flex-shrink: 0; background: #334155; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--dim); }
+  .card-thumb-placeholder { width: 72px; height: 72px; border-radius: 8px; flex-shrink: 0; background: #334155; display: flex; align-items: center; justify-content: center; padding: 4px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--dim); }
   .card-info { flex: 1; min-width: 0; }
   .show-title { font-size: 15px; font-weight: 700; line-height: 1.2; margin-bottom: 3px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .show-title a { color: inherit; text-decoration: none; }
@@ -351,6 +351,7 @@ function generateHTML() {
   .card-upcoming { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; opacity: 0.85; }
   .card-upcoming .card-top { display: flex; gap: 10px; align-items: center; }
   .card-upcoming .card-thumb, .card-upcoming .card-thumb-placeholder { width: 48px; height: 48px; border-radius: 6px; }
+  .card-upcoming .card-thumb-placeholder { font-size: 0; } /* too small for the words: plain tile */
   .card-upcoming .show-title { font-size: 14px; }
   .card-upcoming .show-meta { font-size: 11px; margin-bottom: 0; }
   .days-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #1e3a5f; color: var(--cyan); flex-shrink: 0; white-space: nowrap; }
@@ -565,7 +566,7 @@ function renderShows(data) {
 
     const imgEl = s.thumbnail
       ? '<img class="card-thumb" src="' + s.thumbnail + '" alt="" loading="lazy">'
-      : '<div class="card-thumb-placeholder">\\u{1F39F}\\uFE0F</div>';
+      : '<div class="card-thumb-placeholder">Image coming soon</div>';
     const badgeEl = '<div><div class="score-badge score-' + tier + '">' + (score != null ? score : 'TBD') + '</div>'
       + '<div class="score-sub">' + s.total + ' review' + (s.total === 1 ? '' : 's') + '</div></div>';
     const showUrl = 'https://broadwayscorecard.com/show/' + (s.slug || s.id);
@@ -623,7 +624,7 @@ function renderUpcoming(data) {
   html += list.map(s => {
     const imgEl = s.thumbnail
       ? '<img class="card-thumb" src="' + s.thumbnail + '" alt="" loading="lazy">'
-      : '<div class="card-thumb-placeholder">\\u{1F39F}\\uFE0F</div>';
+      : '<div class="card-thumb-placeholder">Image coming soon</div>';
     const showUrl = 'https://broadwayscorecard.com/show/' + (s.slug || s.id);
     const dayLabel = s.daysUntil === 0 ? 'today' : s.daysUntil === 1 ? 'tomorrow' : 'in ' + s.daysUntil + ' days';
     // Readiness summary

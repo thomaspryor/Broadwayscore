@@ -34,7 +34,7 @@ import {
   isBtcPromoActive,
   currentCeremonyShortDate,
 } from '@/lib/data-tony-predictions';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const allSeasons = getAllPredictionSeasons();
 const allSeasonLabels = allSeasons.map(s => s.label);
@@ -612,7 +612,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                         {rc.predicted.thumbnailPath ? (
                           <img src={getOptimizedImageUrl(rc.predicted.thumbnailPath, 'thumbnail')} alt={rc.predicted.title} className="w-full h-full object-cover" width={40} height={40} />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-sm"><TicketGlyph /></div>
+                          <PosterPlaceholder />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -638,7 +638,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                         {rc.winner.thumbnailPath ? (
                           <img src={getOptimizedImageUrl(rc.winner.thumbnailPath, 'thumbnail')} alt={rc.winner.title} className="w-full h-full object-cover" width={40} height={40} />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-sm">🏆</div>
+                          <PosterPlaceholder />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">

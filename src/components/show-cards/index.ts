@@ -27,3 +27,4 @@ export type { WindowedShowCardListProps } from './WindowedShowCardList';
 export { AddShowCard } from './AddShowCard';
 export { ShowMoreButton } from './ShowMoreButton';
 export { AudienceGradeTile } from './AudienceGradeTile';
+export { default as PosterPlaceholder } from './PosterPlaceholder';

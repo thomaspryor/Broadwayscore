@@ -19,6 +19,7 @@ import { useClickOutside } from '@/hooks/useClickOutside';
 import { SITE_URL } from '@/lib/site-url';
 import { shareOrCopy } from '@/lib/share-link';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 interface ShowMap {
   [showId: string]: ShowLookup;
@@ -321,7 +322,7 @@ function ListRow({ list, showMap, onClick }: { list: UserList; showMap: ShowMap;
             {show.posterUrl ? (
               <img src={show.posterUrl} alt="" className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-fg-muted text-sm"><TicketGlyph /></div>
+              <PosterPlaceholder />
             )}
           </div>
         ))}
@@ -718,7 +719,7 @@ function ListItemContent({
         {show?.posterUrl ? (
           <img src={show.posterUrl} alt="" className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg"><TicketGlyph /></div>
+          <PosterPlaceholder />
         )}
       </div>
 

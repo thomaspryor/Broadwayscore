@@ -14,6 +14,7 @@ import type { ScoreTier } from '@/components/show-cards';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { safeReplaceState } from '@/lib/safe-replace-state';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 // Serialized show type — pre-computed by server component
 export interface NVPShow {
@@ -306,12 +307,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
                     sizes="(min-width: 640px) 112px, 96px"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 will-change-transform"
                     fallback={
-                      <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-                        <div className="text-2xl mb-0.5"><TicketGlyph /></div>
-                        {(show.status === 'previews' || show.status === 'upcoming') && (
-                          <div className="text-[9px] text-fg-muted text-center font-medium leading-tight">Images<br/>soon</div>
-                        )}
-                      </div>
+                      <PosterPlaceholder />
                     }
                   />
                 </div>
@@ -413,8 +409,8 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
           <div className="space-y-3">
             {offBroadway.map((show) => (
               <div key={show.title} className="card p-4 flex items-center gap-4 opacity-70">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-surface-overlay flex-shrink-0 flex items-center justify-center">
-                  <span className="text-3xl"><TicketGlyph /></span>
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg overflow-hidden bg-surface-overlay flex-shrink-0">
+                  <PosterPlaceholder />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-bold text-white text-lg truncate">{show.title}</h2>

@@ -57,7 +57,7 @@ function CanonBlock({
                 e.seen ? 'border-brand/50' : 'border-white/5 opacity-35 grayscale group-hover:opacity-60'
               } transition-opacity`}
             >
-              <Poster url={e.img} iconClass="text-xl" title={e.t} />
+              <Poster url={e.img} title={e.t} />
               {e.sawBeforeItWon && (
                 <span className="absolute top-1 right-1 rounded bg-surface/85 px-1 text-xs font-bold text-brand" aria-hidden="true">
                   ★

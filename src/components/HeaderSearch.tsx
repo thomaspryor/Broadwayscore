@@ -13,6 +13,7 @@ import { showsMarketBadge, searchPillMarket } from '../../scripts/lib/market-bad
 import {
   mergeSearchResults, suggestCloseMatches, createSuggestionIndex, withHeaderSearchExtra, HEADER_FUSE_OPTIONS,
 } from '../../scripts/lib/show-search-match';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 interface Show {
   id: string;
@@ -304,7 +305,7 @@ export default function HeaderSearch() {
                     className="w-10 h-10 rounded object-cover flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded bg-white/10 flex-shrink-0" />
+                  <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>
                 )}
                 <div className="flex-1 min-w-0">
                   <ResultTitle show={show} className="text-sm font-medium text-white" />
@@ -424,7 +425,7 @@ export default function HeaderSearch() {
                           className="w-12 h-12 rounded object-cover flex-shrink-0"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded bg-white/10 flex-shrink-0" />
+                        <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>
                       )}
                       <div className="flex-1 min-w-0 text-left">
                         <ResultTitle show={show} className="text-base font-medium text-white" />

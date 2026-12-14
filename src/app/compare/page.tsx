@@ -8,7 +8,7 @@ import ShowImage from '@/components/ShowImage';
 import Breadcrumb from '@/components/Breadcrumb';
 import CompareShowPicker from '@/components/CompareShowPicker';
 import { showFormatTitle } from '@/lib/show-format';
-import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export const metadata: Metadata = {
   title: 'Broadway Show Comparisons - Which Show Should You See?',
@@ -44,9 +44,7 @@ function ComparisonCard({ showA, showB, slug }: {
             alt={showA.title}
             className="w-full h-full object-cover"
             fallback={
-              <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                <span className="text-2xl text-fg-muted"><TicketGlyph /></span>
-              </div>
+              <PosterPlaceholder className="bg-surface-overlay" />
             }
           />
         </div>
@@ -63,9 +61,7 @@ function ComparisonCard({ showA, showB, slug }: {
             alt={showB.title}
             className="w-full h-full object-cover"
             fallback={
-              <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                <span className="text-2xl text-fg-muted"><TicketGlyph /></span>
-              </div>
+              <PosterPlaceholder className="bg-surface-overlay" />
             }
           />
         </div>

@@ -7,6 +7,7 @@ import { getSupabaseClient } from '@/lib/supabase';
 import { ScoreBadge } from '@/components/show-cards';
 import { getOptimizedImageUrl } from '@/lib/images';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 interface ListData {
   id: string;
@@ -323,7 +324,7 @@ function SharedListItem({
         {posterSrc ? (
           <img src={posterSrc} alt={title} className="w-full h-full object-cover" loading="lazy" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg"><TicketGlyph /></div>
+          <PosterPlaceholder />
         )}
       </div>
 

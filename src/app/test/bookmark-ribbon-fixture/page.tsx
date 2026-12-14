@@ -1,6 +1,7 @@
 import { getAllShows } from '@/lib/data-core';
 import ShowImage from '@/components/ShowImage';
 import { DatedBookmarkButton } from '@/components/user/ShowPageBookmark';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /**
  * Visual fixture for the poster ribbon (BRO-6942): every state side by side on
@@ -27,7 +28,7 @@ export default function BookmarkRibbonFixture() {
           return (
             <div key={st.label} className="w-28 sm:w-32">
               <div className="relative rounded-lg overflow-hidden bg-surface-overlay aspect-[2/3]">
-                <ShowImage sources={[show.images?.poster ?? null, show.images?.thumbnail ?? null]} alt={show.title} sizes="128px" className="w-full h-full object-cover" fallback={<div />} />
+                <ShowImage sources={[show.images?.poster ?? null, show.images?.thumbnail ?? null]} alt={show.title} sizes="128px" className="w-full h-full object-cover" fallback={<PosterPlaceholder />} />
                 {st.date && <DatedBookmarkButton plannedDate={st.date} today={TODAY} />}
                 {st.rated && (
                   <div className="absolute top-1 right-1 z-10 flex items-center gap-0.5 rounded-full bg-surface/90 border border-amber-400/30 px-1.5 py-0.5 text-xs font-bold text-[#FFD700]" role="img" aria-label="Your rating: 4.5 stars">

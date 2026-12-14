@@ -39,6 +39,7 @@ import { formatClosingLabel } from '@/lib/closing-label';
 import Breadcrumb from '@/components/Breadcrumb';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export function generateStaticParams() {
   return getAllGuideSlugs().map((slug) => ({ slug }));
@@ -348,9 +349,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                         className="w-full h-full object-cover"
                         loading="lazy"
                         fallback={
-                          <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                            <span className="text-3xl text-fg-muted"><TicketGlyph /></span>
-                          </div>
+                          <PosterPlaceholder className="bg-surface-overlay" />
                         }
                       />
                     </Link>
