@@ -74,6 +74,7 @@ async function loadCatalog() {
     fetchJson(`${SITE}/data/lottery-rush.json`),
     fetchJson(`${SITE}/data/stats-shows.json`),
   ]);
+  // venue-write-guard-ok: an in-memory catalog read from the public mobile feed for email copy; nothing is written to shows data
   const byId = {};
   for (const s of mobile.shows || []) {
     const lr = (lottery.shows || {})[s.id] || {};
@@ -180,6 +181,7 @@ async function loadPosthog(userIds, sinceIso, { required = false } = {}) {
     console.warn('WARNING: no PostHog key, so no viewed shows or time zones (path E reads as F)');
     return out;
   }
+  // diacritic-guard-ok: strips a UUID to hex and dashes, not a title
   const idList = userIds.map(id => `'${id.replace(/[^0-9a-f-]/gi, '')}'`).join(',');
   const query = `SELECT coalesce(properties.user_id, distinct_id) AS uid, properties.$pathname AS path,
       min(timestamp) AS first_at, any(properties.$geoip_time_zone) AS tz
@@ -337,6 +339,7 @@ async function resendSend({ to, email, idempotencyKey, step, kind }) {
     body: JSON.stringify({
       from: buildFromAddress('broadway'), reply_to: buildReplyToAddress(), to: [to],
       subject: email.subject, html: email.html, text: email.text,
+      // diacritic-guard-ok: Resend tag value built from fixed ASCII step names
       tags: [{ name: 'category', value: 'welcome-series' }, { name: 'step', value: `${step}-${kind}`.replace(/[^a-zA-Z0-9_-]/g, '') }],
     }),
     signal: AbortSignal.timeout(30000),
@@ -383,15 +386,15 @@ async function preview(dir, sendTo) {
   }
   fs.mkdirSync(dir, { recursive: true });
   const summary = [];
-  for (const k of want) {
-    const hit = found[k];
-    if (!hit) { summary.push(`${k}: no real account produces this version right now`); continue; }
-    const name = k.replace(':', '-');
-    fs.writeFileSync(path.join(dir, `${name}.html`), hit.e.html);
-    fs.writeFileSync(path.join(dir, `${name}.txt`), `Subject: ${hit.e.subject}\nPreheader: ${hit.e.preheader}\n\n${hit.e.text}`);
-    summary.push(`${k}: "${hit.e.subject}" from ${label(hit.user.id)} (path ${hit.path}, signed up ${hit.user.created_at.slice(0, 10)})`);
+  for (const version of want) {
+    const hit = found[version];
+    if (!hit) { summary.push(`${version}: no real account produces this version right now`); continue; }
+    const fileStem = version.replace(':', '-');
+    fs.writeFileSync(path.join(dir, `${fileStem}.html`), hit.e.html);
+    fs.writeFileSync(path.join(dir, `${fileStem}.txt`), `Subject: ${hit.e.subject}\nPreheader: ${hit.e.preheader}\n\n${hit.e.text}`);
+    summary.push(`${version}: "${hit.e.subject}" from ${label(hit.user.id)} (path ${hit.path}, signed up ${hit.user.created_at.slice(0, 10)})`);
     if (sendTo) {
-      const [step, kind] = k.split(':');
+      const [step, kind] = version.split(':');
       const email = tagged({ ...hit.e, subject: `[Test, ${describe(step, kind)}] ${hit.e.subject}` }, step, kind);
       const r = await resendSend({ to: sendTo, email, step, kind });
       summary[summary.length - 1] += r.statusCode === 200 ? '  [sent]' : `  [send failed ${r.statusCode}]`;
