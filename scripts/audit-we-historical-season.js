@@ -68,6 +68,7 @@ const { WE_HISTORICAL_DISCOVERY_SOURCES } = require('./lib/we-historical-corrobo
 const { seasonSummary } = require('./lib/fact-check-sample');
 const { WOS_FIRST_PERFORMANCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE, THEATRICALIA_FIRST_PERFORMANCE_SOURCE } = require('./lib/we-historical-dates');
 const { referenceCoverage, loadGapJustifications } = require('./lib/we-season-reference');
+const { missingRecoverySources, RECOVERY_SOURCES } = require('./lib/we-major-recovery');
 
 const NYC_ONLY_IMAGE_HOST_RE = /theatr-app\.appspot\.com/;
 const CENSORED_TITLE_RE = /[a-z]\*+[a-z]/i;
@@ -131,7 +132,7 @@ const windowExceptionKey = (showId, outletId, publishDate) => `${showId}|${outle
 // other sign of why (2016-17: 215 such files, BRO-5851).
 const isUnfetched = f => f && f.contentTier === 'stub' && f.incompleteReason === 'not_attempted' && !f.wrongProduction;
 
-function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheckVerdicts = [], windowExceptions = [], textFiles = {}, reference = null, gapJustifications = [] }) {
+function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheckVerdicts = [], windowExceptions = [], textFiles = {}, reference = null, gapJustifications = [], seasonSources = null }) {
   const excepted = new Map(windowExceptions.map(e => [windowExceptionKey(e.showId, e.outletId, e.publishDate), e]));
   const exempted = [];
   const promoted = shows.filter(s => WE_HISTORICAL_DISCOVERY_SOURCES.has(s.discoverySource) && s.season === season
@@ -193,6 +194,13 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
     || (s.openingDateSource === NO_PRESS_NIGHT_FOUND_SOURCE && !collapsed(s)))
     .map(s => ({ showId: s.id, openingDate: s.openingDate }));
   const noPressNightFound = promoted.filter(s => s.openingDateSource === NO_PRESS_NIGHT_FOUND_SOURCE && collapsed(s)).length;
+  // BRO-9311: a sourced press night written over a collapsed row (BRO-6268/6487 repairs) left
+  // previewsStartDate equal to it, so the row says "no previews" when the first preview was never
+  // looked up. Reported, not gated: the run window already allows weeks before it; transfers
+  // (an earlier run elsewhere) are what lose reviews, and they need priorRuns.
+  const previewsUnsourced = promoted.filter(s => collapsed(s) && s.openingDateSource
+    && ![WOS_FIRST_PERFORMANCE_SOURCE, THEATRICALIA_FIRST_PERFORMANCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE].includes(s.openingDateSource))
+    .map(s => s.id);
 
   const unfetched = promoted.map(s => ({ showId: s.id, count: (textFiles[s.id] || []).filter(isUnfetched).length }))
     .filter(r => r.count > 0);
@@ -209,6 +217,7 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
     poster: { pass: badPosters.length === 0, value: badPosters.length, rows: badPosters, missing: noPoster },
     titles: { pass: censored.length === 0, value: censored.length, rows: censored },
     synopsis: { pass: null, value: synopsisLook.length, rows: synopsisLook, missing: noSynopsis },
+    previews: { pass: null, value: previewsUnsourced.length, rows: previewsUnsourced },
     opening: { pass: firstPerformanceOpenings.length === 0, value: firstPerformanceOpenings.length, rows: firstPerformanceOpenings, noPressNightFound },
     unfetched: { pass: null, value: unfetched.reduce((n, r) => n + r.count, 0), rows: unfetched, unreadable },
     factCheck: { pass: null, ...seasonSummary(factCheckVerdicts, promoted.map(s => s.id)) },
@@ -220,6 +229,13 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
       ? (({ pass, ...rest }) => ({ pass: null, wouldPass: pass, ...rest }))(referenceCoverage({ reference, shows, justifications: gapJustifications }))
       : { pass: null, total: 0, present: [], missing: [], share: null, wouldPass: null },
   };
+  // BRO-9311: a season may sit on a lowered displayable floor ("too few reviews survive") only
+  // after every free recovery source has searched it. The floors for 2010-13 were lowered while
+  // the Observer and WOS round-up passes had never run there. Other seasons: reported only.
+  const lowered = Object.prototype.hasOwnProperty.call(SEASON_DISPLAYABLE_FLOOR, season);
+  const missingSources = seasonSources ? missingRecoverySources(seasonSources, season) : [...RECOVERY_SOURCES];
+  checks.recoverySources = { pass: lowered ? missingSources.length === 0 : null, missing: missingSources, lowered,
+    ran: (seasonSources || {})[season] || {} };
   const gated = Object.values(checks).filter(c => c.pass !== null);
   return { season, shows: promoted.length, pass: promoted.length > 0 && gated.every(c => c.pass), checks, perShow };
 }
@@ -282,7 +298,14 @@ function main() {
   } catch (e) {
     console.log(`INFO completeness: gap justifications unreadable (${e.message.split('\n')[0]}); ignored`);
   }
-  const result = auditSeason({ shows, reviews, season, ids, imageSources, factCheckVerdicts, windowExceptions, textFiles, reference, gapJustifications });
+  // Which free recovery sources have searched this season (we-major-recovery.js run records it).
+  let seasonSources = null;
+  try {
+    seasonSources = JSON.parse(fs.readFileSync(path.join(root, 'data', 'audit', 'we-major-recovery-state.json'), 'utf8')).seasonSources || {};
+  } catch (e) {
+    console.log(`INFO recovery sources: campaign state unreadable (${e.message.split('\n')[0]}); every source counts as not run`);
+  }
+  const result = auditSeason({ shows, reviews, season, ids, imageSources, factCheckVerdicts, windowExceptions, textFiles, reference, gapJustifications, seasonSources });
 
   if (args.includes('--json')) { console.log(JSON.stringify(result, null, 2)); }
   else {
@@ -332,6 +355,10 @@ function main() {
     } else {
       console.log(`INFO completeness: no reference list for ${season} (node scripts/build-we-season-reference.js --season=${season})`);
     }
+    if (c.previews.value) console.log(`INFO previews: ${c.previews.value} row(s) with a sourced press night but no sourced first preview (previews stored as the press night): ${c.previews.rows.join(', ')}`);
+    const rs = c.recoverySources;
+    console.log(`${mark(rs.pass)} recovery sources: ${rs.missing.length ? `never run here: ${rs.missing.join(', ')}` : 'all free sources have searched this season'}${rs.lowered ? ' (required: this season uses a lowered displayable floor)' : ''}`);
+    if (rs.missing.length) console.log(`    dispatch recover-we-major-outlets.yml -f mode=wos -f seasons=${season.slice(0, 4)}..${season.slice(0, 4)} (dry run first)`);
     console.log(result.pass ? 'SEASON PASS' : 'SEASON FAIL');
   }
   process.exit(result.pass ? 0 : 1);

@@ -108,3 +108,23 @@ test('matchRoundups: every linked critic for a slot is kept, so a dead first lin
   assert.equal(c.length, 1);
   assert.deepEqual(c[0].posts.map(p => p.critic), ['Michael Billington', 'Lyn Gardner']);
 });
+
+test('BRO-9311: a transfer\'s first-run round-up is found, and once priorRuns declares that run its critics are candidates', () => {
+  const { findPriorRunCandidates } = require('./we-major-recovery.js');
+  const show = { id: 'chariots-of-fire-west-end-2012', title: 'Chariots of Fire', venue: 'Gielgud Theatre', category: 'west-end',
+    discoverySource: 'we-historical:theatricalia', openingDate: '2012-07-03', previewsStartDate: '2012-07-03' };
+  const hampstead = { date: '2012-05-24T00:00:00', link: 'https://www.whatsonstage.com/news/review-round-up-chariots-of-fire_4127/',
+    title: { rendered: 'Review Round-up: <i>Chariots of Fire</i> takes the silver' },
+    acf: { body: `<i><a href="/legacy/redirect/L9/">Chariots of Fire</a></i> opened at Hampstead Theatre last night.<b>Michael Billington<br/><a href="http://www.guardian.co.uk/stage/2012/may/22/chariots-of-fire-review"><i>The Guardian</i></a><br/><font>★★★</font></b>` } };
+  const found = findPriorRunCandidates([show], [hampstead]);
+  assert.equal(found.length, 1);
+  assert.ok(found[0].venuesNamed.includes('Hampstead Theatre'));
+  const rows = [{ id: show.id, missing: ['guardian'] }];
+  assert.equal(matchRoundups(rows, [show], [hampstead]).length, 0, 'undeclared: 40 days before the Gielgud run, outside its window');
+  const declared = { ...show, priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-15', venue: 'Hampstead Theatre' }] };
+  const c = matchRoundups(rows, [declared], [hampstead]);
+  assert.deepEqual(c.map(x => x.slot), ['guardian']);
+  assert.equal(findPriorRunCandidates([declared], [hampstead]).length, 0, 'a declared run is not reported again');
+  const optOut = { ...declared, priorRuns: [{ ...declared.priorRuns[0], inheritReviews: false }] };
+  assert.equal(matchRoundups(rows, [optOut], [hampstead]).length, 0, 'inheritReviews:false is a separate production');
+});

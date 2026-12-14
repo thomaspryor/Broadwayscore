@@ -424,3 +424,19 @@ test('auditSeason (BRO-5851): a WOS first performance stored as openingDate fail
   assert.equal(misused.checks.opening.pass, false);
   assert.equal(misused.checks.opening.noPressNightFound, 0);
 });
+
+test('BRO-9311: a lowered-floor season fails until every free recovery source has searched it; others only report', () => {
+  const { RECOVERY_SOURCES, recordSourcesRan, sourceMarker } = require('./we-major-recovery.js');
+  const show = { id: 'x-west-end-2011', title: 'X', discoverySource: 'we-historical:wos', season: '2011-2012', category: 'west-end' };
+  const all = Object.fromEntries(RECOVERY_SOURCES.map(s => [s, '2026-12-14']));
+  const lowered = auditSeason({ shows: [show], reviews: [], season: '2011-2012', seasonSources: { '2011-2012': { ...all, 'wos-roundup': undefined } } });
+  assert.equal(lowered.checks.recoverySources.pass, false);
+  assert.deepEqual(lowered.checks.recoverySources.missing, ['wos-roundup']);
+  const done = auditSeason({ shows: [show], reviews: [], season: '2011-2012', seasonSources: { '2011-2012': all } });
+  assert.equal(done.checks.recoverySources.pass, true);
+  const normal = auditSeason({ shows: [{ ...show, season: '2018-2019' }], reviews: [], season: '2018-2019', seasonSources: {} });
+  assert.equal(normal.checks.recoverySources.pass, null, 'default-floor seasons: reported, not gated');
+  // Markers from the generators are what a full run records, per season label.
+  const rec = recordSourcesRan({}, [sourceMarker('observer', 2010, 2011), { showId: 'a', slot: 'guardian' }], 'T');
+  assert.deepEqual(rec, { '2010-2011': { observer: 'T' }, '2011-2012': { observer: 'T' } });
+});
