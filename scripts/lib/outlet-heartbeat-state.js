@@ -37,9 +37,8 @@ function isDormantRow(row) {
  * that existed have no coverageRate and keep alerting as before.
  */
 function isCoverageExplained(row) {
-  if (!row || typeof row.coverageRate !== 'number') return false;
-  if (row.coverageRate === 0) return true; // reviewed none of the market's openings in a year
-  return typeof row.missesNeeded === 'number' && Number(row.missedOpenings) < row.missesNeeded;
+  if (!row || typeof row.coverageRate !== 'number' || typeof row.missesNeeded !== 'number') return false;
+  return Number(row.missedOpenings) < row.missesNeeded;
 }
 
 /** Red but not worth an alert: dormant 1y+, or explained by selective coverage. */
@@ -115,4 +114,23 @@ function getActionableOutletRows(rows, state, baselineKeys) {
   };
 }
 
-module.exports = { updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };
+/**
+ * Keys --write-baseline should write: every actionable row, plus any row that
+ * crossed the streak threshold but is quiet now AND already holds an ack, so a
+ * baseline write never drops a live ack just because the pair is currently
+ * quiet (it would re-alert ack-less the week it turns loud again).
+ * @param {Array} rows live red rows
+ * @param {object} state heartbeat state
+ * @param {Set<string>} prevAckKeys keys in the existing baseline
+ */
+function baselineKeysToWrite(rows, state, prevAckKeys) {
+  const prev = prevAckKeys || new Set();
+  const keys = new Set(getActionableOutletRows(rows, state, new Set()).actionable.map((r) => `${r.outletId}::${r.market}`));
+  for (const r of rows) {
+    const key = `${r.outletId}::${r.market}`;
+    if ((state[key]?.redStreak || 0) >= 2 && isQuietRow(r) && prev.has(key)) keys.add(key);
+  }
+  return [...keys];
+}
+
+module.exports = { baselineKeysToWrite, updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };

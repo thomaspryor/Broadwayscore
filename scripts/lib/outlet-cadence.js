@@ -29,15 +29,15 @@ const RED_MULTIPLIER = 2;
  * baseline ack that expires 90 days later.
  *
  * So each red row also gets a coverage test: of the market's openings in the
- * trailing year (a show's first scored T1 review = its opening), what share
- * did this outlet review (p)? Since its last review, how many openings has it
+ * year up to its last review (a show's first scored T1 review = its opening),
+ * what share did this outlet review (p)? Since its last review, how many openings has it
  * missed? Missing k in a row has chance (1-p)^k; below MISS_PROBABILITY the
  * silence is surprising. A high-coverage outlet (NY Post, p~0.9) is surprising
  * after 2 misses, so a real extractor break still alerts; THR (p~0.1) needs
  * ~28. The calendar rule still has to fire too, so this only removes alerts.
  */
 const COVERAGE_WINDOW_DAYS = 365;
-const MISS_PROBABILITY = 0.05;
+const MISS_PROBABILITY = 0.01;
 const MIN_WINDOW_OPENINGS = 5;
 
 /**
@@ -54,27 +54,34 @@ function missesNeededForCoverage(p) {
  * @param {object} opts
  * @param {Set<string>} opts.coveredShowIds shows this outlet reviewed in this market (incl. syndication credit)
  * @param {Map<string,string>} opts.openings showId -> opening date (first scored T1 review) for this market
- * @param {string|null} opts.pulseIso market pulse
  * @param {string} opts.lastReviewDate the outlet's last review in this market
  * @returns {{coverageRate:number|null, windowOpenings:number, missedOpenings:number, missesNeeded:number|null}}
+ *
+ * The coverage window is the year ending at the outlet's LAST review, never
+ * the pulse: a window that included the silence would dilute p with the very
+ * outage being judged, so a broken outlet's miss budget would grow as fast as
+ * its misses and the alert would clear itself (ship-check, all 3 reviewers).
+ * Anchored here, p is fixed while the outlet is silent and missedOpenings only
+ * grows, so a row turns loud once and stays loud (no quiet/loud flapping).
+ * p is Laplace-smoothed ((covered+1)/(window+2)): a small or zero sample leans
+ * toward alerting, never toward an unbounded miss budget.
  */
-function coverageStats({ coveredShowIds, openings, pulseIso, lastReviewDate }) {
-  const pulseMs = toMs(pulseIso);
+function coverageStats({ coveredShowIds, openings, lastReviewDate }) {
   const lastMs = toMs(lastReviewDate);
   let windowOpenings = 0;
   let windowCovered = 0;
   let missedOpenings = 0;
   for (const [showId, date] of openings) {
     const ms = toMs(date);
-    if (ms == null) continue;
+    if (ms == null || lastMs == null) continue;
     const covered = coveredShowIds.has(showId);
-    if (pulseMs != null && ms <= pulseMs && ms > pulseMs - COVERAGE_WINDOW_DAYS * 86400000) {
+    if (ms <= lastMs && ms > lastMs - COVERAGE_WINDOW_DAYS * 86400000) {
       windowOpenings++;
       if (covered) windowCovered++;
     }
-    if (lastMs != null && ms > lastMs && !covered) missedOpenings++;
+    if (ms > lastMs && !covered) missedOpenings++;
   }
-  const coverageRate = windowOpenings >= MIN_WINDOW_OPENINGS ? windowCovered / windowOpenings : null;
+  const coverageRate = windowOpenings >= MIN_WINDOW_OPENINGS ? (windowCovered + 1) / (windowOpenings + 2) : null;
   return {
     coverageRate: coverageRate == null ? null : Math.round(coverageRate * 1000) / 1000,
     windowOpenings,
@@ -260,7 +267,6 @@ function buildCadenceReport(reviews, outlets, opts = {}) {
       Object.assign(row, coverageStats({
         coveredShowIds: showsByGroup.get(key),
         openings: openingsByMarket[market],
-        pulseIso: pulseByMarket[market] || null,
         lastReviewDate: cls.lastReviewDate,
       }));
     }

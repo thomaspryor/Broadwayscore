@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { buildCadenceReport, missesNeededForCoverage } = require('./outlet-cadence.js');
-const { getActionableOutletRows, updateHeartbeatState, isCoverageExplained } = require('./outlet-heartbeat-state.js');
+const { getActionableOutletRows, updateHeartbeatState, isCoverageExplained, isQuietRow, baselineKeysToWrite } = require('./outlet-heartbeat-state.js');
 
 const outlets = { nytimes: { tier: 1 }, selective: { tier: 2 }, broken: { tier: 2 }, legacy: { tier: 2 } };
 const marketOf = () => 'broadway';
@@ -41,7 +41,7 @@ const redState = (rows) => Object.fromEntries(rows.filter((r) => r.status === 'r
 describe('selective-coverage gate (BRO-7758)', () => {
   test('missesNeededForCoverage: high coverage alerts fast, low coverage needs many misses', () => {
     assert.equal(missesNeededForCoverage(0.9), 2);
-    assert.equal(missesNeededForCoverage(0.1), 29);
+    assert.equal(missesNeededForCoverage(0.1), 44);
     assert.equal(missesNeededForCoverage(0), null);
   });
 
@@ -52,7 +52,7 @@ describe('selective-coverage gate (BRO-7758)', () => {
 
   test('selective outlet between reviews is coverage-explained and NOT actionable', () => {
     const r = row('selective');
-    assert.equal(r.coverageRate, 0.1);
+    assert.ok(r.coverageRate > 0.1 && r.coverageRate < 0.2, `p=${r.coverageRate}`);
     assert.ok(r.missedOpenings < r.missesNeeded, `${r.missedOpenings} < ${r.missesNeeded}`);
     assert.equal(isCoverageExplained(r), true);
   });
@@ -65,10 +65,29 @@ describe('selective-coverage gate (BRO-7758)', () => {
     assert.deepEqual(actionable.map((a) => a.outletId), ['broken']);
   });
 
-  test('outlet with zero coverage of a year of openings is quiet', () => {
+  test('long-dead outlet: no measurable coverage, quiet only via the dormant rule', () => {
     const r = row('legacy');
-    assert.equal(r.coverageRate, 0);
-    assert.equal(isCoverageExplained(r), true);
+    assert.equal(r.coverageRate, null);
+    assert.equal(isCoverageExplained(r), false);
+    assert.equal(isQuietRow(r), true);
+  });
+
+  test('an outage never clears itself: p is anchored at the last review, not diluted by the silence', () => {
+    // Mid-coverage outlet (every 3rd opening) stops after opening 9; judged ~280 days later.
+    const mid = [...nyt, ...era('mid'), ...reviewsOf('mid', [0, 3, 6, 9])];
+    const at = (n) => buildCadenceReport(mid, { ...outlets, mid: { tier: 2 } }, { marketOf, nowMs: Date.parse('2026-12-14') })
+      .find((r) => r.outletId === 'mid');
+    const r = at();
+    assert.equal(r.status, 'red');
+    assert.ok(r.coverageRate > 0.3, `p stays at pre-outage rate, got ${r.coverageRate}`);
+    assert.equal(isCoverageExplained(r), false, `${r.missedOpenings} missed vs ${r.missesNeeded} needed`);
+  });
+
+  test('baselineKeysToWrite keeps an existing ack for a now-quiet pair, adds actionable, never adds unacked quiet', () => {
+    const state = redState(report);
+    const keys = baselineKeysToWrite(report, state, new Set(['selective::broadway']));
+    assert.deepEqual(keys.sort(), ['broken::broadway', 'selective::broadway']);
+    assert.deepEqual(baselineKeysToWrite(report, state, new Set()), ['broken::broadway']);
   });
 
   test('updateHeartbeatState: selective pair fires no ACTION, broken pair does', () => {
