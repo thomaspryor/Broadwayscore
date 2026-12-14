@@ -280,3 +280,22 @@ test('guardianPass: a spent quota stops the pass, counts unsearched rows, and wi
   const p4 = await lib.guardianPass({ rows: [mk('x', '2021-2022'), mk('y', '2021-2022')], shows: odd, slot: 'guardian', search: async (s, w, q) => { seen.push(q); return { status: 200, results: [] }; } });
   assert.deepEqual(seen, ['2 22 A Ghost Story']); assert.equal(p4.failed, 1);
 });
+
+test('matchGuardianResults: a first-run window with several similar results keeps the one naming the first house', () => {
+  const s = show({ title: 'Chariots of Fire', openingDate: '2012-07-03', venue: 'Gielgud Theatre',
+    priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-25', venue: 'Hampstead Theatre' }] });
+  const w = lib.guardianWindows(s)[1];
+  const r = (day, headline, standfirst, tone = 'tone/reviews', publication = 'The Guardian') => ({ webUrl: `https://www.theguardian.com/stage/2012/may/${day}/x${day}`, webTitle: headline,
+    webPublicationDate: `2012-05-${day}T20:00:00Z`, fields: { headline, publication, standfirst }, tags: [{ id: tone }] });
+  const results = [
+    r('22', 'Chariots of Fire – review', 'Hampstead Theatre, London'),
+    r('24', 'Chariots of Fire – review', 'Hampstead Theatre, London', 'tone/reviews', 'The Observer'), // Observer slot
+    r('25', 'Chariots of Fire: the story behind the stage show', 'Hampstead Theatre', 'tone/features'),
+    r('28', 'Chariots of Fire – review', 'Curve, Leicester'), // another production
+    r('29', 'Ballet review roundup', 'Hampstead Theatre'),
+  ];
+  assert.deepEqual(lib.matchGuardianResults(s, results, 'guardian', w).map(h => h.date), ['2012-05-22']);
+  assert.deepEqual(lib.matchGuardianResults(s, results, 'observer', w).map(h => h.date), ['2012-05-24']);
+  // Two Guardian reviews both naming Hampstead are ambiguous: none is taken.
+  assert.deepEqual(lib.matchGuardianResults(s, [...results, r('30', 'Chariots of Fire – review', 'Hampstead Theatre')], 'guardian', w), []);
+});
