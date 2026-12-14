@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261214-r37",
   "planId": "4088e3b8-4f5a-4a4b-91dd-59ceea69dc5e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T04:23:57.630Z",
   "submitter": {
     "name": null,
@@ -200,5 +200,44 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T04:29:44.221Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-music-of-mothers-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lizard-boy-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added perfect-daughter-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bad-news-bears-a-musical-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added botticelli-in-the-fire-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added arsenic-and-old-lace-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-arrangement-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
