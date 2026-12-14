@@ -7,6 +7,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const X = require('./weekly-extras.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 // The Dec 7 growth brief's real numbers (BRO-9305).
 const dec7 = {
@@ -49,9 +50,9 @@ test('a failed source is named, never silently dropped', () => {
   assert.deepEqual(t.map((x) => x.value), ['—', '—']);
 });
 
-test('loadExtras: no path is off, a missing or stale file says so', () => {
+test('loadExtras: no path is off, a missing or stale file says so', (t) => {
   assert.equal(X.loadExtras(null), null);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wx-'));
+  const dir = makeTmpDir(t, 'wx-');
   assert.match(X.loadExtras(path.join(dir, 'nope.json')).search.error, /did not run/);
   const f = path.join(dir, 'old.json');
   fs.writeFileSync(f, JSON.stringify({ ...dec7, builtAt: '2026-01-01T00:00:00Z' }));
@@ -59,7 +60,7 @@ test('loadExtras: no path is off, a missing or stale file says so', () => {
 });
 
 test('buildExtras uses the last full Monday-Sunday week and keeps going when a source throws', async () => {
-  const x = await X.buildExtras({ now: new Date('2026-12-07T12:00:00Z'), gather: { gatherAffiliate: async () => ({ error: 'boom' }), gatherSearch: async () => ({ error: 'bang' }) } });
+  const x = await require('./weekly-extras-gather.js').buildExtras({ now: new Date('2026-12-07T12:00:00Z'), gather: { gatherAffiliate: async () => ({ error: 'boom' }), gatherSearch: async () => ({ error: 'bang' }) } });
   assert.deepEqual(x.week, { start: '2026-11-30', end: '2026-12-06' });
   assert.ok(x.calendar.some((l) => /Thanksgiving/.test(l)));
 });
@@ -80,9 +81,9 @@ test('extras are never dropped when the summary has no "In short" line; search n
   assert.match(l, /^In the 7 days to Dec 11/);
 });
 
-test('extras with an unreadable build time count as out of date (BRO-9305 review)', () => {
+test('extras with an unreadable build time count as out of date (BRO-9305 review)', (t) => {
   const { loadExtras } = createRequire(import.meta.url)('./weekly-extras.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wx-'));
+  const dir = makeTmpDir(t, 'wx-');
   const p = path.join(dir, 'x.json');
   fs.writeFileSync(p, JSON.stringify({ builtAt: 'not a date', affiliate: {} }));
   assert.match(loadExtras(p).search.error, /out of date/);

@@ -11,7 +11,8 @@ const fs = require('fs');
 const path = require('path');
 require('./lib/cli-help').exitOnHelp(module);
 require('./lib/load-env').loadEnv();
-const { buildExtras, extrasMarkdown } = require('./lib/weekly-extras');
+const { extrasMarkdown } = require('./lib/weekly-extras');
+const { buildExtras } = require('./lib/weekly-extras-gather');
 
 const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
 
