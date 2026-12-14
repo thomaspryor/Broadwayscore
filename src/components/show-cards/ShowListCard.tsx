@@ -489,7 +489,7 @@ const ShowListCard = memo(function ShowListCard({
         // (BRO-7469 review). The wrapper's size or self-stretch decides it.
         className={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${isCompact ? '' : ' will-change-transform'}`}
         fallback={
-          <PosterPlaceholder />
+          <PosterPlaceholder className="absolute inset-0" />
         }
       />
     </div>

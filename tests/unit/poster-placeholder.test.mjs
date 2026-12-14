@@ -63,7 +63,9 @@ function matchClose(text, open) {
       else if (c === quote) quote = null;
       continue;
     }
-    if (c === '"' || c === "'" || c === '`') quote = c;
+    // A quote opens a string only where code can start one: an apostrophe in
+    // JSX text ("Don't") follows a letter and must not swallow the rest.
+    if ((c === '"' || c === "'" || c === '`') && !/[A-Za-z0-9]/.test(text[i - 1] || '')) quote = c;
     else if (c === '{' || c === '(') stack.push(pairs[c]);
     else if (c === '}' || c === ')') {
       if (stack.pop() !== c) return -1;
@@ -109,7 +111,7 @@ export function imageElseBranches(text) {
     if (close < 0) continue;
     const yes = text.slice(open, close);
     // The true branch must be just an image (an <img> or <ShowImage>, maybe behind a comment).
-    if (!/^\(\s*(?:\/\/[^\n]*\n\s*|\{\/\*[\s\S]*?\*\/\}\s*)*<(?:img|ShowImage)\b/.test(yes)) continue;
+    if (!/^\(\s*(?:\/\/[^\n]*\n\s*|\{\/\*[\s\S]*?\*\/\}\s*)*<(?:img|ShowImage|Image)\b/.test(yes)) continue;
     const rest = text.slice(close);
     const colon = rest.match(/^\s*:\s*\(/);
     if (!colon) continue;
@@ -160,4 +162,42 @@ test('scanners catch the shapes they are meant to', () => {
   assert.equal(el.length, 1);
   assert.ok(ICON.test(el[0].body));
   assert.equal(imageElseBranches('{open ? (<div>menu</div>) : (<svg />)}').length, 0, 'non-image ternaries are not poster boxes');
+});
+
+test('the scanner is not thrown by an apostrophe in JSX text', () => {
+  const src = "x ? (<img src={a} />) : (<div>Don't<TicketGlyph /></div>)";
+  const br = imageElseBranches(src);
+  assert.equal(br.length, 1);
+  assert.match(br[0].body, /TicketGlyph/);
+});
+
+/** `if (imgError || !imgPath) return (...)`: the early-return shape for a missing or failed image. */
+export function imageEarlyReturns(text) {
+  const found = [];
+  const re = /if\s*\(([^)]*)\)\s*\{?\s*return\s*\(/g;
+  let m;
+  while ((m = re.exec(text))) {
+    if (!/imgError|imageError|!\s*\w*(?:img|image|poster|thumb)\w*/i.test(m[1])) continue;
+    const open = m.index + m[0].length - 1;
+    const close = matchClose(text, open);
+    if (close < 0) continue;
+    found.push({ line: lineOf(text, open), body: text.slice(open, close) });
+  }
+  return found;
+}
+
+test('missing-image early returns use PosterPlaceholder, never an icon or emoji', () => {
+  const bad = [];
+  let scanned = 0;
+  for (const f of listFiles()) {
+    for (const r of imageEarlyReturns(read(f))) {
+      scanned++;
+      if (ICON.test(r.body)) bad.push(`${f}:${r.line}`);
+    }
+  }
+  assert.ok(scanned >= 1, 'early-return scanner found nothing: it is broken (BeatTheCritics ShowPoster uses this shape)');
+  assert.deepEqual(bad, [], `A missing poster shows <PosterPlaceholder />, not an icon:\n  ${bad.join('\n  ')}`);
+  const sample = imageEarlyReturns('if (imgError || !imgPath) {\n return (<div><TicketGlyph /></div>);\n}');
+  assert.equal(sample.length, 1);
+  assert.ok(ICON.test(sample[0].body));
 });
