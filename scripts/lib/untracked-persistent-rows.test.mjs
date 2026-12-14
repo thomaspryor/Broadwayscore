@@ -102,3 +102,15 @@ test('BRO-8985: the health-check caller supplies completed core results to the t
   const core = source.slice(source.indexOf('async function computeCoreHealthResults('), source.indexOf('async function main('));
   assert.match(core, /\];\s*\/\/[\s\S]*results\.push\(\.\.\.\(await checkUntrackedPersistentRows\(results\)\)\)/);
 });
+
+test('BRO-9322 class guard: a row whose tracker closed inside the 7-day refile wait is not reported; overdue, canceled and undated are', async () => {
+  const run = (tracker) => untrackedPersistentRowsResult({
+    ledger, listOpenIssues: async () => open, getIssue: async () => tracker, nowMs: NOW,
+  });
+  const done = (hAgo) => ({ state: { type: 'completed' }, completedAt: ago(hAgo) });
+  assert.equal((await run(done(24))).status, 'pass');
+  assert.equal((await run(done(167))).status, 'pass');
+  assert.equal((await run(done(169))).status, 'warn'); // router overdue: real gap
+  assert.equal((await run({ state: { type: 'canceled' }, completedAt: ago(24) })).status, 'warn');
+  assert.equal((await run({ state: { type: 'completed' } })).status, 'warn');
+});

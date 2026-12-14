@@ -1094,6 +1094,20 @@ async function trackerRefileDue(identifier, getIssueFn, nowMs = Date.now()) {
   return Number.isFinite(closedMs) && (nowMs - closedMs) / 3600000 >= REFILE_AFTER_CLOSE_HOURS;
 }
 
+/**
+ * BRO-9322: a COMPLETED tracker closed less than REFILE_AFTER_CLOSE_HOURS ago is
+ * inside the router's deliberate refile wait. The router WILL file the next
+ * card, so the row is not "untracked"; reporting it made digest-autofix file
+ * a meta card ("persistent visitor rows with no open card") each time.
+ */
+async function trackerInRefileBackoff(identifier, getIssueFn, nowMs = Date.now()) {
+  const t = await resolveTracker(identifier, getIssueFn);
+  if (t.unknown || t.gone) return false;
+  if ((t.issue.state && t.issue.state.type) !== 'completed') return false;
+  const closedMs = Date.parse(t.issue.completedAt || '');
+  return Number.isFinite(closedMs) && closedMs <= nowMs && (nowMs - closedMs) / 3600000 < REFILE_AFTER_CLOSE_HOURS;
+}
+
 async function routeAlert(opts) {
   const {
     conditionKey,
@@ -1656,6 +1670,7 @@ module.exports = {
   startNowEligible,
   MAX_START_NOW_PER_RUN,
   trackerIsClosed,
+  trackerInRefileBackoff,
   releaseSweptTracker,
   trackerRefileDue,
   REFILE_AFTER_CLOSE_HOURS,

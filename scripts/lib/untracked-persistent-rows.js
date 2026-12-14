@@ -12,7 +12,7 @@
 // Advisory: the row this feeds is warn-only (CLAUDE.md rule 19).
 
 const { startNowHealthRowReason } = require('./start-now-filing.js');
-const { currentIncidentOpenedAt, trackerIsClosed } = require('./owner-alert-router.js');
+const { currentIncidentOpenedAt, trackerIsClosed, trackerInRefileBackoff } = require('./owner-alert-router.js');
 const { healthRowNameFromConditionKey, clearedHealthCheckKeys } = require('./health-row-check-cmd.js');
 
 const PERSISTENT_AFTER_HOURS = 96;
@@ -83,6 +83,8 @@ async function untrackedPersistentRowsResult({ ledger, listOpenIssues, getIssue,
   const rows = [];
   for (const r of findUntrackedPersistentRows(ledger, openIssues, nowMs, { currentResults })) {
     if (r.staleIdentifier && getIssue && !(await trackerIsClosed(r.staleIdentifier, getIssue))) continue;
+    // BRO-9322: closed < 7 days ago = the router's refile wait, not an untracked row.
+    if (r.staleIdentifier && getIssue && (await trackerInRefileBackoff(r.staleIdentifier, getIssue, nowMs))) continue;
     rows.push(r);
   }
   if (rows.length === 0) {
