@@ -330,7 +330,7 @@ test('bumpStrategyOutcome keeps outcome keys and adds ARCHIVE unavailableReasons
   assert.deepEqual(bs.ARCHIVE.outcomes, { 'no_evidence:archive_empty': 1, 'non_evidence:archive_unavailable': 4 });
   assert.deepEqual(bs.ARCHIVE.unavailableReasons, { rate_limited: 3, archive_auth_required: 1 });
   assert.equal(bs.REFETCH_FREE.unavailableReasons, undefined);
-  assert.deepEqual(N.archiveBusyShare({ byStrategy: bs }), { attempted: 5, rateLimited: 3, share: 0.6 });
+  assert.deepEqual(N.archiveBusyShare({ byStrategy: bs }), { attempted: 5, busy: 3, share: 0.6 });
 });
 
 test('archiveBusyShare is null (not measurable) on rows before the field', () => {
@@ -344,4 +344,25 @@ test('buildNightlyRow passes unavailableReasons through to the published row', (
   N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: rate_limited: web.archive.org' });
   const row = N.buildNightlyRow({ runId: 'nightly-2026-12-15T0630-1', status: 'ran', summary: { attempted: 1, accepted: 0, landed: 0, byStrategy: bs }, counts: {}, nowMs: NOW });
   assert.deepEqual(JSON.parse(JSON.stringify(row)).byStrategy.ARCHIVE.unavailableReasons, { rate_limited: 1 });
+});
+
+test('archiveBusyShare counts archive 429/503 as busy, not 403/404', () => {
+  const bs = {};
+  const add = (reason, n) => { for (let i = 0; i < n; i++) N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason }); };
+  add('archive_unavailable: rate_limited: web.archive.org', 2);
+  add('archive_unavailable: CDX HTTP 429', 3);
+  add('archive_unavailable: HTTP 503', 1);
+  add('archive_unavailable: CDX HTTP 403', 4);
+  add('archive_unavailable: HTTP 404', 10);
+  assert.deepEqual(N.archiveBusyShare({ byStrategy: bs }), { attempted: 20, busy: 6, share: 0.3 });
+});
+
+test('unavailableReasons folds keys past the cap into other', () => {
+  const bs = {};
+  for (let i = 0; i < 25; i++) N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: `archive_unavailable: weird error ${i}` });
+  N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: weird error 3' });
+  const keys = Object.keys(bs.ARCHIVE.unavailableReasons);
+  assert.equal(keys.length, 21);
+  assert.equal(bs.ARCHIVE.unavailableReasons.other, 5);
+  assert.equal(bs.ARCHIVE.unavailableReasons.weird_error_3, 2);
 });

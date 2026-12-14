@@ -604,6 +604,9 @@ function outletFloorLine(f) {
  * Return the subtype as a snake_case key ("rate_limited"), "unknown" for a bare
  * archive_unavailable, or null when the reason is not archive_unavailable.
  */
+const MAX_UNAVAILABLE_KEYS = 20;
+const ARCHIVE_BUSY_HTTP_RE = /^(cdx_)?http_(429|503)$/;
+
 function archiveUnavailableSubtype(reason) {
   const parts = String(reason || '').split(':').map((x) => x.trim());
   if (parts[0] !== 'archive_unavailable') return null;
@@ -625,9 +628,11 @@ function bumpStrategyOutcome(byStrategy, strategy, extra = {}) {
   b.attempted++;
   const k = `${extra.outcome}:${String(extra.reason || '').split(':')[0]}`;
   b.outcomes[k] = (b.outcomes[k] || 0) + 1;
-  const sub = archiveUnavailableSubtype(extra.reason);
+  let sub = archiveUnavailableSubtype(extra.reason);
   if (sub) {
     b.unavailableReasons = b.unavailableReasons || {};
+    // Free-text errors must not grow the published row without bound.
+    if (!(sub in b.unavailableReasons) && Object.keys(b.unavailableReasons).length >= MAX_UNAVAILABLE_KEYS) sub = 'other';
     b.unavailableReasons[sub] = (b.unavailableReasons[sub] || 0) + 1;
   }
   return b;
@@ -635,14 +640,19 @@ function bumpStrategyOutcome(byStrategy, strategy, extra = {}) {
 
 /**
  * BRO-9244 goal metric: share of tonight's ARCHIVE attempts that came back
- * "busy" (archive_unavailable: rate_limited). null when the row predates
+ * "busy" (archive_unavailable: rate_limited, or an archive HTTP 429/503). null when the row predates
  * unavailableReasons or ran no ARCHIVE attempts (not measurable).
  */
 function archiveBusyShare(row) {
   const a = ((row && row.byStrategy) || {}).ARCHIVE;
   if (!a || !a.unavailableReasons || !a.attempted) return null;
-  const rateLimited = a.unavailableReasons.rate_limited || 0;
-  return { attempted: a.attempted, rateLimited, share: rateLimited / a.attempted };
+  // "Busy" = our limiter refused (rate_limited) OR the archive itself said 429/503
+  // (CDX HTTP 429 alone is ~450 past attempts). Counting only rate_limited would
+  // let raw overload pass the goal.
+  const busy = Object.entries(a.unavailableReasons)
+    .filter(([k]) => k === 'rate_limited' || ARCHIVE_BUSY_HTTP_RE.test(k))
+    .reduce((n, [, v]) => n + (v || 0), 0);
+  return { attempted: a.attempted, busy, share: busy / a.attempted };
 }
 
 module.exports = {
