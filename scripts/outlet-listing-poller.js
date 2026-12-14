@@ -1588,7 +1588,9 @@ async function main() {
       const fromFeed = !viaSerp && !itemViaSerp;
       // BRO-8640: an item naming one production's house belongs to that production only.
       // The shows it drops stay out of the page-confirm and venue-headline paths below too.
-      const titleMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
+      const titleMatchedAll = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
+      // BRO-9286: a closed show yields to a running same-country production of a related title the item also matched.
+      const titleMatched = ow.yieldClosedToRunningRelated(titleMatchedAll);
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
         if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
@@ -1596,7 +1598,7 @@ async function main() {
         return true;
       };
       const venueKept = preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s));
-      const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
+      const venueDropped = new Set(titleMatchedAll.filter((s) => !venueKept.includes(s)).map((s) => s.id));
       let feedMatched = venueKept.filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
       // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).

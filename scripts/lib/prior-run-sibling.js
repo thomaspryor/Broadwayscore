@@ -38,6 +38,9 @@ const VENUE_MATCH_MAX_OPENING_GAP_DAYS = 45;
 // return itself, it has its own critic base and the earlier run's reviews stop being
 // carried onto it. An explicit `inheritReviews: true` on the priorRuns entry overrides.
 const RERUN_SEPARATE_MIN_OUTLETS = 5;
+// BRO-9286: an earlier run declared on the entry counts as a separate engagement (a return, not a transfer) when it
+// closed at least this long before the current run began.
+const RETURN_AFTER_GAP_DAYS = 365;
 
 function ymd(value) {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(value || ''));
@@ -716,8 +719,24 @@ function supersededPriorRunReviews(reviews, shows) {
     for (const r of rows) {
       if (outletKey(r) && isCurrent(r)) currentOutlets.add(outletKey(r));
     }
+    // BRO-9286: owner rule BRO-5000 (a return with RERUN_SEPARATE_MIN_OUTLETS+ outlets of its own stops carrying the
+    // earlier run's reviews) for a return declared on this entry itself, which only the sibling path applied. Only a
+    // RETURN: the earlier run closed RETURN_AFTER_GAP_DAYS+ before this run began. A transfer (Menier to the West End
+    // within months) keeps its reviews, as does a run marked inheritReviews: true. The Dead, 1904 (2026 return of the
+    // 2024 Irish Rep run, 6 outlets) kept five 2024 reviews until a session flagged them by hand (Dec 1).
+    const reReviewed = currentOutlets.size >= RERUN_SEPARATE_MIN_OUTLETS;
+    const startMs = runStartMs(showById.get(showId));
+    const inlineRuns = (showById.get(showId).priorRuns || []).filter(p => p && typeof p === 'object' && p.openingDate);
+    const isSeparateReturn = (r) => {
+      const run = findMatchingPriorRun(r.publishDate, inlineRuns);
+      if (!run || typeof run !== 'object' || run.inheritReviews === true) return false;
+      const endMs = toDateMs(run.closingDate || run.openingDate);
+      return Number.isFinite(startMs) && Number.isFinite(endMs) && startMs - endMs >= RETURN_AFTER_GAP_DAYS * DAY_MS;
+    };
     for (const r of rows) {
-      if (currentOutlets.has(outletKey(r)) && isPrior(r)) superseded.add(r);
+      if (!isPrior(r)) continue;
+      if (currentOutlets.has(outletKey(r))) superseded.add(r);
+      else if (reReviewed && !r.inheritedFromShowId && isSeparateReturn(r)) superseded.add(r);
     }
   }
   return superseded;
@@ -743,6 +762,7 @@ module.exports = {
   inheritPriorRunReviews,
   reReviewedByManyOutlets,
   RERUN_SEPARATE_MIN_OUTLETS,
+  RETURN_AFTER_GAP_DAYS,
   collectCarriedFiles,
   collectHousedSiblingFiles,
   collectSameTitleProductionFiles,

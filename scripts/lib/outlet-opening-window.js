@@ -152,6 +152,29 @@ function closedShowMatchOk(show, { liveShows = [], publishDate = null } = {}) {
   return true;
 }
 
+/**
+ * BRO-9286: when one item title-matches both a running show and a closed one whose title is the other's whole words
+ * ("Lear" at the Yard and Sheffield's "King Lear"), in the same country, the item is about the running one. Lear
+ * reviews were filed on the closed Crucible King Lear (no closing date on file, so its window never ended) and a
+ * session moved them by hand (Dec 6). Different countries or unrelated titles are left alone, and a closed show
+ * with no running rival in the matches is untouched (closedShowMatchOk still decides it).
+ */
+function yieldClosedToRunningRelated(matches) {
+  if (!Array.isArray(matches) || matches.length < 2) return matches;
+  const { showCountry } = require('./prior-run-market');
+  const related = (a, b) => {
+    const x = ` ${foldTitle(a)} `, y = ` ${foldTitle(b)} `;
+    return x.trim() !== '' && y.trim() !== '' && (x.includes(y) || y.includes(x));
+  };
+  const live = matches.filter((s) => s && s.status !== 'closed');
+  if (!live.length) return matches;
+  return matches.filter((s) => {
+    if (!s || s.status !== 'closed') return true;
+    const c = showCountry(s);
+    return !(c && live.some((o) => showCountry(o) === c && related(s.title, o.title)));
+  });
+}
+
 /** Late-publisher outlets with a free window strategy, to poll whenever any late-window show exists. */
 function lateOutletsToPoll(lateShows, outletStrategyConfig, wpApiConfig, skipOutlets = new Set()) {
   if (!lateShows.length) return [];
@@ -282,6 +305,7 @@ function activeCollectShowIds(runs) {
 }
 
 module.exports = {
+  yieldClosedToRunningRelated,
   needsCollection, showsNeedingCollection, activeCollectShowIds,
   WINDOW_DAYS_PAST, WINDOW_DAYS_BY_CATEGORY, windowDaysFor, WINDOW_CATEGORIES, WINDOW_STRATEGIES, DEFAULT_MAX_PAID, WORST_CASE_USD_PER_PAID_CALL,
   selectWindowShows, selectLateWindowShows, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, createPaidBudget, projectMonthlyCost,

@@ -94,3 +94,30 @@ test('broadcast subtitle says how many reviews are new, only when some are carri
   assert.equal(broadcastReviewSubtitle(0, 0), 'Reviews pending');
   assert.ok(broadcastReviewSubtitle(51, 19).length <= 'Based on 51 Critic Reviews'.length);
 });
+
+// BRO-9286: owner rule BRO-5000 for a return declared on the entry itself (The Dead, 1904: a session flagged the 2024
+// Irish Rep reviews by hand on the 2026 return's opening night).
+const dead = {
+  id: 'dead-2026', title: 'The Dead, 1904', previewsStartDate: '2026-11-21', openingDate: '2026-12-01',
+  priorRuns: [{ openingDate: '2024-11-26', closingDate: '2025-01-05', venue: 'American Irish Historical Society' }],
+};
+const deadOld = ['culturesauce', 'nysr', 'timeout', 'theatermania'].map((o) => row('dead-2026', o, 'Old Critic', '2024-11-26'));
+const deadNew = (n) => ['amny', 'front-row-center', 'pages-on-stages', 'talkinbroadway', 'new-york-sun', 'stephenkearley'].slice(0, n)
+  .map((o) => row('dead-2026', o, 'New Critic', '2026-12-01'));
+
+test('BRO-9286: a long-gap return re-reviewed by 5+ outlets stops counting the earlier run filed on it', () => {
+  const out = supersededPriorRunReviews([...deadOld, ...deadNew(6)], [dead]);
+  assert.deepEqual([...out].sort((a, b) => a.outletId.localeCompare(b.outletId)), [...deadOld].sort((a, b) => a.outletId.localeCompare(b.outletId)));
+});
+
+test('BRO-9286: fewer than 5 outlets on the return: the earlier run still counts (outlet overlap aside)', () => {
+  assert.equal(supersededPriorRunReviews([...deadOld, ...deadNew(4)], [dead]).size, 0);
+});
+
+test('BRO-9286: a transfer within a year keeps its earlier reviews, and inheritReviews: true always keeps them', () => {
+  const transferSoon = { ...dead, priorRuns: [{ openingDate: '2026-05-01', closingDate: '2026-08-01' }] };
+  const soonOld = deadOld.map((r) => ({ ...r, publishDate: '2026-05-02' }));
+  assert.equal(supersededPriorRunReviews([...soonOld, ...deadNew(6)], [transferSoon]).size, 0);
+  const keep = { ...dead, priorRuns: [{ ...dead.priorRuns[0], inheritReviews: true }] };
+  assert.equal(supersededPriorRunReviews([...deadOld, ...deadNew(6)], [keep]).size, 0);
+});
