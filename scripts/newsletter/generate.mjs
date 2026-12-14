@@ -39,7 +39,7 @@ const { weekTotal, priorYearWeekKey } = cjsRequire('../lib/grosses-aggregate.js'
 const { resolveShowFormatForShow } = cjsRequire('../lib/show-format.js');
 // Tier thresholds + display labels (market-aware Gold) shared with the site's score-buckets.ts.
 const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js');
-const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
+const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buildPreferenceLinksHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
 const { reconcileClosure, reconcileClosureDateWithClosingDate } = cjsRequire(path.join(repo, 'scripts/lib/cast-changes-filters'));
 const { compareOpeningStories } = cjsRequire(path.join(repo, 'scripts/lib/opening-story-order'));
 const { stripInlineMarkdown } = cjsRequire(path.join(repo, 'scripts/lib/strip-inline-markdown'));
@@ -3668,7 +3668,7 @@ ${sectionOrder.join('')}
     <div style="font-size:11px;color:#6b7280;margin-top:18px;">
       <a href="${SITE}/about" style="color:#9ca3af;text-decoration:none;">About</a> &nbsp;·&nbsp;
       <a href="${SITE}${BRAND.primaryPath}/methodology" style="color:#9ca3af;text-decoration:none;">Methodology</a> &nbsp;·&nbsp;
-      <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#9ca3af;text-decoration:none;">Unsubscribe</a>
+      ${buildPreferenceLinksHtml('color:#9ca3af;text-decoration:none;')}
     </div>
     <div style="font-size:10px;color:#4b5563;margin-top:18px;">© ${yearForFooter} ${BRAND.primaryLabel}™ LLC</div>
   </div>

@@ -10,6 +10,7 @@
 const https = require('https');
 const { isLondonMarket } = require('./venue-classification');
 const BRAND = require('./brand-colors');
+const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 const { resolveShowFormatForShow } = require('./show-format');
 
@@ -290,6 +291,17 @@ function buildAccountCtaHtml(market, utmSource, linkColor = '#d4a574') {
   return `Save your ratings and build a watchlist: <a href="${escapeHtml(href)}" style="color:${linkColor};">sign in or create a free account</a>.`;
 }
 
+/**
+ * Preference links for every broadcast footer (BRO-9315). Broadcasts carry a
+ * Resend topic, so {{{RESEND_UNSUBSCRIBE_URL}}} opens Resend's page where the
+ * reader can drop just this email type, pick others, or leave everything.
+ * One helper so every footer says the same honest thing.
+ * @param {string} style inline CSS for the link
+ */
+function buildPreferenceLinksHtml(style) {
+  return `<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="${style}">${FOOTER_PREFS_LABEL}, or unsubscribe</a>`;
+}
+
 function buildBroadcastFooterHtml(email, market) {
   // When email is null, use Resend's unsubscribe template variable (for drafts/broadcasts).
   // When email is provided, use our custom unsubscribe URL (for transactional/preview sends).
@@ -304,8 +316,10 @@ function buildBroadcastFooterHtml(email, market) {
       ${buildAccountCtaHtml(market, 'opening_night')}
     </p>
     <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.25);line-height:1.6;font-family:${FONT};">
-      You're receiving this because you joined the opening night email list at <a href="${siteUrl}" style="color:#d4a574;">${siteName}</a>.<br>
-      <a href="${escapeHtml(unsubscribeUrl)}" style="color:rgba(255,255,255,0.35);">Unsubscribe from opening night emails</a>
+      You're getting this because you joined the email list at <a href="${siteUrl}" style="color:#d4a574;">${siteName}</a>.<br>
+      ${email
+    ? `<a href="${escapeHtml(unsubscribeUrl)}" style="color:rgba(255,255,255,0.35);">Unsubscribe</a>`
+    : buildPreferenceLinksHtml('color:rgba(255,255,255,0.35);')}
     </p>
   </td></tr>`;
 }
@@ -979,6 +993,7 @@ module.exports = {
   getChangeAnchor,
   buildUnfollowUrl,
   buildUnsubscribeUrl,
+  buildPreferenceLinksHtml,
   siteNameForMarket,
   buildFromAddress,
   buildReplyToAddress,

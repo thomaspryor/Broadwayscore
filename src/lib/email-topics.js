@@ -1,0 +1,51 @@
+'use strict';
+/**
+ * email-topics.js (BRO-9315): the reader email types, as Resend "topics".
+ *
+ * Resend contacts are global (audiences became segments), so a contact's
+ * `unsubscribed` flag stops EVERY broadcast. Before topics, any footer link
+ * (opening night, Sunday roundup, West End, Profitability, fantasy) took the
+ * reader off everything. A broadcast created with `topic_id` instead goes only
+ * to contacts who have not opted out of that topic, and its
+ * {{{RESEND_UNSUBSCRIBE_URL}}} page lets the reader drop just that topic.
+ *
+ * Topics were created 2026-12-14 with default_subscription "opt_in" (every
+ * contact starts subscribed; that default can never change), visibility public.
+ * Ids are not secrets: an id alone cannot read or send anything.
+ *
+ * Shared by scripts (require) and the site (import). Every broadcast creator
+ * must pass topicIdFor(...) as topic_id; tests/unit/broadcast-topic-guard
+ * fails a broadcast payload without one.
+ */
+
+const EMAIL_TOPICS = Object.freeze({
+  bw_weekly: { id: '5e0eacc1-2ba8-42e1-99b6-352daca613e4', name: 'Broadway: Sunday roundup' },
+  bw_opening: { id: '2819a50b-a289-4d2d-94ab-a8b4192a2661', name: 'Broadway: opening night scores' },
+  we_weekly: { id: '504afca8-9b1a-48c0-b4b7-7c1e9509e423', name: 'West End: Sunday roundup' },
+  we_opening: { id: '2d2a8239-c2c0-40cf-a7dd-ec01f3018007', name: 'West End: opening night scores' },
+  money: { id: 'a7f00f29-0d9b-4b06-b42c-78b932942e6b', name: 'Profitability Scorecard' },
+  fantasy: { id: 'cfedcb51-c08b-4a73-9b82-cf2737d22b63', name: 'Broadway Fantasy League' },
+});
+
+const isLondon = (market) => market === 'west-end' || market === 'off-west-end';
+
+/**
+ * Topic key for a reader email.
+ * @param {'weekly'|'opening'|'money'|'fantasy'} kind
+ * @param {string} [market] 'broadway' (default) | 'west-end' | 'off-west-end'
+ */
+function topicKeyFor(kind, market) {
+  if (kind === 'money' || kind === 'fantasy') return kind;
+  if (kind !== 'weekly' && kind !== 'opening') throw new Error(`Unknown email kind "${kind}"`);
+  return `${isLondon(market) ? 'we' : 'bw'}_${kind}`;
+}
+
+/** Resend topic id for a reader email. Throws on an unknown kind, never returns undefined. */
+function topicIdFor(kind, market) {
+  return EMAIL_TOPICS[topicKeyFor(kind, market)].id;
+}
+
+/** Footer line shared by every broadcast footer: honest about what each link does. */
+const FOOTER_PREFS_LABEL = 'Choose which emails you get';
+
+module.exports = { EMAIL_TOPICS, topicKeyFor, topicIdFor, FOOTER_PREFS_LABEL };

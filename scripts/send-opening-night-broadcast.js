@@ -68,6 +68,7 @@ Usage:
 const DRY_RUN = process.argv.includes('--dry-run');
 const LOOKBACK_ARG = process.argv.find(a => a.startsWith('--lookback='));
 const LOOKBACK_DAYS = LOOKBACK_ARG ? parseInt(LOOKBACK_ARG.split('=')[1], 10) : 2;
+const { topicIdFor } = require('../src/lib/email-topics.js');
 const MARKET_ARG = process.argv.find(a => a.startsWith('--market='));
 const MARKET = MARKET_ARG ? MARKET_ARG.split('=')[1] : 'broadway'; // 'broadway' or 'west-end'
 const SEND_TO_ARG = process.argv.find(a => a.startsWith('--send-to='));
@@ -875,6 +876,9 @@ async function main() {
       const upsert = await upsertBroadcastDraft({
         payload: {
           audience_id: audienceId,
+          // BRO-9315: own Resend topic, so this email's unsubscribe link drops
+          // only opening-night emails for this market, not the Sunday roundup.
+          topic_id: topicIdFor('opening', MARKET),
           // SITE_NAME is market-aware ('West End Scorecard' for WE) — never hardcode
           // 'Broadway Scorecard' here or WE subscribers get a Broadway-branded sender.
           from: `${SITE_NAME} <${FROM_EMAIL}>`,
@@ -1068,6 +1072,7 @@ async function updateUnsentDraftInPlace({ sentData, broadcastKey, showsForEmail,
   try {
     await makeResendRequest(process.env.RESEND_API_KEY)('PATCH', `${RESEND_BROADCASTS_URL}/${draftId}`, {
       audience_id: audienceId,
+      topic_id: topicIdFor('opening', MARKET),
       from: `${SITE_NAME} <${FROM_EMAIL}>`,
       reply_to: REPLY_TO,
       subject,
