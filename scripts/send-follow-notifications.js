@@ -248,7 +248,10 @@ async function main() {
     // Tagged like every other reader email (email-utm.js) so follow clicks show in PostHog (BRO-9313).
     const html = applyUtm(openingNight
       ? buildOpeningNightHtml(showTitle, openingNight, otherChanges, showUrl, showId, email, imageUrl, market)
-      : buildEmailHtml(showTitle, changes, showUrl, showId, email, market), { source: 'show-follow', campaign: 'show-follow' });
+      : buildEmailHtml(showTitle, changes, showUrl, showId, email, market, {
+        imageUrl,
+        score: digest.currentState && digest.currentState[showId] ? digest.currentState[showId].score : null,
+      }), { source: 'show-follow', campaign: 'show-follow' });
 
     const siteName = siteNameForMarket(market);
     const subject = openingNight
