@@ -190,3 +190,21 @@ test('accented titles match ASCII slugs (Les Misérables)', () => {
     assert.equal(res.ok, true, res.message);
   } finally { fs.rmSync(root2, { recursive: true, force: true }); }
 });
+
+test('duplicate source stubs do not masquerade as shipped reviews', t => {
+  const { dir, show, context, records } = corpus(t);
+  const showDir = path.join(dir, 'review-texts', show.id);
+  context.reviewsDoc[show.id] = [records[4]];
+  fs.writeFileSync(path.join(showDir, 'duplicate.json'), JSON.stringify({ url: records[4].url, duplicateOf: '4.json', fullText: '' }));
+  assert.equal(check.run(show, context).ok, true);
+  fs.writeFileSync(path.join(showDir, '4.json'), JSON.stringify({ ...records[4], fullText: '' }));
+  const result = check.run(show, context);
+  assert.equal(result.severity, 'warning');
+  assert.deepEqual(result.details.shortWarnings.map(v => v.filename), ['4.json']);
+  fs.unlinkSync(path.join(showDir, '4.json'));
+  assert.deepEqual(check.run(show, context).details.shortWarnings.map(v => v.filename), ['duplicate.json']);
+  fs.writeFileSync(path.join(showDir, '4.json'), JSON.stringify({ url: 'https://example.invalid/other' }));
+  assert.deepEqual(check.run(show, context).details.shortWarnings.map(v => v.filename), ['duplicate.json']);
+  fs.writeFileSync(path.join(showDir, '4.json'), JSON.stringify({ ...records[4], criticName: 'Another critic' }));
+  assert.deepEqual(check.run(show, context).details.shortWarnings.map(v => v.filename), ['duplicate.json']);
+});

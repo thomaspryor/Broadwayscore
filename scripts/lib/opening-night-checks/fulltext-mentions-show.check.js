@@ -62,6 +62,16 @@ function run(show, context) {
     // need explicit isPreviewPlaceholder/isFullReview=false to be waived.
     if (!haystack || haystack.length < 80) {
       if (data.isPreviewPlaceholder === true || data.isFullReview === false) continue;
+      // A duplicate shares the shipped URL but is excluded from rebuild. Only
+      // waive it when its local canonical sibling owns that same URL.
+      if (typeof data.duplicateOf === 'string' && path.basename(data.duplicateOf) === data.duplicateOf && data.duplicateOf !== filename) {
+        try {
+          const sibling = JSON.parse(fs.readFileSync(path.join(showDir, data.duplicateOf), 'utf8'));
+          const siblingShipped = (context.reviewsDoc[show.id] || []).some(r =>
+            r.url === sibling.url && r.outletId === sibling.outletId && r.criticName === sibling.criticName);
+          if (!sibling.duplicateOf && sibling.url === data.url && sibling.outletId && siblingShipped) continue;
+        } catch { /* Missing or unreadable sibling: keep the warning. */ }
+      }
       shortWarnings.push({
         filename,
         url: data.url,
