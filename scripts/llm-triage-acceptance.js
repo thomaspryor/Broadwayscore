@@ -83,9 +83,9 @@ function judge({ dispatchRows, auditRows, coverageOk, now = Date.now() }) {
 
 const readRows = (p) => (fs.existsSync(p) ? Q.parseLedger(fs.readFileSync(p, 'utf8')) : []);
 
-function main({ log = console.log, root = ROOT, runTests = null } = {}) {
+function main({ log = console.log, root = ROOT, runTests = null, now = Date.now() } = {}) {
   const coverageOk = runTests ? runTests() : spawnSync(process.execPath, ['--test', 'scripts/lib/board-handlers.test.mjs', 'scripts/lib/board-dispatch.test.mjs'], { cwd: root, stdio: 'ignore', timeout: 180000 }).status === 0;
-  const res = judge({ dispatchRows: readRows(path.join(root, 'data/audit/board-dispatch.jsonl')), auditRows: readRows(path.join(root, A.AUDIT_LEDGER_PATH)), coverageOk });
+  const res = judge({ dispatchRows: readRows(path.join(root, 'data/audit/board-dispatch.jsonl')), auditRows: readRows(path.join(root, A.AUDIT_LEDGER_PATH)), coverageOk, now });
   for (const c of res.criteria) log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}: ${c.detail}`);
   log(res.pass ? 'BRO-7139 acceptance: PASS' : 'BRO-7139 acceptance: not yet');
   return res.pass ? 0 : 1;

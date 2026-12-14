@@ -69,6 +69,6 @@ test('main reads the committed ledger paths and exits 1 until the bar is met', (
   assert.equal(ACC.main({ root, runTests: () => true, log: (s) => lines.push(s) }), 1);
   fs.writeFileSync(path.join(root, 'data/audit/board-dispatch.jsonl'), [snap(0, 60), snap(1, 50), snap(2, 40), snap(3, 30)].map((r) => JSON.stringify(r)).join('\n'));
   fs.writeFileSync(path.join(root, AUD.AUDIT_LEDGER_PATH), audit(30, 0).map((r) => JSON.stringify(r)).join('\n'));
-  assert.equal(ACC.main({ root, runTests: () => true, log: () => {} }), 0);
+  assert.equal(ACC.main({ root, runTests: () => true, now: MON + 3 * WEEK + 86400000, log: () => {} }), 0); // pinned clock: fixtures are dated, real Date.now() ages them out of the 2-week freshness window
   assert.ok(lines.some((l) => /^FAIL {2}ready/.test(l)), lines.join('\n'));
 });
