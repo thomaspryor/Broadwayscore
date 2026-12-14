@@ -145,7 +145,13 @@ async function lander(ctx, runId, startDelayMs, holdMs, journal) {
   const a = await run(['acquire'], env, ctx.work);
   assert.equal(a.code, 0, a.out);
   assert.match(a.out, /holding the landing lock/, a.out);
-  appendFileSync(journal, `enter ${runId}\n`);
+  // BRO-7756: record the ticket's real enqueue time. Under a loaded test floor
+  // (1900+ files in parallel) a spawn can lag past the 150ms stagger, so spawn
+  // order is not queue order; the mutex promises the latter.
+  const ref = (/holding the landing lock \(([^)]+)\)/.exec(a.out) || [])[1];
+  const t = m.parseTicket(ref);
+  assert.ok(t, `no ticket ref in acquire output: ${a.out}`);
+  appendFileSync(journal, `enter ${runId} ${t.ref}\n`); // the CLI orders the queue by this ref string
   await new Promise((r) => setTimeout(r, holdMs));
   appendFileSync(journal, `exit ${runId}\n`);
   const r = await run(['release'], env, ctx.work);
@@ -164,7 +170,11 @@ test('CLI: 4 concurrent landers never overlap, land in queue order, and leave no
       inside += l.startsWith('enter') ? 1 : -1;
       assert.ok(inside <= 1, `overlap: ${lines.join(' | ')}`);
     }
-    assert.deepEqual(lines.filter((l) => l.startsWith('enter')), ['enter 11', 'enter 12', 'enter 13', 'enter 14']);
+    const enters = lines.filter((l) => l.startsWith('enter'));
+    assert.equal(enters.length, 4, lines.join(' | '));
+    const order = (l) => l.split(' ')[2];
+    // Queue order: landers enter in the ref-string order the CLI sorts tickets by (prio, enqueuedAt, runId).
+    assert.deepEqual(enters.map(order), enters.map(order).slice().sort(), `landed out of queue order: ${enters.join(' | ')}`);
     assert.equal(execFileSync('git', ['ls-remote', ctx.remote, 'refs/land-mutex/*'], { encoding: 'utf8' }).trim(), '');
   } finally {
     rmSync(ctx.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
