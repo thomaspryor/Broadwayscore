@@ -113,3 +113,9 @@ test('the research script uses the window for every cap check', () => {
   assert.equal((src.match(/researchAttempts \|\| 0\) >= MAX_RESEARCH_ATTEMPTS/g) || []).length, 0, 'a raw lifetime check is back');
   assert.ok((src.match(/researchAttemptsExhausted\(/g) || []).length >= 5);
 });
+
+test('a show named in --shows is not skipped by the attempt cap (run 49391025885 researched 0 of 16)', () => {
+  const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+  assert.match(src, /const namedSlugSet = new Set\(SHOW_LIST \?/);
+  assert.match(src, /!namedSlugSet\.has\(slug\) && existingEntry && researchAttemptsExhausted\(existingEntry/);
+});

@@ -629,6 +629,8 @@ async function main() {
   let gapTries = {};
   try { gapTries = JSON.parse(fs.readFileSync(GAP_TRIES_PATH, 'utf8')).tries || {}; } catch (e) { if (e.code !== 'ENOENT') throw e; }
   const gapSlugSet = new Set(GAPS ? missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString(), GAP_RECHECK_DAYS, gapTries).map(g => g.slug) : []);
+  // Shows named in --shows skip the attempt cap below (a deliberate ask, never a sweep).
+  const namedSlugSet = new Set(SHOW_LIST ? SHOW_LIST.map(s => toSlug(s.trim())) : []);
   if (SHOW_LIST) {
     targetSlugs = [...new Set(SHOW_LIST.map(toSlug))];
   } else if (GAPS) {
@@ -911,9 +913,11 @@ async function main() {
       continue;
     }
 
-    // Check attempt limit (unless --force)
+    // Check attempt limit (unless --force). A show named in --shows is exempt: the cap stops the automatic
+    // all-tbd/queue sweeps from retrying the same show forever, and a named show is a deliberate ask (an opening,
+    // or a season re-research after a pipeline fix), so skipping it researched nothing (run 49391025885). --budget still caps spend.
     const existingEntry = commShows[slug];
-    if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && existingEntry && researchAttemptsExhausted(existingEntry, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
+    if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && !namedSlugSet.has(slug) && existingEntry && researchAttemptsExhausted(existingEntry, nowIso(), MAX_RESEARCH_ATTEMPTS)) {
       console.log(`  ${slug} — max research attempts (${existingEntry.researchAttempts}) reached, skipping`);
       continue;
     }
