@@ -1,7 +1,9 @@
 name: Send Follow Show Notifications
 on:
   schedule:
-    - cron: '0 14 * * 1'  # Monday 2 PM UTC (morning US)
+    # The send day (BRO-9318): Thursday 14:00 UTC = 9 AM ET. Tom chose
+    # Thursday (Dec 14 2026) to keep it apart from the Sunday roundup.
+    - cron: '0 14 * * 4'
   workflow_dispatch: {}
 
 # Serialize schedule + manual-dispatch runs against data/audit/follow-send-
@@ -23,7 +25,7 @@ permissions:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -35,6 +37,8 @@ jobs:
 
       - name: Check for followers (early exit if none)
         id: check
+        env:
+          HAS_WATCHLIST_READERS: 'yes'
         run: |
           FOLLOW_COUNT=$(node -e "
             const { countFollowers } = require('./scripts/lib/follower-count.js');
@@ -43,7 +47,9 @@ jobs:
             } catch { console.log(0); }
           ")
           echo "follower_count=$FOLLOW_COUNT"
-          if [ "$FOLLOW_COUNT" = "0" ]; then
+          # Want to See readers (Supabase watchlist) get this email too
+          # (BRO-9318), so an empty follow list no longer means nobody.
+          if [ "$FOLLOW_COUNT" = "0" ] && [ -z "$HAS_WATCHLIST_READERS" ]; then
             echo "No followers — skipping all notification work"
             echo "has_followers=false" >> $GITHUB_OUTPUT
           else
@@ -88,13 +94,16 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCORD_WEBHOOK_ALERTS: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
         run: node scripts/send-follow-notifications.js
 
       - name: Push core data to private repo
         # sync-followers.js (above) writes data/followers.json +
         # data/subscribers.json + data/subscribers-westend.json to the working
         # dir. Without this push, those mutations die with the runner and the
-        # Monday 14:00 UTC run repeats work already persisted at the daily
+        # Thursday 14:00 UTC run repeats work already persisted at the daily
         # 12:00 UTC sync. if: always() so we still persist state if the
         # notification send or change detection fails downstream.
         if: always() && steps.check.outputs.has_followers == 'true'
