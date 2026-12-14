@@ -1,0 +1,204 @@
+{
+  "issueNumber": "bro-7250-d261214-r37",
+  "planId": "4088e3b8-4f5a-4a4b-91dd-59ceea69dc5e",
+  "status": "pending",
+  "createdAt": "2026-12-14T04:23:57.630Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 7 local productions from theatre season pages",
+    "steps": [
+      "add the-music-of-mothers-regional-2027",
+      "add lizard-boy-regional-2027",
+      "add perfect-daughter-regional-2027",
+      "add the-bad-news-bears-a-musical-regional-2027",
+      "add botticelli-in-the-fire-regional-2027",
+      "add arsenic-and-old-lace-regional-2027",
+      "add the-arrangement-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add the-music-of-mothers-regional-2027",
+        "show": {
+          "id": "the-music-of-mothers-regional-2027",
+          "title": "The Music of Mothers",
+          "slug": "the-music-of-mothers-regional-2027",
+          "venue": "Magic Theatre, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-15",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-02-15",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/The-Music-of-Mothers"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add lizard-boy-regional-2027",
+        "show": {
+          "id": "lizard-boy-regional-2027",
+          "title": "Lizard Boy",
+          "slug": "lizard-boy-regional-2027",
+          "venue": "San Francisco Playhouse, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-19",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-04-03",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Lizard-Boy-4392640"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add perfect-daughter-regional-2027",
+        "show": {
+          "id": "perfect-daughter-regional-2027",
+          "title": "Perfect Daughter",
+          "slug": "perfect-daughter-regional-2027",
+          "venue": "San Francisco Playhouse, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-25",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-04-03",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Perfect-Daughter"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-bad-news-bears-a-musical-regional-2027",
+        "show": {
+          "id": "the-bad-news-bears-a-musical-regional-2027",
+          "title": "The Bad News Bears: A Musical",
+          "slug": "the-bad-news-bears-a-musical-regional-2027",
+          "venue": "American Conservatory Theater, San Francisco, CA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-26",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-04-04",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/The-Bad-News-BearsA-Musical"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add botticelli-in-the-fire-regional-2027",
+        "show": {
+          "id": "botticelli-in-the-fire-regional-2027",
+          "title": "Botticelli in the Fire",
+          "slug": "botticelli-in-the-fire-regional-2027",
+          "venue": "New Conservatory Theatre Center, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-27",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-03-28",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Botticelli-in-the-Fire"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add arsenic-and-old-lace-regional-2027",
+        "show": {
+          "id": "arsenic-and-old-lace-regional-2027",
+          "title": "Arsenic and Old Lace",
+          "slug": "arsenic-and-old-lace-regional-2027",
+          "venue": "City Lights Theater Company, San Jose, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-11",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-04-11",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Arsenic-and-Old-Lace-4374920"
+          ],
+          "images": {
+            "poster": "/images/shows/arsenic-and-old-lace-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/arsenic-and-old-lace-regional-2027/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-arrangement-regional-2027",
+        "show": {
+          "id": "the-arrangement-regional-2027",
+          "title": "The Arrangement",
+          "slug": "the-arrangement-regional-2027",
+          "venue": "Magic Theatre, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-15",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-03-15",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-14",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/The-Arrangement"
+          ]
+        }
+      }
+    ]
+  }
+}
