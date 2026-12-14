@@ -946,7 +946,7 @@
     "title": "Data audit failing: Audit outlet-registry gaps",
     "description": "The \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49402815876",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49404516683",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -963,10 +963,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49402815876)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49404516683)"
       }
     ],
-    "queuedAt": "2026-12-14T22:23:42.424Z"
+    "queuedAt": "2026-12-14T22:34:41.672Z"
   },
   {
     "conditionKey": "review-gap:opening-window:a-view-from-the-bridge-off-broadway-2026",
