@@ -1,13 +1,61 @@
 {
-  "generatedAt": "2026-12-14T03:46:57.663Z",
+  "generatedAt": "2026-12-14T05:12:05.254Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 400,
+  "checked": 402,
   "clean": 400,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "defective": 2,
+  "byType": {
+    "missing-from-prod": 2,
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: thelivereview"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.45 vs local 80.92 (Δ0.47)"
+        }
+      ],
+      "missingFromProd": [
+        "thelivereview"
+      ],
+      "localCount": 19,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-14T05:12:00.091Z"
+    },
+    {
+      "showId": "jumpers-off-west-end-2026",
+      "title": "Jumpers",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: londonlivinglarge"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.23 vs local 65 (Δ0.77)"
+        }
+      ],
+      "missingFromProd": [
+        "londonlivinglarge"
+      ],
+      "localCount": 25,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-14T05:12:00.091Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
