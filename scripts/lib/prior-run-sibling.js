@@ -729,8 +729,9 @@ function supersededPriorRunReviews(reviews, shows) {
     const inlineRuns = (showById.get(showId).priorRuns || []).filter(p => p && typeof p === 'object' && p.openingDate);
     const isSeparateReturn = (r) => {
       const run = findMatchingPriorRun(r.publishDate, inlineRuns);
-      if (!run || typeof run !== 'object' || run.inheritReviews === true) return false;
-      const endMs = toDateMs(run.closingDate || run.openingDate);
+      // A run with no closing date on file may have ended weeks ago: never treat it as a long-gap return.
+      if (!run || typeof run !== 'object' || run.inheritReviews === true || !run.closingDate) return false;
+      const endMs = toDateMs(run.closingDate);
       return Number.isFinite(startMs) && Number.isFinite(endMs) && startMs - endMs >= RETURN_AFTER_GAP_DAYS * DAY_MS;
     };
     for (const r of rows) {

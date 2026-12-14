@@ -23,9 +23,26 @@ test('unrelated titles, no running match, or a single match: unchanged', () => {
   assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, chicago])), [crucible.id, chicago.id]);
   assert.deepEqual(ids(yieldClosedToRunningRelated([crucible])), [crucible.id]);
 });
-test('the poller applies it before page-confirm (venueDropped keeps yielded shows out of the candidates)', async () => {
+test('the other direction, an announced rival, or an identical title: no yield', () => {
+  const annieClosed = { id: 'annie-2020', title: 'Annie', market: 'broadway', category: 'broadway', venue: 'Palace Theatre', status: 'closed' };
+  const agyg = { id: 'agyg-2026', title: 'Annie Get Your Gun', market: 'broadway', category: 'broadway', venue: 'Booth Theatre', status: 'open' };
+  assert.deepEqual(ids(yieldClosedToRunningRelated([annieClosed, agyg])), [annieClosed.id, agyg.id]);
+  const announcedLear = { ...yard, status: 'announced' };
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, announcedLear])), [crucible.id, announcedLear.id]);
+  const previewsLear = { ...yard, status: 'previews' };
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, previewsLear])), [previewsLear.id]);
+  const sameTitle = { ...yard, id: 'king-lear-2026', title: 'King Lear' };
+  assert.deepEqual(ids(yieldClosedToRunningRelated([crucible, sameTitle])), [crucible.id, sameTitle.id]);
+});
+test('a yield is logged with both ids', () => {
+  const lines = [];
+  yieldClosedToRunningRelated([crucible, yard], { log: (l) => lines.push(l) });
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /king-lear-crucible-regional-2026 yields to running lear-off-west-end-2026/);
+});
+test('the poller applies it after the named-house rule, and yielded shows stay out of page-confirm', async () => {
   const fs = await import('node:fs');
-  const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8');
-  assert.match(src, /const titleMatched = ow\.yieldClosedToRunningRelated\(titleMatchedAll\)/);
-  assert.match(src, /const venueDropped = new Set\(titleMatchedAll\.filter/);
+  const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  assert.match(src, /const venueKept = ow\.yieldClosedToRunningRelated\(\s*preferNamedVenue\(titleMatched/);
+  assert.match(src, /const venueDropped = new Set\(titleMatched\.filter\(\(s\) => !venueKept\.includes\(s\)\)/);
 });

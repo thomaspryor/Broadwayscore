@@ -121,3 +121,8 @@ test('BRO-9286: a transfer within a year keeps its earlier reviews, and inheritR
   const keep = { ...dead, priorRuns: [{ ...dead.priorRuns[0], inheritReviews: true }] };
   assert.equal(supersededPriorRunReviews([...deadOld, ...deadNew(6)], [keep]).size, 0);
 });
+
+test('BRO-9286: an earlier run with no closing date on file is never treated as a long-gap return', () => {
+  const undatedClose = { ...dead, priorRuns: [{ openingDate: '2024-11-26', venue: 'American Irish Historical Society' }] };
+  assert.equal(supersededPriorRunReviews([...deadOld, ...deadNew(6)], [undatedClose]).size, 0);
+});

@@ -159,19 +159,24 @@ function closedShowMatchOk(show, { liveShows = [], publishDate = null } = {}) {
  * session moved them by hand (Dec 6). Different countries or unrelated titles are left alone, and a closed show
  * with no running rival in the matches is untouched (closedShowMatchOk still decides it).
  */
-function yieldClosedToRunningRelated(matches) {
+function yieldClosedToRunningRelated(matches, { log = null } = {}) {
   if (!Array.isArray(matches) || matches.length < 2) return matches;
   const { showCountry } = require('./prior-run-market');
-  const related = (a, b) => {
-    const x = ` ${foldTitle(a)} `, y = ` ${foldTitle(b)} `;
-    return x.trim() !== '' && y.trim() !== '' && (x.includes(y) || y.includes(x));
+  // Only the running title as whole words inside the closed one ("Lear" in "King Lear"). The other direction
+  // (closed "Annie", running "Annie Get Your Gun") names a different show, so the closed one keeps its match.
+  const inside = (closedTitle, runningTitle) => {
+    const c = ` ${foldTitle(closedTitle)} `, r = ` ${foldTitle(runningTitle)} `;
+    return c.trim() !== '' && r.trim() !== '' && c !== r && c.includes(r);
   };
-  const live = matches.filter((s) => s && s.status !== 'closed');
+  // Running means open or in previews: an announced or undated entry is no evidence the item is about it.
+  const live = matches.filter((s) => s && (s.status === 'open' || s.status === 'previews'));
   if (!live.length) return matches;
   return matches.filter((s) => {
     if (!s || s.status !== 'closed') return true;
     const c = showCountry(s);
-    return !(c && live.some((o) => showCountry(o) === c && related(s.title, o.title)));
+    const rival = c && live.find((o) => showCountry(o) === c && inside(s.title, o.title));
+    if (rival && typeof log === 'function') log(`  [closed-yield] ${s.id} yields to running ${rival.id}`);
+    return !rival;
   });
 }
 

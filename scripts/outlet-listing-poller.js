@@ -1588,17 +1588,19 @@ async function main() {
       const fromFeed = !viaSerp && !itemViaSerp;
       // BRO-8640: an item naming one production's house belongs to that production only.
       // The shows it drops stay out of the page-confirm and venue-headline paths below too.
-      const titleMatchedAll = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
-      // BRO-9286: a closed show yields to a running same-country production of a related title the item also matched.
-      const titleMatched = ow.yieldClosedToRunningRelated(titleMatchedAll);
+      const titleMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
         if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
         console.log(`  [venue-veto] ${show.id}: slug names another house, item dropped: ${urlSlug.slice(0, 100)}`);
         return true;
       };
-      const venueKept = preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s));
-      const venueDropped = new Set(titleMatchedAll.filter((s) => !venueKept.includes(s)).map((s) => s.id));
+      // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show whose
+      // title holds a running same-country production's title ("King Lear" / "Lear") yields to that production.
+      const venueKept = ow.yieldClosedToRunningRelated(
+        preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
+        { log: console.log });
+      const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
       let feedMatched = venueKept.filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
       // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
