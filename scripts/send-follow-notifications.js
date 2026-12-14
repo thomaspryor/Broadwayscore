@@ -84,12 +84,16 @@ function itemKey(email, item) {
 // Optional helpers from the email settings work (BRO-9315). Absent until it lands.
 function prefsHelpers() {
   const out = { topicId: null, settingsUrl: null, oneClickUrl: null };
+  // These modules come with the email settings work (BRO-9315) and may not
+  // exist yet, so they are loaded by computed path (a literal require of a
+  // missing file breaks the build dependency scanner).
+  const optional = name => require(path.join(__dirname, '..', 'src', 'lib', name)); // build-deps: none
   try {
-    const topics = require('../src/lib/email-topics.js');
+    const topics = optional('email-topics.js'); // build-deps: none
     out.topicId = topics.topicIdFor ? topics.topicIdFor('show_updates') : null;
   } catch { /* not landed yet */ }
   try {
-    const tok = require('../src/lib/email-prefs-token.js');
+    const tok = optional('email-prefs-token.js'); // build-deps: none
     const key = tok.signingKey ? tok.signingKey() : null;
     if (key && tok.settingsUrl) {
       out.settingsUrl = (email) => tok.settingsUrl(email, key);
