@@ -14,7 +14,7 @@ const CLAUDE_PRICE = { in: 3e-6, out: 15e-6 }; // Sonnet-class list price, for t
  * @param {{maxUsd:number, env?:object}} opts
  * @returns {{voters:Array, totalUsd:() => number}}
  */
-function buildVoters({ maxUsd, env = process.env } = {}) {
+function buildVoters({ maxUsd, env = process.env, claudeMaxTokens = 300 } = {}) {
   const spend = { claude: 0 };
   const voters = [];
   const dual = (env.OPENAI_API_KEY || env.GEMINI_API_KEY) ? require('./dual-model-client') : null;
@@ -25,7 +25,7 @@ function buildVoters({ maxUsd, env = process.env } = {}) {
     const model = require('./models').ADJUDICATE_SONNET;
     voters.push({ model: 'claude', ask: async (prompt) => {
       if (spend.claude + (dual ? dual.spend.usd : 0) >= maxUsd) throw new Error('spend cap reached');
-      const r = await client.messages.create({ model, max_tokens: 300, temperature: 0, messages: [{ role: 'user', content: prompt }] });
+      const r = await client.messages.create({ model, max_tokens: claudeMaxTokens, temperature: 0, messages: [{ role: 'user', content: prompt }] });
       const u = r.usage || {};
       spend.claude += (u.input_tokens || 0) * CLAUDE_PRICE.in + (u.output_tokens || 0) * CLAUDE_PRICE.out;
       return (r.content || []).map((c) => c.text || '').join('');

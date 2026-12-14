@@ -1,0 +1,514 @@
+'use strict';
+/**
+ * inbox-review.js (BRO-9308): pure rules for the daily inbox reviewer.
+ *
+ * The owner kept finding problems in his automated emails himself (digest counts with no
+ * explanation, a "Stuck" line pointing at an attachment, a redundant growth brief, traffic
+ * emails that read normal post-opening falloff as a problem, reader drafts in a corporate
+ * voice, a money email of falsely precise numbers). scripts/inbox-review.js reads every
+ * automated email and new draft the way he would, and this module holds every decision it
+ * makes, so the tests require() the real rules (CLAUDE.md §15).
+ *
+ * No I/O here. Two kinds of finding:
+ *  - deterministic: certain from the text alone (an em dash, a card id, "1 days").
+ *  - panel: a model reads the email against the owner's rubric; a finding stands only
+ *    when at least two models raise the same rule on the same email (consensus), so one
+ *    model's taste never files a card.
+ * Facts are checked against live data by the runner, which passes them in as `facts`.
+ */
+
+const { classifySubject } = require('./scheduled-email-count-rules');
+
+const KEY_PREFIX = 'inbox-review';
+
+// The owner's rules, each a stable key so findings from different models and days group.
+// The text is what the panel reads; `fix` is what the worker card asks for.
+const RULES = {
+  'jargon': {
+    text: 'Internal jargon the owner would not know: card ids (BRO-1234), file paths, script or workflow names, internal system names ("lane", "Codex", outlet ids like "nysr"), unexplained abbreviations.',
+    fix: 'Say it in plain words or drop it. Card ids and paths never appear in the body.',
+  },
+  'ai-tone': {
+    text: 'Reads like AI or corporate copy: "not X, but Y", hollow intensifiers (truly, genuinely), words like delve/robust/leverage/landscape, formal or stiff phrasing, "we" where the owner (one person) would say "I".',
+    fix: 'Rewrite in the owner\'s voice: direct, casual, varied sentence length. (Em dashes are fine in emails to the owner.)',
+  },
+  'number-no-context': {
+    text: 'A number with no context: the reader cannot tell if it is good, bad, normal or what changed (a count with no comparison, a percentage with no baseline, a bucket count with no explanation of what is in it).',
+    fix: 'Give every number its comparison or meaning in the same sentence, or cut it.',
+  },
+  'false-precision': {
+    text: 'An estimate stated as an exact figure (e.g. "7 cents on the dollar", "72% recouped", "$196.0M") when the underlying data is an estimate or rough; estimates should be ranges or rounded, with the uncertainty said plainly.',
+    fix: 'Show estimates as ranges or round numbers and say they are estimates.',
+  },
+  'prose-wall': {
+    text: 'A list of figures or comparisons written as paragraphs where a small table, chart or bullet list would read faster on a phone.',
+    fix: 'Turn repeated figures into a table, chart or short list.',
+  },
+  'redundant': {
+    text: 'Repeats another email the owner got in the same period (same numbers or same message), or says the same thing twice inside one email.',
+    fix: 'Cut the repeated part so each email says something the other does not. Never stop sending an email the owner gets; he wants them all.',
+  },
+  'stale-or-wrong': {
+    text: 'A stated fact that is out of date or contradicted by live data or by another email (a decision that is already answered, a score that changed, a count that does not match).',
+    fix: 'Read the live source at send time and never state a fact the live data contradicts.',
+  },
+  'misleading-alarm': {
+    text: 'Treats a normal, expected pattern as a problem (e.g. traffic falling after a show\'s opening week, a seasonal dip, a quiet week with no openings) or alarms without saying whether anything needs doing.',
+    fix: 'Compare against the expected pattern and only flag what is unusual for that pattern.',
+  },
+  'dead-end': {
+    text: 'Points the owner somewhere else instead of telling him ("see the attached report", "listed in the attachment", "see the card") for something he needs to understand, or gives a count with no way to see what it is.',
+    fix: 'Say the thing in the email itself; a link or attachment is extra detail, never the only place.',
+  },
+  'asks-owner-wrongly': {
+    text: 'Asks the owner to decide or do something his standing rules give to automation (e.g. review texts waiting for his yes or no, which models settle), or asks without a recommendation and a default.',
+    fix: 'Route it to the automated owner (model vote, worker card) and stop asking the owner.',
+  },
+  'reader-voice': {
+    text: 'A reply draft to a reader that breaks the owner\'s voice: em dashes, full name greeting instead of first name, "we" instead of "I", a trademark sign, corporate tone, signed anything but "Tom", or not a reply in the reader\'s own Formspree email thread.',
+    fix: 'Draft as Tom: "Hi <first name>,", I not we, casual and grateful, sign "Tom", reply in the reader\'s thread.',
+  },
+};
+const RULE_KEYS = Object.keys(RULES);
+
+// Generators that scheduled-email-count-rules.js does not know (event emails, previews,
+// drafts). First match wins after classifySubject. Each names where the fix goes.
+const EXTRA_GENERATORS = [
+  { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
+  { key: 'traffic-report', label: 'Weekly traffic email', script: 'scripts/email-traffic-report.js', pattern: /^Your traffic, week of/i },
+  { key: 'money-monthly', label: 'Money Scorecard monthly email', script: 'scripts/money-monthly/lib.js', pattern: /Money Scorecard,/i },
+  { key: 'money-signup', label: 'Money sign-up notice', script: 'scripts/lib/money-signup-notify.js', pattern: /^New Profitability Scorecard sign-up/i },
+  { key: 'reader-feedback-status', label: 'Reader feedback status emails', script: 'scripts/lib/owner-email-thread.js', pattern: /^Reader feedback:/i },
+  { key: 'reader-reply-notice', label: 'Old "Draft reply" emails', script: 'scripts/lib/feedback-reply-drafts.js', pattern: /^Draft reply:/i },
+  { key: 'opening-broadcast-draft', label: 'Opening-night newsletter drafts', script: 'scripts/send-opening-night-broadcast.js', pattern: /opening-night (?:draft|email)|\[DRAFT\]|\[PREVIEW/i },
+  { key: 'missed-broadcast', label: 'Missed opening-night email alerts', script: 'scripts/lib/missed-broadcasts.js', pattern: /Opening-night email (?:still )?not (?:out|sent)/i },
+  { key: 'land-live', label: '"Live" landing notices', script: 'scripts/lib/owner-alert-router.js', pattern: /^✅ Live:/ },
+];
+
+const OWNER_DOMAIN = /@broadwayscorecard\.com$/i;
+// The reviewer's own daily note: never judged (it would file cards against itself).
+const OWN_NOTE = /^Inbox check:/;
+
+/** Which generator wrote this email: {key,label,script} or an 'unknown' bucket. PURE. */
+function generatorFor(email) {
+  const subject = String(email.subject || '').replace(/^(?:Re|Fwd):\s*/i, '');
+  if (email.kind === 'reader-draft') return { key: 'reader-reply-draft', label: 'Reader reply drafts', script: 'scripts/draft-fixed-replies.js' };
+  const s = classifySubject(subject);
+  if (s) return { key: s.key, label: s.label, script: s.script };
+  const x = EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
+  if (x) return { key: x.key, label: x.label, script: x.script };
+  return { key: 'unknown', label: 'Other automated email', script: null };
+}
+
+/** True for a message one of the site's own senders wrote to the owner. PURE. */
+function isAutomated(from) {
+  const addr = String(from || '').replace(/^.*<|>.*$/g, '').trim();
+  return OWNER_DOMAIN.test(addr);
+}
+
+// ── Deterministic checks ────────────────────────────────────────────────────
+
+const EM_DASH = /—|&mdash;|&#8212;/;
+const SPACED_EN_DASH = /\s–\s/;
+const CARD_ID = /\bBRO-\d{2,6}\b/;
+const PATHISH = /\b(?:scripts|src|data|docs|memory)\/[\w./-]+\.(?:js|mjs|ts|tsx|json|md|yml)\b|\.github\/workflows\/[\w.-]+\.yml/;
+const SLOP = /\b(?:truly|genuinely|delve|robust|leverag(?:e|es|ed|ing)|tapestry|realm|moreover|furthermore|worth noting|it'?s not just)\b/i;
+const ONE_PLURAL = /\b1 (?:days|hours|cards|reviews|decisions|shows|visits|items|weeks|issues)\b/;
+const DEAD_END = /\b(?:the attached report lists|listed in the attached|see the attach|tap the attachment)\b/i;
+const OWNER_DECIDES_REVIEWS = /\breview texts? (?:are |is )?waiting for your (?:yes|answer|decision)|waiting for your yes or no\b/i;
+
+/** Strip URLs so ids inside links do not count as jargon in the visible text. PURE. */
+function visibleText(text) {
+  return String(text || '').replace(/https?:\/\/\S+/g, ' ');
+}
+
+function quoteAround(text, re) {
+  const m = re.exec(text);
+  if (!m) return '';
+  const start = Math.max(0, m.index - 50);
+  return text.slice(start, m.index + m[0].length + 50).replace(/\s+/g, ' ').trim();
+}
+
+/** The owner's own words in a reply: drops the quoted message ("On ... wrote:" and ">" lines). PURE. */
+function ownWords(text) {
+  return String(text || '').replace(/\n\s*On [^\n]+wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+}
+
+/**
+ * Findings certain from the text alone. email: {subject, body, kind, to?, firstName?, threaded?}.
+ * Returns [{rule, quote, why}]. PURE.
+ */
+function deterministicChecks(email) {
+  const out = [];
+  const subject = String(email.subject || '');
+  const full = visibleText(email.body);
+  // A reply draft quotes the reader's message below the owner's words: judge only his own words.
+  const body = email.kind === 'reader-draft' ? ownWords(full) : full;
+  const all = `${subject}\n${body}`;
+  const add = (rule, re, why, src = all) => { if (re.test(src)) out.push({ rule, quote: quoteAround(src, re), why }); };
+
+  // Em dashes: fine in the owner's own emails (owner, Dec 14 2026); never in words sent in his name.
+  if (email.kind === 'reader-draft') {
+    add('reader-voice', EM_DASH, 'em dash in a reply that goes out in the owner\'s name');
+    add('reader-voice', SPACED_EN_DASH, 'spaced en dash, an em dash in disguise');
+  }
+  add('ai-tone', SLOP, 'AI-sounding word');
+  add('jargon', CARD_ID, 'card id in the visible text', body);
+  add('jargon', PATHISH, 'file path in the visible text', body);
+  add('number-no-context', ONE_PLURAL, 'broken plural ("1 days")');
+  add('dead-end', DEAD_END, 'points to an attachment instead of saying it', body);
+  add('asks-owner-wrongly', OWNER_DECIDES_REVIEWS, 'asks the owner to rule on review texts, which models settle (owner rule, Dec 13)', body);
+
+  if (email.kind === 'reader-draft') {
+    const own = body;
+    const greet = /^\s*(?:Hi|Hello|Dear|Hey)\s+([A-Z][\w'-]+)(\s+[A-Z][\w'-]+)?\s*,/m.exec(own);
+    if (greet && greet[2]) out.push({ rule: 'reader-voice', quote: greet[0].trim(), why: 'greets the reader by full name' });
+    if (/\b(?:we|we've|we're|our|us)\b/i.test(own)) out.push({ rule: 'reader-voice', quote: quoteAround(own, /\b(?:we|we've|we're|our|us)\b/i), why: '"we" instead of "I"' });
+    if (/[™®]/.test(own)) out.push({ rule: 'reader-voice', quote: quoteAround(own, /[™®]/), why: 'trademark sign' });
+    if (!/\n\s*Tom\s*$/.test(own.trimEnd() + '\n')) {
+      if (!/(?:^|\n)\s*Tom\s*(?:\n|$)/.test(own)) out.push({ rule: 'reader-voice', quote: own.trim().split('\n').slice(-1)[0].slice(0, 80), why: 'not signed "Tom"' });
+    }
+    if (email.threaded === false) out.push({ rule: 'reader-voice', quote: subject, why: 'a loose draft, not a reply in the reader\'s Formspree thread' });
+  }
+  if (email.kind !== 'reader-draft' && /^Draft reply:/i.test(subject)) {
+    out.push({ rule: 'reader-voice', quote: subject, why: 'an email describing a reply instead of a real Gmail draft in the reader\'s thread' });
+  }
+  return out;
+}
+
+// ── Facts against live data ─────────────────────────────────────────────────
+
+/**
+ * Show-score claims like "HOLE! scores 83/100" or "A View from the Bridge (83/100)".
+ * Returns [{title, score}]. PURE.
+ */
+function scoreClaims(text) {
+  const out = [];
+  const t = String(text || '');
+  const re = /([A-Z][^()\n:]{1,60}?)\s+(?:\((\d{1,3})\/100\)|scores (\d{1,3})\/100)/g;
+  let m;
+  while ((m = re.exec(t))) out.push({ title: m[1].replace(/^(?:Updated Reddit post|Reddit post ready|Still ready to post):\s*/i, '').trim(), score: Number(m[2] || m[3]) });
+  return out;
+}
+
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Compare claims against live scores. shows: [{t (title), cs (critic score), od (opening date)}].
+ * An email older than the live data may have been right when sent; flag only a gap of 2+ points
+ * on an email from the last `freshHours` (the owner reads it now). PURE.
+ */
+function checkScoreClaims(email, shows, { nowMs = Date.now(), freshHours = 36 } = {}) {
+  if (!Array.isArray(shows) || !shows.length) return [];
+  if (nowMs - (email.at || 0) > freshHours * 3600e3) return [];
+  const out = [];
+  for (const c of scoreClaims(`${email.subject}\n${visibleText(email.body)}`)) {
+    const hits = shows.filter((s) => norm(s.t) === norm(c.title) && typeof s.cs === 'number');
+    if (hits.length !== 1) continue; // ambiguous title (revivals) or unknown: never guess
+    const live = Math.round(hits[0].cs);
+    if (Math.abs(live - c.score) >= 2) out.push({ rule: 'stale-or-wrong', quote: `${c.title} ${c.score}/100`, why: `live Critic Score is ${live}` });
+  }
+  return out;
+}
+
+/**
+ * A decision email naming a card that was already finished when the email went out, or a count
+ * of decisions that does not match the live list. An answer the owner gave after the email
+ * arrived does not make it wrong, so a card closed later is never flagged and the count is only
+ * compared on an email from the last `countFreshHours`.
+ * facts: {cardStates: {BRO-N: {type, completedAt} | stateType}, openDecisions: n}. PURE.
+ */
+function checkDecisionFacts(email, facts = {}, { nowMs = Date.now(), countFreshHours = 6 } = {}) {
+  const out = [];
+  const subject = String(email.subject || '');
+  const raw = `${subject}\n${email.body || ''}`;
+  const asks = /decision|waiting on you|for you/i.test(subject);
+  if (asks && facts.cardStates) {
+    const ids = [...new Set(raw.match(/\bBRO-\d+\b/g) || [])];
+    for (const id of ids) {
+      const raw0 = facts.cardStates[id];
+      const st = raw0 && typeof raw0 === 'object' ? raw0.type : raw0;
+      const closedAt = raw0 && typeof raw0 === 'object' ? Date.parse(raw0.completedAt || raw0.canceledAt || '') : NaN;
+      if (!(closedAt < (email.at || 0))) continue; // closed after the email (or unknown when): it was right when sent
+      if (st === 'completed' || st === 'canceled') out.push({ rule: 'stale-or-wrong', quote: `${subject.slice(0, 80)} (${id})`, why: `asks about a card that is already ${st === 'completed' ? 'done' : 'canceled'}` });
+    }
+  }
+  const m = /\b(\d+) decisions? (?:for you|(?:are |is )?(?:still )?waiting on you)/i.exec(subject);
+  if (m && typeof facts.openDecisions === 'number' && Number(m[1]) !== facts.openDecisions && (nowMs - (email.at || 0)) < countFreshHours * 3600e3) {
+    out.push({ rule: 'stale-or-wrong', quote: m[0], why: `the live decision list has ${facts.openDecisions}` });
+  }
+  return out;
+}
+
+// ── The model panel ─────────────────────────────────────────────────────────
+
+const MAX_BODY = 7000;
+
+/** The prompt one model answers for one email. guidelines: the owner's written rules (text). PURE. */
+function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNote = '' } = {}) {
+  const rules = RULE_KEYS.map((k) => `- ${k}: ${RULES[k].text}`).join('\n');
+  const body = String(email.body || '').slice(0, MAX_BODY);
+  return [
+    'You review one automated email sent to Tom, the owner of Broadway Scorecard (a theater review aggregator he runs alone).',
+    'Tom is not technical and reads email on his phone. Read this email the way he would and list only problems he would object to.',
+    '',
+    'His written rules:',
+    guidelines.slice(0, 6000),
+    '',
+    'Problem types (use these keys exactly):',
+    rules,
+    '',
+    otherSubjects.length ? `Other automated emails he got in the same period (for spotting redundancy):\n${otherSubjects.slice(0, 40).map((s) => `- ${s}`).join('\n')}\n` : '',
+    factsNote ? `Live facts as of now:\n${factsNote}\n` : '',
+    `EMAIL (${email.kind === 'reader-draft' ? 'a reply draft to a reader, for Tom to send' : 'sent to Tom'}, ${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
+    `Subject: ${email.subject}`,
+    body,
+    '',
+    'Answer with JSON only: {"findings":[{"rule":"<key>","quote":"<exact words from the email, max 120 chars>","why":"<one plain sentence>"}]}',
+    'Quote the email exactly. Do not invent problems; an email with nothing wrong gets {"findings":[]}. At most 6 findings, most important first.',
+  ].join('\n');
+}
+
+/** Parse one model's answer to [{rule,quote,why}] or null when unreadable. PURE. */
+function parsePanelAnswer(text) {
+  const s = String(text || '');
+  const i = s.indexOf('{');
+  const j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  let j2;
+  try { j2 = JSON.parse(s.slice(i, j + 1)); } catch { return null; }
+  if (!j2 || !Array.isArray(j2.findings)) return null;
+  return j2.findings
+    .filter((f) => f && RULE_KEYS.includes(f.rule))
+    .slice(0, 6)
+    .map((f) => ({ rule: f.rule, quote: String(f.quote || '').slice(0, 160), why: String(f.why || '').slice(0, 240) }));
+}
+
+/**
+ * Keep a rule for an email only when at least `quorum` models raised it. votes: [{model, findings|null}].
+ * Returns [{rule, quote, why, models:[...]}]. PURE.
+ */
+function mergePanel(votes, { quorum = 2 } = {}) {
+  const by = new Map();
+  for (const v of votes) {
+    if (!v || !Array.isArray(v.findings)) continue;
+    const seen = new Set();
+    for (const f of v.findings) {
+      if (seen.has(f.rule)) continue;
+      seen.add(f.rule);
+      const e = by.get(f.rule) || { rule: f.rule, quote: f.quote, why: f.why, models: [] };
+      e.models.push(v.model);
+      by.set(f.rule, e);
+    }
+  }
+  const answered = votes.filter((v) => v && Array.isArray(v.findings)).length;
+  const need = Math.min(quorum, Math.max(answered, 1));
+  return [...by.values()].filter((e) => e.models.length >= need && answered >= Math.min(quorum, 2));
+}
+
+// ── From findings to fix cards ──────────────────────────────────────────────
+
+/** The dedupe key for one root cause: one card per generator and rule. PURE. */
+function conditionKey(generatorKey, rule) {
+  return `${KEY_PREFIX}:${generatorKey}:${rule}`;
+}
+
+/**
+ * Group per-email findings into root causes. reviewed: [{email, generator, findings:[...]}].
+ * Returns [{key, generator, rule, examples:[{subject, at, quote, why}]}], most examples first. PURE.
+ */
+function groupRootCauses(reviewed) {
+  const groups = new Map();
+  for (const r of reviewed) {
+    for (const f of r.findings || []) {
+      const key = conditionKey(r.generator.key, f.rule);
+      const g = groups.get(key) || { key, generator: r.generator, rule: f.rule, examples: [] };
+      if (g.examples.length < 5) g.examples.push({ subject: r.email.subject, at: r.email.at, quote: f.quote, why: f.why });
+      groups.set(key, g);
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.examples.length - a.examples.length);
+}
+
+const READER_GENERATORS = new Set(['reader-reply-draft', 'reader-feedback-status', 'reader-reply-notice']);
+// Emails that can carry a reader's or subscriber's details, or that no generator claims: no quotes on cards.
+const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'unknown']);
+const EMAIL_ADDR = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
+const redact = (s) => String(s || '').replace(EMAIL_ADDR, '<email>');
+
+/**
+ * Earlier cards for one root cause, matched by the key line linear-brain keeps in the
+ * description (it may append text after it). issues: [{description, state:{type}, completedAt}]. PURE.
+ */
+function cardsForKey(issues, key) {
+  const line = new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s*\\n|\\s*$)`);
+  return (issues || []).filter((i) => line.test(i.description || ''));
+}
+
+/**
+ * Whether to file a card for a root cause now: not while one is open, and not within
+ * `coolDays` of the last one closing (the fix needs a few days to reach new emails; a noisy
+ * panel must not refile the same key daily). Returns {file, cameBack}. PURE.
+ */
+function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefiles = 2, windowDays = 60 } = {}) {
+  const mine = cardsForKey(issues, key);
+  if (mine.some((i) => !['completed', 'canceled'].includes(i.state && i.state.type))) return { file: false, why: 'open' };
+  const closedAt = (i) => Date.parse(i.completedAt || i.canceledAt || '') || 0;
+  const closed = mine.filter((i) => closedAt(i)).sort((a, b) => closedAt(b) - closedAt(a));
+  if (closed[0] && nowMs - closedAt(closed[0]) < coolDays * 86400e3) return { file: false, why: 'cooling' };
+  // A key that keeps coming back is not fixable by another card; stop refiling and let the note show it.
+  if (closed.filter((i) => nowMs - closedAt(i) < windowDays * 86400e3).length > maxRefiles) return { file: false, why: 'gave-up' };
+  const lastDone = closed.find((i) => i.state && i.state.type === 'completed');
+  return { file: true, cameBack: lastDone ? lastDone.identifier : null };
+}
+
+/** Title and notes for the worker card that fixes one root cause. PURE. */
+function cardFor(group, { cameBack = null } = {}) {
+  const rule = RULES[group.rule];
+  const where = group.generator.script ? `\`${group.generator.script}\`` : 'the script that sends it (find it by the subject line)';
+  const title = `Owner emails: fix "${group.rule}" in ${group.generator.label}`;
+  const notes = [
+    `${KEY_PREFIX}-key: ${group.key}`,
+    '',
+    ...(cameBack ? [`This came back after ${cameBack} was closed, so that fix did not hold. Find why before patching again.`, ''] : []),
+    `The daily inbox reviewer (scripts/inbox-review.js) found this in emails the owner received. Fix the generator at the root (${where}), not the one email: every future email from it must pass.`,
+    '',
+    `Problem: ${rule.text}`,
+    `What good looks like: ${rule.fix}`,
+    'Owner rules: docs/owner-email-guidelines.md.',
+    '',
+    'Examples:',
+    ...group.examples.map((e) => (NO_QUOTE_GENERATORS.has(group.generator.key)
+      // Reader and subscriber words never go on a card: workers copy examples into fixtures in a public repo.
+      ? `- an email from ${new Date(e.at || 0).toISOString().slice(0, 10)} (the problem: ${rule.text.split('.')[0].toLowerCase()})`
+      : `- "${redact(e.subject).slice(0, 100)}" (${new Date(e.at || 0).toISOString().slice(0, 10)}): "${redact(e.quote)}" (${redact(e.why)})`)),
+    '',
+    '## Acceptance criteria',
+    `- A unit test renders this generator's email from a made-up fixture that reproduces the problem and fails before the fix. Never copy real reader names, addresses or words into the repo (it is public).`,
+    '- Check the other owner-email generators for the same problem and fix them too (CLAUDE.md rule 21).',
+    '- The daily inbox reviewer re-reads every email; if this problem shows up again after the card is Done it files a new card naming this one.',
+  ].join('\n');
+  return { title, notes, conditionKey: group.key };
+}
+
+// ── Unanswered mail ─────────────────────────────────────────────────────────
+
+// Only mail that looks like Broadway Scorecard or theater business is ever sent to the models;
+// the rest of the owner's personal mail stays out of the review.
+const BUSINESS_HINTS = /scorecard|broadway|west end|theat(?:er|re)|review|critic|show|press|formspree|feedback|newsletter sponsor|partnership|advertis/i;
+const NEWSLETTER_HINTS = /unsubscribe|view (?:this email )?in (?:your )?browser|newsletter|no-?reply|noreply|notifications?@|digest/i;
+
+/**
+ * Inbox threads that may need the owner's reply. threads: [{id, from, subject, snippet, lastAt,
+ * ownerReplied, automated, hasDraft}]. Cheap first pass; the panel confirms. PURE.
+ */
+function unansweredCandidates(threads, { nowMs = Date.now(), minAgeHours = 24 } = {}) {
+  return threads.filter((t) => !t.ownerReplied && !t.automated
+    && nowMs - (t.lastAt || 0) >= minAgeHours * 3600e3
+    && !NEWSLETTER_HINTS.test(`${t.from} ${t.snippet || ''}`.slice(0, 400))
+    && BUSINESS_HINTS.test(`${t.from} ${t.subject} ${t.snippet || ''}`));
+}
+
+function buildNeedsReplyPrompt(t) {
+  return [
+    'Tom runs Broadway Scorecard (a theater review site) alone. Below is an email in his inbox he has not answered.',
+    'Does it come from a real person (a reader, critic, press, partner, volunteer or business contact) about Broadway Scorecard or his theater work, and expect a reply from him?',
+    'Newsletters, receipts, marketing, automated notices and personal errands are "no".',
+    `From: ${t.from}`,
+    `Subject: ${t.subject}`,
+    String(t.snippet || '').slice(0, 1500),
+    'Answer with one word: yes or no.',
+  ].join('\n');
+}
+
+const parseYesNo = (s) => { const m = /\b(yes|no)\b/i.exec(String(s || '')); return m ? m[1].toLowerCase() : null; };
+
+// ── The owner's note ────────────────────────────────────────────────────────
+
+/**
+ * The owner's daily note (owner, Dec 14 2026: he wants it every day, to see the checking happen).
+ * checked: {emails, drafts}; found: [plain lines about what was caught today]; fixed: [lines];
+ * waiting: [{url, from, subject, age}]; drafts: [{url, to}]. PURE.
+ */
+function ownerNote({ checked = { emails: 0, drafts: 0 }, found = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [] }) {
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const head = [];
+  if (fixed.length) head.push(`${n(fixed.length, 'fix', 'fixes')} live`);
+  if (found.length) head.push(`${n(found.length, 'new problem', 'new problems')} being fixed`);
+  if (waiting.length) head.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
+  // "All clear" only when every email was judged: a quiet note must never hide a check that failed.
+  if (unjudged) head.push(`${n(unjudged, 'email', 'emails')} not checked`);
+  const subject = `Inbox check: ${head.length ? head.join(', ') : 'all clear'}`;
+  const needs = [];
+  if (waiting.length) needs.push('the replies below');
+  if (drafts.length) needs.push(`${n(drafts.length, 'draft', 'drafts')} to look over and send`);
+  const lines = [];
+  lines.push(`<p style="margin:0 0 14px">I read ${n(checked.emails, 'automated email', 'automated emails')} and ${n(checked.drafts, 'reply draft', 'reply drafts')} from the last day. ${head.length ? '' : 'Nothing needed fixing. '}${needs.length ? `Waiting on you: ${needs.join(' and ')}.` : 'Nothing needs you.'}</p>`);
+  if (unjudged) lines.push(`<p style="margin:0 0 14px">The reviewers could not judge ${n(unjudged, 'email', 'emails')} today (a model was down or the spending cap was hit), so they were skipped.</p>`);
+  if (capped.length) lines.push(`<p style="margin:0 0 14px">There were more ${capped.join(' and ')} than one run reads, so some waited for tomorrow.</p>`);
+  const list = (title, items, render) => {
+    if (!items.length) return;
+    lines.push(`<p style="margin:14px 0 6px"><b>${title}</b></p><ul style="margin:0;padding-left:18px">`);
+    for (const it of items) lines.push(`<li style="margin:0 0 6px">${render(it)}</li>`);
+    lines.push('</ul>');
+  };
+  list('Fixes finished since yesterday', fixed, esc);
+  list('Caught today, fix on the way', found, esc);
+  list('Waiting on your reply', waiting, (w) => `<a href="${esc(w.url)}">${esc(w.from)}: ${esc(w.subject)}</a> (${esc(w.age)})`);
+  list('Reply drafts ready for you to send', drafts, (d) => `<a href="${esc(d.url)}">${esc(d.to)}</a>`);
+  const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#111;max-width:560px">${lines.join('\n')}</div>`;
+  return { subject, html };
+}
+
+/** Plain line for a root cause caught today ("Morning digest: internal jargon or card numbers"). PURE. */
+function foundLine(group) {
+  const what = {
+    'jargon': 'internal jargon or card numbers',
+    'ai-tone': 'reads like AI copy',
+    'number-no-context': 'numbers with no context',
+    'false-precision': 'estimates shown as exact figures',
+    'prose-wall': 'figures buried in paragraphs',
+    'redundant': 'repeats another email',
+    'stale-or-wrong': 'a fact the live data contradicts',
+    'misleading-alarm': 'flags a normal pattern as a problem',
+    'dead-end': 'points to an attachment instead of saying it',
+    'asks-owner-wrongly': 'asks you something automation decides',
+    'reader-voice': 'reply drafts not in your voice',
+  }[group.rule] || group.rule;
+  return `${group.generator.label}: ${what}`;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+/** Plain one-line description of a fixed root cause for the owner (no ids, no paths). PURE. */
+function fixedLine(title) {
+  const m = /^Owner emails: fix "([\w-]+)" in (.+)$/.exec(String(title || ''));
+  if (!m) return String(title || '').replace(/\bBRO-\d+\b/g, '').trim();
+  const what = {
+    'jargon': 'no more internal jargon or card numbers',
+    'ai-tone': 'reads in your voice now (no AI phrasing)',
+    'number-no-context': 'numbers now come with what they mean',
+    'false-precision': 'estimates now shown as ranges',
+    'prose-wall': 'figures now in a table or list',
+    'redundant': 'no longer repeats another email',
+    'stale-or-wrong': 'now checked against live data before sending',
+    'misleading-alarm': 'no longer flags normal patterns as problems',
+    'dead-end': 'says it in the email instead of pointing to an attachment',
+    'asks-owner-wrongly': 'stopped asking you things automation decides',
+    'reader-voice': 'drafts now sound like you',
+  }[m[1]] || m[1];
+  return `${m[2]}: ${what}`;
+}
+
+module.exports = {
+  KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
+  OWN_NOTE, cardsForKey, filingDecision,
+  generatorFor, isAutomated, visibleText, ownWords, deterministicChecks,
+  scoreClaims, checkScoreClaims, checkDecisionFacts,
+  buildPanelPrompt, parsePanelAnswer, mergePanel,
+  conditionKey, groupRootCauses, cardFor, redact,
+  unansweredCandidates, buildNeedsReplyPrompt, parseYesNo,
+  ownerNote, fixedLine, foundLine,
+};

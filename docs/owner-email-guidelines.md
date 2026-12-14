@@ -43,9 +43,39 @@ otherwise. They are guidelines; nothing blocks a send. BRO-6285.
    what is needed from the owner (usually nothing). Numbers only when they change a decision.
 
 7. **Write the way the owner writes.** Follow the owner's anti-slop rules (installed in every cloud
-   session as `~/.claude/anti-slop-rules.md`). In short: no em dashes, no "not X, but Y" or "it's not
+   session as `~/.claude/anti-slop-rules.md`). In short: no "not X, but Y" or "it's not
    just A, it's B" constructions, no hollow intensifiers, no praise or greeting openers, direct
-   sentences of varied length, and sign off with just a name or nothing.
+   sentences of varied length, and sign off with just a name or nothing. Em dashes are fine in
+   emails to the owner himself (owner, Dec 14 2026); never in anything sent in his name to readers.
+
+8. **Every number comes with what it means.** A count, percentage or total needs its comparison
+   ("up 12% on last week") or its meaning in the same sentence. A bucket count ("9 cards stuck")
+   says what is in it, in the email itself. Plurals agree ("1 day", not "1 days").
+
+9. **Estimates are ranges, said plainly.** Rough figures are rounded or shown as a range with the
+   word "about" or "estimate" ("roughly 5 to 10 cents on the dollar"), never "$196.0M" or
+   "7 cents (high confidence)".
+
+10. **Visuals over prose.** Repeated figures (shows, weeks, sources) go in a small table, chart or
+    short list, not paragraphs.
+
+11. **Nothing redundant, nothing stale.** Never send the same numbers or message in two emails, and
+    never state a fact the live data contradicts (a decision already answered, a score that moved).
+    Read the live source at send time.
+
+12. **Never a dead end.** "See the attached report" is not an answer. Say the thing in the email; a
+    link or attachment is extra detail.
+
+13. **Normal is not news.** Show pages spike at opening night and fall off after it; a quiet week
+    with no openings is quiet. Flag only what is unusual for that pattern, and say whether anything
+    needs doing.
+
+14. **Don't ask what automation decides.** Review disputes are settled by a model vote, never by the
+    owner (Dec 13 2026). Don't put them, or anything else a standing rule hands to automation, in
+    front of him.
+
+The daily inbox reviewer (`scripts/inbox-review.js`, BRO-9308) reads every automated email and
+draft against these rules and files a fix card for the script behind each problem.
 
 ## Bad example
 
