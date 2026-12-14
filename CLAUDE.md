@@ -125,7 +125,7 @@ See `memory/email-broadcast-rules.md` for full history.
 - **NEVER send to any Resend audience with >5 real contacts for testing**
 
 ### 18. Review BEFORE editing shared infrastructure
-Dispatch layer, spend guards/circuit breakers, concurrency + push primitives, the review gates, `.github/workflows/**`, `~/.claude/hooks/**`: run `/second-opinion` (`/plan-review` if structural) FIRST, then `node scripts/lib/review-gate.mjs --query=record-plan --reviewer=X --result=pass --session-id=$CLAUDE_CODE_SESSION_ID`. `infra-plan-review-gate.sh` blocks the first edit without it; a fail stands until a revised pass with `--note="<what changed>"`. Scope: `infra-review-scope.js`.
+Dispatch layer, spend guards/circuit breakers, concurrency + push primitives, the review gates, `.github/workflows/**`, `~/.claude/hooks/**`: run `/second-opinion` (`/plan-review` if structural) FIRST, then record it (`review-gate.mjs --query=record-plan`). `infra-plan-review-gate.sh` blocks the first edit without it; a fail stands until a revised pass with `--note="<what changed>"`. Scope: `infra-review-scope.js`. Workflow rules (not auto-loaded): `.github/workflows/CLAUDE.md`.
 
 ### 19. New blocking CI gates land advisory first (BRO-2123)
 New `--strict`/`--gate` test.yml steps: `continue-on-error: true` (or own baseline, or `# gate-arm-ok: <proof>`), blocking later. `audit-new-gate-arming.js` enforces; `memory/feedback_new_gates_land_advisory.md`.
