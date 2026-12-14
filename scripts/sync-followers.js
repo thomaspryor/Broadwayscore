@@ -83,6 +83,32 @@ function fetchJSON(url, headers) {
   });
 }
 
+const { certainEmailFix, isFakeEmail } = require('../src/lib/email-typo');
+
+/**
+ * BRO-9313: fix certain typos (gmail.con -> gmail.com) so the reader gets their
+ * email, and drop test or fake addresses that bounce every send. Mutates the
+ * set; returns the lowercased originals that left it, so the Resend sync can
+ * delete those contacts (it otherwise never touches an existing one).
+ */
+function cleanSubscriberSet(set, label) {
+  const dropped = new Set();
+  for (const email of Array.from(set)) {
+    const lower = email.toLowerCase();
+    if (isFakeEmail(lower)) {
+      set.delete(email); dropped.add(lower);
+      console.log(`  - ${label}: ${maskEmail(email)} (test or fake address, removed)`);
+      continue;
+    }
+    const fixed = certainEmailFix(lower);
+    if (fixed && fixed !== lower) {
+      set.delete(email); dropped.add(lower); set.add(fixed);
+      console.log(`  ~ ${label}: ${maskEmail(email)} -> ${maskEmail(fixed)} (typo fixed)`);
+    }
+  }
+  return dropped;
+}
+
 function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -351,7 +377,7 @@ async function syncResendAudience(audienceId, label, desiredList, removeSet, res
           `https://api.resend.com/audiences/${audienceId}/contacts/${encodeURIComponent(email)}`,
           {}, { 'Authorization': `Bearer ${resendApiKey}` });
         removed++;
-        console.log(`  - Removed ${maskEmail(email)} from ${label} audience (belongs to other market)`);
+        console.log(`  - Removed ${maskEmail(email)} from ${label} audience (other market, typo or test address)`);
       } catch (err) {
         removeErrors++;
         if (removeErrors <= 3) console.error(`  Error removing ${maskEmail(email)}: ${err.message}`);
@@ -643,6 +669,7 @@ async function main() {
     process.exitCode = 1;
   }
 
+  const generalDropped = cleanSubscriberSet(generalSubscribers, 'subscriber');
   const subscribersList = Array.from(generalSubscribers).filter(e => !isTestEmail(e)).sort();
   if (!DRY_RUN) {
     const subscribersData = {
@@ -665,6 +692,7 @@ async function main() {
   const weToken = process.env.FORMSPREE_WESTEND_SUBSCRIBER_API_KEY || process.env.FORMSPREE_TOKEN;
 
   const weSubscribers = new Set();
+  const weDropped = new Set();
   let weList = [];
 
   if (weFormId && weToken) {
@@ -722,6 +750,7 @@ async function main() {
 
     console.log(`\nWE subscriber results: ${weAdded} subscribed, ${weRemoved} unsubscribed, ${weSubscribers.size} total`);
 
+    for (const e of cleanSubscriberSet(weSubscribers, 'WE subscriber')) weDropped.add(e);
     weList = Array.from(weSubscribers).filter(e => !isTestEmail(e)).sort();
     if (!DRY_RUN) {
       const weData = {
@@ -765,8 +794,13 @@ async function main() {
     const bwSet = new Set(subscribersList.map(e => e.toLowerCase()));
     const weOnly = new Set(weList.map(e => e.toLowerCase()).filter(e => !bwSet.has(e)));
 
-    await syncResendAudience(RESEND_BROADWAY_AUDIENCE_ID, 'Broadway', subscribersList, weOnly, resendApiKey);
-    await syncResendAudience(RESEND_WE_AUDIENCE_ID, 'West End', weList, null, resendApiKey);
+    // Typo'd and fake originals leave the audiences too (BRO-9313); the corrected
+    // address is added as a new contact by the same call.
+    const bwRemove = new Set([...weOnly, ...generalDropped].filter(e => !bwSet.has(e)));
+    const weListSet = new Set(weList.map(e => e.toLowerCase()));
+    const weRemove = new Set([...weDropped].filter(e => !weListSet.has(e)));
+    await syncResendAudience(RESEND_BROADWAY_AUDIENCE_ID, 'Broadway', subscribersList, bwRemove, resendApiKey);
+    await syncResendAudience(RESEND_WE_AUDIENCE_ID, 'West End', weList, weRemove.size ? weRemove : null, resendApiKey);
   } else if (!resendApiKey) {
     console.log('\n  Skipping Resend sync (no RESEND_API_KEY)');
   }
@@ -782,4 +816,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { syncResendAudience, isTestEmail, fetchAllSubmissions, nextSyncWatermark, SYNC_WATERMARK_OVERLAP_MS };
+module.exports = { syncResendAudience, cleanSubscriberSet, isTestEmail, fetchAllSubmissions, nextSyncWatermark, SYNC_WATERMARK_OVERLAP_MS };
