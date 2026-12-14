@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "showId": "a-view-from-the-bridge-off-broadway-2026",
+  "night": "2026-12-13",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-14T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-14T02:30:06.920Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-14T04:55:41.062Z",
+    "lastOkSampleAt": "2026-12-14T04:55:41.062Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-14T04:00:27.873Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-14T05:00:33.487Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-49163023570",
+    "stoodDownSeenAt": "2026-12-14T05:00:33.588Z",
+    "checks": [
+      {
+        "at": "2026-12-14T05:00:33.588Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-49163023570 holds a-view-from-the-bridge-off-broadway-2026 2026-12-13",
+        "holder": "gha-49163023570"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-14T05:00:35.326Z",
+    "files": [
+      {
+        "file": "around-the-town-chicago--unknown.json",
+        "outletId": "around-the-town-chicago",
+        "outlet": "Around the Town Chicago",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-08T00:11:58.460Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "broadwayworld--louise-penn.json",
+        "outletId": "broadwayworld",
+        "outlet": "BroadwayWorld",
+        "critic": "Louise Penn",
+        "firstSeenAt": "2026-04-05T12:35:25-04:00",
+        "scoredAt": "2026-08-21T07:02:39.792Z",
+        "publishDate": "2024-06-05",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "chicago-reader--unknown.json",
+        "outletId": "chicago-reader",
+        "outlet": "Chicago Reader",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-11T04:05:32.255Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "financialtimes--sarah-hemming.json",
+        "outletId": "financialtimes",
+        "outlet": "Financial Times",
+        "critic": "Sarah Hemming",
+        "firstSeenAt": "2026-04-05T12:35:25-04:00",
+        "scoredAt": "2026-08-21T07:02:50.164Z",
+        "publishDate": "2024-06-05",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "independent--tim-bano.json",
+        "outletId": "independent",
+        "outlet": "The Independent",
+        "critic": "Tim Bano",
+        "firstSeenAt": "2026-04-05T12:35:25-04:00",
+        "scoredAt": "2026-08-21T07:02:55.859Z",
+        "publishDate": "2024-06-05",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "mail-on-sunday--robert-gore-langton.json",
+        "outletId": "mail-on-sunday",
+        "outlet": "The Mail on Sunday",
+        "critic": "Robert Gore-Langton",
+        "firstSeenAt": "2026-04-05T12:35:25-04:00",
+        "scoredAt": "2026-08-21T07:02:45.058Z",
+        "publishDate": "2024-06-09",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "sunday-times--dominic-maxwell.json",
+        "outletId": "sunday-times",
+        "outlet": "The Sunday Times",
+        "critic": "Dominic Maxwell",
+        "firstSeenAt": "2026-04-05T12:35:25-04:00",
+        "scoredAt": "2026-08-21T07:03:06.144Z",
+        "publishDate": "2024-06-09",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "telegraph--dominic-cavendish.json",
+        "outletId": "telegraph",
+        "outlet": "The Telegraph",
+        "critic": "Dominic Cavendish",
+        "firstSeenAt": "2026-04-05T12:35:25-04:00",
+        "scoredAt": "2026-08-21T07:03:01.115Z",
+        "publishDate": "2024-06-04",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "theater-mirror--unknown.json",
+        "outletId": "theater-mirror",
+        "outlet": "The Theater Mirror",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-14T01:10:47.516Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-12",
+        "url": "theatermirror.net/gamm-theatres-a-view-from-the-bridge-is-mostly-sunny-partly-cloudy",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
