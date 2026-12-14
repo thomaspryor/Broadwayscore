@@ -1,0 +1,156 @@
+{
+  "issueNumber": "bro-9304",
+  "planId": "17f53cfc-f7b4-4d48-9add-5ea5b86dcf5a",
+  "status": "pending",
+  "createdAt": "2026-12-14T14:09:57.765Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9304: clear 21 shows that carry another production's art (same-title productions 3+ years apart sharing one image); the verified image pipeline may refill. Source URLs rejected. (part 2 of 2)",
+    "steps": [
+      "images cleared + source rejected"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-children-west-end-2016",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/the-children-west-end-2016/thumbnail.jpg",
+          "poster": "/images/shows/the-children-west-end-2016/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "the-children-west-end-2016: poster/thumbnail cleared, other production's art: 2026 Lyric Hammersmith art (Meera Syal) on the 2016 Royal Court run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-children-west-end-2016",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://lyric.co.uk/wp-content/uploads/2026/05/TheChildren_webpage_reviews-1.jpg",
+          "google-images:https://www.facebook.com/LyricHammersmith/posts/announcement-the-children-by-lucy-kirkwooddirected-by-rachel-oriordan-starring-d/1385483113625554/"
+        ],
+        "description": "the-children-west-end-2016: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-misanthrope-1975",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/the-misanthrope-1975/thumbnail.jpg",
+          "poster": "/images/shows/the-misanthrope-1975/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "the-misanthrope-1975: poster/thumbnail cleared, other production's art: 1983 Circle in the Square art (sourced from our own site page) (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-misanthrope-1975",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "google-images:https://broadwayscorecard.com/show/the-misanthrope-west-end"
+        ],
+        "description": "the-misanthrope-1975: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "women-on-the-verge-of-a-nervous-breakdown-2010",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/women-on-the-verge-of-a-nervous-breakdown-2010/thumbnail.jpg",
+          "poster": "/images/shows/women-on-the-verge-of-a-nervous-breakdown-2010/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "women-on-the-verge-of-a-nervous-breakdown-2010: poster/thumbnail cleared, other production's art: 2015 Playhouse (London) art on the 2010 Belasco run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mornings-at-seven-1980",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/mornings-at-seven-1980/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "mornings-at-seven-1980: poster/thumbnail cleared, other production's art: 2002 Lyceum revival art (Wikipedia page) on the 1980 run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mornings-at-seven-1980",
+        "field": "rejectedImageUrls",
+        "oldValue": [
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/medium_1634221412-mornings2.jpg",
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/preview_1634221412-mornings2.jpg",
+          "google-images:https://www.broadway.com/shows/mornings-at-seven/"
+        ],
+        "newValue": [
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/medium_1634221412-mornings2.jpg",
+          "https://d4ov6iqsvotvt.cloudfront.net/uploads/show/poster_image/6877/preview_1634221412-mornings2.jpg",
+          "google-images:https://www.broadway.com/shows/mornings-at-seven/",
+          "google-images:https://en.wikipedia.org/wiki/Morning%27s_at_Seven"
+        ],
+        "description": "mornings-at-seven-1980: never re-take this art source (BRO-9304)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stand-up-if-youre-here-tonight-off-west-end-2027",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/stand-up-if-youre-here-tonight-off-west-end-2027/thumbnail.jpg",
+          "poster": "/images/shows/stand-up-if-youre-here-tonight-off-west-end-2027/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "stand-up-if-youre-here-tonight-off-west-end-2027: poster/thumbnail cleared, other production's art: 2022 Chicago (American Blues Theater) key art on the 2027 King's Head run (BRO-9304 cross-production audit)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stand-up-if-youre-here-tonight-off-west-end-2027",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://americanbluestheater.com/wp-content/uploads/2022/02/Stand-Up-If-Key-Art-Final-R1V1_600x600-Square-1.jpg"
+        ],
+        "description": "stand-up-if-youre-here-tonight-off-west-end-2027: never re-take this art source (BRO-9304)"
+      }
+    ]
+  }
+}
