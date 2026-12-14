@@ -40,6 +40,7 @@ describe('cost log read and wiring (review fixes)', () => {
     const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
     assert.ok((src.match(/monthlyRunsLeft\(/g) || []).length >= 2, 'cap checked at start and in the loop');
     assert.match(src, /flushCostLog\(\);\n\s*\/\/ Rate limit between shows/, 'log flushed inside the per-show loop');
+    assert.match(src, /for \(const slug of targetSlugs\) \{\n\s*flushCostLog\(\);/, 'flushed at loop start too, so rows before a continue are written');
     assert.doesNotMatch(src, /catch \(e\) \{ \/\* first run \*\/ \}/, 'no silent cost-log read');
   });
 });
@@ -64,6 +65,14 @@ describe('codex research merge and rotation', () => {
       ['x', 'money-codex-research', 'https://codex.example/b'],
       ['x', 'money-codex-research', 'https://codex.example/b'],
     ]);
+  });
+  it('treats a deep-research row with no detectedBy as another detector row', () => {
+    const ex = { model: 'o4-mini-deep-research', confidence: 'high', capitalization: 9e6 };
+    const m = codex.mergeCodexRow(ex, row);
+    assert.equal(m.capitalization, 9e6);
+    assert.equal(m.confidence, 'high');
+    assert.equal(m.detectedBy, undefined);
+    assert.equal(m.moneyClaims.length, 2);
   });
   it('takes the codex row over its own earlier row', () => {
     assert.equal(codex.mergeCodexRow(undefined, row).moneyClaims.length, 2);

@@ -95,6 +95,8 @@ function main(argv = process.argv.slice(2)) {
   }
   const staleArg = argv.find(a => a.startsWith('--stale-days='));
   const staleDays = staleArg ? Number(staleArg.split('=')[1]) : STALE_DAYS;
+  if (!Number.isFinite(staleDays) || staleDays < 0) { console.error(`bad --stale-days: ${staleArg}`); return 2; }
+  problems.length = 0;
   const showsRaw = readJson(dataFile('shows.json'), null);
   if (!showsRaw) { console.error('shows.json not found (run scripts/setup-local-data.sh)'); return 2; }
   const shows = showsRaw.shows || showsRaw;

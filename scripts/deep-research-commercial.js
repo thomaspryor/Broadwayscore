@@ -799,6 +799,7 @@ async function main() {
   if (!progress.startedAt) progress.startedAt = new Date().toISOString();
 
   for (const slug of targetSlugs) {
+    flushCostLog(); // also catches the previous show's rows when it left the loop body early with `continue`
     // Skip if already completed in this batch
     if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && progress.completed.includes(slug)) {
       console.log(`  ${slug} — already completed this batch`);
