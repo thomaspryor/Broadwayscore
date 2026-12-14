@@ -124,14 +124,16 @@ for (const s of skipped) {
   console.log(`  ${s.a} (${s.countA}) ~ ${s.b} (${s.countB}) — ${s.reason} [outlets: ${s.sharedOutlets.join(', ')}]`);
 }
 
+// BRO-8217: no early exit when the filename pass finds nothing. That exit made the
+// reviews.json split pass below unreachable in the normal week, so 'merge' pairs
+// waited for a human (BRO-7222/7855/9034) while the daily live gate went red.
 if (autoFixes.length === 0) {
-  console.log('\nNo new critic typos detected. All clean!');
-  process.exit(0);
-}
-
-console.log('\n=== AUTO-FIXING ===');
-for (const fix of autoFixes) {
-  console.log(`  ${fix.typo} (${fix.countTypo}) → ${fix.canonical} (${fix.countCanonical}) [outlets: ${fix.sharedOutlets.join(', ')}] (${fix.reason})`);
+  console.log('\nNo new filename-pair critic typos detected.');
+} else {
+  console.log('\n=== AUTO-FIXING ===');
+  for (const fix of autoFixes) {
+    console.log(`  ${fix.typo} (${fix.countTypo}) → ${fix.canonical} (${fix.countCanonical}) [outlets: ${fix.sharedOutlets.join(', ')}] (${fix.reason})`);
+  }
 }
 
 if (flagged.length > 0) {
@@ -176,14 +178,14 @@ for (const fix of autoFixes) {
 // aliases them (displayCriticName applies them at the next rebuild). Skipped when
 // core data is not on this machine.
 try {
-  const { buildPages, findSplitPairs, loadDistinct } = require('./audit-critic-splits');
+  const { buildPages, findSplitPairs, loadDistinct, recordMergeAliases } = require('./audit-critic-splits');
   const rpath = path.join(__dirname, '..', 'data', 'reviews.json');
   if (fs.existsSync(rpath)) {
     const pairs = findSplitPairs(buildPages(JSON.parse(fs.readFileSync(rpath, 'utf8')).reviews || []), { distinct: loadDistinct() });
-    let extra = 0;
-    for (const m of pairs.filter(x => x.verdict === 'merge')) {
-      if (recordAlias(autoAliases.aliases, m.canonical.slug, m.variant.slug.replace(/-/g, ' ')).added) extra++;
-    }
+    // BRO-8217: the shared writer records the real byline spellings too (BRO-9034);
+    // this copy used to record only the de-slugged form, which never matches a
+    // punctuated byline ("aubrey d'arminio").
+    const extra = recordMergeAliases(autoAliases.aliases, pairs);
     added += extra;
     console.log(`reviews.json split audit: ${extra} alias(es) added, ${pairs.filter(x => x.verdict === 'review').length} pair(s) need a human`);
   }

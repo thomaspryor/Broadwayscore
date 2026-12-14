@@ -60,7 +60,7 @@ function buildPages(reviews) {
  * pair after the live gate failed; recognise the shape up front instead.
  */
 function jointParts(name) {
-  const parts = String(name).split(/\s*(?:,|&|\/|\band\b|\+)\s*/i).map(s => s.trim()).filter(Boolean);
+  const parts = rawJointParts(name);
   return parts.length >= 2 && parts.every(s => foldTokens(s).length >= 2) ? parts.map(s => foldTokens(s).join(' ')) : null;
 }
 /**
@@ -69,12 +69,41 @@ function jointParts(name) {
  * "Rick Mauch and Photo by ..." or "Leslie Katz, Bay City News" have an unknown part and
  * stay reported.
  */
-function isJointOf(joint, other, known) {
+function isJointOf(joint, other, known, outletSlugs = new Set()) {
   const names = new Set([...other.spell.keys()].map(n => foldTokens(n).join(' ')));
   return [...joint.spell.keys()].some(n => {
     const parts = jointParts(n);
-    return parts && parts.every(x => known.has(x)) && parts.some(x => names.has(x));
+    if (!parts) return false;
+    if (parts.every(x => known.has(x)) && parts.some(x => names.has(x))) return true;
+    // BRO-8217 v2 (the gate still went red on joint credits, BRO-7855/9034): a combined
+    // credit whose people are a strict subset of this one ("Jane Edwardes, Thomas W
+    // Hodgkinson" vs "David Dougill, Jane Edwardes, Thomas W Hodgkinson") is another
+    // combined credit, never a typo of it.
+    for (const o of other.spell.keys()) {
+      const op = jointParts(o);
+      if (op && op.length < parts.length && op.every(x => parts.includes(x))) return true;
+    }
+    // "Susie Rosenbluth and Sue Weston" vs "Sue Weston": a co-author need not have a page
+    // of their own. Every part must read as a person's name and not be an outlet ("Rick
+    // Mauch and Photo by ..." stays reported). A comma also carries "Name, Outlet" tails
+    // ("Leslie Katz, Bay City News"), so a comma credit needs 3+ names.
+    if (!parts.some(x => names.has(x))) return false;
+    if (/,/.test(n) && parts.length < 3) return false;
+    return rawJointParts(n).every(raw => isPersonShaped(raw) && !outletSlugs.has(criticProfileKey(raw)));
   });
+}
+
+const JOINT_SEP = /\s*(?:,|&|\/|\band\b|\+)\s*/i;
+function rawJointParts(name) {
+  return String(name).split(JOINT_SEP).map(s => s.trim()).filter(Boolean);
+}
+// Words that mark a byline fragment, not a person ("Photo by", "and Friends", "News").
+const NOT_A_NAME = /^(?:by|photo|photos|photography|with|the|of|staff|team|friends|review|reviews|reviewed|written|news|desk|editor|editors|uk|london|nyc)$/i;
+/** 2-4 capitalised tokens ("Jesse David Fox", "Mary-Jane O'Neil", "G. Bruce Smith"). */
+function isPersonShaped(raw) {
+  const toks = String(raw).trim().split(/\s+/);
+  return toks.length >= 2 && toks.length <= 4
+    && toks.every(t => /^\p{Lu}[\p{L}'\u2019.-]*$/u.test(t) && !NOT_A_NAME.test(t.replace(/\.$/, '')));
 }
 
 /** All candidate pairs, bucketed so this stays near-linear. */
@@ -95,6 +124,8 @@ function findSplitPairs(pages, opts = {}) {
   }
   const known = new Set();
   for (const p of pages.values()) for (const n of p.spell.keys()) known.add(foldTokens(n).join(' '));
+  const outletSlugs = new Set();
+  for (const p of pages.values()) for (const o of p.outlets) outletSlugs.add(criticProfileKey(o));
   const seen = new Set();
   const out = [];
   for (const list of buckets.values()) {
@@ -105,7 +136,7 @@ function findSplitPairs(pages, opts = {}) {
       const key = [a.slug, b.slug].sort().join('|');
       if (seen.has(key)) continue;
       seen.add(key);
-      if (isJointOf(a, b, known) || isJointOf(b, a, known)) continue;
+      if (isJointOf(a, b, known, outletSlugs) || isJointOf(b, a, known, outletSlugs)) continue;
       const res = classifyVariantPair(a, b, opts);
       if (res.verdict === 'distinct') continue;
       const [canon, typo] = res.canonical === 'a' ? [a, b] : [b, a];
@@ -130,8 +161,6 @@ function findSplitPairs(pages, opts = {}) {
   }
   // A critic whose name is also an outlet (Carole Di Tosti's own blog) cannot be an alias
   // key: critic-alias-picker.test.mjs forbids outlet-named keys. A human routes those.
-  const outletSlugs = new Set();
-  for (const p of pages.values()) for (const o of p.outlets) outletSlugs.add(criticProfileKey(o));
   for (const o of out) {
     if (o.verdict === 'merge' && outletSlugs.has(o.canonical.slug)) {
       o.verdict = 'review';
@@ -142,14 +171,14 @@ function findSplitPairs(pages, opts = {}) {
 }
 
 /**
- * Write every 'merge' pair into data/auto-critic-aliases.json (the same table the
- * weekly typo detector fills). recordAlias refuses to claim a string another key
- * owns. Returns the number of aliases added.
+ * Record every 'merge' pair into an aliases map ({ canonicalSlug: [forms] }) in place.
+ * The ONE writer of split-pair aliases: applyMerges (--apply, run daily by
+ * check-corpus-drift.yml, BRO-8217) and detect-critic-typos.js (weekly) both call it,
+ * so the two can never record different forms again (BRO-9034 fixed only this copy).
+ * Returns the number of alias strings added.
  */
-function applyMerges(pairs, aliasPath = path.join(ROOT, 'data', 'auto-critic-aliases.json')) {
+function recordMergeAliases(aliases, pairs) {
   const { recordAlias } = require('./lib/critic-alias-picker');
-  const doc = readJson(aliasPath, { aliases: {} });
-  if (!doc.aliases || typeof doc.aliases !== 'object') doc.aliases = {};
   let added = 0;
   for (const p of pairs.filter(x => x.verdict === 'merge')) {
     // normalizeCritic() looks aliases up by the exact lower-cased byline, so a de-slugged
@@ -158,10 +187,22 @@ function applyMerges(pairs, aliasPath = path.join(ROOT, 'data', 'auto-critic-ali
     const spaced = p.variant.slug.replace(/-/g, ' ');
     const forms = new Set([spaced, ...(p.variant.spellings || [p.variant.name]).map(n => String(n).toLowerCase().trim())]);
     for (const form of forms) {
-      const res = recordAlias(doc.aliases, p.canonical.slug, form, { exact: form !== spaced });
+      const res = recordAlias(aliases, p.canonical.slug, form, { exact: form !== spaced });
       if (res.added) added++;
     }
   }
+  return added;
+}
+
+/**
+ * Write every 'merge' pair into data/auto-critic-aliases.json (the same table the
+ * weekly typo detector fills). recordAlias refuses to claim a string another key
+ * owns. Returns the number of aliases added.
+ */
+function applyMerges(pairs, aliasPath = path.join(ROOT, 'data', 'auto-critic-aliases.json')) {
+  const doc = readJson(aliasPath, { aliases: {} });
+  if (!doc.aliases || typeof doc.aliases !== 'object') doc.aliases = {};
+  const added = recordMergeAliases(doc.aliases, pairs);
   if (added) {
     doc._lastUpdated = new Date().toISOString();
     fs.writeFileSync(aliasPath, JSON.stringify(doc, null, 2) + '\n');
@@ -217,4 +258,4 @@ function loadDistinct() {
   return new Set((readJson(DISTINCT, { pairs: [] }).pairs) || []);
 }
 
-module.exports = { jointParts, isJointOf, buildPages, findSplitPairs, applyMerges, loadDistinct, loadBaseline, newSplitPairs };
+module.exports = { jointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, newSplitPairs };

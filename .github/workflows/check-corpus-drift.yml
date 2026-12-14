@@ -156,6 +156,26 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
+      - name: Auto-alias critic byline splits before the live-data check
+        # BRO-8217: the live gate "reviews.json: no NEW critic page split by a byline
+        # spelling variant" went red again and again (BRO-7222/7855/8143/9034); each time a
+        # human ran this same command. The only automatic applier was weekly-integrity's
+        # detect-critic-typos.js (Sundays), whose split pass was also unreachable most weeks.
+        # Writes only 'merge' verdicts (a typo of a known critic); 'review' pairs and joint
+        # bylines stay for a human. The gate counts an alias-resolved pair as fixed
+        # (critic-split-resolution.js), and the next rebuild merges the page on the site.
+        # Non-blocking: a heal failure must not fail a monitoring job, but it must show.
+        continue-on-error: true
+        run: |
+          status=0; timeout 120 node scripts/audit-critic-splits.js --apply || status=$?
+          [ "$status" -ne 0 ] && echo "::warning::critic split auto-alias failed (exit $status); the live split gate may go red. Run: node scripts/audit-critic-splits.js --apply"
+          if git status --porcelain data/auto-critic-aliases.json | grep -q .; then
+            git add data/auto-critic-aliases.json
+            git commit -m "data: Auto-alias critic byline splits (corpus-drift self-heal, BRO-8217) [skip ci]"
+            bash scripts/lib/push-with-retry.sh
+          fi
+          exit "$status"
+
       - name: Auto-heal slug-shaped outlet names before the live-data check
         # BRO-5728: rebuild-all-reviews.js auto-registers outlets offline and,
         # with no review label, capitalizes the id ("Slotkinletter",

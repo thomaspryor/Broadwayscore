@@ -35,3 +35,29 @@ test('slash joint credit is recognised; Anderson / "Jr." names are not split', (
   assert.equal(jointParts('Jason Anderson'), null);
   assert.equal(jointParts('Peter Marks, Jr.'), null);
 });
+
+// BRO-8217 v2: the joint credits that still turned the live gate red after the rule above
+// (BRO-7855 Times combined credits, BRO-9034 "Two Sues on the Aisle"). Real bylines.
+test('a co-author without a page of their own still makes a joint credit (and/& only)', () => {
+  assert.deepEqual(keys([...rv('Sue Weston', 'Jewish Voice', 6), ...rv('Susie Rosenbluth and Sue Weston', 'Jewish Voice')]), []);
+  assert.deepEqual(keys([...rv('Sara Holdren', 'Vulture', 20), ...rv('Sara Holdren and Jesse David Fox', 'Vulture', 2)]), []);
+});
+
+test('a combined credit that is a subset of another combined credit is not a split', () => {
+  const reviews = [...rv('Jane Edwardes', 'Sunday Times', 18), ...rv('Thomas W. Hodgkinson', 'Sunday Times', 4),
+    ...rv('Jane Edwardes, Thomas W Hodgkinson', 'Sunday Times', 2), ...rv('David Dougill, Jane Edwardes, Thomas W Hodgkinson', 'Sunday Times')];
+  assert.deepEqual(keys(reviews), []);
+});
+
+test('three-name comma credit with an unknown co-author is joint; two-part "Name, Outlet" tail is not', () => {
+  assert.deepEqual(keys([...rv('Thomas W. Hodgkinson', 'Sunday Times', 4), ...rv('David Dougill, Jane Edwardes, Thomas W Hodgkinson', 'Sunday Times')]), []);
+  assert.ok(keys([...rv('Leslie Katz', 'Bay City News', 6), ...rv('Leslie Katz, Bay City News', 'Bay City News', 2)]).length > 0);
+});
+
+test('fragments that are not names stay reported for a human', () => {
+  assert.ok(keys([...rv('Libby Purves', 'X', 80), ...rv('Libby Purves and Friends', 'X', 6)]).length > 0, 'one-word part');
+  assert.ok(keys([...rv('Sue Weston', 'X', 6), ...rv('Sue Weston and Susan', 'X')]).length > 0, 'truncated co-author');
+  assert.ok(keys([...rv('Rick Mauch', 'X', 20), ...rv('Rick Mauch and Photo by Matthew Murphy and Evan Zimmerman', 'X')]).length > 0);
+  // a co-author part that is an outlet name is a "Name and Outlet" tail, not a person
+  assert.ok(keys([...rv('Jane Doe', 'Stage Door', 10), ...rv('Jane Doe and Stage Door', 'Stage Door')]).length > 0);
+});
