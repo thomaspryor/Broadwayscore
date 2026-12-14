@@ -1014,6 +1014,20 @@
     "queuedAt": "2026-12-14T22:07:09.377Z"
   },
   {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-14.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T23:29:06.920Z"
+  },
+  {
     "conditionKey": "land:land/bro-9171-money-email",
     "title": "Landing blocked: merged-tree-tests red on land/bro-9171-money-email",
     "description": "land.yml did not land land/bro-9171-money-email: the merged-tree-tests gate went red at ba745e4f5d. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9171-money-email @ ba745e4f5d (origin/land/bro-9171-money-email) → origin/main @ fe9f7be04c [land] train: + land/bro-9346-mtime @ 2a6e1c15b0 (1 commit(s)) [land] attempt 1/3: rebased onto fe9f7be04c, 6 file(s) changed (train: land/bro-9171-money-email + land/bro-9346-mtime) — running checks [land] train: ONE merged-tree re-check for 2 branch(es) (+18 test file(s) changed on main si Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49410360753",
