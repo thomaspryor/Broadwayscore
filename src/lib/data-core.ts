@@ -398,28 +398,29 @@ function notabilitySignalsFor(show: ComputedShow): NotabilitySignals {
  * grid goes stale, so we mix in a capped, high-signal set of OB shows. The rule
  * (auto paths A-D + manual override) lives in src/lib/homepage-notability.ts.
  *
- * Manual homepageInclude picks are always kept (never cut by the cap); score-based
- * picks (Paths C/D) are protected up to `limit`; the remaining slots are filled by auto-qualifying shows ranked by notability.
+ * Manual homepageInclude and Path C picks are always kept (never cut by the cap);
+ * up to maxAcclaimedPicks Path D picks are kept next; the remaining slots are filled by auto-qualifying shows ranked by notability.
  */
 export function getNotableOffBroadwayShows(limit = NOTABILITY_THRESHOLDS.cap): ComputedShow[] {
   const eligible = getOffBroadwayShows()
     .map(show => ({ show, signals: notabilitySignalsFor(show) }))
     .filter(({ signals }) => isHomepageNotable(signals));
 
-  // Protected picks bypass the volume-ranked cap race: manual homepageInclude,
-  // plus score-based picks (Path C acclaimed known-property revivals, Path D any
-  // show at 83+ over 10+ reviews, BRO-9320). Score-based picks rank low on review
-  // volume and would otherwise lose the cap to higher-volume, lower-quality shows,
-  // the burial those paths exist to prevent. Manual picks are never cut; the
-  // score-based ones are themselves capped at `limit` (best score first), so the
-  // grid holds at most limit + manual picks however many raves are running.
+  // Protected picks bypass the volume-ranked cap race. Manual homepageInclude and
+  // Path C (acclaimed known-property revivals) are kept whole, as before: they rank
+  // low on review volume and would otherwise lose the cap to higher-volume,
+  // lower-quality shows. Path D (any show at 83+ over 10+ reviews, owner rule
+  // BRO-9320) is protected too, best score first, capped at its own
+  // maxAcclaimedPicks so it can never push out a Path C revival and grows the grid
+  // by at most that many. Owner priority: a D rave outranks the volume-ranked
+  // (Path A/B) picks.
   const manual = eligible.filter(({ signals }) => signals.homepageInclude);
-  const acclaimed = eligible
-    .filter(({ signals }) => !signals.homepageInclude &&
-      (isAcclaimedKnownPropertyRevival(signals) || isCriticallyAcclaimed(signals)))
+  const pathC = eligible.filter(({ signals }) => !signals.homepageInclude && isAcclaimedKnownPropertyRevival(signals));
+  const pathD = eligible
+    .filter(({ signals }) => !signals.homepageInclude && !isAcclaimedKnownPropertyRevival(signals) && isCriticallyAcclaimed(signals))
     .sort((a, b) => (b.signals.criticScore ?? 0) - (a.signals.criticScore ?? 0))
-    .slice(0, limit);
-  const forced = [...manual, ...acclaimed];
+    .slice(0, NOTABILITY_THRESHOLDS.maxAcclaimedPicks);
+  const forced = [...manual, ...pathC, ...pathD];
   const forcedIds = new Set(forced.map(e => e.show.id));
   const auto = eligible
     .filter(({ show }) => !forcedIds.has(show.id))

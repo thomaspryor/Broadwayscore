@@ -13,6 +13,7 @@ const NOTABILITY_THRESHOLDS = {
   minKnownPropertyScore: 80,
   minAcclaimedReviews: 10,
   minAcclaimedScore: 83,
+  maxAcclaimedPicks: 4,
   cap: 8,
 };
 
