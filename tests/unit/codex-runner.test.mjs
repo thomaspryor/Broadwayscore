@@ -915,7 +915,7 @@ test('daily-runner.js in a cloud session really re-launches itself in its own se
     // stdout opened 'w' like the routine's '>' (offset 0); CODEX_RUN_LOG names the same file on any OS (no /proc on macOS).
     env: { ...process.env, CLAUDE_CODE_REMOTE: 'true', GITHUB_ACTIONS: '', CODEX_RUNNER_DETACHED: '', CODEX_RUNNER_NO_DETACH: '', CODEX_RUN_LOG: log },
   });
-  assert.equal(res.status, 0, res.stderr);
+  assert.equal(res.status, 3, `a child that ended during the startup watch exits 3: ${res.stderr}`);
   const child = JSON.parse(readFileSync(marker, 'utf8'));
   assert.equal(child.detached, '1');
   assert.deepEqual(child.argv, ['--slots', '3', '--limit', '9'], 'the detached run keeps the launch flags');
