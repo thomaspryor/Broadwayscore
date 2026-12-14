@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// email-templates looks shows up by id: an empty fixture keeps this test off live data.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // The shared kit and the badge renderer are where these things are allowed.
@@ -119,16 +121,27 @@ test('poster tiles: a crop fills a 2:3 box; anything else keeps its shape; never
   assert.match(tile, /height:auto/);
 });
 
-test('a crop is tied to the poster it was cut from', async (t) => {
+test('a crop is tied to the poster it was cut from', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const os = await import('node:os');
   const ep = require('./email-poster.js');
   const c = require('./email-components.js');
-  let raw;
-  try { raw = require('../../data/shows.json'); } catch { t.skip('no data/shows.json in this checkout'); return; }
-  const shows = Array.isArray(raw) ? raw : raw.shows;
-  const show = shows.find((s) => ep.currentCropAbs(s));
+  // A show built from the committed image folders, not live data: the first
+  // folder whose crop matches one of its own image files.
+  const imgRoot = new URL('../../public/images/shows/', import.meta.url).pathname;
+  let show = null;
+  for (const id of fs.readdirSync(imgRoot)) {
+    const emailDir = path.join(imgRoot, id, 'email');
+    if (!fs.existsSync(emailDir)) continue;
+    for (const f of fs.readdirSync(path.join(imgRoot, id))) {
+      const m = /^(poster|thumbnail|hero)\.(webp|jpe?g|png)$/.exec(f);
+      if (!m) continue;
+      const cand = { id, title: id, images: { [m[1]]: `/images/shows/${id}/${f}` } };
+      if (ep.currentCropAbs(cand)) { show = cand; break; }
+    }
+    if (show) break;
+  }
   assert.ok(show, 'at least one show has a current crop');
   assert.match(c.posterImg(show, { width: 64 }), new RegExp(`/images/shows/${show.id}/email/poster-[0-9a-f]{8}\\.jpg"[^>]*width="64" height="96"`));
   // Same show, different poster bytes: the old crop no longer applies.

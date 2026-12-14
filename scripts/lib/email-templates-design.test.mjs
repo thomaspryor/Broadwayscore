@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// The follow-email header looks shows up by id (headerImageHtml): use an empty
+// fixture so this test never reads live data (live-data-lane).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const t = require('./email-templates.js');
 
 // Every font-size and white-text alpha in a footer block.

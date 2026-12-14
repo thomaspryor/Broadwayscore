@@ -20,13 +20,16 @@ const { emailPosterUrl } = require('./email-poster');
 // can't go in a 2:3 tile as is. Use the show's own poster or 2:3 crop when the
 // show is known; otherwise keep the image's natural shape (BRO-9344 review).
 let showsById = null;
+let showsByIdPath = null;
 function knownShow(showId) {
   if (!showId) return null;
-  if (!showsById) {
+  const { showsJsonPath, readShowsList } = require('./shows-json-path');
+  const p = showsJsonPath();
+  if (!showsById || showsByIdPath !== p) {
     showsById = new Map();
+    showsByIdPath = p;
     try {
-      const raw = require('../../data/shows.json');
-      for (const s of (Array.isArray(raw) ? raw : raw.shows || [])) showsById.set(s.id, s);
+      for (const s of readShowsList(p)) showsById.set(s.id, s);
     } catch (_) { /* no data in this checkout: natural-shape fallback */ }
   }
   return showsById.get(showId) || null;
