@@ -729,6 +729,21 @@
     "queuedAt": "2026-12-14T07:51:29.367Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs",
+    "title": "Live-data test failing: scripts/lib/build-aggregator-truth.live.test.mjs (scripts/lib/build-aggregator-truth.live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"scripts/lib/build-aggregator-truth.live.test.mjs\" in scripts/lib/build-aggregator-truth.live.test.mjs is red against the live corpus.\n\ntest failed",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs",
+    "fields": [],
+    "queuedAt": "2026-12-14T08:10:31.625Z"
+  },
+  {
     "conditionKey": "land:land/codex-bro-9126",
     "title": "Landing blocked: lint-workflows red on land/codex-bro-9126",
     "description": "land.yml did not land land/codex-bro-9126: the lint-workflows gate went red at 69bd8c5b9f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49236531796",
