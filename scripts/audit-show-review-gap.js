@@ -696,6 +696,7 @@ function dropRoundupsOwnedByOtherShows(urls, showId, owners) {
 }
 
 const { namesShorterShowTitle } = require('./lib/names-shorter-show-title');
+const { siblingRunArticleOwner } = require('./lib/sibling-run-article-owner');
 const { titleTokens, titleVariantInfo, venueTokens, labelledSiblings, proofInSegments } = require('./lib/show-title-tokens');
 const { foldDiacritics } = require('./lib/title-match');
 const { titleExtendedInUrl, titleOnlyAsOtherVenue, crossShowDropsOwedHere, vetTimeoutListingCandidates, vetTourCandidatesByPageDate } = require('./lib/gap-census-noise');
@@ -1364,6 +1365,13 @@ async function auditShow(show, opts = {}) {
       // another show's read as aggregator-blind. Only its URLs are skipped.
       (result.otherShowArticles = result.otherShowArticles || []).push({ url: art, ownerShowId: otherOwner.ownerId, owned: otherOwner.owned, total: otherOwner.total });
       console.log(`  ↪  aggregator article belongs to ${otherOwner.ownerId} (${otherOwner.owned}/${otherOwner.total} of its URLs live there): ${art} — skipped for ${show.id}`);
+      continue;
+    }
+    // BRO-7116: a New York roundup for a same-titled Broadway/Off-Broadway show is not a regional or tour staging's.
+    const siblingOwner = siblingRunArticleOwner(show, art, extracted.publishDate, opts.allShows || getAllShowsForShowScore());
+    if (siblingOwner) {
+      (result.otherShowArticles = result.otherShowArticles || []).push({ url: art, ownerShowId: siblingOwner, owned: 0, total: extracted.urls.length, reason: 'same-title-new-york-run' });
+      console.log(`  ↪  New York roundup for the same-titled ${siblingOwner}: ${art} — skipped for ${show.id}`);
       continue;
     }
     for (const u of extracted.urls) {
