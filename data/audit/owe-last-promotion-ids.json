@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T06:02:22.653Z",
+  "generatedAt": "2026-12-14T05:45:59.971Z",
   "promoted": [],
   "rejected": [
     {
@@ -131,12 +131,20 @@
       "reason": "already in shows.json as uncle-vanya-off-west-end-2027 (same house, title words contained, overlapping run (\"Uncle Vanya\" vs \"Uncle Vanya Supporters' Night\"))"
     },
     {
-      "title": "Orlando: A Pornobiography",
+      "title": "Orlando",
       "venue": "New Diorama Theatre",
       "source": "venue-page:new-diorama-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as orlando-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as orlando-off-west-end-2026 (subtitle-variant-of: \"Orlando: A Pornobiography\")"
+    },
+    {
+      "title": "Operation Mincemeat",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as operation-mincemeat-west-end-2024 (london-pool-title-equal (venue \"New Diorama Theatre\" vs \"Fortune Theatre\"))"
     },
     {
       "title": "Noël Coward's Sirocco",
@@ -432,7 +440,7 @@
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as in-pieces-2-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as in-pieces-off-west-end-2027 (london-pool-title-variant-of: \"In Pieces\" (venue \"The Other Palace\" vs \"The Other Palace Main Auditorium\"))"
     },
     {
       "title": "Chickadee",
@@ -467,52 +475,20 @@
       "reason": "already in shows.json as cranford-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Infamous Anne",
+      "title": "King Lear 2",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as infamous-anne-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as king-lear-2-off-west-end-2026 (jaccard=1.00)"
     },
     {
-      "title": "King Lear",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as king-lear-2-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Mortal Wounds at St Mary Magdalene Church",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as mortal-wounds-off-west-end-2026 (same house, title words contained, undated catalog row (\"Mortal Wounds\" vs \"Mortal Wounds at St Mary Magdalene Church\"))"
-    },
-    {
-      "title": "Richard II",
+      "title": "Richard Ii",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as richard-ii-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Sapling",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as sapling-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Solace of Pilgrims at St Mary Magdalene Church",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-03-14))"
     },
     {
       "title": "The Vortex",
@@ -523,12 +499,36 @@
       "reason": "already in shows.json as the-vortex-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "Mortal Wounds",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mortal-wounds-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Sapling",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as sapling-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Infamous Anne",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as infamous-anne-off-west-end-2026 (normalized-equal)"
+    },
+    {
       "title": "A Dickens of a Christmas",
       "venue": "Park Theatre",
       "source": "venue-page:park-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as dickens-christmas-off-west-end-2026 (jaccard=1.00)"
+      "reason": "already in shows.json as dickens-christmas-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Birdcatcher",
@@ -625,14 +625,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as the-quiet-revolution-of-laurent-clerc-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "The Silence and the Noise",
-      "venue": "Park Theatre",
-      "source": "venue-page:park-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as the-silence-and-the-noise-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "The Wedding(s)",
