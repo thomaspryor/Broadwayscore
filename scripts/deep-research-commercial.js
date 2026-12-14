@@ -610,12 +610,15 @@ async function main() {
     }
   }
 
+  // Gap targets are re-researched every GAP_RECHECK_DAYS while a figure is still missing, so the 3-attempt
+  // give-up cap does not apply to them (it had stopped 11 of 11 running shows after cheaper-model tries,
+  // run 49307914677). With --shows, --gaps lifts the cap only for named shows that are gap targets.
+  const gapSlugSet = new Set(GAPS ? missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString()).map(g => g.slug) : []);
   if (SHOW_LIST) {
     targetSlugs = [...new Set(SHOW_LIST.map(toSlug))];
   } else if (GAPS) {
-    const gaps = missingFigureTargets(allShows, commShows, pendingAtStart, new Date().toISOString());
-    console.log(`Missing figures (open/upcoming, no capitalization or weekly cost, not researched in 14 days): ${gaps.length} shows`);
-    targetSlugs = [...new Set([...queuedSlugs, ...gaps.map(g => g.slug)])];
+    console.log(`Missing figures (open/upcoming, no capitalization or weekly cost, not researched in 14 days): ${gapSlugSet.size} shows`);
+    targetSlugs = [...new Set([...queuedSlugs, ...gapSlugSet])];
   } else if (ALL_TBD) {
     // Shows with TBD designation (Broadway only, not maxed out)
     const tbdSlugs = Object.entries(commShows)
@@ -857,7 +860,7 @@ async function main() {
 
     // Check attempt limit (unless --force)
     const existingEntry = commShows[slug];
-    if (!FORCE && !OUT_PATH && existingEntry && (existingEntry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
+    if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && existingEntry && (existingEntry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
       console.log(`  ${slug} — max research attempts (${existingEntry.researchAttempts}) reached, skipping`);
       continue;
     }
