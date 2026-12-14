@@ -106,6 +106,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVIEW_TEXTS_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
         run: |
           HOUR=$(date -u +%H)
           if [ "${{ github.event_name }}" = "schedule" ] && { [ "$HOUR" -lt 4 ] || [ "$HOUR" -gt 7 ]; }; then

@@ -43,6 +43,7 @@ async function hasQueuedFetch() {
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/fetch-all-image-formats.yml/runs?status=queued&per_page=1`, {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return false;
     const j = await res.json();
