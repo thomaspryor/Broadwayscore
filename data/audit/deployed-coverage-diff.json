@@ -1,48 +1,13 @@
 {
-  "generatedAt": "2026-12-14T14:47:04.592Z",
+  "generatedAt": "2026-12-14T15:42:33.402Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 402,
-  "clean": 400,
-  "defective": 2,
-  "byType": {
-    "score-drift": 2
-  },
-  "shows": [
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 84.4 vs local 84.56 (Δ0.16)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 11,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-14T14:46:58.876Z"
-    },
-    {
-      "showId": "matthew-bournes-cinderella-off-west-end-2026",
-      "title": "Matthew Bourne's Cinderella",
-      "openingDate": "2026-12-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 77.48 vs local 76.73 (Δ0.75)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 21,
-      "deployedCount": 21,
-      "firstDefectAt": "2026-12-14T14:46:58.876Z"
-    }
-  ],
+  "clean": 402,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
