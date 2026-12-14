@@ -687,12 +687,14 @@ function botReceiptMode(env = process.env) {
  * the quiet days to pass since the card's NEWEST fix too. -> refusal reason, or null.
  * Detector loaded lazily (recheck-earliest-pass.js pattern): this module is required widely.
  */
+const path = require('path');
+const RECHECK_REPO_ROOT = path.join(__dirname, '..', '..');
 function checkClassFixTooRecent(card, verifyCmd, nowMs) {
   const m = /recurrence-detector\.js\b.*--check-class[= ](\S+)/.exec(String(verifyCmd || ''));
   if (!m || !card) return null;
   const slug = m[1].replace(/^['"]|['"]$/g, '');
   let det;
-  try { det = require(require('path').join(__dirname, '..', 'recurrence-detector.js')); } catch { return null; }
+  try { det = require(path.join(RECHECK_REPO_ROOT, 'scripts/recurrence-detector.js')); } catch { return null; }
   const times = det.fixAttemptTimes({ comments: card.commentRecords || [], state: { type: card.stateType || null }, completedAt: null });
   if (!times.length) return null;
   const landed = times[times.length - 1];
