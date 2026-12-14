@@ -132,7 +132,6 @@ jobs:
           git add data/audit/regional-serp-discovery.json 2>/dev/null || true
           git add data/audit/scraper-spend-ledger.jsonl 2>/dev/null || true
           git add data/audit/regional-outlet-candidates.json data/outlet-registry.json 2>/dev/null || true
-          git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows from the outlet vote (BRO-5043)
           if git diff --staged --quiet; then
             echo "No audit log changes"
           else
@@ -150,6 +149,14 @@ jobs:
           gh workflow run rebuild-reviews.yml -f reason="Post regional SERP discovery"
         env:
           GH_TOKEN: ${{ github.token }}
+
+      # BRO-7521: persist this job's LLM usage rows (the outlet vote, BRO-9306) in data/audit/gemini-usage-ledger.jsonl
+      - name: Commit LLM usage ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: discover-regional-serp-reviews
 
       - name: Notify on failure
         if: failure()
