@@ -4,7 +4,7 @@ const { normalizeSources } = require('./commercial-sources');
 const { foldDiacritics } = require('./title-match');
 const { buildShowTitleVariants } = require('./show-title-variants');
 const { archiveSnapshotFetchUrl } = require('./archive-snapshot-url');
-const { confirmFormD, pageLinksIssuerToShow } = require('./sec-form-d-page');
+const { confirmFormD, pageLinksIssuerToShow, isLinkPageHost } = require('./sec-form-d-page');
 
 
 function pageText(page) {
@@ -200,27 +200,36 @@ function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fe
       // A Form D by a code-named company ("PR Musical LLC") counts once another cited page names that company
       // next to the show (an Equity audition notice, a producer announcement): page evidence for the link too.
       if (!evidence[field] && secUnlinked.length) {
+        let linkCapped = false; // a link page left unread because of the fetch cap: retry only if nothing linked
+        let linkFailed = false; // a link page that could not be read: retry rather than reject
         for (const cand of secUnlinked) {
           for (const other of sources) {
             if (evidence[field] || other.url === cand.source.url) continue;
             let host;
             try { const u = new URL(other.url); if (u.protocol !== 'https:') continue; host = u.hostname.replace(/^www\./, ''); } catch { continue; }
             if (host === 'broadwayscorecard.com' || host.endsWith('.broadwayscorecard.com') || host === 'vertexaisearch.cloud.google.com') continue;
+            if (host === 'sec.gov' || host.endsWith('.sec.gov') || !isLinkPageHost(host)) continue;
             if (!cache.has(other.url)) {
-              if (fetchesUsed >= maxFetches || (budget && budget.exceeded())) { capped = true; continue; }
+              if (fetchesUsed >= maxFetches || (budget && budget.exceeded())) { linkCapped = true; continue; }
               cache.set(other.url, readPage(other.url));
             }
             const linkPage = await cache.get(other.url);
             const said = [linkPage.content, linkPage.live && linkPage.live.content].some((c) => c && pageLinksIssuerToShow(c, cand.formD.issuer, cand.ctx.titleForms));
-            if (!said) continue;
-            const linked = confirmFormD(entry[field], cand.page.content, { ...cand.ctx, linkedCiks: { [cand.formD.cik]: cand.ctx.showId } });
-            const res = linked.found ? linked : (cand.page.live && cand.page.live.content ? confirmFormD(entry[field], cand.page.live.content, { ...cand.ctx, linkedCiks: { [cand.formD.cik]: cand.ctx.showId } }) : linked);
+            if (!said) { if (linkPage.failed) linkFailed = true; continue; }
+            const linkCtx = { ...cand.ctx, linkedCiks: { [cand.formD.cik]: cand.ctx.showId } };
+            const linked = confirmFormD(entry[field], cand.page.content, linkCtx);
+            const res = linked.found ? linked : (cand.page.live && cand.page.live.content ? confirmFormD(entry[field], cand.page.live.content, linkCtx) : linked);
             if (res.found) {
               const linkVia = linked.found ? cand.page.via : undefined;
               evidence[field] = { found: true, quote: res.quote, secIssuer: res.issuer, cik: res.cik, linkedBy: 'page', linkSource: other.url, source: cand.source, ...(linkVia ? { verifiedVia: linkVia, archiveUrl: cand.page.archiveUrl } : {}) };
               sawFetchFailure = false;
+              fieldCapped = false;
             }
           }
+        }
+        if (!evidence[field]) {
+          if (linkCapped) fieldCapped = true;
+          if (linkFailed) sawFetchFailure = true;
         }
       }
       if (fieldCapped) capped = true;
