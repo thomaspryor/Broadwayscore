@@ -93,13 +93,13 @@ async function automatedEmails(token) {
  */
 async function readerDrafts(token, ownerAddrs) {
   const r = await gget(token, `${API}/drafts?maxResults=40`);
-  if (r.nextPageToken) stats.capped.push('reply drafts');
+  let sawOld = false;
   const out = [];
   for (const d of r.drafts || []) {
     const full = await gget(token, `${API}/drafts/${d.id}?format=full`);
     const m = full.message || {};
     const at = Number(m.internalDate || 0);
-    if (Date.now() - at > 7 * 86400e3) continue; // old drafts are not news
+    if (Date.now() - at > 7 * 86400e3) { sawOld = true; continue; } // old drafts are not news
     const addrs = header(m, 'To').split(',').map((x) => x.replace(/^.*<|>.*$/g, '').trim().toLowerCase()).filter(Boolean);
     if (!addrs.length || addrs.some((a) => ownerAddrs.has(a) || /@broadwayscorecard\.com$/.test(a))) continue;
     let threaded = null;
@@ -114,6 +114,8 @@ async function readerDrafts(token, ownerAddrs) {
     if (!siteThread && !/scorecard/i.test(R.ownWords(body))) continue;
     out.push({ id: d.id, threadId: m.threadId, subject: header(m, 'Subject'), body, at, kind: 'reader-draft', to: addrs[0], threaded });
   }
+  // Capped only if more drafts exist and none of the 40 read was old (else the rest are older still).
+  if (r.nextPageToken && !sawOld) stats.capped.push('reply drafts');
   return out;
 }
 
@@ -182,8 +184,15 @@ async function review(emails, { facts, panel }) {
     '- Review disputes are settled by a model vote, never by the owner.',
     '- Em dashes are fine in emails to Tom (his own rule); never flag them there.',
   ].filter(Boolean).join('\n');
-  const reviewed = [];
-  for (const [i, email] of emails.entries()) {
+  // Six emails at a time: one at a time took over 20 minutes for 50 emails (first sealed run, Dec 14).
+  // The pool starts them in order, so reply drafts (listed first) are still judged before the spend cap bites.
+  const reviewed = new Array(emails.length);
+  let next = 0;
+  const worker = async () => { for (let i = next++; i < emails.length; i = next++) reviewed[i] = await judge(emails[i], i); };
+  await Promise.all(Array.from({ length: Math.min(6, emails.length) }, worker));
+  return reviewed;
+
+  async function judge(email, i) {
     const generator = R.generatorFor(email);
     const det = [
       ...R.deterministicChecks(email),
@@ -200,9 +209,8 @@ async function review(emails, { facts, panel }) {
     }
     const seen = new Set(det.map((f) => f.rule));
     const findings = [...det, ...pan.filter((f) => !seen.has(f.rule))];
-    reviewed.push({ email, generator, findings });
+    return { email, generator, findings };
   }
-  return reviewed;
 }
 
 async function needsReply(threads, panel) {

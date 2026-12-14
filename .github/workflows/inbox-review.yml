@@ -52,7 +52,7 @@ jobs:
   review:
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run') || vars.INBOX_REVIEW_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -85,7 +85,7 @@ jobs:
             ARGS=("--hours=$HOURS")
           fi
           status=0
-          timeout 1200 node scripts/inbox-review.js "${ARGS[@]}" || status=$?
+          timeout 2400 node scripts/inbox-review.js "${ARGS[@]}" || status=$?
           if [ "$status" -ne 0 ]; then echo "::error::inbox review failed (exit $status)"; exit 1; fi
 
       - name: Notify on failure
