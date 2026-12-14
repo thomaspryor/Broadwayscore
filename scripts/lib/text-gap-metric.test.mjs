@@ -9,6 +9,17 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Hermetic (BRO-9329): scanCorpus now asks review-guards (shows.json) and the published index
+// (reviews.json); point both at fixtures so a bot data commit cannot change these results.
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
+{
+  const fsx = require('fs'); const osx = require('os'); const px = require('path');
+  const pubDir = fsx.mkdtempSync(px.join(osx.tmpdir(), 'published-fixture-'));
+  process.env.PUBLISHED_REVIEWS_JSON = px.join(pubDir, 'reviews.json');
+  fsx.writeFileSync(process.env.PUBLISHED_REVIEWS_JSON, JSON.stringify({ reviews: [] }));
+  process.on('exit', () => fsx.rmSync(pubDir, { recursive: true, force: true }));
+}
 const { scanCorpus, buildMetric, indexFailedFetches, INCOMPLETE_REASON_ENUM } = require('./text-gap-metric.js');
 
 const NOW = Date.parse('2026-11-08T00:00:00Z');
