@@ -10,7 +10,7 @@ const { auditSeason } = require('../audit-we-historical-season.js');
 test('parseTheatricaliaDates reads ranges, open runs and single dates', () => {
   assert.deepEqual(ref.parseTheatricaliaDates('15th November 2016 – 11th February 2017'), { start: '2016-11-15', end: '2017-02-11', open: false });
   assert.deepEqual(ref.parseTheatricaliaDates('2nd October – 30th December 2017'), { start: '2017-10-02', end: '2017-12-30', open: false });
-  assert.deepEqual(ref.parseTheatricaliaDates('23rd April – July 2013'), { start: '2013-04-23', end: '2013-07-31', open: false });
+  assert.deepEqual(ref.parseTheatricaliaDates('23rd April – July 2013'), { start: '2013-04-23', end: null, open: false });
   assert.deepEqual(ref.parseTheatricaliaDates('1st – 20th June 2015'), { start: '2015-06-01', end: '2015-06-20', open: false });
   assert.deepEqual(ref.parseTheatricaliaDates('started 19th March 2014'), { start: '2014-03-19', end: null, open: true });
   assert.deepEqual(ref.parseTheatricaliaDates('3rd December 2017'), { start: '2017-12-03', end: '2017-12-03', open: false });

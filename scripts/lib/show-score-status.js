@@ -25,9 +25,8 @@ function parseShortDate(text) {
   if (month === undefined) return null;
   const currentYear = new Date().getFullYear();
   if (num > 31) {
-    // "May 2026" — year is the number, use last day of month
-    const lastDay = new Date(num, month + 1, 0).getDate();
-    return `${num}-${String(month + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    // A month and year do not identify an opening or final performance day.
+    return null;
   }
   // "Mar 08" — infer year (current year, or next year if >3 months ago)
   let year = currentYear;

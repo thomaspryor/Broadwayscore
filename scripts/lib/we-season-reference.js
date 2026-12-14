@@ -21,6 +21,7 @@ const { getSeasonDates } = require('./we-seasons');
 const fs = require('fs');
 const path = require('path');
 const { THEATRICALIA_FIRST_PERFORMANCE_SOURCE } = require('./we-historical-dates');
+const RUN_DATE_EVIDENCE = require('../../data/audit/we-season-reference/run-date-evidence.json');
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_MS = 86400000;
@@ -79,8 +80,8 @@ function parseTheatricaliaDates(text) {
     const aMonth = a.month === null ? b.month : a.month;
     if (aMonth === null || b.month === null) return null;
     // "1st – 20th June 2015": a carries only a day.
-    const lastDay = new Date(Date.UTC(b.year, b.month + 1, 0)).getUTCDate();
-    return { start: iso(aYear, aMonth, a.day || 1), end: iso(b.year, b.month, b.day || lastDay), open: false };
+    // A closing month does not identify the final performance day (BRO-6298).
+    return { start: iso(aYear, aMonth, a.day || 1), end: b.day ? iso(b.year, b.month, b.day) : null, open: false };
   }
   const one = parsePart(t);
   if (one && one.year && one.month !== null && one.day) {
@@ -316,14 +317,42 @@ function validateGapJustifications(justifications, reference) {
 
 const REVIEW_SIGNAL_SOURCES = { guardian: 'Guardian review', 'tr-az': 'Theatre Record review' };
 
+/** Curated archive facts apply to one exact reference run, never a title alone. */
+function referenceDateOverrides(row, evidence) {
+  const matches = evidence.filter(e => e.title === row.title && e.venue === row.venue
+    && e.referenceStart === row.start && e.referenceUrl === row.url);
+  if (!matches.length) return {};
+  if (matches.length !== 1) throw new Error(`Ambiguous run-date evidence: ${row.title}`);
+  const e = matches[0];
+  const dates = [e.previewsStartDate, e.openingDate, e.closingDate];
+  const exactDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+    && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+  const urlsValid = Array.isArray(e.evidenceUrls) && e.evidenceUrls.length > 0
+    && e.evidenceUrls.every(u => { try { return new URL(u).protocol === 'https:'; } catch { return false; } });
+  if (!dates.every(exactDate) || dates[0] > dates[1] || dates[1] > dates[2]
+    || !urlsValid || typeof e.source !== 'string' || !e.source.trim()) {
+    throw new Error(`Invalid run-date evidence: ${row.title}`);
+  }
+  return {
+    previewsStartDate: e.previewsStartDate,
+    openingDate: e.openingDate,
+    closingDate: e.closingDate,
+    openingDateSource: e.source,
+    closingDateSource: e.source,
+    dateEvidenceUrls: [...e.evidenceUrls],
+  };
+}
+
 /**
  * Promotion candidates (promote-historical-we.js, origin 'reference') for the
  * reference entries the site is missing. Dated from Theatricalia, which gives
  * the first performance only: written collapsed with an unconfirmed source so
  * the press-night repair and the audit's opening check both see it. Entries
  * with no closing date stay out (decideWeHistoricalPromotion refuses them).
+ * Verified archive evidence can supply exact dates and their own provenance;
+ * it is kept outside the regenerated reference list and matched to one run.
  */
-function referenceCandidates({ season, reference, shows, justifications = [] }) {
+function referenceCandidates({ season, reference, shows, justifications = [], dateEvidence = RUN_DATE_EVIDENCE.seasons[season] || [] }) {
   const missing = referenceCoverage({ reference, shows, justifications }).missing.sort((a, b) => a.start.localeCompare(b.start));
   // A return run of a production this list already adds (The Father:
   // Wyndham's to Nov 2015, Duke of York's from Feb 2016) is that row, not a second one.
@@ -338,6 +367,7 @@ function referenceCandidates({ season, reference, shows, justifications = [] }) 
       openingDate: r.start,
       openingDateSource: THEATRICALIA_FIRST_PERFORMANCE_SOURCE,
       closingDate: r.end || null,
+      ...referenceDateOverrides(r, dateEvidence),
       genres: [],
       season,
       origin: 'reference',
