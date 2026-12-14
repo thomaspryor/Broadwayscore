@@ -740,8 +740,21 @@ async function main() {
     return false;
   });
 
-  // Limit to max shows
+  // Limit to max shows. Queued shows cut by the limit go back on the queue (it was cleared above), so a small
+  // daily run (--gaps --queue --max-shows=1) does not drop the rest of a queue burst.
+  const cutQueued = targetSlugs.slice(MAX_SHOWS).filter(s => queuedSlugs.includes(s));
   targetSlugs = targetSlugs.slice(0, MAX_SHOWS);
+  if (cutQueued.length && !DRY_RUN) {
+    try {
+      const q = JSON.parse(fs.readFileSync(QUEUE_PATH, 'utf8'));
+      q.shows = [...new Set([...(q.shows || []), ...cutQueued])];
+      q.triggers = { ...(q.triggers || {}), ...Object.fromEntries(cutQueued.filter(s => queuedTriggers[s]).map(s => [s, queuedTriggers[s]])) };
+      fs.writeFileSync(QUEUE_PATH, JSON.stringify(q, null, 2) + '\n');
+      console.log(`Re-queued ${cutQueued.length} show(s) past --max-shows: ${cutQueued.join(', ')}`);
+    } catch (e) {
+      console.warn(`Could not re-queue ${cutQueued.join(', ')}: ${e.message}`);
+    }
+  }
 
   if (targetSlugs.length === 0) {
     console.log('No shows to research. Exiting.');
@@ -863,6 +876,14 @@ async function main() {
     if (!FORCE && !OUT_PATH && !gapSlugSet.has(slug) && existingEntry && (existingEntry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
       console.log(`  ${slug} — max research attempts (${existingEntry.researchAttempts}) reached, skipping`);
       continue;
+    }
+
+    // A gap target has no attempt cap, so stamp the try before the call: a timeout, an unparseable answer or an
+    // error then moves it behind the other gap shows for GAP_RECHECK_DAYS instead of being retried every day.
+    if (!DRY_RUN && !OUT_PATH && gapSlugSet.has(slug)) {
+      if (!commercial.shows[slug]) commercial.shows[slug] = { designation: 'TBD' };
+      commercial.shows[slug].lastResearchedAt = new Date().toISOString();
+      saveCommercial(commercial);
     }
 
     const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);

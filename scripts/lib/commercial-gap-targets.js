@@ -24,7 +24,7 @@ function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = G
   for (const s of shows || []) {
     if (!s || !s.slug || !GAP_STATUSES.has(s.status) || !isCommercialScope(s)) continue;
     const e = (commShows || {})[s.slug] || null;
-    if (e && (e.nonprofitOrg || e.recouped)) continue;
+    if (e && (e.nonprofitOrg || e.designation === 'Nonprofit' || e.recouped)) continue;
     if ((pending || {})[s.slug]) continue;
     const missing = [];
     if (!e || !Number.isFinite(e.capitalization)) missing.push('capitalization');

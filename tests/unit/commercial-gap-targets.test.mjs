@@ -67,3 +67,16 @@ test('the workflow runs --gaps --queue on its daily schedule', () => {
   assert.match(wf, /schedule:\s*\n\s*- cron:/);
   assert.match(wf, /--gaps --queue/);
 });
+
+test('a show already labeled Nonprofit is not a gap target even without nonprofitOrg', () => {
+  const got = missingFigureTargets([show('np')], { np: { designation: 'Nonprofit' } }, {}, NOW);
+  assert.deepEqual(got, []);
+});
+
+test('the script stamps a gap try before the call and re-queues shows cut by --max-shows', () => {
+  const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+  const stamp = src.indexOf('commercial.shows[slug].lastResearchedAt = new Date().toISOString();');
+  const call = src.indexOf('const isBackfill = HOLD_ALL || backfillSlugSet.has(slug);');
+  assert.ok(stamp > 0 && stamp < call, 'gap try stamped before research starts, so a failed try is not retried daily');
+  assert.match(src, /const cutQueued = targetSlugs\.slice\(MAX_SHOWS\)\.filter/);
+});
