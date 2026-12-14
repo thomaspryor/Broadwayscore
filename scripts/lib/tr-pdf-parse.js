@@ -342,6 +342,7 @@ function parseRawPdfReviews(text, showTitle, venue) {
         i += 3;
         while (i < lines.length && lines[i].trim() === '') i++;
 
+        const textStart = i;
         const textLines = [];
         while (i < lines.length) {
           const curr = lines[i].trim();
@@ -351,14 +352,17 @@ function parseRawPdfReviews(text, showTitle, venue) {
           i++;
         }
 
-        let fullText = stripTrailingCaption(cutAtProductionHeader(textLines)).map(l => l.trim()).filter(l => l).join('\n');
+        // The cut and the caption strip only drop tail lines, so the kept text
+        // ends at textStart + kept.length - 1 (BRO-9310 measures gaps from there).
+        const keptLines = stripTrailingCaption(cutAtProductionHeader(textLines));
+        let fullText = keptLines.map(l => l.trim()).filter(l => l).join('\n');
         fullText = fullText.replace(/\nIndex$/m, '').replace(/\nReviews$/m, '').replace(/\n\d+$/m, '').trim();
 
         if (owned !== false && fullText.length > 200 && fullText.length < 15000) {
           // Cap at 15K chars — longer means multiple reviews concatenated
-          let last = i - 1;
-          while (last > headerLine && !lines[last].trim()) last--;
-          allReviews.push({ outlet, date, critic, fullText, line: headerLine, end: last });
+          let last = textStart + keptLines.length - 1;
+          while (last > headerLine && !String(lines[last] || '').trim()) last--;
+          allReviews.push({ outlet, date, critic, fullText, line: headerLine, end: last, owned: sectionOwnedBy(runs, headerLine, showTitle, lines) === true || historicalOwner === true });
         }
         continue;
       }
@@ -500,8 +504,8 @@ function filterByTitle(allReviews, showTitle) {
 // London Wall and Travels with My Aunt this way; Stephen Ward took two panto
 // reviews 3,000 lines further on). Split the matches where more than
 // CLUSTER_GAP lines separate one review's end from the next one's header, and
-// keep only the largest run when it is clearly the production (3+ reviews and
-// no other run as large). Reviews without line numbers pass untouched.
+// keep only the largest run when it is clearly the production (3+ reviews, at
+// least twice any group it drops). Reviews without line numbers pass untouched.
 const CLUSTER_GAP = 400;
 const CLUSTER_MIN = 3;
 function keepMainCluster(reviews, { gap = CLUSTER_GAP, min = CLUSTER_MIN } = {}) {
@@ -518,7 +522,15 @@ function keepMainCluster(reviews, { gap = CLUSTER_GAP, min = CLUSTER_MIN } = {})
   const size = Math.max(...groups.map(g => g.length));
   const largest = groups.filter(g => g.length === size);
   if (size < min || largest.length > 1) return reviews;
+  // Only cut a group that is clearly the minority (the main run at least twice
+  // its size) and that carries no positive sign of being ours (a review under
+  // our own production block). A production legitimately printed in two
+  // places, or two real reviews beside a bigger stray run, keeps everything.
   const keep = new Set(largest[0]);
+  for (const g of groups) {
+    if (g === largest[0]) continue;
+    if (g.length * 2 > size || g.some(r => r.owned === true)) g.forEach(r => keep.add(r));
+  }
   return reviews.filter(r => !Number.isInteger(r.line) || keep.has(r));
 }
 
@@ -647,15 +659,16 @@ function parseDefaultPdfReviews(text, showTitle, venue) {
     for (let k = m.dateIdx + 1; k < Math.min(m.dateIdx + 1 + DEFAULT_CRITIC_WINDOW, end); k++) {
       if (isCriticLine(lines[k])) { critic = lines[k]; criticIdx = k; break; }
     }
-    const body = lines.slice(m.start + 1, end)
+    const bodyAt = lines.slice(m.start + 1, end)
       .map((l, off) => ({ l, abs: m.start + 1 + off }))
-      .filter(({ l, abs }) => l && abs !== m.dateIdx && abs !== criticIdx && !/^(Index|Reviews|\d+)$/.test(l))
-      .map(({ l }) => l);
-    const fullText = stripTrailingCaption(cutAtProductionHeader(body)).join('\n').trim();
+      .filter(({ l, abs }) => l && abs !== m.dateIdx && abs !== criticIdx && !/^(Index|Reviews|\d+)$/.test(l));
+    const body = bodyAt.map(({ l }) => l);
+    const kept = stripTrailingCaption(cutAtProductionHeader(body));
+    const fullText = kept.join('\n').trim();
     if (fullText.length > 200 && fullText.length < DEFAULT_MAX_CHARS && sectionOwnedBy(runs, m.start, showTitle, lines) !== false && venueOwnedBy(lines, m.start, venue, showTitle) !== false && !captionForeign(lines, m.start, showTitle, sectionOwnedBy(runs, m.start, showTitle, lines), venueOwnedBy(lines, m.start, venue, showTitle))) {
-      let last = end - 1;
-      while (last > m.start && !lines[last]) last--;
-      all.push({ outlet: lines[m.start], date: lines[m.dateIdx], critic, fullText, line: m.start, end: last });
+      // Kept lines are a prefix of the body: the last one's line is the review's end.
+      const last = kept.length ? bodyAt[kept.length - 1].abs : m.start;
+      all.push({ outlet: lines[m.start], date: lines[m.dateIdx], critic, fullText, line: m.start, end: last, owned: sectionOwnedBy(runs, m.start, showTitle, lines) === true });
     }
   });
   return finishPdfReviews(keepMainCluster(all.filter(r => mentionsTitle(r.fullText, showTitle))));

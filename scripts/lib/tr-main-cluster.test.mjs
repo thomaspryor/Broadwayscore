@@ -63,3 +63,33 @@ test('BRO-9310: keepMainCluster leaves ambiguous or small sets alone', () => {
   // Reviews without a line number always pass.
   assert.equal(keepMainCluster([r(10), r(40), r(70), r(5000), { outlet: 'x' }]).length, 4);
 });
+
+test('BRO-9310: keepMainCluster never cuts a sizeable or owned second block', () => {
+  const r = (line, extra = {}) => ({ line, end: line + 20, ...extra });
+  // 6 here and 4 there: a production printed in two places keeps all 10.
+  const split = [r(10), r(40), r(70), r(100), r(130), r(160), r(3000), r(3030), r(3060), r(3090)];
+  assert.equal(keepMainCluster(split).length, 10);
+  // A small block under our own production heading is kept beside a bigger stray run.
+  const owned = [r(10, { owned: true }), r(5000), r(5030), r(5060), r(5090), r(5120)];
+  assert.equal(keepMainCluster(owned).length, 6);
+  // A lone unowned stray beside a run of 4 still goes.
+  assert.equal(keepMainCluster([r(10), r(40), r(70), r(100), r(5000)]).length, 4);
+});
+
+test('BRO-9310: a cut production header does not stretch a review across the gap', () => {
+  // Our last review runs into another production's info page and its long
+  // cast list; the cut drops those lines, so they must not bridge to the stray.
+  const castList = Array.from({ length: 600 }, (_, k) => `Actor Number${k} ........ Role ${k}`);
+  const text = [
+    ...review('GUARDIAN', '8.5.13', 'Michael Billington', 'Passion Play'),
+    ...review('DAILY TELEGRAPH', '8.5.13', 'Charles Spencer', 'Passion Play'),
+    ...review('EVENING STANDARD', '8.5.13', 'Henry Hitchings', 'Passion Play'),
+    'THE HOTHOUSE',
+    'Previews / Opens   Press night   Closes',
+    ...castList,
+    ...review('SCOTSMAN', '16.5.13', 'Joyce McMillan', 'Pantani, not the Passion Play everyone saw last week,'),
+  ].join('\n');
+  const out = parseRawPdfReviews(text, 'Passion Play');
+  assert.ok(out.length >= 3, `expected the run's reviews, got ${out.length}`);
+  assert.ok(!out.some(r => r.date === '16.5.13'), 'stray kept: the cut header bridged the gap');
+});
