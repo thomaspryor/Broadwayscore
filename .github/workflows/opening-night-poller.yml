@@ -1322,8 +1322,10 @@ jobs:
       # BRO-9270: the fast_path inline rebuild ran the full per-show loop cold
       # and outgrew its 15-min step timeout (2 red runs 2026-12-13, rebuild-fast
       # itself took 9-13 min). Restore the row cache rebuild-fast saves so
-      # unchanged shows replay. Restore-only (the poller never saves it) and the
-      # file validates itself: stale = cold, never wrong.
+      # unchanged shows replay. The file validates itself: stale = cold, never
+      # wrong. BRO-9291: a COLD poller rebuild (code in the read graph changed)
+      # now saves the cache it built (steps below), so only the first poll after
+      # such a change pays the ~17 min, not every poll until rebuild-fast runs.
       - name: Restore row cache
         if: inputs.fast_path && steps.find.outputs.has_shows == 'true' && (steps.poll.outputs.any_action == 'true' || steps.nyt_picks.outputs.picks_added == 'true')
         continue-on-error: true
@@ -1371,6 +1373,32 @@ jobs:
         # BRO-9270: 15 -> 25. A cold rebuild now takes 14-15 min on CI (rebuild-fast
         # takes 9-13), so a row-cache miss must still finish; the job cap is 84 min.
         timeout-minutes: 25
+
+      # BRO-9291: save the row cache only after a COLD rebuild (see
+      # scripts/lib/row-cache-save-decision.js); warm runs skip, so no churn.
+      - name: Row cache save decision
+        id: row_cache_decide
+        if: ${{ !cancelled() && steps.fast_rebuild.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          RUN_REF: ${{ github.ref }}
+        run: node scripts/lib/row-cache-save-decision.js .cache/rebuild-row-cache.json
+
+      - name: Save row cache
+        if: ${{ !cancelled() && steps.row_cache_decide.outputs.save == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/rebuild-row-cache.json
+          key: rebuild-row-cache-v1-poller-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Prune row cache
+        if: ${{ !cancelled() && steps.row_cache_decide.outputs.save == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_REF: ${{ github.ref }}
+        run: node scripts/prune-github-actions-cache.js "rebuild-row-cache-v1-" --ref="$RUN_REF" --keep=2
 
       # Stale-checkout race guard, post-rebuild (BRO-3162): advisory first
       # (CLAUDE.md rule 19), so it flags a dropped show without blocking.

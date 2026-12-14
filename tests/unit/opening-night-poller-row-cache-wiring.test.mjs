@@ -2,7 +2,7 @@
  * BRO-9270: the poller's fast_path inline rebuild timed out at its 15-min step
  * cap (runs 49081417115, 49089444619) because it ran every show cold. It must
  * restore rebuild-fast's row cache before the rebuild and run with
- * REBUILD_ROW_CACHE=on, restore-only (never saving, so no cache churn).
+ * REBUILD_ROW_CACHE=on, saving only after a cold rebuild (BRO-9291).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,10 +28,17 @@ test('fast_path rebuild runs with the row cache on, restored first', () => {
   assert.ok(idx('Restore row cache') < idx('Rebuild reviews.json (fast_path)'));
 });
 
-test('poller never saves the row cache', () => {
-  for (const s of steps) {
-    if (/actions\/cache\/save/.test(s.uses || '')) assert.doesNotMatch(String(s.with?.path), /rebuild-row-cache/);
-  }
+test('poller saves the row cache only through the cold-run decision (BRO-9291)', () => {
+  const decide = steps[idx('Row cache save decision')];
+  assert.ok(decide, 'decision step missing');
+  assert.match(decide.run, /row-cache-save-decision\.js/);
+  assert.ok(idx('Row cache save decision') > idx('Rebuild reviews.json (fast_path)'));
+  const saves = steps.filter((s) => /actions\/cache\/save/.test(s.uses || '') && /rebuild-row-cache/.test(String(s.with?.path)));
+  assert.equal(saves.length, 1);
+  assert.match(saves[0].if, /row_cache_decide\.outputs\.save == 'true'/);
+  assert.match(saves[0].with.key, /^rebuild-row-cache-v1-poller-.*github\.run_id/);
+  const prune = steps[idx('Prune row cache')];
+  assert.match(prune.run, /prune-github-actions-cache\.js "rebuild-row-cache-v1-".*--keep=2/);
 });
 
 test('fast_path rebuild step timeout survives a cold (row-cache miss) rebuild', () => {
