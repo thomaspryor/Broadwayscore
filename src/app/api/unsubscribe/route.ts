@@ -1,4 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import * as tokenMod from '@/lib/email-prefs-token';
+
+const prefsToken = tokenMod as unknown as {
+  signingKey: () => string | null;
+  verifyToken: (e: string, t: string, k: string | null) => { ok: boolean };
+  unsignedMoneyLinkAllowed: (now?: number) => boolean;
+};
 
 /**
  * RFC 8058 one-click unsubscribe endpoint.
@@ -38,9 +45,18 @@ async function unsubscribeMoney(email: string): Promise<boolean> {
 
 const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function moneyConfirmPage(email: string): string {
+// BRO-9315: a money link must carry the reader's signed token. Unsigned links
+// (sent before the fix) keep working only until UNSIGNED_MONEY_LINKS_UNTIL.
+function moneyLinkOk(email: string, token: string | null): boolean {
+  if (token) return prefsToken.verifyToken(email, token, prefsToken.signingKey()).ok;
+  return prefsToken.unsignedMoneyLinkAllowed();
+}
+
+const EXPIRED_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center"><h1 style="font-size:22px">This link has expired</h1><p>Get a fresh link to your email settings at <a href="/email-settings">broadwayscorecard.com/email-settings</a>, or reply to any email from us and we will remove you by hand.</p></body>';
+
+function moneyConfirmPage(email: string, token: string | null): string {
   const safe = escapeHtml(email.toLowerCase().trim());
-  const action = `/api/unsubscribe?list=money&email=${encodeURIComponent(email.toLowerCase().trim())}`;
+  const action = `/api/unsubscribe?list=money&email=${encodeURIComponent(email.toLowerCase().trim())}${token ? `&t=${encodeURIComponent(token)}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unsubscribe</title></head><body style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center;color:#222"><h1 style="font-size:22px">Unsubscribe?</h1><p>You will stop getting email from the Profitability Scorecard.</p><p style="color:#666;font-size:14px">${safe}</p><form method="post" action="${escapeHtml(action)}"><button type="submit" style="padding:12px 24px;font-size:16px;border:0;border-radius:8px;background:#c0392b;color:#fff">Yes, unsubscribe</button></form></body></html>`;
 }
 
@@ -54,6 +70,9 @@ export async function POST(request: NextRequest) {
   }
 
   if (searchParams.get('list') === 'money') {
+    if (!moneyLinkOk(email, searchParams.get('t'))) {
+      return new NextResponse(EXPIRED_PAGE, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    }
     if (!(await unsubscribeMoney(email))) {
       // Not recorded: tell the person (and one-click mail clients) so nobody believes they are off the list.
       return new NextResponse('<!doctype html><meta charset="utf-8"><body style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center"><h1 style="font-size:22px">Something went wrong</h1><p>We could not record your unsubscribe. Please reply to any email from us and we will remove you by hand.</p></body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -106,7 +125,11 @@ export async function GET(request: NextRequest) {
   if (searchParams.get('list') === 'money') {
     // GET never changes data (link scanners prefetch): show a confirm form that POSTs.
     if (!email) return NextResponse.json({ error: 'Missing email' }, { status: 400 });
-    return new NextResponse(moneyConfirmPage(email), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    const token = searchParams.get('t');
+    if (!moneyLinkOk(email, token)) {
+      return new NextResponse(EXPIRED_PAGE, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+    return new NextResponse(moneyConfirmPage(email, token), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   // Redirect to the client-side unsubscribe page
   const redirectUrl = new URL('/unsubscribe', request.url);

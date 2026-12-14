@@ -14,7 +14,7 @@
  * The token never expires: it rides every email footer (CAN-SPAM wants the
  * link to keep working) and is stored on the Resend contact as the
  * `prefs_token` property so broadcasts can print it. Rotating the service key
- * voids every token: then run `node scripts/email-prefs/ensure-tokens.mjs --all`
+ * voids every token: then run `node scripts/email-prefs/daily.mjs --all`
  * and the version digit moves to "2". Until then, a stale link lands on the
  * page's "email me a fresh link" step, never on an error.
  *
@@ -61,6 +61,24 @@ function verifyToken(email, token, key) {
 
 const SITE = 'https://broadwayscorecard.com';
 
+/**
+ * Money unsubscribe links sent before BRO-9315 carry no token, so anyone could
+ * unsubscribe anyone. Those already-sent links keep working until this date
+ * (CAN-SPAM: 30+ days after the last unsigned send); after it, an unsigned link
+ * is refused and lands on the settings page's "email me a link" step.
+ */
+const UNSIGNED_MONEY_LINKS_UNTIL = Date.parse('2027-02-15T00:00:00Z');
+function unsignedMoneyLinkAllowed(nowMs = Date.now()) {
+  return nowMs < UNSIGNED_MONEY_LINKS_UNTIL;
+}
+
+/** Signed Profitability Scorecard unsubscribe link (money welcome email, one-click header). */
+function moneyUnsubscribeUrl(email, key, origin = SITE) {
+  const e = normalizeEmail(email);
+  const t = key ? `&t=${tokenFor(e, key)}` : '';
+  return `${origin}/api/unsubscribe?list=money&email=${encodeURIComponent(e)}${t}`;
+}
+
 /** Settings page link for one reader (transactional sends, where we know the address). */
 function settingsUrl(email, key, origin = SITE) {
   const e = normalizeEmail(email);
@@ -75,4 +93,5 @@ const BROADCAST_SETTINGS_URL = `${SITE}/email-settings?e={{{contact.email}}}&t={
 
 module.exports = {
   TOKEN_PROPERTY, normalizeEmail, signingKey, tokenFor, verifyToken, settingsUrl, BROADCAST_SETTINGS_URL,
+  UNSIGNED_MONEY_LINKS_UNTIL, unsignedMoneyLinkAllowed, moneyUnsubscribeUrl,
 };

@@ -12,6 +12,7 @@
 
 const crypto = require('crypto');
 const { isOwnerTestEmail } = require('./admin-money-signups');
+const { moneyUnsubscribeUrl, signingKey } = require('../../src/lib/email-prefs-token');
 
 const PER_RUN_CAP = 50;
 const FLOOD_LIMIT = 25; // more than this many new sign-ups in one hourly run looks like abuse: send nothing, alert the owner
@@ -44,8 +45,9 @@ function planWelcomes(rows, { cap = PER_RUN_CAP, now = Date.now(), maxAgeDays = 
   return { send, stamp, skipped };
 }
 
-function unsubscribeUrl(email) {
-  return `${SITE}/api/unsubscribe?list=money&email=${encodeURIComponent(String(email).trim().toLowerCase())}`;
+// BRO-9315: signed, so only the reader can unsubscribe themselves.
+function unsubscribeUrl(email, key = signingKey()) {
+  return moneyUnsubscribeUrl(email, key, SITE);
 }
 
 function buildWelcomeEmail(row) {
