@@ -343,7 +343,7 @@ function buildEmailHtml(showTitle, changes, showUrl, showId, email, market) {
     </table>
   </td></tr>
   <tr><td style="padding:8px 0 32px;" align="center">
-    <a href="${escapeHtml(showUrl)}" style="display:inline-block;padding:12px 32px;background-color:#d4a574;color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">View Full Details</a>
+    <a href="${escapeHtml(showUrl)}" style="display:inline-block;padding:12px 32px;background-color:#d4a574;color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">View full details</a>
   </td></tr>
   ${buildFooterHtml(showTitle, showId, email, market)}
 </table>
@@ -414,7 +414,7 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
     <span style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;font-family:${FONT};">${siteNameFirst}</span><span style="font-size:22px;font-weight:800;color:${brandColor};letter-spacing:-0.02em;font-family:${FONT};">Scorecard</span>
   </td></tr>
   <tr><td style="padding:28px 0 8px;">
-    <h1 style="margin:0;font-size:24px;font-weight:700;color:#ffffff;line-height:1.3;font-family:${FONT};">${escapeHtml(showTitle)} Critic Reviews Are In${openingChange.score != null ? ` \u2014 Critic Score: ${Math.round(openingChange.score)}` : ''}</h1>
+    <h1 style="margin:0;font-size:24px;font-weight:700;color:#ffffff;line-height:1.3;font-family:${FONT};">${escapeHtml(showTitle)}: the critic reviews are in</h1>
   </td></tr>${imageUrl ? `
   <tr><td style="padding:16px 0 0;">
     <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(showTitle)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border-radius:12px;" />
@@ -438,14 +438,14 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
       ${consensusHtml}
       ${metaHtml}
       ${reviewCount > 0 ? `<tr><td style="padding:20px 24px 0;" align="center">
-        <a href="${escapeHtml(showUrl)}#critic-reviews" style="display:inline-block;padding:12px 32px;background-color:#d4a574;color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">See The Reviews</a>
+        <a href="${escapeHtml(showUrl)}#critic-reviews" style="display:inline-block;padding:12px 32px;background-color:#d4a574;color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">See the reviews</a>
       </td></tr>` : ''}
       <tr><td style="padding-bottom:20px;"></td></tr>
     </table>
   </td></tr>
   ${otherHtml}
   <tr><td style="padding:8px 0 32px;" align="center">
-    <a href="${escapeHtml(showUrl)}" style="display:inline-block;padding:10px 24px;background-color:rgba(255,255,255,0.08);color:#d4a574;font-size:13px;font-weight:600;text-decoration:none;border-radius:6px;border:1px solid rgba(212,165,116,0.2);font-family:${FONT};">View Full Details</a>
+    <a href="${escapeHtml(showUrl)}" style="display:inline-block;padding:10px 24px;background-color:rgba(255,255,255,0.08);color:#d4a574;font-size:13px;font-weight:600;text-decoration:none;border-radius:6px;border:1px solid rgba(212,165,116,0.2);font-family:${FONT};">View full details</a>
   </td></tr>
   ${buildFooterHtml(showTitle, showId, email, market)}
 </table>
@@ -462,11 +462,54 @@ function buildOpeningNightHtml(showTitle, openingChange, otherChanges, showUrl, 
  */
 function buildBroadcastSubjectLine(shows, market) {
   market = market || 'broadway';
-  if (shows.length === 1) {
-    return `${shows[0].showTitle} is now open, and the critic reviews are in`;
-  }
+  if (shows.length === 1) return openingSubjectForShow(shows[0], market);
   const location = isLondonMarket(market) ? 'in the West End' : 'on Broadway';
-  return `${shows.length} shows opened ${location} \u2014 the reviews are in`;
+  return `${shows.length} shows opened ${location}, and the reviews are in`;
+}
+
+/**
+ * One show's opening-night subject, led by the verdict and the Critic Score so the
+ * inbox line alone tells the story (BRO-9313, Tom Dec 14): "HOLE! opens to raves,
+ * 83/100 from 12 critics", "Galileo: critics give it 48/100, a miss". The verdict
+ * follows the same badge tier as the email (getScoreColor). No score yet: the old
+ * neutral line. No em dashes.
+ */
+function openingSubjectForShow(show, market) {
+  const title = show.showTitle;
+  if (show.score == null || !Number.isFinite(show.score)) return `${title} is now open, and the critic reviews are in`;
+  const score = Math.round(show.score);
+  const n = show.reviewCount || 0;
+  const from = n > 0 ? ` from ${n} critic${n === 1 ? '' : 's'}` : '';
+  const tier = getScoreTierId(score, market);
+  const opensTo = {
+    'must-see': 'raves',
+    recommended: 'strong reviews',
+    'worth-seeing': 'good reviews',
+    skippable: 'mixed reviews',
+  }[tier];
+  if (!opensTo) return `${title}: critics give it ${score}/100, a miss`;
+  return `${title} opens to ${opensTo}, ${score}/100${from}`;
+}
+
+/**
+ * Hidden inbox preview text (preheader): the first sentence of the Critics' Take,
+ * so the inbox shows what critics said instead of repeating the headline.
+ */
+function openingPreheader(shows) {
+  const take = (shows.length === 1 && shows[0].consensusText) || '';
+  if (take) {
+    const first = (take.match(/^.*?[.!?](\s|$)/) || [take])[0].trim();
+    return first.length > 150 ? `${first.slice(0, 147).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}...` : first;
+  }
+  return shows.length === 1
+    ? `What ${shows[0].reviewCount || 'the'} critics said, scored and summed up.`
+    : shows.map((s) => `${s.showTitle}${s.score != null ? ` ${Math.round(s.score)}` : ''}`).join(', ');
+}
+
+function preheaderHtml(text) {
+  if (!text) return '';
+  // The &zwnj;&nbsp; run keeps inboxes from filling the preview with body text after it.
+  return `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#0f0f14;opacity:0;">${escapeHtml(text)}${'&zwnj;&nbsp;'.repeat(60)}</div>`;
 }
 
 /**
@@ -557,7 +600,7 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
       ${consensusHtml}
       ${metaHtml}
       ${reviewCount > 0 ? `<tr><td style="padding:20px 24px 0;" align="center">
-        <a href="${escapeHtml(show.showUrl)}#critic-reviews" style="display:inline-block;padding:12px 32px;background-color:${brandColor};color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">See The Reviews</a>
+        <a href="${escapeHtml(show.showUrl)}#critic-reviews" style="display:inline-block;padding:12px 32px;background-color:${brandColor};color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">See the reviews</a>
       </td></tr>` : ''}
       <tr><td style="padding-bottom:20px;"></td></tr>
     </table>
@@ -569,13 +612,15 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
   // "Tonight" \u2014 the broadcast can coalesce shows that opened across several days
   // (a weekly roundup), so a same-night claim would be inaccurate (2026-06-29).
   const h1Location = isWE ? 'in the West End' : 'on Broadway';
+  // Sentence case, no em dash (BRO-9313); the score sits in the badge right under it.
   const h1 = shows.length === 1
-    ? `${escapeHtml(shows[0].showTitle)} Critic Reviews Are In${shows[0].score != null ? ` \u2014 Critic Score: ${Math.round(shows[0].score)}` : ''}`
-    : `${shows.length} Shows Opened ${h1Location} \u2014 The Reviews Are In`;
+    ? `${escapeHtml(shows[0].showTitle)}: the critic reviews are in`
+    : `${shows.length} shows opened ${h1Location}, and the reviews are in`;
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
 <body bgcolor="#0f0f14" style="margin:0;padding:0;background-color:#0f0f14;background:#0f0f14;font-family:${FONT};">
+${preheaderHtml(openingPreheader(shows))}
 <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#0f0f14" style="background-color:#0f0f14;background:#0f0f14;padding:32px 16px;">
 <tr><td align="center" bgcolor="#0f0f14">
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
@@ -587,7 +632,7 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
   </td></tr>
   ${showCards.join('')}
   <tr><td style="padding:8px 0 8px;" align="center">
-    <a href="${browseUrl}" style="display:inline-block;padding:10px 24px;background-color:rgba(255,255,255,0.08);color:${brandColor};font-size:13px;font-weight:600;text-decoration:none;border-radius:6px;border:1px solid ${brandColor}33;font-family:${FONT};">Browse All Shows</a>
+    <a href="${browseUrl}" style="display:inline-block;padding:10px 24px;background-color:rgba(255,255,255,0.08);color:${brandColor};font-size:13px;font-weight:600;text-decoration:none;border-radius:6px;border:1px solid ${brandColor}33;font-family:${FONT};">Browse all shows</a>
   </td></tr>
   ${buildSocialRowHtml(market)}
   ${buildBroadcastFooterHtml(email, market)}
@@ -994,6 +1039,8 @@ module.exports = {
   buildEmailHtml,
   buildOpeningNightHtml,
   buildBroadcastSubjectLine,
+  openingSubjectForShow,
+  openingPreheader,
   buildBroadcastOpeningNightHtml,
   buildFixApprovalEmail,
   buildBroadcastApprovalHtml,

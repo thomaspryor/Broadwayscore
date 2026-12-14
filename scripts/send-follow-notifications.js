@@ -35,7 +35,7 @@ Usage:
 `;
 const {
   postJSON, sleep, escapeHtml, getScoreColor, getChangeAnchor,
-  buildUnfollowUrl, buildFooterHtml, buildEmailHtml, buildOpeningNightHtml, siteNameForMarket, buildReplyToAddress,
+  buildUnfollowUrl, buildFooterHtml, buildEmailHtml, buildOpeningNightHtml, siteNameForMarket, buildReplyToAddress, openingSubjectForShow,
 } = require('./lib/email-templates');
 
 const DIGEST_PATH = path.join(__dirname, '..', 'data', 'audit', 'show-changes-digest.json');
@@ -252,7 +252,7 @@ async function main() {
 
     const siteName = siteNameForMarket(market);
     const subject = openingNight
-      ? `${showTitle} is now open, and the critic reviews are in`
+      ? openingSubjectForShow({ showTitle, score: openingNight.score, reviewCount: openingNight.reviewCount }, market)
       : `Updates for ${showTitle} on ${siteName}`;
 
     if (DRY_RUN) {

@@ -90,16 +90,34 @@ test('multi-show headline never claims "Tonight" (roundup may span days)', () =>
 });
 
 test('multi-show headline is market-aware and mirrors the subject location', () => {
-  assert.match(h1(buildBroadcastOpeningNightHtml(mk(6), null, 'west-end')), /^6 Shows Opened in the West End/);
-  assert.match(h1(buildBroadcastOpeningNightHtml(mk(3), null, 'broadway')), /^3 Shows Opened on Broadway/);
+  assert.match(h1(buildBroadcastOpeningNightHtml(mk(6), null, 'west-end')), /^6 shows opened in the West End/);
+  assert.match(h1(buildBroadcastOpeningNightHtml(mk(3), null, 'broadway')), /^3 shows opened on Broadway/);
 });
 
-test('single-show headline unchanged (title + score)', () => {
+test('single-show headline: title, sentence case, no em dash (BRO-9313)', () => {
   const html = buildBroadcastOpeningNightHtml([{ showTitle: 'Sinatra', score: 64, reviewCount: 30, showUrl: 'https://x' }], null, 'west-end');
-  assert.match(h1(html), /^Sinatra Critic Reviews Are In/);
+  assert.equal(h1(html), 'Sinatra: the critic reviews are in');
+});
+
+test('opening-night subjects lead with verdict and score, no em dash (BRO-9313)', () => {
+  const one = (score, reviewCount = 12, title = 'HOLE!') => buildBroadcastSubjectLine([{ showTitle: title, score, reviewCount }], 'broadway');
+  assert.equal(one(83), 'HOLE! opens to raves, 83/100 from 12 critics');
+  assert.equal(one(78), 'HOLE! opens to strong reviews, 78/100 from 12 critics');
+  assert.equal(one(68), 'HOLE! opens to good reviews, 68/100 from 12 critics');
+  assert.equal(one(58), 'HOLE! opens to mixed reviews, 58/100 from 12 critics');
+  assert.equal(one(48, 19, 'Galileo'), 'Galileo: critics give it 48/100, a miss');
+  assert.equal(one(null), 'HOLE! is now open, and the critic reviews are in');
+  // London Gold needs 85, so 83 there is strong, not raves.
+  assert.match(buildBroadcastSubjectLine([{ showTitle: 'Monument', score: 83, reviewCount: 9 }], 'west-end'), /strong reviews/);
+  for (const s of [one(83), one(48), buildBroadcastSubjectLine(mk(3), 'broadway')]) assert.doesNotMatch(s, /\u2014|—/);
+});
+
+test('opening-night email carries hidden preview text from the critics\' take', () => {
+  const html = buildBroadcastOpeningNightHtml([{ showTitle: 'Galileo', score: 48, reviewCount: 19, consensusText: 'Raúl Esparza shines, but critics say the book drags. More words here.', showUrl: 'https://x' }], null, 'broadway');
+  assert.match(html, /display:none[^>]*>Raúl Esparza shines, but critics say the book drags\.&zwnj;/);
 });
 
 test('subject line stays accurate and market-aware (no Tonight)', () => {
-  assert.equal(buildBroadcastSubjectLine(mk(6), 'west-end'), '6 shows opened in the West End — the reviews are in');
+  assert.equal(buildBroadcastSubjectLine(mk(6), 'west-end'), '6 shows opened in the West End, and the reviews are in');
   assert.ok(!buildBroadcastSubjectLine(mk(6), 'west-end').includes('Tonight'));
 });
