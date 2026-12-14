@@ -62,4 +62,4 @@ function outletFieldShapeErrors(id, entry) {
   return errors;
 }
 
-module.exports = { outletFieldShapeErrors, ALLOWED_STAR_SCALES };
+module.exports = { outletFieldShapeErrors, ALLOWED_STAR_SCALES, ALLOWED_OUTLET_REGIONS };

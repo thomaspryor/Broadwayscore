@@ -33,7 +33,7 @@ permissions:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35  # BRO-9306: outlet vote + candidate ingests run after discovery
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -85,6 +85,29 @@ jobs:
           echo "Running: node scripts/discover-regional-serp-reviews.js $ARGS"
           node scripts/discover-regional-serp-reviews.js $ARGS
 
+      # BRO-9306: the unknown local review sites the step above skips (its "newOutletCandidates") used to be logged and
+      # never read. This folds them into data/audit/regional-outlet-candidates.json, puts a site seen on 2+ US-hub shows
+      # to a Claude/OpenAI/Gemini vote over two of its pages, registers unanimous "outlet" winners at tier 4 in
+      # data/outlet-registry.json and ingests their candidate reviews (pushed by the step below). Max 5 votes, $1 a run.
+      - name: Onboard new regional review outlets
+        # lint-allow-swallow: advisory first (CLAUDE.md section 19); a failed run leaves the ledger and registry as they were and the next Monday retries
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SB_CREDIT_BUDGET: '50'
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          ARGS=""
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then ARGS="--dry-run"; fi
+          node scripts/onboard-regional-outlets.js $ARGS
+
       - name: Push review texts
         id: push-review-texts
         if: always()
@@ -93,7 +116,7 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: "feat: Discover regional show reviews via SERP"
 
-      - name: Commit audit log
+      - name: Commit audit log and new outlets
         if: always() && github.event.inputs.dry_run != 'true'
         # data/audit/scraper-spend-ledger.jsonl: discover-regional-serp-reviews.js's
         # serpQuery calls write attribution rows here (task #752/#784) — never
@@ -105,10 +128,12 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/audit/regional-serp-discovery.json 2>/dev/null || true
           git add data/audit/scraper-spend-ledger.jsonl 2>/dev/null || true
+          git add data/audit/regional-outlet-candidates.json data/outlet-registry.json 2>/dev/null || true
+          git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows from the outlet vote (BRO-5043)
           if git diff --staged --quiet; then
             echo "No audit log changes"
           else
-            git commit -m "chore: Update regional SERP discovery audit log
+            git commit -m "chore: Update regional SERP discovery audit log and auto-onboarded outlets
 
           Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
             bash scripts/lib/push-with-retry.sh
