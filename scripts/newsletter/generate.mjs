@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { implausibleAudienceEntry, unexplainedAudienceSwing } from './audience-mover-guard.mjs';
 import { badgeImg, rankBadgeImg, awardBadgeImg } from './badge-render.mjs';
+import { beyondNycBlock, BEYOND_NYC_CSS } from './beyond-nyc-band.mjs';
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
 import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
@@ -786,7 +787,7 @@ function sectionHeading(title, countNote, opts = {}) {
     ? `<a href="${opts.href}" style="color:#fff;text-decoration:none;">${title}</a>`
     : title;
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
-    <td><h2 class="showttl">${titleHtml}</h2></td>
+    <td${title.length <= 22 ? ' style="white-space:nowrap;padding-right:10px;"' : ''}><h2 class="showttl">${titleHtml}</h2></td>
     ${countNote ? `<td align="right"><span style="font-size:13px;color:#9ca3af;font-weight:400;">${countNote}</span></td>` : ''}
   </tr></table>`;
 }
@@ -794,6 +795,7 @@ function sectionHeading(title, countNote, opts = {}) {
 function sectionWrap(headingHtml, bodyHtml) {
   return `<tr><td style="padding:24px 4px 12px;">${headingHtml}</td></tr><tr><td style="padding:0 4px 4px;">${bodyHtml}</td></tr>`;
 }
+
 
 // "Opening event" helper — a show qualifies for an Openings section if its
 // openingDate OR its reopeningDate falls within the week window. Returns
@@ -2579,14 +2581,19 @@ function weBroadwaySection() {
 // other section because their tier model (T1-flat) and audience expectations
 // differ from theatre. Indigo/violet accent picks a color distinct from
 // gold (NYC) and pink (London) so the three feeds read as siblings.
-function operaOpeningsSection() {
+// market (Broadway edition only, owner 2026-12-14): 'nyc' keeps NYC opera
+// (broadway/off-broadway category, e.g. the Met) in the NYC block; 'beyond'
+// keeps the rest for the Beyond NYC band. WE edition passes nothing.
+const isNycShow = (s) => s.category === 'broadway' || s.category === 'off-broadway';
+function operaOpeningsSection(market) {
   // WE edition: London opera only (ENO, Royal Opera...), using the same
   // 14-day catch-up window as London Openings so an opera that opened late
   // last week and was never featured still gets its card. Broadway edition
   // keeps every in-week opera opening.
   const isLondon = (s) => s.category === 'west-end' || s.category === 'off-west-end';
   const list = shows.filter(s => isOperaShow(s) && !excludedShowIds.has(s.id)
-    && (IS_WE ? (isLondon(s) && inLondonOpeningWindow(s)) : inWeek(s.openingDate)));
+    && (IS_WE ? (isLondon(s) && inLondonOpeningWindow(s)) : inWeek(s.openingDate))
+    && (market === 'nyc' ? isNycShow(s) : market === 'beyond' ? !isNycShow(s) : true));
   if (!list.length) return null;
   // Opera carries the most priorRuns in the corpus (Met revivals:
   // carmen-off-broadway-2025 and don-giovanni-off-broadway-2025 both mix
@@ -2751,7 +2758,8 @@ const lon  = sections.run('london-openings', () => londonSection());
 // other section here) instead of aborting the whole generate.mjs run.
 let weBwO = { html: null, list: [] };
 const bwWe = sections.run('broadway-we', () => { weBwO = weBroadwaySection(); return weBwO.html; });
-const opera = sections.run('opera-openings', () => operaOpeningsSection());
+const opera = sections.run('opera-openings', () => operaOpeningsSection(IS_WE ? undefined : 'nyc'));
+const operaBeyond = IS_WE ? null : sections.run('opera-openings-beyond', () => operaOpeningsSection('beyond'));
 // Runs AFTER london-openings + closing so its notFeatured() gate excludes both
 // this week's hero openings and the closing-this-week rows (NEWSLETTER_CATCHUP_DAYS).
 const catchup = sections.run('also-opened-recently', () => catchupOpeningsSection());
@@ -2871,33 +2879,36 @@ const sectionOrder = IS_WE ? [
   _slot('upcoming-openings', upcomingTop || upcomingBottom),
   _slot('most-read-pages', popular),
 ].filter(Boolean) : [
+  // NYC first, everything else after (owner, 2026-12-14): every NYC section
+  // sits together, in the order Tom gave (Coming Up, Movers, Closing, Rave &
+  // Pan, Trending, Box Office), then a "Beyond NYC" band holds out-of-town
+  // tryouts, tours, London and opera. Replaces the 2026-07-12 "London after
+  // closings" and 2026-05-24 "OB-only Coming Up drops to the bottom" rules.
   _slot('broadway-openings', bwO.html),
   _slot('offbroadway-openings', obO.html),
-  _slot('out-of-town-openings', otO.html),
-  // Tours sit with the other openings-type news, right after Out of Town
-  // (owner, 2026-11-02). Was after London/Opera openings.
-  _slot('new-tour-scores', tours),
-  _slot('upcoming-openings', upcomingTop),
+  _slot('upcoming-openings', upcoming),
   _slot('biggest-movers', mover),
   _slot('award-score-movers', awardMover),
   _slot('closing-this-week', clo),
   _slot('announced-closings', announced),
-  // London (+ Opera) openings sit right after the closings block — user
-  // direction 2026-07-12. Replaces the old gold-float-up / non-gold-at-bottom
-  // split; London Openings now has one fixed home for every week.
-  _slot('london-openings', lon),
-  _slot('opera-openings', opera),
-  _slot('box-office', box),
-  _slot('recoupment', commercial),
   // Social Buzz removed 2026-07-05 pending fix: mention-volume metric is
   // compressed into a ~170-210 band so the same show (Every Brilliant Thing)
   // holds #1 for weeks and the section reads as unchanged. Re-enable once the
   // social-pulse fetcher produces discriminating volumes. _slot('social-buzz', bz),
   _slot('rave-pan-of-the-week', ravepan),
+  _slot('most-read-pages', popular),
+  _slot('box-office', box),
+  _slot('recoupment', commercial),
+  _slot('opera-openings', opera), // NYC opera (the Met etc.); non-NYC opera sits in the band
   _slot('casting-updates', cas),
   ...(_dropSet.has('season-standing') ? [] : seasonStandings),
-  _slot('upcoming-openings', upcomingBottom),
-  _slot('most-read-pages', popular),
+  beyondNycBlock([
+    _slot('out-of-town-openings', otO.html),
+    // Tours stay right after Out of Town (owner, 2026-11-02).
+    _slot('new-tour-scores', tours),
+    _slot('london-openings', lon),
+    _slot('opera-openings-beyond', operaBeyond),
+  ]),
 ].filter(Boolean);
 
 const headerCounts = (IS_WE ? [] : [
@@ -3580,9 +3591,11 @@ const html = `<!DOCTYPE html>
   }
   [data-ogsc] [bgcolor="#0f0f14"], [data-ogsb] [bgcolor="#0f0f14"] { background-color: #0f0f14 !important; }
   [data-ogsc] [bgcolor="#1a1a24"], [data-ogsb] [bgcolor="#1a1a24"] { background-color: #1a1a24 !important; }
+  [data-ogsc] [bgcolor="#2a1226"], [data-ogsb] [bgcolor="#2a1226"] { background-color: #2a1226 !important; }
   /* Plain (non-Gmail-injected) attribute selectors as a baseline. */
   [bgcolor="#0f0f14"] { background-color: #0f0f14 !important; }
   [bgcolor="#1a1a24"] { background-color: #1a1a24 !important; }
+  ${BEYOND_NYC_CSS}
 
   /* Gmail Android proprietary: u + #body wraps content; force bg via class
      selectors Gmail won't strip. */
