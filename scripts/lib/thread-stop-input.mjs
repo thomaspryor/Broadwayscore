@@ -51,19 +51,25 @@ export function currentTurn(records) {
 export function threadClosing(turn, lastMsg = '') {
   const parts = [];
   let resolved = null; let decision = false;
+  // A call that errored did nothing: a refused card was never shown, a failed resolve left the thread open.
+  const failed = new Set();
+  for (const r of turn) {
+    const c = r && r.type === 'user' && r.message && r.message.content;
+    if (Array.isArray(c)) for (const b of c) if (b && b.type === 'tool_result' && b.is_error) failed.add(b.tool_use_id);
+  }
   for (const r of turn) {
     if (!r || r.type !== 'assistant' || !Array.isArray(r.message && r.message.content)) continue;
     for (const b of r.message.content) {
       if (b.type === 'text' && b.text && b.text.trim()) parts.push(b.text.trim());
-      if (b.type !== 'tool_use' || typeof b.name !== 'string' || !b.name.startsWith(HB)) continue;
+      if (b.type !== 'tool_use' || typeof b.name !== 'string' || !b.name.startsWith(HB) || failed.has(b.id)) continue;
       const tool = b.name.slice(HB.length); const inp = b.input || {};
       if ((tool === 'post_message' || tool === 'edit_message') && typeof inp.text === 'string') { parts.push(inp.text.trim()); }
       if (tool === 'request_decision') {
-        decision = true;
+        decision = true; resolved = null; // the last of resolve/ask is the thread's state
         const opts = (inp.options || []).map((o, n) => `${n + 1}. ${o.label}: ${o.consequence}`).join('\n');
         parts.push(`DECISION CARD: ${inp.question || ''}\n${opts}`.trim());
       }
-      if (tool === 'set_thread_resolved') resolved = inp.resolved !== false;
+      if (tool === 'set_thread_resolved') { resolved = inp.resolved !== false; if (resolved) decision = false; }
     }
   }
   if (lastMsg && lastMsg.trim() && !parts.includes(lastMsg.trim())) parts.push(lastMsg.trim());

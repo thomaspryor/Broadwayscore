@@ -41,6 +41,16 @@ test('reopening (resolved:false) and mid-work turns get no made-up verdict, so t
   assert.equal(isMidwork(threadClosing([tool('mcp__hearthbot__set_thread_resolved', { resolved: true })])), false);
 });
 
+test('the last of resolve and ask wins, and a call that errored did nothing', () => {
+  const ask = tool('mcp__hearthbot__request_decision', { question: 'Q?', options: [] });
+  const resolve = tool('mcp__hearthbot__set_thread_resolved', { resolved: true });
+  assert.match(threadClosing([resolve, ask]).trim().split('\n').pop(), /^ACTION NEEDED FROM YOU/);
+  assert.equal(threadClosing([ask, resolve]).trim().split('\n').pop(), VERDICTS.resolved);
+  const bad = { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'x9', name: 'mcp__hearthbot__set_thread_resolved', input: { resolved: true } }] } };
+  const err = { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'x9', is_error: true, content: 'refused' }] } };
+  assert.equal(isMidwork(threadClosing([bad, err])), true);
+});
+
 test("the session's own verdict line wins", () => {
   const c = threadClosing([text('NO-VERIFY: docs only\nKEEP OPEN — land run, Monitor wakes me'), tool('mcp__hearthbot__set_thread_resolved', { resolved: true })]);
   assert.equal(c.trim().split('\n').pop(), 'KEEP OPEN — land run, Monitor wakes me');

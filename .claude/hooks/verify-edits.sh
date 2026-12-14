@@ -13,7 +13,14 @@ if [ "${CLAUDE_CODE_ENTRYPOINT:-}" = remote_projects ] && [ "${THREAD_FULL_STOP_
   _tsi=$(printf '%s' "$input" | timeout 10 node "$(dirname "$_vsf")/thread-stop-input.mjs") && [ -n "$_tsi" ] && input="$_tsi"
   # A mid-work turn (no resolve, no decision card) has no closing verdict to check; the stall gates still judge its prose.
   [ "$(printf '%s' "$input" | jq -r '.thread_midwork // false' 2>/dev/null)" = true ] && export SESSION_STATUS_GATE_DISABLE=1
+  # The thread was resolved before Stop ran, so a block must say to reopen it (the coordinator reads resolved as done).
+  case "$(printf '%s' "$input" | jq -r '.last_assistant_message // ""' 2>/dev/null | tail -n 1)" in "SAFE TO ARCHIVE — thread resolved"*) _ve_thread_resolved=1 ;; esac
 fi
+_ve_thread_note() {
+  [ "$1" = "2" ] && [ -n "${_ve_thread_resolved:-}" ] && printf '%s\n' "PROJECT THREAD (BRO-9346): you resolved this thread before these checks passed. Reopen it now (set_thread_resolved resolved=false), do the step above, then resolve it again. Do not tell the owner it is done until then." >&2
+  return 0
+}
+trap '_ve_thread_note $?' EXIT
 if [ "${VISUAL_SMALL_FIX_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-}" ] && [ -f "$_vsf" ] && command -v node >/dev/null 2>&1; then
   _vsf_err=$(printf '%s' "$input" | node "$_vsf" --stop-hook 2>&1 >/dev/null); [ $? -eq 2 ] && { printf '%s\n[VE:SMALLFIXSHOT]\n' "$_vsf_err" >&2; exit 2; }
 fi
@@ -2785,7 +2792,7 @@ _ve_record_block() {
   # transcripts and not a guess from message wording. The pre-gates above print RCOV/DRESTATE(escalation gate)/ROOTCAUSE.
   printf '[VE:%s]\n' "${_ve_code%%:*}" >&2
 }
-trap '_ve_record_block $?' EXIT
+trap '_ve_rc=$?; _ve_record_block $_ve_rc; _ve_thread_note $_ve_rc' EXIT
 
 # Block messages: one-liner format (cause + fix + bypass). Full rules live in
 # .claude/skills/visual-qa/skill.md and the gate comments; the assistant reading

@@ -140,7 +140,7 @@
         ]
       },
       {
-        "matcher": "mcp__hearthbot__post_message",
+        "matcher": "mcp__hearthbot__(post_message|edit_message)",
         "hooks": [
           {
             "type": "command",

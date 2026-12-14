@@ -16,7 +16,8 @@ const at = (min) => new Date(T0 + min * 60000).toISOString();
 const call = (min, name, input) => ({ type: 'assistant', timestamp: at(min), message: { content: [{ type: 'tool_use', name, input }] } });
 const post = { text: 'Here is the new email.', attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/email-phone.png' }] };
 const mtime = () => T0; // the image was made at minute 0
-const compare = (min, extra = {}) => ({ kind: 'compare', at: at(min), session: 's', width: 390, phone: true, ...extra });
+const IMG = '/mnt/project-files/x/email-phone.png';
+const compare = (min, extra = {}) => ({ kind: 'compare', at: at(min), session: 's', width: 390, phone: true, new: IMG, out: '/mnt/project-files/x/compare.png', ...extra });
 const review = (min) => call(min, 'Skill', { skill: 'second-opinion' });
 
 test('what counts as showing visual work', () => {
@@ -24,6 +25,7 @@ test('what counts as showing visual work', () => {
   assert.deepEqual(shownVisuals({ attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/a/plan.md' }] }).files, []);
   assert.equal(shownVisuals({ attached_outputs: [{ kind: 'frame', ref: 'https://claude.ai/x' }] }).frame, true);
   assert.deepEqual(shownVisuals({ text: 'see [shot](/mnt/project-files/a/b.png)' }).files, ['/mnt/project-files/a/b.png']);
+  assert.deepEqual(shownVisuals({ text: 'the log went to /mnt/project-files/a/log.png' }).files, [], 'a bare path in prose is not showing an image');
 });
 
 test('text-only messages always pass', () => {
@@ -46,8 +48,18 @@ test('a fresh phone comparison still needs an independent review after it', () =
   assert.match(verdict({ toolInput: post, records: [call(3, 'Agent', { subagent_type: 'general-purpose' })], ledger: [compare(2)], mtime }), /no independent review/);
 });
 
+test('evidence must be about the attached image, and the review must follow the last of it and not have failed', () => {
+  assert.match(verdict({ toolInput: post, records: [review(5)], ledger: [compare(2, { new: '/mnt/project-files/y/other.png', out: '/mnt/project-files/y/c.png' })], mtime }), /side by side/);
+  assert.equal(verdict({ toolInput: { text: '[side by side](/mnt/project-files/x/compare.png)' }, records: [review(5)], ledger: [compare(2)], mtime }), null, 'the side-by-side itself is covered by its own record');
+  const two = { text: 'two', attached_outputs: [{ kind: 'file', ref: IMG }, { kind: 'file', ref: '/mnt/project-files/x/b.png' }] };
+  assert.match(verdict({ toolInput: two, records: [review(3)], ledger: [compare(2), compare(4, { new: '/mnt/project-files/x/b.png' })], mtime }), /no independent review/);
+  const failedReview = [{ ...review(3), message: { content: [{ type: 'tool_use', id: 'r1', name: 'Skill', input: { skill: 'second-opinion' } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'r1', is_error: true, content: 'Unknown skill' }] } }];
+  assert.match(verdict({ toolInput: post, records: failedReview, ledger: [compare(2)], mtime }), /no independent review/);
+});
+
 test('a waiver replaces the comparison, never the review', () => {
-  const w = { kind: 'waiver', at: at(2), session: 's', reason: 'a data chart, nothing like it on the site' };
+  const w = { kind: 'waiver', at: at(2), session: 's', reason: 'a data chart, nothing like it on the site', for: [IMG] };
   assert.match(verdict({ toolInput: post, records: [], ledger: [w], mtime }), /no independent review/);
   assert.equal(verdict({ toolInput: post, records: [review(3)], ledger: [w], mtime }), null);
 });
