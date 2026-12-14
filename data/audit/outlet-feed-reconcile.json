@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T13:40:32.457Z",
+  "generatedAt": "2026-12-14T14:47:18.424Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -131,10 +131,6 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -149,13 +145,9 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1153,
+  "itemsScanned": 1151,
   "matchedGaps": 12,
   "possibleGaps": 7,
   "gaps": [
@@ -226,15 +218,6 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
-      "headline": null,
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -266,6 +249,15 @@
       "url": "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
       "headline": "A Christmas Carol – Tobacco Factory, Bristol",
       "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "matched",
+      "outletId": "theupcoming",
+      "url": "https://www.theupcoming.co.uk/2026/12/11/the-rise-and-fall-of-little-voice-at-the-national-theatre-theatre-review/",
+      "headline": "The Rise and Fall of Little Voice at the National Theatre | Theatre review",
+      "publishDate": "2026-12-11"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
