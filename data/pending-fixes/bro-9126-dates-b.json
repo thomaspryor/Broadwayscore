@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9126-dates-b",
   "planId": "eb785855-5f81-4df8-a1ce-48e2d3f1ad31",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T06:40:31.154Z",
   "submitter": {
     "name": null,
@@ -134,5 +134,69 @@
         "description": "BRO-9126: TDF lists October 11 opening. BroadwayWorld October 5 red-carpet coverage documents the October 4 celebration but explicitly says the official opening is October 11; reviews began October 11. Source: https://www.tdf.org/shows/19807/the-refuge-plays/"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T19:51:02.798Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-elephant-man-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for hang-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for confederates-off-broadway-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for dreaming-zenzile-off-broadway-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for krapps-last-tape-west-end-2010"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-cottage-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for 13-going-on-30-manchester-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-lion-king-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for a-christmas-carol-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-potluck-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for love-me-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-refuge-plays-off-broadway-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
