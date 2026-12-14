@@ -53602,13 +53602,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-14T16:19:48.911Z",
+      "lastSeen": "2026-12-14T16:26:39.495Z",
       "lastNotifiedAt": "2026-12-14T02:58:06.377Z",
       "lastSurfacedAt": "2026-12-14T02:58:06.377Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 25
+      "silentRefires": 26
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -60021,13 +60021,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T16:19:48.947Z",
+      "lastSeen": "2026-12-14T16:26:39.527Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-9300-og-local-read": {
       "status": "open",
@@ -60117,13 +60117,13 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
-      "lastSeen": "2026-12-14T16:19:48.979Z",
+      "lastSeen": "2026-12-14T16:26:39.566Z",
       "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
       "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/we-rootcause": {
       "status": "open",
@@ -60134,6 +60134,19 @@
       "lastSeen": "2026-12-14T16:19:48.784Z",
       "lastNotifiedAt": "2026-12-14T16:19:48.784Z",
       "lastSurfacedAt": "2026-12-14T16:19:48.784Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-9206": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-9206",
+      "firstSeen": "2026-12-14T16:26:39.379Z",
+      "incidentOpenedAt": "2026-12-14T16:26:39.379Z",
+      "lastSeen": "2026-12-14T16:26:39.379Z",
+      "lastNotifiedAt": "2026-12-14T16:26:39.379Z",
+      "lastSurfacedAt": "2026-12-14T16:26:39.379Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
