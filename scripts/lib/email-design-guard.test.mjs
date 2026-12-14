@@ -110,12 +110,34 @@ test('the shared badge is the site badge: number only, PNG, market-aware Gold', 
   assert.match(c.scoreBadge(null, 'broadway'), /alt="TBD"/);
 });
 
-test('every poster tile is 2:3 and never a thumbnail when a poster exists', () => {
+test('poster tiles: a crop fills a 2:3 box; anything else keeps its shape; never a thumbnail', () => {
   const c = require('./email-components.js');
   const tile = c.posterImg({ id: 'no-such-show', title: 'X', images: { poster: '/images/shows/x/poster.jpg', thumbnail: '/images/shows/x/thumbnail.jpg' } }, { width: 64 });
-  assert.match(tile, /width="64" height="96"/);
   assert.match(tile, /poster\.jpg/);
   assert.doesNotMatch(tile, /thumbnail/);
+  assert.doesNotMatch(tile, /height="96"/, 'an uncropped picture must not be forced into 2:3 (Gmail would stretch it)');
+  assert.match(tile, /height:auto/);
+});
+
+test('a crop is tied to the poster it was cut from', async (t) => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const os = await import('node:os');
+  const ep = require('./email-poster.js');
+  const c = require('./email-components.js');
+  let raw;
+  try { raw = require('../../data/shows.json'); } catch { t.skip('no data/shows.json in this checkout'); return; }
+  const shows = Array.isArray(raw) ? raw : raw.shows;
+  const show = shows.find((s) => ep.currentCropAbs(s));
+  assert.ok(show, 'at least one show has a current crop');
+  assert.match(c.posterImg(show, { width: 64 }), new RegExp(`/images/shows/${show.id}/email/poster-[0-9a-f]{8}\\.jpg"[^>]*width="64" height="96"`));
+  // Same show, different poster bytes: the old crop no longer applies.
+  const tmp = path.join(os.tmpdir(), `ep-${process.pid}.png`);
+  fs.writeFileSync(tmp, Buffer.from('not the same poster'));
+  const rel = path.relative(path.join(process.cwd(), 'public'), tmp);
+  const moved = { ...show, images: { poster: '/' + rel } };
+  assert.equal(ep.currentCropAbs(moved), null);
+  fs.rmSync(tmp);
 });
 
 test('stars use the site star icons', () => {

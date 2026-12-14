@@ -43,7 +43,7 @@
 
 const { resolveShowFormat } = require('./show-format');
 const { badgeImg } = require('../newsletter/badge-render.mjs');
-const { emailPosterUrl, POSTER_RATIO } = require('./email-poster');
+const { emailPoster, emailPosterUrl, POSTER_RATIO } = require('./email-poster');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
 
 const TOKENS = {
@@ -153,13 +153,17 @@ function tierLabel(score, market, { fontSize = 12 } = {}) {
 
 // Poster tile — every email shows a show as a 2:3 poster of fixed size
 // (BRO-9344). Never pick images.thumbnail yourself: ~38% are square crops.
-function posterImg(show, { width = 64, href = null, alt = null } = {}) {
+function posterImg(show, { width = 64, href = null, alt = null, ring = null } = {}) {
   const height = Math.round(width * POSTER_RATIO);
-  const url = emailPosterUrl(show);
-  const box = `width:${width}px;height:${height}px;border-radius:8px;`;
+  const { url, exact } = emailPoster(show);
+  const shadow = ring ? `box-shadow:0 0 0 2px ${ring};` : '';
+  // A 2:3 crop fills a fixed 2:3 box. Any other picture keeps its own shape
+  // (height:auto): Gmail ignores object-fit, so a fixed box would stretch it.
   const inner = url
-    ? `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" height="${height}" style="display:block;${box}border:0;background:${TOKENS.surfaceOverlay};">`
-    : `<div style="${box}background:${TOKENS.surfaceOverlay};"></div>`;
+    ? (exact
+      ? `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" height="${height}" style="display:block;width:${width}px;height:${height}px;border-radius:8px;${shadow}border:0;background:${TOKENS.surfaceOverlay};">`
+      : `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" style="display:block;width:${width}px;height:auto;border-radius:8px;${shadow}border:0;background:${TOKENS.surfaceOverlay};">`)
+    : `<div data-no-image="1" style="width:${width}px;height:${height}px;border-radius:8px;${shadow}background:${TOKENS.surfaceOverlay};"></div>`;
   return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
 }
 

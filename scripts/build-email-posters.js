@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // shared-art-guard-ok: writes email crops derived from each show's own poster (BRO-9344)
 /**
- * Write a 2:3 email crop (<show>/email/poster.jpg) for every show whose
+ * Write a 2:3 email crop (<show>/email/poster-<source md5>.jpg) for every show whose
  * poster is not already 2:3, so every email tile has the same shape
  * (BRO-9344; see scripts/lib/email-poster.js).
  *
@@ -11,7 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { writeEmailPoster, sourceImagePath, cropAbsPath, isTwoByThree } = require('./lib/email-poster');
+const { writeEmailPoster, sourceImagePath, currentCropAbs, isTwoByThree } = require('./lib/email-poster');
 
 async function main() {
   const args = process.argv.slice(2);
@@ -33,7 +33,8 @@ async function main() {
       const abs = path.join(__dirname, '..', 'public', src.replace(/^\//, '').split('?')[0]);
       if (!fs.existsSync(abs)) continue;
       let m; try { m = await sharp(abs).metadata(); } catch { continue; }
-      if (!isTwoByThree(m.width, m.height) && !fs.existsSync(cropAbsPath(s.id))) missing.push(s.id);
+      const [w, h] = (m.orientation || 1) >= 5 ? [m.height, m.width] : [m.width, m.height];
+      if (!isTwoByThree(w, h) && !currentCropAbs(s)) missing.push(s.id);
     }
     console.log(`${missing.length} show(s) need an email poster crop${missing.length ? ': ' + missing.slice(0, 20).join(', ') : ''}`);
     if (missing.length) { console.log('Fix: node scripts/build-email-posters.js'); process.exit(1); }

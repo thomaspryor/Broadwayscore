@@ -85,7 +85,7 @@ async function main() {
     // Email poster crops (BRO-9344): a 2:3 crop for shows whose poster isn't
     // 2:3, so every email tile has one shape. Same show set as the variants.
     try {
-      const { writeEmailPoster } = require('./lib/email-poster');
+      const { writeEmailPoster, currentCropAbs } = require('./lib/email-poster');
       const showsPath = path.join(__dirname, '..', 'data', 'shows.json');
       if (fs.existsSync(showsPath)) {
         const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
@@ -94,8 +94,8 @@ async function main() {
         for (const id of ids) {
           const show = byId.get(id);
           if (!show) continue;
-          if (missingOnly && fs.existsSync(path.join(IMAGES_DIR, id, 'email', 'poster.jpg'))) continue;
-          const r = await writeEmailPoster(show, { force: staged });
+          if (missingOnly && currentCropAbs(show)) continue;
+          const r = await writeEmailPoster(show);
           tally[`email-${r}`] = (tally[`email-${r}`] || 0) + 1;
         }
       }

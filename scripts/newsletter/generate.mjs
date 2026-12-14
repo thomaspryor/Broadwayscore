@@ -659,15 +659,15 @@ function noImageTile(show, size) {
 // thumbnails that are portrait were squashed into squares, next to true
 // square crops. `size` is the old square's side; the tile keeps that row
 // height budget (width 3/4 of it, height 1.5x the width).
-function thumb(show, size = 64) {
-  if (!show) return noImageTile(show, size);
+function thumb(show, size = 64, { ring = null } = {}) {
+  if (!show || !emailComponents.emailPosterUrl(show)) return noImageTile(show, size);
   const href = show.slug ? `${SITE}/show/${show.slug}` : null;
-  return emailComponents.posterImg(show, { width: Math.round(size * 0.75), href });
+  return emailComponents.posterImg(show, { width: Math.round(size * 0.75), href, ring });
 }
 
 // Poster tile for opening cards (2:3), same shared tile at the card's width.
 function posterOrThumb(show, posterW = 80) {
-  if (!show) return noImageTile(show, posterW);
+  if (!show || !emailComponents.emailPosterUrl(show)) return noImageTile(show, posterW);
   const href = show.slug ? `${SITE}/show/${show.slug}` : null;
   return emailComponents.posterImg(show, { width: posterW, href });
 }
@@ -2322,7 +2322,7 @@ function seasonStandingFor(openedShow, isReopening) {
         <div style="font-size:14px;font-weight:700;color:${isHighlight ? '#d4a574' : '#6b7280'};">${rank}</div>
       </td>
       <td valign="middle" width="48" style="padding:10px 10px 10px 0;${rowBg}">
-        ${thumb(x.s, 56)}
+        ${thumb(x.s, 56, { ring: isHighlight ? '#d4a574' : null })}
       </td>
       <td valign="middle" style="padding:10px 0;${!isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : ''}${rowBg}">
         <div style="font-size:14px;font-weight:${isHighlight ? '700' : '600'};color:${isHighlight ? '#fff' : '#f3f4f6'};line-height:1.3;">${showLink(x.s, x.s.title)}</div>

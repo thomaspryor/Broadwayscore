@@ -38,12 +38,35 @@ function sourceImagePath(show) {
   return im.poster || im.thumbnail || im.hero || null;
 }
 
-function cropRelPath(showId) {
-  return `/images/shows/${showId}/email/poster.jpg`;
+/** Local file for a show's source image, or null (remote, missing). */
+function sourceAbsPath(show) {
+  const src = sourceImagePath(show);
+  if (!src || /^https?:\/\//.test(src)) return null;
+  const abs = path.join(PUBLIC_DIR, src.replace(/^\//, '').split('?')[0]);
+  return fs.existsSync(abs) ? abs : null;
 }
 
-function cropAbsPath(showId) {
-  return path.join(SHOWS_IMG_DIR, showId, 'email', 'poster.jpg');
+/**
+ * A crop is named after the bytes of the image it was cut from
+ * (email/poster-<md5 8>.jpg), so a replaced poster never shows its old crop,
+ * and a URL in an email already sent keeps pointing at the same picture
+ * (BRO-9344 review: a fixed name served stale art and broke on rollback).
+ */
+function sourceHash(abs) {
+  return crypto.createHash('md5').update(fs.readFileSync(abs)).digest('hex').slice(0, 8);
+}
+function cropRelPath(showId, hash) {
+  return `/images/shows/${showId}/email/poster-${hash}.jpg`;
+}
+function cropAbsPath(showId, hash) {
+  return path.join(SHOWS_IMG_DIR, showId, 'email', `poster-${hash}.jpg`);
+}
+/** The current crop for a show, or null when there is none for today's poster. */
+function currentCropAbs(show) {
+  const abs = show && show.id ? sourceAbsPath(show) : null;
+  if (!abs) return null;
+  const out = cropAbsPath(show.id, sourceHash(abs));
+  return fs.existsSync(out) ? out : null;
 }
 
 function isTwoByThree(width, height) {
@@ -58,42 +81,42 @@ function absUrl(p) {
 }
 
 /**
- * Absolute URL for a show's email tile, or null when the show has no image.
- * Prefers the 2:3 crop when one exists; its ?v= is a content hash, so a new
- * crop busts Gmail's image cache.
+ * The email tile image: { url, exact }. exact=true means the picture is a
+ * 2:3 crop, so the tile can be a fixed 2:3 box. Without a crop the source is
+ * used at its own shape (a fixed box would stretch it: Gmail ignores
+ * object-fit). url is null when the show has no image.
  */
+function emailPoster(show) {
+  if (!show) return { url: null, exact: false };
+  const crop = currentCropAbs(show);
+  if (crop) return { url: `${SITE}${cropRelPath(show.id, path.basename(crop).slice(7, 15))}`, exact: true };
+  return { url: absUrl(sourceImagePath(show)), exact: false };
+}
 function emailPosterUrl(show) {
-  if (!show) return null;
-  if (show.id) {
-    const abs = cropAbsPath(show.id);
-    if (fs.existsSync(abs)) {
-      const v = crypto.createHash('md5').update(fs.readFileSync(abs)).digest('hex').slice(0, 8);
-      return `${SITE}${cropRelPath(show.id)}?v=${v}`;
-    }
-  }
-  return absUrl(sourceImagePath(show));
+  return emailPoster(show).url;
 }
 
 /**
- * Write <show>/email/poster.jpg when the show's source image is not 2:3.
- * Returns 'written' | 'not-needed' | 'no-image' | 'remote' | 'unreadable' | 'kept'.
- * A crop that is no longer needed (the poster was replaced by a 2:3 one) is removed.
+ * Make the show's crop match its current poster.
+ * Returns 'written' | 'kept' | 'not-needed' | 'no-image' | 'remote' | 'unreadable'.
+ * Crops cut from an earlier poster are kept: emails already sent still link
+ * to them (a few KB each; posters rarely change).
  */
-async function writeEmailPoster(show, { force = false } = {}) {
+async function writeEmailPoster(show) {
   const src = sourceImagePath(show);
-  const out = cropAbsPath(show.id);
   if (!src) return 'no-image';
   if (/^https?:\/\//.test(src)) return 'remote';
-  const abs = path.join(PUBLIC_DIR, src.replace(/^\//, '').split('?')[0]);
-  if (!fs.existsSync(abs)) return 'unreadable';
+  const abs = sourceAbsPath(show);
+  if (!abs) return 'unreadable';
   const sharp = require('sharp');
   let meta;
   try { meta = await sharp(abs).metadata(); } catch { return 'unreadable'; }
-  if (isTwoByThree(meta.width, meta.height)) {
-    if (fs.existsSync(out)) fs.rmSync(out);
-    return 'not-needed';
-  }
-  if (!force && fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(abs).mtimeMs) return 'kept';
+  // EXIF orientations 5-8 swap width and height once rotated.
+  const [w, h] = (meta.orientation || 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];
+  if (isTwoByThree(w, h)) return 'not-needed';
+  const name = `poster-${sourceHash(abs)}.jpg`;
+  const out = path.join(SHOWS_IMG_DIR, show.id, 'email', name);
+  if (fs.existsSync(out)) return 'kept';
   try {
     const buf = await sharp(abs).rotate()
       .resize({ width: CROP_WIDTH, height: CROP_HEIGHT, fit: 'cover', position: 'attention' })
@@ -114,7 +137,10 @@ module.exports = {
   sourceImagePath,
   cropRelPath,
   cropAbsPath,
+  currentCropAbs,
+  sourceHash,
   isTwoByThree,
+  emailPoster,
   emailPosterUrl,
   writeEmailPoster,
 };
