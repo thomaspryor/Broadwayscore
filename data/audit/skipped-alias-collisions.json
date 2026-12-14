@@ -1,14 +1,38 @@
 {
-  "timestamp": "2026-12-07T00:49:37.213Z",
+  "timestamp": "2026-12-14T22:44:16.721Z",
   "skipped": [
     {
-      "outletId": "on-the-aisle",
+      "outletId": "metrolondon",
       "collisions": [
         {
-          "key": "2ontheaisle ~ ontheaisle",
+          "key": "metrolondon",
           "outletIds": [
-            "2ontheaisle",
-            "on-the-aisle"
+            "metro-uk",
+            "metrolondon"
+          ]
+        }
+      ]
+    },
+    {
+      "outletId": "eveningstandard",
+      "collisions": [
+        {
+          "key": "eveningstandard",
+          "outletIds": [
+            "eveningstandard",
+            "standard"
+          ]
+        }
+      ]
+    },
+    {
+      "outletId": "jewishchronicle",
+      "collisions": [
+        {
+          "key": "jewishchronicle",
+          "outletIds": [
+            "jewishchronicle",
+            "the-jewish-chronicle"
           ]
         }
       ]
