@@ -1,9 +1,7 @@
 {
   "processed": [],
   "failed": [
-    "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
-    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
-    "one-day-the-musical-west-end-2026/musicaltheatremusings--unknown.json"
+    "saigon-off-broadway-2026/nytimes--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -11,7 +9,9 @@
       "a-view-from-the-bridge-off-broadway-2026/times-square-chronicles--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/saigon-off-broadway-2026/nytimes--unknown.json"
+    ],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
@@ -19,7 +19,19 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-14T09:12:08.116Z",
-  "lastProcessed": "one-day-the-musical-west-end-2026/musicaltheatremusings--unknown.json",
-  "log": []
+  "startTime": "2026-12-14T09:15:09.170Z",
+  "lastProcessed": "saigon-off-broadway-2026/nytimes--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-14T09:15:25.938Z",
+      "event": "bb-session",
+      "session": "59cada3e",
+      "url": "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen"
+    },
+    {
+      "t": "2026-12-14T09:15:26.592Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
