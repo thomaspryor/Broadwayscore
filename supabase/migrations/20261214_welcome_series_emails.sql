@@ -13,7 +13,10 @@
 -- kind:   which version went out (A, A-early, question, scorecard, ...).
 --
 -- RLS on, no policies: only the service role (the cron job) reads or writes.
--- Re-runnable. ROLLBACK: DROP TABLE IF EXISTS public.welcome_series_emails;
+-- Re-runnable. To stop sending, set SERIES_SEND_FROM back to null; keep the
+-- table (it remembers who already got which step). Full removal only after:
+--   DROP FUNCTION IF EXISTS public.welcome_series_accounts(TIMESTAMPTZ);
+--   DROP TABLE IF EXISTS public.welcome_series_emails;
 
 CREATE TABLE IF NOT EXISTS public.welcome_series_emails (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -29,3 +32,32 @@ ALTER TABLE public.welcome_series_emails ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.welcome_series_emails FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.welcome_series_emails TO service_role;
 CREATE INDEX IF NOT EXISTS welcome_series_emails_sent_at_idx ON public.welcome_series_emails (sent_at);
+
+-- Accounts created at or after p_since with a confirmed address, oldest first.
+-- The series sender reads this instead of paging the whole auth.users table.
+-- display_name falls back to the OAuth metadata name, as welcome_email_candidates does.
+CREATE OR REPLACE FUNCTION public.welcome_series_accounts(p_since TIMESTAMPTZ)
+RETURNS TABLE (id UUID, email TEXT, display_name TEXT, created_at TIMESTAMPTZ)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT u.id,
+         u.email::text,
+         COALESCE(NULLIF(p.display_name, ''),
+                  u.raw_user_meta_data->>'full_name',
+                  u.raw_user_meta_data->>'name') AS display_name,
+         u.created_at
+    FROM auth.users u
+    LEFT JOIN public.profiles p ON p.id = u.id
+   WHERE u.created_at >= p_since
+     AND COALESCE(u.email, '') <> ''
+     AND u.email_confirmed_at IS NOT NULL
+     AND u.deleted_at IS NULL
+   ORDER BY u.created_at
+   LIMIT 2000;
+$$;
+
+REVOKE ALL ON FUNCTION public.welcome_series_accounts(TIMESTAMPTZ) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.welcome_series_accounts(TIMESTAMPTZ) TO service_role;

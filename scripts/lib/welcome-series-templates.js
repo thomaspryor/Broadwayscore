@@ -248,10 +248,13 @@ function welcomeD(d) {
   const n = d.seen.length;
   const preheader = n === 1 ? 'You marked a show as seen.' : `You marked ${n} shows as seen.`;
   const rows = [p(esc(hello(d.firstName))), p(esc(INTRO_SHORT))];
+  // Rating a Seen-without-stars show adds a diary row only when it is not one
+  // already (seenAddable); the Scorecard counts diary rows.
+  const addable = typeof d.seenAddable === 'number' ? d.seenAddable : n;
   const left = Math.max(0, MIN_ENTRIES_FOR_STATS - d.seenCount);
   const prog = left === 0 ? null
-    : n >= left ? `Rate ${left === n ? (n === 1 ? 'it' : `these ${n}`) : plural(left, 'of them', 'of them')} and your Scorecard opens.`
-      : scorecardProgress(d.seenCount + n);
+    : addable >= left ? `Rate ${left === n ? (n === 1 ? 'it' : `these ${n}`) : plural(left, 'of them', 'of them')} and your Scorecard opens.`
+      : scorecardProgress(d.seenCount + addable);
   rows.push(p(`You marked ${n === 1 ? 'this' : 'these'} as seen. Tap a star to remember how you felt about ${n === 1 ? 'it' : 'them'}.`));
   rows.push(card(d.seen.slice(0, 4).map(s => `${showRow(s, [esc(s.venue || '')])}${starRow(s.slug)}`)));
   if (prog) rows.push(p(esc(prog), { size: 14, color: 'rgba(255,255,255,0.7)' }));
