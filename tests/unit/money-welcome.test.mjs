@@ -29,13 +29,11 @@ test('planWelcomes caps a run', () => {
   assert.equal(p.skipped.over_cap, 30);
 });
 
-test('email has unsubscribe headers, footer and no em dashes', () => {
+test('email is a personal note: no unsubscribe link or header, no em dashes (BRO-9313)', () => {
   const m = w.buildWelcomeEmail(row('Pat@Real.org'));
-  assert.match(m.headers['List-Unsubscribe'], /mailto:hi@broadwayscorecard\.com/);
-  assert.match(m.headers['List-Unsubscribe'], /list=money&email=pat%40real\.org/);
-  assert.equal(m.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+  assert.equal(m.headers, undefined);
+  assert.ok(!/unsubscribe/i.test(m.text));
   assert.ok(!/—/.test(m.text + m.subject));
-  assert.match(m.text, /Unsubscribe:/);
 });
 
 test('idempotency key hides the address and is stable', () => {

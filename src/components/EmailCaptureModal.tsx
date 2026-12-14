@@ -14,6 +14,7 @@ import { Modal, ModalCloseButton } from '@/components/show-cards';
 import { SUBSCRIBED_KEY_PREFIX } from '@/hooks/useFormspreeSubscribed';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
 import { getTriggerCopy, getSubmitLabel, COPY_VERSION, type GateTrigger } from '@/lib/gate-logic';
+import { useEmailTypoHint } from '@/components/EmailTypoHint';
 
 const FORMSPREE_SUBSCRIBER_FORM_ID = process.env.NEXT_PUBLIC_FORMSPREE_SUBSCRIBER_FORM_ID || '';
 const FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID = process.env.NEXT_PUBLIC_FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID || '';
@@ -64,6 +65,7 @@ export default function EmailCaptureModal({
   analyticsProps = {},
 }: EmailCaptureModalProps) {
   const [email, setEmail] = useState('');
+  const { pauseForHint, clearHint, hint } = useEmailTypoHint({ email, setEmail });
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [role, setRole] = useState('');
@@ -111,6 +113,7 @@ export default function EmailCaptureModal({
       setError('Please enter a valid email address');
       return;
     }
+    if (pauseForHint()) return;
 
     setIsSubmitting(true);
 
@@ -184,7 +187,7 @@ export default function EmailCaptureModal({
     } finally {
       setIsSubmitting(false);
     }
-  }, [email, name, company, role, trigger, formId, marketKey, pathname, onSubmit]);
+  }, [email, name, company, role, trigger, formId, marketKey, pathname, onSubmit, pauseForHint]);
 
   return (
     <Modal
@@ -232,12 +235,13 @@ export default function EmailCaptureModal({
                 type="email"
                 id="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); clearHint(); }}
                 placeholder="you@gmail.com"
                 required
                 className={`w-full px-4 ${fieldPad} bg-surface border border-white/10 rounded-lg text-white placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all`}
                 autoFocus={shouldAutoFocus}
               />
+              {hint}
             </div>
 
             {/* Name, Company, Role - Only for biz-specific triggers */}

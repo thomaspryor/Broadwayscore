@@ -10,6 +10,8 @@
  * tests/unit/money-gate.test.mjs asserts the two lists match.
  */
 
+import { suggestEmailFix, DOMAIN_TYPOS as SHARED_DOMAIN_TYPOS } from './email-typo';
+
 export const MONEY_EMAIL_FORMAT = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** Throwaway-inbox domains. A domain also matches as a parent of a subdomain. Keep sorted. */
@@ -76,29 +78,14 @@ export const MONEY_EMAIL_PROBLEM_MESSAGES: Record<MoneyEmailProblem | 'no_mail_s
   no_mail_server: "That domain can't receive email. Please check the spelling or use another address.",
 };
 
-/** Common mistyped domains and what they were meant to be. */
-export const DOMAIN_TYPOS: Record<string, string> = {
-  'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com',
-  'gmil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com',
-  'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmaill.com': 'gmail.com',
-  'gamil.com': 'gmail.com', 'gmail.om': 'gmail.com', 'gmail.comm': 'gmail.com',
-  'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.co': 'yahoo.com',
-  'yahoo.con': 'yahoo.com', 'yhoo.com': 'yahoo.com', 'yahoo.cm': 'yahoo.com',
-  'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.co': 'hotmail.com',
-  'hotmail.con': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'homail.com': 'hotmail.com',
-  'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com', 'outlook.con': 'outlook.com',
-  'iclould.com': 'icloud.com', 'icloud.co': 'icloud.com', 'icloud.con': 'icloud.com',
-  'aol.co': 'aol.com', 'aol.con': 'aol.com', 'comcast.nt': 'comcast.net',
-  'comcast.con': 'comcast.net', 'verizon.nt': 'verizon.net', 'att.nt': 'att.net',
-};
+/** Mistyped domains: one shared list for every sign-up form (src/lib/email-typo.js, BRO-9313). */
+export const DOMAIN_TYPOS: Record<string, string> = SHARED_DOMAIN_TYPOS;
 
-/** A corrected address when the domain is a known typo, else null. */
+/** A corrected address when the domain looks mistyped, else null. Offered, never forced. */
 export function suggestMoneyEmail(email: string): string | null {
   const e = email.trim();
   if (!MONEY_EMAIL_FORMAT.test(e)) return null;
-  const at = e.lastIndexOf('@');
-  const fixed = DOMAIN_TYPOS[e.slice(at + 1).toLowerCase()];
-  return fixed ? `${e.slice(0, at)}@${fixed}` : null;
+  return suggestEmailFix(e);
 }
 
 export const DOH_URL = 'https://dns.google/resolve';

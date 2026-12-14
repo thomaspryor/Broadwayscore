@@ -1,0 +1,324 @@
+{
+  "issueNumber": "bro-9311-prior-runs",
+  "planId": "d4fcf4dd-8647-46d0-a80a-ffbd79e0dc9e",
+  "status": "pending",
+  "createdAt": "2026-12-14T15:26:09.332Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9311: declare the first run of 18 West End transfers (Chichester, Hampstead, Menier, Royal Court and others) from WhatsOnStage review round-ups, so their first-run reviews count",
+    "steps": [
+      "shows.json: hangmen-west-end-2015.priorRuns (first run at Royal Court)",
+      "shows.json: funny-girl-west-end-2016.priorRuns (first run at Menier Chocolate Factory)",
+      "shows.json: gypsy-west-end-2015.priorRuns (first run at Chichester Festival Theatre)",
+      "shows.json: the-judas-kiss-west-end-2013.priorRuns (first run at Hampstead Theatre)",
+      "shows.json: uncle-vanya-west-end-2012.priorRuns (first run at Minerva Theatre, Chichester)",
+      "shows.json: merrily-we-roll-along-west-end-2013.priorRuns (first run at Menier Chocolate Factory)",
+      "shows.json: ghosts-west-end-2013.priorRuns (first run at Almeida Theatre)",
+      "shows.json: handbagged-west-end-2014.priorRuns (first run at Tricycle Theatre)",
+      "shows.json: farinelli-and-the-king-west-end-2015.priorRuns (first run at Sam Wanamaker Playhouse)",
+      "shows.json: mrs-henderson-presents-west-end-2016.priorRuns (first run at Theatre Royal Bath)",
+      "shows.json: crazy-for-you-west-end-2011.priorRuns (first run at Regent's Park Open Air Theatre)",
+      "shows.json: sweeney-todd-west-end-2012.priorRuns (first run at Chichester Festival Theatre)",
+      "shows.json: collaborators-west-end-2012.priorRuns (first run at Cottesloe Theatre)",
+      "shows.json: abigails-party-west-end-2012.priorRuns (first run at Menier Chocolate Factory)",
+      "shows.json: singin-in-the-rain-west-end-2012.priorRuns (first run at Chichester Festival Theatre)",
+      "shows.json: chariots-of-fire-west-end-2012.priorRuns (first run at Hampstead Theatre)",
+      "shows.json: love-story-west-end-2010.priorRuns (first run at Minerva Theatre, Chichester)",
+      "shows.json: clybourne-park-west-end-2011.priorRuns (first run at Royal Court)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hangmen-west-end-2015",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2015-09-21",
+            "venue": "Royal Court",
+            "source": "WhatsOnStage review round-up 2015-09-22 (https://www.whatsonstage.com/news/mcdonagh-returns-in-triumph-with-hangmen_38776/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2015-11-23"
+          }
+        ],
+        "description": "shows.json: hangmen-west-end-2015.priorRuns (first run at Royal Court)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "funny-girl-west-end-2016",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2015-12-03",
+            "venue": "Menier Chocolate Factory",
+            "source": "WhatsOnStage review round-up 2015-12-04 (https://www.whatsonstage.com/news/terrific-sheridan-smith-impresses-in-funny-girl_39278/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2016-04-01"
+          }
+        ],
+        "description": "shows.json: funny-girl-west-end-2016.priorRuns (first run at Menier Chocolate Factory)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "gypsy-west-end-2015",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2014-10-14",
+            "venue": "Chichester Festival Theatre",
+            "source": "WhatsOnStage review round-up 2014-10-15 (https://www.whatsonstage.com/news/imelda-staunton-triumphs-in-gypsy_36121/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2015-03-20"
+          }
+        ],
+        "description": "shows.json: gypsy-west-end-2015.priorRuns (first run at Chichester Festival Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-judas-kiss-west-end-2013",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2012-09-13",
+            "venue": "Hampstead Theatre",
+            "source": "WhatsOnStage review round-up 2012-09-14 (https://www.whatsonstage.com/news/review-round-up-critics-go-wilde-for-everett-in-judas-kiss_2749/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2013-01-01"
+          }
+        ],
+        "description": "shows.json: the-judas-kiss-west-end-2013.priorRuns (first run at Hampstead Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "uncle-vanya-west-end-2012",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2012-04-11",
+            "venue": "Minerva Theatre, Chichester",
+            "source": "WhatsOnStage review round-up 2012-04-12 (https://www.whatsonstage.com/news/review-round-up-critics-commend-chichesters-uncle-vanya_4773/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2012-10-16"
+          }
+        ],
+        "description": "shows.json: uncle-vanya-west-end-2012.priorRuns (first run at Minerva Theatre, Chichester)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "merrily-we-roll-along-west-end-2013",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2012-11-28",
+            "venue": "Menier Chocolate Factory",
+            "source": "WhatsOnStage review round-up 2012-11-29 (https://www.whatsonstage.com/news/review-round-up-critics-roll-along-to-menier_1878/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2013-04-15"
+          }
+        ],
+        "description": "shows.json: merrily-we-roll-along-west-end-2013.priorRuns (first run at Menier Chocolate Factory)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ghosts-west-end-2013",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2013-10-06",
+            "venue": "Almeida Theatre",
+            "source": "WhatsOnStage review round-up 2013-10-07 (https://www.whatsonstage.com/news/critics-enjoy-richard-eyres-almeida-ghosts_32175/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2013-12-09"
+          }
+        ],
+        "description": "shows.json: ghosts-west-end-2013.priorRuns (first run at Almeida Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "handbagged-west-end-2014",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2013-10-02",
+            "venue": "Tricycle Theatre",
+            "source": "WhatsOnStage review round-up 2013-10-03 (https://www.whatsonstage.com/news/handbagged-a-hit-for-the-tricycle_32127/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2014-03-26"
+          }
+        ],
+        "description": "shows.json: handbagged-west-end-2014.priorRuns (first run at Tricycle Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "farinelli-and-the-king-west-end-2015",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2015-02-22",
+            "venue": "Sam Wanamaker Playhouse",
+            "source": "WhatsOnStage review round-up 2015-02-23 (https://www.whatsonstage.com/news/critics-praise-richly-unusual-farinelli-and-the-king_37216/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2015-09-21"
+          }
+        ],
+        "description": "shows.json: farinelli-and-the-king-west-end-2015.priorRuns (first run at Sam Wanamaker Playhouse)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mrs-henderson-presents-west-end-2016",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2015-08-27",
+            "venue": "Theatre Royal Bath",
+            "source": "WhatsOnStage review round-up 2015-08-28 (https://www.whatsonstage.com/news/did-mrs-henderson-presents-cheer-the-critics_38619/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2016-02-01"
+          }
+        ],
+        "description": "shows.json: mrs-henderson-presents-west-end-2016.priorRuns (first run at Theatre Royal Bath)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "crazy-for-you-west-end-2011",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2011-08-10",
+            "venue": "Regent's Park Open Air Theatre",
+            "source": "WhatsOnStage review round-up 2011-08-11 (https://www.whatsonstage.com/news/review-round-up-critics-go-crazy-at-regents-park_7752/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2011-10-09"
+          }
+        ],
+        "description": "shows.json: crazy-for-you-west-end-2011.priorRuns (first run at Regent's Park Open Air Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sweeney-todd-west-end-2012",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2011-10-10",
+            "venue": "Chichester Festival Theatre",
+            "source": "WhatsOnStage review round-up 2011-10-11 (https://www.whatsonstage.com/news/review-round-up-chichester-sweeney-a-cut-above_6719/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2012-03-02"
+          }
+        ],
+        "description": "shows.json: sweeney-todd-west-end-2012.priorRuns (first run at Chichester Festival Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "collaborators-west-end-2012",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2011-11-01",
+            "venue": "Cottesloe Theatre",
+            "source": "WhatsOnStage review round-up 2011-11-02 (https://www.whatsonstage.com/news/review-round-up-beale-jennings-are-nt-collaborators_6395/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2012-04-25"
+          }
+        ],
+        "description": "shows.json: collaborators-west-end-2012.priorRuns (first run at Cottesloe Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "abigails-party-west-end-2012",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2012-03-11",
+            "venue": "Menier Chocolate Factory",
+            "source": "WhatsOnStage review round-up 2012-03-12 (https://www.whatsonstage.com/news/review-round-up-critics-enjoy-abigails-return_5119/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2012-05-07"
+          }
+        ],
+        "description": "shows.json: abigails-party-west-end-2012.priorRuns (first run at Menier Chocolate Factory)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singin-in-the-rain-west-end-2012",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2011-07-05",
+            "venue": "Chichester Festival Theatre",
+            "source": "WhatsOnStage review round-up 2011-07-06 (https://www.whatsonstage.com/news/review-round-up-critics-left-singin-in-the-rain_8362/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2012-01-27"
+          }
+        ],
+        "description": "shows.json: singin-in-the-rain-west-end-2012.priorRuns (first run at Chichester Festival Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chariots-of-fire-west-end-2012",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2012-05-23",
+            "venue": "Hampstead Theatre",
+            "source": "WhatsOnStage review round-up 2012-05-24 (https://www.whatsonstage.com/news/review-round-up-chariots-of-fire-takes-the-silver_4127/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2012-06-25"
+          }
+        ],
+        "description": "shows.json: chariots-of-fire-west-end-2012.priorRuns (first run at Hampstead Theatre)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "love-story-west-end-2010",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2010-06-09",
+            "venue": "Minerva Theatre, Chichester",
+            "source": "WhatsOnStage review round-up 2010-06-10 (https://www.whatsonstage.com/news/review-round-up-mixed-emotions-at-love-story_13084/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2010-11-19"
+          }
+        ],
+        "description": "shows.json: love-story-west-end-2010.priorRuns (first run at Minerva Theatre, Chichester)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "clybourne-park-west-end-2011",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2010-09-02",
+            "venue": "Royal Court",
+            "source": "WhatsOnStage review round-up 2010-09-03 (https://www.whatsonstage.com/news/review-round-up-clybourne-enters-race-wins_11797/); BRO-9311; closingDate is 8 days before the West End run began (an upper bound, the first run close was not sourced)",
+            "closingDate": "2011-01-20"
+          }
+        ],
+        "description": "shows.json: clybourne-park-west-end-2011.priorRuns (first run at Royal Court)"
+      }
+    ]
+  }
+}

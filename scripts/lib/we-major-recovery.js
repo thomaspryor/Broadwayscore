@@ -96,8 +96,14 @@ function orderQueue(rows, { slots = null } = {}) {
 const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 
 /** [start, end] YYYY-MM-DD a review of this show may be dated in, or null when the show has no usable date. */
+/** Declared earlier runs of the same production (priorRuns not marked inheritReviews:false). */
+const inheritedRuns = show => (Array.isArray(show && show.priorRuns) ? show.priorRuns : [])
+  .filter(pr => pr && pr.inheritReviews !== false && pr.openingDate);
+/** The show's venue plus each inherited prior run's venue: a first-run review names the first house. */
+const showVenues = show => [show && show.venue, ...inheritedRuns(show).map(pr => pr.venue)].filter(Boolean);
 function showWindow(show, outletId) {
-  const earliest = earliestShowDate(show);
+  // A declared first run (BRO-9311) opens the window: its reviews belong to this production.
+  const earliest = [earliestShowDate(show), ...inheritedRuns(show).map(pr => pr.openingDate)].filter(Boolean).sort()[0];
   if (!earliest) return null;
   const trusted = new Set(['thestage', 'financialtimes', 'guardian', 'times-uk', 'telegraph', 'standard', 'whatsonstage', 'independent']);
   const before = trusted.has(outletId) ? UK_DAYS_BEFORE_PREVIEW : DAYS_BEFORE_PREVIEW;
@@ -126,13 +132,21 @@ const venueNames = t => {
   const alt = [];
   if (/(^| )theatre royal /.test(n) || /haymarket theatre royal|drury lane theatre royal/.test(n)) alt.push(v.replace(/^royal /, '').replace(/ royal$/, ''));
   for (const [k, names] of Object.entries(FORMER_VENUE_NAMES)) if (` ${v} `.includes(` ${k} `)) alt.push(...names);
-  return { main: v, alt: [...new Set(alt)].filter(x => x && x !== v) };
+  return { main: v, alt: [...new Set(alt)].filter(x => x && x !== v), head: venueHead(t, v) };
 };
-const venueVariants = t => { const { main, alt } = venueNames(t); return main ? [main, ...alt] : []; };
+// "Minerva Theatre, Chichester": the house before the comma, as text names it ("minerva theatre")
+// and bare ("minerva"). Only distinctive names (6+ letters) count, never "royal" from "Theatre Royal, Bath".
+const venueHead = (t, v) => {
+  const i = String(t || '').indexOf(',');
+  if (i <= 0) return [];
+  const h = venueNorm(String(t).slice(0, i));
+  return h && h !== v && h.replace(/ /g, '').length >= 6 ? [...new Set([norm(String(t).slice(0, i)), h])] : [];
+};
+const venueVariants = t => { const { main, alt, head } = venueNames(t); return main ? [main, ...alt, ...head] : []; };
 const venueInText = (venue, text) => {
-  const { main, alt } = venueNames(venue);
+  const { main, alt, head } = venueNames(venue);
   if (!main) return true;
-  return text.includes(` ${main} `) || alt.some(a => text.includes(` ${a} london `) || text.includes(` ${a} theatre `) || text.includes(` ${a} studios `));
+  return text.includes(` ${main} `) || head.some(h => text.includes(` ${h} `)) || alt.some(a => text.includes(` ${a} london `) || text.includes(` ${a} theatre `) || text.includes(` ${a} studios `));
 };
 const venueAgrees = (a, b) => { const x = venueVariants(a), y = venueVariants(b); return x.some(n => y.includes(n)); };
 
@@ -186,39 +200,180 @@ function matchRoundups(rows, shows, roundups) {
   for (const r of rows) {
     const s = byId.get(r.id);
     if (!s || !s.openingDate) continue;
-    const lo = addDays(s.openingDate, -14), hi = addDays(s.openingDate, 60);
     const t = norm(s.title);
     // Plain headline words count only for titles of 6+ letters, so "Ghost" or "Hair"
     // never matches a headline that merely uses the word.
     const named = p => p.titles.includes(t) || (t.replace(/ /g, '').length >= 6 && p.headline.includes(` ${t} `));
-    let hits = prepared.filter(p => p.date >= lo && p.date <= hi && named(p));
-    // Venue: a hit naming our venue wins; one naming some other theatre is another production
-    // (a tour, a regional run); a lone hit naming no theatre at all is kept (2013+ round-ups
-    // often open straight on the critics).
-    const ours = hits.filter(p => venueInText(s.venue, p.head));
-    if (ours.length) hits = ours;
-    else hits = hits.filter(p => !NAMES_A_VENUE.test(p.head));
-    if (hits.length !== 1) continue;
-    const post = hits[0];
+    // This run, then each declared earlier run of the same production (a transfer's
+    // Hampstead or National run, BRO-9311): its round-up reviewed the same show.
+    // venue-write-guard-ok: in-memory match windows, never written to shows.json
+    const runs = [{ venue: s.venue, lo: addDays(s.openingDate, -14), hi: addDays(s.openingDate, 60), prior: false }];
+    for (const pr of Array.isArray(s.priorRuns) ? s.priorRuns : []) {
+      if (!pr || pr.inheritReviews === false || !pr.openingDate || !pr.venue) continue;
+      // Ends before this run's own window starts: a West End round-up that says "transfers
+      // from the Royal Court" belongs to this run, not to the first one.
+      let hi = addDays(pr.closingDate || pr.openingDate, pr.closingDate ? 14 : 60);
+      if (hi >= runs[0].lo) hi = addDays(runs[0].lo, -1);
+      runs.push({ venue: pr.venue, lo: addDays(pr.openingDate, -14), hi, prior: true });
+    }
+    const posts = [];
+    for (const run of runs) {
+      let hits = prepared.filter(p => p.date >= run.lo && p.date <= run.hi && named(p));
+      // Venue: a hit naming the run's venue wins; one naming some other theatre is another
+      // production (a tour, a regional run); a lone hit naming no theatre at all is kept for
+      // this run only (2013+ round-ups often open straight on the critics), never for a prior run.
+      const ours = hits.filter(p => venueInText(run.venue, p.head));
+      if (ours.length) hits = ours;
+      else hits = run.prior ? [] : hits.filter(p => !NAMES_A_VENUE.test(p.head));
+      if (hits.length === 1 && !posts.includes(hits[0])) posts.push(hits[0]);
+    }
+    if (!posts.length) continue;
     const missing = new Set(r.missing);
     const bySlot = new Map();
-    for (const e of parseRoundupEntries(post.body)) {
-      if (!e.slot || !e.url || !missing.has(e.slot)) continue;
-      // The link must be that outlet's own site: a "Guardian" label on another outlet's link
-      // would be filed under whatever outlet ingest resolves, past the slot's guards.
-      if (!roundupUrlFitsSlot(e.url, e.slot, BY_SLOT.get(e.slot))) continue;
-      // Every linked critic for the slot is kept, in post order: when the first link is dead or
-      // fails the wrong-show guard, run tries the next.
-      const list = bySlot.get(e.slot) || [];
-      if (!list.some(x => x.url === e.url)) list.push(e);
-      bySlot.set(e.slot, list);
+    for (const post of posts) {
+      for (const e of parseRoundupEntries(post.body)) {
+        if (!e.slot || !e.url || !missing.has(e.slot)) continue;
+        // The link must be that outlet's own site: a "Guardian" label on another outlet's link
+        // would be filed under whatever outlet ingest resolves, past the slot's guards.
+        if (!roundupUrlFitsSlot(e.url, e.slot, BY_SLOT.get(e.slot))) continue;
+        // Every linked critic for the slot is kept, in post order: when the first link is dead or
+        // fails the wrong-show guard, run tries the next.
+        const list = bySlot.get(e.slot) || [];
+        if (!list.some(x => x.e.url === e.url)) list.push({ e, post });
+        bySlot.set(e.slot, list);
+      }
     }
     for (const [slot, list] of bySlot) {
-      out.push({ showId: r.id, slot, source: 'wos-roundup', roundup: post.link,
-        posts: list.map(e => ({ url: e.url, date: post.date, critic: e.critic, stars: e.stars })) });
+      out.push({ showId: r.id, slot, source: 'wos-roundup', roundup: list[0].post.link,
+        posts: list.map(({ e, post }) => ({ url: e.url, date: post.date, critic: e.critic, stars: e.stars })) });
     }
   }
   return out;
+}
+
+/**
+ * Earlier runs of a West End row's production that the row does not declare (BRO-9311): a WOS
+ * round-up naming the title, dated 21-240 days before the row's press night, that names another
+ * London venue and not the row's own. Chariots of Fire (Hampstead, May 2012, then the Gielgud)
+ * and One Man, Two Guvnors (National, May 2011, then the Adelphi) are the cases that lost their
+ * first-run reviews. Pure; returns candidates for a reviewed priorRuns fix, never writes.
+ * @returns {Array<{showId, venue, roundupDate, impliedOpening, link}>}
+ */
+// The National's stages are one house for this check: a first run declared at the Cottesloe
+// answers a round-up that says "National Theatre".
+const NT_STAGES = ['national', 'olivier', 'lyttelton', 'cottesloe', 'dorfman'];
+const sameHouse = (a, b) => {
+  const nt = v => NT_STAGES.some(x => ` ${venueNorm(v)} `.includes(` ${x} `));
+  return nt(a) && nt(b);
+};
+// Stricter than venueInText for free text: a short one-word house ("Rose", "Palace", "Savoy") counts
+// only with "Theatre" after it, so "Mama Rose" or "Buckingham Palace" is not a venue.
+const namesHouse = (venue, text) => {
+  const { main } = venueNames(venue);
+  if (!main) return false;
+  if (main.includes(' ') || main.length >= 7) return venueInText(venue, text); // "minerva", "tricycle" read as names
+  return text.includes(` ${main} theatre `) || (norm(venue) !== main && text.includes(` ${norm(venue)} `));
+};
+function findPriorRunCandidates(shows, roundups, { from = '2000-01-01', to = '2100-01-01' } = {}) {
+  const { roundupTitles } = require('./wos-roundup.js');
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  // London houses plus the out-of-town and fringe houses that feed West End transfers.
+  const FEEDERS = ['Chichester Festival Theatre', 'Minerva Theatre', 'Hampstead Theatre', 'Menier Chocolate Factory', 'Donmar Warehouse',
+    'Almeida Theatre', 'Young Vic', 'Tricycle Theatre', 'Royal Exchange', 'Crucible Theatre', "Regent's Park Open Air Theatre",
+    'Royal Court', 'National Theatre', 'Kiln Theatre', 'Bridge Theatre', 'Southwark Playhouse', 'Park Theatre', 'Bush Theatre',
+    'Royal and Derngate', 'Theatre Royal Bath', 'Watermill Theatre', 'Curve', 'Birmingham Rep', 'Leeds Playhouse', 'Liverpool Everyman'];
+  const venues = [...new Set([...FEEDERS, ...shows.filter(s => /west-end/.test(s.category || '') && s.venue).map(s => s.venue)])];
+  const prepared = roundups.map(p => ({
+    date: String(p.date || '').slice(0, 10), link: p.link, titles: roundupTitles(p).map(norm),
+    head: ` ${norm(decodeHtmlEntities(String(p.acf?.body || p.body || '').replace(/<[^>]+>/g, ' ')).slice(0, 2500))} `,
+  }));
+  const out = [];
+  for (const s of shows) {
+    if (!/^we-historical/.test(s.discoverySource || '') || !s.openingDate || s.openingDate < from || s.openingDate > to) continue;
+    const t = norm(s.title);
+    const declared = (s.priorRuns || []).map(r => r && r.venue).filter(Boolean);
+    const lo = addDays(s.openingDate, -PRIOR_RUN_LOOKBACK_DAYS), hi = addDays(s.openingDate, -21);
+    for (const p of prepared) {
+      if (p.date < lo || p.date > hi || !p.titles.includes(t)) continue;
+      const other = venues.filter(v => !venueAgrees(v, s.venue) && !sameHouse(v, s.venue) && namesHouse(v, p.head));
+      if (!other.length || other.some(v => declared.some(d => venueAgrees(d, v) || sameHouse(d, v)))) continue;
+      // Venue names are matched as words, so a round-up can name several (the first run's house and
+      // the transfer house it mentions): the candidate lists them all for the reviewed fix to pick.
+      out.push({ showId: s.id, title: s.title, venuesNamed: other, roundupDate: p.date, impliedOpening: addDays(p.date, -1), link: p.link, rowOpening: s.openingDate, rowVenue: s.venue });
+    }
+  }
+  return out;
+}
+
+// ---- Which free sources have run on which season (BRO-9311) ----------------
+// Root cause this guards: each source was added to the recovery after some seasons were
+// already done (The Observer in Nov 2026, WOS round-ups in Dec 2026) and only ever ran on
+// the seasons being worked on then, so 2010-13 never got them and nothing said so. Each
+// source pass that covers a season completely leaves a marker in the candidates file; a
+// full run records it per season in the campaign state, and the season audit reads it.
+const RECOVERY_SOURCES = ['wos', 'wos-roundup', 'guardian', 'observer', 'standard-sitemap'];
+const seasonLabels = (from, to) => { const out = []; for (let y = from; y <= to; y++) out.push(`${y}-${y + 1}`); return out; };
+const sourceMarker = (source, from, to) => ({ marker: 'source-ran', source, seasons: seasonLabels(from, to) });
+const isSourceMarker = c => Boolean(c && c.marker === 'source-ran');
+/** A pass counts as covering its seasons when at most 5% of its lookups failed (a retry run re-searches anyway). */
+const passComplete = (asked, failed) => asked === 0 || failed / asked <= 0.05;
+/**
+ * Marker for the seasons in [from, to] that this pass covered. `tally` is
+ * {season: {asked, failed}} per lookup (a row, or a row whose month fetch failed); a season
+ * is covered when its own lookups pass passComplete, so failures bunched in one season
+ * cannot mark it searched on the strength of the others. A season with no lookups had
+ * nothing missing for this source and counts as covered. Null when no season qualifies.
+ */
+function coveredSeasonMarker(source, from, to, tally) {
+  const seasons = seasonLabels(from, to).filter(season => {
+    const t = (tally || {})[season] || { asked: 0, failed: 0 };
+    return passComplete(t.asked, t.failed);
+  });
+  return seasons.length ? { marker: 'source-ran', source, seasons } : null;
+}
+/**
+ * Earliest date the round-up fetch must start for these rows: the season start minus
+ * PRIOR_RUN_LOOKBACK_DAYS (the transfer scan's reach), or a declared prior run's opening
+ * minus 14 days when that is earlier. Pure; ISO dates compare as strings.
+ */
+const PRIOR_RUN_LOOKBACK_DAYS = 240;
+function roundupFetchStart(shows, rows, seasonStart) {
+  const ids = new Set((rows || []).map(r => r.id));
+  let start = addDays(seasonStart, -PRIOR_RUN_LOOKBACK_DAYS);
+  for (const s of shows || []) {
+    if (!ids.has(s.id)) continue;
+    for (const pr of s.priorRuns || []) {
+      if (!pr || !pr.openingDate || pr.inheritReviews === false) continue;
+      const d = addDays(pr.openingDate, -14);
+      if (d < start) start = d;
+    }
+  }
+  return start;
+}
+/** Markers cut to the seasons in [from, to]: what a run over those seasons may record. */
+const scopeMarkers = (markers, from, to) => {
+  const here = new Set(seasonLabels(from, to));
+  return (markers || []).map(mk => ({ ...mk, seasons: (mk.seasons || []).filter(x => here.has(x)) }));
+};
+/** Count one lookup for `season` into `tally`. */
+function tallyLookup(tally, season, failed) {
+  const t = (tally[season] = tally[season] || { asked: 0, failed: 0 });
+  t.asked++; if (failed) t.failed++;
+  return tally;
+}
+/** seasonSources {season: {source: iso}} with the markers' sources stamped at `at`. Pure. */
+function recordSourcesRan(seasonSources, markers, at) {
+  const out = JSON.parse(JSON.stringify(seasonSources || {}));
+  for (const m of markers || []) {
+    if (!isSourceMarker(m) || !RECOVERY_SOURCES.includes(m.source)) continue;
+    for (const season of m.seasons || []) { out[season] = out[season] || {}; out[season][m.source] = at; }
+  }
+  return out;
+}
+/** Recovery sources never recorded as run on the season. */
+function missingRecoverySources(seasonSources, season) {
+  const ran = (seasonSources || {})[season] || {};
+  return RECOVERY_SOURCES.filter(src => !ran[src]);
 }
 
 // ---- Guardian Content API search results -> missing guardian slots ---------
@@ -369,4 +524,5 @@ module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
   norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
+  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
 };

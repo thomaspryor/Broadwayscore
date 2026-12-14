@@ -104,7 +104,7 @@ async function main() {
         if (lost.length) { action += ` [write reverted: ${lost.join(', ')}]`; writeProblems++; }
       }
     }
-    const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
+    const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || `err${v.error ? `[${String(v.error).slice(0, 60)}]` : ''}`}`).join(' ') : '';
     results.push({ file: row.file, cls: row.cls, action, votes: tally || undefined });
     console.log(`[settle-held-out] ${row.cls} ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
   }

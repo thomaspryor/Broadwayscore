@@ -58,11 +58,13 @@ const unsubUrl = buildUnsubscribeUrl(RECIPIENT, EDITION);
 let html = htmlRaw.replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, unsubUrl);
 // Owner-only subject options (BRO-7168): the preview shows the runners-up from
 // subject-writer.mjs. This script only ever emails the owner, never a broadcast.
+const { subjectAlternatesBox, injectSubjectBox, sendTimeBox } = await import('./subject-alternates-box.mjs');
 try {
-  const { subjectAlternatesBox, injectSubjectBox } = await import('./subject-alternates-box.mjs');
   const box = subjectAlternatesBox(JSON.parse(fs.readFileSync(metaPath, 'utf8')));
   if (box) html = injectSubjectBox(html, box);
 } catch (e) { if (e && e.code !== 'ENOENT') console.warn('subject options box skipped:', e.message); }
+// The send-time line depends only on the edition, so it shows even without meta.json.
+html = injectSubjectBox(html, sendTimeBox(EDITION));
 
 // Subject comes from the generator's meta.json sidecar (machine-readable,
 // includes per-section fired/skipped report). Falls back to HTML-comment

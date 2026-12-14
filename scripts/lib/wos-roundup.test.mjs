@@ -108,3 +108,56 @@ test('matchRoundups: every linked critic for a slot is kept, so a dead first lin
   assert.equal(c.length, 1);
   assert.deepEqual(c[0].posts.map(p => p.critic), ['Michael Billington', 'Lyn Gardner']);
 });
+
+test('BRO-9311: a transfer\'s first-run round-up is found, and once priorRuns declares that run its critics are candidates', () => {
+  const { findPriorRunCandidates } = require('./we-major-recovery.js');
+  const show = { id: 'chariots-of-fire-west-end-2012', title: 'Chariots of Fire', venue: 'Gielgud Theatre', category: 'west-end',
+    discoverySource: 'we-historical:theatricalia', openingDate: '2012-07-03', previewsStartDate: '2012-07-03' };
+  const hampstead = { date: '2012-05-24T00:00:00', link: 'https://www.whatsonstage.com/news/review-round-up-chariots-of-fire_4127/',
+    title: { rendered: 'Review Round-up: <i>Chariots of Fire</i> takes the silver' },
+    acf: { body: `<i><a href="/legacy/redirect/L9/">Chariots of Fire</a></i> opened at Hampstead Theatre last night.<b>Michael Billington<br/><a href="http://www.guardian.co.uk/stage/2012/may/22/chariots-of-fire-review"><i>The Guardian</i></a><br/><font>★★★</font></b>` } };
+  const found = findPriorRunCandidates([show], [hampstead]);
+  assert.equal(found.length, 1);
+  assert.ok(found[0].venuesNamed.includes('Hampstead Theatre'));
+  const rows = [{ id: show.id, missing: ['guardian'] }];
+  assert.equal(matchRoundups(rows, [show], [hampstead]).length, 0, 'undeclared: 40 days before the Gielgud run, outside its window');
+  const declared = { ...show, priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-15', venue: 'Hampstead Theatre' }] };
+  const c = matchRoundups(rows, [declared], [hampstead]);
+  assert.deepEqual(c.map(x => x.slot), ['guardian']);
+  assert.equal(findPriorRunCandidates([declared], [hampstead]).length, 0, 'a declared run is not reported again');
+  const optOut = { ...declared, priorRuns: [{ ...declared.priorRuns[0], inheritReviews: false }] };
+  assert.equal(matchRoundups(rows, [optOut], [hampstead]).length, 0, 'inheritReviews:false is a separate production');
+});
+
+test('BRO-9311 review fixes: comma venues match, prior-run window stops before the West End run, fetch starts early enough', () => {
+  const { roundupFetchStart } = require('./we-major-recovery.js');
+  const vanya = { id: 'uncle-vanya-west-end-2012', title: 'Uncle Vanya', venue: 'Vaudeville Theatre', category: 'west-end',
+    discoverySource: 'we-historical:theatricalia', openingDate: '2012-11-08',
+    priorRuns: [{ openingDate: '2012-04-11', closingDate: '2012-10-31', venue: 'Minerva Theatre, Chichester' }] };
+  const chichester = { date: '2012-04-12T00:00:00', link: 'https://www.whatsonstage.com/news/review-round-up-vanya_1/',
+    title: { rendered: 'Review Round-up: <i>Uncle Vanya</i> at Chichester' },
+    acf: { body: `<i>Uncle Vanya</i> opened at the Minerva Theatre in Chichester last night.<b>Michael Billington<br/><a href="http://www.guardian.co.uk/stage/2012/apr/12/uncle-vanya-review"><i>The Guardian</i></a></b>` } };
+  // The West End round-up names the first house too ("transfers from the Minerva"), 6 days into the clamped-off tail.
+  const westEnd = { date: '2012-11-06T00:00:00', link: 'https://www.whatsonstage.com/news/review-round-up-vanya_2/',
+    title: { rendered: 'Review Round-up: <i>Uncle Vanya</i> transfers' },
+    acf: { body: `<i>Uncle Vanya</i> transferred from the Minerva Theatre to the Vaudeville Theatre last night.<b>Henry Hitchings<br/><a href="https://www.standard.co.uk/goingout/theatre/uncle-vanya-review-1.html"><i>Evening Standard</i></a></b>` } };
+  const rows = [{ id: vanya.id, missing: ['guardian', 'standard'] }];
+  const got = matchRoundups(rows, [vanya], [chichester, westEnd]);
+  assert.deepEqual(got.map(c => [c.slot, c.roundup]).sort(), [['guardian', chichester.link], ['standard', westEnd.link]],
+    'Minerva matched through "Minerva Theatre, Chichester"; the West End round-up goes to the West End run only');
+  // Fetch start: a season earlier when a declared first run opened before the season, else 240 days back.
+  assert.equal(roundupFetchStart([vanya], rows, '2012-09-01'), '2012-01-05');
+  assert.equal(roundupFetchStart([{ ...vanya, priorRuns: [{ openingDate: '2011-06-01', venue: 'Minerva Theatre' }] }], rows, '2012-09-01'), '2011-05-18');
+  assert.equal(roundupFetchStart([vanya], [], '2012-09-01'), '2012-01-05', 'rows outside the run do not move it');
+});
+
+test('BRO-9311: the transfer finder ignores a character or landmark that shares a short theatre name', () => {
+  const { findPriorRunCandidates } = require('./we-major-recovery.js');
+  const gypsy = { id: 'gypsy-west-end-2015', title: 'Gypsy', venue: 'Savoy Theatre', category: 'west-end',
+    discoverySource: 'we-historical:theatricalia', openingDate: '2015-04-15' };
+  const roundup = (body) => ({ date: '2014-10-16T00:00:00', link: 'https://www.whatsonstage.com/news/x/', title: { rendered: 'Review Round-up: <i>Gypsy</i>' }, acf: { body } });
+  const rosesOnly = [gypsy, { id: 'r', title: 'Other', venue: 'Rose Theatre', category: 'west-end' }];
+  assert.equal(findPriorRunCandidates(rosesOnly, [roundup('Imelda Staunton is Mama Rose in <i>Gypsy</i>.')]).length, 0);
+  const named = findPriorRunCandidates(rosesOnly, [roundup('<i>Gypsy</i> opened at the Rose Theatre in Kingston.')]);
+  assert.deepEqual(named.map(c => c.venuesNamed), [['Rose Theatre']]);
+});

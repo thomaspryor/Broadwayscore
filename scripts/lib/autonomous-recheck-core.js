@@ -499,7 +499,7 @@ function doneClaimsHeldRow(entries, { now = Date.now(), tsxTests } = {}) {
 /** Plain line for the digest's internal section and the health row. */
 function heldShareLine(h30, h7, first30 = null) {
   const pct = (h) => (h.share == null ? 'nothing testable' : `${Math.round(h.share * 100)}% (${h.pass} of ${h.pass + h.fail})`);
-  return `Done claims that held: ${pct(h30)} over 30 days, ${pct(h7)} over 7 days`
+  return `Done cards whose own test still passes: ${pct(h30)} over 30 days, ${pct(h7)} over 7 days`
     + `; ${h30.couldNotRun} more could not be checked on the recheck machine.`
     + (first30 ? ` On the first independent check: ${pct(first30)}.` : '');
 }
@@ -679,6 +679,30 @@ function botReceiptMode(env = process.env) {
   return BOT_RECEIPT_MODES.includes(v) ? v : 'shadow';
 }
 
+/**
+ * BRO-9301: `--check-class` passes once the class has had no case for its quiet days, counted
+ * from the class's last CASE. A fix that lands after a quiet spell therefore "passes" days after
+ * it lands: BRO-7574 (landed Dec 6) and BRO-7356 (Dec 2) were auto-closed Dec 8 and both came
+ * back days later (4 of 4 closed root cards whose fix came back, measured 2026-12-14). Wait for
+ * the quiet days to pass since the card's NEWEST fix too. -> refusal reason, or null.
+ * Detector loaded lazily (recheck-earliest-pass.js pattern): this module is required widely.
+ */
+const path = require('path');
+const RECHECK_REPO_ROOT = path.join(__dirname, '..', '..');
+function checkClassFixTooRecent(card, verifyCmd, nowMs) {
+  const m = /recurrence-detector\.js\b.*--check-class[= ](\S+)/.exec(String(verifyCmd || ''));
+  if (!m || !card) return null;
+  const slug = m[1].replace(/^['"]|['"]$/g, '');
+  let det;
+  try { det = require(path.join(RECHECK_REPO_ROOT, 'scripts/recurrence-detector.js')); } catch { return null; }
+  const times = det.fixAttemptTimes({ comments: card.commentRecords || [], state: { type: card.stateType || null }, completedAt: null });
+  if (!times.length) return null;
+  const landed = times[times.length - 1];
+  const need = det.quietDaysForSlug(slug);
+  const days = Math.floor((nowMs - landed) / 864e5);
+  return days < need ? `fix landed ${days} day(s) ago; its class needs ${need} quiet days after the fix, not just after the last case` : null;
+}
+
 function isStrongAutoCloseCommand(cmd) {
   const c = String(cmd || '').trim();
   // BRO-8525: a whole-suite `node --test` is not tied to this card's problem.
@@ -733,6 +757,9 @@ function decideAutoClose({ card, target, result, now = new Date(), botReceipts =
   if (process.env.VERIFY_PREPASS_DONE_GATE !== 'advisory' && require('./verify-prepass-guard.js').isPrepassed(target.verifyCmd, [card.notes, ...(Array.isArray(card.comments) ? card.comments : [])])) {
     return no('VERIFY-PREPASSED: the command already passed before the work, so it is not evidence of the fix');
   }
+  // BRO-9301: after the older refusals, so recheck-handoff.js still sees their reasons first.
+  const tooSoon = checkClassFixTooRecent(card, target.verifyCmd, now.getTime());
+  if (tooSoon) return no(tooSoon);
   if (levelRule && levelRule.mode === 'on') {
     const { levelCloseBlock, levelHandoff } = require('./recheck-level-rules.js');
     const block = levelCloseBlock({ card, cmd: target.verifyCmd, lv: levelRule.lv || null, now: now.getTime() });
@@ -760,6 +787,7 @@ function buildAutoCloseComment({ cmd, sha, runUrl, now = new Date() } = {}) {
 }
 
 module.exports = {
+  checkClassFixTooRecent,
   isEarlyL1,
   stampStillAhead,
   DEFAULT_WINDOW_HOURS,

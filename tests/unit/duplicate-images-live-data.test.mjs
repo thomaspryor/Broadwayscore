@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const { auditDuplicateImages } = require('../../scripts/lib/duplicate-images.js');
+const { auditDuplicateImages, CROSS_PRODUCTION_MIN_YEAR_GAP } = require('../../scripts/lib/duplicate-images.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHOWS_JSON = path.join(ROOT, 'data', 'shows.json');
@@ -21,5 +21,12 @@ const noData = !realShows && 'data/shows.json missing (run scripts/setup-local-d
 
 test('real data: no byte-identical art across unrelated, unlinked shows', { skip: noData }, () => {
   const { groups } = auditDuplicateImages(realShows, PUBLIC_DIR);
+  assert.deepEqual(groups.map((g) => `${g.ids.join(' | ')} (${g.files.map((x) => x.path).join(', ')})`), []);
+});
+
+// BRO-9304: the write-time guard (findContentOwner) refuses same-title art 3+ years apart, so the live data must
+// pass the same rule, or the next re-fetch/archive of either show is refused for art that is already there.
+test('real data: no byte-identical art between same-title productions 3+ years apart', { skip: noData }, () => {
+  const { groups } = auditDuplicateImages(realShows, PUBLIC_DIR, { minTitleYearGap: CROSS_PRODUCTION_MIN_YEAR_GAP });
   assert.deepEqual(groups.map((g) => `${g.ids.join(' | ')} (${g.files.map((x) => x.path).join(', ')})`), []);
 });

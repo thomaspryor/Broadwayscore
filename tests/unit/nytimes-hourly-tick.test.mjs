@@ -1,6 +1,7 @@
 // BRO-8125: NYT publishes reviews at any hour (A Kidman Carol, 2026-12-01 16:00 UTC, 13h after press night).
 // The 3h window-poller tick lost the race to the hourly sweeps three-plus times, each graded a first-pass miss.
 // Rule: the window poller has an hourly tick that reads only free feeds (no paid fetches).
+// BRO-7574: that tick reads every in-window outlet (not a fixed list); 1 Minute Critic lost the race on HOLE! (2026-12-11).
 // BRO-8348: Time Out London lost the same race (Robin Hood posted between the 16:05 and 18:27 window runs on
 // 2026-12-01, sweep found it 18:08; Fly You Fools 2026-11-30), so its plain-fetched listing joins the hourly tick.
 import { test } from 'node:test';
@@ -32,21 +33,56 @@ const hourlyOutlets = () => (hourlyArgs().match(/--outlets ([a-z0-9,_-]+)/) || [
 const require = createRequire(import.meta.url);
 const poller = require('../../scripts/outlet-listing-poller.js');
 
-test('the hourly tick runs nytimes and timeout-london with zero paid fetches', () => {
+test('the hourly tick reads every in-window outlet with zero paid fetches (no fixed --outlets list)', () => {
   const args = hourlyArgs();
-  assert.deepEqual(hourlyOutlets().sort(), ['nytimes', 'timeout-london']);
+  // BRO-7574: a fixed list (nytimes,timeout-london) left every other free feed on the 3h tick, and
+  // 1 Minute Critic's HOLE! review lost the race to the sweep. Window mode picks the outlets itself.
+  assert.deepEqual(hourlyOutlets(), [], `hourly tick must not pin --outlets: ${args}`);
   assert.match(args, /--max-paid 0\b/);
   assert.match(args, /--opening-window/);
   assert.ok(/EVENT_SCHEDULE:\s*\$\{\{\s*github\.event\.schedule\s*\}\}/.test(yaml));
 });
 
-test('every hourly outlet reads a free source (rss, or a plain-fetched listing)', () => {
-  for (const id of hourlyOutlets()) {
-    const sc = poller.OUTLET_STRATEGY_CONFIG[id];
-    assert.ok(sc, `${id} has no strategy config`);
-    const free = sc.strategy === 'rss' || (sc.strategy === 'listing-html' && sc.usePlainFetch === true);
-    assert.ok(free, `${id} needs a paid fetch (${sc.strategy}, usePlainFetch=${sc.usePlainFetch}); the hourly tick runs --max-paid 0`);
-  }
+const ow = require('../../scripts/lib/outlet-opening-window.js');
+// Outlets the hourly tick polls: the workflow's real args through the poller's parseArgs, then the same
+// selection main() calls (a pinned --outlets list, else windowRunOutlets).
+function hourlyPolled({ windowShows, lateShows, allShows, allReviews, now }) {
+  const opts = poller.parseArgs(hourlyArgs().split(/\s+/).filter(Boolean));
+  assert.equal(opts.openingWindow, true);
+  assert.equal(opts.maxPaid, 0);
+  if (opts.outlets) return opts.outlets;
+  return ow.windowRunOutlets({ windowShows, lateShows, allShows, allReviews, outletStrategyConfig: poller.OUTLET_STRATEGY_CONFIG,
+    wpApiConfig: poller.WP_API_CONFIG, skipOutlets: poller.SKIP_OUTLETS, minShowCount: opts.minShowCount, now }).outlets;
+}
+
+test('BRO-7574 replay: the hourly tick after HOLE! (2026-12-11 18:47 UTC) polls one-minute-critic, a free rss feed', () => {
+  const now = Date.parse('2026-12-11T18:47:00Z');
+  const hole = { id: 'hole-off-broadway-2026', title: 'HOLE!', category: 'off-broadway', status: 'open', openingDate: '2026-12-08', previewsStartDate: '2026-11-24' };
+  const others = [
+    { id: 'the-visitors-off-broadway-2026', category: 'off-broadway', status: 'open', openingDate: '2026-11-10' },
+    { id: 'slanted-floors-off-broadway-2026', category: 'off-broadway', status: 'open', openingDate: '2026-11-03' },
+  ];
+  const allShows = [hole, ...others];
+  const allReviews = others.flatMap((s) => [{ showId: s.id, outletId: 'one-minute-critic' }, { showId: s.id, outletId: 'nytimes' }]);
+  const windowShows = ow.selectWindowShows(allShows, now);
+  assert.ok(windowShows.some((s) => s.id === hole.id), 'HOLE! is in the 0-3 day window on 2026-12-11');
+  const polled = hourlyPolled({ windowShows, lateShows: ow.selectLateWindowShows(allShows, now), allShows, allReviews, now });
+  assert.ok(polled.includes('one-minute-critic'), `hourly tick polls: ${polled}`);
+  assert.ok(polled.includes('nytimes'), 'NYT (BRO-8125) stays on the hourly tick');
+  assert.equal(poller.OUTLET_STRATEGY_CONFIG['one-minute-critic'].strategy, 'rss', 'OMC must stay a free feed for the --max-paid 0 tick');
+  for (const id of polled) assert.ok(ow.windowStrategyFor(id, poller.OUTLET_STRATEGY_CONFIG, poller.WP_API_CONFIG), `${id} has no window strategy (would need SERP)`);
+});
+
+test('BRO-7574: a budget-refused feed read (hourly --max-paid 0 tick) keeps the last real feed-health reading', () => {
+  const refused = Object.assign(new Error('paid fetch budget exhausted'), { code: 'PAID_BUDGET' });
+  const health = { 'front-row-center': { strategy: 'rss', directBlocked: true }, slant: { strategy: 'rss' } };
+  poller.recordFeedFailure(health, 'front-row-center', refused);
+  assert.equal('front-row-center' in health, false, 'refused read must not write an error entry');
+  poller.recordFeedFailure(health, 'slant', new Error('HTTP 500'));
+  assert.equal(health.slant.error, 'HTTP 500', 'a real failure is still recorded');
+  const report = poller.buildFeedHealthReport(health, [], { partial: true, holdStreak: true,
+    previous: { outlets: { 'front-row-center': { strategy: 'rss', newestFiltered: '2026-12-10', error: null, failStreak: 0 } } } });
+  assert.equal(report.outlets['front-row-center'].newestFiltered, '2026-12-10');
 });
 
 test('timeout-london listing is read by plain fetch and yields the Robin Hood review (BRO-8348 replay)', async () => {

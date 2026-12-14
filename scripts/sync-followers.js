@@ -83,6 +83,66 @@ function fetchJSON(url, headers) {
   });
 }
 
+const { certainEmailFix, isFakeEmail } = require('../src/lib/email-typo');
+
+/**
+ * BRO-9313: fix certain typos (gmail.con -> gmail.com) so the reader gets their
+ * email, and drop test or fake addresses that bounce every send. Mutates the
+ * set; returns the lowercased originals that left it, so the Resend sync can
+ * delete those contacts (it otherwise never touches an existing one).
+ */
+function cleanSubscriberSet(set, label) {
+  const dropped = new Set();
+  for (const email of Array.from(set)) {
+    const lower = email.toLowerCase();
+    if (isFakeEmail(lower)) {
+      set.delete(email); dropped.add(lower);
+      console.log(`  - ${label}: ${maskEmail(email)} (test or fake address, removed)`);
+      continue;
+    }
+    const fixed = certainEmailFix(lower);
+    if (fixed && fixed !== lower) {
+      set.delete(email); dropped.add(lower); set.add(fixed);
+      console.log(`  ~ ${label}: ${maskEmail(email)} -> ${maskEmail(fixed)} (typo fixed)`);
+    }
+  }
+  return dropped;
+}
+
+/**
+ * BRO-9313: which existing audience contacts to clean up, judged from Resend
+ * itself on every run (so a failed DELETE is retried the next day).
+ * - test or fake contacts leave the audience;
+ * - a subscribed contact with a certain typo leaves it (the list adds the fix);
+ * - an UNSUBSCRIBED typo contact stays, and its corrected address is never
+ *   added, so fixing a typo can't sign someone back up who opted out.
+ * @param {{email:string, unsubscribed?:boolean}[]} contacts
+ * @returns {{ remove: Set<string>, skipAdd: Set<string> }} lowercased emails
+ */
+function planAudienceCleanup(contacts) {
+  const remove = new Set();
+  const skipAdd = new Set();
+  for (const c of contacts || []) {
+    const email = String(c.email || '').toLowerCase();
+    if (!email) continue;
+    if (isFakeEmail(email)) { remove.add(email); continue; }
+    const fixed = certainEmailFix(email);
+    if (!fixed || fixed === email) continue;
+    if (c.unsubscribed) skipAdd.add(fixed);
+    else remove.add(email);
+  }
+  return { remove, skipAdd };
+}
+
+/** Unsubscribe that also matches the corrected form of a typo'd address. */
+function unsubscribeFrom(set, email) {
+  let hit = false;
+  for (const e of new Set([email, certainEmailFix(email)].filter(Boolean))) {
+    if (set.has(e)) { set.delete(e); hit = true; }
+  }
+  return hit;
+}
+
 function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -313,11 +373,13 @@ async function syncResendAudience(audienceId, label, desiredList, removeSet, res
   console.log(`\n  Syncing ${label} subscribers to Resend audience ${audienceId}...`);
 
   const existing = new Set();
+  let cleanup = { remove: new Set(), skipAdd: new Set() };
   try {
     const result = await fetchJSON(`https://api.resend.com/audiences/${audienceId}/contacts`, {
       'Authorization': `Bearer ${resendApiKey}`,
     });
     for (const c of (result.data || [])) existing.add(c.email.toLowerCase());
+    cleanup = planAudienceCleanup(result.data || []);
     console.log(`  Found ${existing.size} existing ${label} Resend contacts`);
   } catch (err) {
     console.error(`  Error fetching ${label} Resend contacts: ${err.message}`);
@@ -325,7 +387,8 @@ async function syncResendAudience(audienceId, label, desiredList, removeSet, res
   }
 
   // Add missing subscribers
-  const toAdd = desiredList.filter(e => !existing.has(e.toLowerCase()));
+  const toAdd = desiredList.filter(e => !existing.has(e.toLowerCase()) && !cleanup.skipAdd.has(e.toLowerCase()));
+  if (cleanup.skipAdd.size) console.log(`  ${cleanup.skipAdd.size} corrected address(es) not added: the typo'd contact had unsubscribed`);
   let added = 0, addErrors = 0;
   for (const email of toAdd) {
     try {
@@ -343,15 +406,17 @@ async function syncResendAudience(audienceId, label, desiredList, removeSet, res
 
   // Remove strays that shouldn't be in this audience (e.g. WE-only from Broadway)
   let removed = 0, removeErrors = 0;
-  if (removeSet && removeSet.size > 0) {
+  const desired = new Set(desiredList.map(e => e.toLowerCase()));
+  const toRemove = new Set([...(removeSet || []), ...[...cleanup.remove].filter(e => !desired.has(e))]);
+  if (toRemove.size > 0) {
     for (const email of existing) {
-      if (!removeSet.has(email)) continue;
+      if (!toRemove.has(email)) continue;
       try {
         await httpJSON('DELETE',
           `https://api.resend.com/audiences/${audienceId}/contacts/${encodeURIComponent(email)}`,
           {}, { 'Authorization': `Bearer ${resendApiKey}` });
         removed++;
-        console.log(`  - Removed ${maskEmail(email)} from ${label} audience (belongs to other market)`);
+        console.log(`  - Removed ${maskEmail(email)} from ${label} audience (other market, typo or test address)`);
       } catch (err) {
         removeErrors++;
         if (removeErrors <= 3) console.error(`  Error removing ${maskEmail(email)}: ${err.message}`);
@@ -592,8 +657,7 @@ async function main() {
         if (action === 'health-check') continue; // Skip canary submissions from check-formspree-health.js
 
         if (action === 'unsubscribe') {
-          if (generalSubscribers.has(email)) {
-            generalSubscribers.delete(email);
+          if (unsubscribeFrom(generalSubscribers, email)) {
             subscribersRemoved++;
             console.log(`  - subscriber: ${email.replace(/(.{2}).*(@.*)/, '$1***$2')} (unsubscribed)`);
           }
@@ -643,6 +707,7 @@ async function main() {
     process.exitCode = 1;
   }
 
+  cleanSubscriberSet(generalSubscribers, 'subscriber');
   const subscribersList = Array.from(generalSubscribers).filter(e => !isTestEmail(e)).sort();
   if (!DRY_RUN) {
     const subscribersData = {
@@ -705,8 +770,7 @@ async function main() {
         if (action === 'health-check') continue; // Skip canary submissions from check-formspree-health.js
 
         if (action === 'unsubscribe') {
-          if (weSubscribers.has(email)) {
-            weSubscribers.delete(email);
+          if (unsubscribeFrom(weSubscribers, email)) {
             weRemoved++;
             console.log(`  - WE subscriber: ${email.replace(/(.{2}).*(@.*)/, '$1***$2')} (unsubscribed)`);
           }
@@ -722,6 +786,7 @@ async function main() {
 
     console.log(`\nWE subscriber results: ${weAdded} subscribed, ${weRemoved} unsubscribed, ${weSubscribers.size} total`);
 
+    cleanSubscriberSet(weSubscribers, 'WE subscriber');
     weList = Array.from(weSubscribers).filter(e => !isTestEmail(e)).sort();
     if (!DRY_RUN) {
       const weData = {
@@ -765,6 +830,9 @@ async function main() {
     const bwSet = new Set(subscribersList.map(e => e.toLowerCase()));
     const weOnly = new Set(weList.map(e => e.toLowerCase()).filter(e => !bwSet.has(e)));
 
+    // Typo'd and fake contacts are judged inside syncResendAudience from Resend's
+    // own records (planAudienceCleanup, BRO-9313), which keeps an unsubscribed
+    // typo contact so its corrected address is never signed back up.
     await syncResendAudience(RESEND_BROADWAY_AUDIENCE_ID, 'Broadway', subscribersList, weOnly, resendApiKey);
     await syncResendAudience(RESEND_WE_AUDIENCE_ID, 'West End', weList, null, resendApiKey);
   } else if (!resendApiKey) {
@@ -782,4 +850,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { syncResendAudience, isTestEmail, fetchAllSubmissions, nextSyncWatermark, SYNC_WATERMARK_OVERLAP_MS };
+module.exports = { syncResendAudience, cleanSubscriberSet, planAudienceCleanup, unsubscribeFrom, isTestEmail, fetchAllSubmissions, nextSyncWatermark, SYNC_WATERMARK_OVERLAP_MS };

@@ -39986,13 +39986,13 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-13T05:42:55.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-14T15:51:13.536Z",
+      "lastSeen": "2026-12-14T16:08:08.927Z",
       "lastNotifiedAt": "2026-12-14T05:44:37.310Z",
       "lastSurfacedAt": "2026-12-14T05:44:37.310Z",
       "notifyCount": 27,
@@ -40000,7 +40000,9 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 11
+      "silentRefires": 11,
+      "resolvedAt": "2026-12-14T16:53:40.393Z",
+      "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -53602,13 +53604,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-14T15:50:06.341Z",
+      "lastSeen": "2026-12-14T17:26:18.820Z",
       "lastNotifiedAt": "2026-12-14T02:58:06.377Z",
       "lastSurfacedAt": "2026-12-14T02:58:06.377Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 25
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -59966,13 +59968,13 @@
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9171-money-schedules",
       "firstSeen": "2026-12-14T14:32:12.315Z",
       "incidentOpenedAt": "2026-12-14T14:32:12.315Z",
-      "lastSeen": "2026-12-14T15:01:39.630Z",
+      "lastSeen": "2026-12-14T17:16:36.378Z",
       "lastNotifiedAt": "2026-12-14T14:32:12.315Z",
       "lastSurfacedAt": "2026-12-14T14:32:12.315Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9308-inbox-review": {
       "status": "resolved",
@@ -60003,7 +60005,7 @@
       "resolvedAt": "2026-12-14T15:49:52.346Z"
     },
     "land:land/bro-9301-fix-held": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9301-fix-held",
       "firstSeen": "2026-12-14T14:54:08.795Z",
@@ -60013,7 +60015,8 @@
       "lastSurfacedAt": "2026-12-14T14:54:08.795Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T16:44:00.690Z"
     },
     "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#c9bfc9dc88": {
       "status": "open",
@@ -60021,13 +60024,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T15:50:06.372Z",
+      "lastSeen": "2026-12-14T17:26:18.859Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 6
     },
     "land:land/bro-9300-og-local-read": {
       "status": "open",
@@ -60035,12 +60038,13 @@
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9300-og-local-read",
       "firstSeen": "2026-12-14T15:16:13.593Z",
       "incidentOpenedAt": "2026-12-14T15:16:13.593Z",
-      "lastSeen": "2026-12-14T15:16:13.593Z",
+      "lastSeen": "2026-12-14T15:58:55.060Z",
       "lastNotifiedAt": "2026-12-14T15:16:13.593Z",
       "lastSurfacedAt": "2026-12-14T15:16:13.593Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-12-14T15:22:14.536820+00:00": {
       "status": "open",
@@ -60062,12 +60066,13 @@
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9318-show-updates",
       "firstSeen": "2026-12-14T15:37:28.731Z",
       "incidentOpenedAt": "2026-12-14T15:37:28.731Z",
-      "lastSeen": "2026-12-14T15:37:28.731Z",
+      "lastSeen": "2026-12-14T16:13:42.190Z",
       "lastNotifiedAt": "2026-12-14T15:37:28.731Z",
       "lastSurfacedAt": "2026-12-14T15:37:28.731Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-12-14T15:48:44.088716+00:00": {
       "status": "open",
@@ -60079,6 +60084,86 @@
       "lastSeen": "2026-12-14T15:52:25.855Z",
       "lastNotifiedAt": "2026-12-14T15:52:25.855Z",
       "lastSurfacedAt": "2026-12-14T15:52:25.855Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9319-land-speed": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9319-land-speed",
+      "firstSeen": "2026-12-14T15:58:36.637Z",
+      "incidentOpenedAt": "2026-12-14T15:58:36.637Z",
+      "lastSeen": "2026-12-14T15:58:36.637Z",
+      "lastNotifiedAt": "2026-12-14T15:58:36.637Z",
+      "lastSurfacedAt": "2026-12-14T15:58:36.637Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9315-email-settings": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9315-email-settings",
+      "firstSeen": "2026-12-14T15:59:56.450Z",
+      "incidentOpenedAt": "2026-12-14T15:59:56.450Z",
+      "lastSeen": "2026-12-14T15:59:56.450Z",
+      "lastNotifiedAt": "2026-12-14T15:59:56.450Z",
+      "lastSurfacedAt": "2026-12-14T15:59:56.450Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has nev#4a1eec4bbc": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
+      "firstSeen": "2026-12-14T16:13:42.368Z",
+      "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
+      "lastSeen": "2026-12-14T17:26:18.894Z",
+      "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
+      "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 3
+    },
+    "land:land/we-rootcause": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/we-rootcause",
+      "firstSeen": "2026-12-14T16:19:48.784Z",
+      "incidentOpenedAt": "2026-12-14T16:19:48.784Z",
+      "lastSeen": "2026-12-14T16:19:48.784Z",
+      "lastNotifiedAt": "2026-12-14T16:19:48.784Z",
+      "lastSurfacedAt": "2026-12-14T16:19:48.784Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T17:20:56.482Z"
+    },
+    "land:land/codex-bro-9206": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-9206",
+      "firstSeen": "2026-12-14T16:26:39.379Z",
+      "incidentOpenedAt": "2026-12-14T16:26:39.379Z",
+      "lastSeen": "2026-12-14T16:26:39.379Z",
+      "lastNotifiedAt": "2026-12-14T16:26:39.379Z",
+      "lastSurfacedAt": "2026-12-14T16:26:39.379Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9320-archive-scope": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/bro-9320-archive-scope",
+      "firstSeen": "2026-12-14T17:22:22.762Z",
+      "incidentOpenedAt": "2026-12-14T17:22:22.762Z",
+      "lastSeen": "2026-12-14T17:22:22.762Z",
+      "lastNotifiedAt": "2026-12-14T17:22:22.762Z",
+      "lastSurfacedAt": "2026-12-14T17:22:22.762Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

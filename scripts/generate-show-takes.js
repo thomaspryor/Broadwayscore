@@ -142,7 +142,7 @@ async function main() {
             loved: res.loved.map(x => ({ phrase: x.phrase, outlets: outlets(x.who) })),
             gripes: res.gripes.map(x => ({ phrase: x.phrase, outlets: outlets(x.who) })),
             split: res.split.map(t => ({ topic: t.topic, praised: outlets(t.praised), panned: outlets(t.panned) })),
-            reviewCount: crit.length, minSupport: res.min, good, model: SHOW_TAKES_MODEL, generatedAt: now.toISOString(), inputKey: critKey,
+            reviewCount: crit.length, minSupport: res.min, good, model: SHOW_TAKES_MODEL, rulesVersion: T.RULES_VERSION, generatedAt: now.toISOString(), inputKey: critKey,
           };
           made++;
           if (res.dropped.length) console.log(`  dropped: ${res.dropped.map(d => `${d.phrase} (${d.why})`).join('; ')}`);
@@ -161,7 +161,7 @@ async function main() {
           entry.audience = {
             loved: res.loved.map(x => ({ phrase: x.phrase, count: x.support })),
             gripes: res.gripes.map(x => ({ phrase: x.phrase, count: x.support })),
-            reviewCount: aud.length, totalReviews: audTotal, minSupport: res.min, good, model: SHOW_TAKES_MODEL, generatedAt: now.toISOString(),
+            reviewCount: aud.length, totalReviews: audTotal, minSupport: res.min, good, model: SHOW_TAKES_MODEL, rulesVersion: T.RULES_VERSION, generatedAt: now.toISOString(),
           };
           made++;
         } catch (e) { failed++; console.error(`  FAILED audience ${show.id}: ${e.message.slice(0, 200)}`); }

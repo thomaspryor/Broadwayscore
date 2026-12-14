@@ -40,7 +40,7 @@ function pickAudienceReviews(bySource, max = AUDIENCE_MAX) {
   return out;
 }
 
-const PHRASE_RULES = `Phrase rules: 2 to 6 words. Concrete and specific: a performer by name, a song, the book, the score, the set, the length, the price of seats. Capitalize the first word, no leading "the", no trailing period. Plain words a regular person uses. No praise adjectives (no "electrifying", "stunning", "amazing", "brilliant", "masterful", "tour de force"). No em dashes. Use only what the reviews say.`;
+const PHRASE_RULES = `Phrase rules: 2 to 6 words. Concrete and specific: a performer by name, a song, the book, the score, the set, the length, the price of seats. Sentence case: capitalize only the first word and names (people, songs, other shows). No leading "the", no trailing period. Plain words a regular person uses. No praise adjectives (no "electrifying", "stunning", "amazing", "brilliant", "masterful", "tour de force"). No em dashes. Use only what the reviews say.`;
 
 function buildPrompt({ kind, title, good, items, min }) {
   const s = slots(good);
@@ -64,6 +64,37 @@ ${block}`;
 const cleanPhrase = p => String(p || '').replace(/\s+/g, ' ').replace(/^the\s+/i, m => '').replace(/[.\s]+$/, '').trim()
   .replace(/^./, c => c.toUpperCase());
 
+const { foldDiacritics } = require('./title-match');
+const STOP = new Set('a an and or the of to in on at for with but too is are was its it as by from very so not no'.split(' '));
+const contentWords = p => foldDiacritics(String(p)).toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/)
+  .filter(w => w && !STOP.has(w)).map(w => w.replace(/(ies|es|s)$/, ''));
+
+/** Two phrases name the same point when most content words of the shorter one appear in the other. */
+function samePoint(a, b) {
+  const x = new Set(contentWords(a)), y = new Set(contentWords(b));
+  if (!x.size || !y.size) return false;
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  let hit = 0;
+  for (const w of small) if (big.has(w)) hit++;
+  return hit / small.size >= 0.6;
+}
+
+/**
+ * The model sometimes answers in Title Case ("Thin Plot And Payoff"). Lowercase every
+ * word after the first unless the reviews mostly write it capitalized (names, titles).
+ */
+function sentenceCase(p, corpus = '') {
+  const words = p.split(' ');
+  if (words.length < 2) return p;
+  return words.map((w, i) => {
+    if (i === 0 || !/^[A-Z][a-z'’]+$/.test(w)) return w;
+    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const upper = (corpus.match(new RegExp(`\\b${esc}\\b`, 'g')) || []).length;
+    const lower = (corpus.match(new RegExp(`\\b${esc.toLowerCase()}\\b`, 'g')) || []).length;
+    return upper > lower ? w : w.toLowerCase();
+  }).join(' ');
+}
+
 function phraseProblems(p) {
   const out = [];
   const words = p.split(/\s+/).filter(Boolean).length;
@@ -83,31 +114,41 @@ function applyRules(answer, { kind, good, items, min }) {
     .filter(i => Number.isInteger(i) && i >= 0 && i < items.length))];
   const s = slots(good);
   const dropped = [];
-  const take = (list, cap, side) => {
+  const corpus = items.map(it => (it && (it.text || it.body)) || '').join(' ');
+  const take = (list, side) => {
     const kept = [];
     for (const row of Array.isArray(list) ? list : []) {
-      const phrase = cleanPhrase(row && row.phrase);
+      const phrase = sentenceCase(cleanPhrase(row && row.phrase), corpus);
       const who = idx(row && row.ids);
       const probs = phraseProblems(phrase);
       if (who.length < min) probs.push(`support ${who.length} < ${min}`);
       if (probs.length) { dropped.push({ side, phrase, support: who.length, why: probs.join(', ') }); continue; }
-      if (kept.length < cap) kept.push({ phrase, support: who.length, who });
+      kept.push({ phrase, support: who.length, who });
     }
     return kept;
   };
-  const loved = take(answer && answer.loved, s.loved, 'loved');
-  const gripes = take(answer && answer.gripes, s.gripes, 'gripes');
+  let loved = take(answer && answer.loved, 'loved');
+  let gripes = take(answer && answer.gripes, 'gripes');
   let split = [];
   if (kind === 'critic') {
     for (const t of Array.isArray(answer && answer.split) ? answer.split : []) {
-      const topic = cleanPhrase(t && t.topic);
+      const topic = sentenceCase(cleanPhrase(t && t.topic), corpus);
       const pro = idx(t && t.praised), con = idx(t && t.panned).filter(i => !pro.includes(i));
-      const dup = [...loved, ...gripes].some(x => x.phrase.toLowerCase() === topic.toLowerCase());
-      if (isRealSplit(pro.length, con.length, min) && !phraseProblems(topic).length && !dup) split.push({ topic, praised: pro, panned: con });
+      if (isRealSplit(pro.length, con.length, min) && !phraseProblems(topic).length) split.push({ topic, praised: pro, panned: con });
       else dropped.push({ side: 'split', phrase: topic, support: `${pro.length}/${con.length}`, why: 'not a real split' });
     }
     split = split.slice(0, 2);
+    // A real split wins over a one-sided line on the same topic: showing both
+    // ("Too similar to Prima Facie" as a gripe and as a split) contradicts itself.
+    const clash = row => split.some(sp => samePoint(sp.topic, row.phrase));
+    for (const [side, list] of [['loved', loved], ['gripes', gripes]]) {
+      for (const row of list.filter(clash)) dropped.push({ side, phrase: row.phrase, support: row.support, why: 'same topic as a split' });
+    }
+    loved = loved.filter(r => !clash(r));
+    gripes = gripes.filter(r => !clash(r));
   }
+  loved = loved.slice(0, s.loved);
+  gripes = gripes.slice(0, s.gripes);
   return { loved, gripes, split, dropped, label };
 }
 
@@ -117,9 +158,14 @@ function isRealSplit(a, b, min) {
   return a >= min && b >= min && lo * 3 >= (a + b);
 }
 
+/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. */
+const RULES_VERSION = 2;
+
 /** Whether a stored list is due for a redo. prev: the stored list (or undefined). */
 function isDue(kind, prev, cur, now = new Date()) {
   if (!prev) return true;
+  // A change to the prompt or the rules redoes every list once.
+  if ((prev.rulesVersion || 1) !== RULES_VERSION) return true;
   const ageDays = (now - new Date(prev.generatedAt)) / 864e5;
   if (kind === 'critic') {
     // Same cadence as the Critics' Take: 3+ reviews added or removed, or any change once 14+ days old.
@@ -130,4 +176,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, isDue };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION };

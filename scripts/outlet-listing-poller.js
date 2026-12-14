@@ -539,8 +539,7 @@ Object.assign(OUTLET_STRATEGY_CONFIG, dailyLaneFeedConfigs({ ...OUTLET_STRATEGY_
 // CLI args
 // ---------------------------------------------------------------------------
 
-function parseArgs() {
-  const args = process.argv.slice(2);
+function parseArgs(args = process.argv.slice(2)) {
   const opts = {
     dryRun: false,
     lookbackDays: 7,
@@ -884,6 +883,16 @@ async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = tru
     console.log(`  [${label}] via fetchPage (${result.source || 'unknown'})`);
     return result.content;
   }
+}
+
+/**
+ * Note a failed feed read in this run's health map. BRO-7574: a feed that needs a paid retry and was refused by the
+ * budget (the --max-paid 0 hourly tick) says nothing about the feed, so its entry is dropped and the window run's
+ * partial merge keeps the last real reading instead of overwriting it hourly with "paid fetch budget exhausted".
+ */
+function recordFeedFailure(feedHealth, outletId, err) {
+  if (err && err.code === 'PAID_BUDGET') { delete feedHealth[outletId]; return; }
+  if (feedHealth[outletId]) feedHealth[outletId].error = String((err && err.message) || err).slice(0, 200);
 }
 
 // Keep only the items an outlet's config accepts (shared by the in-window list
@@ -1380,12 +1389,12 @@ async function main() {
   // --- Derive qualifying outlets ---
   let qualifyingOutlets;
   if (win && !opts.outlets) {
-    const sel = ow.selectWindowOutlets({
-      windowShows: activeShows, allShows, allReviews,
+    const sel = ow.windowRunOutlets({
+      windowShows: activeShows, lateShows, allShows, allReviews,
       outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: SKIP_OUTLETS,
-      minShowCount: Number.isFinite(opts.minShowCount) && opts.minShowCount !== 5 ? opts.minShowCount : 2,
+      minShowCount: opts.minShowCount,
     });
-    qualifyingOutlets = [...sel.outlets, ...ow.lateOutletsToPoll(lateShows, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, SKIP_OUTLETS).filter(id => !sel.outlets.includes(id))];
+    qualifyingOutlets = sel.outlets;
     console.log(`Window outlets: ${qualifyingOutlets.length} feed/listing outlets (${sel.skippedSerp.length} SERP-only outlets skipped, daily run covers them)`);
   } else if (opts.outlets) {
     qualifyingOutlets = opts.outlets;
@@ -1495,7 +1504,7 @@ async function main() {
             default: console.warn(`  Unknown strategy "${sc.strategy}" for ${outletId}`);
           }
         } catch (err) {
-          if (feedHealth[outletId]) feedHealth[outletId].error = String(err.message || err).slice(0, 200);
+          recordFeedFailure(feedHealth, outletId, err);
           console.warn(`  ⚠ ${sc.strategy} failed (${err.message});${win ? " no SERP in opening-window mode" : " falling back to SERP"}`);
           if (!win && !censusDisabled && (!domain || sc.laneRules) && censusListing.censusSourceFor(outletId)) {
             outletsFailed++; // BRO-7076: the census source can still cover this outlet (no SERP either way)
@@ -1833,6 +1842,7 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
+  parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
   SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,

@@ -28,8 +28,8 @@ function showScoreSearchUrl(title) {
 function sectionsForShow(show) {
   if (isBroadwayCategory(show)) return ['broadway-shows'];
   const c = String((show && show.category) || '').toLowerCase();
-  // Off-off-Broadway pages are refused by the scraper's isValidShowScorePage by design.
-  if (c === 'off-broadway') return ['off-broadway-shows'];
+  // Show Score also lists Off-Broadway productions in its off-off section.
+  if (c === 'off-broadway') return ['off-broadway-shows', 'off-off-broadway-shows'];
   return [];
 }
 

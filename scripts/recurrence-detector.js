@@ -77,6 +77,12 @@ const QUIET_DAYS = 21;
 // such opening the answer is "no opportunity yet" (exit 3, unverifiable), never "quiet".
 const QUIET_DAYS_BY_CLASS = Object.freeze({ 'missed-at-first-pass': 28, 'text-missed-at-first-pass': 28 });
 const quietDaysFor = (key) => QUIET_DAYS_BY_CLASS[String(key || '').split(':')[0]] || QUIET_DAYS;
+// The same rule for a VERIFY slug (`missed-at-first-pass-off-broadway-x`), which has no colons (BRO-9301).
+const quietDaysForSlug = (slug) => {
+  const s = String(slug || '');
+  const hit = Object.keys(QUIET_DAYS_BY_CLASS).sort((a, b) => b.length - a.length).find((p) => s === p || s.startsWith(`${p}-`) || s.startsWith(`${p}:`));
+  return hit ? QUIET_DAYS_BY_CLASS[hit] : QUIET_DAYS;
+};
 // Graded openings kept in the snapshot so --check-class can count chances for a miss to recur.
 const OPENINGS_KEEP_DAYS = 120;
 const NEW_ROOT_CAP = 3;
@@ -878,6 +884,124 @@ function openingsSince(snap, key, lastIso) {
   return snap.gradedOpenings.filter((o) => (cat === '*' || o.category === cat) && Date.parse(o.at) > lastMs).length;
 }
 
+/**
+ * BRO-9301: do root-cause fixes hold? PURE. Counted per fix ATTEMPT, not per
+ * card: a card whose first fix failed and got a second one has two attempts.
+ * An attempt is a COMMIT the card's comments name as landed (a comment with
+ * "landed" or PR-EVIDENCE: and a hash), dated at the hash's first mention.
+ * Re-check notes repeat an old hash and hand-offs name none, so neither is a
+ * new attempt. A card with no hash falls back to its first RECHECK-AFTER stamp,
+ * else its close. An attempt CAME BACK when a case of its class was filed more
+ * than a day after it landed and before the next attempt; it HELD when its
+ * class's quiet days passed with no such case (a miss class also needs a graded
+ * opening since, else it is untested). Otherwise it is too early to say.
+ * Measured from the LAND, not the card's filing: freshCaseIds counts from
+ * filing on purpose (absorbed cases), which is the wrong clock here.
+ * caseTimesByKey: class key -> case times (ms); the class's last-seen time is
+ * always added. Canceled and duplicate root cards are left out.
+ */
+const FIX_CLAIM_RE = /\blanded\b|PR-EVIDENCE:|\/commit\//i;
+// A hash counts only where it is named as landed: "Landed <sha>", "<sha> (landed ...)",
+// a commit URL, or a PR-EVIDENCE line. Other hex in the comment (another card's sha, ids) does not.
+const HEX = '(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}';
+const LANDED_SHA_RES = [
+  new RegExp(`\\blanded\\b[^\\n.;]{0,40}?\\b(${HEX})\\b`, 'gi'),
+  new RegExp(`\\b(${HEX})\\b\\s*\\(landed`, 'gi'),
+  new RegExp(`/commit/(${HEX})`, 'gi'),
+  new RegExp(`PR-EVIDENCE:[^\\n]*?\\b(${HEX})\\b`, 'gi'),
+];
+const landedShas = (body) => LANDED_SHA_RES.flatMap((re) => [...String(body).matchAll(re)].map((m) => m[1].toLowerCase()));
+/** PURE. Landing times (ms, ascending) of a root card's fix attempts. */
+function fixAttemptTimes(card) {
+  const nodes = ((card.comments && card.comments.nodes) || card.comments || []).filter((n) => n && Number.isFinite(Date.parse(n.createdAt)));
+  const firstMention = new Map();
+  for (const n of nodes) {
+    const body = String(n.body || '');
+    if (!FIX_CLAIM_RE.test(body)) continue;
+    const t = Date.parse(n.createdAt);
+    for (const h of landedShas(body)) {
+      const k = h.slice(0, 7);
+      if (!firstMention.has(k) || t < firstMention.get(k)) firstMention.set(k, t);
+    }
+  }
+  let times = [...firstMention.values()];
+  if (!times.length) {
+    const stamps = nodes.filter((n) => /RECHECK-AFTER/i.test(String(n.body || ''))).map((n) => Date.parse(n.createdAt));
+    if (stamps.length) times = [Math.min(...stamps)];
+    else if (card.state && card.state.type === 'completed' && Number.isFinite(Date.parse(card.completedAt))) times = [Date.parse(card.completedAt)];
+  }
+  // Commits a session lands within a day of each other are one attempt.
+  const out = [];
+  for (const t of times.sort((a, b) => a - b)) if (!out.length || t - out[out.length - 1] > DAY) out.push(t);
+  return out;
+}
+
+function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
+  const out = { judged: 0, held: 0, cameBack: 0, untested: 0, tooEarly: 0, superseded: 0, noFix: 0, cameBackIds: [] };
+  const lastSeen = { ...((snap && snap.missLastSeenByKey) || {}), ...((snap && snap.lastSeenByKey) || {}) };
+  for (const c of rootCards || []) {
+    const type = c && c.state && c.state.type;
+    if (!c || type === 'canceled' || type === 'duplicate') continue;
+    const marker = rc.rootCauseMarker(c.description);
+    if (!marker) continue;
+    const key = marker.key.trim();
+    const attempts = fixAttemptTimes(c);
+    if (!attempts.length) { out.noFix++; continue; }
+    const cases = [...(caseTimesByKey[key] || []), Date.parse(lastSeen[key])].filter(Number.isFinite);
+    attempts.forEach((t, i) => {
+      const until = i + 1 < attempts.length ? attempts[i + 1] : nowMs;
+      if (cases.some((x) => x > t + DAY && x <= until)) {
+        out.cameBack++; out.judged++;
+        if (!out.cameBackIds.includes(c.identifier)) out.cameBackIds.push(c.identifier);
+      } else if (until - t < quietDaysFor(key) * DAY) {
+        // Replaced by a newer fix before it could prove itself: never judgeable, not "too new".
+        if (i + 1 < attempts.length) out.superseded++; else out.tooEarly++;
+      }
+      else if (openingsSince(snap, key, new Date(t).toISOString()) === 0) out.untested++;
+      else { out.held++; out.judged++; }
+    });
+  }
+  return out;
+}
+
+/** PURE. class key -> case times (ms) from the snapshot's card -> class map. */
+function caseTimesFrom(cards, snap) {
+  const created = new Map((cards || []).map((c) => [c.identifier, Date.parse(c.createdAt)]));
+  const byKey = {};
+  for (const [id, v] of Object.entries((snap && snap.instances) || {})) {
+    const t = created.get(id);
+    if (v && v.classKey && Number.isFinite(t)) (byKey[v.classKey] = byKey[v.classKey] || []).push(t);
+  }
+  return byKey;
+}
+
+/** BRO-9301: keep one fixOutcomes point per week (Monday, UTC), the newest 8. PURE. */
+function withFixOutcomesHistory(prevHistory, outcomes, nowMs = Date.now()) {
+  const d = new Date(nowMs);
+  const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7))).toISOString().slice(0, 10);
+  const point = { week: monday, judged: outcomes.judged, held: outcomes.held, cameBack: outcomes.cameBack };
+  const rest = (Array.isArray(prevHistory) ? prevHistory : []).filter((p) => p && p.week !== monday);
+  return [...rest, point].sort((a, b) => a.week.localeCompare(b.week)).slice(-8);
+}
+
+/** Root-cause cards with their newest 50 comments (Linear pages comments newest first, BRO-5287). */
+async function fetchRootCardsWithComments(lc = require('./lib/linear-client.js'), days = 180) {
+  const since = new Date(Date.now() - days * DAY).toISOString();
+  const q = `query($since: DateTimeOrDuration!, $after: String) {
+    issues(first: 50, after: $after, includeArchived: true, filter: { team: { key: { eq: "BRO" } }, createdAt: { gte: $since }, description: { contains: "root-cause-class:" } }) {
+      nodes { identifier description completedAt state { type } comments(first: 50, orderBy: createdAt) { nodes { body createdAt } } }
+      pageInfo { hasNextPage endCursor } } }`;
+  const out = [];
+  let after = null;
+  for (let page = 0; page < 20; page++) {
+    const d = await lc.graphql(q, { since, after }, { maxAttempts: 2, timeoutMs: 20000 });
+    out.push(...d.issues.nodes);
+    if (!d.issues.pageInfo.hasNextPage) return out;
+    after = d.issues.pageInfo.endCursor;
+  }
+  throw new Error('root-cause card read did not finish in 20 pages');
+}
+
 /** BRO-8797: closed-window openings from a grades doc, merged with the previous snapshot's. */
 function gradedOpeningsFrom(gradesDoc, prevOpenings, nowMs) {
   if (!gradesDoc || !Array.isArray(gradesDoc.grades)) return Array.isArray(prevOpenings) ? prevOpenings : null;
@@ -994,6 +1118,20 @@ async function main() {
   // The weekly independent sample rides along so the digest line has it.
   const smp = readJson(SAMPLE_FILE);
   if (smp && smp.generatedAt) snap.sample = { generatedAt: smp.generatedAt, graded: smp.graded, rootCause: smp.rootCause, spot: smp.spot, share: smp.share, calibrationOk: smp.calibrationOk !== false };
+  // BRO-9301: did the fixes hold? Fail-soft: a failed read keeps last run's numbers, marked stale.
+  if (!input) {
+    try {
+      // A hard deadline: --apply has 240s in CI and timed out before (BRO-8426).
+      const roots = await Promise.race([fetchRootCardsWithComments(),
+        new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('took over 45s')), 45000); t.unref(); })]);
+      const fo = fixOutcomes(roots, snap, now, caseTimesFrom(cards, snap));
+      snap.fixOutcomes = { ...fo, at: new Date(now).toISOString() };
+      snap.fixOutcomesHistory = withFixOutcomesHistory(prev && prev.fixOutcomesHistory, fo, now);
+    } catch (e) {
+      console.warn(`[recurrence] fix-outcome read failed (${e.message}); keeping the last numbers`);
+      if (prev && prev.fixOutcomes) { snap.fixOutcomes = { ...prev.fixOutcomes, stale: true }; snap.fixOutcomesHistory = prev.fixOutcomesHistory; }
+    }
+  }
 
   if (has('--apply')) {
     if (!complete) { console.error('[recurrence] Linear read was partial; refusing to file (would risk a duplicate root card)'); process.exitCode = 1; }
@@ -1023,5 +1161,6 @@ if (require.main === module) {
 }
 
 module.exports = {
+  fixOutcomes, fixAttemptTimes, caseTimesFrom, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
   sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };

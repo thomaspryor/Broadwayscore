@@ -44,9 +44,17 @@ const { accessToken, MESSAGES_URL } = require('./lib/gmail-draft');
 const API = MESSAGES_URL.replace(/\/messages$/, '');
 
 async function gget(token, url) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
-  if (!res.ok) throw new Error(`gmail ${res.status}`);
-  return res.json();
+  for (let attempt = 1; ; attempt += 1) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
+    if (res.ok) return res.json();
+    // Only Google's error enums go in the message (the public log), never the body text.
+    let reason = '';
+    try { const j = await res.json(); const e = j.error || {}; reason = [e.status, e.errors && e.errors[0] && e.errors[0].reason].filter((x) => /^[A-Za-z_]+$/.test(x || '')).join(' '); } catch { /* no body */ }
+    const call = url.replace(API, '').split('?')[0].replace(/\/[\w-]{10,}/g, '/:id').replace(/^\//, '').replace(/\//g, '.');
+    const retry = res.status === 429 || res.status >= 500 || /rateLimit/i.test(reason);
+    if (!retry || attempt >= 3) throw new Error(`gmail ${res.status} ${call}${reason ? ` ${reason}` : ''}`);
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
 }
 
 // Decode shared with the newsletter reader (plain text first, else its htmlToText).
@@ -337,7 +345,7 @@ async function main() {
 
 if (require.main === module) {
   // Only a fixed-form message reaches the public log (an API error body could echo email text).
-  main().catch((err) => { const m = String((err && err.message) || ''); log(`failed: ${/^gmail \d+$/.test(m) ? m : (err && err.name) || 'error'}`); process.exit(1); });
+  main().catch((err) => { const m = String((err && err.message) || ''); log(`failed: ${/^gmail \d+ [\w.:]+(?: [A-Za-z_]+)*$/.test(m) ? m : (err && err.name) || 'error'}`); process.exit(1); });
 }
 
 module.exports = { bodyOf };
