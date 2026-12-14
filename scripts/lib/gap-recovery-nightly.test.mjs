@@ -307,3 +307,41 @@ test('send-morning-digest puts ownerAlertLine into the owner top block (overnigh
   const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'send-morning-digest.js'), 'utf8');
   assert.match(src, /const ownerAsk = N\.ownerAlertLine\(lastRow\);\s*\n\s*if \(ownerAsk\) overnightLine =/);
 });
+
+// BRO-9244: the nightly row must carry archive_unavailable subtypes so the
+// "busy" (rate_limited) share is measurable from the published ledger.
+test('archiveUnavailableSubtype reads the subtype, null for other reasons', () => {
+  assert.equal(N.archiveUnavailableSubtype('archive_unavailable: rate_limited: web.archive.org'), 'rate_limited');
+  assert.equal(N.archiveUnavailableSubtype('archive_unavailable: archive_auth_required: Internet Archive login'), 'archive_auth_required');
+  assert.equal(N.archiveUnavailableSubtype('archive_unavailable: CDX HTTP 403'), 'CDX HTTP 403');
+  assert.equal(N.archiveUnavailableSubtype('archive_unavailable'), 'unknown');
+  assert.equal(N.archiveUnavailableSubtype('archive_empty'), null);
+  assert.equal(N.archiveUnavailableSubtype(undefined), null);
+});
+
+test('bumpStrategyOutcome keeps outcome keys and adds ARCHIVE unavailableReasons', () => {
+  const bs = {};
+  N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'no_evidence', reason: 'archive_empty' });
+  assert.deepEqual(bs.ARCHIVE.unavailableReasons, {}, 'present (empty) even with no unavailable attempt');
+  for (let i = 0; i < 3; i++) N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: rate_limited: web.archive.org' });
+  N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: archive_auth_required: x' });
+  N.bumpStrategyOutcome(bs, 'REFETCH_FREE', { outcome: 'non_evidence', reason: 'soft_404' });
+  assert.equal(bs.ARCHIVE.attempted, 5);
+  assert.deepEqual(bs.ARCHIVE.outcomes, { 'no_evidence:archive_empty': 1, 'non_evidence:archive_unavailable': 4 });
+  assert.deepEqual(bs.ARCHIVE.unavailableReasons, { rate_limited: 3, archive_auth_required: 1 });
+  assert.equal(bs.REFETCH_FREE.unavailableReasons, undefined);
+  assert.deepEqual(N.archiveBusyShare({ byStrategy: bs }), { attempted: 5, rateLimited: 3, share: 0.6 });
+});
+
+test('archiveBusyShare is null (not measurable) on rows before the field', () => {
+  assert.equal(N.archiveBusyShare({ byStrategy: { ARCHIVE: { attempted: 60, outcomes: { 'non_evidence:archive_unavailable': 30 } } } }), null);
+  assert.equal(N.archiveBusyShare({ byStrategy: {} }), null);
+  assert.equal(N.archiveBusyShare(null), null);
+});
+
+test('buildNightlyRow passes unavailableReasons through to the published row', () => {
+  const bs = {};
+  N.bumpStrategyOutcome(bs, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: rate_limited: web.archive.org' });
+  const row = N.buildNightlyRow({ runId: 'nightly-2026-12-15T0630-1', status: 'ran', summary: { attempted: 1, accepted: 0, landed: 0, byStrategy: bs }, counts: {}, nowMs: NOW });
+  assert.deepEqual(JSON.parse(JSON.stringify(row)).byStrategy.ARCHIVE.unavailableReasons, { rate_limited: 1 });
+});

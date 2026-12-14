@@ -597,7 +597,54 @@ function outletFloorLine(f) {
   return `Major outlets ${parts.join('; ')}.`;
 }
 
+/**
+ * BRO-9244: archive_unavailable reasons look like
+ * "archive_unavailable: rate_limited: web.archive.org" or
+ * "archive_unavailable: archive_auth_required: Internet Archive ...".
+ * Return the subtype ("rate_limited"), "unknown" for a bare
+ * archive_unavailable, or null when the reason is not archive_unavailable.
+ */
+function archiveUnavailableSubtype(reason) {
+  const parts = String(reason || '').split(':').map((x) => x.trim());
+  if (parts[0] !== 'archive_unavailable') return null;
+  return parts[1] || 'unknown';
+}
+
+/**
+ * Count one attempt into the nightly summary's byStrategy (the driver's
+ * record() calls this). outcomes keys stay `${outcome}:${reason head}`;
+ * BRO-9244 adds unavailableReasons (subtype counts of archive_unavailable),
+ * always present on ARCHIVE so a night with zero "busy" is distinguishable
+ * from a row written before the field existed.
+ */
+function bumpStrategyOutcome(byStrategy, strategy, extra = {}) {
+  const b = (byStrategy[strategy] = byStrategy[strategy] || { attempted: 0, accepted: 0, outcomes: {} });
+  if (strategy === 'ARCHIVE' && !b.unavailableReasons) b.unavailableReasons = {};
+  b.attempted++;
+  const k = `${extra.outcome}:${String(extra.reason || '').split(':')[0]}`;
+  b.outcomes[k] = (b.outcomes[k] || 0) + 1;
+  const sub = archiveUnavailableSubtype(extra.reason);
+  if (sub) {
+    b.unavailableReasons = b.unavailableReasons || {};
+    b.unavailableReasons[sub] = (b.unavailableReasons[sub] || 0) + 1;
+  }
+  return b;
+}
+
+/**
+ * BRO-9244 goal metric: share of tonight's ARCHIVE attempts that came back
+ * "busy" (archive_unavailable: rate_limited). null when the row predates
+ * unavailableReasons or ran no ARCHIVE attempts (not measurable).
+ */
+function archiveBusyShare(row) {
+  const a = ((row && row.byStrategy) || {}).ARCHIVE;
+  if (!a || !a.unavailableReasons || !a.attempted) return null;
+  const rateLimited = a.unavailableReasons.rate_limited || 0;
+  return { attempted: a.attempted, rateLimited, share: rateLimited / a.attempted };
+}
+
 module.exports = {
+  archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
   paidFetchQueue, paidFetchBudget, PAID_FETCH_K, PAID_TARGET_NIGHTS, DEFAULT_PAID_BUDGET_MAX,
   urlFindStarvedAlert, URL_FIND_STARVED_MIN_PLANNED,
   zeroYieldStrategies,
