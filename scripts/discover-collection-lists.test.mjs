@@ -155,6 +155,13 @@ test('a move to another site, the homepage, or the same page is not followed', (
   assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: `${OLD}/` }]), null);
   assert.equal(movedTo(OLD, [{ requestedUrl: 'https://www.broadwayworld.com/other', actualUrl: NEW }]), null);
   assert.equal(movedTo(OLD, []), null);
+  // A provider that answers with some other article on the same site is not a move.
+  assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: 'https://www.broadwayworld.com/article/Some-Other-Story-20261212' }]), null);
+});
+
+test('a later page of a forum thread that redirects to the thread is followed', () => {
+  const T = 'https://forum.broadwayworld.com/thread/2026--The-Best--Worst-Lists';
+  assert.equal(movedTo(`${T}/2`, [{ requestedUrl: `${T}/2`, actualUrl: T }]), T);
 });
 
 test('an unreadable roundup fails the run even when search pages loaded', () => {
@@ -174,6 +181,8 @@ test('a shorter byline for a list already present is the same list', () => {
   assert.equal(sameListByByline(lists, 'USA Today', 'Morgan Evans'), true);
   assert.equal(sameListByByline(lists, 'Vulture', 'Jackson McHenry'), false);
   assert.equal(sameListByByline(lists, 'The New York Times', 'Patrick Ryan'), false);
+  // Same surname, different critic, same outlet: a separate list.
+  assert.equal(sameListByByline(lists, 'USA TODAY', 'Kelly Ryan'), false);
 });
 
 test('merge does not add USA TODAY twice under a shorter byline', () => {
@@ -181,4 +190,13 @@ test('merge does not add USA TODAY twice under a shorter byline', () => {
   const collection = { year: 2026, lists: [{ id: 'usat', outlet: 'USA TODAY', critic: 'Patrick Ryan, Moises Mendez II, Morgan Evans', url: 'https://usatoday.com/x', entries: [] }], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
   const raw = { outlet: 'USA TODAY', critic: 'Patrick Ryan', url: 'https://forum.example.com/t', entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
   assert.equal(mergeExtracted(collection, [raw], SHOWS, '2026-12-14').added.length, 0);
+});
+
+test('a list known only from a forum post, with no article link, is not added', () => {
+  const page = 'Jane Critic Example Outlet Downstate Othello The Wild Party';
+  const collection = { year: 2026, lists: [], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
+  const raw = { outlet: 'Example Outlet', critic: 'Jane Critic', url: 'https://forum.example.com/t', entries: ['Downstate', 'The Wild Party', 'Old Show'], pageText: page + ' Old Show', source: 'https://forum.example.com/t' };
+  const r = mergeExtracted(collection, [raw], SHOWS, '2026-12-14');
+  assert.equal(r.added.length, 0);
+  assert.match(r.skipped[0].why, /forum/);
 });

@@ -90,22 +90,26 @@ function lastName(critic) {
   return parts[parts.length - 1];
 }
 
-/** Each critic's last name in a byline ("Patrick Ryan, Moises Mendez II and Morgan Evans"). */
-function bylineLastNames(critic) {
+function isForumUrl(u) {
+  try { return /^forum\./i.test(new URL(u).hostname); } catch { return false; }
+}
+
+/** Each critic's full name in a byline ("Patrick Ryan, Moises Mendez II and Morgan Evans"). */
+function bylineNames(critic) {
   return String(critic || '').split(/\s*(?:,|&|\band\b)\s*/i)
-    .map(n => normalizeTitle(n).split(' ').filter(w => !/^(jr|sr|ii|iii|iv)$/.test(w)))
-    .filter(w => w.length).map(w => w[w.length - 1]);
+    .map(n => normalizeTitle(n).split(' ').filter(w => !/^(jr|sr|ii|iii|iv)$/.test(w)).join(' '))
+    .filter(n => n.includes(' '));
 }
 
 /**
  * Is this list already in the collection under a fuller or shorter byline? A roundup
  * can credit "Patrick Ryan" for USA TODAY's three-writer list (BRO-9357): same outlet
- * plus a shared last name is the same list. Two critics at one outlet (Vulture's
- * Holdren and McHenry) share no last name, so both stay.
+ * plus a shared full name is the same list. Two critics at one outlet (Vulture's
+ * Holdren and McHenry, or two Smiths) share no full name, so both stay.
  */
 function sameListByByline(lists, outlet, critic) {
-  const want = new Set(bylineLastNames(critic));
-  return lists.some(l => shortOutlet(l.outlet) === shortOutlet(outlet) && bylineLastNames(l.critic).some(n => want.has(n)));
+  const want = new Set(bylineNames(critic));
+  return lists.some(l => shortOutlet(l.outlet) === shortOutlet(outlet) && bylineNames(l.critic).some(n => want.has(n)));
 }
 
 function listIdentity(outlet, critic) {
@@ -176,6 +180,8 @@ function mergeExtracted(collection, extracted, shows, today) {
   for (const raw of extracted) {
     const why = invalidReason(raw, raw && raw.pageText);
     if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, source: raw && raw.source, why }); continue; }
+    // A forum post is anyone's words: a list read from one needs the critic's own article link.
+    if (isForumUrl(raw.url)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'no article link (forum post only)' }); continue; }
     if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
     if (sameListByByline(collection.lists.concat(added), raw.outlet, raw.critic)) continue; // same list, other byline
     if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
@@ -314,8 +320,8 @@ async function readPage(url) {
  * Where a page now lives when every provider answered with a different page of
  * the same site (BroadwayWorld republishes its running roundup under a new
  * dated URL and redirects the old one). Reads the scraper's url-mismatch audit:
- * the newest entry for this URL whose actual page is on the same host and is a
- * different path. Pure apart from its input list. Returns the URL or null.
+ * the newest entry for this URL whose actual page is the same article on the same
+ * host under a new date stamp, or another page of the same thread. Pure apart from its input list. Returns the URL or null.
  */
 function movedTo(url, mismatchEntries) {
   let want;
@@ -327,6 +333,13 @@ function movedTo(url, mismatchEntries) {
     if (got.hostname.replace(/^www\./, '') !== want.hostname.replace(/^www\./, '')) continue;
     if (got.pathname.replace(/\/$/, '') === want.pathname.replace(/\/$/, '')) continue;
     if (got.pathname.length <= 1) continue; // a homepage is not a move
+    // Only the same article under a new date stamp (BroadwayWorld's -20261207 -> -20261212)
+    // or a page of the same thread (/thread/x/2 -> /thread/x). Any other page is a provider
+    // answering with the wrong article, never something to read in its place.
+    const stem = p => p.replace(/\/$/, '').replace(/-?\d{6,8}$/, '');
+    const a = want.pathname.replace(/\/$/, '');
+    const b = got.pathname.replace(/\/$/, '');
+    if (stem(a) !== stem(b) && !a.startsWith(`${b}/`) && !b.startsWith(`${a}/`)) continue;
     return cleanUrl(got.toString());
   }
   return null;
@@ -446,7 +459,7 @@ async function main() {
         if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up; remaining pages wait for the next run`); break; }
         attempted++;
         try {
-          pages.push(roundupSet.has(url) ? await readRoundup(url) : { url, text: await readPage(url) });
+          pages.push(roundupSet.has(url) ? { ...(await readRoundup(url)), roundup: true } : { url, text: await readPage(url) });
         } catch (e) {
           failures.push(`fetch ${url}: ${e.message}`);
           if (roundupSet.has(url)) roundupFailures.push(`${url}: ${e.message}`);
@@ -458,8 +471,17 @@ async function main() {
     const extracted = [];
     const readOk = new Map();
     for (const p of pages) {
-      if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up before reading ${p.url}; it is read next run`); break; }
-      if (p.text.length < 300) { failures.push(`${p.url}: page text too short`); console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
+      if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) {
+        console.warn(`[${slug}] run budget used up before reading ${p.url}; it is read next run`);
+        for (const q of pages.slice(pages.indexOf(p))) if (q.roundup) roundupFailures.push(`${q.url}: run budget used up before reading`);
+        break;
+      }
+      if (p.text.length < 300) {
+        failures.push(`${p.url}: page text too short`);
+        if (p.roundup) roundupFailures.push(`${p.url}: page text too short`);
+        console.warn(`[${slug}] ${p.url}: page text too short, skipped`);
+        continue;
+      }
       const h = textHash(p.text);
       if (checked[p.url] === h) { console.log(`[${slug}] ${p.url}: unchanged since last read`); continue; }
       try {
@@ -470,11 +492,19 @@ async function main() {
         // Reading the same text again finds nothing new (a long page is cut at the
         // same place every time), so remember it unless a list from it must retry.
         if (p.url !== 'file') readOk.set(p.url, h);
-      } catch (e) { failures.push(`extract ${p.url}: ${e.message}`); console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
+      } catch (e) {
+        failures.push(`extract ${p.url}: ${e.message}`);
+        if (p.roundup) roundupFailures.push(`extract ${p.url}: ${e.message}`);
+        console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`);
+      }
     }
 
     shows = shows || loadShows();
-    const { collection: merged, added, skipped } = mergeExtracted(collection, extracted, shows, today);
+    // A roundup read at its new address counts as a roundup (shared URL) for this run too.
+    const readAs = pages.filter(p => p.roundup).map(p => p.url);
+    const forMerge = { ...collection, autoDiscover: { ...auto, roundupUrls: [...new Set([...(auto.roundupUrls || []), ...readAs])] } };
+    const { collection: mergedRaw, added, skipped } = mergeExtracted(forMerge, extracted, shows, today);
+    const merged = { ...mergedRaw, autoDiscover: collection.autoDiscover };
     for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
     for (const [url, h] of pagesToRemember(readOk, extracted, skipped)) { checked[url] = h; changed = true; }
     for (const l of added) {
@@ -501,4 +531,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { sameListByByline, bylineLastNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
