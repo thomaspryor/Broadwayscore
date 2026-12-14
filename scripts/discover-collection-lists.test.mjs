@@ -138,3 +138,28 @@ test('a page with a list held back by the per-run cap is read again next run', (
   assert.deepEqual(remembered.map(([u]) => u), ['https://b']);
   assert.equal(pagesToRemember(readOk, extracted, [{ outlet: 'X', critic: 'Ann Bee', source: 'https://a', why: 'unsigned list' }]).length, 2);
 });
+
+// BRO-9357: the BroadwayWorld roundup moved to a new dated URL and the run stayed green for a week.
+const { movedTo, runFailure } = require('./discover-collection-lists.js');
+const OLD = 'https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261207';
+const NEW = 'https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212';
+
+test('a roundup that moved on the same site is followed to its new URL', () => {
+  assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: NEW }]), NEW);
+  assert.equal(movedTo(OLD, [{ requestedUrl: `${OLD}?x=1`, actualUrl: `${NEW}?utm=a` }]), NEW);
+});
+
+test('a move to another site, the homepage, or the same page is not followed', () => {
+  assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: 'https://example.com/article/x' }]), null);
+  assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: 'https://www.broadwayworld.com/' }]), null);
+  assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: `${OLD}/` }]), null);
+  assert.equal(movedTo(OLD, [{ requestedUrl: 'https://www.broadwayworld.com/other', actualUrl: NEW }]), null);
+  assert.equal(movedTo(OLD, []), null);
+});
+
+test('an unreadable roundup fails the run even when search pages loaded', () => {
+  assert.match(runFailure({ attempted: 5, failures: ['fetch roundup'], roundupFailures: [`${OLD}: All scraping methods failed`] }), /roundup/);
+  assert.equal(runFailure({ attempted: 5, failures: ['fetch a search hit'], roundupFailures: [] }), null);
+  assert.match(runFailure({ attempted: 2, failures: ['a', 'b'], roundupFailures: [] }), /every page failed/);
+  assert.equal(runFailure({ attempted: 0, failures: [], roundupFailures: [] }), null);
+});

@@ -14,8 +14,9 @@
  * Existing lists are never rewritten, so a hand fix sticks.
  * data/audit/collection-discovery-state.json remembers each page read (url -> text hash), so an
  * unchanged page is not sent to the LLM again and a search hit is read once.
- * Exits 1 when it could not do its job (no API key, every page failed), so the
- * daily run goes red instead of quietly finding nothing.
+ * Exits 1 when it could not do its job (no API key, a roundup page unreadable,
+ * every page failed), so the daily run goes red instead of quietly finding nothing.
+ * A roundup that moved to a new URL on the same site is followed (BRO-9357).
  *
  * Usage: node scripts/discover-collection-lists.js [--dry-run] [--collection=best-of-2026] [--no-search]
  *        [--page-file=<path> --page-url=<url>]   (extract from a saved page, no fetch)
@@ -290,6 +291,57 @@ async function readPage(url) {
   return htmlToText(typeof r === 'string' ? r : (r && (r.content || r.html)) || '');
 }
 
+/**
+ * Where a page now lives when every provider answered with a different page of
+ * the same site (BroadwayWorld republishes its running roundup under a new
+ * dated URL and redirects the old one). Reads the scraper's url-mismatch audit:
+ * the newest entry for this URL whose actual page is on the same host and is a
+ * different path. Pure apart from its input list. Returns the URL or null.
+ */
+function movedTo(url, mismatchEntries) {
+  let want;
+  try { want = new URL(cleanUrl(url)); } catch { return null; }
+  for (const e of [...(mismatchEntries || [])].reverse()) {
+    if (!e || cleanUrl(e.requestedUrl || '') !== want.toString() || !e.actualUrl) continue;
+    let got;
+    try { got = new URL(e.actualUrl, want); } catch { continue; }
+    if (got.hostname.replace(/^www\./, '') !== want.hostname.replace(/^www\./, '')) continue;
+    if (got.pathname.replace(/\/$/, '') === want.pathname.replace(/\/$/, '')) continue;
+    if (got.pathname.length <= 1) continue; // a homepage is not a move
+    return cleanUrl(got.toString());
+  }
+  return null;
+}
+
+/** Read a roundup page, following it once if it moved. Returns { url, text }. */
+async function readRoundup(url) {
+  try {
+    return { url, text: await readPage(url) };
+  } catch (e) {
+    const scraper = require('./lib/scraper');
+    if (!scraper.wasUrlMismatch(url)) throw e;
+    const auditPath = process.env.SCRAPER_URL_MISMATCH_AUDIT_PATH || path.join(ROOT, 'data', 'audit', 'url-mismatch-suspects.json');
+    let entries = [];
+    try { entries = JSON.parse(fs.readFileSync(auditPath, 'utf8')); } catch { /* no audit, cannot follow */ }
+    const next = movedTo(url, entries);
+    if (!next) throw e;
+    console.warn(`[roundup] ${url} moved to ${next}; reading that (update autoDiscover.roundupUrls)`);
+    return { url: next, text: await readPage(next) };
+  }
+}
+
+/**
+ * Exit verdict for a run. A roundup page is the backbone (one page lists every
+ * critic's list), so a roundup that could not be read is a failed run even when
+ * search pages loaded: Dec 2026, the BroadwayWorld roundup failed every day for a
+ * week while the run stayed green. Returns an error message or null.
+ */
+function runFailure({ attempted, failures, roundupFailures }) {
+  if (roundupFailures && roundupFailures.length) return `roundup page(s) could not be read: ${roundupFailures.join(' | ')}`;
+  if (attempted > 0 && failures.length >= attempted) return `every page failed (${failures.length}): ${failures.slice(0, 3).join(' | ')}`;
+  return null;
+}
+
 async function searchCandidates(collection, knownUrls, failures = []) {
   const { serpQuery } = require('./lib/url-discovery');
   const out = [];
@@ -351,6 +403,7 @@ async function main() {
   let totalAdded = 0;
   let changed = false;
   const failures = [];
+  const roundupFailures = [];
   let attempted = 0;
 
   for (const [slug, collection] of Object.entries(data.collections)) {
@@ -368,10 +421,18 @@ async function main() {
       const known = new Set([...roundups, ...collection.lists.map(l => l.url), ...Object.keys(checked)].map(cleanUrl));
       const urls = [...roundups];
       if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known, failures));
-      for (const url of urls.slice(0, MAX_PAGES_PER_RUN)) {
+      const roundupSet = new Set(roundups);
+      // Roundups always get read; the page cap applies to search hits after them.
+      for (const url of urls.slice(0, Math.max(MAX_PAGES_PER_RUN, roundups.length))) {
         if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up; remaining pages wait for the next run`); break; }
         attempted++;
-        try { pages.push({ url, text: await readPage(url) }); } catch (e) { failures.push(`fetch ${url}: ${e.message}`); console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
+        try {
+          pages.push(roundupSet.has(url) ? await readRoundup(url) : { url, text: await readPage(url) });
+        } catch (e) {
+          failures.push(`fetch ${url}: ${e.message}`);
+          if (roundupSet.has(url)) roundupFailures.push(`${url}: ${e.message}`);
+          console.warn(`[${slug}] fetch ${url} failed: ${e.message}`);
+        }
       }
     }
 
@@ -412,14 +473,13 @@ async function main() {
   }
   if (changed && !dryRun) fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
   console.log(`${dryRun ? '[dry-run] ' : ''}${totalAdded} new list(s)`);
-  // Every page failed: the source or the LLM is broken. Go red so cron health sees it.
-  if (attempted > 0 && failures.length >= attempted) {
-    throw new Error(`every page failed (${failures.length}): ${failures.slice(0, 3).join(' | ')}`);
-  }
+  // A roundup failed, or every page failed: a source or the LLM is broken. Go red so cron health sees it.
+  const failure = runFailure({ attempted, failures, roundupFailures });
+  if (failure) throw new Error(failure);
 }
 
 if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
