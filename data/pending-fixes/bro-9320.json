@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-9320",
+  "planId": "5b1ad3c5-0f17-4bdf-a656-1b99947f59a5",
+  "status": "pending",
+  "createdAt": "2026-12-14T16:00:03.946Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Spring Awakening (Studio Seaview) opened 2026-12-13 (BWW opening-night red carpet 2026-12-13; 10 critic reviews published 2026-12-14). Listings said Dec 17.",
+    "steps": [
+      "shows.json: spring-awakening-off-broadway-2026.openingDate",
+      "shows.json: spring-awakening-off-broadway-2026.status",
+      "shows.json: spring-awakening-off-broadway-2026.openingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-17",
+        "newValue": "2026-12-13",
+        "description": "shows.json: spring-awakening-off-broadway-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "status",
+        "oldValue": "previews",
+        "newValue": "open",
+        "description": "shows.json: spring-awakening-off-broadway-2026.status"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "broadwayworld-opening-night",
+        "description": "shows.json: spring-awakening-off-broadway-2026.openingDateSource"
+      }
+    ]
+  }
+}
