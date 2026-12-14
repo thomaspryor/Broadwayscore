@@ -138,3 +138,27 @@ test('the page that linked the company is kept on the record', async () => {
   assert.match(out.sources[1].excerpt, /Make Way Broadway/);
   assert.equal(out.capitalizationBasis, 'maximum');
 });
+
+test('an archive copy that reads as an unlinked filing is kept when the live copy is a block page', async () => {
+  const pages = { [xmlUrl]: '<html>Request rate threshold exceeded</html>', [AUDITION]: basePages[AUDITION] };
+  const snap = 'https://web.archive.org/web/20260101000000id_/' + xmlUrl;
+  pages[snap] = XML('Make Way Broadway Ltd Liability Co', 20500000, 0, '2025-06-18');
+  const verify = createSourceVerifier({
+    fetchPage: async (u) => ({ content: pages[u] || '' }),
+    waybackLookup: async () => ({ archived_snapshots: { closest: { available: true, status: '200', timestamp: '20260101000000' } } }),
+  });
+  const ev = await verify({ capitalization: 20500000, sources: [sec(xmlUrl), { type: 'trade', url: AUDITION }] }, wanted);
+  assert.equal(ev.capitalization && ev.capitalization.linkedBy, 'page');
+  assert.equal(ev.capitalization.verifiedVia, 'wayback');
+});
+
+test('the research claim check reads a pre-opening Form D before calling it another production', () => {
+  const { classifyClaim } = require('../../scripts/lib/deep-research-claim-check');
+  const show = { title: 'Inter Alia', openingDate: '2026-03-01' };
+  const page = XSL('INTER ALIA BROADWAY Ltd LIABILITY Co', '7,000,000', '0', { sig: '2025-10-02' });
+  const claim = { show: 'Inter Alia', field: 'capitalization', value: 7000000, reportedValue: '$7 million', source_url: xslUrl, quote: '' };
+  assert.equal(classifyClaim(claim, page, show).verdict, 'confirmed');
+  const partial = XSL('Make Way Broadway Ltd Liability Co', '20,500,000', '3,000,000', { sig: '2025-06-18' });
+  const soldClaim = { ...claim, show: 'Wanted', value: 3000000, reportedValue: '$3 million' };
+  assert.notEqual(classifyClaim(soldClaim, partial, { title: 'Wanted', openingDate: '2026-04-01' }).verdict, 'sec-issuer', 'a partial raise cannot be rescued by a link page');
+});

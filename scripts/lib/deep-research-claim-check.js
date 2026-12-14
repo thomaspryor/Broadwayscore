@@ -143,15 +143,19 @@ function classifyClaim(rawClaim, page, show) {
     const hit = verifyFigure(claim.value, page, { titles, year, field });
     if (hit.found) return { verdict: 'confirmed', reason: 'figure stated next to the title', quote: hit.quote, ...base };
     // Say why it failed, so a re-ask can name the problem.
-    if (verifyFigure(claim.value, page, { titles, field }).found) return { verdict: 'wrong-production', reason: `figure is next to the title but its year is not ${year} (another production?)`, ...base };
+    // A Form D is filed a year or two before opening, so it is checked before the year rule calls it another production.
     const issuer = isSec(hostOf(claim.source_url)) ? secIssuer(page) : null;
+    let formD = null;
     if (issuer && field === 'capitalization') {
       // Same rule as the apply path (sec-form-d-page.js): the filing's own amount, filed in the production's window,
       // by a company whose name names the show.
-      const formD = confirmFormD(claim.value, page, { url: claim.source_url, titleForms: titles, year });
+      formD = confirmFormD(claim.value, page, { url: claim.source_url, titleForms: titles, year });
       if (formD.found) return { verdict: 'confirmed', reason: `SEC Form D by ${issuer}`, quote: formD.quote, ...base };
     }
-    if (issuer && verifyFigure(claim.value, page, { field }).found) return { verdict: 'sec-issuer', reason: `SEC filing states the figure for "${issuer}"; it counts once a cited page names that company next to the show`, issuer, ...base };
+    if (verifyFigure(claim.value, page, { titles, field }).found) return { verdict: 'wrong-production', reason: `figure is next to the title but its year is not ${year} (another production?)`, ...base };
+    // Only a filing that failed for want of a company-to-show link can still count; a partial raise or an
+    // out-of-window filing cannot, whatever page names the company.
+    if (issuer && (!formD || formD.unlinked) && verifyFigure(claim.value, page, { field }).found) return { verdict: 'sec-issuer', reason: `SEC filing states the figure for "${issuer}"; it counts once a cited page names that company next to the show`, issuer, ...base };
     if (verifyFigure(claim.value, page, { titles }).found) return { verdict: 'wrong-context', reason: `figure is next to the title but is not described as ${claim.field}`, ...base };
     if (verifyFigure(claim.value, page, {}).found) return { verdict: 'wrong-context', reason: 'figure is on the page but not next to this show (likely another show\'s number)', ...base };
     return { verdict: 'not-on-page', reason: 'the page does not state this figure', ...base };

@@ -63,7 +63,8 @@ const THEATRICAL_MARKER = /\b(?:broadway|musical|theatrical|play)\b/;
  * Whether the issuer's name ties it to this show: it contains a full title form (showTitleForms), or a distinctive
  * word of the title (5+ letters, not generic) as a whole word together with a stage-production word
  * ("Paranormal Broadway Ltd Liability Co" names Paranormal Activity; "Water Street LLC" does not name Water for
- * Elephants; "PR Musical LLC" names nothing, so a code name needs a page that links it).
+ * Elephants; "Make Way Broadway LLC" names nothing, so a code name needs a page that links it, and a core as thin
+ * as "PR Musical" cannot be linked at all).
  */
 function issuerNamesShow(issuer, titleForms) {
   const ik = ` ${key(issuer)} `;

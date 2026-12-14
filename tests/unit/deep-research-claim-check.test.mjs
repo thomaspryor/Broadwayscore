@@ -97,9 +97,14 @@ test('a Form D figure is held for an issuer match, never confirmed on its own', 
   const blueberries = { title: 'Here There Are Blueberries', openingDate: '2026-04-01' };
   const form = `<html><body>Name of Issuer Blueberries Broadway Ltd Liability Co Jurisdiction of Incorporation NEW YORK Year 2026. The maximum capitalization is $7,000,000. The minimum capitalization is $5,000,000.</body></html>`;
   const claim = { show: blueberries.title, field: 'sec_offering_amount', value: 7000000, source_url: 'https://www.sec.gov/Archives/edgar/data/1/x.xml', quote: '' };
-  const r = classifyClaim(claim, form, blueberries);
+  // A figure only in the filing's free-text clarification is not its offering amount: no link page can rescue it.
+  assert.equal(classifyClaim(claim, form, blueberries).verdict, 'wrong-context');
+  // The filing's own offering amount by a code-named company is held until a cited page links the company (BRO-9171).
+  const coded = form.replace('Blueberries Broadway Ltd Liability Co', 'Sweet Fruit Ltd Liability Co')
+    .replace('Year 2026.', 'CIK (Filer ID Number) 0002000001 Total Offering Amount $ 7,000,000 USD Total Amount Sold $ 0 USD Name of Signer Title Date Sweet Fruit 2025-11-02');
+  const r = classifyClaim(claim, coded, blueberries);
   assert.equal(r.verdict, 'sec-issuer');
-  assert.equal(r.issuer, 'Blueberries Broadway Ltd Liability Co');
+  assert.equal(r.issuer, 'Sweet Fruit Ltd Liability Co');
 });
 
 test('outcome titles match whole words with the same folding as the title forms', () => {

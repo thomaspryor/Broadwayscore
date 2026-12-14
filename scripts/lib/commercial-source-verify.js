@@ -5,6 +5,7 @@ const { foldDiacritics } = require('./title-match');
 const { buildShowTitleVariants } = require('./show-title-variants');
 const { archiveSnapshotFetchUrl } = require('./archive-snapshot-url');
 const { confirmFormD, pageLinksIssuerToShow, isLinkPageHost } = require('./sec-form-d-page');
+const { placeholderSourceKind } = require('./commercial-sources');
 
 
 function pageText(page) {
@@ -190,14 +191,19 @@ function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fe
           const ctx = { url: source.url, titleForms: showTitleForms(show.title), year, linkedCiks, showId: show.slug || show.id };
           let formD = confirmFormD(entry[field], page.content, ctx);
           via = page.via;
-          if (!formD.found && page.live && page.live.content) { formD = confirmFormD(entry[field], page.live.content, ctx); via = undefined; }
+          if (!formD.found && page.live && page.live.content) {
+            // The live copy (often a short block page) wins only if it confirms; otherwise keep whichever read the
+            // filing as by an unlinked company, so a cited page can still link it below.
+            const liveD = confirmFormD(entry[field], page.live.content, ctx);
+            if (liveD.found || (!formD.unlinked && liveD.unlinked)) { formD = liveD; via = undefined; }
+          }
           if (formD.found) result = { found: true, quote: formD.quote, secIssuer: formD.issuer, cik: formD.cik, linkedBy: formD.linkedBy };
           else if (formD.unlinked) secUnlinked.push({ formD, page, via, source, ctx });
         }
         if (result.found) { evidence[field] = { ...result, source, ...(via ? { verifiedVia: via, archiveUrl: page.archiveUrl } : {}) }; fieldCapped = false; sawFetchFailure = false; break; }
         if (page.failed) sawFetchFailure = true;
       }
-      // A Form D by a code-named company ("PR Musical LLC") counts once another cited page names that company
+      // A Form D by a code-named company ("Make Way Broadway LLC" for Wanted) counts once another cited page names that company
       // next to the show (an Equity audition notice, a producer announcement): page evidence for the link too.
       if (!evidence[field] && secUnlinked.length) {
         let linkCapped = false; // a link page left unread because of the fetch cap: retry only if nothing linked
@@ -208,7 +214,7 @@ function createSourceVerifier({ fetchPage = (...args) => require('./scraper').fe
             let host;
             try { const u = new URL(other.url); if (u.protocol !== 'https:') continue; host = u.hostname.replace(/^www\./, ''); } catch { continue; }
             if (host === 'broadwayscorecard.com' || host.endsWith('.broadwayscorecard.com') || host === 'vertexaisearch.cloud.google.com') continue;
-            if (host === 'sec.gov' || host.endsWith('.sec.gov') || !isLinkPageHost(host)) continue;
+            if (host === 'sec.gov' || host.endsWith('.sec.gov') || !isLinkPageHost(host) || placeholderSourceKind(other.url)) continue;
             if (!cache.has(other.url)) {
               if (fetchesUsed >= maxFetches || (budget && budget.exceeded())) { linkCapped = true; continue; }
               cache.set(other.url, readPage(other.url));
