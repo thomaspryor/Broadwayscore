@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: resolves bylines through data/critic-registry.json (untracked core data), which bot commits change
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
