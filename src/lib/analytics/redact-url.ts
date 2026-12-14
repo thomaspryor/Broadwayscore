@@ -43,18 +43,20 @@ const AUTH_TOKEN_PARAM = /\b(access_token|refresh_token|provider_token|provider_
 // Email settings and unsubscribe links (and the settings API calls) carry the reader's address (e= / email=) and a
 // never-expiring settings token (t=) in the query string (BRO-9315). Whoever holds
 // one can change that reader's email preferences, so neither may reach an analytics
-// tool (BRO-9347). Scoped to those two paths: `e` and `t` are too generic to strip
-// site-wide. Applied until stable so every matching param in one URL is caught.
-const EMAIL_LINK_PARAM = /(\/(?:email-settings|unsubscribe|api\/email-prefs(?:\/[a-z-]+)?)\/?\?(?:[^#\s"'<>]*?&)?)(e|t|email)=(?!:redacted)[^&#\s"'<>]+/gi;
+// tool (BRO-9347). Scoped to those paths: `e` and `t` are too generic to strip
+// site-wide. The whole query string is rewritten in one pass, so any number of
+// params is caught, and the percent-encoded form (inside ?next= or a referrer) too.
+/** Pages opened from an email link: GA and session replay stay off there (BRO-9347). */
+export const EMAIL_LINK_PATHS = ['/email-settings', '/unsubscribe'] as const;
+const EMAIL_LINK_QUERY = /(\/(?:email-settings|unsubscribe|api\/email-prefs(?:\/[a-z-]+)?)\/?\?)([^#\s"'<>]*)/gi;
+const EMAIL_LINK_QUERY_ENCODED = /(%2F(?:email-settings|unsubscribe|api%2Femail-prefs(?:%2F[a-z-]+)?)(?:%2F)?%3F)((?:(?!%23)[^#&\s"'<>])*)/gi;
 
 function redactEmailLinkParams(value: string): string {
-  let prev = '';
-  let out = value;
-  for (let i = 0; i < 4 && out !== prev; i++) {
-    prev = out;
-    out = out.replace(EMAIL_LINK_PARAM, '$1$2=:redacted');
-  }
-  return out;
+  return value
+    .replace(EMAIL_LINK_QUERY, (_m, head: string, query: string) =>
+      head + query.replace(/(^|&)(e|t|email)=[^&]*/gi, '$1$2=:redacted'))
+    .replace(EMAIL_LINK_QUERY_ENCODED, (_m, head: string, query: string) =>
+      head + query.replace(/(^|%26)(e|t|email)%3D(?:(?!%26).)*/gi, '$1$2%3D%3Aredacted'));
 }
 
 export function redactPrivateShareUrl(value: string): string {
@@ -69,6 +71,11 @@ export function hasPrivateQueryToken(search: string): boolean {
   if (/[?&]invite=/.test(search)) return true;
   // Email settings / unsubscribe links (BRO-9347): the reader's address and settings token.
   return /[?&]email=/.test(search) || (/[?&]e=/.test(search) && /[?&]t=/.test(search));
+}
+
+/** True on a page opened from an email link (BRO-9347). Checked by path as well as query, because the settings page strips its token from the address bar on mount, possibly before the analytics effect reads it. */
+export function isEmailLinkPath(pathname: string): boolean {
+  return EMAIL_LINK_PATHS.some(p => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 /** True on a private share page (session replay is switched off there). */

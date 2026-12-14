@@ -39,6 +39,8 @@ const LIST_BLURB: Record<string, string> = {
   money: TOPIC_COPY.money.about,
 };
 
+const LINK_KEY = 'bsc-email-settings-link';
+
 function formatDay(iso: string) {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -64,17 +66,29 @@ function Toggle({ on, label, disabled, onChange }: { on: boolean; label: string;
 
 export default function EmailSettingsClient() {
   const params = useSearchParams();
-  // Read the link's address and settings token once, then take them out of the
-  // address bar: the token never expires, and a URL left there ends up in
-  // analytics, screenshots and shared links (BRO-9347).
-  const [{ e, t }] = useState(() => ({ e: params.get('e') || '', t: params.get('t') || '' }));
+  // Take the link's address and settings token out of the address bar: the token
+  // never expires, and a URL left there ends up in analytics, screenshots and
+  // shared links (BRO-9347). They are kept for this tab in sessionStorage, so a
+  // reload still works, and a second link opened in the same tab replaces them.
+  const qe = params.get('e') || '';
+  const qt = params.get('t') || '';
+  const [{ e, t }, setLink] = useState<{ e: string; t: string }>(() => {
+    if (qe || qt) return { e: qe, t: qt };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(LINK_KEY) || 'null');
+      if (saved && typeof saved.e === 'string' && typeof saved.t === 'string') return { e: saved.e, t: saved.t };
+    } catch { /* storage blocked */ }
+    return { e: '', t: '' };
+  });
   useEffect(() => {
-    if (!e && !t) return;
+    if (!qe && !qt) return;
+    setLink(prev => (prev.e === qe && prev.t === qt ? prev : { e: qe, t: qt }));
+    try { sessionStorage.setItem(LINK_KEY, JSON.stringify({ e: qe, t: qt })); } catch { /* storage blocked */ }
     const url = new URL(window.location.href);
     url.searchParams.delete('e');
     url.searchParams.delete('t');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [e, t]);
+  }, [qe, qt]);
   const hasLink = Boolean(e && t && t !== 'none');
   const { user, loading: authLoading } = useAuth();
 
