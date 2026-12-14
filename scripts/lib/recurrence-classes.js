@@ -629,16 +629,42 @@ function improvementLine(snap) {
     `Fixing causes: ${pct(tw.share)} of the ${tw.total || 0} cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week ${pct(lw.share)}).`,
     `${snap.recurringCount} problem${snap.recurringCount === 1 ? '' : 's'} keep coming back; ${snap.withRootCause} ha${snap.withRootCause === 1 ? 's' : 've'} a card to fix the cause${waiting > 0 ? `, ${waiting} more get one over the next days` : ''}.`,
   ];
-  const p = snap.preventions || {};
-  if (p.failed) parts.push(`${p.failed} fix${p.failed === 1 ? '' : 'es'} claimed to stop a repeat, and it came back anyway.`);
-  const reopened = (snap.classes || []).filter((c) => c.recurredAfterRootClosed && c.recurredAfterRootClosed.length).length;
-  if (reopened) parts.push(`${reopened} problem${reopened === 1 ? '' : 's'} came back after the card fixing the cause was closed.`);
+  // BRO-9301: once the snapshot has fixOutcomes, fixHeldLine says whether fixes held, dated from
+  // the land. These two older counts use other clocks (filing, close), so they would disagree with it.
+  if (!snap.fixOutcomes) {
+    const p = snap.preventions || {};
+    if (p.failed) parts.push(`${p.failed} fix${p.failed === 1 ? '' : 'es'} claimed to stop a repeat, and it came back anyway.`);
+    const reopened = (snap.classes || []).filter((c) => c.recurredAfterRootClosed && c.recurredAfterRootClosed.length).length;
+    if (reopened) parts.push(`${reopened} problem${reopened === 1 ? '' : 's'} came back after the card fixing the cause was closed.`);
+  }
   const smp = snap.sample;
   const decided = smp ? (smp.rootCause || 0) + (smp.spot || 0) : 0;
   if (smp && decided >= 4 && smp.share != null && smp.calibrationOk === true && Date.now() - ms(smp.generatedAt) <= 8 * 24 * 36e5) {
     parts.push(`An independent check of ${decided} fixes from this week, reading only the code, found ${smp.rootCause} of ${decided} fixed the cause.`);
   }
   return parts.join(' ');
+}
+
+/**
+ * BRO-9301: the owner-facing "did the fixes work" sentence, from the detector's
+ * fixOutcomes (counted per fix attempt, dated from the land). Plain words, with
+ * the denominator, last week's point when there is one, and a small-sample note.
+ * -> { text, tone: 'good'|'warn'|'neutral' } or null.
+ */
+const FIX_HELD_MIN_SAMPLE = 10;
+function fixHeldLine(snap) {
+  const fo = snap && snap.fixOutcomes;
+  if (!fo || !Number.isFinite(fo.judged)) return null;
+  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${fo.tooEarly || 0} landed in the last 3 weeks).`, tone: 'neutral' };
+  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (3+ weeks since they landed). ${fo.cameBack} came back.`];
+  const hist = Array.isArray(snap.fixOutcomesHistory) ? snap.fixOutcomesHistory : [];
+  const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
+  if (prev && prev.judged) parts.push(`Last week: ${prev.held} of ${prev.judged}.`);
+  else parts.push('Weekly trend starts next week.');
+  if (fo.judged < FIX_HELD_MIN_SAMPLE) parts.push('Small sample, read loosely.');
+  if (fo.tooEarly) parts.push(`${fo.tooEarly} more are too new to judge.`);
+  const share = fo.held / fo.judged;
+  return { text: parts.join(' '), tone: share >= 0.75 ? 'good' : share < 0.5 ? 'warn' : 'neutral' };
 }
 
 // ---------- first-pass misses (BRO-7375) ----------
@@ -747,6 +773,8 @@ module.exports = {
   filesByCardFromLog,
   mergeByFiles,
   improvementLine,
+  fixHeldLine,
+  FIX_HELD_MIN_SAMPLE,
   recurredAfterRootClosed,
   rootCauseRouteReason,
   KEY_VERSION,

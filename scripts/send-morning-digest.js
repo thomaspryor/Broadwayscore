@@ -604,7 +604,7 @@ function boardStartedIdle(report) {
   return row && Number.isFinite(row.exclusive) ? row.exclusive : null;
 }
 
-function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, loopDeadMsg: givenLoopDeadMsg, reportOnly = false, skipMacLocal = false, now = new Date() } = {}) {
+function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, fixHeld = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, loopDeadMsg: givenLoopDeadMsg, reportOnly = false, skipMacLocal = false, now = new Date() } = {}) {
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric',
   }).format(now);
@@ -898,6 +898,12 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   }
   // BRO-7103: root-cause share and repeat-problem count (recurrence detector);
   // BRO-7138 appends the share of Done claims whose own check still passes.
+  // BRO-9301: whether fixes held (dated from the land) leads, in normal text: the
+  // grey line below grades each card by its own test, which is not the same question.
+  if (fixHeld && fixHeld.text) {
+    const colour = fixHeld.tone === 'warn' ? '#b45309' : fixHeld.tone === 'good' ? '#15803d' : '#333';
+    blocks.push(`<p style="font-size:14px;color:${colour};margin:0 0 6px;">${esc(fixHeld.text)}</p>`);
+  }
   if (improvementLine) {
     blocks.push(`<p style="font-size:12px;color:#666;margin:0 0 12px;">${esc(improvementLine)}</p>`);
   }
@@ -1064,7 +1070,7 @@ ${inner}
 // would not have caught that, which is exactly what happened (renderer unit
 // buttons per the 2026-08-02 owner mandate — autofix runs in main().)
 function composeDigestEmail({
-  sections, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, reportOnly = false, skipMacLocal = false, now = new Date(),
+  sections, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, fixHeld = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, reportOnly = false, skipMacLocal = false, now = new Date(),
   dispatchSecret = process.env.APPROVAL_HMAC_SECRET, dispatchConfigPath = DISPATCH_CONFIG_PATH,
 } = {}) {
   // Digest v3 (owner mandate 2026-08-02, his FIFTH escalation): no Fix-this
@@ -1101,7 +1107,7 @@ function composeDigestEmail({
 
   const loopDeadMsg = digestLoopDeadMessage({ sections, autofixRows, stuckCount, pipelineIssues, skipMacLocal, now });
   const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed), now });
-  const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, boardHealth, loopDeadMsg, reportOnly, skipMacLocal, now });
+  const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, fixHeld, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, boardHealth, loopDeadMsg, reportOnly, skipMacLocal, now });
   // html = every section (tests, previews, invariants). bodyHtml is what the owner's inbox shows; reportHtml is the attachment.
   return { subject, html: parts.full, bodyHtml: parts.body, reportHtml: parts.report };
 }
@@ -1739,11 +1745,13 @@ async function main() {
 
   // BRO-7103: the recurrence detector's improvement line. Fail-soft.
   let improvementLine = null;
+  let fixHeld = null;
   try {
     const snap = JSON.parse(fs.readFileSync(path.join(REPO, 'data/audit/recurrence-classes.json'), 'utf8'));
     const ageH = (Date.now() - Date.parse(snap.generatedAt)) / 36e5;
     improvementLine = ageH <= 48 ? require('./lib/recurrence-classes.js').improvementLine(snap)
       : `Fixing causes: not measured this morning (the repeat-problem check last ran ${Math.round(ageH)} hours ago).`;
+    if (ageH <= 48) fixHeld = require('./lib/recurrence-classes.js').fixHeldLine(snap);
   } catch (err) {
     console.error(`[digest] WARN improvement line skipped: ${String(err.message).slice(0, 120)}`);
   }
@@ -1751,7 +1759,7 @@ async function main() {
   try {
     const { entries } = require('./lib/autonomous-ledger.js').readEntries(path.join(REPO, 'data/audit/autonomous-recheck-ledger.jsonl'));
     const held = require('./lib/autonomous-recheck-core.js').doneClaimsHeldRow(entries);
-    const heldLine = held.status === 'pass' ? held.message : `Done claims that held: not measured this morning (${held.message.toLowerCase()}).`;
+    const heldLine = held.status === 'pass' ? held.message : `Done cards whose own test still passes: not measured this morning (${held.message.toLowerCase()}).`;
     improvementLine = improvementLine ? `${improvementLine} ${heldLine}` : heldLine;
   } catch (err) {
     console.error(`[digest] WARN done-claims-held line skipped: ${String(err.message).slice(0, 120)}`);
@@ -2028,7 +2036,7 @@ async function main() {
   } catch (err) {
     console.error(`[digest] WARN could not read the Mac disk status: ${String(err.message).slice(0, 120)}`);
   }
-  const { subject, html, bodyHtml, reportHtml } = composeDigestEmail({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport: boardTable.report, boardReportPrev: boardTable.prev, boardHealth, reportOnly: cloudAutofix ? 'cloud' : noAutofix, skipMacLocal, now });
+  const { subject, html, bodyHtml, reportHtml } = composeDigestEmail({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, fixHeld, pipelineIssues, boardNumbersData, boardReport: boardTable.report, boardReportPrev: boardTable.prev, boardHealth, reportOnly: cloudAutofix ? 'cloud' : noAutofix, skipMacLocal, now });
 
   // Card #670/#1641: pre-send content check. Never blocks the SEND itself
   // (the digest must always send — a broken invariant check must not turn

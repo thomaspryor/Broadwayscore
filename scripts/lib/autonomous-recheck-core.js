@@ -499,7 +499,7 @@ function doneClaimsHeldRow(entries, { now = Date.now(), tsxTests } = {}) {
 /** Plain line for the digest's internal section and the health row. */
 function heldShareLine(h30, h7, first30 = null) {
   const pct = (h) => (h.share == null ? 'nothing testable' : `${Math.round(h.share * 100)}% (${h.pass} of ${h.pass + h.fail})`);
-  return `Done claims that held: ${pct(h30)} over 30 days, ${pct(h7)} over 7 days`
+  return `Done cards whose own test still passes: ${pct(h30)} over 30 days, ${pct(h7)} over 7 days`
     + `; ${h30.couldNotRun} more could not be checked on the recheck machine.`
     + (first30 ? ` On the first independent check: ${pct(first30)}.` : '');
 }
