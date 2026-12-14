@@ -983,6 +983,37 @@
     "queuedAt": "2026-12-14T14:15:12.574Z"
   },
   {
+    "conditionKey": "land:land/bro-9171-money-notes-code",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9171-money-notes-code",
+    "description": "land.yml did not land land/bro-9171-money-notes-code: the unit-tests-node gate went red at 9b0d0e7b9c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49307893238",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9171-money-notes-code"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9b0d0e7b9cdbbb5e802ccb64e91a03db4d1204bd"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49307893238"
+      }
+    ],
+    "queuedAt": "2026-12-14T14:33:14.243Z"
+  },
+  {
     "conditionKey": "land:land/bro-9171-money-schedules",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9171-money-schedules",
     "description": "land.yml did not land land/bro-9171-money-schedules: the scripts-lib-tests gate went red at a84c7dadcd. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49307167682",
