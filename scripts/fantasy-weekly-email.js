@@ -27,13 +27,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { postJSON, buildReplyToAddress } = require('./lib/email-templates');
+const { postJSON, buildReplyToAddress, buildPreferenceLinksHtml } = require('./lib/email-templates');
 const { applyUtm } = require('./lib/email-utm');
 const { acquireSendLock, releaseSendLock } = require('./lib/send-lock');
 const { upsertBroadcastDraft, makeResendRequest } = require('./lib/resend-draft-upsert');
 const { fetchFantasyEntries, computeLeaderboard, computeWeeklyMovers, isValidLeaderboardEntry } = require('./lib/fantasy-helpers');
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const { topicIdFor } = require('../src/lib/email-topics.js');
 const RESEND_FANTASY_AUDIENCE_ID = process.env.RESEND_FANTASY_AUDIENCE_ID;
 const OWNER_EMAIL = process.env.OWNER_EMAIL || 'tom@broadwayscorecard.com';
 const FROM_EMAIL = 'Broadway Fantasy League <fantasy@broadwayscorecard.com>';
@@ -147,7 +148,7 @@ function buildEmailHtml(leaderboard) {
 
   // Resend unsubscribe variable (substituted by Resend at send time for broadcasts)
   const unsubscribeHtml = isDraft
-    ? `<p style="text-align:center;color:#3f3f46;font-size:11px;margin-top:8px;"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#3f3f46;">Unsubscribe</a></p>`
+    ? `<p style="text-align:center;color:#3f3f46;font-size:11px;margin-top:8px;">${buildPreferenceLinksHtml('color:#71717a;')}</p>`
     : '';
 
   return `
@@ -327,6 +328,8 @@ async function main() {
       const upsert = await upsertBroadcastDraft({
         payload: {
           audience_id: audienceId,
+          topic_id: topicIdFor('fantasy'), // BRO-9315: unsubscribe drops only fantasy
+
           from: FROM_EMAIL,
           reply_to: buildReplyToAddress(),
           subject,

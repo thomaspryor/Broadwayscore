@@ -52,6 +52,7 @@ const EXCLUDED_PATHS = [
   'src/components/auth/EmailCodeForm.tsx', // sign-in code (Supabase signInWithOtp, BRO-6575); joining the list happens on sign-in via auto-subscribe.ts
   'src/components/critics/CriticClaimPanel.tsx', // critic page claim: contact email goes to our own /api/critics/claim (BRO-6895), not a subscriber list
   'src/components/EmailTypoHint.tsx', // "Did you mean...?" hint (BRO-9313): only finds the form's email input to refocus it; the form itself submits
+  'src/app/email-settings/', // BRO-9315: the email box sends a reader their own settings link (/api/email-prefs/link); it never adds anyone to a list
   'src/components/biz/MoneyGate.tsx', // Profitability Scorecard list is separate by design (BRO-6210); money-gate.test.mjs asserts it posts to its own Supabase RPC
 ];
 

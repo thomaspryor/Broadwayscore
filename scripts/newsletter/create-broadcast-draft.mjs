@@ -59,6 +59,9 @@ const cjsRequire = createRequire(import.meta.url);
 const { runGitOrThrow } = cjsRequire('../lib/git-proc-guard.js'); // BRO-7458: orphaned helpers killed on timeout
 const { buildFromAddress, buildReplyToAddress, resolveNewsletterEdition } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
 const { shallowFetchArgs } = cjsRequire(path.join(repo, 'scripts/lib/shallow-fetch-args.js'));
+// BRO-9315: the Sunday roundup is its own Resend topic, so its unsubscribe link
+// drops only the roundup (not opening nights, West End or Profitability).
+const { topicIdFor } = cjsRequire('../../src/lib/email-topics.js');
 // NOTE: deliberately NO send-lock here. The GitHub-backed send-lock (used by the
 // actual SEND wrappers) commits data/email-send.lock to the public repo's main
 // branch on acquire AND release — 2 commits per run, each tripping CI/deploys.
@@ -310,7 +313,7 @@ function dataRepoStaleness() {
   }
 
   try {
-    const payload = { audience_id: audience.id, from: FROM_EMAIL, reply_to: REPLY_TO, subject, html, name };
+    const payload = { audience_id: audience.id, topic_id: topicIdFor('weekly', audienceKey === 'west-end' ? 'west-end' : 'broadway'), from: FROM_EMAIL, reply_to: REPLY_TO, subject, html, name };
     const { draft, sent } = await lookupByName();
     if (sent.length) {
       // The owner already sent this week's issue — do not create a confusing
