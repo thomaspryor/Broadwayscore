@@ -1206,7 +1206,9 @@ async function extractAggregatorReviewUrls(articleUrl, show) {
   // (article, show) pair — a multi-show recap can be current for one show and
   // prior for another — so it lives outside the shared HTML cache.
   const identity = articleRunIdentity(html, show, articleUrl);
-  return { urls: [...urls], priorRun: identity.priorRun, publishDate: identity.publishDate };
+  // BRO-7116: the article's own headline (page content, never its URL) for the same-title New York check.
+  const articleTitle = ($('meta[property="og:title"]').attr('content') || $('h1').first().text() || $('title').first().text() || '').trim();
+  return { urls: [...urls], priorRun: identity.priorRun, publishDate: identity.publishDate, title: articleTitle };
 }
 
 // Coarse label for reporting WHY a file is excluded (shown in flaggedMisses detail).
@@ -1368,7 +1370,7 @@ async function auditShow(show, opts = {}) {
       continue;
     }
     // BRO-7116: a New York roundup for a same-titled Broadway/Off-Broadway show is not a regional or tour staging's.
-    const siblingOwner = siblingRunArticleOwner(show, art, extracted.publishDate, opts.allShows || getAllShowsForShowScore());
+    const siblingOwner = siblingRunArticleOwner(show, extracted.title, extracted.publishDate, opts.allShows || getAllShowsForShowScore());
     if (siblingOwner) {
       (result.otherShowArticles = result.otherShowArticles || []).push({ url: art, ownerShowId: siblingOwner, owned: 0, total: extracted.urls.length, reason: 'same-title-new-york-run' });
       console.log(`  ↪  New York roundup for the same-titled ${siblingOwner}: ${art} — skipped for ${show.id}`);
