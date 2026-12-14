@@ -167,9 +167,9 @@ function posterImg(show, { width = 64, href = null, alt = null } = {}) {
 // (StarRating.tsx), empty outline #6B7280. PNG icons so half stars render
 // in every client and Gmail dark mode can't recolor them.
 const STAR_ICON = {
-  full: 'https://broadwayscorecard.com/email/icons/star-full.png',
-  half: 'https://broadwayscorecard.com/email/icons/star-half.png',
-  empty: 'https://broadwayscorecard.com/email/icons/star-empty.png',
+  full: 'https://broadwayscorecard.com/email/stars/full.png',
+  half: 'https://broadwayscorecard.com/email/stars/half.png',
+  empty: 'https://broadwayscorecard.com/email/stars/empty.png',
 };
 const STAR_COLORS = { filled: '#FFD700', empty: '#6B7280' };
 function starRow(rating, { size = 15, showEmpty = true } = {}) {
@@ -189,7 +189,7 @@ function button(label, href, { variant = 'primary', fontSize = 15 } = {}) {
   const style = variant === 'secondary'
     ? `background:${TOKENS.surfaceRaised};color:${TOKENS.brand};border:1px solid rgba(212,165,116,0.35);`
     : `background:${TOKENS.brand};color:${TOKENS.surface};border:1px solid ${TOKENS.brand};`;
-  return `<a href="${esc(href)}" style="display:inline-block;padding:12px 24px;border-radius:8px;${style}font-size:${fontSize}px;font-weight:700;line-height:1.2;text-decoration:none;">${esc(label)}</a>`;
+  return `<a href="${esc(href)}" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:12px 24px;border-radius:8px;${style}font-size:${fontSize}px;font-weight:700;line-height:1.2;text-decoration:none;">${esc(label)}</a>`;
 }
 
 // AudienceChip — small pill, "Audience: A+ · 87" format.
