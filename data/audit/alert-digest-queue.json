@@ -863,5 +863,36 @@
       }
     ],
     "queuedAt": "2026-12-14T12:04:13.933Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9294-newsletter-nyc-first",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9294-newsletter-nyc-first",
+    "description": "land.yml did not land land/bro-9294-newsletter-nyc-first: the unit-tests-node gate went red at 0ae5ae0c91. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49294858188",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9294-newsletter-nyc-first"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "0ae5ae0c91f25ce1b73c03419f28aefa8672091d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49294858188"
+      }
+    ],
+    "queuedAt": "2026-12-14T13:21:07.542Z"
   }
 ]
