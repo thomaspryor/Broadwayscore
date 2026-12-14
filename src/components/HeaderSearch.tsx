@@ -1,5 +1,6 @@
 'use client';
 
+import { searchResultYear } from '@/lib/search-year';
 import { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -46,7 +47,7 @@ interface Show {
  *  Only a real date counts (opening, else first preview): `year` can be
  *  guessed from the show ID. */
 function ResultTitle({ show, className }: { show: Show; className: string }) {
-  const openingYear = (show.od || show.pd)?.slice(0, 4);
+  const openingYear = searchResultYear(show);
   return (
     <div className={`${className} flex items-baseline gap-1.5 min-w-0`}>
       <span className="truncate">{show.title}</span>
