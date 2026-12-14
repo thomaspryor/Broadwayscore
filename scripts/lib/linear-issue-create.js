@@ -301,12 +301,15 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
     // Only an interactive session is refused: it reads the message and decides. An automated filer (a workflow,
     // the alert router) would lose the card, so it files with a warning; the owner surfaces drop the ask
     // (ownerDecisionClosedReason 'not-owners') and the picker hands it to a worker.
-    if (gate.refuse && source === 'session') {
+    const filer = gate.refuse ? cardDedupe.inferCardSource({ title, description: description || '',
+      source: source || (process.env.GITHUB_WORKFLOW ? `workflow:${process.env.GITHUB_WORKFLOW}` : dedupeOptOut || undefined) }) : null;
+    if (gate.refuse && filer === 'session') {
       const err = new Error(gate.message);
       err.code = 'OWNER_ESCALATION_REFUSED';
       throw err;
     }
-    if (gate.message) console.error(gate.message);
+    if (gate.refuse) console.error(`[owner-escalation, BRO-8930] filed anyway for automated filer ${filer}; the owner is not asked and a worker decides it. ${gate.message}`);
+    else if (gate.message) console.error(gate.message);
   }
   const selfFiled = disposition.mode === 'self';
   let body = model == null ? (description || '') : stampModelHint(description, model);

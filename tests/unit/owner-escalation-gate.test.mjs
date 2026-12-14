@@ -430,3 +430,16 @@ test('armed: a refused ask is not an owner wait, does not block a worker, and au
   assert.equal(c('Scoring costs about $15-20 a day. Raise the line?').category, 'money', 'a price range per day');
   assert.equal(gate.OWNER_PARK_RE.test('Auto-filed by owner-alert-router; parked for triage'), false);
 });
+
+test('armed: a refused DECISION NEEDED clears only itself; real close reasons win over not-owners', async () => {
+  const notify = require('../../scripts/lib/owner-decision-notify.js');
+  const { classifyHeadlessDispatchability, BLOCKERS } = require('../../scripts/lib/headless-dispatchability.js');
+  await withEnv(ENFORCE, async () => {
+    const blocked = (notes) => classifyHeadlessDispatchability({ subject: 's', notes }).blockers.some((b) => b.code === BLOCKERS.OWNER_DECISION_GATE);
+    assert.equal(blocked(TECH), false);
+    assert.equal(blocked(`${TECH}\n\nThe owner must approve the new schedule before it ships.`), true, 'another owner-hold line still blocks');
+  });
+  const issue = { identifier: 'BRO-301', title: 'Mac cron', description: TECH, createdAt: '2026-12-01',
+    comments: { nodes: [{ body: 'OWNER-CLEARED: not an owner call', createdAt: '2026-12-02T00:00:00Z' }] } };
+  assert.equal(notify.ownerDecisionClosedReason(issue, notify.findOwnerDecisions([issue])[0], { env: {}, secret: 'x' }), 'owner-cleared');
+});

@@ -501,7 +501,11 @@ function classifyHeadlessDispatchability(card = {}, opts = {}) {
   }
   // BRO-8930 recheck: a DECISION NEEDED the armed owner-escalation gate refuses is Claude's call, not an owner
   // wait. The owner surfaces drop it (ownerDecisionClosedReason 'not-owners'), so a worker must be able to take it.
-  if (ownerHit && /DECISION NEEDED/.test(ownerHit) && require('./owner-escalation-gate.js').gateText(notes, { log: () => {} }).refuse) ownerHit = null;
+  // Only the DECISION NEEDED hit is cleared: an open visual ask or another owner-hold line still blocks.
+  if (ownerHit && /DECISION NEEDED/i.test(ownerHit) && !visualAskOpen(notes, comments)
+    && require('./owner-escalation-gate.js').gateText(notes, { log: () => {} }).refuse) {
+    ownerHit = firstMatch(OWNER_DECISION_RES.filter((re) => !re.test('DECISION NEEDED')), text);
+  }
   if (ownerHit) {
     blockers.push({
       code: BLOCKERS.OWNER_DECISION_GATE,

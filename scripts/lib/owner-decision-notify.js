@@ -102,15 +102,15 @@ function bodiesOldestFirst(issue) {
  */
 function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), env = process.env, skipEscalationGate = false } = {}) {
   if (!issue) return null;
-  // BRO-8930 recheck: a question the armed owner-escalation gate refuses is not waiting on the owner. Without this
-  // the emailer dropped it while the board still counted it as an owner wait and the picker refused the card,
-  // so nobody would ever take it. A worker decides it instead.
-  if (!skipEscalationGate && require('./owner-escalation-gate.js').gateText(issue.description || '', { env, log: () => {} }).refuse) return 'not-owners';
   // Lazy: headless-dispatchability pulls in the dispatch stack, which the email-only callers do not need.
   const { commentClearsOwnerGate } = require('./headless-dispatchability.js');
   if (commentClearsOwnerGate(bodiesOldestFirst(issue), issue.description)) return 'owner-cleared';
   const hold = holdReason(issue, decision, { secret, now });
   if (hold && hold.reason === 'answered') return 'answered';
+  // BRO-8930 recheck: a question the armed owner-escalation gate refuses is not waiting on the owner. Without this
+  // the emailer dropped it while the board still counted it as an owner wait and the picker refused the card,
+  // so nobody would ever take it. A worker decides it instead. Checked last so a real answer keeps its reason.
+  if (!skipEscalationGate && require('./owner-escalation-gate.js').gateText(issue.description || '', { env, log: () => {} }).refuse) return 'not-owners';
   return null;
 }
 
