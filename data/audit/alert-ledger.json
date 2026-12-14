@@ -60060,13 +60060,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T21:57:10.710Z",
+      "lastSeen": "2026-12-14T22:06:07.544Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "land:land/bro-9300-og-local-read": {
       "status": "resolved",
@@ -60159,13 +60159,13 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-14T16:13:42.368Z",
-      "lastSeen": "2026-12-14T21:57:10.748Z",
+      "lastSeen": "2026-12-14T22:06:07.575Z",
       "lastNotifiedAt": "2026-12-14T16:13:42.368Z",
       "lastSurfacedAt": "2026-12-14T16:13:42.368Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "land:land/we-rootcause": {
       "status": "resolved",
@@ -60359,7 +60359,7 @@
       "resolvedAt": "2026-12-14T21:17:37.772Z"
     },
     "land:land/bro-9338-roundup-lag": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9338-roundup-lag",
       "firstSeen": "2026-12-14T20:04:14.019Z",
@@ -60369,7 +60369,8 @@
       "lastSurfacedAt": "2026-12-14T20:04:14.019Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-14T22:06:07.428Z"
     },
     "land:land/bro-9339-poster-take": {
       "status": "open",
