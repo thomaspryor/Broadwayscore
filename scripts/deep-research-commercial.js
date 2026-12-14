@@ -35,6 +35,7 @@ const { normalizeSources } = require('./lib/commercial-sources');
 const { createRunBudget } = require('./lib/run-budget');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
 const { missingFigureTargets, GAP_RECHECK_DAYS } = require('./lib/commercial-gap-targets');
+const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
 const { rejectedClaimSource: rejectedClaimSourceIn, rejectedClaimEvidence, designationOnlyClaim } = require('./lib/commercial-claim-triage');
@@ -925,7 +926,7 @@ async function main() {
       const maxPollMs = timeBudget.enabled
         ? Math.min(1800000, Math.max(300000, timeBudget.remainingMs()))
         : 1800000;
-      const { analysis, usage, cost, searchCount, status, selfRefs = [] } = await researchShowWithOpenAI(show, MODEL, maxPollMs);
+      let { analysis, usage, cost, searchCount, status, selfRefs = [] } = await researchShowWithOpenAI(show, MODEL, maxPollMs);
 
       // Handle timeout — don't count as attempt, don't record cost
       if (status === 'timeout') {
@@ -951,6 +952,29 @@ async function main() {
       });
 
       console.log(`    ${searchCount} web searches, $${cost.toFixed(4)}, status: ${status}`);
+
+      // Second researcher on gap shows (owner 2026-12-14: as many sources as possible; wrong figures are caught by
+      // the page check in the verified-only apply). Gemini fills only figures the first pass left empty.
+      if (gapSlugSet.has(slug) && process.env.GEMINI_API_KEY && needsSecondResearcher(analysis)) {
+        try {
+          const second = await researchGapGemini(show);
+          totalCost += second.cost;
+          runBudgetRemaining -= second.cost;
+          weeklySpend = recordSpend(second.cost);
+          costLog.push({ slug, model: second.model, cost: second.cost, searches: second.searchCount, status: 'completed', role: 'second-researcher', timestamp: new Date().toISOString() });
+          const merged = mergeSecondResearcher(analysis, second.figures, second.model);
+          analysis = merged.analysis;
+          console.log(`    Gemini second pass: ${second.searchCount} searches, $${second.cost.toFixed(4)}, filled ${merged.filled.join(', ') || 'nothing new'}`);
+        } catch (e) {
+          if (Number.isFinite(e.cost)) {
+            totalCost += e.cost;
+            runBudgetRemaining -= e.cost;
+            weeklySpend = recordSpend(e.cost);
+            costLog.push({ slug, model: 'gemini', cost: e.cost, status: 'invalid', role: 'second-researcher', timestamp: new Date().toISOString() });
+          }
+          console.warn(`    Gemini second pass failed (first pass kept): ${e.message}`);
+        }
+      }
       const costRecord = {
         usd: cost,
         searches: searchCount,
