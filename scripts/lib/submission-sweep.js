@@ -66,7 +66,7 @@ function sweepSubmissions({ runGh = gh, closeCard = null, dryRun = false, root =
     const n = String(issue.number);
     try {
       if (action === 'close') {
-        runGh(['issue', 'comment', n, '--body', 'This review is now live on the site. Thank you for your contribution to Broadway Scorecard! 🎭']);
+        runGh(['issue', 'comment', n, '--body', 'This review is now live on the site. Thank you for your contribution to Broadway Scorecard!']);
         // Close before removing queue labels so a failed close is retried.
         runGh(['issue', 'close', n, '--reason', 'completed']);
         // Card first, in its own try: a failed label edit below must not leave the
