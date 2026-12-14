@@ -27,11 +27,15 @@ const LEDGER = process.env.ARCHIVE_BUSY_LEDGER || path.join(HERE, '..', 'data', 
 const MAX_SHARE = 0.20;
 // A thin night (e.g. 1 busy of 3) proves nothing either way.
 const MIN_ATTEMPTS = 20;
+// BRO-6077 skip-until guard: red by design until the first nightly carrying unavailableReasons
+// (Dec 15 06:30Z); RECHECK-AFTER 2026-12-16. From then on it judges, and an unmeasurable row FAILS.
+// ARCHIVE_BUSY_LEDGER (fixture runs) always judges.
+const CHECKABLE_FROM = Date.parse('2026-12-16T00:00:00Z');
 // The hosted recheck runs daily; a row older than ~1 day + cron slack means last
 // night's evidence is missing, and yesterday's pass must not stand in for it.
 const MAX_AGE_HOURS = Number(process.env.ARCHIVE_BUSY_MAX_AGE_HOURS || 30);
 
-test('nightly ARCHIVE busy share is under 20%', () => {
+test('nightly ARCHIVE busy share is under 20%', { skip: !process.env.ARCHIVE_BUSY_LEDGER && Date.now() < CHECKABLE_FROM && 'not checkable before the RECHECK-AFTER date' }, () => {
   const lines = fs.readFileSync(LEDGER, 'utf8').split('\n').filter((l) => l.trim());
   // A torn or corrupt recent line could be tonight's row: refuse to judge past it.
   const bad = lines.slice(-5).filter((l) => { try { JSON.parse(l); return false; } catch { return true; } });
