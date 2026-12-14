@@ -38,3 +38,25 @@ test('review-age note shows at every width', () => {
   assert.ok(at > 0, 'review-age note missing');
   assert.doesNotMatch(hero.slice(hero.lastIndexOf('<p ', at), at), /\b(max-)?(sm|md|lg|xl):(hidden|invisible)\b/);
 });
+
+// Owner 2026-12-14 (BRO-9327 follow-up): the empty "When are you going?" prompt
+// is a quiet line, not a full card, and the list caption no longer repeats the
+// To See list (the "On your list" button already says it). Other lists still show.
+const plan = readFileSync(new URL('../../src/components/user/WatchlistPlanCard.tsx', import.meta.url), 'utf8');
+
+test('empty plan prompt is a quiet one-line button, set dates keep the card', () => {
+  const prompt = plan.slice(plan.indexOf('data-testid="watchlist-plan-prompt"') - 600, plan.indexOf('data-testid="watchlist-plan-prompt"') + 400);
+  assert.match(prompt, /h-11/, '44px tap target');
+  assert.doesNotMatch(prompt, /card-interactive|<PlanRow/);
+  assert.doesNotMatch(plan, /title=\{date \? .*: 'When are you going\?'\}/, 'empty state renders the big card again');
+  assert.match(plan, /title=\{`Seeing it \$\{planTitle\(date\)\}`\}/);
+});
+
+test('list caption does not repeat the To See list but keeps other lists', () => {
+  const at = hero.indexOf('data-testid="hero-list-caption"');
+  assert.ok(at > 0, 'caption missing');
+  const cap = hero.slice(at, hero.indexOf('</p>', at));
+  assert.doesNotMatch(cap, /To See list/);
+  assert.match(cap, /firstListContainingShow\.name/);
+  assert.match(cap, /of your lists/);
+});

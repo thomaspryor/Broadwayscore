@@ -848,32 +848,21 @@ function Inner({
         />
       )}
 
-      {/* Membership caption — one line gathering ALL list membership: the
-          Watchlist link first (the "On your list" button is a TOGGLE and must
-          not navigate), then custom lists. Owner design pick, 2026-07-19. */}
-
-      {userFeaturesEnabled && (onWatchlist || firstListContainingShow) && (
-        <p className="text-xs text-fg-muted flex items-center gap-1.5">
+      {/* Membership caption: custom lists only. The To See list is already
+          shown by the "On your list" button, so naming it again was noise
+          (owner 2026-12-14, BRO-9327). Signed out, it says where the save lives.
+          Owner design pick for the caption itself, 2026-07-19. */}
+      {userFeaturesEnabled && ((onWatchlist && !isAuthenticated) || firstListContainingShow) && (
+        <p className="text-xs text-fg-muted flex items-center gap-1.5" data-testid="hero-list-caption">
           <svg className="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h10" />
           </svg>
           <span className="truncate">
             {onWatchlist && !isAuthenticated && 'Saved on this device'}
-            {onWatchlist && isAuthenticated && (
-              <>
-                On your{' '}
-                <Link
-                  href="/my-shows?tab=watchlist"
-                  className="text-brand/90 hover:text-brand transition-colors border-b border-dotted border-brand/30"
-                >
-                  To See list
-                </Link>
-              </>
-            )}
-            {onWatchlist && firstListContainingShow && ' · '}
+            {onWatchlist && !isAuthenticated && firstListContainingShow && ' · '}
             {firstListContainingShow && (
               <>
-                Also on{' '}
+                On{' '}
                 {listsWithShow.length === 1 ? (
                   <Link
                     href={`/my-shows?tab=lists&list=${firstListContainingShow.id}`}

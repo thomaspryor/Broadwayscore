@@ -51,15 +51,35 @@ export default function WatchlistPlanCard(props: WatchlistPlanCardProps) {
 
   return (
     <>
-      <PlanRow
-        onClick={() => { setOpened(true); setOpen(true); }}
-        onPreload={planSheetChunk.preload}
-        ariaLabel={date ? `Your plans: ${planTitle(date)}. Edit` : 'Add the date you are going'}
-        tile={date ? <DateTile date={date} accent /> : <IconTile />}
-        title={date ? `Seeing it ${planTitle(date)}` : 'When are you going?'}
-        subtitle={date ? (showtimeLabel(entry) ?? 'Add a showtime') : 'Add a date and showtime'}
-        testId="watchlist-plan-card"
-      />
+      {date ? (
+        <PlanRow
+          onClick={() => { setOpened(true); setOpen(true); }}
+          onPreload={planSheetChunk.preload}
+          ariaLabel={`Your plans: ${planTitle(date)}. Edit`}
+          tile={<DateTile date={date} accent />}
+          title={`Seeing it ${planTitle(date)}`}
+          subtitle={showtimeLabel(entry) ?? 'Add a showtime'}
+          testId="watchlist-plan-card"
+        />
+      ) : (
+        // No date yet: a quiet one-line prompt, not a full card (owner 2026-12-14,
+        // BRO-9327: the big "When are you going?" card was distracting). Still a
+        // 44px tap target. A set date keeps the full card above, since it is the plan.
+        <button
+          type="button"
+          onClick={() => { setOpened(true); setOpen(true); }}
+          onPointerDown={planSheetChunk.preload}
+          onMouseEnter={planSheetChunk.preload}
+          onFocus={planSheetChunk.preload}
+          data-testid="watchlist-plan-prompt"
+          className="w-full h-11 flex items-center gap-2 text-sm text-fg-muted hover:text-gray-200 transition-colors text-left rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>When are you going? <span className="text-brand/90">Add a date</span></span>
+        </button>
+      )}
       {opened && (
         <LazyChunkBoundary onError={onSheetError}>
           {/* Fallback only while open: a closed-but-mounted sheet must not flash a skeleton. */}
@@ -121,16 +141,6 @@ export function DateTile({ date, accent = false }: { date: string; accent?: bool
     >
       <span className="text-xs font-semibold uppercase tracking-wide">{d.toLocaleDateString('en-US', { month: 'short' })}</span>
       <span className="text-lg font-bold mt-0.5">{d.getDate()}</span>
-    </span>
-  );
-}
-
-function IconTile() {
-  return (
-    <span className="flex-shrink-0 w-12 h-12 rounded-lg bg-white/[0.06] text-gray-300 flex items-center justify-center" aria-hidden="true">
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
     </span>
   );
 }
