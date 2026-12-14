@@ -1,43 +1,26 @@
 {
-  "updatedAt": "2026-12-14T01:03:45.126Z",
-  "processed": 89,
-  "failed": 61,
-  "successRate": "59.3%",
+  "updatedAt": "2026-12-14T01:44:49.933Z",
+  "processed": 47,
+  "failed": 33,
+  "successRate": "58.8%",
   "tierBreakdown": {
-    "playwright": 53,
+    "playwright": 32,
     "amp": 0,
-    "browserbase": 3,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 16,
+    "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 8,
-    "archive": 26
+    "brightdata": 1,
+    "archiveToday": 2,
+    "archive": 8
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-14T00:10:23.759Z",
+      "t": "2026-12-14T01:16:27.077Z",
       "event": "bb-session",
-      "session": "59d04442",
+      "session": "8196b983",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-14T00:46:07.314Z",
-      "event": "bb-session",
-      "session": "da058851",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-14T00:49:11.445Z",
-      "event": "bb-session",
-      "session": "43e84772",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-14T00:49:12.071Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
     }
   ]
 }
