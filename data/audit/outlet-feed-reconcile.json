@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T07:24:49.584Z",
+  "generatedAt": "2026-12-14T09:31:27.268Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -131,10 +131,6 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -151,8 +147,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1146,
-  "matchedGaps": 8,
+  "itemsScanned": 1164,
+  "matchedGaps": 9,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -199,6 +195,15 @@
       "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
       "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "the-100-word-review",
+      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
+      "headline": null,
+      "publishDate": "2026-12-06"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
