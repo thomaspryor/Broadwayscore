@@ -328,7 +328,11 @@ jobs:
           PREFIX: ${{ inputs.preview == 'true' && '[Preview]' || '' }}
         shell: bash
         run: |
-          args=(--report=traffic-analysis/traffic-sources-report.md --summary=traffic-analysis/traffic-sources-summary.md --metrics=traffic-analysis/traffic-metrics.json --dashboard-url=https://broadwayscorecard.com/admin/traffic --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=traffic-analysis/social-report.json --extras=traffic-analysis/weekly-extras.json --competitors=traffic-analysis/competitor/report.json --run-url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")
+          d=traffic-analysis
+          args=(--report=$d/traffic-sources-report.md --summary=$d/traffic-sources-summary.md --metrics=$d/traffic-metrics.json)
+          args+=(--dashboard-url=https://broadwayscorecard.com/admin/traffic --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json)
+          args+=(--social=$d/social-report.json --extras=$d/weekly-extras.json --competitors=$d/competitor/report.json)
+          args+=(--run-url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")
           [ -n "$PREFIX" ] && args+=("--subject-prefix=$PREFIX")
           node scripts/email-traffic-report.js "${args[@]}"
 

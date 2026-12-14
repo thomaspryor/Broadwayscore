@@ -77,7 +77,7 @@ test('traffic email workflow: the watch is its own advisory job and can never bl
   const email = yml.slice(yml.indexOf('\n  email:'));
   assert.match(email, /needs: \[gate, analyze, competitors\]/);
   assert.match(email, /if: always\(\) && needs\.gate\.result == 'success' && needs\.gate\.outputs\.skip != 'true'/, 'a failed watch never skips the email');
-  assert.match(email, /--competitors=traffic-analysis\/competitor\/report\.json/, 'the email reads the report');
+  assert.match(email, /--competitors=$d\/competitor\/report\.json/, 'the email reads the report');
   const get = email.slice(email.indexOf('- name: Get the competitor report'), email.indexOf('- name: Build the search'));
   assert.match(get, /continue-on-error: true/, 'a missing report never fails the send');
   // The baseline moves only after the owner's email really went out, the numbers run was green, and it was not a preview.
