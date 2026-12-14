@@ -240,7 +240,9 @@ async function main() {
     let row = RELEASE_HELD ? gate.withoutRecoupmentClaim(entry) : entry;
 
     // A row that read our own site is settled only by the verified pass (gate.needsPageCheck, BRO-9171).
-    if (!VERIFIED_ONLY && gate.needsPageCheck(row)) {
+    // --release-held checks pages too (unless --no-source-verify), so a held row that also read our site can still
+    // be released there; its figures-only strip is below.
+    if (!VERIFIED_ONLY && !(RELEASE_HELD && !NO_SOURCE_VERIFY) && gate.needsPageCheck(row)) {
       console.log(`  🔎 "${showId}" — research read our own site; only the verified pass (--verified-only) can apply its figures`);
       skipped++;
       continue;
@@ -255,7 +257,7 @@ async function main() {
 
     // Verified-only mode drops the confidence filter, but only the figures get checked against a page, so a low or
     // self-referenced row publishes its figures alone (gate.figuresOnlyInVerifiedPass).
-    if (VERIFIED_ONLY && gate.figuresOnlyInVerifiedPass(row, MIN_CONFIDENCE)) {
+    if ((VERIFIED_ONLY && gate.figuresOnlyInVerifiedPass(row, MIN_CONFIDENCE)) || (RELEASE_HELD && gate.needsPageCheck(row))) {
       if (row.capitalization == null && row.weeklyRunningCost == null) {
         const reason = `research confidence ${entry.confidence || 'unknown'} and no capitalization or weekly cost a page could confirm`;
         console.log(`  🚫 "${showId}" — ${reason}; moving to the rejected log`);

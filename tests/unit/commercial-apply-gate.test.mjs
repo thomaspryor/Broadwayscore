@@ -504,9 +504,9 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.equal(f({ confidence: 'medium' }, 'high'), true);
     assert.equal(f({ confidence: 'low', recouped: true, _recoupedClaim: true }, 'all'), false, 'claims go to the claim verifier');
     const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
-    assert.match(src, /if \(VERIFIED_ONLY && gate\.figuresOnlyInVerifiedPass\(row, MIN_CONFIDENCE\)\)/);
+    assert.match(src, /if \(\(VERIFIED_ONLY && gate\.figuresOnlyInVerifiedPass\(row, MIN_CONFIDENCE\)\) \|\| \(RELEASE_HELD && gate\.needsPageCheck\(row\)\)\)/);
+    assert.match(src, /if \(!VERIFIED_ONLY && !\(RELEASE_HELD && !NO_SOURCE_VERIFY\) && gate\.needsPageCheck\(row\)\)/, 'a held row that read our site can still be released with a page check');
     assert.match(src, /'notes', '_recoupedClaim'\]\) delete row\[f\]/);
-    assert.match(src, /if \(!VERIFIED_ONLY && gate\.needsPageCheck\(row\)\)/, 'non-verified modes never apply a self-referenced row');
     assert.match(fs.readFileSync(path.resolve('scripts/batch-commercial-research.js'), 'utf8'), /needsPageCheck\(entry\)/);
   });
 
