@@ -1,15 +1,15 @@
 {
   "system": "commercial model",
-  "status": "warn",
-  "lastChecked": "2026-12-13T16:03:31.414Z",
+  "status": "pass",
+  "lastChecked": "2026-12-14T17:28:17.022Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Commercial model: stored vs fresh run",
-      "status": "warn",
-      "message": "1 of 485 records differ from a fresh run (1 same-day, 0 drift, 0 method): wanted [same-day] run 2026-12-13 stored -13%, same inputs give -13.8%"
+      "status": "pass",
+      "message": "485 records match a fresh run"
     },
     {
       "name": "Commercial model: Boring Waltz fit",

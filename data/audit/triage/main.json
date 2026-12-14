@@ -1,7 +1,7 @@
 {
   "system": "main",
-  "status": "pass",
-  "lastChecked": "2026-12-13T16:03:31.415Z",
+  "status": "warn",
+  "lastChecked": "2026-12-14T17:28:17.023Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,17 +14,17 @@
     {
       "name": "Main: green rate",
       "status": "pass",
-      "message": "rate 88.6% (green 503 / red 65, 568 runs, 12 hung (cancelled >= 10 min, counted red)), 7d trend from 95.4%, day 30 of 14 at ≥80% → PASS"
+      "message": "rate 88.2% (green 471 / red 63, 534 runs, 8 hung (cancelled >= 10 min, counted red)), 7d trend from 95.4%, day 31 of 14 at ≥80% → PASS"
     },
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 20 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 17 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
-      "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 31 of 55 min (56%, n=20))"
+      "status": "warn",
+      "message": "test.yml job(s) near their time limit: Design Token Drift Guard p90 17 of 15 min (112%, n=16); TypeScript Check p90 17 of 15 min (112%, n=16); Lint Workflows p90 17 of 15 min (112%, n=16). Runs killed at the limit count as red with nothing broken. Make the job faster or add a shard (as BRO-7113 did); do not just raise timeout-minutes."
     }
   ]
 }
