@@ -124,25 +124,39 @@ function hasTerminalRecord(review, recency = null) {
  * stays an open gap. Every other explainExclusion rule closes the row (EXCLUDED,
  * subclass = the rule name). Decided per rule; a new rule in review-guards is
  * EXCLUDED by default (text-gap-classify.test.mjs parity test).
- *   value true: always text-dependent
- *   value 'rejection': only when the rejection is about the fetched body
+ *   kind 'text': always text-dependent
+ *   kind 'rejection': only when the rejection is about the fetched body
  *     (clear-failure-flags.isTextFetchRejectionReason: a good refetch clears it)
+ *   lift(review): a copy with this rule's trigger removed, as a recovered text
+ *     would leave it. explainExclusion returns the FIRST rule only, so a
+ *     text-dependent rule early in the chain (unverifiableWebSearchRow is an
+ *     early gate) would hide a later semantic one (not_a_review, duplicateOf).
+ *     canonicalTextGapExclusion lifts it and asks again. A rule with no lift sits
+ *     at the tail of the chain, where only text rules follow it.
  */
 const TEXT_DEPENDENT_EXCLUSIONS = Object.freeze({
-  noTextOrScoreSignal: true, // nothing stored yet: the text is the missing piece
-  wrongContentNoUsableSignal: true, // same, after a wrong-content flag was cleared
-  scoreStatusToBeCalculated: true, // discovery placeholder awaiting its real page
-  bodylessAggregatorScoreUncorroborated: true, // a body corroborates (or replaces) the relayed star
-  registrationWallStub: true, // stored body is a sign-up wall
-  errorPage: true, // stored body is an error page
-  contentTierInvalid: true, // stored body is garbage; a real fetch re-tiers it
-  fullTextWrongAuthorNoExcerpt: true, // stored body is another critic's piece
-  unverifiableWebSearchRow: true, // legacy web-search row: a real page's text makes it checkable (BRO-5081)
-  fabricatedEntry: true, // invented url: URL_FIND looks for the real link (BRO-7171)
-  rejectionReason: 'rejection',
-  rejectedAt: 'rejection',
-  rejectedByMultipleModels: 'rejection',
+  // legacy web-search row: a real page's text makes it checkable (BRO-5081)
+  unverifiableWebSearchRow: { kind: 'text', lift: (r) => ({ ...r, source: 'gap-recovery', sources: undefined }) },
+  // a body corroborates (or replaces) the relayed star
+  bodylessAggregatorScoreUncorroborated: { kind: 'text', lift: (r) => ({ ...r, scoreProvenance: 'page-parsed' }) },
+  // invented url: URL_FIND looks for the real link (BRO-7171)
+  fabricatedEntry: { kind: 'text', lift: (r) => ({ ...r, fabricatedEntry: false }) },
+  // discovery placeholder awaiting its real page
+  scoreStatusToBeCalculated: { kind: 'text', lift: (r) => ({ ...r, scoreStatus: null }) },
+  rejectionReason: { kind: 'rejection', lift: liftRejection },
+  rejectedByMultipleModels: { kind: 'rejection', lift: liftRejection },
+  rejectedAt: { kind: 'rejection', lift: liftRejection },
+  registrationWallStub: { kind: 'text' }, // stored body is a sign-up wall
+  errorPage: { kind: 'text' }, // stored body is an error page
+  wrongContentNoUsableSignal: { kind: 'text' }, // nothing usable stored after a wrong-content clear
+  contentTierInvalid: { kind: 'text' }, // stored body is garbage; a real fetch re-tiers it
+  fullTextWrongAuthorNoExcerpt: { kind: 'text' }, // stored body is another critic's piece
+  noTextOrScoreSignal: { kind: 'text' }, // nothing stored yet: the text is the missing piece
 });
+
+function liftRejection(r) {
+  return { ...r, rejectionReason: null, rejectedAt: null, rejectedBy: null };
+}
 
 /** The rebuild's exclusion rule for this file, or null when it would publish it. */
 function canonicalExclusion(review, ctx = {}) {
@@ -150,9 +164,31 @@ function canonicalExclusion(review, ctx = {}) {
 }
 
 function keepsOpenForText(rule, review) {
-  const kind = TEXT_DEPENDENT_EXCLUSIONS[rule];
-  if (kind === 'rejection') return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason);
-  return kind === true;
+  const entry = TEXT_DEPENDENT_EXCLUSIONS[rule];
+  if (!entry) return false;
+  if (entry.kind === 'rejection') return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason);
+  return entry.kind === 'text';
+}
+
+/**
+ * @returns {{rule:string|null, closes:boolean}} rule: the first canonical rule
+ *   (null = the rebuild would publish it). closes: some rule a recovered text
+ *   cannot lift applies, and rule is that rule.
+ */
+function canonicalTextGapExclusion(review, ctx = {}) {
+  const first = canonicalExclusion(review, ctx);
+  let rule = first;
+  let cur = review;
+  for (let i = 0; rule && i < 8; i++) {
+    if (!keepsOpenForText(rule, cur)) return { rule, closes: true };
+    const lift = TEXT_DEPENDENT_EXCLUSIONS[rule].lift;
+    if (!lift) break;
+    cur = lift(cur);
+    const next = canonicalExclusion(cur, ctx);
+    if (next === rule) break; // the lift did not clear it (defensive: never loop)
+    rule = next;
+  }
+  return { rule: first, closes: false };
 }
 
 /**
@@ -187,8 +223,9 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // (BRO-9329: the old inline list of six flags left ~1,200 reviews the site
   // never shows open, retried nightly and put to the owner). A rule a recovered
   // text can lift stays open: TEXT_DEPENDENT_EXCLUSIONS.
-  exclusionRule = canonicalExclusion(review, ctx);
-  if (exclusionRule && !keepsOpenForText(exclusionRule, review)) return done('EXCLUDED', exclusionRule);
+  const canon = canonicalTextGapExclusion(review, ctx);
+  exclusionRule = canon.rule;
+  if (canon.closes) return done('EXCLUDED', exclusionRule);
   // A row the deleted LLM 'web-search' step invented (url 404, no text, its
   // own excerpt). A human found no such review exists, or the flagged row
   // already holds full text (bulk-stamped WE rows, BRO-5858): nothing to find.
@@ -255,6 +292,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
 module.exports = {
   classifyTextGap,
   canonicalExclusion,
+  canonicalTextGapExclusion,
   keepsOpenForText,
   TEXT_DEPENDENT_EXCLUSIONS,
   recencyOf,

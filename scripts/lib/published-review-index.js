@@ -118,10 +118,25 @@ function ownerBatchSkipReason(row) {
   return `off_site:${rule}`;
 }
 
+/**
+ * The rebuild had an LLM (or human) score for this file and still did not publish
+ * it, on a historic show it did publish other reviews for: it was dropped by a
+ * rule the per-file predicate cannot see (cross-market guard, LLM-reasoning or
+ * dedup passes; review-guards explainExclusion "Known limitations"). More text
+ * would not change that. Recent shows are left open: a fresh score may simply be
+ * waiting for the next rebuild. An aggregator star alone is not enough (the
+ * rebuild can distrust it, and a full text then scores the review).
+ */
+function unpublishedDespiteScore(index, showId, review, { status, exclusionRule, recency, dateKnown }) {
+  if (status !== 'absent' || exclusionRule !== null || recency !== 'historic' || dateKnown === false) return false;
+  if (!index || !(index.byShow.get(showId) || []).length) return false;
+  return !!(review && (review.llmScore || typeof review.humanReviewScore === 'number'));
+}
+
 /** The file carries a score the rebuild could publish (rebuild's getBestScore inputs, coarse). */
 function hasScoreSignal(review) {
   return !!(review && (review.llmScore || review.originalScore != null || review.aggregatorStars
     || typeof review.humanReviewScore === 'number' || review.assignedScore != null));
 }
 
-module.exports = { buildPublishedIndex, loadPublishedIndex, publishedStatus, ownerBatchSkipReason, hasScoreSignal, NO_SCORE_YET_RULES };
+module.exports = { buildPublishedIndex, loadPublishedIndex, publishedStatus, ownerBatchSkipReason, unpublishedDespiteScore, hasScoreSignal, NO_SCORE_YET_RULES };

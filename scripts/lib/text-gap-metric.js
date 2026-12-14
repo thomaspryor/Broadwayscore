@@ -188,7 +188,10 @@ function excludeRejectedNonReviewBesideComplete(showRows) {
  * review, a byline spelling variant, the same named critic filed under the wrong
  * outlet) is not a gap: recovering its text changes nothing a reader sees. E.g.
  * wolf-hall-parts-one-and-two-2015/guardian--jesse-green.json beside the published
- * vulture--jesse-green. A file that IS the published review stays open. Every row
+ * vulture--jesse-green. A file that IS the published review stays open. A
+ * historic file the rebuild already scored and still left out (a rule the per-file
+ * predicate cannot see, mostly the cross-market guard: a London paper's review of
+ * the London run filed under the Broadway show) is closed too. Every row
  * also gets onSite + ownerSkip (gap-terminal's owner batch asks only about
  * reviews on the site or absent for want of a score). Mutates rows.
  */
@@ -200,6 +203,10 @@ function excludeSupersededByPublished(showId, showRows, pub) {
     if (st.status === 'superseded' && row.open) {
       row.gapClass = 'EXCLUDED';
       row.subclass = `superseded_by_published:${st.how}`;
+      row.open = false;
+    } else if (row.open && P.unpublishedDespiteScore(pub, showId, review, { status: st.status, exclusionRule: row.exclusionRule, recency: row.recency, dateKnown: row.dateKnown })) {
+      row.gapClass = 'EXCLUDED';
+      row.subclass = 'unpublished_despite_score';
       row.open = false;
     }
     row.ownerSkip = P.ownerBatchSkipReason({ onSite: row.onSite, exclusionRule: row.exclusionRule, hasScore: P.hasScoreSignal(review) });

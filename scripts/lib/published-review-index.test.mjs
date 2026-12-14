@@ -51,3 +51,14 @@ test('groupTerminalCandidates never puts an ownerSkip row in the owner batch', (
   assert.equal(Object.values(g.owner).flat().length, 0);
   assert.equal(g.open['off_site:rejectionReason'], 1);
 });
+
+test('unpublishedDespiteScore: historic, scored by the LLM, show published, still off the site', () => {
+  const r = { outletId: 'standard', criticName: 'Nick Curtis', llmScore: { score: 70 } };
+  const ctx = { status: 'absent', exclusionRule: null, recency: 'historic', dateKnown: true };
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, ctx), true);
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, { ...ctx, recency: 'recent' }), false, 'recent: may be waiting for a rebuild');
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', { ...r, llmScore: null, aggregatorStars: 4 }, ctx), false, 'aggregator star alone: a text may score it');
+  assert.equal(P.unpublishedDespiteScore(idx, 'no-reviews-show', r, ctx), false);
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, { ...ctx, exclusionRule: 'noTextOrScoreSignal' }), false);
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, { ...ctx, status: 'published' }), false);
+});

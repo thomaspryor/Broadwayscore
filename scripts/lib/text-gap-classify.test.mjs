@@ -61,11 +61,11 @@ test('parity: every explainExclusion rule is EXCLUDED unless it is on the text-d
   try {
     for (const rule of names) {
       rg.explainExclusion = () => rule;
-      const kind = TEXT_DEPENDENT_EXCLUSIONS[rule];
+      const kind = TEXT_DEPENDENT_EXCLUSIONS[rule] && TEXT_DEPENDENT_EXCLUSIONS[rule].kind;
       if (kind === 'rejection') {
         assert.equal(classify(base({ rejectionReason: 'garbage_text' })).open, true, `${rule}+garbage_text stays open`);
         expectClass(classify(base({ rejectionReason: 'not_a_review' })), 'EXCLUDED', rule);
-      } else if (kind === true) {
+      } else if (kind === 'text') {
         const r = classify(base());
         assert.equal(r.open, true, `${rule} is text-dependent: stays open`);
         assert.equal(r.exclusionRule, rule);
@@ -74,6 +74,26 @@ test('parity: every explainExclusion rule is EXCLUDED unless it is on the text-d
       }
     }
   } finally { rg.explainExclusion = real; }
+});
+
+test('a text-dependent early rule does not hide a later semantic one (lift and re-ask, BRO-9329)', () => {
+  // unverifiableWebSearchRow is an early gate: a legacy web-search row that is ALSO a not_a_review verdict closes
+  const legacy = { source: 'web-search', fullText: '', contentTier: 'excerpt', bwwExcerpt: 'A fine evening.' };
+  const both = classify(base({ ...legacy, rejectionReason: 'not_a_review', rejectedAt: '2026-01-01T00:00:00Z' }));
+  expectClass(both, 'EXCLUDED', 'rejectionReason');
+  const dup = classify(base({ ...legacy, isRoundupArticle: true }));
+  assert.equal(dup.gapClass, 'EXCLUDED');
+  // alone it stays open, and reports its own rule
+  const alone = classify(base(legacy));
+  assert.equal(alone.open, true);
+  assert.equal(alone.exclusionRule, 'unverifiableWebSearchRow');
+  // every lift removes its own rule's trigger, so the loop always advances
+  const rg = require('./review-guards.js');
+  const { TEXT_DEPENDENT_EXCLUSIONS } = require('./text-gap-classify.js');
+  assert.notEqual(rg.explainExclusion(TEXT_DEPENDENT_EXCLUSIONS.unverifiableWebSearchRow.lift(base(legacy)), null), 'unverifiableWebSearchRow');
+  assert.notEqual(rg.explainExclusion(TEXT_DEPENDENT_EXCLUSIONS.fabricatedEntry.lift(base({ fabricatedEntry: true })), null), 'fabricatedEntry');
+  assert.notEqual(rg.explainExclusion(TEXT_DEPENDENT_EXCLUSIONS.rejectionReason.lift(base({ rejectionReason: 'garbage_text' })), null), 'rejectionReason');
+  assert.notEqual(rg.explainExclusion(TEXT_DEPENDENT_EXCLUSIONS.scoreStatusToBeCalculated.lift(base({ scoreStatus: 'TO_BE_CALCULATED', fullText: '' })), null), 'scoreStatusToBeCalculated');
 });
 
 test('real rule chain: wrongAttribution and a not_a_review verdict close the row; garbage_text and no text keep it open', () => {
