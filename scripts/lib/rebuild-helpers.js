@@ -940,10 +940,12 @@ function contentScoreForStarBand(rating, data, flat, opts = {}) {
   // BRO-9354 lenient mode: the paths that run after P1 (or whose llm-v6 verdict already exists) are reached only
   // because the LLM score failed the strict P1 eligibility. The star still sets the band, so a low-confidence or
   // excerpt-only content score inside it beats the flat stars/5*100 value. Ensemble stays required.
+  // Lenient still refuses a wrong-article read or text recovered from another URL: those scores come from text
+  // already judged unreliable, so the band alone is not evidence the model read the right review.
+  if (data.fullTextRecoveredFrom || isContentVerificationActive(data)) return null;
   if (!opts.lenient) {
     if (data.llmScore.confidence === 'low' || data.ensembleData.needsReview) return null;
-    const hasOriginalFullText = data.fullText && data.fullText.trim().length > 100
-      && !data.fullTextRecoveredFrom && !isContentVerificationActive(data);
+    const hasOriginalFullText = data.fullText && data.fullText.trim().length > 100;
     if (!hasOriginalFullText) return null;
   }
   if (llm < band[0] - STAR_BAND_CONTENT_SLACK || llm > band[1] + STAR_BAND_CONTENT_SLACK) return null;

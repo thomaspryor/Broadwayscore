@@ -113,3 +113,12 @@ test('P0.75 inline recovery stays strict: a low-confidence LLM keeps the flat re
 test('P3b with needsReview and a low-confidence LLM takes the lenient in-band path', () => {
   assert.deepEqual(getBestScore(showscore({ ensembleData: { needsReview: true } })), { score: 76, source: 'starBand-content-score' });
 });
+
+test('lenient paths still refuse a wrong-article read or text recovered from another URL (flat star value ships)', () => {
+  const flagged = getBestScore(showscore({ contentVerification: { wrongArticle: true, verifiedAt: '2026-01-01T00:00:00Z' } }));
+  assert.equal(flagged.source, 'originalScore-showscore-downgraded');
+  const recovered = getBestScore(showscore({ fullTextRecoveredFrom: 'https://example.com/other' }));
+  assert.equal(recovered.source, 'originalScore-showscore-downgraded');
+  const v6 = getBestScore(cleared({ fullTextRecoveredFrom: 'https://example.com/other' }));
+  assert.equal(v6.score === 66 && v6.source === 'starBand-content-score', false);
+});
