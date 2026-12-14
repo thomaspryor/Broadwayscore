@@ -197,14 +197,21 @@ function excludeRejectedNonReviewBesideComplete(showRows) {
  */
 function excludeSupersededByPublished(showId, showRows, pub) {
   const P = require('./published-review-index');
+  const { canonicalizeUrlForDedup } = require('./review-guards');
+  const urlOf = (r) => { try { return (r && r.url && canonicalizeUrlForDedup(r.url)) || null; } catch { return null; } };
+  const urlCount = new Map();
+  for (const { review } of showRows) { const u = urlOf(review); if (u) urlCount.set(u, (urlCount.get(u) || 0) + 1); }
   for (const { row, review } of showRows) {
-    const st = P.publishedStatus(pub, showId, review);
+    // Urls held by the show's OTHER files (a url only this file holds is not "another file").
+    const own = urlOf(review);
+    const siblingUrls = { has: (u) => !!u && (urlCount.get(u) || 0) - (u === own ? 1 : 0) > 0 };
+    const st = P.publishedStatus(pub, showId, review, { siblingUrls });
     row.onSite = st.status;
     if (st.status === 'superseded' && row.open) {
       row.gapClass = 'EXCLUDED';
       row.subclass = `superseded_by_published:${st.how}`;
       row.open = false;
-    } else if (row.open && P.unpublishedDespiteScore(pub, showId, review, { status: st.status, exclusionRule: row.exclusionRule, recency: row.recency, dateKnown: row.dateKnown })) {
+    } else if (row.open && row.subclass !== 'saved_error_page' && P.unpublishedDespiteScore(pub, showId, review, { status: st.status, exclusionRule: row.exclusionRule, recency: row.recency, dateKnown: row.dateKnown })) {
       row.gapClass = 'EXCLUDED';
       row.subclass = 'unpublished_despite_score';
       row.open = false;

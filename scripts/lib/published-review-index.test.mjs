@@ -29,10 +29,21 @@ test('owner-batch misattributions (2026-12-13) are superseded', () => {
 test('unnamed stub, byline spelling variant, other file, same url', () => {
   assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Unknown' }).how, 'unknown_beside_published');
   assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantly' }).how, 'critic_spelling_variant');
-  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/other' }).how, 'same_critic_other_file');
+  // a different url is "another file" only when another file of the show holds the published url
+  const sib = { siblingUrls: new Set([require('./review-guards.js').canonicalizeUrlForDedup('https://www.nytimes.com/x')]) };
+  assert.equal(P.publishedStatus(idx, 'x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/other' }, sib).how, 'same_critic_other_file');
+  // no sibling holds it: the url was just corrected and reviews.json is a rebuild behind (review finding)
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/other' }).status, 'published');
   assert.equal(st('x-2026', { outletId: 'nyt-blog', criticName: 'Someone Else', url: 'https://www.nytimes.com/x' }).how, 'same_url');
   assert.equal(st('no-reviews-show', { outletId: 'nytimes', criticName: 'Ben Brantley' }).status, 'absent');
   assert.equal(st('x-2026', { outletId: 'guardian', criticName: 'Unknown' }).status, 'absent');
+  // a freelancer's own linked review at a second outlet is not superseded (review finding)
+  assert.equal(st('wolf-hall-parts-one-and-two-2015', { outletId: 'guardian', criticName: 'Jesse Green', url: 'https://www.theguardian.com/stage/wolf-hall' }).status, 'absent');
+  // "Staff" is a byline to the rebuild, not an unnamed stub
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Staff' }).status, 'absent');
+  // an unnamed stub beside an unnamed published row only: the rebuild keeps both (only a named one supersedes)
+  const idx2 = P.buildPublishedIndex([{ showId: 's', outletId: 'nytimes', criticName: 'Unknown', url: 'https://a.example/1' }]);
+  assert.equal(P.publishedStatus(idx2, 's', { outletId: 'nytimes', criticName: 'Unknown', url: 'https://a.example/1' }).status, 'published');
 });
 
 test('owner batch skip: only on-site or no-score-yet reviews are askable', () => {
@@ -53,12 +64,16 @@ test('groupTerminalCandidates never puts an ownerSkip row in the owner batch', (
 });
 
 test('unpublishedDespiteScore: historic, scored by the LLM, show published, still off the site', () => {
-  const r = { outletId: 'standard', criticName: 'Nick Curtis', llmScore: { score: 70 } };
+  const r = { outletId: 'standard', criticName: 'Nick Curtis', llmScore: { score: 70 }, ensembleData: { models: 3 } };
   const ctx = { status: 'absent', exclusionRule: null, recency: 'historic', dateKnown: true };
   assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, ctx), true);
   assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, { ...ctx, recency: 'recent' }), false, 'recent: may be waiting for a rebuild');
   assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', { ...r, llmScore: null, aggregatorStars: 4 }, ctx), false, 'aggregator star alone: a text may score it');
   assert.equal(P.unpublishedDespiteScore(idx, 'no-reviews-show', r, ctx), false);
+  // a failed score object or a single-model score (the rebuild blocks it) is not "scored" (review finding)
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', { ...r, llmScore: { score: null, error: 'x' } }, ctx), false);
+  assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', { ...r, ensembleData: undefined }, ctx), false);
+  assert.equal(P.hasScoreSignal({ llmScore: { score: null } }), false);
   assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, { ...ctx, exclusionRule: 'noTextOrScoreSignal' }), false);
   assert.equal(P.unpublishedDespiteScore(idx, 'x-2026', r, { ...ctx, status: 'published' }), false);
 });

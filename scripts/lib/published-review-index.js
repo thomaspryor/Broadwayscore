@@ -16,7 +16,8 @@
  *                 same_url                  another published row has this url
  *                 unknown_beside_published  unnamed stub, outlet already published
  *                 critic_spelling_variant   same outlet, a near-identical byline
- *                 critic_under_other_outlet same show + same named critic at another outlet
+ *                 critic_under_other_outlet same show + same named critic at another outlet,
+ *                                           and this file has no url of its own (a misfiled stub)
  *   absent      nothing on the site for it
  */
 
@@ -29,7 +30,8 @@ const DEFAULT_REVIEWS_JSON = path.join(__dirname, '..', '..', 'data', 'reviews.j
 // Only these off-site reviews may go to the owner's write-off batch.
 const NO_SCORE_YET_RULES = new Set(['noTextOrScoreSignal', 'scoreStatusToBeCalculated']);
 
-const isUnknown = (name) => /^(unknown|unnamed|staff|n\/a)?$/i.test(String(name || '').trim());
+// Same test as the rebuild's dedup (within-show-dedup.isUnknownCritic): a missing name counts as unknown.
+const isUnknown = (name) => /^(unknown|unnamed)?$/i.test(String(name || '').trim());
 const personName = (name) => String(name || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
 
 function outletKey(id) {
@@ -63,7 +65,9 @@ function loadPublishedIndex(file = process.env.PUBLISHED_REVIEWS_JSON || DEFAULT
   try {
     const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
     return buildPublishedIndex(Array.isArray(raw) ? raw : raw.reviews);
-  } catch {
+  } catch (e) {
+    // Not silent: without the index the superseded pass and the owner-batch filter are off.
+    process.stderr.write(`[published-review-index] ${file} unreadable (${e.code || e.message}); superseded-by-published pass and owner-batch filter OFF\n`);
     return null;
   }
 }
@@ -72,9 +76,12 @@ function loadPublishedIndex(file = process.env.PUBLISHED_REVIEWS_JSON || DEFAULT
  * @param {{byShow: Map}} index
  * @param {string} showId
  * @param {object} review review-text record (outletId, criticName, url)
+ * @param {{siblingUrls?:Set<string>}} [opts] canonical urls of the show's OTHER review-text files.
+ *   same_critic_other_file needs the published url to belong to one of them: a url this file
+ *   was just corrected to (URL_FIND) leaves reviews.json on the old one until the next rebuild.
  * @returns {{status:'published'|'superseded'|'absent', how:string|null}}
  */
-function publishedStatus(index, showId, review) {
+function publishedStatus(index, showId, review, { siblingUrls = null } = {}) {
   const rows = (index && index.byShow.get(showId)) || [];
   if (!rows.length) return { status: 'absent', how: null };
   const outlet = outletKey(review.outletId || review.outlet);
@@ -85,18 +92,21 @@ function publishedStatus(index, showId, review) {
   // The file is the published row unless every same-person row carries a different url.
   if (samePerson.length) {
     if (!url || samePerson.some((e) => !e.url || e.url === url)) return { status: 'published', how: null };
-    return { status: 'superseded', how: 'same_critic_other_file' };
+    if (siblingUrls && samePerson.some((e) => siblingUrls.has(e.url))) return { status: 'superseded', how: 'same_critic_other_file' };
+    return { status: 'published', how: null };
   }
   if (url && rows.some((e) => e.url === url)) return { status: 'superseded', how: 'same_url' };
   if (unknown) {
-    return rows.some((e) => e.outlet === outlet) ? { status: 'superseded', how: 'unknown_beside_published' } : { status: 'absent', how: null };
+    // The rebuild drops an unnamed stub only beside a NAMED critic at the outlet (within-show-dedup namedOutlets).
+    return rows.some((e) => e.outlet === outlet && !e.unknown) ? { status: 'superseded', how: 'unknown_beside_published' } : { status: 'absent', how: null };
   }
   const { sameCritic } = require('./cloned-excerpt-guard');
   if (rows.some((e) => e.outlet === outlet && !e.unknown && sameCritic({ criticName: review.criticName }, { criticName: e.criticName }))) {
     return { status: 'superseded', how: 'critic_spelling_variant' };
   }
-  // Exact byline only across outlets: a fuzzy match there would merge two different critics.
-  if (person.length >= 6 && rows.some((e) => e.outlet !== outlet && !e.unknown && e.person === person)) {
+  // Exact byline only across outlets, and only for a file with no url of its own: a freelancer's
+  // separate review at a second outlet has its own link (the rebuild keeps both; personKey includes the outlet).
+  if (!url && person.length >= 6 && rows.some((e) => e.outlet !== outlet && !e.unknown && e.person === person)) {
     return { status: 'superseded', how: 'critic_under_other_outlet' };
   }
   return { status: 'absent', how: null };
@@ -130,12 +140,15 @@ function ownerBatchSkipReason(row) {
 function unpublishedDespiteScore(index, showId, review, { status, exclusionRule, recency, dateKnown }) {
   if (status !== 'absent' || exclusionRule !== null || recency !== 'historic' || dateKnown === false) return false;
   if (!index || !(index.byShow.get(showId) || []).length) return false;
-  return !!(review && (review.llmScore || typeof review.humanReviewScore === 'number'));
+  if (!review) return false;
+  // An ensemble score (the rebuild blocks a single-model one, rebuild-helpers blockedSingleModel) or a human score.
+  const ensembleScored = require('./clear-failure-flags').hasLlmScore(review) && !!review.ensembleData;
+  return ensembleScored || typeof review.humanReviewScore === 'number';
 }
 
 /** The file carries a score the rebuild could publish (rebuild's getBestScore inputs, coarse). */
 function hasScoreSignal(review) {
-  return !!(review && (review.llmScore || review.originalScore != null || review.aggregatorStars
+  return !!(review && (require('./clear-failure-flags').hasLlmScore(review) || review.originalScore != null || review.aggregatorStars
     || typeof review.humanReviewScore === 'number' || review.assignedScore != null));
 }
 
