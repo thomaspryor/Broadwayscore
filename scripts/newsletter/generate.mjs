@@ -49,7 +49,7 @@ const { upcomingLinks } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-upc
 const { selectComingUp } = cjsRequire(path.join(repo, 'scripts/lib/coming-up-select'));
 const { inOpeningWindow } = cjsRequire(path.join(repo, 'scripts/lib/mover-baseline'));
 const { classifyOpeningEvent } = cjsRequire(path.join(repo, 'scripts/lib/opening-events-for-week'));
-const { isBroadwayCategory } = cjsRequire(path.join(repo, 'scripts/lib/venue-classification'));
+const { isBroadwayCategory, isOffBroadwayCategory } = cjsRequire(path.join(repo, 'scripts/lib/venue-classification'));
 const { classifyEntry } = await import('./section-credential-guard.mjs');
 const { pluralize, pluralNoun } = cjsRequire(path.join(repo, 'scripts/lib/pluralize'));
 const { isFreshRecoupmentNews } = cjsRequire(path.join(repo, 'scripts/lib/recoupment-news'));
@@ -2584,7 +2584,7 @@ function weBroadwaySection() {
 // market (Broadway edition only, owner 2026-12-14): 'nyc' keeps NYC opera
 // (broadway/off-broadway category, e.g. the Met) in the NYC block; 'beyond'
 // keeps the rest for the Beyond NYC band. WE edition passes nothing.
-const isNycShow = (s) => s.category === 'broadway' || s.category === 'off-broadway';
+const isNycShow = (s) => isBroadwayCategory(s) || isOffBroadwayCategory(s);
 function operaOpeningsSection(market) {
   // WE edition: London opera only (ENO, Royal Opera...), using the same
   // 14-day catch-up window as London Openings so an opera that opened late
