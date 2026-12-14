@@ -601,13 +601,15 @@ function outletFloorLine(f) {
  * BRO-9244: archive_unavailable reasons look like
  * "archive_unavailable: rate_limited: web.archive.org" or
  * "archive_unavailable: archive_auth_required: Internet Archive ...".
- * Return the subtype ("rate_limited"), "unknown" for a bare
+ * Return the subtype as a snake_case key ("rate_limited"), "unknown" for a bare
  * archive_unavailable, or null when the reason is not archive_unavailable.
  */
 function archiveUnavailableSubtype(reason) {
   const parts = String(reason || '').split(':').map((x) => x.trim());
   if (parts[0] !== 'archive_unavailable') return null;
-  return parts[1] || 'unknown';
+  // Bounded, stable keys for the published row: "CDX HTTP 403" -> "cdx_http_403".
+  const key = String(parts[1] || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  return key || 'unknown';
 }
 
 /**

@@ -313,7 +313,7 @@ test('send-morning-digest puts ownerAlertLine into the owner top block (overnigh
 test('archiveUnavailableSubtype reads the subtype, null for other reasons', () => {
   assert.equal(N.archiveUnavailableSubtype('archive_unavailable: rate_limited: web.archive.org'), 'rate_limited');
   assert.equal(N.archiveUnavailableSubtype('archive_unavailable: archive_auth_required: Internet Archive login'), 'archive_auth_required');
-  assert.equal(N.archiveUnavailableSubtype('archive_unavailable: CDX HTTP 403'), 'CDX HTTP 403');
+  assert.equal(N.archiveUnavailableSubtype('archive_unavailable: CDX HTTP 403'), 'cdx_http_403');
   assert.equal(N.archiveUnavailableSubtype('archive_unavailable'), 'unknown');
   assert.equal(N.archiveUnavailableSubtype('archive_empty'), null);
   assert.equal(N.archiveUnavailableSubtype(undefined), null);
