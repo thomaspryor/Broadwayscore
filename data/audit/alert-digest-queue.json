@@ -701,5 +701,33 @@
       }
     ],
     "queuedAt": "2026-12-14T19:15:49.228Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-t1-missing:a-view-from-the-bridge-off-broadway-2026",
+    "title": "Auto-remediation gave up on a-view-from-the-bridge-off-broadway-2026",
+    "description": "t1-outlets-scored keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: gather-reviews.yml {\"shows\":\"a-view-from-the-bridge-off-broadway-2026\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T19:22:01.735Z"
+  },
+  {
+    "conditionKey": "opening-night-publish-date-pre-opening:missing:spring-awakening-off-broadway-2026",
+    "title": "Shipped review missing publishDate on Spring Awakening",
+    "description": "cititour/null SHIPPED with no publishDate — cannot confirm post-opening: https://cititour.com/NYC_Broadway/Spring-Awakening/1421",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T19:22:03.116Z"
   }
 ]
