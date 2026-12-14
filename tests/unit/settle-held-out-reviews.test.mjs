@@ -397,7 +397,7 @@ test('legacy: a split stamped before the second round existed re-opens once; a s
 });
 
 test('a pingback list is not voted on: held as bad text until a new body arrives', async () => {
-  const dump = Array.from({ length: 30 }, (_, i) => `Post ${i} on another show […] a short excerpt about Test Show number ${i} […]`).join(' ');
+  const dump = Array.from({ length: 30 }, (_, i) => `[…] a short excerpt about Test Show number ${i} […]`).join(' ');
   const d = { ...held('nonReview'), fullText: dump };
   const r = await settleWith([], d);
   assert.equal(r.prompts.length, 0, 'no model is paid for');
@@ -407,4 +407,28 @@ test('a pingback list is not voted on: held as bad text until a new body arrives
   const tail = { ...held('nonReview'), fullText: `${'Test Show at the Imperial is a triumph of staging and song. '.repeat(40)} ${dump}` };
   const r2 = await settleWith([['review', 'review', 'review']], tail);
   assert.equal(r2.prompts.length, 1);
+});
+
+test('second round: a first-round dissenter that fails in round two never leaves a release (ship-check)', async () => {
+  const d = held('nonReview');
+  let call = 0;
+  const run = (err) => settleRecord({ cls: 'H' }, d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'Q\nPAGE TEXT:\nbody',
+    castVote: async () => (++call % 2 === 1
+      ? asVotes(['review', 'review', 'not_review'])
+      : [...asVotes(['review', 'review']), { model: 'gemini', verdict: null, error: err }]),
+  });
+  const capped = await run('spend cap reached');
+  assert.match(capped.action, /^deferred/);
+  assert.equal(capped.changed, false);
+  const errored = await run('timeout');
+  assert.equal(errored.action, 'failed');
+  assert.equal(explainExclusion(errored.next, show, FP), 'nonReview', 'still held');
+  assert.equal(errored.next.heldOutSettlement.H.failures, 1);
+});
+
+test('second round: the note goes before the first PAGE TEXT marker even when the page contains the words', () => {
+  const p = S.buildSecondRoundPrompt('Q\nPAGE TEXT:\n"x PAGE TEXT: y"', asVotes(['review', 'not_review']));
+  assert.ok(p.indexOf('Reviewer 1') < p.indexOf('PAGE TEXT:'));
+  assert.ok(p.endsWith('"x PAGE TEXT: y"'));
 });

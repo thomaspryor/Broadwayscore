@@ -6,7 +6,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { pingbackDump } = require('../../scripts/lib/pingback-dump.js');
 
-const snippet = (i) => `Some Other Post ${i} […] the lead in this show, played by Jane Doe (Broadway’s Show ${i}), near the end […]`;
+// The real shape: each item's excerpt ends in "[…]" and the next item's excerpt opens right after one.
+const snippet = (i) => `[…] the lead in this show, played by Jane Doe (Broadway’s Show ${i}), near the end […]`;
 const list = (n) => Array.from({ length: n }, (_, i) => snippet(i)).join(' ');
 const article = 'The revival at the Walter Kerr is fierce, funny and beautifully sung, and the cast is superb. '.repeat(25);
 
@@ -30,4 +31,12 @@ test('an article with a few elisions, or no text, is not a dump', () => {
 test('sparse markers in a long text are not a dump', () => {
   const sparse = Array.from({ length: 8 }, () => `${article.slice(0, 1400)} […]`).join(' ');
   assert.equal(pingbackDump(sparse).dump, false);
+});
+
+test('a short review that trims many quotes with single "[…]" markers is not a dump (ship-check)', () => {
+  const para = 'The star is luminous, and the score soars: "a night [...] of pure joy," one line goes. ';
+  const review = Array.from({ length: 30 }, (_, i) => `${para} Scene ${i} lands. `).join('');
+  const r = pingbackDump(review);
+  assert.ok(r.markers >= 6, 'the fixture is dense with markers');
+  assert.equal(r.dump, false);
 });
