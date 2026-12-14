@@ -95,7 +95,11 @@ function publishedStatus(index, showId, review, { siblingUrls = null } = {}) {
     if (siblingUrls && samePerson.some((e) => siblingUrls.has(e.url))) return { status: 'superseded', how: 'same_critic_other_file' };
     return { status: 'published', how: null };
   }
-  if (url && rows.some((e) => e.url === url)) return { status: 'superseded', how: 'same_url' };
+  // Same url as a published row: that row is THIS file (the rebuild may blank or rename a byline such as
+  // "Uncredited" or the outlet's own name) unless another file of the show holds the url too.
+  if (url && rows.some((e) => e.url === url)) {
+    return siblingUrls && siblingUrls.has(url) ? { status: 'superseded', how: 'same_url' } : { status: 'published', how: null };
+  }
   if (unknown) {
     // The rebuild drops an unnamed stub only beside a NAMED critic at the outlet (within-show-dedup namedOutlets).
     return rows.some((e) => e.outlet === outlet && !e.unknown) ? { status: 'superseded', how: 'unknown_beside_published' } : { status: 'absent', how: null };

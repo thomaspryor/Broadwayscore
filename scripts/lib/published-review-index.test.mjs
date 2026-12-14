@@ -27,14 +27,17 @@ test('owner-batch misattributions (2026-12-13) are superseded', () => {
 });
 
 test('unnamed stub, byline spelling variant, other file, same url', () => {
-  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Unknown' }).how, 'unknown_beside_published');
-  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantly' }).how, 'critic_spelling_variant');
   // a different url is "another file" only when another file of the show holds the published url
   const sib = { siblingUrls: new Set([require('./review-guards.js').canonicalizeUrlForDedup('https://www.nytimes.com/x')]) };
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Unknown' }).how, 'unknown_beside_published');
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantly' }).how, 'critic_spelling_variant');
   assert.equal(P.publishedStatus(idx, 'x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/other' }, sib).how, 'same_critic_other_file');
   // no sibling holds it: the url was just corrected and reviews.json is a rebuild behind (review finding)
   assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Ben Brantley', url: 'https://www.nytimes.com/other' }).status, 'published');
-  assert.equal(st('x-2026', { outletId: 'nyt-blog', criticName: 'Someone Else', url: 'https://www.nytimes.com/x' }).how, 'same_url');
+  assert.equal(P.publishedStatus(idx, 'x-2026', { outletId: 'nyt-blog', criticName: 'Someone Else', url: 'https://www.nytimes.com/x' }, sib).how, 'same_url');
+  // no other file holds the url: the published row is this file under a byline the rebuild rewrote
+  // (real shape: brief-encounter-2010/newyorker--uncredited.json published with criticName null)
+  assert.equal(st('x-2026', { outletId: 'nytimes', criticName: 'Uncredited', url: 'https://www.nytimes.com/x' }).status, 'published');
   assert.equal(st('no-reviews-show', { outletId: 'nytimes', criticName: 'Ben Brantley' }).status, 'absent');
   assert.equal(st('x-2026', { outletId: 'guardian', criticName: 'Unknown' }).status, 'absent');
   // a freelancer's own linked review at a second outlet is not superseded (review finding)
