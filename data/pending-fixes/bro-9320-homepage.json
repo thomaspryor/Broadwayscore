@@ -1,12 +1,17 @@
 {
   "issueNumber": "bro-9320-homepage",
   "planId": "a291b3e7-52bc-446f-b24e-4ea2b199e9b3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-14T18:27:53.000Z",
-  "submitter": { "name": null, "email": null },
+  "submitter": {
+    "name": null,
+    "email": null
+  },
   "plan": {
     "summary": "Owner request 2026-12-14: Spring Awakening (Studio Seaview, opened 2026-12-13) belongs on the homepage as a major Off-Broadway revival. It misses the automatic notability paths (2 T1 reviews vs 4, 10-11 reviews vs 18, score below the 80 revival bar), so it gets the editorial force-in.",
-    "steps": ["shows.json: spring-awakening-off-broadway-2026.homepageInclude"],
+    "steps": [
+      "shows.json: spring-awakening-off-broadway-2026.homepageInclude"
+    ],
     "riskLevel": "low",
     "actions": [
       {
@@ -19,5 +24,14 @@
         "description": "shows.json: spring-awakening-off-broadway-2026.homepageInclude (owner request)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T18:35:03.589Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: homepageInclude updated for spring-awakening-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
