@@ -1136,5 +1136,32 @@
       }
     ],
     "queuedAt": "2026-12-14T14:54:08.796Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#c9bfc9dc88",
+    "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
+    "description": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9171-money-schedules. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49311052188",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "test",
+        "value": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49311052188"
+      }
+    ],
+    "queuedAt": "2026-12-14T15:01:39.800Z"
   }
 ]

@@ -53602,13 +53602,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-14T14:38:51.751Z",
+      "lastSeen": "2026-12-14T15:01:39.750Z",
       "lastNotifiedAt": "2026-12-14T02:58:06.377Z",
       "lastSurfacedAt": "2026-12-14T02:58:06.377Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -59962,12 +59962,13 @@
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9171-money-schedules",
       "firstSeen": "2026-12-14T14:32:12.315Z",
       "incidentOpenedAt": "2026-12-14T14:32:12.315Z",
-      "lastSeen": "2026-12-14T14:32:12.315Z",
+      "lastSeen": "2026-12-14T15:01:39.630Z",
       "lastNotifiedAt": "2026-12-14T14:32:12.315Z",
       "lastSurfacedAt": "2026-12-14T14:32:12.315Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-9308-inbox-review": {
       "status": "open",
@@ -60004,6 +60005,19 @@
       "lastSeen": "2026-12-14T14:54:08.795Z",
       "lastNotifiedAt": "2026-12-14T14:54:08.795Z",
       "lastSurfacedAt": "2026-12-14T14:54:08.795Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#c9bfc9dc88": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
+      "firstSeen": "2026-12-14T15:01:39.799Z",
+      "incidentOpenedAt": "2026-12-14T15:01:39.799Z",
+      "lastSeen": "2026-12-14T15:01:39.799Z",
+      "lastNotifiedAt": "2026-12-14T15:01:39.799Z",
+      "lastSurfacedAt": "2026-12-14T15:01:39.799Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
