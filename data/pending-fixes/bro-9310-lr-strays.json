@@ -1,0 +1,63 @@
+{
+  "issueNumber": "bro-9310-lr-strays",
+  "planId": "4b5a95ad-8c65-4362-8aba-2ef36e883f24",
+  "status": "pending",
+  "createdAt": "2026-12-14T20:28:32.637Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "London Road (2012 Olivier): 5 Theatre Record files are reviews of other shows on the same pages (Curtains, Cinderella x2, Bryony Lavery's pop-up play, Beg Borrow Steel). None names London Road; flag wrongShow.",
+    "steps": [
+      "london-road-west-end-2012/guardian--maddycosta.json: wrongShow",
+      "london-road-west-end-2012/independent--michael-coveney.json: wrongShow",
+      "london-road-west-end-2012/metrolondon--robert-shore.json: wrongShow",
+      "london-road-west-end-2012/observer--susannah-clapp.json: wrongShow",
+      "london-road-west-end-2012/timeout-london--tom-wicker.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "london-road-west-end-2012/guardian--maddycosta.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "london-road-west-end-2012/guardian--maddycosta.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "london-road-west-end-2012/independent--michael-coveney.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "london-road-west-end-2012/independent--michael-coveney.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "london-road-west-end-2012/metrolondon--robert-shore.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "london-road-west-end-2012/metrolondon--robert-shore.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "london-road-west-end-2012/observer--susannah-clapp.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "london-road-west-end-2012/observer--susannah-clapp.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "london-road-west-end-2012/timeout-london--tom-wicker.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "london-road-west-end-2012/timeout-london--tom-wicker.json: wrongShow"
+      }
+    ]
+  }
+}
