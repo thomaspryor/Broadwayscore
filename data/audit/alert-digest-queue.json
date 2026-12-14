@@ -606,5 +606,85 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-14T03:43:27.030Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:scrape-wp-blogs",
+    "title": "scrape-wp-blogs has stopped updating (8 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-06, 8 days ago. It has never before gone quiet for more than 6 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 8d, from 5 productive day(s) / 5 item(s) between 2026-11-07 and 2026-12-06.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-06"
+      },
+      {
+        "name": "Silent for",
+        "value": "8 days (threshold 8)"
+      }
+    ],
+    "queuedAt": "2026-12-14T03:55:07.268Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:discover-collection-lists.yml",
+    "title": "discover-collection-lists.yml is running 14% of the time it should",
+    "description": "In the last 14 days GitHub started 2 scheduled runs of discover-collection-lists.yml where its cron (23 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "2 / 14 (14%)"
+      }
+    ],
+    "queuedAt": "2026-12-14T03:56:06.269Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:social-video.yml",
+    "title": "social-video.yml is running 38% of the time it should",
+    "description": "In the last 14 days GitHub started 32 runs (scheduled or redispatched) of social-video.yml. Its cron (41 */3 * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:4h), which needs at least 84 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "32 / 84 (38%)"
+      }
+    ],
+    "queuedAt": "2026-12-14T03:56:06.344Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:discover-tour-stop-reviews.yml",
+    "title": "discover-tour-stop-reviews.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of discover-tour-stop-reviews.yml where its cron (20 22 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-14T03:56:06.761Z"
   }
 ]
