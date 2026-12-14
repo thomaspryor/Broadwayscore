@@ -177,7 +177,24 @@ function applyRules(answer, { kind, good, items, min, cap = true }) {
 /** Owner 2026-12-13: 7 lines at most, 4 loved + 3 gripes for a good grade, 3 + 4 for a bad one. */
 function capLists(res, good) {
   const s = slots(good);
-  return { ...res, loved: res.loved.slice(0, s.loved), gripes: res.gripes.slice(0, s.gripes) };
+  // Most-supported first (stable on ties): the model's "most common first" is not reliable.
+  const bySupport = list => list.map((x, i) => ({ x, i })).sort((a, b) => b.x.support - a.x.support || a.i - b.i).map(o => o.x);
+  return { ...res, loved: bySupport(res.loved).slice(0, s.loved), gripes: bySupport(res.gripes).slice(0, s.gripes) };
+}
+
+/**
+ * Reviewers and the model often drop accents ("Raul Esparza"). Put each name word back to
+ * the spelling in shows.json cast / creativeTeam. Only capitalized words are touched, and
+ * only words whose official spelling carries an accent.
+ */
+function restoreNameAccents(phrase, names = []) {
+  const map = new Map();
+  for (const n of names) for (const w of String(n || '').split(/\s+/)) {
+    const bare = foldDiacritics(w);
+    if (bare !== w) map.set(bare.toLowerCase(), w);
+  }
+  if (!map.size) return phrase;
+  return phrase.replace(/[A-Za-zÀ-ÿ]+/g, w => (/^[A-Z]/.test(w) && map.has(w.toLowerCase()) ? map.get(w.toLowerCase()) : w));
 }
 
 /**
@@ -237,8 +254,8 @@ function isRealSplit(a, b, min) {
   return a >= min && b >= min && lo * 3 >= (a + b);
 }
 
-/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. */
-const RULES_VERSION = 4;
+/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. */
+const RULES_VERSION = 5;
 
 /** Whether a stored list is due for a redo. prev: the stored list (or undefined). */
 function isDue(kind, prev, cur, now = new Date()) {
@@ -255,4 +272,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents };

@@ -129,3 +129,16 @@ test('bare one-word lines and gripes that do not say what was wrong are dropped 
   const out = T.applyCleanup(res, { lines: [{ n: 1, verdict: 'keep' }, { n: 2, verdict: 'keep' }] }, [{ text: corpus }]);
   assert.deepEqual(out.gripes.map(r => r.phrase), ['Muddy sound mix']);
 });
+
+test('lists are ordered by support before capping, whatever order the model used (Galileo, 2026-12-14)', () => {
+  const res = { loved: [{ phrase: 'Raúl Esparza', support: 19 }, { phrase: 'Science versus religion', support: 36 }], gripes: [], split: [], dropped: [] };
+  assert.deepEqual(T.capLists(res, true).loved.map(r => r.phrase), ['Science versus religion', 'Raúl Esparza']);
+});
+
+test('name accents come back from the cast list', () => {
+  const names = ['Raúl Esparza', 'Javier Muñoz', 'Joy Woods'];
+  assert.equal(T.restoreNameAccents('Raul Esparza performance', names), 'Raúl Esparza performance');
+  assert.equal(T.restoreNameAccents("Munoz's Cardinal", names), "Muñoz's Cardinal");
+  assert.equal(T.restoreNameAccents('raul is a word here', names), 'raul is a word here');
+  assert.equal(T.restoreNameAccents('Joy Woods', names), 'Joy Woods');
+});
