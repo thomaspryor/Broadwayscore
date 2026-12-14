@@ -120,8 +120,18 @@ test('every poster tile is 2:3 and never a thumbnail when a poster exists', () =
 test('stars use the site star icons', () => {
   const c = require('./email-components.js');
   const row = c.starRow(3.5);
-  assert.equal((row.match(/star-full\.png/g) || []).length, 3);
-  assert.equal((row.match(/star-half\.png/g) || []).length, 1);
-  assert.equal((row.match(/star-empty\.png/g) || []).length, 1);
+  assert.equal((row.match(/stars\/full\.png/g) || []).length, 3);
+  assert.equal((row.match(/stars\/half\.png/g) || []).length, 1);
+  assert.equal((row.match(/stars\/empty\.png/g) || []).length, 1);
   assert.equal(c.STAR_COLORS.filled, '#FFD700');
+});
+
+test('every star icon the kit links to ships in public/', async () => {
+  const fs = await import('node:fs');
+  const c = require('./email-components.js');
+  const urls = c.starRow(2.5).match(/https:\/\/broadwayscorecard\.com\/[^"]+\.png/g);
+  for (const u of new Set(urls)) {
+    const p = new URL('../../public' + new URL(u).pathname, import.meta.url);
+    assert.ok(fs.existsSync(p), `missing ${p.pathname}`);
+  }
 });
