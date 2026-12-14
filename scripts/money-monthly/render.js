@@ -67,7 +67,8 @@ function seasonTiles(b) {
   const out = [[b.total, 'Opened']];
   if (b.recouped.length) out.push([b.recouped.length, 'Recouped']);
   if (b.lost.length) out.push([b.lost.length, 'Closed, not recouped']);
-  if (!b.recouped.length && !b.lost.length) out.push(['None', 'Recouped or closed yet']);
+  if (!b.recouped.length && !b.lost.length) out.push(b.closedPending ? [b.closedPending, 'Closed, result not in yet'] : ['None', 'Recouped or closed yet']);
+  else if (b.closedPending) out.push([b.closedPending, 'Closed, result not in yet']);
   out.push([b.running, 'Still running']);
   return out;
 }
@@ -83,7 +84,7 @@ function scoreboardSection(b) {
 
 // BRO-9171 (owner, Dec 14): explain the move, not just the total. Gross = tickets x average price,
 // then who was playing: shows in both years, new arrivals, and shows that have since closed.
-const pctTxt = (p) => `${p > 0 ? '+' : ''}${p.toFixed(1)}%`;
+const pctTxt = (p) => (Number.isFinite(p) ? `${p > 0 ? '+' : ''}${p.toFixed(1)}%` : 'n/a');
 const word = (p, up, down) => (p > 0 ? up : down);
 const mUsd = (n) => esc(usd(n));
 const titles = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
@@ -92,12 +93,13 @@ const shows_ = (n) => `${n} show${n === 1 ? '' : 's'}`;
 const price = (n) => `$${Math.round(n)}`;
 function boxOfficeSection(y, w) {
   const span = w.catchup ? 'this period' : esc(w.label);
-  const lead = `Broadway took in ${mUsd(y.gross.now)} across ${span}, against ${mUsd(y.gross.then)} in the same ${y.weeks} weeks last year. It sold ${Math.abs(y.tickets.pct).toFixed(1)}% ${word(y.tickets.pct, 'more', 'fewer')} tickets, at an average of ${price(y.price.now)} a ticket, against ${price(y.price.then)}.${y.full ? ` Houses were ${y.full.now}% full, against ${y.full.then}%.` : ''}`;
+  const lead = `Broadway took in ${mUsd(y.gross.now)} across ${span}, against ${mUsd(y.gross.then)} in the same ${y.weeks} weeks last year. It sold ${y.tickets.pct ? `${Math.abs(y.tickets.pct).toFixed(1)}% ${word(y.tickets.pct, 'more', 'fewer')} tickets` : 'the same number of tickets'}, at an average of ${price(y.price.now)} a ticket, against ${price(y.price.then)}.${y.full ? ` Houses were ${y.full.now}% full, against ${y.full.then}%.` : ''}`;
   const tr = (label, value, note) => `<tr><td style="padding:7px 0;border-bottom:1px solid ${T.borderSubtle};color:${T.textMuted};font-size:14px">${label}</td><td align="right" style="padding:7px 0;border-bottom:1px solid ${T.borderSubtle};color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${value}</td></tr>${note ? `<tr><td colspan="2" style="padding:0 0 8px 0;color:${T.textDim};font-size:12px;line-height:1.5">${note}</td></tr>` : ''}`;
   const rows = [];
-  if (y.stayed.count) rows.push(tr(`${shows_(y.stayed.count)} playing both years`, pctTxt(y.stayed.pct), [y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}` : ''].filter(Boolean).join('. ')));
+  if (y.stayed.count && y.stayed.pct != null) rows.push(tr(`${shows_(y.stayed.count)} playing both years`, pctTxt(y.stayed.pct), [y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}` : ''].filter(Boolean).join('. ')));
   if (y.arrivals.count) rows.push(tr(`${shows_(y.arrivals.count)} new since last year`, `+${mUsd(y.arrivals.gross)}`, y.arrivals.top.length ? `Led by ${titles(y.arrivals.top.slice(0, 2))}` : ''));
   if (y.departures.count) rows.push(tr(`${shows_(y.departures.count)} closed since last year`, `&minus;${mUsd(y.departures.gross)}`, y.departures.top.length ? `Led by ${titles(y.departures.top.slice(0, 2))}` : ''));
+  if (y.apart) rows.push(tr(`${shows_(y.apart)} playing in only part of one period`, '', 'A break, a part run or a missing week, so not counted as an opening or a closing.'));
   return section('Box office: what moved', tiles([[pctTxt(y.gross.pct), 'Total gross'], [pctTxt(y.tickets.pct), 'Tickets sold'], [pctTxt(y.price.pct), 'Average ticket'], [`${y.showsPerWeek.now}<span style="font-size:13px;font-weight:400;color:${T.textMuted}"> vs ${y.showsPerWeek.then}</span>`, 'Shows a week']])
     + `<div style="color:${T.textMuted};font-size:14px;line-height:1.6;margin:12px 0 6px">${lead}</div>`
     + (rows.length ? `<table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>` : ''));

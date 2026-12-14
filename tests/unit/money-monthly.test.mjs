@@ -456,7 +456,7 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
     '2025-10-05': { stay: wk(1000, 10), gone: wk(500, 5) },
     '2026-10-04': { stay: wk(800, 10), fresh: wk(600, 6) },
   };
-  const shows = [show({ slug: 'stay', title: 'Stay' }), show({ slug: 'gone', title: 'Gone', status: 'closed', closingDate: '2026-01-01' }), show({ slug: 'fresh', title: 'Fresh' })];
+  const shows = [show({ slug: 'stay', title: 'Stay' }), show({ slug: 'gone', title: 'Gone', status: 'closed', closingDate: '2026-01-01' }), show({ slug: 'fresh', title: 'Fresh', openingDate: '2026-04-01' })];
   const issue = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks });
   const y = issue.why;
   assert.deepEqual([y.gross.pct, y.tickets.pct, Math.round(y.price.now), Math.round(y.price.then)], [-6.7, 6.7, 88, 100]);
@@ -485,4 +485,48 @@ test('reviewer notes (Dec 14): long subjects fall back to counts; zero season ou
   assert.ok(!none.some(([v]) => v === 0));
   const some = seasonTiles({ total: 12, recouped: [{}], lost: [], running: 11 });
   assert.deepEqual(some.map(([, l]) => l), ['Opened', 'Recouped', 'Still running']);
+});
+
+test('BRO-9171 box office review fixes: a break is not a closing, missing attendance never inflates the price', () => {
+  const wk = (gross, attendance, seats) => ({ gross, attendance, seatsOffered: seats, performances: 8 });
+  const weeks = {
+    '2025-10-05': { stay: wk(1000, 10, 20), dark: wk(400, 4, 8) },
+    '2026-10-04': { stay: wk(1000, 10, 20), noatt: { gross: 900, performances: 8 } },
+  };
+  const shows = [show({ slug: 'stay', title: 'Stay' }), show({ slug: 'dark', title: 'Dark' }), show({ slug: 'noatt', title: 'No Att' })];
+  const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
+  assert.equal(y.departures.count, 0, 'open show with no closing date is not "closed since last year"');
+  assert.equal(y.arrivals.count, 0, 'a show with no start date is not "new since last year"');
+  assert.equal(y.apart, 2);
+  assert.equal(Math.round(y.price.now), 100, 'the gross with no attendance is left out of the average ticket');
+  assert.equal(y.full.now, 50);
+  assert.match(renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks })), /playing in only part of one period/);
+});
+
+test('BRO-9171 review fixes: absolute thumbnails pass through; revival tag counts; a closed show is never "none closed"', () => {
+  const abs = 'https://cdn.example.com/x/main.jpg';
+  const shows = [show({ slug: 'a', title: 'A', openingDate: '2026-09-20', images: { thumbnail: abs } }), show({ slug: 'b', title: 'B', openingDate: '2026-09-21', status: 'closed' }), show({ slug: 'c', title: 'C', openingDate: '2026-09-22' })];
+  const commercial = { a: { designation: 'TBD' }, b: { designation: 'TBD' }, c: { designation: 'TBD' } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: W });
+  const html = renderHtml(issue);
+  assert.equal(L.thumbOf(shows[0]), abs, 'absolute thumbnail not prefixed with the site');
+  assert.equal(L.thumbOf({ images: { thumbnail: '/images/x.webp' } }), 'https://broadwayscorecard.com/images/x.webp');
+  assert.ok(issue.scoreboard, 'three openings this season make a scoreboard');
+  assert.equal(issue.scoreboard.closedPending, 1);
+  assert.doesNotMatch(html, /Recouped or closed yet/);
+  assert.match(html, /Closed, result not in yet/);
+});
+
+test('BRO-9171 review fix: a tagged revival counts as a revival in the track record', () => {
+  const shows = []; const commercial = {};
+  for (let i = 0; i < 24; i++) {
+    const slug = `s${i}`;
+    shows.push(show({ slug, title: slug, status: 'closed', openingDate: '2023-03-01', type: 'play', tags: i < 12 ? ['revival'] : [] }));
+    commercial[slug] = { designation: i % 2 ? 'Windfall' : 'Flop' };
+  }
+  const bySlug = new Map(shows.map((x) => [x.slug, x]));
+  const t = L.trackRecord(commercial, bySlug);
+  assert.ok(t, 'enough shows for a table');
+  const rev = t.rows.find((r) => /Revival/.test(r.label));
+  assert.ok(rev && rev.total === 12, `revivals counted from the tag: ${JSON.stringify(t.rows)}`);
 });

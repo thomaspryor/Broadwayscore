@@ -212,49 +212,67 @@ function boxOffice(weeks, w, titleOf) {
 // has. This says WHY it moved, from the same matched weeks: tickets sold, average price paid, how
 // many shows were playing, how full the houses were, and which shows made the difference (shows
 // playing in only one of the two periods, and the biggest movers among shows in both).
-function sumPeriod(weeks, keys, isBway) {
-  const o = { gross: 0, attendance: 0, seats: 0, perfs: 0, showWeeks: 0, bySlug: {} };
+function sumPeriod(weeks, keys) {
+  // Price and fullness only from rows that report the numbers they divide, so a show with a gross but
+  // no attendance (or no seats) never inflates the average ticket or pushes houses over 100% (review, Dec 14).
+  const o = { gross: 0, pricedGross: 0, attendance: 0, fillAttendance: 0, seats: 0, perfs: 0, showWeeks: 0, bySlug: {}, weeksBySlug: {} };
   for (const k of keys) {
     for (const [slug, v] of Object.entries(weeks[k] || {})) {
-      if (!v || typeof v.gross !== 'number' || !isBway(slug)) continue;
+      if (!v || typeof v.gross !== 'number') continue;
       o.gross += v.gross; o.showWeeks++;
-      if (Number.isFinite(v.attendance)) o.attendance += v.attendance;
-      if (Number.isFinite(v.seatsOffered)) o.seats += v.seatsOffered;
+      if (Number.isFinite(v.attendance)) {
+        o.pricedGross += v.gross; o.attendance += v.attendance;
+        if (Number.isFinite(v.seatsOffered) && v.seatsOffered > 0) { o.fillAttendance += v.attendance; o.seats += v.seatsOffered; }
+      }
       if (Number.isFinite(v.performances)) o.perfs += v.performances;
       o.bySlug[slug] = (o.bySlug[slug] || 0) + v.gross;
+      o.weeksBySlug[slug] = (o.weeksBySlug[slug] || 0) + 1;
     }
   }
   return o;
 }
-function boxOfficeWhy(weeks, w, titleOf) {
+// The same weeks and totals as boxOffice() (every show in the League week, zero weeks dropped), so the
+// tiles, the lead and the subject line never disagree. showOf(slug) gives the show record or null.
+function boxOfficeWhy(weeks, w, showOf) {
   if (!weeks) return null;
   const keys = Object.keys(weeks).sort();
-  const cur = keys.filter((k) => k >= w.start && k <= w.end);
+  const cur = keys.filter((k) => k >= w.start && k <= w.end && weekTotal(weeks, k));
   const prior = cur.map((k) => priorYearWeekKey(keys, k, { maxDays: 4 }));
   if (!cur.length || prior.some((k) => !k) || new Set(prior).size !== prior.length) return null;
-  const isBway = (slug) => !!titleOf(slug);
-  const a = sumPeriod(weeks, cur, isBway); const b = sumPeriod(weeks, prior, isBway);
+  const a = sumPeriod(weeks, cur); const b = sumPeriod(weeks, prior);
   if (!a.gross || !b.gross || !a.attendance || !b.attendance) return null;
   const pct = (x, y) => (y ? Math.round(((x - y) / y) * 1000) / 10 : null);
   const n = cur.length;
+  const priorLast = prior[prior.length - 1];
+  const titleOf = (slug) => { const s = showOf(slug); return s ? s.title : null; };
+  // New: began after last year's period ended. Closed: has a closing date before this period. A show
+  // missing from one period for any other reason (a break, a missing week) is neither, so it is
+  // counted apart and never called an opening or a closing. A show in both periods but for a
+  // different number of weeks is counted apart too, so a part run is never compared with a full one.
+  const startOf = (s) => (s && (s.previewsStartDate || s.openingDate)) || null;
   const onlyNow = Object.keys(a.bySlug).filter((s) => !(s in b.bySlug));
   const onlyThen = Object.keys(b.bySlug).filter((s) => !(s in a.bySlug));
-  const both = Object.keys(a.bySlug).filter((s) => s in b.bySlug);
+  const arrived = onlyNow.filter((slug) => { const st = startOf(showOf(slug)); return st && st > priorLast; });
+  const departed = onlyThen.filter((slug) => { const s = showOf(slug); return s && s.closingDate && s.closingDate < cur[0]; });
+  const both = Object.keys(a.bySlug).filter((s) => s in b.bySlug && a.weeksBySlug[s] === b.weeksBySlug[s]);
+  const apart = onlyNow.length - arrived.length + onlyThen.length - departed.length + Object.keys(a.bySlug).filter((s) => s in b.bySlug && a.weeksBySlug[s] !== b.weeksBySlug[s]).length;
   const sum = (arr, o) => arr.reduce((t, s) => t + o.bySlug[s], 0);
-  const named = (arr, o) => arr.sort((x, y) => o.bySlug[y] - o.bySlug[x]).slice(0, 3).map((slug) => ({ slug, title: titleOf(slug), gross: o.bySlug[slug], url: `${SITE}/show/${slug}` }));
-  const movers = both.map((slug) => ({ slug, title: titleOf(slug), delta: a.bySlug[slug] - b.bySlug[slug], pct: pct(a.bySlug[slug], b.bySlug[slug]), url: `${SITE}/show/${slug}` }));
+  const named = (arr, o) => arr.filter((slug) => titleOf(slug)).sort((x, y) => o.bySlug[y] - o.bySlug[x]).slice(0, 3).map((slug) => ({ slug, title: titleOf(slug), gross: o.bySlug[slug], url: `${SITE}/show/${slug}` }));
+  const movers = both.filter((slug) => titleOf(slug) && b.bySlug[slug] > 0).map((slug) => ({ slug, title: titleOf(slug), delta: a.bySlug[slug] - b.bySlug[slug], pct: pct(a.bySlug[slug], b.bySlug[slug]), url: `${SITE}/show/${slug}` }));
+  const bothThen = sum(both, b);
   return {
     weeks: n,
-    priorFirst: prior[0], priorLast: prior[prior.length - 1],
+    priorFirst: prior[0], priorLast,
     gross: { now: a.gross, then: b.gross, pct: pct(a.gross, b.gross) },
     tickets: { now: a.attendance, then: b.attendance, pct: pct(a.attendance, b.attendance) },
-    price: { now: a.gross / a.attendance, then: b.gross / b.attendance, pct: pct(a.gross / a.attendance, b.gross / b.attendance) },
+    price: { now: a.pricedGross / a.attendance, then: b.pricedGross / b.attendance, pct: pct(a.pricedGross / a.attendance, b.pricedGross / b.attendance) },
     showsPerWeek: { now: Math.round(a.showWeeks / n), then: Math.round(b.showWeeks / n) },
-    full: a.seats && b.seats ? { now: Math.round((100 * a.attendance) / a.seats), then: Math.round((100 * b.attendance) / b.seats) } : null,
+    full: a.seats && b.seats ? { now: Math.round((100 * a.fillAttendance) / a.seats), then: Math.round((100 * b.fillAttendance) / b.seats) } : null,
     perfs: { now: a.perfs, then: b.perfs },
-    arrivals: { count: onlyNow.length, gross: sum(onlyNow, a), top: named(onlyNow, a) },
-    departures: { count: onlyThen.length, gross: sum(onlyThen, b), top: named(onlyThen, b) },
-    stayed: { count: both.length, pct: pct(sum(both, a), sum(both, b)), up: movers.filter((m) => m.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2), down: movers.filter((m) => m.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2) },
+    arrivals: { count: arrived.length, gross: sum(arrived, a), top: named(arrived, a) },
+    departures: { count: departed.length, gross: sum(departed, b), top: named(departed, b) },
+    apart,
+    stayed: { count: both.length, pct: bothThen ? pct(sum(both, a), bothThen) : null, up: movers.filter((m) => m.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2), down: movers.filter((m) => m.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2) },
   };
 }
 
@@ -305,6 +323,7 @@ function siteView(profitOf, show) {
 function thumbOf(show) {
   const t = show && show.images && show.images.thumbnail;
   if (!t) return null;
+  if (/^https?:\/\//i.test(t)) return t; // some shows hold an absolute image URL
   return SITE + (t.startsWith('/') ? t : `/${t}`);
 }
 
@@ -325,7 +344,8 @@ function trackRecord(commercial, bySlug, sinceYear = TRACK_SINCE_YEAR) {
     const won = isRecoupedDesignation(e.designation); const lost = isLossDesignation(e.designation);
     if (!won && !lost) continue;
     lastYear = Math.max(lastYear, y);
-    const keys = ['all', show.isRevival ? 'revival' : 'original'];
+    const revival = !!show.isRevival || show.type === 'revival' || (Array.isArray(show.tags) && show.tags.includes('revival')); // same rule as src/lib/engine.ts
+    const keys = ['all', revival ? 'revival' : 'original'];
     if (show.type === 'musical' || show.type === 'play') keys.push(show.type);
     for (const k of keys) { rows[k][1]++; if (won) rows[k][0]++; }
   }
@@ -432,7 +452,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
 
   // Season payback scoreboard: Broadway shows that opened this season, by where they stand.
   const season = seasonOf(w.end);
-  const board = { season: season.label, recouped: [], lost: [], running: 0, total: 0 };
+  const board = { season: season.label, recouped: [], lost: [], running: 0, closedPending: 0, total: 0 };
   const estimates = [];
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
@@ -442,6 +462,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       if (isRecoupedDesignation(e.designation)) board.recouped.push({ title: show.title, thumb: thumbOf(show), url: link(slug) });
       else if (isLossDesignation(e.designation)) board.lost.push({ title: show.title, thumb: thumbOf(show), url: link(slug) });
       else if (show.status === 'open' || show.status === 'previews') board.running++;
+      else if (show.status === 'closed') board.closedPending++;
     }
     // Running-show estimates: only medium or high data quality, not already recouped.
     if (show.status === 'open' && !e.recouped && !isFinalDesignation(e.designation) && CONFIDENT_QUALITY.has(e.modelDataQuality)) {
@@ -450,11 +471,13 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     }
   }
   // A show with new figures this issue is not listed again under running estimates.
-  for (let i = estimates.length - 1; i >= 0; i--) if (figuresBySlug.has(estimates[i].slug)) estimates.splice(i, 1);
+  // Only against figures the email actually shows, so a show is never dropped from both lists.
+  const shownFigures = new Set(figures.slice(0, MAX_ITEMS).map((f) => f.slug));
+  for (let i = estimates.length - 1; i >= 0; i--) if (shownFigures.has(estimates[i].slug)) estimates.splice(i, 1);
   estimates.sort((a, b) => b.pct - a.pct);
   const scoreboard = board.total >= 3 ? board : null;
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, lastWeek: box.lastWeek } : null;
-  const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => (isBroadway(bySlug.get(slug)) ? bySlug.get(slug).title : null)) : null;
+  const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => bySlug.get(slug) || null) : null;
 
   const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
   const sections = {
@@ -496,4 +519,4 @@ function buildSubject(issue) {
 }
 const SUBJECT_MAX = 90;
 
-module.exports = { SUBJECT_MAX, boxOfficeWhy, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { SUBJECT_MAX, boxOfficeWhy, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

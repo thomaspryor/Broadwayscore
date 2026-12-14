@@ -33,7 +33,11 @@ const snapshot = baselineFile ? L.snapshotOf(JSON.parse(fs.readFileSync(baseline
 
 // BRO-9171: rows show the site's own profitability display (ranges, tiles), loaded the same way
 // generate-mobile-show-details.js loads it. It reads the data/ files at import time.
-const { buildMobileProfitability } = require('tsx/cjs/api').require('../lib/mobile-show-commercial.ts', import.meta.url);
+// That helper always reads the repo's data/, so with --data pointing elsewhere the ranges would come from
+// a different snapshot than the rows: leave them out (loudly) rather than mix two datasets.
+const sameData = path.resolve(dataDir) === path.resolve(repo, 'data');
+if (!sameData) console.log(`WARN: --data=${dataDir} is not the repo data/; site ranges left out of this preview`);
+const { buildMobileProfitability } = sameData ? require('tsx/cjs/api').require('../lib/mobile-show-commercial.ts', import.meta.url) : { buildMobileProfitability: () => null };
 const profitOf = (show) => { try { return buildMobileProfitability(show); } catch (e) { console.log(`WARN: no site profitability for ${show && show.slug}: ${e.message}`); return null; } };
 
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
