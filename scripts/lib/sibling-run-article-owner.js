@@ -6,6 +6,7 @@
 // HEADLINE (page content, never the URL) names the New York market belongs to the same-titled
 // Broadway/Off-Broadway show that opened about when the article ran, never to a regional staging.
 const { normTitle } = require('./show-score-miscitation');
+const { foldDiacritics } = require('./title-match');
 
 const NYC_CATEGORIES = new Set(['broadway', 'off-broadway']);
 const NYC_TITLE_RE = /(^|[^a-z0-9])(off-?\s?broadway|on\s+broadway|broadway|pac\s?nyc|nyc|new\s+york)([^a-z0-9]|$)/i;
@@ -14,7 +15,7 @@ const WINDOW_DAYS = 60;
 // Words of the regional staging's own place (theatre and city parts), 4+ letters, generic words dropped.
 const GENERIC = new Set(['theatre', 'theater', 'playhouse', 'center', 'centre', 'company', 'repertory', 'performing', 'arts']);
 function placeWords(show) {
-  const words = String(show.venue || '').toLowerCase().replace(/[^a-z\s,]/g, ' ').split(/[\s,]+/);
+  const words = foldDiacritics(String(show.venue || '')).toLowerCase().replace(/[^a-z\s,]/g, ' ').split(/[\s,]+/);
   return words.filter((w) => w.length >= 4 && !GENERIC.has(w));
 }
 
@@ -23,7 +24,7 @@ function siblingRunArticleOwner(show, articleTitle, publishDate, allShows) {
   if (!show || !articleTitle || !publishDate || !Array.isArray(allShows)) return null;
   // Regional only: a tour roundup legitimately says "Broadway" (Broadway in <city>, national tours).
   if (show.category !== 'regional') return null;
-  const title = String(articleTitle).toLowerCase();
+  const title = foldDiacritics(String(articleTitle)).toLowerCase();
   if (!NYC_TITLE_RE.test(title)) return null;
   // A headline naming this staging's own theatre or city is its own roundup. A show with no venue
   // on file has no such evidence, so it is kept too.
