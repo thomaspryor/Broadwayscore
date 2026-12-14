@@ -202,7 +202,7 @@ test('land.yml: the admit step parks for the hold, fail-open, expiring, never fo
   const block = admitBlock();
   assert.match(block, /PRESS_HOLD: \$\{\{ needs\.checks\.outputs\.press_hold \}\}/);
   assert.match(block, /-lt "\$\{PRESS_HOLD_UNTIL_MS:-0\}"/, 'a hold expires: now is compared to the end on every attempt');
-  assert.match(block, /land\/\*main-red\*\) PRESS_HOLD=false/);
+  assert.match(block, /land\/\*main-red\*\|land\/opening-night-fix-\*\|land\/plan-only-\*\|land\/pending-fix-\*\) PRESS_HOLD=false/);
   assert.match(block, /enforce\|1\|true\) ;; \*\) PRESS_HOLD=false/, 'only enforce parks: off and advisory (a mid-run flip) both land');
   assert.match(block, /git\/refs" -f ref="\$hold_ref" -f sha="\$GITHUB_SHA"/, 'no checkout in this step: the hold ref is written through the API');
   assert.match(block, /proceeding \(not holding\)/, 'fail open');
