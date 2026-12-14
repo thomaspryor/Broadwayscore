@@ -61,13 +61,24 @@ const tilesOf = (x) => [x.site && x.site.cap ? `Capitalization ${esc(x.site.cap)
 // Stat tiles, like the site's tile row.
 const tiles = (items) => `<table width="100%" cellpadding="0" cellspacing="0"><tr>${items.map(([v, l]) => `<td valign="top" style="padding:0 4px"><div style="background:${T.surfaceOverlay};border-radius:10px;padding:12px 8px;text-align:center"><div style="color:${T.text};font-size:22px;font-weight:700">${v}</div><div style="color:${T.textMuted};font-size:11px;line-height:1.3;margin-top:2px">${esc(l)}</div></div></td>`).join('')}</tr></table>`;
 
+// Reviewer note (Dec 14): "0 recouped, 0 closed without recouping" reads oddly. A zero outcome tile is
+// dropped; when nothing has resolved yet, one tile says so instead of two zeros.
+function seasonTiles(b) {
+  const out = [[b.total, 'Opened']];
+  if (b.recouped.length) out.push([b.recouped.length, 'Recouped']);
+  if (b.lost.length) out.push([b.lost.length, 'Closed, not recouped']);
+  if (!b.recouped.length && !b.lost.length) out.push(['None', 'Recouped or closed yet']);
+  out.push([b.running, 'Still running']);
+  return out;
+}
+
 function scoreboardSection(b) {
   const names = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
   const rows = [];
   if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Recouped: ${names(b.recouped)}</div>`);
   if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:6px">Closed without recouping: ${names(b.lost)}</div>`);
   return section(`${esc(b.season)} season so far`, `<div style="color:${T.textMuted};font-size:13px;margin-bottom:10px">Broadway shows that opened since June 1.</div>`
-    + tiles([[b.total, 'Opened'], [b.recouped.length, 'Recouped'], [b.lost.length, 'Closed, not recouped'], [b.running, 'Still running']]) + rows.join(''));
+    + tiles(seasonTiles(b)) + rows.join(''));
 }
 
 // BRO-9171 (owner, Dec 14): explain the move, not just the total. Gross = tickets x average price,
@@ -154,4 +165,4 @@ ${parts.join('\n')}
   return applyUtm(html, { source: 'money-list', medium: 'email', campaign: campaign || `money-monthly-${issue.window.monthKey}`, listLink: true });
 }
 
-module.exports = { renderHtml };
+module.exports = { seasonTiles, renderHtml };

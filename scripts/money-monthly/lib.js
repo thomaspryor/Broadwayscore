@@ -484,7 +484,16 @@ function buildSubject(issue) {
   if (t.figures) bits.push(t.figures === 1 ? `new figures for ${figures[0].title}` : `new figures for ${t.figures} shows`);
   if (!bits.length && box) bits.push(`${usd(box.total)} at the box office`);
   if (!bits.length) bits.push('new money data');
-  return `Profitability Scorecard, ${m}: ${bits.slice(0, 2).join(' and ')}`;
+  const full = `Profitability Scorecard, ${m}: ${bits.slice(0, 2).join(' and ')}`;
+  if (full.length <= SUBJECT_MAX) return full;
+  // Too long for an inbox line (a 135-char subject was flagged, Dec 14): counts instead of titles.
+  const counts = [];
+  if (t.recoupments) counts.push(t.recoupments === 1 ? '1 recoupment' : `${t.recoupments} recoupments`);
+  if (t.closings) counts.push(t.closings === 1 ? '1 closing' : `${t.closings} closings`);
+  if (t.figures) counts.push(t.figures === 1 ? 'new figures for 1 show' : `new figures for ${t.figures} shows`);
+  const short = `Profitability Scorecard, ${m}: ${(counts.length ? counts : bits).slice(0, 2).join(' and ')}`;
+  return short.length <= SUBJECT_MAX ? short : `Profitability Scorecard, ${m}`;
 }
+const SUBJECT_MAX = 90;
 
-module.exports = { boxOfficeWhy, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { SUBJECT_MAX, boxOfficeWhy, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

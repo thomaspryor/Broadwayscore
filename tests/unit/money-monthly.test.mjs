@@ -469,3 +469,20 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   // No matched prior-year week: no explanation, never a made-up comparison.
   assert.equal(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: { '2026-10-04': weeks['2026-10-04'] } }).why, null);
 });
+
+test('reviewer notes (Dec 14): long subjects fall back to counts; zero season outcomes are one tile, not two zeros', () => {
+  const issue = {
+    window: { label: 'November', catchup: false }, quiet: false, boxOffice: null,
+    totals: { recoupments: 0, closings: 1, figures: 1 },
+    sections: { recoupments: [], closings: [{ title: 'Two Strangers (Carry a Cake Across New York)', final: false }], figures: [{ title: 'Operation Mincemeat' }] },
+  };
+  const subject = L.buildSubject(issue);
+  assert.ok(subject.length <= L.SUBJECT_MAX, subject);
+  assert.equal(subject, 'Profitability Scorecard, November: 1 closing and new figures for 1 show');
+  const { seasonTiles } = require('../../scripts/money-monthly/render.js');
+  const none = seasonTiles({ total: 12, recouped: [], lost: [], running: 12 });
+  assert.deepEqual(none.map(([, l]) => l), ['Opened', 'Recouped or closed yet', 'Still running']);
+  assert.ok(!none.some(([v]) => v === 0));
+  const some = seasonTiles({ total: 12, recouped: [{}], lost: [], running: 11 });
+  assert.deepEqual(some.map(([, l]) => l), ['Opened', 'Recouped', 'Still running']);
+});
