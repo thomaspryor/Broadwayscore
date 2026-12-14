@@ -1,4 +1,4 @@
-// BRO-9031: weekly competitor watch, delivered inside the Monday growth brief.
+// BRO-9031: weekly competitor watch, delivered inside the Monday traffic email (moved from the retired growth brief, BRO-9305).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -64,29 +64,32 @@ test('a failed page keeps last week\'s snapshot as next week\'s baseline', () =>
   assert.equal(carryForwardSnapshot('wayback:20261201', 'show-score-home'), null);
 });
 
-test('growth brief workflow: the watch is its own advisory job and can never block the send', () => {
-  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-growth-brief.yml'), 'utf8');
-  const job = yml.slice(yml.indexOf('\n  competitors:'), yml.indexOf('\n  brief:'));
-  assert.ok(job.length > 100, 'competitors job exists before the brief job');
+test('traffic email workflow: the watch is its own advisory job and can never block the send (BRO-9305)', () => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/analyze-traffic-sources.yml'), 'utf8');
+  const job = yml.slice(yml.indexOf('\n  competitors:'), yml.indexOf('\n  analyze:'));
+  assert.ok(job.length > 100, 'competitors job exists before the analyze job');
   assert.match(job, /\n    continue-on-error: true/, 'job-level continue-on-error');
   assert.ok(!job.includes('name: competitor-watch-snapshots'), 'the watch job never moves the baseline itself');
-  assert.match(job, /name: competitor-snapshots-pending-\$\{\{ github\.run_id \}\}/, 'snapshots parked for the brief job');
+  assert.match(job, /name: competitor-snapshots-pending-\$\{\{ github\.run_id \}\}/, 'snapshots parked for the email job');
   assert.match(job, /head_branch == "main"/, 'baseline lookup ignores other branches');
-  const brief = yml.slice(yml.indexOf('\n  brief:'));
-  assert.match(brief, /needs: \[gate, competitors\]/);
-  assert.match(brief, /if: always\(\) && needs\.gate\.result == 'success' && needs\.gate\.outputs\.skip != 'true'/, 'a failed watch never skips the brief');
-  assert.match(brief, /--competitors=growth-brief\/competitor\/report\.json/, 'brief reads the report');
-  const get = brief.slice(brief.indexOf('- name: Get the competitor report'), brief.indexOf('- name: Build and send the brief'));
+  const analyze = yml.slice(yml.indexOf('\n  analyze:'), yml.indexOf('\n  email:'));
+  assert.doesNotMatch(analyze, /needs: \[[^\]]*competitors/, 'the numbers never wait for the competitor watch');
+  const email = yml.slice(yml.indexOf('\n  email:'));
+  assert.match(email, /needs: \[gate, analyze, competitors\]/);
+  assert.match(email, /if: always\(\) && needs\.gate\.result == 'success' && needs\.gate\.outputs\.skip != 'true'/, 'a failed watch never skips the email');
+  assert.match(email, /--competitors=traffic-analysis\/competitor\/report\.json/, 'the email reads the report');
+  const get = email.slice(email.indexOf('- name: Get the competitor report'), email.indexOf('- name: Build the search'));
   assert.match(get, /continue-on-error: true/, 'a missing report never fails the send');
-  // The baseline moves only after the owner's email really went out with a readable section.
-  const send = brief.indexOf('- name: Build and send the brief');
-  const keep = brief.indexOf('name: competitor-watch-snapshots');
-  assert.ok(keep > send, 'next week\'s baseline is uploaded after the send');
-  const decide = brief.slice(brief.indexOf('- name: Decide whether the competitor baseline moves'), keep);
-  assert.match(decide, /if: success\(\) && !inputs\.to/);
-  assert.match(decide, /\^SENT: Resend id/, 'only a real send');
-  assert.match(decide, /analysis\.failed/, 'a broken summary keeps last week\'s baseline');
-  assert.ok(fs.readFileSync(path.join(ROOT, 'scripts/weekly-growth-brief.js'), 'utf8').includes('console.log(`SENT: Resend id'), 'the marker the workflow greps for still exists');
+  // The baseline moves only after the owner's email really went out, the numbers run was green, and it was not a preview.
+  const send = email.indexOf('- name: Email the report to the owner');
+  const keep = email.indexOf('name: competitor-watch-snapshots');
+  assert.ok(keep > send, "next week's baseline is uploaded after the send");
+  const decide = email.slice(email.indexOf('- name: Decide whether the competitor baseline moves'), keep);
+  assert.match(decide, /steps\.email\.outcome == 'success'/, 'only a real send');
+  assert.match(decide, /needs\.analyze\.result == 'success'/, 'a red numbers run is redispatched; promoting would lose the week');
+  assert.match(decide, /inputs\.preview != 'true'/, "schedule runs have no inputs, so the test is != 'true'");
+  assert.match(decide, /analysis\.failed/, "a broken summary keeps last week's baseline");
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/email-traffic-report.js'), 'utf8'), /process\.exit\(1\)/, 'a failed send turns the email step red');
 });
 
 test('a week where pages only started tracking never reads as quiet', () => {
