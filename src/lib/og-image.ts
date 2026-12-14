@@ -40,8 +40,8 @@ export async function fetchImageDataUri(
     // (outputFileTracingExcludes public/images/**), so that render falls back
     // to the optimizer, which by then serves this deploy's file.
     if (localRoot !== null) {
-      // The path ends in the image file, never the public/ root (src-no-traced-data-dir guard).
-      const file = localRoot ? path.join(localRoot, barePath) : path.join(process.cwd(), 'public', barePath);
+      // Literal cwd segments only (nft-dynamic-cwd-paths guard, BRO-6312) and the path ends in the image file (src-no-traced-data-dir guard).
+      const file = localRoot ? path.join(localRoot, barePath) : path.join(path.join(process.cwd(), 'public', 'images'), barePath.slice('/images/'.length));
       const local = await readLocalImage(file, width);
       if (local) return local;
     }
