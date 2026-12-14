@@ -33,7 +33,7 @@ import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews } from '@/l
 import ShowImage from '@/components/ShowImage';
 import TicketLink from '@/components/TicketLink';
 import { sortTicketLinks } from '@/lib/ticket-utils';
-import { stripInlineMarkdown } from '@/lib/formatting';
+import { toPlainProse } from '@/lib/formatting';
 import { formatShowDate } from '@/lib/date-utils';
 import { formatClosingLabel } from '@/lib/closing-label';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -250,7 +250,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
           {shows.length > 0 && (
             <div className="text-gray-300 leading-relaxed text-base sm:text-lg space-y-3">
               {intro.split('\n\n').filter(Boolean).map((para, i) => (
-                <p key={i}>{stripInlineMarkdown(para)}</p>
+                <p key={i}>{toPlainProse(para)}</p>
               ))}
             </div>
           )}

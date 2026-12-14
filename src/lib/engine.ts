@@ -34,7 +34,7 @@ import { scoreReviews } from '../../scripts/lib/compute-critic-score';
 import { normalizeShowStatus, effectiveShowStatus } from '../../scripts/lib/effective-status';
 import { getMarketDate } from './date-utils';
 import { getReviewAgeYear } from './show-date-line';
-import { stripInlineMarkdown } from './formatting';
+import { toPlainProse } from './formatting';
 
 /** Per-review detail returned by scripts/lib/compute-critic-score.js scoreReviews(). */
 interface SharedScoredReview {
@@ -707,7 +707,7 @@ export function computeShowData(
     intermissions: show.intermissions,
     images: show.images,
     // Pass through new fields
-    synopsis: stripInlineMarkdown(show.synopsis),
+    synopsis: toPlainProse(show.synopsis),
     ageRecommendation: show.ageRecommendation,
     limitedRun: show.limitedRun,
     previewsStartDate: show.previewsStartDate,

@@ -47,7 +47,7 @@ const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js'
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buildPreferenceLinksHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
 const { reconcileClosure, reconcileClosureDateWithClosingDate } = cjsRequire(path.join(repo, 'scripts/lib/cast-changes-filters'));
 const { compareOpeningStories } = cjsRequire(path.join(repo, 'scripts/lib/opening-story-order'));
-const { stripInlineMarkdown } = cjsRequire(path.join(repo, 'scripts/lib/strip-inline-markdown'));
+const { toPlainProse } = cjsRequire(path.join(repo, 'scripts/lib/strip-inline-markdown'));
 const { showCardHtml, cardTitleFontSize, criticsTakeHtml, POSTER_W, POSTER_H, SCORE_COL_W, SCORE_BADGE } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-show-card'));
 const { announcedShowIds, loadSentShows, isNotableRevival } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-announced'));
 const { upcomingLinks } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-upcoming-links'));
@@ -715,7 +715,7 @@ function criticsTake(showId) {
     try { _consensus = JSON.parse(fs.readFileSync(path.join(repo, 'data/critic-consensus.json'), 'utf8')).shows || {}; }
     catch { _consensus = {}; }
   }
-  const t = _consensus[showId] && stripInlineMarkdown(_consensus[showId].text);
+  const t = _consensus[showId] && toPlainProse(_consensus[showId].text);
   return t && t.trim() ? t.trim() : null;
 }
 

@@ -22,6 +22,7 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 const { isBroadwayCategory } = require('./lib/venue-classification');
+const { toPlainProse } = require('./lib/strip-inline-markdown');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -209,6 +210,8 @@ Write a 150-300 word editorial introduction that:
 - Ends with a forward-looking or actionable sentence
 - NEVER mention a specific number of shows (e.g., "these 10 shows" or "the 21 productions"). The show count changes frequently and will become stale. Use phrases like "the top-rated shows" or "the highest-rated musicals" instead.
 
+Never use em dashes (—): use commas, parentheses or separate sentences.
+
 Write only the editorial text. No markdown headings. Maximum 300 words.`;
 
   return callClaudeWithRetry(prompt);
@@ -301,7 +304,7 @@ async function main() {
     const batchResults = await Promise.all(
       batch.map(async ({ slug, def, year, guideShows }) => {
         try {
-          const intro = await generateEditorial(def, guideShows, monthYear, year);
+          const intro = toPlainProse(await generateEditorial(def, guideShows, monthYear, year));
           const entry = {
             intro,
             ...(year ? { year } : { monthYear }),

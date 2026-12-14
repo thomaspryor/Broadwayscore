@@ -25,6 +25,7 @@ const { isHiddenFromAppFeed } = require('./lib/markets');
 const { isLocalOnlyShow } = require('./lib/local-market');
 const CITY_HUB_SLUGS = new Set(Object.entries(require('../data/city-hubs.json').hubs).filter(([, h]) => h.launched === true).map(([slug]) => slug));
 const { isUpcomingTag } = require('./lib/opening-night-completeness');
+const { toPlainProse } = require('./lib/strip-inline-markdown');
 const { versionedImagePath } = require('./lib/versioned-image-path');
 // BRO-8535: the same TodayTix merge the site applies (regional matched listing
 // added; a tour's fixed-city TodayTix links dropped, since the app has no
@@ -255,7 +256,7 @@ const mobileShows = visibleShows.map(show => {
   if (nytPickShowIds.has(show.id)) tags.push('nyt-pick');
   if (tags.length > 0) entry.tg = tags;
   if (genreTags[show.id]?.length > 0) entry.gn = genreTags[show.id];
-  if (show.synopsis) entry.syn = show.synopsis;
+  if (show.synopsis) entry.syn = toPlainProse(show.synopsis);
   if (show.ageRecommendation) entry.ar = show.ageRecommendation;
   if (show.isRevival || show.tags?.includes('revival')) entry.rv = true;
   if (show.runtime) entry.rt = show.runtime;
