@@ -6,6 +6,7 @@ import { isFormspreeSubscribed } from '@/hooks/useFormspreeSubscribed';
 import { emailCaptureConfig } from '@/config/email-capture';
 import { isMoneyGateInView } from '@/lib/money-gate';
 import { SHOW_EMAIL_COPY } from '@/config/email-list-copy';
+import { useEmailTypoHint } from '@/components/EmailTypoHint';
 
 const DISMISSED_PREFIX = 'bsc_show_follow_dismissed_';
 const FOLLOW_PREFIX = 'bsc_show_follow_subscribed_';
@@ -25,6 +26,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
   const [dismissed, setDismissed] = useState(true);
   const [alreadyFollowing, setAlreadyFollowing] = useState(false);
   const [email, setEmail] = useState('');
+  const { pauseForHint, clearHint, hint } = useEmailTypoHint({ email, setEmail });
 
   const loopsOptions = useMemo(() => ({
     userGroup: 'show-follower',
@@ -84,6 +86,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pauseForHint()) return;
     const ok = await submit(email);
     if (ok) {
       // Save per-show follow state
@@ -98,7 +101,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
         setDismissed(true);
       }, 3000);
     }
-  }, [email, submit, showId, showTitle]);
+  }, [email, submit, showId, showTitle, pauseForHint]);
 
   // Show "Following" pill if already following this show
   if (alreadyFollowing) return null;
@@ -133,7 +136,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
                 id="show-follow-email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); clearHint(); }}
                 placeholder="email@example.com"
                 required
                 className="flex-1 min-w-0 px-3 py-2 bg-surface border border-white/10 rounded-lg text-sm text-white placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
@@ -146,6 +149,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
                 {status === 'submitting' ? '...' : SHOW_EMAIL_COPY.button}
               </button>
             </form>
+            {hint}
             {status === 'error' && errorMessage && (
               <p className="mt-1 text-xs text-red-400">{errorMessage}</p>
             )}

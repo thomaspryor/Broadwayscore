@@ -48,25 +48,21 @@ function unsubscribeUrl(email) {
   return `${SITE}/api/unsubscribe?list=money&email=${encodeURIComponent(String(email).trim().toLowerCase())}`;
 }
 
-function buildWelcomeEmail(row) {
-  const unsub = unsubscribeUrl(row.email);
+function buildWelcomeEmail() {
   // BRO-7995: owner wants this to read like a note from Tom, not a marketing email. Plain text only
-  // (no HTML part, no styling, no banner), one specific question, a one-line footer.
-  const subject = 'Thanks for signing up';
+  // (no HTML part, no styling, no banner, so Resend has no link to rewrite for click tracking) and
+  // one specific question. BRO-9313 (Tom, Dec 14): a one-to-one note carries no unsubscribe link
+  // or List-Unsubscribe header; the monthly list emails have their own.
+  const subject = 'Thanks for signing up for the Profitability Scorecard';
   const lines = [
     'Hi,',
     "Thanks for signing up for the Profitability Scorecard. I'm Tom, I built it.",
     'Nobody publishes which Broadway shows pay back their investors, so I wanted one place to see it.',
+    `It's here whenever you want it: ${SITE}/biz?utm_source=money_welcome&utm_medium=email&utm_campaign=money_welcome`,
     'What were you hoping to find? Reply with a line or two. It comes straight to me and I read every one.',
     'Tom',
   ];
-  const footer = `You signed up at broadwayscorecard.com/biz. Unsubscribe: ${unsub}`;
-  const text = `${lines.join('\n\n')}\n\n--\n${footer}\n`;
-  const headers = {
-    'List-Unsubscribe': `<mailto:${REPLY_TO}?subject=unsubscribe>, <${unsub}>`,
-    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-  };
-  return { subject, text, headers };
+  return { subject, text: `${lines.join('\n\n')}\n` };
 }
 
 function idempotencyKey(email, secret) {

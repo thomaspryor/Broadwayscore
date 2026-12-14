@@ -21,6 +21,16 @@ export function subjectAlternatesBox(meta) {
 </td></tr></table><!--/subject-alternates-->`;
 }
 
+// Owner-only send-time line (BRO-9313, Tom Dec 14): a steady send hour instead
+// of "whenever Send is pressed". Broadway goes Sunday 7 PM New York, West End
+// Monday 8 AM London, using Schedule in Resend.
+export function sendTimeBox(edition) {
+  const when = edition === 'west-end' ? 'Monday 8 AM London time' : 'Sunday 7 PM New York time';
+  return `<!--send-time--><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef6ff;border-bottom:2px solid #93c5fd;"><tr><td style="padding:12px 18px;font:13px/1.45 -apple-system,Segoe UI,Arial,sans-serif;color:#111;">
+  <b>When you approve:</b> use Schedule in Resend for ${when}, so it lands at the same hour every week. Subscribers never see this box.
+</td></tr></table><!--/send-time-->`;
+}
+
 // Insert after the real <body id="body"> and its hidden preheader div. The
 // comment above <body> contains a literal "<body>", so a bare /<body>/ match
 // would land inside that comment (review, 2026-11-08). Unchanged if not found.
