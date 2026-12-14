@@ -15,6 +15,8 @@ const { extractUsage, estimateCostUsd } = require('./gemini-usage-ledger');
 
 const FIELDS = ['capitalization', 'weeklyRunningCost'];
 const SOURCE_TYPES = { trade: 'trade', sec: 'sec', producer: 'trade' };
+// Grounding redirect links expire and name no publisher: never a citable source (the model sometimes copies one).
+const isRedirectUrl = (url) => /^https?:\/\/vertexaisearch\.cloud\.google\.com\//i.test(url || '');
 
 // Asked as a plain question, with the JSON block at the END. A prompt that opens with "return JSON only" makes the
 // model answer from memory without searching (0 searches on 3 of 3 shows, 2026-12-14); this form searched 2-9
@@ -40,7 +42,7 @@ function figuresFromAnswer(answer) {
     if (!f || !Number.isFinite(f.amount) || f.amount <= 0) continue;
     if (!Object.hasOwn(SOURCE_TYPES, f.sourceType)) continue;
     if (typeof f.quote !== 'string' || !f.quote.trim() || typeof f.title !== 'string' || !f.title.trim()) continue;
-    if (typeof f.url !== 'string' || !/^https?:\/\//.test(f.url) || isSelfUrl(f.url)) continue;
+    if (typeof f.url !== 'string' || !/^https?:\/\//.test(f.url) || isSelfUrl(f.url) || isRedirectUrl(f.url)) continue;
     if (field === 'weeklyRunningCost' && (f.amount < 100000 || f.amount > 5000000)) continue;
     if (field === 'capitalization' && (f.amount < 500000 || f.amount > 100000000)) continue;
     out[field] = f.amount;
@@ -102,4 +104,4 @@ function needsSecondResearcher(analysis) {
   return !analysis || FIELDS.some(f => !(analysis[f] > 0));
 }
 
-module.exports = { researchGapGemini, mergeSecondResearcher, needsSecondResearcher, figuresFromAnswer, gapPrompt, lastJsonBlock };
+module.exports = { isRedirectUrl, researchGapGemini, mergeSecondResearcher, needsSecondResearcher, figuresFromAnswer, gapPrompt, lastJsonBlock };
