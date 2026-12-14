@@ -1560,12 +1560,20 @@ test('selectRecheckScope: a generated doc both sides changed is small only when 
   // Only GENERATED_DOC_PATHS: another .md both sides changed is never exempt this way.
   assert.equal(isFreshGeneratedDoc('docs/notes.md', () => true), false);
   assert.equal(isFreshGeneratedDoc(doc, () => true), true);
-  // A train passes no generatedOk, so it keeps the full re-check here.
-  const tr = selectTrainRecheckScope({ members: [
-    { name: 'a', base: 'a'.repeat(40), verified: true, ancestor: true, mainChanged: [], files: [doc, 'x.yml'] },
+  // A merge train gets the same exemption (Land run 49313705047 went full on
+  // the map alone), and the same fail-closed answers.
+  const members = [
+    { name: 'a', base: 'a'.repeat(40), verified: true, ancestor: true, mainChanged: [doc], files: [doc, 'x.yml'] },
     { name: 'b', base: 'b'.repeat(40), verified: true, ancestor: true, mainChanged: [], files: [doc, 'y.yml'] },
-  ] });
-  assert.equal(tr.mode, 'full');
+  ];
+  assert.equal(selectTrainRecheckScope({ members }).mode, 'full');
+  assert.equal(selectTrainRecheckScope({ members, generatedOk: () => false }).mode, 'full');
+  const tr = selectTrainRecheckScope({ members, generatedOk: () => true });
+  assert.equal(tr.mode, 'small');
+  assert.deepEqual(tr.generated, [doc]);
+  assert.match(tr.reason, /apart from regenerated doc\(s\) fresh on the merged tree/);
+  // A source workflow two members changed still forces full.
+  assert.equal(selectTrainRecheckScope({ members: [members[0], { ...members[1], files: [doc, 'x.yml'] }], generatedOk: () => true }).mode, 'full');
 });
 
 test('selectRecheckScope: the Gemini spend ledger both sides wrote is a mergeable ledger (BRO-9319)', () => {

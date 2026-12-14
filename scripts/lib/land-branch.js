@@ -531,7 +531,7 @@ function selectRecheckScope({ ancestor, intervening, changedFiles, disabled = fa
  * @param {{members:Array<{name:string, base:(string|null), verified:boolean, ancestor:boolean, mainChanged:(string[]|null), files:(string[]|null)}>, disabled?:boolean, buildScripts?:(Set<string>|null), ledgerOk?:((file:string)=>boolean)|null}} o
  * @returns {{mode:'full'|'small', build:boolean, reason:string, ledgers?:string[]}} ledgers: the both-sides ledgers a small re-check leaned on
  */
-function selectTrainRecheckScope({ members, disabled = false, buildScripts = null, ledgerOk = null }) {
+function selectTrainRecheckScope({ members, disabled = false, buildScripts = null, ledgerOk = null, generatedOk = null }) {
   const full = (reason) => ({ mode: 'full', build: true, reason });
   if (disabled) return full('small re-check disabled (LAND_SMALL_RECHECK_DISABLED / LAND_TRAIN_SMALL_RECHECK_DISABLED)');
   if (!Array.isArray(members) || members.length < 2) return full('not a train');
@@ -542,6 +542,7 @@ function selectTrainRecheckScope({ members, disabled = false, buildScripts = nul
   const recordOk = typeof ledgerOk === 'function' ? (f) => SESSION_RECORD_LEDGER_RE.test(String(f)) && ledgerOk(f) === true : null;
   let build = false;
   const ledgers = new Set();
+  const generated = new Set();
   for (const m of members) {
     const others = members.filter((x) => x !== m).flatMap((x) => x.files);
     const scope = selectRecheckScope({
@@ -550,13 +551,20 @@ function selectTrainRecheckScope({ members, disabled = false, buildScripts = nul
       changedFiles: m.files,
       buildScripts,
       ledgerOk: recordOk,
+      // BRO-9319: workdir holds the merged train tree, so a fresh regenerated
+      // doc there is fresh for every member.
+      generatedOk,
     });
     if (scope.mode !== 'small') return full(`${m.name}: ${scope.reason}`);
     build = build || scope.build;
     for (const f of scope.ledgers || []) ledgers.add(f);
+    for (const f of scope.generated || []) generated.add(f);
   }
-  const apart = ledgers.size ? ` apart from mergeable ledger(s) (${[...ledgers].slice(0, 3).join(', ')})` : '';
-  return { mode: 'small', build, ledgers: [...ledgers], reason: `no file changed by two of the ${members.length} members or by main since their verified bases${apart}; build ${build ? 'runs' : 'skipped (deploy builds it)'}` };
+  const apart = [
+    ledgers.size ? `mergeable ledger(s) (${[...ledgers].slice(0, 3).join(', ')})` : '',
+    generated.size ? `regenerated doc(s) fresh on the merged tree (${[...generated].join(', ')})` : '',
+  ].filter(Boolean).join(' and ');
+  return { mode: 'small', build, ledgers: [...ledgers], ...(generated.size ? { generated: [...generated] } : {}), reason: `no file changed by two of the ${members.length} members or by main since their verified bases${apart ? ` apart from ${apart}` : ''}; build ${build ? 'runs' : 'skipped (deploy builds it)'}` };
 }
 
 /**
@@ -1113,7 +1121,12 @@ function landBranch(o) {
       const buildScripts = all.some((f) => f.startsWith('src/')) && [...all, ...mains].some((f) => f.startsWith('scripts/'))
         ? collectBuildScriptDependencies(workdir) : null;
       // workdir holds the holder plus every rider: the merged record files.
-      return selectTrainRecheckScope({ members, buildScripts, ledgerOk: (f) => ledgerFileParses(path.join(workdir, f)) });
+      let fresh;
+      return selectTrainRecheckScope({
+        members, buildScripts,
+        ledgerOk: (f) => ledgerFileParses(path.join(workdir, f)),
+        generatedOk: (f) => f === WORKFLOW_MAP_DOC && (fresh ??= generatedDocFresh(workdir)),
+      });
     };
 
     let lastReason = null;
