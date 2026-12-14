@@ -173,16 +173,59 @@ async function loadTopShows() {
   }
 }
 
+/** Addresses that already got the list welcome, from Resend's own send log (survives a lost subscribers.json). */
+async function fetchRecentlyWelcomed(resendApiKey, sinceMs, subjectPrefix) {
+  const out = new Set();
+  let after = null;
+  for (let page = 0; page < 100; page++) {
+    const r = await fetchJSON(`https://api.resend.com/emails?limit=100${after ? `&after=${encodeURIComponent(after)}` : ''}`, { Authorization: `Bearer ${resendApiKey}` });
+    const rows = r.data || [];
+    for (const e of rows) {
+      if (String(e.subject || '').startsWith(subjectPrefix)) for (const to of [].concat(e.to || [])) out.add(String(to).toLowerCase());
+    }
+    const last = rows[rows.length - 1];
+    if (!r.has_more || !last || Date.parse(last.created_at) < sinceMs) return out;
+    after = last.id;
+    await delay(300);
+  }
+  return out;
+}
+
 /**
  * BRO-9313: the one-time welcome for people who joined the list without an
- * account. Transactional, one recipient per call, Idempotency-Key per address;
- * the welcomed set (hashed) is saved in subscribers.json.
+ * account. Runs only in the daily sync (REQUIRE_MONEY_IMPORT=1 marks it, with
+ * the Supabase env); other callers of this script skip it quietly. Reads the
+ * last 72h of sign-ups itself (not this run's watermark slice), so a failed
+ * send or a missed run is retried next time. Never sends twice: the welcomed
+ * set (saved after every send) plus Resend's own send log, plus a per-address
+ * Idempotency-Key. Skips anyone unsubscribed in Resend.
  */
-async function sendListWelcomes({ submissions, onList, resendApiKey }) {
+async function sendListWelcomes({ forms, onListByMarket, unsubscribed, resendApiKey }) {
   const lw = require('./lib/list-welcome');
+  const welcome = require('./lib/welcome-email');
   const previewArg = process.argv.find(a => a.startsWith('--preview-list-welcome-since='));
   const sendFrom = (DRY_RUN && previewArg) ? previewArg.split('=')[1] : lw.LIST_WELCOME_SEND_FROM;
   if (!sendFrom) { console.log('\nList welcome: off (LIST_WELCOME_SEND_FROM is null)'); return; }
+  const dailyJob = process.env.REQUIRE_MONEY_IMPORT === '1';
+  if (!dailyJob && !DRY_RUN) { console.log('\nList welcome: runs in the daily sync only'); return; }
+  if (!resendApiKey && !DRY_RUN) { console.error('\nList welcome skipped: no RESEND_API_KEY'); process.exitCode = 1; return; }
+
+  const now = new Date();
+  const since = new Date(Math.max(Date.parse(sendFrom), now.getTime() - lw.MAX_SIGNUP_AGE_HOURS * 3600 * 1000)).toISOString();
+  const submissions = [];
+  for (const f of forms) {
+    if (!f.formId || !f.token) continue;
+    const got = await fetchAllSubmissions(f.formId, f.token, since);
+    if (!got || !got.complete) {
+      console.error(`\nList welcome skipped: could not read the ${f.market} sign-ups`);
+      if (!DRY_RUN) process.exitCode = 1;
+      return;
+    }
+    for (const sub of got.items) submissions.push(f.market === 'west-end' ? { ...sub, market: 'west-end' } : sub);
+  }
+  // Oldest first, so a later unsubscribe is seen after the subscribe.
+  submissions.sort((a, b) => Date.parse(a._date || 0) - Date.parse(b._date || 0));
+
   let accountEmails;
   try {
     accountEmails = await fetchAccountEmails();
@@ -191,12 +234,25 @@ async function sendListWelcomes({ submissions, onList, resendApiKey }) {
     if (!DRY_RUN) process.exitCode = 1;
     return;
   }
-  const state = readCityState();
-  const welcomed = new Set(state.listWelcomed || []);
-  const plan = lw.planListWelcomes({ submissions, sendFrom, now: new Date(), welcomed, onList, accountEmails, isTest: isTestEmail });
-  console.log(`\nList welcome: ${plan.length} to send (${accountEmails.size} accounts skipped by design)`);
-  if (!plan.length || DRY_RUN || !resendApiKey) return;
+  const welcomed = new Set(readCityState().listWelcomed || []);
+  if (resendApiKey) {
+    try {
+      for (const e of await fetchRecentlyWelcomed(resendApiKey, Date.parse(since) - 86400000, lw.SUBJECT_PREFIX)) welcomed.add(lw.welcomeKey(e));
+    } catch (err) {
+      console.error(`\nList welcome skipped: could not read Resend's send log (${err.message})`);
+      if (!DRY_RUN) process.exitCode = 1;
+      return;
+    }
+  }
+  const plan = lw.planListWelcomes({ submissions, sendFrom, now, welcomed, onListByMarket, accountEmails, unsubscribed, isTest: isTestEmail });
+  console.log(`\nList welcome: ${plan.length} to send (${submissions.length} sign-ups since ${since}; accounts and unsubscribes skipped)`);
+  if (!plan.length || DRY_RUN) return;
 
+  const saveWelcomed = () => {
+    const file = JSON.parse(fs.readFileSync(SUBSCRIBERS_PATH, 'utf8'));
+    file.listWelcomed = Array.from(new Set([...(file.listWelcomed || []), ...welcomed])).sort();
+    fs.writeFileSync(SUBSCRIBERS_PATH, JSON.stringify(file, null, 2));
+  };
   const { buildFromAddress, buildReplyToAddress } = require('./lib/email-templates');
   const top = await loadTopShows();
   let sent = 0, errors = 0;
@@ -204,6 +260,7 @@ async function sendListWelcomes({ submissions, onList, resendApiKey }) {
     const westEndOnly = w.markets.length === 1 && w.markets[0] === 'west-end';
     const mail = lw.buildListWelcomeEmail({ ...w, topShow: top[westEndOnly ? 'west-end' : 'broadway'] });
     if (mail.problems.length) { errors++; console.error(`  List welcome held for ${maskEmail(w.email)}: ${mail.problems.join(', ')}`); continue; }
+    let outcome;
     try {
       await postJSON('https://api.resend.com/emails', {
         from: buildFromAddress(westEndOnly ? 'west-end' : 'broadway'),
@@ -214,24 +271,22 @@ async function sendListWelcomes({ submissions, onList, resendApiKey }) {
         text: mail.text,
         tags: [{ name: 'category', value: 'list_welcome' }],
       }, { Authorization: `Bearer ${resendApiKey}`, 'Idempotency-Key': lw.idempotencyKeyFor(w.email) });
-      welcomed.add(lw.welcomeKey(w.email)); sent++;
+      outcome = 'sent';
     } catch (err) {
-      // 409: this key was already used, i.e. an earlier run sent it.
-      if (err.status === 409) { welcomed.add(lw.welcomeKey(w.email)); continue; }
-      errors++;
-      if (errors <= 3) console.error(`  List welcome failed for ${maskEmail(w.email)}: ${String(err.message).slice(0, 120)}`);
+      outcome = welcome.resendOutcome(err.status || 0, err.message);
+      if (outcome !== 'sent') {
+        errors++;
+        if (errors <= 3) console.error(`  List welcome not sent to ${maskEmail(w.email)} (${outcome}): ${welcome.redactEmails(String(err.message)).slice(0, 120)}`);
+        if (outcome === 'halt') break;
+      }
+    }
+    if (outcome === 'sent') {
+      welcomed.add(lw.welcomeKey(w.email)); sent++;
+      try { saveWelcomed(); } catch (err) { console.error(`  List welcome: could not save the welcomed set (${err.message})`); process.exitCode = 1; break; }
     }
     await delay(600);
   }
-  try {
-    const file = JSON.parse(fs.readFileSync(SUBSCRIBERS_PATH, 'utf8'));
-    file.listWelcomed = Array.from(welcomed).sort();
-    fs.writeFileSync(SUBSCRIBERS_PATH, JSON.stringify(file, null, 2));
-  } catch (err) {
-    console.error(`  List welcome: could not save the welcomed set (${err.message})`);
-    process.exitCode = 1;
-  }
-  console.log(`  List welcome: ${sent} sent${errors ? `, ${errors} errors` : ''}`);
+  console.log(`  List welcome: ${sent} sent${errors ? `, ${errors} not sent (retried next run within ${lw.MAX_SIGNUP_AGE_HOURS}h)` : ''}`);
   if (errors) process.exitCode = 1;
 }
 
@@ -466,17 +521,21 @@ async function syncResendAudience(audienceId, label, desiredList, removeSet, res
   console.log(`\n  Syncing ${label} subscribers to Resend audience ${audienceId}...`);
 
   const existing = new Set();
+  const unsubscribed = new Set();
   let cleanup = { remove: new Set(), skipAdd: new Set() };
   try {
     const result = await fetchJSON(`https://api.resend.com/audiences/${audienceId}/contacts`, {
       'Authorization': `Bearer ${resendApiKey}`,
     });
-    for (const c of (result.data || [])) existing.add(c.email.toLowerCase());
+    for (const c of (result.data || [])) {
+      existing.add(c.email.toLowerCase());
+      if (c.unsubscribed) unsubscribed.add(c.email.toLowerCase());
+    }
     cleanup = planAudienceCleanup(result.data || []);
     console.log(`  Found ${existing.size} existing ${label} Resend contacts`);
   } catch (err) {
     console.error(`  Error fetching ${label} Resend contacts: ${err.message}`);
-    return;
+    return null;
   }
 
   // Add missing subscribers
@@ -520,6 +579,7 @@ async function syncResendAudience(audienceId, label, desiredList, removeSet, res
 
   const errs = addErrors + removeErrors;
   console.log(`  ${label} Resend sync: ${added} added, ${removed} removed${errs > 0 ? `, ${errs} errors` : ''}`);
+  return { unsubscribed };
 }
 
 /**
@@ -706,9 +766,6 @@ async function main() {
     console.log('No follow changes to save');
   }
 
-  // New subscribe submissions from both forms, for the list welcome (BRO-9313).
-  const welcomeSubmissions = [];
-
   // --- 2. Fetch general subscribers from Subscriber form ---
   const generalSubscribers = new Set();
   try {
@@ -744,7 +801,6 @@ async function main() {
       // Formspree returns newest-first — reverse to process chronologically
       subSubs.reverse();
       console.log(`Subscriber submissions: ${subSubs.length}`);
-      welcomeSubmissions.push(...subSubs);
 
       for (const sub of subSubs) {
         const email = (sub.email || sub._replyto || '').toLowerCase().trim();
@@ -858,7 +914,6 @@ async function main() {
     } else {
       weSubs.reverse();
       console.log(`WE subscriber submissions: ${weSubs.length}`);
-      welcomeSubmissions.push(...weSubs.map(sub => ({ ...sub, market: 'west-end' })));
 
       for (const sub of weSubs) {
         const email = (sub.email || sub._replyto || '').toLowerCase().trim();
@@ -921,6 +976,7 @@ async function main() {
   const RESEND_BROADWAY_AUDIENCE_ID = process.env.RESEND_BROADWAY_AUDIENCE_ID || '472ec5ef-d7cc-4c48-8007-c0a6a302e7a4';
   const RESEND_WE_AUDIENCE_ID = process.env.RESEND_WE_AUDIENCE_ID || '0b17260b-6a72-4a5a-a700-7b7526f18d87';
 
+  let resendUnsubscribed = new Set();
   if (!DRY_RUN && resendApiKey) {
     // West End subscribers belong in the WE audience only. Anyone subscribed to
     // BOTH markets stays in both audiences (only WE-only emails are pulled out
@@ -931,19 +987,33 @@ async function main() {
     // Typo'd and fake contacts are judged inside syncResendAudience from Resend's
     // own records (planAudienceCleanup, BRO-9313), which keeps an unsubscribed
     // typo contact so its corrected address is never signed back up.
-    await syncResendAudience(RESEND_BROADWAY_AUDIENCE_ID, 'Broadway', subscribersList, weOnly, resendApiKey);
-    await syncResendAudience(RESEND_WE_AUDIENCE_ID, 'West End', weList, null, resendApiKey);
+    const bw = await syncResendAudience(RESEND_BROADWAY_AUDIENCE_ID, 'Broadway', subscribersList, weOnly, resendApiKey);
+    const we = await syncResendAudience(RESEND_WE_AUDIENCE_ID, 'West End', weList, null, resendApiKey);
+    // Contacts are global in Resend, so an unsubscribe anywhere counts. A failed read = null (welcome then skips).
+    resendUnsubscribed = bw && we ? new Set([...bw.unsubscribed, ...we.unsubscribed]) : null;
   } else if (!resendApiKey) {
     console.log('\n  Skipping Resend sync (no RESEND_API_KEY)');
   }
 
   // --- 6. City tags (BRO-6929): after the audiences exist, so contacts can be updated ---
   // --- 6. One-time welcome for list-only sign-ups (BRO-9313; off until LIST_WELCOME_SEND_FROM is set) ---
-  await sendListWelcomes({
-    submissions: welcomeSubmissions,
-    onList: new Set([...subscribersList, ...weList].map(e => e.toLowerCase())),
-    resendApiKey,
-  });
+  if (resendUnsubscribed) {
+    await sendListWelcomes({
+      forms: [
+        { market: 'broadway', formId: subscriberFormId, token: subscriberToken },
+        { market: 'west-end', formId: weFormId, token: weToken },
+      ],
+      onListByMarket: {
+        broadway: new Set(subscribersList.map(e => e.toLowerCase())),
+        'west-end': new Set(weList.map(e => e.toLowerCase())),
+      },
+      unsubscribed: resendUnsubscribed,
+      resendApiKey,
+    });
+  } else if (process.env.REQUIRE_MONEY_IMPORT === '1') {
+    console.error('\nList welcome skipped: could not read Resend contacts');
+    process.exitCode = 1;
+  }
 
   await syncCityTags({ subscribersList, followFormId, followToken, subscriberFormId, subscriberToken, resendApiKey });
 }
