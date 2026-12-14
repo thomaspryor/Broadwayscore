@@ -89,3 +89,14 @@ test('linear-issue-verify hook: marker must start a line (echoed text cannot for
     assert.equal(existsSync(sentinel), false);
   } finally { rmSync(sentinel, { force: true }); }
 });
+
+// Always runs (no ~/.claude needed): the emitting half of the contract. The hook
+// trusts this marker, so it must exist for every terminal TYPE and for no other.
+// Also keeps this file from being all-skipped on machines without the hook.
+import { createRequire } from 'node:module';
+const { reportedMarker, TERMINAL_STATE_TYPES } = createRequire(import.meta.url)('../../scripts/lib/linear-state-types.js');
+test('reportedMarker: emitted for every terminal state type, never for open types', () => {
+  for (const type of TERMINAL_STATE_TYPES) assert.equal(reportedMarker('BRO-9999', type), '__LINEAR_REPORTED__=BRO-9999');
+  for (const type of ['started', 'unstarted', 'backlog', undefined]) assert.equal(reportedMarker('BRO-9999', type), '');
+  assert.ok(TERMINAL_STATE_TYPES.includes('duplicate'));
+});
