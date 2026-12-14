@@ -544,6 +544,14 @@ lint_workflows() {
   lwgate audit-venue-write-guard node scripts/audit-venue-write-guard.js --strict
   lwgate audit-alert-senders node scripts/audit-alert-senders.js --check
   lwgate audit-actions-volume node scripts/audit-actions-volume.js --budget-only
+  # Same scan gitleaks.yml runs after every main push, run before landing instead (BRO-8913:
+  # a fake test token landed and kept Secret Scan red for 3 days). land.yml installs gitleaks;
+  # a local run without it warns and skips, like actionlint above.
+  if [ -z "${CI:-}" ] && ! command -v gitleaks >/dev/null 2>&1; then
+    echo "::warning::gitleaks not installed here; CI runs it"
+  else
+    lwgate gitleaks-code-paths bash scripts/lib/gitleaks-code-paths.sh
+  fi
   claude_md() {
     node -e '
       const fs = require("fs");

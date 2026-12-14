@@ -543,6 +543,19 @@ jobs:
           ACTIONLINT_VERSION=1.7.7
           bash scripts/lib/install-release-binary.sh rhysd/actionlint "v${ACTIONLINT_VERSION}" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
 
+      # BRO-8913: the gauntlet's gitleaks-code-paths gate runs the same scan as gitleaks.yml
+      # (scripts/lib/gitleaks-code-paths.sh), same version. continue-on-error: a failed install
+      # fails that gate on base and branch alike, so it is never a new failure on its own.
+      - name: Install gitleaks
+        if: steps.plan.outputs.skip_gauntlet != 'true'
+        id: gitleaks
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          GITLEAKS_VERSION=8.21.2
+          bash scripts/lib/install-release-binary.sh gitleaks/gitleaks "v${GITLEAKS_VERSION}" "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
+
       - name: Stage the branch's gauntlet harness
         if: steps.plan.outputs.skip_gauntlet != 'true'
         id: harness
@@ -2209,6 +2222,19 @@ jobs:
         run: |
           ACTIONLINT_VERSION=1.7.7
           bash scripts/lib/install-release-binary.sh rhysd/actionlint "v${ACTIONLINT_VERSION}" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
+
+      # BRO-8913: the gauntlet's gitleaks-code-paths gate runs the same scan as gitleaks.yml
+      # (scripts/lib/gitleaks-code-paths.sh), same version. continue-on-error: a failed install
+      # fails that gate on base and branch alike, so it is never a new failure on its own.
+      - name: Install gitleaks
+        if: steps.early.outputs.done != 'true' && steps.plan.outputs.skip_gauntlet != 'true'
+        id: gitleaks
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          GITLEAKS_VERSION=8.21.2
+          bash scripts/lib/install-release-binary.sh gitleaks/gitleaks "v${GITLEAKS_VERSION}" "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
 
       - name: Stage the branch's gauntlet harness
         if: steps.early.outputs.done != 'true' && steps.plan.outputs.skip_gauntlet != 'true'

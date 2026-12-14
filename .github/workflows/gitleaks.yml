@@ -63,19 +63,8 @@ jobs:
       # Scoped per-directory because an unscoped --no-git scan walks the data
       # corpus and does not finish.
       - name: Scan working tree (code paths)
-        run: |
-          set -euo pipefail
-          rc=0
-          for d in scripts src .github; do
-            [ -d "$d" ] || continue
-            echo "::group::working tree — $d"
-            gitleaks detect --no-git --source "$d" \
-              --config .gitleaks.toml --no-banner --redact \
-              --report-format sarif --report-path "gitleaks-tree-$(basename "$d").sarif" \
-              --exit-code 1 || rc=1
-            echo "::endgroup::"
-          done
-          exit $rc
+        # Same script land-gauntlet.sh runs before a landing (BRO-8913), so both judge the same paths.
+        run: bash scripts/lib/gitleaks-code-paths.sh --sarif
 
       # NOTE: there is deliberately NO git-history scan step here.
       # Any history scan needs git history, and fetching this repo's history in CI
