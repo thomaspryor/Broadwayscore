@@ -414,8 +414,8 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `OPENAI_API_KEY` | 39 cross-repo writers (of 62 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 75 cross-repo writers (of 165 workflows using it) |
-| `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 17 workflows using it): `data-health-check.yml` |
-| `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 7 workflows using it): `data-health-check.yml` |
+| `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
+| `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 8 workflows using it): `data-health-check.yml` |
 | `REDDIT_CLIENT_ID` | 4 cross-repo writers (of 5 workflows using it) |
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
 | `RESEND_API_KEY` | 78 cross-repo writers (of 170 workflows using it) |
