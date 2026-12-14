@@ -173,6 +173,18 @@ function stripNowPlayingTail(title) {
   return t || String(title || '');
 }
 
+/**
+ * BRO-9341: BWW headlines carry a status verb before the market ("X Returns Off-Broadway", "X Arrives on Broadway").
+ * The verb is only a status word when the market tail directly follows it, so a title that merely ends in the same
+ * word ("Dance Moves", no tail) is untouched, and the result must keep at least one word.
+ */
+const STATUS_VERB_TAIL_RE = /\s+(?:Returns?|Arrives?|Debuts?|Premieres?|Lands?)$/; // Title-case only: an ALL-CAPS "RETURNS" is part of the title
+function stripStatusVerbBeforeMarket(title, remainder) {
+  if (!/^\s+(?:Off-Broadway|on\s+Broadway)(?=[\s:]|$)/i.test(String(remainder || ''))) return title;
+  const stripped = String(title || '').replace(STATUS_VERB_TAIL_RE, '').trim();
+  return stripped && !/^(?:the|a|an)$/i.test(stripped) ? stripped : title;
+}
+
 function extractShowTitleFromBwwRoundup(rawTitle) {
   const decoded = decodeDiscoveryText(rawTitle).trim();
   const m = decoded.match(/^Review\s+Roundup:\s*(.+)$/i);
@@ -225,9 +237,13 @@ function extractShowTitleFromBwwRoundup(rawTitle) {
   );
   if (personLead) rest = personLead[1].trim();
   const sep = rest.match(
-    /^(.{2,80}?)(?:,\s*(?:Starring|Featuring|With)\b|\s+(?:Launches|World\s+Premiere(?!\s+of\b))\b|\s+-\s+All\s+the\s+Reviews|\s+(?:Opens?\b|Comes?\s+to|Starring|Begins|Returns?\s+to|Transfers?\s+to)\b|\s+(?:Off-Broadway|on\s+Broadway)(?=\s|$))/i
+    /^(.{2,80}?)(?:,\s*(?:Starring|Featuring|With)\b|\s+(?:Launches|World\s+Premiere(?!\s+of\b))\b|\s+-\s+All\s+the\s+Reviews|\s+(?:Opens?\b|Comes?\s+to|Starring|Begins|Returns?\s+to|Transfers?\s+to)\b|\s+(?:Off-Broadway|on\s+Broadway)(?=[\s:]|$))/i
   );
   let title = stripNowPlayingTail((sep ? sep[1] : rest).trim());
+  // BRO-9341: "SPRING AWAKENING Returns Off-Broadway" split at the market tail and left the status verb on
+  // ("SPRING AWAKENING Returns"), so the roundup never matched the catalogued show: no review evidence, a false
+  // missing-show candidate, and the show was never polled. Strip the verb only when the market tail follows it.
+  title = stripStatusVerbBeforeMarket(title, sep ? rest.slice(sep[1].length) : '');
   // A lead-in article alone is not a title ("The World Premiere of X"): keep the full text.
   if (/^(?:the|a|an)$/i.test(title)) title = rest.trim();
   return title || null;

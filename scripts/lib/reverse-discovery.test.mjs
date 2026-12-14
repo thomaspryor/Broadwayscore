@@ -679,3 +679,39 @@ test('BRO-9134: "<Name>-Led SHOW is Now Playing" roundup headline resolves to th
   // A show that is not catalogued stays missing.
   assert.equal(resolveMatchedShowId('Jane Doe-Led UNKNOWNSHOW is Now Playing', nyc), null);
 });
+
+// BRO-9341: "SPRING AWAKENING Returns Off-Broadway" parsed to "SPRING AWAKENING Returns", which matched no
+// catalogued show: no review evidence was recorded, the audit raised a false missing-show candidate, and the
+// opening-night poller never selected the show, so its Vulture roundup link was never ingested.
+// The headlines below are real archived BWW roundup titles (the status verb sits before the market tail).
+test('BRO-9341: BWW status verb before the market tail is not part of the show title', () => {
+  const x = extractShowTitleFromBwwRoundup;
+  assert.equal(x('Review Roundup: SPRING AWAKENING Returns Off-Broadway'), 'SPRING AWAKENING');
+  assert.equal(x('Review Roundup: BLOOD/LOVE Arrives Off-Broadway'), 'BLOOD/LOVE');
+  assert.equal(x('Review Roundup: HEATHERS THE MUSICAL Returns Off-Broadway at New World Stages'), 'HEATHERS THE MUSICAL');
+  assert.equal(x('Review Roundup: ILLINOISE Arrives on Broadway'), 'ILLINOISE');
+  assert.equal(x('Review Roundup: COME FROM AWAY Lands on Broadway - All the Reviews!'), 'COME FROM AWAY');
+  assert.equal(x('Review Roundup: FARINELLI AND THE KING Arrives on Broadway with Mark Rylance - All the Reviews!'), 'FARINELLI AND THE KING');
+  // a title that merely ends in the same word, with no market tail after it, is untouched
+  assert.equal(x('Review Roundup: THE JEDI RETURNS'), 'THE JEDI RETURNS');
+  // an ALL-CAPS final word is part of the title even with a market tail (codex review)
+  assert.equal(x('Review Roundup: THE JEDI RETURNS Off-Broadway'), 'THE JEDI RETURNS');
+  // article-led title: stripping must not leave a bare article
+  assert.equal(x('Review Roundup: THE Lands Off-Broadway'), 'THE Lands');
+  // a colon after the market word ("Off-Broadway: All the Reviews") still splits
+  assert.equal(x('Review Roundup: RENT Debuts Off-Broadway: All the Reviews'), 'RENT');
+  // a verb that IS the whole title is kept
+  assert.equal(x('Review Roundup: RETURNS Off-Broadway'), 'RETURNS');
+});
+
+test('BRO-9341: the Spring Awakening roundup resolves to the one live production (evidence is recorded)', () => {
+  const shows = [
+    { id: 'spring-awakening-2006', title: 'Spring Awakening', slug: 'spring-awakening-2006', category: 'broadway', status: 'closed' },
+    { id: 'spring-awakening-2015', title: 'Spring Awakening', slug: 'spring-awakening-2015', category: 'broadway', status: 'closed' },
+    { id: 'spring-awakening-off-broadway-2026', title: 'Spring Awakening', slug: 'spring-awakening-off-broadway-2026', category: 'off-broadway', status: 'open' },
+  ];
+  const index = buildShowTitleIndex(shows, 'nyc');
+  const title = extractShowTitleFromBwwRoundup('Review Roundup: SPRING AWAKENING Returns Off-Broadway');
+  assert.equal(resolveMatchedShowId(title, index), 'spring-awakening-off-broadway-2026');
+  assert.equal(findUnmatchedCandidates([{ title, source: 'bww-roundup', market: 'nyc', date: '2026-12-14', url: 'u' }], index, { allowClosedRevival: true }).length, 0);
+});

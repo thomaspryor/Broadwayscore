@@ -81,6 +81,11 @@ function urlDateEvidence(url) {
   if (m) return { date: `${m[1]}-${pad(m[2])}-${pad(m[3])}`, precision: 'day' };
   m = u.match(/-(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[/?#]|$)/);
   if (m) return { date: `${m[1]}-${m[2]}-${m[3]}`, precision: 'day' };
+  // Month-name path (theguardian.com/stage/2026/dec/14/...): read as the day it is, not the year-only mid-year guess
+  // (BRO-9341: that guess put a December opening's own review 165 days away, so the link was skipped as another run).
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  m = u.match(/\/(20\d{2})\/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\/(0?[1-9]|[12]\d|3[01])(?:[/?#.-]|$)/i);
+  if (m) return { date: `${m[1]}-${pad(MONTHS.indexOf(m[2].toLowerCase()) + 1)}-${pad(m[3])}`, precision: 'day' };
   m = u.match(/\/(20\d{2})\/(0?[1-9]|1[0-2])\//);
   if (m) return { date: `${m[1]}-${pad(m[2])}-15`, precision: 'month' };
   // Year-only path segment (variety.com/2022/legit/...): mid-year is enough to
