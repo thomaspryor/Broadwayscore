@@ -70,8 +70,9 @@ test('every sign-up form with an email field offers the typo hint', async () => 
   const { readFileSync, readdirSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
   const root = new URL('../../src/', import.meta.url).pathname;
-  // Not sign-ups: feedback, review submission, critic claims, fantasy leagues.
-  const NOT_SIGNUP = new Set(['components/FeedbackForm.tsx', 'components/SubmitReviewForm.tsx', 'components/critics/CriticClaimPanel.tsx', 'components/fantasy/FantasyLeaderboardTable.tsx', 'app/fantasy/create-league/page.tsx', 'app/fantasy/draft/page.tsx']);
+  // Not sign-ups: feedback, review submission, critic claims, fantasy leagues, and the email
+  // settings "send me my link" box (BRO-9315: it only emails a link to an address already on a list).
+  const NOT_SIGNUP = new Set(['app/email-settings/EmailSettingsClient.tsx', 'components/FeedbackForm.tsx', 'components/SubmitReviewForm.tsx', 'components/critics/CriticClaimPanel.tsx', 'components/fantasy/FantasyLeaderboardTable.tsx', 'app/fantasy/create-league/page.tsx', 'app/fantasy/draft/page.tsx']);
   const missing = [];
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
