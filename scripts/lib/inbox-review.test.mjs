@@ -211,3 +211,28 @@ test('filing: a real card description (key line first, text appended by linear-b
 test('the reviewer never judges its own note', () => {
   assert.ok(R.OWN_NOTE.test(R.ownerNote({ waiting: [{ url: 'u', from: 'a', subject: 's', age: '1 day' }] }).subject));
 });
+
+test('an HTML-only reply draft keeps its lines: signed "Tom" is seen and the quoted reader is dropped', () => {
+  // Shape of a real Gmail draft (dry run Dec 14: all 3 drafts were wrongly flagged "not signed Tom").
+  const html = '<html><body><div dir="auto">Hi Victoria,<br/><br/>Thanks so much for writing in.<br/><br/>Tom</div></body></html><br><div class="gmail_extra"><div>On Tue, Feb 17, 2026 08:29 PM, Formspree &lt;noreply@formspree.io&gt; wrote:<br><blockquote>Name: Victoria Example<br>We love it</blockquote></div></div>';
+  const body = R.htmlToLines(html);
+  assert.match(body, /\nTom\n/);
+  const f = R.deterministicChecks({ subject: 'Re: New submission', body, kind: 'reader-draft', threaded: true });
+  assert.deepEqual(f.filter((x) => x.rule === 'reader-voice').map((x) => x.why), []);
+  assert.ok(!/Victoria Example|We love it/.test(R.scrubForModels(body)));
+});
+
+test('the scrubber leaves dates, ids and the owner\'s name alone, and drops link query strings', () => {
+  const s = R.scrubForModels('Hi Tom,\nWeek of 2026-12-14. Draft https://resend.com/broadcasts/02f181da-78f6-4b12-9a1b-23f8205074b7 and https://x.com/a?utm_campaign=weekly-2026-12-14&subscriber=1\nCall 212-555-0123 or +44 20 7946 0958.');
+  assert.match(s, /^Hi Tom,/);
+  assert.match(s, /2026-12-14/);
+  assert.match(s, /02f181da-78f6-4b12-9a1b-23f8205074b7/);
+  assert.ok(!/utm_campaign|subscriber=/.test(s));
+  assert.equal((s.match(/<phone>/g) || []).length, 2);
+  assert.match(R.scrubForModels('Hi Victoria,'), /Hi <name>/);
+});
+
+test('the panel is told what is expected, so previews, Reddit drafts and Resend steps are not flagged', () => {
+  const p = R.buildPanelPrompt({ subject: '[PREVIEW] x', body: 'y', kind: 'automated', at: 0 });
+  for (const w of ['privacy placeholders', '[PREVIEW', 'Reddit', 'Resend', '82 Critics']) assert.ok(p.includes(w), w);
+});

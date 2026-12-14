@@ -133,7 +133,24 @@ function quoteAround(text, re) {
 
 /** The owner's own words in a reply: drops the quoted message ("On ... wrote:" and ">" lines). PURE. */
 function ownWords(text) {
-  return String(text || '').replace(/\n\s*On [^\n]+wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+  // The quote marker may sit mid-line when the body came from flattened HTML.
+  return String(text || '').replace(/(?:^|\n|\s)On [^\n]{5,160}? wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+}
+
+/** HTML to text that keeps line breaks (br, p, div, li, blockquote), so signatures and lists survive. PURE. */
+function htmlToLines(html) {
+  return String(html || '')
+    .replace(/<(?:style|script|head)[\s\S]*?<\/(?:style|script|head)>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|div|li|tr|h[1-6]|blockquote|table)>/gi, '\n')
+    .replace(/<(?:li)[^>]*>/gi, '\n- ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/[ \t\r\f\v]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /**
@@ -252,13 +269,28 @@ const MAX_BODY = 7000;
  * phone numbers, labelled name/contact fields and the name after a greeting. The rules the
  * models judge (tone, jargon, numbers) never need any of these. PURE.
  */
+const PHONE = /(?<![\w/=-])(?:(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\+\d{2}[\d ]{8,13}\d)(?![\w-])/g;
 function scrubForModels(text) {
   return ownWords(String(text || ''))
+    // Links: keep where they go, drop query strings (tracking noise, tokens, subscriber ids).
+    .replace(/(https?:\/\/[^\s?#)>\]]+)[?#][^\s)>\]]*/g, '$1')
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
-    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, '<phone>')
+    .replace(PHONE, '<phone>')
     .replace(/^(\s*(?:name|full name|from|reply-to|e-?mail|phone|address|sender)\s*:).*$/gim, '$1 <redacted>')
-    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
+    // The owner's own name is not private; a reader's is.
+    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+(?!Tom\b)[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
 }
+
+/** Things that look like problems in a plain-text read but are expected (dry run Dec 14: 48 of 52 flagged). */
+const EXPECTED = [
+  '<name>, <email>, <phone> and <redacted> are privacy placeholders added before you saw the email. Never flag them.',
+  'Links are shown as bare addresses with tracking removed. A link address is not visible text: never flag what is inside one.',
+  'A subject starting [Test, [PREVIEW, [Preview] or [DRAFT] is a deliberate preview of a reader email, sent to Tom to look over. Several previews of one email are expected, not redundant. Judge the content as its readers will see it.',
+  'Score badges read as "82 Critics", "85/100" or a letter grade in plain text. That is the site\'s badge, not a number without context.',
+  'The wordmark "BroadwayScorecard\u2122" with its trademark sign is the brand. Do not flag it.',
+  'Tom posts to Reddit himself by choice. A Reddit-ready email that asks him to post, explains why the post should work, or suggests another subreddit is expected. A second email for the same show in one day can still be redundant.',
+  'Newsletter and opening-night drafts are sent by Tom himself from Resend (the email service) on purpose, as a safety rule. Naming Resend, linking the draft, or offering other subject lines is expected.',
+];
 
 /** The prompt one model answers for one email. guidelines: the owner's written rules (text). PURE. */
 function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNote = '' } = {}) {
@@ -273,6 +305,9 @@ function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNot
     '',
     'Problem types (use these keys exactly):',
     rules,
+    '',
+    'Expected, never a problem:',
+    EXPECTED.map((x) => `- ${x}`).join('\n'),
     '',
     otherSubjects.length ? `Other automated emails he got in the same period (for spotting redundancy):\n${otherSubjects.slice(0, 40).map((s) => `- ${scrubForModels(s)}`).join('\n')}\n` : '',
     factsNote ? `Live facts as of now:\n${factsNote}\n` : '',
@@ -521,6 +556,7 @@ function fixedLine(title) {
 }
 
 module.exports = {
+  htmlToLines,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,
