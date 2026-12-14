@@ -630,7 +630,7 @@ async function main() {
     from: 'Broadway Scorecard <alerts@broadwayscorecard.com>',
     to: [sendTo],
     subject,
-    html,
+    html: require('./lib/owner-plain-email.js').plainOwnerHtml(html), // owner emails look like plain text (2026-12-14)
     ...(attachments.length ? { attachments } : {}),
   });
   if (res.status < 200 || res.status >= 300) {

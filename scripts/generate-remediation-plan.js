@@ -79,7 +79,7 @@ async function sendEmail(to, from, subject, html) {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey) { console.log('No RESEND_API_KEY — skipping email'); return; }
 
-  const data = JSON.stringify({ from, to: [to], subject, html });
+  const data = JSON.stringify({ from, to: [to], subject, html: require('./lib/owner-plain-email.js').plainOwnerHtml(html) }); // owner status emails look like plain text (2026-12-14)
   return new Promise((resolve, reject) => {
     const req = https.request('https://api.resend.com/emails', {
       method: 'POST',

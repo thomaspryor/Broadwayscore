@@ -218,7 +218,7 @@ async function sendBrandMentionDigest({ pairs, totalFetched, dropped, dryRun = f
         from: `${FROM_NAME} <${FROM_EMAIL}>`,
         to: [OWNER_EMAIL],
         subject,
-        html,
+        html: require('./owner-plain-email.js').plainOwnerHtml(html),
       },
       { Authorization: `Bearer ${RESEND_API_KEY}` }
     );

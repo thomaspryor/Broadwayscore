@@ -464,6 +464,10 @@ jobs:
           # silent Resend rejection would now lose the week's report outright.
           # Capture the status code and fail loudly instead.
           # BRO-8974: subject carries the billed monthly total when the summary built, else the old subject.
+          # Owner emails look like plain text (owner, 2026-12-14). The transform
+          # needs no npm packages; a failure or empty result fails the step.
+          node scripts/lib/owner-plain-email.js /tmp/report.html
+          [ -s /tmp/report.html ] || { echo "::error::plain-text transform left an empty report"; exit 1; }
           SUBJECT="Scraper Cost Report — $(date '+%b %d')"
           if [ -s /tmp/summary-subject.txt ]; then SUBJECT="$(head -c 120 /tmp/summary-subject.txt) — $(date '+%b %d')"; fi
           jq -n \

@@ -94,7 +94,7 @@ function sendPlainOwnerEmail({ ownerEmail, resendKey, subject, html }) {
     from: 'Tom at Broadway Scorecard <updates@broadwayscorecard.com>',
     to: [ownerEmail],
     subject,
-    html,
+    html: require('./owner-plain-email.js').plainOwnerHtml(html),
   });
   return new Promise((resolve, reject) => {
     const req = https.request({

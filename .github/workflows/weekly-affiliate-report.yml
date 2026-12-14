@@ -42,11 +42,10 @@ jobs:
         run: |
           # stderr goes to a file to keep it out of the HTML body; print it on
           # failure so the run log says why the email was not sent.
-          node scripts/affiliate-report.js --days 7 --html > /tmp/report.html 2>/tmp/report-stderr.txt \
-            || { cat /tmp/report-stderr.txt; exit 1; }
-          # Same for the plain-text fallback: a provider retry warning on
-          # stderr must not land in the email (BRO-8220). Shown in the log.
-          node scripts/affiliate-report.js --days 7 > /tmp/report.txt 2>>/tmp/report-stderr.txt \
+          # Owner emails are plain text (owner, 2026-12-14): the text report only.
+          # A provider retry warning on stderr must not land in the email
+          # (BRO-8220). Shown in the log.
+          node scripts/affiliate-report.js --days 7 > /tmp/report.txt 2>/tmp/report-stderr.txt \
             || { cat /tmp/report-stderr.txt; exit 1; }
           cat /tmp/report.txt
           cat /tmp/report-stderr.txt
@@ -57,7 +56,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           SUBJECT="Affiliate Report — Week of $(date -u +'%B %d, %Y')"
-          # Send HTML email with plain-text fallback. The step FAILS on a
+          # Send the plain-text email. The step FAILS on a
           # Resend API error (affiliate hardening 2026-08-03, Codex review
           # finding: this used to print the error and exit 0, so a run could
           # look green while the report silently never arrived).
@@ -65,9 +64,8 @@ jobs:
             --arg from "Broadway Scorecard <notifications@broadwayscorecard.com>" \
             --arg to "thomas.pryor@gmail.com" \
             --arg subject "$SUBJECT" \
-            --arg html "$(cat /tmp/report.html)" \
             --arg text "$(cat /tmp/report.txt)" \
-            '{from: $from, to: $to, subject: $subject, html: $html, text: $text}' \
+            '{from: $from, to: $to, subject: $subject, text: $text}' \
           | curl -s --max-time 60 -X POST "https://api.resend.com/emails" \
             -H "Authorization: Bearer $RESEND_API_KEY" \
             -H "Content-Type: application/json" \

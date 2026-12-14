@@ -952,7 +952,7 @@ async function main() {
     from: `${FROM_NAME} <${FROM_EMAIL}>`,
     to: [SEND_TO],
     subject,
-    html,
+    html: require('./lib/owner-plain-email.js').plainOwnerHtml(html), // owner emails look like plain text (2026-12-14)
   }, {
     'Authorization': `Bearer ${RESEND_API_KEY}`,
     'Idempotency-Key': idempotencyKey,

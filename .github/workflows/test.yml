@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/check-secrets-health.js' # BRO-9344: scripts/lib/owner-plain-email.test.mjs classifies its email sends
+      - 'scripts/critic-opening-night-email.ts' # BRO-9344: scripts/lib/owner-plain-email.test.mjs classifies its email sends
+      - 'scripts/predict-the-score-weekly.js' # BRO-9344: scripts/lib/owner-plain-email.test.mjs classifies its email sends
+      - 'scripts/send-money-welcome.js' # BRO-9344: scripts/lib/owner-plain-email.test.mjs classifies its email sends
+      - 'scripts/send-welcome-series.js' # BRO-9344: scripts/lib/owner-plain-email.test.mjs classifies its email sends
       - 'data/collections.json' # BRO-9163: scripts/lib/collection-tally.test.mjs reads it
       - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit

@@ -288,7 +288,8 @@ test('Resend payload: the report is a base64 text/html attachment named for the 
   const { buildResendPayload } = require('../../scripts/send-morning-digest.js');
   const withReport = buildResendPayload({ to: 'o@example.com', subject: 'S', bodyHtml: '<p>b</p>', reportHtml: '<!doctype html><p>r</p>', dayKey: '2026-11-07' });
   assert.deepEqual(withReport.to, ['o@example.com']);
-  assert.equal(withReport.html, '<p>b</p>');
+  // Owner emails go out as plain text (owner, 2026-12-14): the body is wrapped by owner-plain-email.js.
+  assert.match(withReport.html, /data-owner-plain="1".*<p style="margin:0 0 12px;">b<\/p>/s);
   assert.equal(withReport.attachments.length, 1);
   assert.equal(withReport.attachments[0].filename, 'morning-digest-report-2026-11-07.html');
   assert.equal(withReport.attachments[0].content_type, 'text/html');
