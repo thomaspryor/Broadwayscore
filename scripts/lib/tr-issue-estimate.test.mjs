@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { issuePageSamples, estimatePages, candidateIssueLinks, loadAzSamples } = require('./tr-issue-estimate.js');
+const { issuePageSamples, estimatePages, candidateIssueLinks, loadAzSamples, isInPressWindow } = require('./tr-issue-estimate.js');
 
 const pagesOf = (links) => links.map(u => u.match(/volume\/(\d+)\/page\/(\d+)$/)).map(m => [Number(m[1]), Number(m[2])]);
 
@@ -52,4 +52,19 @@ test('BRO-9310: interpolation between two dated pages', () => {
   ] }]);
   const p200 = estimatePages(samples, 33).find(p => p.page === 200);
   assert.equal(new Date(p200.ms).toISOString().slice(0, 10), '2013-03-19');
+});
+
+// Offsets measured in tr-layout-diag runs 49313594767 and 49315685042: press
+// reviews of Hamlet 2010, Ghost 2011, Fences 2013 and others sat -2 to +10 days
+// from opening; the strays naming Old Times 2013 and Betrayal 2011 were 13 to 27
+// days early.
+test('BRO-9310: estimated-issue reviews must sit in the press-night window', () => {
+  const oldTimes = { previewsStartDate: '2013-01-12', openingDate: '2013-01-31' };
+  for (const d of ['2013-01-04', '2013-01-11', '2013-01-17', '2013-01-18']) assert.equal(isInPressWindow(d, oldTimes), false, d);
+  assert.equal(isInPressWindow('2011-05-27', { openingDate: '2011-06-16' }), false);
+  const hamlet = { openingDate: '2010-10-07' };
+  for (const d of ['2010-10-05', '2010-10-08', '2010-10-15']) assert.equal(isInPressWindow(d, hamlet), true, d);
+  assert.equal(isInPressWindow('2012-05-24', { openingDate: '2012-05-18' }), true);
+  assert.equal(isInPressWindow(null, hamlet), true);
+  assert.equal(isInPressWindow('2010-10-08', {}), true);
 });

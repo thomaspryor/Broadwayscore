@@ -28,7 +28,7 @@ const { findHeldUnderRelatedOutlet } = require('./lib/tr-held-review');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { checkWrongShowMentionGuard, checkFilmTvGuard, isCorroboratedByRoundup } = require('./lib/tr-wrongshow-guard');
 const { pickTrProduction, trTitleMatches } = require('./lib/tr-production-pick');
-const { candidateIssueLinks, loadAzSamples } = require('./lib/tr-issue-estimate');
+const { candidateIssueLinks, loadAzSamples, isInPressWindow } = require('./lib/tr-issue-estimate');
 const AZ_SAMPLES = loadAzSamples();
 const { pdfUrlVariants, nonPdfHead } = require('./lib/tr-pdf-url');
 const { discoverWetRoundupRows } = require('./lib/wet-roundup-discover');
@@ -524,7 +524,7 @@ async function main() {
   // ─── Shared: extract reviews from a production page link ───
   // `picked`: the link is this show's own production, chosen by its per-show
   // search (not a browse-listing match), so it speaks for every TR file of it.
-  async function processShowFromLink(show, productionLink, { picked = false } = {}) {
+  async function processShowFromLink(show, productionLink, { picked = false, estimated = false } = {}) {
     const isPDF = productionLink.includes('/volume/') || productionLink.includes('/issue/');
     let reviews;
 
@@ -661,6 +661,16 @@ async function main() {
       if (isLikelyWrongProduction(pubDate, showEarliestDate, 90)
           && !(pubDate && (isWithinPriorRun(new Date(pubDate), show.priorRuns) || isWithinTourLeg(new Date(pubDate), show.tourLegs)))) {
         skipReason = `wrong-production-date (review ${pubDate} vs show ${showEarliestDate})`;
+      }
+
+      // BRO-9310: an estimated issue has no production header to confirm the
+      // match, and an issue also prints reviews of other shows that name ours.
+      // Press-night reviews of these seasons sit 2 days before to 10 days after
+      // opening; the stray matches seen were 9 to 54 days early (Old Times 2013,
+      // Betrayal 2011). Keep only the press-night window (or a declared prior run).
+      if (!skipReason && estimated && !isInPressWindow(pubDate, show)
+          && !(pubDate && (isWithinPriorRun(new Date(pubDate), show.priorRuns) || isWithinTourLeg(new Date(pubDate), show.tourLegs)))) {
+        skipReason = `estimated-issue-outside-press-window (review ${pubDate} vs opening ${show.openingDate || showEarliestDate})`;
       }
 
       // BRO-5420: the guard above only refuses reviews dated BEFORE the show. A
@@ -963,7 +973,7 @@ async function main() {
     const searchOutcome = PROBE[show.id] && PROBE[show.id].outcome;
     for (const link of links) {
       console.log(`  Trying estimated issue ${link}`);
-      const r = await processShowFromLink(show, link, { picked: false });
+      const r = await processShowFromLink(show, link, { picked: false, estimated: true });
       if (r && (r.newCount > 0 || r.heldCount > 0)) {
         probeNote(show.id, { outcome: 'estimated-issue', searchOutcome, estimatedIssue: link, estimatedTried: links });
         return r;

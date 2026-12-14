@@ -119,4 +119,20 @@ function loadAzSamples(root = path.join(__dirname, '..', '..')) {
   return issuePageSamples(docs);
 }
 
-module.exports = { issuePageSamples, estimatePages, candidateIssueLinks, loadAzSamples };
+// Press-night window for a review found in an estimated issue: from 7 days
+// before opening to 45 days after. Measured on 2010-13 issues, real reviews
+// sat 2 days before to 10 days after; strays naming the show were 9 to 54
+// days early. A review with no date, or a show with no dates, is kept.
+const PRESS_BEFORE_DAYS = 7;
+const PRESS_AFTER_DAYS = 45;
+function isInPressWindow(pubDate, show) {
+  const ref = (show && (show.openingDate || show.previewsStartDate)) || null;
+  if (!pubDate || !ref) return true;
+  const d = Date.parse(pubDate);
+  const o = Date.parse(ref);
+  if (!Number.isFinite(d) || !Number.isFinite(o)) return true;
+  const days = (d - o) / DAY;
+  return days >= -PRESS_BEFORE_DAYS && days <= PRESS_AFTER_DAYS;
+}
+
+module.exports = { issuePageSamples, estimatePages, candidateIssueLinks, loadAzSamples, isInPressWindow };
