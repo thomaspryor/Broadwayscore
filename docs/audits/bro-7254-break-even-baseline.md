@@ -182,6 +182,7 @@ Legally Blonde).
 | Change | Result |
 | --- | --- |
 | baseline | 54/78 = 69.2%, 3 |
+| re-based 2026-12-15 (BRO-9171): Stranger Things' $1M "cost" was a weekly gross and was removed | 54/79 = 68.4%, 3 |
 | estimated break-evens x0.80 / 0.85 / 0.90 / 0.95 | 58.8% / 58.9% / 66.2% / 64.5%, 1-3 |
 | estimated break-evens x1.05 / 1.10 | 67.1% / 65.0%, 3 |
 | all break-evens x0.90 / 0.95 / 1.05 | 69.1% / 69.3% (52/75, fewer forecasts) / 65.8% |
