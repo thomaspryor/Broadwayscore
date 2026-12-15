@@ -2,7 +2,7 @@
   "version": 1,
   "showId": "tituba-regional-2026",
   "openingDate": "2026-12-13",
-  "detectedAt": "2026-12-15T12:10:53.017Z",
+  "detectedAt": "2026-12-15T12:18:08.715Z",
   "windowDays": 7,
   "orphans": [
     {
@@ -11,23 +11,6 @@
       "criticName": "Winsome Pinnock",
       "url": "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
       "fullTextLen": 5918,
-      "dispatchActionable": true,
-      "skipReason": null,
-      "rescoreBlockedReason": null,
-      "humanReviewScore": null,
-      "adjudicatedScore": null,
-      "originalScore": null,
-      "originalScoreNormalized": null,
-      "llmScore": null,
-      "contentTier": "complete",
-      "eligibilityReason": null
-    },
-    {
-      "file": "chicago-sun-times--steven-oxman.json",
-      "outletId": "chicago-sun-times",
-      "criticName": "Steven Oxman",
-      "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
-      "fullTextLen": 5604,
       "dispatchActionable": true,
       "skipReason": null,
       "rescoreBlockedReason": null,
@@ -74,10 +57,10 @@
       "eligibilityReason": null
     }
   ],
-  "orphanCount": 4,
-  "dispatchableOrphanCount": 4,
+  "orphanCount": 3,
+  "dispatchableOrphanCount": 3,
   "blockedOrphanCount": 0,
   "blockBroadcast": true,
-  "lastDispatch": "ok",
-  "lastDispatchAt": "2026-12-15T12:10:53.017Z"
+  "lastDispatch": "suppressed-cooldown",
+  "lastDispatchAt": null
 }
