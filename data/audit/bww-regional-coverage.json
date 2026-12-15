@@ -1,25 +1,35 @@
 {
- "on": "2026-12-14",
+ "on": "2026-12-15",
  "days": 45,
  "hubs": [
   {
    "metro": "chicago-il",
    "region": "chicago",
-   "since": "2026-10-30",
-   "reviews": 29,
+   "since": "2026-10-31",
+   "reviews": 30,
    "covered": 21,
    "coveredTour": 3,
    "excluded": 1,
    "declined": 4,
    "tourHouse": 0,
-   "missing": [],
+   "missing": [
+    {
+     "title": "Tituba",
+     "venue": "Court Theatre",
+     "headline": "Review: TITUBA at Court Theatre",
+     "firstReview": "2026-12-13",
+     "urls": [
+      "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213"
+     ]
+    }
+   ],
    "fetchErrors": []
   },
   {
    "metro": "washington-dc",
    "region": "washington-dc",
-   "since": "2026-10-30",
-   "reviews": 33,
+   "since": "2026-10-31",
+   "reviews": 32,
    "covered": 19,
    "coveredTour": 1,
    "excluded": 5,
@@ -34,15 +44,6 @@
      "urls": [
       "https://www.broadwayworld.com/washington-dc/article/Review-SNOW-MAIDEN-at-Synetic-Theater-20261208"
      ]
-    },
-    {
-     "title": "A Midsummer Night's Dream",
-     "venue": "Shakespeare Theatre Company",
-     "headline": "Review: A MIDSUMMER NIGHT'S DREAM at Shakespeare Theatre Company",
-     "firstReview": "2026-12-12",
-     "urls": [
-      "https://www.broadwayworld.com/washington-dc/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Shakespeare-Theatre-Company-20261212"
-     ]
     }
    ],
    "fetchErrors": []
@@ -50,10 +51,10 @@
   {
    "metro": "los-angeles-ca",
    "region": "los-angeles",
-   "since": "2026-10-30",
-   "reviews": 23,
+   "since": "2026-10-31",
+   "reviews": 22,
    "covered": 17,
-   "coveredTour": 3,
+   "coveredTour": 2,
    "excluded": 0,
    "declined": 2,
    "tourHouse": 0,
@@ -73,7 +74,7 @@
   {
    "metro": "san-diego-ca",
    "region": "san-diego",
-   "since": "2026-10-30",
+   "since": "2026-10-31",
    "reviews": 8,
    "covered": 4,
    "coveredTour": 0,
@@ -96,7 +97,7 @@
   {
    "metro": "boston-ma",
    "region": "boston",
-   "since": "2026-10-30",
+   "since": "2026-10-31",
    "reviews": 10,
    "covered": 8,
    "coveredTour": 1,
@@ -109,7 +110,7 @@
   {
    "metro": "san-francisco-ca",
    "region": "san-francisco",
-   "since": "2026-10-30",
+   "since": "2026-10-31",
    "reviews": 11,
    "covered": 5,
    "coveredTour": 1,
