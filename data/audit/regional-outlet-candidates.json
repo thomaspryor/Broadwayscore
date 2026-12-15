@@ -1,7 +1,7 @@
 {
   "_meta": {
     "bro": "BRO-9306",
-    "updatedAt": "2026-12-14T20:52:45.214Z",
+    "updatedAt": "2026-12-15T12:00:42.002Z",
     "seededFrom": "53 past regional-serp-discovery.json versions"
   },
   "domains": {
@@ -270,7 +270,8 @@
         "takes-all-kinds-marsh-regional-2026": "san-francisco-ca",
         "flight-risk-regional-2026": "san-francisco-ca",
         "the-fre-regional-2026": "san-francisco-ca",
-        "alice-formerly-of-wonderland-regional-2026": "san-francisco-ca"
+        "alice-formerly-of-wonderland-regional-2026": "san-francisco-ca",
+        "step-afrikas-magical-musical-holiday-step-show-regional-2026": "washington-dc"
       },
       "urls": [
         {
@@ -592,9 +593,14 @@
           "url": "https://www.facebook.com/BATCC/posts/alice-formerly-of-wonderland-sf-south-bay-review-by-steve-murray-show-runs-in-pa/1674554508035688/",
           "showId": "alice-formerly-of-wonderland-regional-2026",
           "title": "Alice, formerly of wonderland review in Palo Alto through Dec 27"
+        },
+        {
+          "url": "https://www.facebook.com/john.stoltenberg.7/posts/i-review-step-afrikas-magical-musical-holiday-step-show-now-bursting-with-exuber/29580869461552188/",
+          "showId": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
+          "title": "Step Afrika's Magical Musical Holiday Step Show review - Facebook"
         }
       ],
-      "lastSeen": "2026-12-14T20:52:45.214Z"
+      "lastSeen": "2026-12-15T12:00:42.002Z"
     },
     "wbez.org": {
       "firstSeen": "2026-07-20T00:35:40.663Z",
@@ -1482,7 +1488,25 @@
           "title": "Sally & Tom - Round House Theatre"
         }
       ],
-      "lastSeen": "2026-11-09T23:54:44.301Z"
+      "lastSeen": "2026-11-09T23:54:44.301Z",
+      "decision": {
+        "result": "not_outlet",
+        "at": "2026-12-15T12:00:42.002Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "not_outlet"
+          }
+        ]
+      }
     },
     "concertlands.com": {
       "firstSeen": "2026-11-02T23:12:13.216Z",
@@ -2024,7 +2048,25 @@
           "title": "Not Exactly a Nun - Theatre Washington"
         }
       ],
-      "lastSeen": "2026-12-14T20:52:45.214Z"
+      "lastSeen": "2026-12-15T12:00:42.002Z",
+      "decision": {
+        "result": "not_outlet",
+        "at": "2026-12-15T12:00:42.002Z",
+        "votes": [
+          {
+            "model": "claude",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "openai",
+            "verdict": "not_outlet"
+          },
+          {
+            "model": "gemini",
+            "verdict": "not_outlet"
+          }
+        ]
+      }
     },
     "marintheatre.org": {
       "firstSeen": "2026-12-13T22:52:27.119Z",
@@ -2155,16 +2197,22 @@
     "theatreinboston.com": {
       "firstSeen": "2026-12-14T13:48:46.861Z",
       "shows": {
-        "a-christmas-carol-a-musical-ghost-story-regional-2026": "boston-ma"
+        "a-christmas-carol-a-musical-ghost-story-regional-2026": "boston-ma",
+        "charles-dickens-a-christmas-carol-regional-2026": "boston-ma"
       },
       "urls": [
         {
           "url": "https://www.theatreinboston.com/a-christmas-carol-a-musical-ghost-story/2445/",
           "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
           "title": "A Christmas Carol A Musical Ghost Story - Theatre In Boston"
+        },
+        {
+          "url": "https://www.theatreinboston.com/a-christmas-carol-a-musical-ghost-story",
+          "showId": "charles-dickens-a-christmas-carol-regional-2026",
+          "title": "A Christmas Carol A Musical Ghost Story - Theatre In Boston"
         }
       ],
-      "lastSeen": "2026-12-14T13:48:46.861Z"
+      "lastSeen": "2026-12-15T12:00:42.002Z"
     },
     "trapezeonline.com": {
       "firstSeen": "2026-12-14T13:48:46.861Z",
@@ -2206,7 +2254,7 @@
           "title": "BODY LANGUAGE - Kirkus Reviews"
         }
       ],
-      "lastSeen": "2026-12-14T13:48:46.861Z"
+      "lastSeen": "2026-12-15T12:00:42.002Z"
     },
     "theoldglobe.org": {
       "firstSeen": "2026-12-14T13:48:46.861Z",
@@ -2318,7 +2366,7 @@
           "title": "Charles Dickens' \"A Christmas Carol\" - ArtsBoston Bostix Calendar"
         }
       ],
-      "lastSeen": "2026-12-14T20:52:45.214Z"
+      "lastSeen": "2026-12-15T12:00:42.002Z"
     },
     "sacorivertheatre.org": {
       "firstSeen": "2026-12-14T20:52:45.214Z",
@@ -2332,7 +2380,7 @@
           "title": "Neil McGarry's A CHRISTMAS CAROL - Saco River Theatre"
         }
       ],
-      "lastSeen": "2026-12-14T20:52:45.214Z"
+      "lastSeen": "2026-12-15T12:00:42.002Z"
     },
     "kpbs.org": {
       "firstSeen": "2026-12-14T20:52:45.214Z",
@@ -2361,6 +2409,34 @@
         }
       ],
       "lastSeen": "2026-12-14T20:52:45.214Z"
+    },
+    "sandiego.org": {
+      "firstSeen": "2026-12-15T12:00:42.002Z",
+      "shows": {
+        "cygnets-a-magical-holiday-regional-2026": "san-diego-ca"
+      },
+      "urls": [
+        {
+          "url": "https://www.sandiego.org/events-festivals/cygnets-a-magical-holiday/a120ffd9c0fb11f1a7f2",
+          "showId": "cygnets-a-magical-holiday-regional-2026",
+          "title": "Cygnet's A Magical Holiday | Dec 2, 2026 | San Diego, CA Events"
+        }
+      ],
+      "lastSeen": "2026-12-15T12:00:42.002Z"
+    },
+    "workhousearts.org": {
+      "firstSeen": "2026-12-15T12:00:42.002Z",
+      "shows": {
+        "bat-boy-the-musical-regional-2026-workhouse-arts-center": "washington-dc"
+      },
+      "urls": [
+        {
+          "url": "https://www.workhousearts.org/calendar/bat-boy-the-musical-tj769",
+          "showId": "bat-boy-the-musical-regional-2026-workhouse-arts-center",
+          "title": "Bat Boy The Musical - Workhouse Arts Center"
+        }
+      ],
+      "lastSeen": "2026-12-15T12:00:42.002Z"
     }
   }
 }
