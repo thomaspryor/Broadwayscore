@@ -2167,5 +2167,36 @@
       }
     ],
     "queuedAt": "2026-12-15T18:35:15.435Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9415-claude-tips-review",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9415-claude-tips-review",
+    "description": "land.yml did not land land/bro-9415-claude-tips-review: the unit-tests-node gate went red at 41a2bd44b7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49620165986",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9415-claude-tips-review"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "41a2bd44b7e6ec293a980f00daf33417b039a1b5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49620165986"
+      }
+    ],
+    "queuedAt": "2026-12-15T18:57:59.619Z"
   }
 ]
