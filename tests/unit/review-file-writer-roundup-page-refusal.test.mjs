@@ -48,6 +48,7 @@ const SAMPLES = {
   'ladramacriticscircle.com': ['https://ladramacriticscircle.com/radio-galaxy-the-wallis/', 'la-drama-critics-circle', BROADWAY_SHOW],
   'soundcloud.com': ['https://soundcloud.com/latheatrebites/funny-girl-ahmanson-theatre-review', 'soundcloud', BROADWAY_SHOW],
   'broadwayworld.com': ['https://www.broadwayworld.com/article/Review-Roundup-OTHER-DESERT-CITIES-Opens-On-Broadway-20261001', 'broadwayworld', BROADWAY_SHOW],
+  'newyorktheater.me': ['https://newyorktheater.me/2026/12/14/stageworthy-news-of-the-week-59/', 'nyt-theater', BROADWAY_SHOW],
 };
 
 function hostsInGuardSource() {
