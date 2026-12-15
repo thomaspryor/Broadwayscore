@@ -1,0 +1,33 @@
+// BRO-9400 (owner 2026-12-15): nothing in the data and site pipelines waits for a person. A new hold that hands work to
+// a person fails here; settle it with a model vote, or mark a real owner call with `// person-hold-ok: <why>`.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { sitesIn, collect, loadBaseline, freshSites } = require('../../scripts/audit-person-holds.js');
+
+test('each machine route to a person is found; comments and annotated owner calls are not', () => {
+  const src = [
+    "row.requiresHumanReview = true;",
+    "labels: ['needs-manual-review'],",
+    "await routeAlert({ conditionKey: 'x', decision: true });",
+    "const body = `DECISION NEEDED: pick one`;",
+    "// requiresHumanReview = true in a comment",
+    " * DECISION NEEDED in a doc block",
+    "await routeAlert({ decision: true }); // person-hold-ok: spending money is the owner's call",
+    "// person-hold-ok: an email to real readers needs the owner",
+    "const t = 'DECISION NEEDED';",
+    "row.requiresHumanReview = false;",
+  ].join('\n');
+  assert.deepEqual(sitesIn(src).map((s) => `${s.kind}:${s.line}`), ['human-review-flag:1', 'manual-review-label:2', 'owner-decision:3', 'decision-needed:4']);
+});
+
+test('only growth past the baseline counts as new', () => {
+  assert.deepEqual(freshSites({ 'owner-decision|a.js': 2, 'decision-needed|b.js': 1 }, { 'owner-decision|a.js': 2 }), ['decision-needed|b.js (+1)']);
+  assert.deepEqual(freshSites({ 'owner-decision|a.js': 3 }, { 'owner-decision|a.js': 2 }), ['owner-decision|a.js (+1)']);
+  assert.deepEqual(freshSites({ 'owner-decision|a.js': 1 }, { 'owner-decision|a.js': 2 }), []);
+});
+
+test('no NEW person-hold sites in scripts/ beyond the 2026-12-15 baseline', () => {
+  assert.deepEqual(freshSites(collect(), loadBaseline()), []);
+});
