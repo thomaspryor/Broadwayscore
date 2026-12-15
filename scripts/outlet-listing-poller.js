@@ -169,10 +169,11 @@ const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported
 // BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
 const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
 const GUARDIAN_EXTRA_FEEDS = [
-  'https://www.theguardian.com/stage/theatre/rss',
-  'https://www.theguardian.com/stage/musicals/rss',
-  'https://www.theguardian.com/stage/off-broadway/rss',
-  { url: 'https://www.theguardian.com/us/culture/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER },
+  // noPaid: best-effort extra reads must never spend the paid-fetch chain (Guardian RSS answers plain fetches).
+  { url: 'https://www.theguardian.com/stage/theatre/rss', noPaid: true },
+  { url: 'https://www.theguardian.com/stage/musicals/rss', noPaid: true },
+  { url: 'https://www.theguardian.com/stage/off-broadway/rss', noPaid: true },
+  { url: 'https://www.theguardian.com/us/culture/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
 ];
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies

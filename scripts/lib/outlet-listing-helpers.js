@@ -570,7 +570,8 @@ function headlineCapitalizes(headline, word) {
 function titleFormsWithoutPossessive(title, norm) {
   const forms = [norm];
   const raw = String(title || '');
-  if (/\w['\u2019]s\b/.test(raw)) {
+  // Contractions ("It's", "Who's", "What's") are not possessives: stripping them would match ordinary prose.
+  if (/\w['\u2019]s\b/.test(raw) && !/\b(?:it|he|she|that|there|here|what|who|where|how|let|when|why)['\u2019]s\b/i.test(raw)) {
     const alt = hyphenSpaced(raw.replace(/(\w)['\u2019]s\b/g, '$1').replace(/[_/]+/g, ' '));
     if (alt && alt !== norm && alt.split(/\s+/).length >= 3) forms.push(alt);
   }
@@ -600,6 +601,7 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
   // itself must still appear in the headline or slug.
   const creditHay = `${combined} ${hyphenSpaced(String(creditText || ''))}`;
 
+  const slugHayForAlt = ` ${hyphenSpaced(String(urlSlug || '').replace(/[/_.]+/g, ' '))} `;
   const matches = [];
   // Matched on the show's venue alone (see namesShowVenue); checked after the loop.
   const venueOnly = new Set();
@@ -635,11 +637,13 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
     const hay = ` ${combined} `;
     let ok = false;
     // BRO-9419: "<Creator>'s <Title>" is written "Matthew Bourne Cinderella" in a Guardian slug; the possessive-free form counts too.
-    for (const form of titleFormsWithoutPossessive(show.title, norm)) {
-      let at = hay.indexOf(` ${form} `);
+    for (const [i, form] of titleFormsWithoutPossessive(show.title, norm).entries()) {
+      // The possessive-free form is read from the slug only: in prose "it a wonderful life" is not "It's a Wonderful Life".
+      const h = i === 0 ? hay : slugHayForAlt;
+      let at = h.indexOf(` ${form} `);
       while (at !== -1 && !ok) {
         ok = !(tokens[0] === 'and' && at > 0);
-        at = hay.indexOf(` ${form} `, at + 1);
+        at = h.indexOf(` ${form} `, at + 1);
       }
       if (ok) break;
     }

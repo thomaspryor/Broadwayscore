@@ -43,3 +43,17 @@ test('a plain Cinderella review still matches the plain show', () => {
   const ids = findMatchingShows('Cinderella review: panto joy', '/stage/2026/dec/05/cinderella-review', pool, '', { publishDate: '2026-12-05' }).map((s) => s.id);
   assert.deepEqual(ids, ['cinderella-west-end-2026']);
 });
+
+test('contractions are not possessives: prose never matches "It\'s a Wonderful Life"', () => {
+  const wl = [show('its-a-wonderful-life-2026', "It's a Wonderful Life")];
+  assert.deepEqual(findMatchingShows('Why we call it a wonderful life', '/stage/2026/dec/05/call-it-a-wonderful-life', wl, '', { publishDate: '2026-12-05' }), []);
+});
+
+test('possessive-free form is slug-only: a headline alone does not match', () => {
+  const ids = findMatchingShows('Matthew Bourne Cinderella review', '/stage/2026/dec/11/dance-review', pool.slice(1), '', { publishDate: '2026-12-11' });
+  assert.deepEqual(ids, []);
+});
+
+test('extra guardian feeds never spend paid fetches', () => {
+  for (const e of poller.OUTLET_STRATEGY_CONFIG.guardian.extraUrls) assert.equal(e.noPaid, true);
+});
