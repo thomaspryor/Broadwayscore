@@ -17,15 +17,20 @@ test('flags HEAD~N against the repo root, not temp repos or opted-out lines', ()
   assert.equal(findShallowHistoryUses("git(dir, 'rev-parse', 'HEAD~1');").length, 0);
   assert.equal(findShallowHistoryUses("F.selectForTree(ROOT, 'HEAD', 'HEAD');").length, 0);
   assert.equal(findShallowHistoryUses("x(ROOT, 'HEAD~1'); // shallow-ok: expects the failure").length, 0);
+  assert.equal(findShallowHistoryUses("execSync('git diff HEAD~1', { cwd: ROOT });").length, 1);
+  assert.equal(findShallowHistoryUses("execSync(`git -C ${ROOT} diff HEAD^`);").length, 1);
+  assert.equal(findShallowHistoryUses("spawnSync('node', ['x.js', '--base=HEAD~1'], { cwd: root });").length, 1);
+  assert.equal(findShallowHistoryUses("  // base HEAD~1 vs root").length, 0);
+  assert.equal(findShallowHistoryUses("const ROOT_HEAD = 'HEAD'; // HEADLINE").length, 0);
 });
 
 test('no tracked test file diffs the real repo past HEAD (CI checkout is depth 1)', () => {
-  const ls = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', '--', 'scripts', 'tests', '.claude'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const ls = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', '--', 'scripts', 'tests', '.claude', 'src'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   assert.equal(ls.status, 0, ls.stderr);
-  const files = ls.stdout.split('\0').filter((f) => /\.test\.(?:mjs|cjs|js|ts)$/.test(f) && f !== 'scripts/lib/shallow-history-lint.test.mjs');
+  const files = ls.stdout.split('\0').filter((f) => /\.test\.(?:mjs|cjs|js|ts|tsx)$/.test(f) && f !== 'scripts/lib/shallow-history-lint.test.mjs');
   const hits = [];
   for (const f of files) {
-    let src; try { src = fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { continue; }
+    let src; try { src = fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { if (e.code === 'ENOENT') continue; throw e; } // deleted-but-tracked only
     for (const h of findShallowHistoryUses(src)) hits.push(`${f}:${h.line}: ${h.text}`);
   }
   assert.deepEqual(hits, [], 'use a temp git repo or HEAD...HEAD instead (or mark `shallow-ok: <reason>`)');
