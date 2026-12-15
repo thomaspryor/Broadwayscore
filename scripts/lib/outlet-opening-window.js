@@ -273,8 +273,8 @@ function windowRunOutlets({ windowShows, lateShows = [], allShows, allReviews, o
 // is full (paid fetches, collect dispatch), any later re-dispatch in that slot is free (--max-paid 0, collects only
 // when it filed a stub). Without this every hourly replacement was a full paid run with up to 3 aggressive collects.
 const FULL_RUN_SLOT_HOURS = 3;
-/** 'free' or 'full' for a window run. otherRunsInSlot: runs of this workflow created earlier in the current 3h UTC
- *  slot (null when the lookup failed: full, never miss the paid pass). Hand-dispatched runs keep their inputs (full). */
+/** 'free' or 'full' for a window run. otherRunsInSlot: earlier runs in the current 3h UTC slot that completed the
+ *  workflow's "Full paid pass" step (free ticks and failed runs excluded) (null when the lookup failed: full, never miss the paid pass). Hand-dispatched runs keep their inputs (full). */
 function windowRunMode({ schedule = '', redispatched = false, otherRunsInSlot = null } = {}) {
   if (/^\d+ \* \* \* \*$/.test(String(schedule || '').trim()) && !redispatched) return 'free';
   if (redispatched && Number.isFinite(otherRunsInSlot) && otherRunsInSlot > 0) return 'free';

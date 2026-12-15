@@ -67,3 +67,10 @@ test('the window workflow derives the poll mode from windowRunMode and gates col
   assert.match(y, /echo "mode=\$\{MODE\}" >> "\$GITHUB_OUTPUT"/);
   assert.match(y, /steps\.poll\.outputs\.mode != 'free' \|\| steps\.poll\.outputs\.new_stubs != '0'/);
 });
+
+test('the slot count only counts earlier runs that completed the Full paid pass step (free ticks do not)', async () => {
+  const fs = await import('node:fs');
+  const y = fs.readFileSync(new URL('../../.github/workflows/outlet-listing-poller-window.yml', import.meta.url), 'utf8');
+  assert.match(y, /- name: Full paid pass\n\s+if: success\(\) && steps\.poll\.outputs\.mode == 'full'/);
+  assert.match(y, /select\(\.name == "Full paid pass" and \.conclusion == "success"\)/);
+});

@@ -145,22 +145,34 @@ jobs:
           # full; later re-dispatches in the slot are free like the hourly tick (windowRunMode). A failed lookup = full.
           OTHER_RUNS=""
           if [ "${REDISPATCHED}" = "true" ]; then
+            # Count only earlier runs in this slot that completed the "Full paid pass" step (free ticks and failed runs do not count).
             SLOT_START=$(node -e "console.log(require('./scripts/lib/outlet-opening-window').fullRunSlotStart())")
-            OTHER_RUNS=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/outlet-listing-poller-window.yml/runs?created=%3E%3D${SLOT_START}&per_page=20" \
-              --jq "[.workflow_runs[] | select(.id < ${GITHUB_RUN_ID})] | length" 2>/dev/null || echo "")
-            case "$OTHER_RUNS" in ''|*[!0-9]*) OTHER_RUNS="";; esac
+            if IDS=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/outlet-listing-poller-window.yml/runs?created=%3E%3D${SLOT_START}&per_page=20" \
+              --jq ".workflow_runs[] | select(.id < ${GITHUB_RUN_ID}) | .id" 2>/dev/null); then
+              OTHER_RUNS=0
+              for RID in $IDS; do
+                N=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RID}/jobs" --jq '[.jobs[].steps[]? | select(.name == "Full paid pass" and .conclusion == "success")] | length' 2>/dev/null || echo "")
+                case "$N" in ''|*[!0-9]*) OTHER_RUNS=""; break;; esac
+                OTHER_RUNS=$((OTHER_RUNS + N))
+              done
+            fi
           fi
           MODE=$(EVENT_SCHEDULE="$EVENT_SCHEDULE" REDISPATCHED="$REDISPATCHED" OTHER_RUNS="$OTHER_RUNS" node -e "
             const ow = require('./scripts/lib/outlet-opening-window');
             const n = process.env.OTHER_RUNS === '' ? null : Number(process.env.OTHER_RUNS);
             console.log(ow.windowRunMode({ schedule: process.env.EVENT_SCHEDULE, redispatched: process.env.REDISPATCHED === 'true', otherRunsInSlot: n }));")
           echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
-          echo "Run mode: ${MODE} (schedule='${EVENT_SCHEDULE}', redispatched=${REDISPATCHED:-false}, earlier runs this slot=${OTHER_RUNS:-n/a})"
+          echo "Run mode: ${MODE} (schedule='${EVENT_SCHEDULE}', redispatched=${REDISPATCHED:-false}, earlier full runs this slot=${OTHER_RUNS:-n/a})"
           if [ "${MODE}" = "free" ]; then
             ARGS="--opening-window --max-paid 0"
           fi
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
           node scripts/outlet-listing-poller.js $ARGS
+
+      # BRO-8190: marker read by later re-dispatches in the same 3h slot (windowRunMode); runs only after a full poll succeeded.
+      - name: Full paid pass
+        if: success() && steps.poll.outputs.mode == 'full'
+        run: echo "full paid pass completed"
 
       - name: Push review-texts to private repo
         if: always() && github.event.inputs.dry_run != 'true'
