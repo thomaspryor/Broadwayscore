@@ -1,48 +1,13 @@
 {
-  "generatedAt": "2026-12-15T07:50:25.245Z",
+  "generatedAt": "2026-12-15T08:41:37.167Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 382,
-  "clean": 380,
-  "defective": 2,
-  "byType": {
-    "score-drift": 2
-  },
-  "shows": [
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "openingDate": "2026-12-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 56.21 vs local 56.33 (Δ0.12)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 12,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-15T07:50:19.997Z"
-    },
-    {
-      "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
-      "title": "Robin Hood and the Merry Mandem",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 82.89 vs local 81.78 (Δ1.11)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 10,
-      "deployedCount": 10,
-      "firstDefectAt": "2026-12-15T07:50:19.997Z"
-    }
-  ],
+  "clean": 382,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

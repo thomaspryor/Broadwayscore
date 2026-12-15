@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:50:49.255Z",
+  "generatedAt": "2026-12-15T08:41:55.803Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -109,6 +109,14 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -121,19 +129,10 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1148,
-  "matchedGaps": 4,
+  "itemsScanned": 1144,
+  "matchedGaps": 2,
   "possibleGaps": 2,
   "gaps": [
-    {
-      "showId": "monument-west-end-2026",
-      "title": "Monument",
-      "level": "matched",
-      "outletId": "north-west-end",
-      "url": "https://northwestend.com/monument-jerwood-theatre-upstairs-royal-court-theatre/",
-      "headline": "Monument – Jerwood Theatre Upstairs, Royal Court Theatre",
-      "publishDate": "2026-12-14"
-    },
     {
       "showId": "one-day-the-musical-west-end-2026",
       "title": "One Day – The Musical",
@@ -151,15 +150,6 @@
       "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
       "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
       "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "level": "matched",
-      "outletId": "theupcoming",
-      "url": "https://www.theupcoming.co.uk/2026/12/11/the-rise-and-fall-of-little-voice-at-the-national-theatre-theatre-review/",
-      "headline": "The Rise and Fall of Little Voice at the National Theatre | Theatre review",
-      "publishDate": "2026-12-11"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-regional-2026",
