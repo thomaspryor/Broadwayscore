@@ -484,6 +484,10 @@ async function phaseB(unknownCritics) {
 
     // Strategy 2: fetch the page (Bright Data → ScrapingBee → Playwright).
     if (skipHttp) { counts.skippedHttp++; continue; }
+    // BRO-9413: stamp before fetching. One blocked page can take minutes across the provider
+    // chain, and the opening-night poller kills this script at 90s; without this the file was
+    // never stamped and every poll refetched it. The real result overwrites the stamp below.
+    stampAttempt(u, 'fetch-error');
     const result = await withSpendShow(u.dir, () => fetchHtml(u.url)); // BRO-8325: u.dir is the show id
     await new Promise(r => setTimeout(r, 1000));
     if (!result.html) {

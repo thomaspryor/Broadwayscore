@@ -97,6 +97,20 @@ test('summarizeChanges: added, named, dated, recovered text, cleared flag, resol
   assert.deepEqual(chk.snapshotShow(dir, 'no-such-show').size, 0, 'missing dirs are empty, not fatal');
 });
 
+test('summarizeChanges: a file renamed by naming its critic is a name fix, not an added review (BRO-9413)', () => {
+  const id = 'one-day-the-musical-west-end-2026';
+  const dir = makeReviewTexts({
+    [`${id}/financialtimes--unknown.json`]: rec({ outlet: 'Financial Times', outletId: 'financialtimes', criticName: 'Unknown', url: 'https://www.ft.com/content/b873?syn=1' }),
+  });
+  const before = chk.snapshotShow(dir, id);
+  fs.renameSync(path.join(dir, id, 'financialtimes--unknown.json'), path.join(dir, id, 'financialtimes--sarah-hemming.json'));
+  fs.writeFileSync(path.join(dir, id, 'financialtimes--sarah-hemming.json'), JSON.stringify(rec({ outlet: 'Financial Times', outletId: 'financialtimes', criticName: 'Sarah Hemming', url: 'https://www.ft.com/content/b873?syn=1' })));
+  const s = chk.summarizeChanges(before, chk.snapshotShow(dir, id));
+  assert.deepEqual(s.added, []);
+  assert.deepEqual(s.named.map(x => `${x.outlet}:${x.to}`), ['Financial Times:Sarah Hemming']);
+  assert.equal(s.needsScoring, false, 'a name fix does not move the score');
+});
+
 // ── census gaps ──────────────────────────────────────────────────────────────
 
 test('censusFromAudit + explainGaps give the owner a reason per missing review', () => {

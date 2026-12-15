@@ -560,20 +560,24 @@ what he changed):
   and Reddit)." Use the names in audienceSources. With no grade, say why in
   human terms: "No audience grade yet, since hardly any users have reviewed it
   on any of the sites."
-- Quotes carry the post. Two or three short ones, each introduced plainly
+- Quotes carry the post. Two short ones (three only if each is a few words), each introduced plainly
   ("Laura Collins-Hughes at the NYT called it ...", "Meanwhile Sara Holdren at
   Vulture wrote ..."). Cut the analyst sentences around them: no "The
   interesting part is how the critics split", no "The fans loved X. The
   skeptics found Y." summary paragraph, no "Critics are split on ..., and it
   mostly comes down to style."
-- Tom's own reaction is short and casual, even blunt: "Which I GET." He ends
-  with where he stands personally, then (optionally) one question to the sub.
+- Tom's own reaction is short and casual, even blunt, in FRESH words that fit
+  this show. The example posts below show the shape only: never reuse their
+  lines ("Which I GET", "desperate to", "remain undecided", "Meanwhile X at Y",
+  "So it sounds like"). Tom posts these often and a repeated catchphrase reads
+  as a bot (owner, Dec 2026). He ends with where he stands personally, then
+  (optionally) one question to the sub.
   ownerStance tells you what is true:
     seen        -> he can mention he saw it (no opinion beyond OWNER HISTORY rating)
     has-tickets -> he's going soon
     not-seen    -> "I haven't seen this one yet" style, plus a feeling about
-                   whether he wants to go ("So I remain undecided on going to
-                   this one still." / "and am desperate to."). Pick the feeling
+                   whether he wants to go, in his own fresh words for this show
+                   (not lines from the examples below). Pick the feeling
                    that fits the reviews; Tom checks it before posting.
 - One question at most. He cut "Does the length feel earned, or do you start
   checking your watch?" and kept just "Anyone seen it?".
@@ -650,7 +654,8 @@ WHAT GOT HIM DOWNVOTED OR PILED ON:
 
 VOICE:
 - Warm, curious, a bit nerdy about the data, genuinely into theater.
-- Short paragraphs. 80-160 words in the body. Contractions. Casual, first
+- Short paragraphs. 60-110 words in the body (Tom found longer drafts too long
+  to use, Dec 2026). Contractions. Casual, first
   person, like someone who read all the reviews and is telling friends.
 - In r/TheWestEnd Tom is a friendly visitor from NYC; don't fake British idiom.
 - At most one "lol" or "haha". Emoji: none, or one at most.
@@ -731,11 +736,20 @@ Return JSON only, no prose around it:
   "why": "one sentence: the hook you chose and why it should land",
   "expectedPushback": "one sentence: the most likely snarky or critical comment",
   "suggestedReply": "a short, friendly reply Tom could give to that comment, in Tom's voice",
-  "personalLines": ["2 or 3 alternative closing lines in Tom's voice for where he stands (e.g. 'Still undecided on this one.', 'Now I'm desperate to see it.', 'Not sure this one's for me.'), so he can swap the body's closer. Must fit ownerStance; never claim he saw it unless it is 'seen'."]
+  "personalLines": ["2 or 3 alternative closing lines in Tom's voice for where he stands (each worded fresh for this show; never a line from the example posts), so he can swap the body's closer. Must fit ownerStance; never claim he saw it unless it is 'seen'."]
 }`;
 }
 
 // ── Lint ──────────────────────────────────────────────────────────────────────
+
+// Body word cap (owner Dec 2026: 140-180 word drafts were too long to use; the prompt asks 60-110).
+const MAX_BODY_WORDS = 130;
+// Lines lifted from Tom's own example posts in the prompt. The model copied them into
+// nearly every draft, so the same catchphrase repeated post after post (owner Dec 2026).
+const STOCK_PHRASES = [
+  /\bwhich i get\b/i, /\bdesperate to\b/i, /\bremain undecided\b/i,
+  /(^|[.!?]["”’')]*\s+)Meanwhile\b/m, /\bso it sounds like\b/i,
+];
 
 const BANNED = [
   /\bdelve\b/i, /\btapestry\b/i, /\brobust\b/i, /\blandscape of\b/i, /\bmoreover\b/i,
@@ -928,6 +942,30 @@ function claimProblems(draft, facts) {
     }
   }
   return out;
+}
+
+/**
+ * BRO-9413: voice checks for a NEW model draft only (the retry loop in
+ * draft-reddit-opening-posts.js). Not part of lintDraft, which also re-checks
+ * stored drafts and the template fallback: applying these there would redraft
+ * and re-email every old draft once. Quoted critic lines are left out, since a
+ * real quote may say "desperate to".
+ */
+function voiceProblems(draft) {
+  const problems = [];
+  const words = String(draft.body || '').split(/\s+/).filter(Boolean).length;
+  if (words > MAX_BODY_WORDS) problems.push(`body too long (${words} words, keep it under ${MAX_BODY_WORDS})`);
+  const unquote = t => {
+    let out = String(t || '');
+    for (const q of quotedSpans(out)) out = out.split(q.text).join(' ');
+    return out;
+  };
+  const texts = [draft.title, draft.body, draft.suggestedReply, ...(draft.personalLines || [])].map(unquote);
+  for (const re of STOCK_PHRASES) {
+    const m = texts.map(t => t.match(re)).find(Boolean);
+    if (m) problems.push(`stock phrase from the example posts, say it fresh: "${m[0].trim()}"`);
+  }
+  return problems;
 }
 
 function lintDraft(raw, facts) {
@@ -1186,6 +1224,8 @@ module.exports = {
   buildUserPrompt,
   pickRecentExamples,
   lintDraft,
+  voiceProblems,
+  MAX_BODY_WORDS,
   stripDashes,
   quotedSpans,
   factProblems,

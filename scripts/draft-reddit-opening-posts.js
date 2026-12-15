@@ -146,6 +146,7 @@ async function writeDraft(facts, examples = []) {
   let problems = [];
   let user = lib.buildUserPrompt(facts, examples);
   // Three tries: each retry is told what the last one got wrong.
+  let lastVoiced = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     // Last try goes to the other provider when available, so one model's bad
     // day still yields a voiced draft instead of the template.
@@ -153,8 +154,12 @@ async function writeDraft(facts, examples = []) {
     try {
       const { model, text, stopReason } = await (useOpenAI ? callOpenAI : call)(lib.STYLE_GUIDE, user);
       const res = lib.lintDraft(parseJsonBlock(text, stopReason), facts);
-      if (res.ok) return { draft: res.draft, source: model, problems: [] };
-      problems = res.problems;
+      // BRO-9413: length and stock-phrase checks apply to new drafts only; the last try keeps a
+      // the last voiced draft that only fails them rather than falling back to the template.
+      const voice = res.ok ? lib.voiceProblems(res.draft) : [];
+      if (res.ok && !voice.length) return { draft: res.draft, source: model, problems: [] };
+      if (res.ok) lastVoiced = { draft: res.draft, source: model, problems: [] };
+      problems = res.ok ? voice : res.problems;
       user = `${lib.buildUserPrompt(facts, examples)}\n\nYour previous draft had these problems, fix them: ${problems.join('; ')}`;
     } catch (e) {
       problems = [`llm error: ${e.message}`];
@@ -162,6 +167,7 @@ async function writeDraft(facts, examples = []) {
     }
     console.log(`  attempt ${attempt}${useOpenAI ? ' (OpenAI)' : ''}: ${problems.join('; ').slice(0, 300)}`);
   }
+  if (lastVoiced) return lastVoiced;
   return { draft: lib.templateDraft(facts), source: 'template', problems };
 }
 

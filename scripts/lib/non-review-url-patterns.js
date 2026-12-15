@@ -336,6 +336,11 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   { host: /(^|\.)ticketx\.com$/, reason: 'ticketing-reseller' },
   { host: /(^|\.)viptickets\.com$/, reason: 'ticketing-reseller' },
   { host: /(^|\.)ticketwarehouse\.com$/, reason: 'ticketing-reseller' },
+  // BRO-9413: One Day (West End) listed seven usefanpath.com event pages and a
+  // stereoboard.com ticket page as "still not counted" reviews in the owner's
+  // Reddit draft email. Neither has ever held a review (0 of 56,980 reviews.json urls).
+  { host: /(^|\.)usefanpath\.com$/, reason: 'ticketing-reseller' },
+  { host: /(^|\.)stereoboard\.com$/, path: /-tickets\/?$/i, reason: 'ticketing-reseller' },
   // Page Six celebrity gossip ("...join forces to produce ... Midnight to rave
   // reviews", BRO-5134): a press-release rewrite, never a critic review.
   { host: /(^|\.)pagesix\.com$/, path: /^\/\d{4}\/\d\d\/\d\d\/celebrity-news\//, reason: 'celebrity-news' },

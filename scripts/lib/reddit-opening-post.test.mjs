@@ -65,6 +65,22 @@ test('lintDraft fixes dashes, adds the link, and refuses wrong facts', () => {
   assert.ok(lib.lintDraft({ title: '36/100', body: 'Anyone seen it? The reviews are mixed.' }, f).ok, 'a real question to the sub is fine');
 });
 
+test('voiceProblems flags stock lines from the example posts and overlong bodies, outside quotes (BRO-9413)', () => {
+  for (const body of ['A few found it thin, which I GET. Anyone been?', "I haven't seen it, and am desperate to.", 'So I remain undecided on this one.', 'Good night. Meanwhile the Times was cooler.', 'So it sounds like a fun one.']) {
+    assert.ok(lib.voiceProblems({ title: '36/100', body }).some(p => /stock phrase/.test(p)), body);
+  }
+  assert.ok(lib.voiceProblems({ title: '36/100', body: 'ok', personalLines: ['Now desperate to see it.'] }).length, 'stock line in a personal line');
+  assert.ok(lib.voiceProblems({ title: '36/100', body: 'The Times called it "thin." Meanwhile Vulture loved it.' }).some(p => /stock phrase/.test(p)), 'Meanwhile right after a quote');
+  assert.deepEqual(lib.voiceProblems({ title: '36/100', body: 'Critics found the book thin, and I see why. Anyone been?' }), [], 'fresh wording passes');
+  assert.deepEqual(lib.voiceProblems({ title: '36/100', body: 'The Times wrote "I was desperate to leave by the interval." Anyone been?' }), [], 'a real quote may say it');
+  const long = Array.from({ length: lib.MAX_BODY_WORDS + 10 }, () => 'word').join(' ');
+  assert.ok(lib.voiceProblems({ title: '36/100', body: long }).some(p => /too long/.test(p)));
+  // Stored drafts and the template fallback are re-checked by lintDraft, which must not gain these rules
+  // (it would redraft and re-email every old draft once).
+  const f = lib.buildFacts(show, slim(), []);
+  assert.ok(lib.lintDraft({ title: '36/100', body: 'A few found it thin, which I GET. Anyone been?' }, f).ok);
+});
+
 test('templateDraft always passes its own lint', () => {
   const f = lib.buildFacts(show, slim({ cs: 87.2 }), []);
   const t = lib.templateDraft(f);

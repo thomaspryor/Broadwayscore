@@ -689,6 +689,19 @@ jobs:
                 echo "  🔥 $SHOW_ID (press night) has $((HOT_AFTER - HOT_BEFORE)) new review file(s)"
               fi
             fi
+            # BRO-9413: name the critics of reviews this poll found without one. The only
+            # regular byline pass was enrich-reviews.yml's 6-hourly cron, which GitHub ran once
+            # on 2026-12-15 (07:53, before One Day's FT and The i landed at 08:15/08:23), so they
+            # stayed "Unknown" until the Reddit pre-send check named them and its email called
+            # them "missing reviews". Runs AFTER HOT_AFTER: naming renames outlet--unknown.json
+            # to outlet--<critic>.json, an untracked file that must not count as a new
+            # first-wave review. Stored-text names cost no fetch and go first; a file tried
+            # once is not refetched for 14 days, so repeat polls do not respend.
+            if [[ ",$WINDOW_SHOWS," == *",$SHOW_ID,"* ]]; then
+              # lint-allow-swallow: best-effort; enrich-reviews.yml's critic pass is the backstop.
+              BD_OPENING_NIGHT=1 timeout 90 node scripts/backfill-unknown-critics.js --critics-only --show="$SHOW_ID" --limit=6 --time-budget-min=1 || echo "::warning::press-night critic naming for $SHOW_ID failed or timed out"
+              if [ -n "$(cd data/review-texts && git status --porcelain -- "$SHOW_ID")" ]; then ANY_NEW=true; fi
+            fi
             LAST_POLL[$SHOW_ID]=$SECONDS
           }
 
