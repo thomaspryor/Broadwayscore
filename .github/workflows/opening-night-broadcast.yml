@@ -208,6 +208,17 @@ jobs:
             }
           ")
 
+          # BRO-9409: an opening date filled in after the window (One Day,
+          # opened 2026-12-11, dated 2026-12-15 from its reviews) was never
+          # drafted. Add never-drafted, ready shows opened within the late
+          # window that no sent West End roundup covered. They are past their
+          # draft deadline, so the deadline override drafts them on the first
+          # run (a breached late show must not hold fresh openings' drafts).
+          LATE=$(node scripts/find-late-dated-openings.js --lookback="$LOOKBACK" || true)
+          if [ -n "$LATE" ]; then
+            SHOWS=$(printf '%s,%s' "$SHOWS" "$LATE" | tr ',' '\n' | grep -v '^$' | sort -u | paste -sd, -)
+          fi
+
           if [ -z "$SHOWS" ]; then
             echo "No recently opened shows found"
             echo "has_shows=false" >> $GITHUB_OUTPUT
