@@ -9,6 +9,7 @@
  * Pure: no fetching here.
  */
 const { foldDiacritics } = require('./title-match');
+const { decodeHtmlEntities } = require('./text-cleaning');
 
 const key = (v) => foldDiacritics(String(v || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -16,16 +17,18 @@ const isSecHost = (host) => host === 'sec.gov' || String(host || '').endsWith('.
 
 /** Visible text of the page, with the raw XML amount tags kept as words (same rule as commercial-source-verify). */
 function plainText(page) {
-  return String(page || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+  const text = String(page || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
+    // Entities decoded (BRO-9171): "Can&#8217;t Make This Stuff Up, LLC" must read as the company's name.
+    .replace(/<[^>]+>/g, ' ');
+  return decodeHtmlEntities(text).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /** The issuer's name: the raw XML's <entityName>/<issuerName>, else the rendered page's "Name of Issuer" field. */
 function secIssuer(page) {
   const raw = String(page || '');
   const tag = raw.match(/<(?:entityName|issuerName)>\s*([^<]{2,120}?)\s*</i);
-  if (tag) return tag[1].replace(/&amp;/gi, '&').trim();
+  if (tag) return decodeHtmlEntities(tag[1]).trim();
   const m = plainText(raw).match(/Name of Issuer\s+(.{3,100}?)\s+(?:Jurisdiction|Street Address|Previous Name)/);
   return m ? m[1].trim() : null;
 }
@@ -169,15 +172,71 @@ function isLinkPageHost(host) {
  * coreIsDistinctive) and a full title form within 300 characters of each other. Equity audition notices
  * ("WANTED - Make Way Broadway LLC") and producer announcements do this. Pure page evidence, no model.
  */
+// The show's own website names itself in its <title> or og:site_name ("The Amish Project | Official Broadway Site").
+// The fixed "official Broadway site" wording, not a bare "official" (resellers title pages "Official Tickets"), and
+// not a tour, West End or UK site of the same title (BRO-9171 review).
+const OFFICIAL_SITE = /\bofficial broadway (?:site|website)\b/i;
+const OTHER_PRODUCTION = /\b(?:tour|touring|west end|london|uk|australia|las vegas)\b/i;
+function officialSiteTitles(page) {
+  const raw = String(page || '');
+  const bodyAt = raw.search(/<body\b/i);
+  const head = bodyAt >= 0 ? raw.slice(0, bodyAt) : raw;
+  const out = [];
+  const t = head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  if (t) out.push(t[1]);
+  for (const m of head.matchAll(/<meta\b[^>]*>/gi)) {
+    if (!/(?:property|name)\s*=\s*["']og:(?:site_name|title)["']/i.test(m[0])) continue;
+    const c = m[0].match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (c) out.push(c[1] !== undefined ? c[1] : c[2]);
+  }
+  return out.map((v) => decodeHtmlEntities(v).replace(/\s+/g, ' ').trim());
+}
+// Legal wording that names the company running or producing the show, in the same sentence and before the name:
+// "© 2026 Can't Make This Stuff Up, LLC", "SpotCo o/b/o Queen Oberon Limited Liability Company", "the Broadway
+// production produced by Million Dollar Hot Dog Limited Liability Company". Not "LLC": the name itself carries it.
+const LEGAL_BEFORE = /(?:©|\(c\)|\bcopyright\b|\bo\/b\/o\b|\bon behalf of\b|\bproduced by\b|\boperated by\b|\bpresented by\b)/gi;
+// At most this many characters of words between the legal wording and the company ("© 2026 " is 4).
+const LEGAL_GAP = 32;
+
+/** The page's visible text as sentences that never run across a block (footer list items, paragraphs, cells). */
+function legalSentences(page) {
+  const blocks = String(page || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/?(?:p|li|ul|ol|div|br|hr|td|th|tr|table|h[1-6]|footer|header|section|article|nav|aside|dd|dt|dl|blockquote|address|form|option)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ');
+  return decodeHtmlEntities(blocks).replace(/\u00a0/g, ' ').split('\n')
+    .flatMap((line) => line.replace(/\s+/g, ' ').trim().split(/[.;|•]\s+|\s[-–—]\s/))
+    .filter(Boolean);
+}
+
 function pageLinksIssuerToShow(page, issuer, titleForms) {
   const core = issuerCore(issuer);
   if (!coreIsDistinctive(core)) return false;
-  const text = ` ${key(plainText(page))} `;
+  const plain = plainText(page);
+  const text = ` ${key(plain)} `;
   const forms = (titleForms || []).map(key).filter(Boolean);
   if (!forms.length) return false;
-  for (const m of text.matchAll(new RegExp(` ${core.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} `, 'g'))) {
+  const coreRe = () => new RegExp(` ${core.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} `, 'g');
+  for (const m of text.matchAll(coreRe())) {
     const around = ` ${text.slice(Math.max(0, m.index - 300), m.index + core.length + 300)} `;
     if (forms.some((f) => around.includes(` ${f} `))) return true;
+  }
+  // The show's official site names the company in its legal text, far from the title (footer copyright line, terms,
+  // cookie notice). Only the full title counts in the site's <title> (a short form may be another work), the company
+  // must follow legal wording in the same sentence, and a different company's line next to it does not count.
+  const full = forms[0];
+  const titles = officialSiteTitles(page);
+  // Any tour, West End or other-production title on the page (a tour page keeps the site-wide og:site_name) rules it out.
+  if (titles.some((v) => OTHER_PRODUCTION.test(v))) return false;
+  if (!titles.some((v) => OFFICIAL_SITE.test(v) && ` ${key(v)} `.includes(` ${full} `))) return false;
+  for (const sentence of legalSentences(page)) {
+    const at = ` ${key(sentence)} `.search(coreRe());
+    if (at < 0) continue;
+    // The legal wording nearest before the company's name, within LEGAL_GAP characters of words.
+    for (const m of sentence.matchAll(LEGAL_BEFORE)) {
+      const gap = at - key(sentence.slice(0, m.index + m[0].length)).length;
+      if (gap >= 0 && gap <= LEGAL_GAP + 1) return true;
+    }
   }
   return false;
 }

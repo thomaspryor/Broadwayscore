@@ -33,7 +33,18 @@ const topicKeyById = Object.fromEntries(TOPIC_KEYS.map((k) => [EMAIL_TOPICS[k].i
  * @param {{contact: object|null, topics: Array<{id, subscription}>, segmentIds: string[]}} raw
  */
 function buildState({ contact, topics = [], segmentIds = [] }) {
-  if (!contact) return { exists: false, unsubscribed: false, pausedUntil: null, pausedTopics: null, lists: [] };
+  if (!contact) {
+    // Not a Resend contact yet, e.g. an account holder who only gets show updates
+    // (BRO-9347). They still get every `always` list, so the page must offer its
+    // switches; the first change creates the contact (change() in email-prefs-server).
+    const lists = LISTS.filter((l) => l.always || l.joinable).map((l) => ({
+      key: l.key,
+      member: Boolean(l.always),
+      joinable: Boolean(l.joinable),
+      topics: l.topics.map((k) => ({ key: k, on: true })),
+    }));
+    return { exists: false, unsubscribed: false, pausedUntil: null, pausedTopics: null, lists };
+  }
   const segs = new Set(segmentIds);
   const on = {};
   for (const k of TOPIC_KEYS) on[k] = true; // opt_in topics: subscribed unless opted out
@@ -137,6 +148,9 @@ function planChange(state, action, now = Date.now()) {
     case 'unsubscribe_all':
       endPause();
       out.unsubscribed = true;
+      // Per-person emails (show updates) are transactional sends scoped by topic, so
+      // opt those topics out too instead of relying on the global flag reaching them (BRO-9315).
+      for (const l of LISTS) if (l.always) for (const k of l.topics) if (member.has(k)) out.topics[k] = false;
       // Also stamp the Profitability sign-up, so a pending money welcome email never goes out.
       if (member.has('money')) out.money = 'stamp';
       return out;
@@ -321,6 +335,11 @@ function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 40
     return false;
   }
 
+  /** Create a bare contact (no segment, so no broadcast list) so a choice has somewhere to live. */
+  async function createContact(email) {
+    return req('POST', '/contacts', { email: normalizeEmail(email) });
+  }
+
   async function setToken(email, token) {
     return req('PATCH', `/contacts/${encodeURIComponent(normalizeEmail(email))}`, { properties: { [TOKEN_PROPERTY]: token } });
   }
@@ -339,7 +358,7 @@ function createPrefsClient({ apiKey, fetchImpl = fetch, gapMs = 0, settleMs = 40
     throw new Error('email-prefs: contact list exceeded page cap');
   }
 
-  return { req, readState, apply, setToken, listContacts };
+  return { req, readState, apply, createContact, setToken, listContacts };
 }
 
 /** user@example.com -> us•••@example.com (what the page prints). */

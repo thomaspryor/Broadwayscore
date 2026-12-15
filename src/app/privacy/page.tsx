@@ -28,7 +28,7 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="text-center mb-10">
         <h1 className="text-4xl sm:text-5xl font-extrabold text-white">Privacy Policy</h1>
-        <p className="text-gray-400 mt-3">Last updated: December 13, 2026</p>
+        <p className="text-gray-400 mt-3">Last updated: December 14, 2026</p>
       </div>
 
       <div className="card p-6 sm:p-8 space-y-6">
@@ -156,9 +156,12 @@ export default function PrivacyPage() {
             or Switzerland. To decide, we check which country your connection comes from (never your precise
             location) and remember only the yes/no answer in a cookie for a day. Signed-in members don&apos;t see
             ads. In California and some other US states, personalized ads can count as &ldquo;sharing&rdquo;
-            personal information. You can opt out with the &ldquo;Do Not Sell or Share&rdquo; link shown on pages
-            with ads, and if your browser sends a Global Privacy Control signal, we ask Google for
-            non-personalized ads only. Learn more about{' '}
+            personal information, and you have the right to opt out of that. We process the Global Privacy
+            Control (GPC) opt-out signal in a frictionless manner: if your browser sends it, we ask Google for
+            non-personalized ads only, with no pop-up and no other change to the site. To send the signal, use a
+            browser that has it built in (such as Firefox, Brave or DuckDuckGo) or a privacy extension that
+            adds it. Another way to opt out: sign in to a free account, because signed-in members don&apos;t
+            see ads at all. Learn more about{' '}
             <a
               href="https://policies.google.com/technologies/partner-sites"
               target="_blank"

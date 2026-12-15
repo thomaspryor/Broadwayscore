@@ -2650,6 +2650,7 @@ function recordUrlMismatch(requestedUrl, actualUrl, source, hostname) {
 }
 
 module.exports = {
+  URL_MISMATCH_AUDIT_PATH,
   effectiveDomainSkips,
   isTransparentTargetStatus,
   fetchPage,

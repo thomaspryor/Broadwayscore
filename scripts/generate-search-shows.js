@@ -111,6 +111,9 @@ const searchShows = visibleShows.map(show => {
   // entry with a 2025 date must not match a production that closed in 2006
   // (my-shows import mismatches, 2026-07-14).
   if (show.openingDate) entry.od = show.openingDate;
+  // No opening date yet (announced/upcoming): the first preview is the next
+  // real date, so search can still print a year beside the title.
+  else if (show.previewsStartDate) entry.pd = show.previewsStartDate;
   if (show.closingDate) entry.cd = show.closingDate;
   // Revival flag so search results can tell productions of one title apart
   // (reader feedback BRO-9287: theater name alone was the only clue).
@@ -150,6 +153,7 @@ const archive = shows
     if (year) entry.year = year;
     // Opening date (not the ID-suffix year) is what HeaderSearch prints beside the title.
     if (show.openingDate) entry.od = show.openingDate;
+    else if (show.previewsStartDate) entry.pd = show.previewsStartDate;
     if (isRevivalShow(show)) entry.rv = true;
     return entry;
   });

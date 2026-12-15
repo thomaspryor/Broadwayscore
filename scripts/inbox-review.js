@@ -57,9 +57,11 @@ async function gget(token, url) {
   }
 }
 
-// Decode shared with the newsletter reader (plain text first, else its htmlToText).
+// Decode shared with the newsletter reader. Plain text first; HTML-only messages (Gmail drafts, most of
+// our sends) keep their line breaks, since the newsletter reader's htmlToText flattens them to one line
+// and that hid signatures and made every email look like a wall of prose (dry run, Dec 14).
 const { normalizeGmailMessage } = require('./read-theater-newsletters');
-const bodyOf = (m) => normalizeGmailMessage(m).text;
+const bodyOf = (m) => { const n = normalizeGmailMessage(m); return n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text; };
 
 const header = (m, name) => {
   const h = ((m.payload && m.payload.headers) || []).find((x) => x.name.toLowerCase() === name.toLowerCase());

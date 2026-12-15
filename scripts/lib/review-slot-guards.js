@@ -264,12 +264,12 @@ function urlOwnedByOtherShow({ reviewTextsDir, folder, url, publishDate, detect,
 }
 
 // BRO-8209: a Talkin' Broadway Off Broadway review page is one review per dated url
-// (/page/ob/MM_DD_YY.html; a second review the same day is MM_DD_YYa/b/c.html, see
+// (/page/ob/MM_DD_YY.html; a second review the same day is MM_DD_YYa/b/c/d.html (any letter is accepted here), see
 // tb-direct-url buildTbObCandidateUrls). Two shows' reviews stored at the same dated url
 // mean one of them points at the other's page. The url has no show slug, so
 // detectCrossShowUrlMismatch cannot see it. Falls for Jodie's Michael Dale review sat on
 // The Hairy Ape's page 10_05_26.html while TB's own index lists it at 10_05_26b.html.
-const TB_DATED_PAGE_RE = /^https?:\/\/(?:www\.)?talkinbroadway\.com\/page\/ob\/(\d{1,2})_(\d{2})_(\d{2})([a-c]?)\.html?$/i;
+const TB_DATED_PAGE_RE = /^https?:\/\/(?:www\.)?talkinbroadway\.com\/page\/ob\/(\d{1,2})_(\d{2})_(\d{2})([a-z]?)\.html?$/i;
 
 function tbDatedPage(url) {
   const m = TB_DATED_PAGE_RE.exec(String(url || '').trim());
@@ -308,7 +308,7 @@ function tbDatedPageHeldByOtherShow({ reviewTextsDir, folder, url, fs: fsImpl } 
   return null;
 }
 
-/** True when `next` is the same Talkin' Broadway dated page as `current` with a different a/b/c suffix. */
+/** True when `next` is the same Talkin' Broadway dated page as `current` with a different letter suffix (a, b, c, d...). */
 function isTbSameDaySuffixRepair(current, next) {
   const a = tbDatedPage(current);
   const b = tbDatedPage(next);

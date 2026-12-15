@@ -21,6 +21,7 @@
  * had already landed via the BWW-roundup pipeline by the time this ran —
  * left in ROUNDUP_ENTRIES so this test also pins that they don't regress.
  */
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

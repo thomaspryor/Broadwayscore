@@ -26,6 +26,24 @@ test('state: Broadway reader sees Broadway + show updates, can add West End and 
   assert.equal(prefs.buildState({ contact: null }).exists, false);
 });
 
+test('state: a reader who is not a contact still sees show updates and can switch them off (BRO-9347)', () => {
+  const s = prefs.buildState({ contact: null });
+  assert.equal(s.exists, false);
+  const keys = s.lists.map((l) => `${l.key}:${l.member ? 'member' : 'joinable'}`);
+  assert.deepEqual(keys, ['west-end:joinable', 'money:joinable', 'shows:member', 'account:member']);
+  assert.deepEqual(s.lists.find((l) => l.key === 'shows').topics, [{ key: 'show_updates', on: true }]);
+});
+
+test('client creates a bare contact with no segment (BRO-9347)', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => { calls.push({ url, init }); return new Response('{"object":"contact","id":"c9"}', { status: 200 }); };
+  const c = prefs.createPrefsClient({ apiKey: 'k', fetchImpl });
+  await c.createContact(' Reader@Example.com ');
+  assert.equal(calls[0].url, 'https://api.resend.com/contacts');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { email: 'reader@example.com' });
+});
+
 test('state: an opted-out topic reads off; fantasy shows only for players', () => {
   const s = state({ topics: optOut('bw_opening'), segs: [SEG.broadway, SEG.fantasy] });
   assert.equal(s.lists.find((l) => l.key === 'broadway').topics[1].on, false);
@@ -258,4 +276,31 @@ test('extending an old-form pause keeps Getting started from staying off', () =>
   assert.equal(back.topics.getting_started, true, 'and resume brings it back');
   assert.equal(back.topics.bw_weekly, true);
   assert.equal(back.topics.bw_opening, false);
+});
+
+// BRO-9315: show updates are transactional topic sends, so "unsubscribe from
+// everything" must switch that topic off as well, not rely on the global flag.
+test('unsubscribe from everything also opts out per-person topics (show updates)', () => {
+  const p = prefs.planChange(state(), { type: 'unsubscribe_all' });
+  assert.equal(p.unsubscribed, true);
+  assert.equal(p.topics.show_updates, false);
+  assert.equal(p.topics.bw_weekly, undefined, 'list topics keep their switches so "keep the roundup" restores cleanly');
+  const nc = prefs.planChange({ ...prefs.buildState({ contact: null }), exists: true }, { type: 'unsubscribe_all' });
+  assert.equal(nc.unsubscribed, true);
+  assert.equal(nc.topics.show_updates, false, 'a reader on no list is covered too');
+});
+
+test('siteKeyCheck: 200 ok, 401 mismatch, 503 no-site-key, anything else unreachable', async () => {
+  const key = 'k'.repeat(64);
+  const seen = [];
+  const at = (status) => async (url) => { seen.push(url); return new Response('{}', { status }); };
+  assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(200) }), 'ok');
+  assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(401) }), 'mismatch');
+  assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(503) }), 'no-site-key');
+  assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(502) }), 'unreachable');
+  assert.equal(await tok.siteKeyCheck(key, { fetchImpl: async () => { throw new Error('down'); } }), 'unreachable');
+  const u = new URL(seen[0]);
+  assert.equal(u.pathname, '/api/email-prefs');
+  assert.equal(u.searchParams.get('check'), '1');
+  assert.ok(tok.verifyToken(u.searchParams.get('e'), u.searchParams.get('t'), key).ok);
 });

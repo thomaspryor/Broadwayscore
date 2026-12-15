@@ -1,5 +1,6 @@
 'use client';
 
+import { searchResultYear } from '@/lib/search-year';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useShowSearch } from '@/hooks/useShowSearch';
@@ -14,6 +15,7 @@ interface SearchShow {
   status: string;
   venue?: string;
   od?: string;
+  pd?: string;
   images?: { thumbnail?: string };
   category?: string;
   /** 'opera' for operas only (search-shows.json, BRO-7313). */
@@ -61,7 +63,7 @@ function ShowInput({
       {showResults && results.length > 0 && (
         <div data-popover className="absolute z-[80] top-full mt-1 w-full sm:w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl max-h-72 overflow-y-auto">
           {results.map(show => {
-            const year = show.year || show.od?.slice(0, 4);
+            const year = searchResultYear(show);
             const market = searchPillMarket(show.category, show.type === 'opera');
             return (
               <button

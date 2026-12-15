@@ -1147,20 +1147,6 @@
     "queuedAt": "2026-12-15T00:01:06.143Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-15T00:40:04.807Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
     "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs) — already tracked at BRO-9348",
     "description": "This condition already has an open tracker (BRO-9348); not filing a duplicate. It will go quiet in the digest from here.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"every BWW hub in the review corpus has a HUB_REGIONS row or is topical\" in scripts/lib/bww-hub-city-corpus.test.mjs is red against the live corpus.\n\nBWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): delaware, ireland\n+ actual - expected\n\n+ [\n+   'delaware',\n+   'ireland'\n+ ]\n- []\n",
@@ -1293,5 +1279,132 @@
       }
     ],
     "queuedAt": "2026-12-15T00:41:50.426Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the review#b6cb755447",
+    "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
+    "description": "tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9353-deploy-freshness. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49422951958",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49422951958"
+      }
+    ],
+    "queuedAt": "2026-12-15T02:02:52.252Z"
+  },
+  {
+    "conditionKey": "bsc-runner:disk-pressure",
+    "title": "Dispatch refused — disk pressure (still open — BRO-4772)",
+    "description": "Still firing after 173 notifications since it was filed. Tracked at BRO-4772.\n\ndisk pressure (13.4GB free < 15GB dispatch floor) on this Mac — every launch would be refused; scripts/gc-merged-worktrees.sh frees space — watchdog is holding all redispatches until it clears",
+    "severity": "critical",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-4772",
+    "fields": [],
+    "queuedAt": "2026-12-15T01:07:00.725Z"
+  },
+  {
+    "conditionKey": "pending-unrecoverable:penelope-an-epic-new-musical-off-broadway-2026",
+    "title": "1 review(s) for penelope-an-epic-new-musical-off-broadway-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- link-mediaoutreach-meltwater-com--62861e5e.json (link-mediaoutreach-meltwater-com): fetch failed: All scraping methods failed http://link.mediaoutreach.meltwater.com/ls/click?upn=u001.u8JcNrbg5R2ViA8LhtDBq-2Bkq4XweI2Jjmb6dX3Uou5hvVyL55XrFKZTwPSaLxtQE9zqL6rBGP1syQWWgBDZhxo32-2FwtE-2BCE0ZFQ-2BADxG7cOTsdVI-2BqokKBlKfWjvQxfMG6RU5DOTI6qTeiUglVZlTFe4goEfHPEVewSe4GJTCkSkZ2znGDXmk2Ti9o1-2Fy942buVtLmAokq2by4wEr4fEp9mQblA83gSxo3IyQgF7p-2BwHFhXDRctBXY8wzja2EYMazFESqCrXLNI5FrKOSNQV4qX0WKQm5oy8thAIFSB3-2FNPmUZ4mGFA0Xqshy5Aqh0e5Js2-2FqQUldzx96f2i-2BjmLiFE-2Fo9s4xztL3gHGv8ddvArVJOkfhh5BJVhYoSNzIrvteVQ64U4VOqjXPwmQvTysrEgM7NI1Ztkrjs8ONtJ2E2TDTULNkCMWXSXBujf7-2Fuc-2FvrMp_9eAe64VGiig3WEWwnMxjaCIRHdcG16AQ9cSZgh7t8-2FoUl-2BXsbNTVxwK3oprcMX1xhr88ctxy5kKFZjp6BtKr96IcVT101hpM-2BhYGobbXTL-2BduYR3K-2F8iY6LY88hOmMbWtMTNmukfclDudfM9oyTPOTV7-2BHBzcaQSSSnLpk3pIOAgf-2FgNdiysGStTZT3WmUq7vBYGklo9GdVZvcAaldeOhSfmMTyrExrUlUpGV2Osf5KGo74UTLp62KMAk5E7otsGsdJgMHKU6GIU4W30-2Bfsgj458j0t-2FFSFwTydNAOgvKRkY-2BOpM9GWA2EZYxO7PMDV1e7LQOheqlpNZKn3Wjh3vP2g3gxTpbW0k7xE3UEG5CHutrx9uPT3T1edH-2BUfcVgnT",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T02:08:53.542Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T03:02:01.296Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can pro#6ea78b7856",
+    "title": "Test red on main: every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]",
+    "description": "scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9266-takes-budget. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49440815189",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49440815189"
+      }
+    ],
+    "queuedAt": "2026-12-15T02:57:58.207Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9316-welcome-series-2",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9316-welcome-series-2",
+    "description": "land.yml did not land land/bro-9316-welcome-series-2: the unit-tests-node gate went red at c9ebca78da. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49455552743",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9316-welcome-series-2"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "c9ebca78dae514a0be86eb4d0336a3b0697e77a5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49455552743"
+      }
+    ],
+    "queuedAt": "2026-12-15T03:48:05.099Z"
   }
 ]

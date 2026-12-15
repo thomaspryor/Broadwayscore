@@ -75,6 +75,48 @@ test('a filing outside the production window, or by an unnamed company, does not
   assert.equal(linked.linkedBy, 'link');
 });
 
+test("the show's official site links the company named in its legal text, far from the title (BRO-9171)", () => {
+  // Shapes of the real pages (Dec 2026): the copyright footer, a sweepstakes terms page, a cookie notice.
+  const filler = '<p>' + ' Tickets on sale now for the hit show.'.repeat(40) + '</p>';
+  const site = (title, body) => `<html><head><title>${title}</title></head><body><h1>Home</h1>${filler}${body}</body></html>`;
+  const celeb = showTitleForms('Celebrity Autobiography');
+  const footer = '<ul><li>&#169; 2026 Can&#8217;t Make This Stuff Up, LLC. All Rights Reserved.</li></ul>';
+  assert.equal(F.pageLinksIssuerToShow(site('Celebrity Autobiography | Official Broadway Site', footer), "Can't Make This Stuff Up LLC", celeb), true, 'footer copyright line, entities decoded');
+  const life = showTitleForms("It's a Wonderful Life: A Live Radio Play");
+  assert.equal(F.pageLinksIssuerToShow(site('It&#039;s a Wonderful Life: A Live Radio Play | Official Broadway Site', '<p>Sponsor, the Broadway production produced by Million Dollar Hot Dog Limited Liability Company located at 130 West 42nd Street.</p>'),
+    'Million Dollar Hot Dog Ltd Liability Co', life), true, 'terms page, entity-encoded <title>');
+  const amish = showTitleForms('The Amish Project');
+  const cookie = '<p>SpotCo o/b/o Queen Oberon Limited Liability Company uses cookies for three main purposes.</p>';
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', cookie), 'Queen Oberon Ltd Liability Co', amish), true, 'cookie notice');
+  // Not the show's official site: a reseller's "Official Tickets" title, no <title> at all, another show's site.
+  assert.equal(F.pageLinksIssuerToShow(site('Official Tickets | The Amish Project on Broadway', cookie), 'Queen Oberon Ltd Liability Co', amish), false, 'reseller title');
+  assert.equal(F.pageLinksIssuerToShow(`<html><body><h1>The Amish Project</h1>${filler}${cookie}</body></html>`, 'Queen Oberon Ltd Liability Co', amish), false, 'no <title>');
+  assert.equal(F.pageLinksIssuerToShow(site('The Heart | Official Broadway Site', cookie), 'Queen Oberon Ltd Liability Co', amish), false, "another show's site");
+  // On the official site, the company name must sit in legal text: prose, or a marker too far away, does not link.
+  assert.equal(F.pageLinksIssuerToShow(site('Celebrity Autobiography | Official Broadway Site', "<p>We couldn&#8217;t make this stuff up!</p>"), "Can't Make This Stuff Up LLC", celeb), false, 'tagline prose');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<p>All rights reserved.</p>' + ' word'.repeat(40) + '<p>Queen Oberon LLC</p>'), 'Queen Oberon Ltd Liability Co', amish), false, 'marker too far');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<p>Queen Oberon LLC</p>'), 'Queen Oberon Ltd Liability Co', amish), false, 'the company name alone is no legal text');
+  // Review findings: a short title form, a tour or West End site, another company's legal line, a marker after the name.
+  const beaches = showTitleForms('Beaches: The Musical');
+  assert.equal(F.pageLinksIssuerToShow(site('Beaches | Official Broadway Site', '<p>&#169; 2026 Bette Beach Productions LLC</p>'), 'Bette Beach Productions LLC', beaches), false, 'short form in <title>');
+  assert.equal(F.pageLinksIssuerToShow(site('Beaches: The Musical | Official Broadway Site', '<p>&#169; 2026 Bette Beach Productions LLC</p>'), 'Bette Beach Productions LLC', beaches), true, 'full title links');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project UK Tour | Official Broadway Site', cookie), 'Queen Oberon Ltd Liability Co', amish), false, 'tour site');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Site', cookie), 'Queen Oberon Ltd Liability Co', amish), false, 'not "Official Broadway Site"');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<p>&#169; 2026 The Shubert Organization. Advertising by Queen Oberon LLC</p>'), 'Queen Oberon Ltd Liability Co', amish), false, "another company's copyright line");
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<p>Queen Oberon LLC sponsors our copyright notice</p>'), 'Queen Oberon Ltd Liability Co', amish), false, 'marker after the name');
+  assert.equal(F.pageLinksIssuerToShow(`<html><head><meta property = 'og:site_name' content='The Amish Project | Official Broadway Site'></head><body>${filler}${cookie}</body></html>`, 'Queen Oberon Ltd Liability Co', amish), true, 'og:site_name, single quotes, spaces');
+  // Gemini review: footer items without full stops stay separate; a tour page keeping the site-wide og:site_name; a
+  // document starting at <body>; another company's legal line joined by a comma.
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<ul><li>&#169; 2026 Shubert</li><li>Queen Oberon LLC</li></ul>'), 'Queen Oberon Ltd Liability Co', amish), false, 'separate footer items');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<p>&#169; 2026 Shubert<br>Queen Oberon LLC</p>'), 'Queen Oberon Ltd Liability Co', amish), false, 'a <br> separates lines');
+  assert.equal(F.pageLinksIssuerToShow(`<html><head><title>The Amish Project UK Tour</title><meta property="og:site_name" content="The Amish Project | Official Broadway Site"></head><body>${filler}${cookie}</body></html>`, 'Queen Oberon Ltd Liability Co', amish), false, 'tour page with the site-wide og:site_name');
+  assert.equal(F.pageLinksIssuerToShow(`<body><h1>Fan page</h1><title>The Amish Project | Official Broadway Site</title>${filler}${cookie}</body>`, 'Queen Oberon Ltd Liability Co', amish), false, 'a page starting at <body> has no head');
+  assert.equal(F.pageLinksIssuerToShow(site('The Amish Project | Official Broadway Site', '<p>&#169; 2026 The Shubert Organization, advertising by Queen Oberon LLC</p>'), 'Queen Oberon Ltd Liability Co', amish), false, "another company's line joined by a comma");
+  assert.equal(F.pageLinksIssuerToShow(site('Celebrity Autobiography | Official Broadway Site', '<footer>Copyright &copy; 2026 Can&#8217;t Make This Stuff Up, LLC</footer>'), "Can't Make This Stuff Up LLC", celeb), true, 'Copyright (c) 2026 line');
+  // The raw XML issuer is decoded the same way as the rendered page.
+  assert.equal(F.secIssuer('<edgarSubmission><entityName>Can&#8217;t Make This Stuff Up LLC</entityName></edgarSubmission>'), 'Can\u2019t Make This Stuff Up LLC');
+});
+
 test('a code-named company is linked only by a page naming its distinctive name next to the show', () => {
   const forms = showTitleForms('Wanted');
   assert.equal(F.pageLinksIssuerToShow('<p>Equity audition: WANTED - Make Way Broadway LLC.</p>', 'Make Way Broadway Ltd Liability Co', forms), true);

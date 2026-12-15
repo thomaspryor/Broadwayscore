@@ -14,7 +14,7 @@
  * checkout in CI (push-core-data commits it; checkout-core-data copies it into
  * data/ for the build), or data/show-takes.json locally.
  *
- * Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--force] [--dry-run]
+ * Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--budget-min=16] [--force] [--dry-run]
  */
 'use strict';
 require('./lib/llm-usage-install'); // LLM spend meter: keep it first (BRO-5043)
@@ -36,12 +36,13 @@ const AUDIENCE_GROWTH = 0.15;
 const AUDIENCE_MAX_AGE_DAYS = 28;
 
 function parseArgs(argv) {
-  const o = { shows: null, max: 80, force: false, dryRun: false };
+  const o = { shows: null, max: 80, force: false, dryRun: false, budgetMin: 16 };
   for (const a of argv) {
     // Naming shows means "redo these now": a hand dispatch for one show should not be skipped as not due.
     if (a.startsWith('--shows=')) { o.shows = a.slice(8).split(',').filter(Boolean); o.force = true; }
     else if (a.startsWith('--max=')) o.max = parseInt(a.slice(6), 10);
     else if (a === '--force') o.force = true;
+    else if (a.startsWith('--budget-min=')) o.budgetMin = Number(a.slice(13)) || o.budgetMin;
     else if (a === '--dry-run') o.dryRun = true;
   }
   return o;
@@ -118,7 +119,7 @@ async function generate(kind, { title, good, items, names = [] }) {
 
 async function main() {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--force] [--dry-run]\nMakes loved / gripes / split lists for open shows (BRO-9266). Writes show-takes.json.');
+    console.log('Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--budget-min=16] [--force] [--dry-run]\nMakes loved / gripes / split lists for open shows (BRO-9266). Writes show-takes.json.');
     return;
   }
   const opts = parseArgs(process.argv.slice(2));
@@ -136,8 +137,13 @@ async function main() {
   if (!opts.shows) for (const id of Object.keys(out.shows)) if (!targets.find(s => s.id === id)) delete out.shows[id];
 
   let made = 0, failed = 0, lastSave = 0;
+  const startedAt = Date.now();
   for (const show of targets) {
     if (made >= opts.max) { console.log(`Reached --max=${opts.max}; the rest wait for the next run.`); break; }
+    // The CI step is killed at 20 min (timeout 1200), which loses lists since the last
+    // checkpoint and marks the job failed (Dec 15: the clarity pass made lists slower).
+    // Stop starting new shows once the budget is spent and save cleanly instead.
+    if ((Date.now() - startedAt) / 60000 >= opts.budgetMin) { console.log(`Time budget of ${opts.budgetMin} min spent; the rest wait for the next run.`); break; }
     const entry = out.shows[show.id] || {};
 
     const crit = criticItems(show.id, registry);

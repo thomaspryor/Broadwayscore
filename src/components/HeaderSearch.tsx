@@ -1,5 +1,6 @@
 'use client';
 
+import { searchResultYear } from '@/lib/search-year';
 import { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -35,15 +36,18 @@ interface Show {
   year?: string;
   /** Opening date (YYYY-MM-DD); its year is printed beside the title. */
   od?: string;
+  /** First preview date, sent only when there is no opening date yet. */
+  pd?: string;
   /** True for revivals (BRO-9287). */
   rv?: boolean;
 }
 
 /** Title with the opening year beside it, so productions of one title can be
  *  told apart at a glance (reader feedback, BRO-9287). The year never truncates.
- *  Only a real opening date counts: `year` can be guessed from the show ID. */
+ *  Only a real date counts (opening, else first preview): `year` can be
+ *  guessed from the show ID. */
 function ResultTitle({ show, className }: { show: Show; className: string }) {
-  const openingYear = show.od?.slice(0, 4);
+  const openingYear = searchResultYear(show);
   return (
     <div className={`${className} flex items-baseline gap-1.5 min-w-0`}>
       <span className="truncate">{show.title}</span>

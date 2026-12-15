@@ -235,3 +235,67 @@ test('matchGuardianResults: observer slot takes only The Observer publication (B
   assert.equal(lib.matchGuardianResults(s, [r('The Observer')]).length, 0); // default stays guardian
   assert.throws(() => lib.matchGuardianResults(s, [], 'times'));
 });
+
+test('Guardian search: punctuated titles become a plain phrase, and a declared first run gets its own window and venue (BRO-9311)', () => {
+  assert.equal(lib.guardianQueryTitle('2:22 A Ghost Story'), '2 22 A Ghost Story');
+  assert.equal(lib.guardianQueryTitle('Heathers: The Musical'), 'Heathers The Musical');
+  assert.equal(lib.guardianQueryTitle('[title of show]'), 'title of show');
+  assert.equal(lib.guardianQueryTitle('Una Lucha Contra / A Fight Against'), 'Una Lucha Contra A Fight Against');
+  assert.equal(lib.guardianQueryTitle("Abigail's Party"), "Abigail's Party");
+  assert.equal(lib.guardianQueryTitle('Les Misérables'), 'Les Misérables');
+  const s = show({ title: 'Chariots of Fire', openingDate: '2012-07-03', venue: 'Gielgud Theatre',
+    priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-25', venue: 'Hampstead Theatre' }] });
+  const w = lib.guardianWindows(s);
+  assert.equal(w.length, 2);
+  assert.ok(w[1].hi < w[0].lo, 'the first-run window stops before the West End window');
+  const r = { webUrl: 'https://www.theguardian.com/stage/2012/may/22/chariots-of-fire-review', webTitle: 'Chariots of Fire – review',
+    webPublicationDate: '2012-05-22T20:00:00Z', fields: { headline: 'Chariots of Fire – review', publication: 'The Guardian', standfirst: 'Hampstead Theatre, London' }, tags: [{ id: 'tone/reviews' }] };
+  assert.equal(lib.matchGuardianResults(s, [r]).length, 0, 'not in the West End window');
+  assert.equal(lib.matchGuardianResults(s, [r], 'guardian', w[1]).length, 1, 'found in the first-run window, naming the first house');
+  assert.equal(lib.guardianWindows({ ...s, priorRuns: [{ ...s.priorRuns[0], inheritReviews: false }] }).length, 1);
+});
+
+test('guardianPass: a spent quota stops the pass, counts unsearched rows, and withholds their seasons however few (BRO-9311)', async () => {
+  const mk = (id, season) => ({ id, season, missing: ['guardian'] });
+  const rows = [...Array.from({ length: 30 }, (_, i) => mk(`a${i}`, '2020-2021')), mk('b0', '2021-2022'), mk('c0', '2022-2023')];
+  const shows = new Map(rows.map(r => [r.id, show({ id: r.id, title: `Show ${r.id}`, openingDate: '2021-01-10' })]));
+  let calls = 0;
+  // 31 calls succeed, then the quota is gone: row 32 (season 2022-23) is the only one not searched.
+  const search = async () => (++calls > 31 ? { status: 429 } : { status: 200, results: [] });
+  const p = await lib.guardianPass({ rows, shows, slot: 'guardian', search });
+  assert.equal(p.quotaSpent, true);
+  assert.equal(p.asked, 32); assert.equal(p.failed, 1); assert.equal(p.ok, 31);
+  assert.deepEqual(lib.passMarker('guardian', 2020, 2022, p.tally, p.blockedSeasons).seasons, ['2020-2021', '2021-2022']);
+  // Quota gone at row 30 of a 30-row season: 1 of 30 unsearched (3%, under the 5% tolerance) still blocks it.
+  calls = 0;
+  const p2 = await lib.guardianPass({ rows, shows, slot: 'guardian', search: async () => (++calls > 29 ? { status: 429 } : { status: 200, results: [] }) });
+  assert.deepEqual(lib.passMarker('guardian', 2020, 2022, p2.tally, p2.blockedSeasons), null);
+  // A single burst 429 is retried and the pass carries on.
+  calls = 0;
+  const p3 = await lib.guardianPass({ rows, shows, slot: 'guardian', search: async () => (++calls === 3 ? { status: 429 } : { status: 200, results: [] }) });
+  assert.equal(p3.quotaSpent, false); assert.equal(p3.failed, 0);
+  // A punctuated title is searched as a plain phrase; a punctuation-only title is a failed lookup, never q="".
+  const seen = [];
+  const odd = new Map([['x', show({ id: 'x', title: '2:22 A Ghost Story', openingDate: '2021-08-03' })], ['y', show({ id: 'y', title: '?!', openingDate: '2021-08-03' })]]);
+  const p4 = await lib.guardianPass({ rows: [mk('x', '2021-2022'), mk('y', '2021-2022')], shows: odd, slot: 'guardian', search: async (s, w, q) => { seen.push(q); return { status: 200, results: [] }; } });
+  assert.deepEqual(seen, ['2 22 A Ghost Story']); assert.equal(p4.failed, 1);
+});
+
+test('matchGuardianResults: a first-run window with several similar results keeps the one naming the first house', () => {
+  const s = show({ title: 'Chariots of Fire', openingDate: '2012-07-03', venue: 'Gielgud Theatre',
+    priorRuns: [{ openingDate: '2012-05-23', closingDate: '2012-06-25', venue: 'Hampstead Theatre' }] });
+  const w = lib.guardianWindows(s)[1];
+  const r = (day, headline, standfirst, tone = 'tone/reviews', publication = 'The Guardian') => ({ webUrl: `https://www.theguardian.com/stage/2012/may/${day}/x${day}`, webTitle: headline,
+    webPublicationDate: `2012-05-${day}T20:00:00Z`, fields: { headline, publication, standfirst }, tags: [{ id: tone }] });
+  const results = [
+    r('22', 'Chariots of Fire – review', 'Hampstead Theatre, London'),
+    r('24', 'Chariots of Fire – review', 'Hampstead Theatre, London', 'tone/reviews', 'The Observer'), // Observer slot
+    r('25', 'Chariots of Fire: the story behind the stage show', 'Hampstead Theatre', 'tone/features'),
+    r('28', 'Chariots of Fire – review', 'Curve, Leicester'), // another production
+    r('29', 'Ballet review roundup', 'Hampstead Theatre'),
+  ];
+  assert.deepEqual(lib.matchGuardianResults(s, results, 'guardian', w).map(h => h.date), ['2012-05-22']);
+  assert.deepEqual(lib.matchGuardianResults(s, results, 'observer', w).map(h => h.date), ['2012-05-24']);
+  // Two Guardian reviews both naming Hampstead are ambiguous: none is taken.
+  assert.deepEqual(lib.matchGuardianResults(s, [...results, r('30', 'Chariots of Fire – review', 'Hampstead Theatre')], 'guardian', w), []);
+});

@@ -40,16 +40,42 @@ const PRIVATE_SHARE_SEGMENT_ENCODED = new RegExp(`%2F(${PREFIX_ALT})%2F(?:(?!%2F
 // `invite` is the critic invite link's bearer token (BRO-7087).
 const AUTH_TOKEN_PARAM = /\b(access_token|refresh_token|provider_token|provider_refresh_token|invite)=[^&#\s"'<>]+/gi;
 
-export function redactPrivateShareUrl(value: string): string {
+// Email settings and unsubscribe links (and the settings API calls) carry the reader's address (e= / email=) and a
+// never-expiring settings token (t=) in the query string (BRO-9315). Whoever holds
+// one can change that reader's email preferences, so neither may reach an analytics
+// tool (BRO-9347). Scoped to those paths: `e` and `t` are too generic to strip
+// site-wide. The whole query string is rewritten in one pass, so any number of
+// params is caught, and the percent-encoded form (inside ?next= or a referrer) too.
+/** Pages opened from an email link: GA and session replay stay off there (BRO-9347). */
+export const EMAIL_LINK_PATHS = ['/email-settings', '/unsubscribe'] as const;
+const EMAIL_LINK_QUERY = /(\/(?:email-settings|unsubscribe|api\/email-prefs(?:\/[a-z-]+)?)\/?\?)([^#\s"'<>]*)/gi;
+const EMAIL_LINK_QUERY_ENCODED = /(%2F(?:email-settings|unsubscribe|api%2Femail-prefs(?:%2F[a-z-]+)?)(?:%2F)?%3F)((?:(?!%23)[^#&\s"'<>])*)/gi;
+
+function redactEmailLinkParams(value: string): string {
   return value
+    .replace(EMAIL_LINK_QUERY, (_m, head: string, query: string) =>
+      head + query.replace(/(^|&)(e|t|email)=[^&]*/gi, '$1$2=:redacted'))
+    .replace(EMAIL_LINK_QUERY_ENCODED, (_m, head: string, query: string) =>
+      head + query.replace(/(^|%26)(e|t|email)%3D(?:(?!%26).)*/gi, '$1$2%3D%3Aredacted'));
+}
+
+export function redactPrivateShareUrl(value: string): string {
+  return redactEmailLinkParams(value)
     .replace(AUTH_TOKEN_PARAM, '$1=:redacted')
     .replace(PRIVATE_SHARE_SEGMENT, PRIVATE_SHARE_REDACTED)
     .replace(PRIVATE_SHARE_SEGMENT_ENCODED, '%2F$1%2F%3Atoken');
 }
 
-/** True when the query string carries a critic invite token (BRO-7087): GA and replay stay off. */
+/** True when the query string carries a critic invite token (BRO-7087) or an email-link address/token (BRO-9347): GA and replay stay off. */
 export function hasPrivateQueryToken(search: string): boolean {
-  return /[?&]invite=/.test(search);
+  if (/[?&]invite=/.test(search)) return true;
+  // Email settings / unsubscribe links (BRO-9347): the reader's address and settings token.
+  return /[?&]email=/.test(search) || (/[?&]e=/.test(search) && /[?&]t=/.test(search));
+}
+
+/** True on a page opened from an email link (BRO-9347). Checked by path as well as query, because the settings page strips its token from the address bar on mount, possibly before the analytics effect reads it. */
+export function isEmailLinkPath(pathname: string): boolean {
+  return EMAIL_LINK_PATHS.some(p => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 /** True on a private share page (session replay is switched off there). */

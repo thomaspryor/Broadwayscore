@@ -355,6 +355,74 @@ const scopeMarkers = (markers, from, to) => {
   const here = new Set(seasonLabels(from, to));
   return (markers || []).map(mk => ({ ...mk, seasons: (mk.seasons || []).filter(x => here.has(x)) }));
 };
+/**
+ * Guardian Content API search text for a title: the API answers HTTP 400 to a phrase holding
+ * ':' '/' '[' and similar ("2:22 A Ghost Story", "Heathers: The Musical", "[title of show]"),
+ * which cost 23 lookups on Dec 14. Punctuation becomes a space; the API tokenizes the article
+ * text the same way, so the phrase still matches.
+ */
+const guardianQueryTitle = title => String(title || '').replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * Search windows for a show's Guardian/Observer review: its own opening, then each declared
+ * first run that shares its reviews (BRO-9311: Chariots of Fire's Hampstead review).
+ */
+function guardianWindows(show) {
+  const out = [];
+  if (show && show.openingDate) out.push({ lo: addDays(show.openingDate, -14), hi: addDays(show.openingDate, 60), venue: show.venue });
+  for (const pr of inheritedRuns(show)) {
+    let hi = addDays(pr.closingDate || pr.openingDate, pr.closingDate ? 14 : 60);
+    if (out[0] && hi >= out[0].lo) hi = addDays(out[0].lo, -1);
+    const lo = addDays(pr.openingDate, -14);
+    if (lo <= hi && pr.venue) out.push({ lo, hi, venue: pr.venue });
+  }
+  return out;
+}
+/**
+ * One Guardian/Observer search pass over rows (pure apart from the injected `search`/`wait`).
+ * search(show, window, q) resolves {status, results}. A 429 is retried once after a pause (a
+ * per-second burst); a second 429 means the key's daily quota is spent: the pass stops and every
+ * row not searched counts as failed, and its season is withheld from the marker however small
+ * its share (Dec 14: 72 lookups 429'd in one pass). Returns {out, tally, asked, failed, ok,
+ * quotaSpent, blockedSeasons}.
+ */
+async function guardianPass({ rows, shows, slot, search, wait = async () => {}, log = () => {} }) {
+  const out = [], tally = {}, blockedSeasons = new Set();
+  let asked = 0, failed = 0, ok = 0, quotaSpent = false;
+  for (const r of rows) {
+    const s = shows.get(r.id);
+    if (!s || !s.openingDate) continue;
+    asked++;
+    const q = guardianQueryTitle(s.title);
+    if (quotaSpent || !q) { failed++; tallyLookup(tally, r.season, true); if (quotaSpent) blockedSeasons.add(r.season); continue; }
+    for (const pr of Array.isArray(s.priorRuns) ? s.priorRuns : []) if (pr && pr.inheritReviews !== false && pr.openingDate && !pr.venue) log(`${r.id}: prior run ${pr.openingDate} has no venue; not searched`);
+    const posts = [];
+    let rowFailed = false;
+    for (const w of guardianWindows(s)) {
+      let res;
+      try {
+        res = await search(s, w, q);
+        if (res.status === 429) { await wait(5000); res = await search(s, w, q); }
+      } catch (e) { rowFailed = true; log(`${r.id}: ${e.message}`); await wait(1100); continue; }
+      if (res.status === 429) { quotaSpent = true; rowFailed = true; blockedSeasons.add(r.season); log(`::warning::${slot.toUpperCase()}: Guardian API quota spent (HTTP 429 twice) at ${r.id}; rows not yet searched stay unsearched and their seasons unmarked. Re-run after the quota resets.`); break; }
+      if (res.status !== 200) { rowFailed = true; log(`${r.id}: HTTP ${res.status}`); }
+      else posts.push(...matchGuardianResults(s, res.results || [], slot, w));
+      await wait(1100); // developer keys allow 1 call a second
+    }
+    if (rowFailed) failed++; else ok++;
+    tallyLookup(tally, r.season, rowFailed);
+    const seen = new Set();
+    const uniq = posts.filter(p => !seen.has(p.url) && seen.add(p.url));
+    if (uniq.length) out.push({ showId: r.id, slot, posts: uniq });
+  }
+  return { out, tally, asked, failed, ok, quotaSpent, blockedSeasons };
+}
+/** coveredSeasonMarker minus seasons a pass could not finish (quota spent mid-season). */
+function passMarker(source, from, to, tally, blockedSeasons) {
+  const m = coveredSeasonMarker(source, from, to, tally);
+  if (!m) return null;
+  const seasons = m.seasons.filter(x => !(blockedSeasons && blockedSeasons.has(x)));
+  return seasons.length ? { ...m, seasons } : null;
+}
 /** Count one lookup for `season` into `tally`. */
 function tallyLookup(tally, season, failed) {
   const t = (tally[season] = tally[season] || { asked: 0, failed: 0 });
@@ -403,11 +471,11 @@ const PUBLICATION_OF = {
   guardian: /^(the guardian|theguardian\.com|guardian\.co\.uk)$/i,
   observer: /^the observer$/i,
 };
-function matchGuardianResults(show, results, slot = 'guardian') {
+function matchGuardianResults(show, results, slot = 'guardian', window = null) {
   const pubRe = PUBLICATION_OF[slot];
   if (!pubRe) throw new Error(`matchGuardianResults: unknown slot ${slot}`);
   if (!show || !show.openingDate) return [];
-  const lo = addDays(show.openingDate, -14), hi = addDays(show.openingDate, 60);
+  const { lo, hi, venue } = window || guardianWindows(show)[0];
   const t = norm(show.title);
   if (!t || t.length < 4) return [];
   const hits = results.filter(r => {
@@ -421,7 +489,7 @@ function matchGuardianResults(show, results, slot = 'guardian') {
     const headline = f.headline || r.webTitle || '';
     if (!` ${norm(headline)} `.includes(` ${t} `)) return false;
     const text = ` ${norm([f.standfirst, f.trailText, f.bodyText].filter(Boolean).join(' '))} `;
-    return venueInText(show.venue, text);
+    return venueInText(venue || show.venue, text); // a first run's review names its own house
   });
   return hits.length === 1 ? [{ url: hits[0].webUrl, date: String(hits[0].webPublicationDate).slice(0, 10) }] : [];
 }
@@ -524,5 +592,5 @@ module.exports = {
   urlSlugNamesTitle,
   hostMatchesSlot, MAJOR, BY_SLOT, SLOT_OF, buildSlots, summarize, orderQueue, showWindow,
   norm, venueAgrees, matchWosPosts, matchRoundups, matchGuardianResults, guardianItemIsReview, ledgerUsd, CostTally, addDays,
-  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
+  findPriorRunCandidates, RECOVERY_SOURCES, sourceMarker, isSourceMarker, passComplete, coveredSeasonMarker, tallyLookup, showVenues, inheritedRuns, seasonLabels, scopeMarkers, guardianQueryTitle, guardianWindows, guardianPass, passMarker, roundupFetchStart, PRIOR_RUN_LOOKBACK_DAYS, recordSourcesRan, missingRecoverySources,
 };

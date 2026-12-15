@@ -343,7 +343,8 @@ test('colocatedTests skips live-world verify-* probes when the tree ships isLive
 });
 
 test('selectForTree never re-picks a live-world verify-* probe from the refused-run extra list (BRO-9244)', () => {
-  const r = F.selectForTree(ROOT, 'HEAD~1', 'HEAD', { profile: 'ci', useGraph: false, extra: ['scripts/verify-archive-busy-share.test.mjs', 'scripts/lib/land-fast-tests.test.mjs'] });
+  // BRO-9360: HEAD...HEAD (empty diff), not HEAD~1 — CI's depth-1 checkout has no parent, so the diff fails and selectForTree returns null.
+  const r = F.selectForTree(ROOT, 'HEAD', 'HEAD', { profile: 'ci', useGraph: false, extra: ['scripts/verify-archive-busy-share.test.mjs', 'scripts/lib/land-fast-tests.test.mjs'] });
   const files = r.files.map((f) => f.file);
   assert.ok(!files.includes('scripts/verify-archive-busy-share.test.mjs'));
   assert.ok(files.includes('scripts/lib/land-fast-tests.test.mjs'), 'an ordinary extra test is still re-run');

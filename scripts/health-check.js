@@ -6518,6 +6518,8 @@ async function checkNeverRunWorkflowHealth() {
         minAgeDays: NEVER_RUN_MIN_AGE_DAYS,
         totalChecked: neverRun.totalChecked,
         unknownCount: neverRun.unknownCount,
+        retentionHorizon: neverRun.retentionHorizon ?? null,
+        retentionSuppressed: neverRun.retentionSuppressed ?? [],
         offenders: neverRun.offenders,
       };
       fs.mkdirSync(path.dirname(NEVER_RUN_SNAPSHOT_PATH), { recursive: true });

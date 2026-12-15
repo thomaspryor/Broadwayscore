@@ -31,8 +31,17 @@ try { grossesWeeks = JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses-hist
 const baselineFile = arg('baseline');
 const snapshot = baselineFile ? L.snapshotOf(JSON.parse(fs.readFileSync(baselineFile, 'utf8')).shows) : null;
 
+// BRO-9171: rows show the site's own profitability display (ranges, tiles), loaded the same way
+// generate-mobile-show-details.js loads it. It reads the data/ files at import time.
+// That helper always reads the repo's data/, so with --data pointing elsewhere the ranges would come from
+// a different snapshot than the rows: leave them out (loudly) rather than mix two datasets.
+const sameData = path.resolve(dataDir) === path.resolve(repo, 'data');
+if (!sameData) console.log(`WARN: --data=${dataDir} is not the repo data/; site ranges left out of this preview`);
+const { buildMobileProfitability } = sameData ? require('tsx/cjs/api').require('../lib/mobile-show-commercial.ts', import.meta.url) : { buildMobileProfitability: () => null };
+const profitOf = (show) => { try { return buildMobileProfitability(show); } catch (e) { console.log(`WARN: no site profitability for ${show && show.slug}: ${e.message}`); return null; } };
+
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
-const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks });
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
 if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email copy');

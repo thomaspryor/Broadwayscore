@@ -12,6 +12,9 @@ export async function GET(req: NextRequest) {
   const q = new URL(req.url).searchParams;
   const who = await resolveEmail(q.get('e'), q.get('t'), req.headers.get('authorization'));
   if ('error' in who) return json({ ok: false, reason: who.error }, who.error === 'not-configured' ? 503 : 401);
+  // ?check=1: the link verified and nothing else happens. The daily job uses it to prove
+  // links it signs in GitHub Actions verify here (same key on both sides).
+  if (q.get('check') === '1') return json({ ok: true, via: who.via });
   const c = client();
   if (!c) return json({ ok: false, reason: 'not-configured' }, 503);
   try {

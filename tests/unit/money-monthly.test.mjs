@@ -183,12 +183,23 @@ test('capitalization: only figures published inside the window, whenever we adde
   assert.deepEqual(L.buildIssue({ commercial, shows, snapshot: {}, window: W }).undatedCapitalization, ['undated']);
 });
 
-test('one-number sentence reads cleanly', () => {
-  const commercial = {};
-  for (let i = 0; i < 25; i++) commercial['s' + i] = { designation: i < 5 ? 'Recouped' : 'Flop' };
-  const shows = Object.keys(commercial).map((slug) => show({ slug, title: slug, status: 'closed', closingDate: '2020-01-01' }));
-  const html = renderHtml(L.buildIssue({ commercial, shows, snapshot: null, window: W }));
-  assert.match(html, /Of the 25 closed Broadway shows with a final money label, 5 recouped \(20%\)\./);
+test('BRO-9171 track record: named span, musicals/plays and new/revival rows, small rows left out', () => {
+  const commercial = {}; const shows = [];
+  for (let i = 0; i < 30; i++) {
+    const slug = 's' + i;
+    commercial[slug] = { designation: i % 3 === 0 ? 'Recouped' : 'Flop' };
+    shows.push(show({ slug, title: slug, status: 'closed', closingDate: '2020-01-01', openingDate: `${2012 + (i % 5)}-03-01`, type: i < 20 ? 'musical' : 'play', isRevival: i >= 25 }));
+  }
+  commercial.old = { designation: 'Recouped' }; shows.push(show({ slug: 'old', title: 'old', status: 'closed', closingDate: '2001-01-01', openingDate: '1999-01-01' }));
+  commercial.np = { designation: 'Recouped', nonprofitOrg: 'MTC' }; shows.push(show({ slug: 'np', title: 'np', status: 'closed', closingDate: '2020-01-01', openingDate: '2015-01-01' }));
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: W });
+  const rows = Object.fromEntries(issue.track.rows.map((r) => [r.key, [r.recouped, r.total, r.pct]]));
+  assert.deepEqual(rows, { musical: [7, 20, 35], play: [3, 10, 30], original: [9, 25, 36], all: [10, 30, 33] }); // 5 revivals: under the floor
+  assert.deepEqual([issue.track.since, issue.track.through], [2010, 2016]);
+  const html = renderHtml(issue);
+  assert.match(html, /opened between 2010 and 2016 and have since closed/);
+  assert.match(html, /10 of 30/);
+  assert.doesNotMatch(html, /final money label|One number/i);
 });
 
 test('capitalization date: primary (first) source wins, strict month names, real dates, more formats', () => {
@@ -283,7 +294,9 @@ test('TBD closing: listed as no recoupment announced; a recouped show still labe
   assert.match(subject, /Two Strangers closed with no recoupment announced/);
   assert.doesNotMatch(subject, /final label/);
   const html = renderHtml(issue);
-  assert.match(html, /No recoupment announced\. Capitalization up to \$8M\./);
+  assert.match(html, /No recoupment announced/);
+  assert.match(html, /Capitalization up to \$8M/);
+  assert.match(html, /Ran Nov 20, 2025 to Nov 29, 2026|Ran November 20, 2025 to November 29, 2026/);
   assert.doesNotMatch(html, /Last week on file grossed/); // no final-week grosses
 });
 
@@ -300,7 +313,11 @@ test('new figures: a revised capitalization and a reported running cost share on
   assert.deepEqual([f.cap.value, f.cap.was, f.cap.wasUpTo, f.nut.value, f.nut.was, f.move.to], [12e6, 14.5e6, true, 7e5, 5.6e5, -3]);
   assert.deepEqual(f.outlets, ['Broadway Journal']);
   assert.equal(issue.sections.moves.length, 0); // folded into the row, not listed twice
-  assert.match(renderHtml(issue), /Capitalization \$12M \(we had up to \$14\.5M\)\. Running cost about \$700K a week \(we had \$560K\)\. Source: Broadway Journal\./);
+  const fhtml = renderHtml(issue);
+  assert.match(fhtml, /Capitalization \$12M \(was up to \$14\.5M\)/);
+  assert.match(fhtml, /Weekly cost about \$700K \(was \$560K\)/);
+  assert.match(fhtml, /Source: Broadway Journal/);
+  assert.doesNotMatch(fhtml, /-3%|of capitalization/); // the model's point estimate is never printed
   // An unchanged figure is not news again, and a Reddit estimate is not a reported cost.
   const same = L.buildIssue({ commercial, shows: [show({ slug: 'mm', title: 'M' })], snapshot: { mm: { ...snapshot.mm, cap: 12e6, nut: 7e5 } }, window: NOV });
   assert.equal(same.sections.figures.length, 0);
@@ -383,16 +400,19 @@ test('capitalization date is never read out of a URL (CLAUDE.md rule 3)', () => 
   assert.equal(L.capitalizationPublishedDate('Broadway Journal (Nov 23, 2026): $12M. https://example.com/2025-01-02/x'), '2026-11-23');
 });
 
-test('a negative recoupment estimate reads "below zero", never "-3% of capitalization"', () => {
+test('BRO-9171: estimates print the site range or nothing, never the model point estimate', () => {
   const issue = L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: W });
   issue.quiet = false;
-  issue.sections.estimates = [{ slug: 'z', title: 'Z', url: 'https://broadwayscorecard.com/show/z', pct: -3, quality: 'medium', cap: null }];
-  issue.totals.estimates = 1;
+  issue.sections.estimates = [
+    { slug: 'z', title: 'Z', url: 'https://broadwayscorecard.com/show/z', pct: -3, quality: 'medium', cap: null },
+    { slug: 'y', title: 'Y', url: 'https://broadwayscorecard.com/show/y', pct: 11, quality: 'medium', cap: null, site: { range: '~0–30%', bar: 15 } },
+  ];
+  issue.totals.estimates = 2;
   issue.sections.figures = [{ slug: 'x', title: 'X', url: 'https://broadwayscorecard.com/show/x', cap: null, nut: null, outlets: [], move: { from: 26, to: -3 } }];
   const html = renderHtml(issue);
-  assert.match(html, /moved from 26% of capitalization to below zero\./);
-  assert.match(html, /estimate: it has not started paying investors back \(medium confidence\)/);
-  assert.doesNotMatch(html, /-\d+% of capitalization/);
+  assert.match(html, />Not started</);
+  assert.match(html, /~0–30%/);
+  assert.doesNotMatch(html, /-3%|11%|26%|of capitalization/);
 });
 
 test('BRO-9171 redesign: season scoreboard, investor return at medium/high only, running estimates at medium/high only', () => {
@@ -405,16 +425,22 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
     runLow: { designation: 'TBD', capitalization: 10e6, modelDataQuality: 'low', modelRecoupmentPct: [20, 70, 90] },
   };
   const shows = [mk('won'), mk('lost', { status: 'closed', closingDate: '2026-11-08' }), mk('lostLow', { status: 'closed', closingDate: '2026-11-09' }), mk('runHi'), mk('runLow')];
-  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV });
+  const site = { won: null, lost: { eb: { v: '~20–40%', w: 30 }, st: [{ v: '$8.0M', l: 'Capitalization' }], ln: [{ t: 'Likely: Flop · from our model' }], ds: { l: 'Flop' } }, runHi: { eb: { v: '~30–50%', w: 40 }, st: [{ v: '$10.0M', l: 'Capitalization' }, { v: '~$600K', l: 'Weekly Cost' }] } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV, profitOf: (s) => site[s.slug] || null });
   assert.equal(issue.scoreboard.season, '2026-27');
   assert.equal(issue.scoreboard.recouped.length, 1);
   assert.equal(issue.scoreboard.lost.length, 2);
   assert.equal(issue.scoreboard.running, 2);
   assert.deepEqual(issue.sections.estimates.map((e) => e.slug), ['runHi']); // low quality never listed
   const html = renderHtml(issue);
-  assert.match(html, /investors got back about 30 cents on the dollar \(high confidence\)/);
-  assert.equal((html.match(/investors got back/g) || []).length, 1); // the low-quality closing shows no return
-  assert.match(html, /Our estimate: 35% of capitalization recouped so far \(medium confidence\)/);
+  assert.match(html, /~30–50%/); // the site's range, not the model's 35%
+  assert.match(html, /Weekly cost ~\$600K/);
+  assert.doesNotMatch(html, /35%|cents on the dollar/);
+  // Every show row uses the shared 2:3 poster tile (BRO-9344): an image with the title as alt, or the empty tile.
+  const runRow = html.slice(html.indexOf('>runHi</a>') - 900, html.indexOf('>runHi</a>'));
+  // The shared poster tile (BRO-9344): the poster, or its no-image placeholder at the same 48px width.
+  assert.match(runRow, /<img src="[^"]+" alt="runHi" width="48"|data-no-image="[^"]*"[^>]*width="48"/);
+  assert.doesNotMatch(html, /object-fit/);
   assert.doesNotMatch(html, /—/);
 });
 
@@ -426,4 +452,109 @@ test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out 
     existing: [{ id: 'c1', email: 'gone@real.org', unsubscribed: false }, { id: 'g1', email: 'both@real.org', unsubscribed: false }],
   });
   assert.deepEqual(plan.toUnsubscribe.map((c) => c.id).sort(), ['c1', 'g1']);
+});
+
+test('BRO-9171 box office: explains the move (tickets, price, shows in both years, arrivals, departures)', () => {
+  const wk = (gross, attendance) => ({ gross, attendance, seatsOffered: attendance + 100, performances: 8 });
+  const weeks = {
+    '2025-10-05': { stay: wk(1000, 10), gone: wk(500, 5) },
+    '2026-10-04': { stay: wk(800, 10), fresh: wk(600, 6) },
+  };
+  const shows = [show({ slug: 'stay', title: 'Stay' }), show({ slug: 'gone', title: 'Gone', status: 'closed', closingDate: '2026-01-01' }), show({ slug: 'fresh', title: 'Fresh', openingDate: '2026-04-01' })];
+  const issue = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks });
+  const y = issue.why;
+  assert.deepEqual([y.gross.pct, y.tickets.pct, Math.round(y.price.now), Math.round(y.price.then)], [-6.7, 6.7, 88, 100]);
+  assert.deepEqual([y.stayed.count, y.stayed.pct, y.arrivals.gross, y.departures.gross], [1, -20, 600, 500]);
+  assert.deepEqual(y.stayed.down.map((m) => m.title), ['Stay']);
+  const html = renderHtml(issue);
+  assert.match(html, /Box office: what moved/);
+  assert.match(html, /1 show new since last year/);
+  assert.match(html, /average of \$88 a ticket, against \$100/);
+  // No matched prior-year week: no explanation, never a made-up comparison.
+  assert.equal(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: { '2026-10-04': weeks['2026-10-04'] } }).why, null);
+});
+
+test('reviewer notes (Dec 14): long subjects fall back to counts; zero season outcomes are one tile, not two zeros', () => {
+  const issue = {
+    window: { label: 'November', catchup: false }, quiet: false, boxOffice: null,
+    totals: { recoupments: 0, closings: 1, figures: 1 },
+    sections: { recoupments: [], closings: [{ title: 'Two Strangers (Carry a Cake Across New York)', final: false }], figures: [{ title: 'Operation Mincemeat' }] },
+  };
+  const subject = L.buildSubject(issue);
+  assert.ok(subject.length <= L.SUBJECT_MAX, subject);
+  assert.equal(subject, 'Profitability Scorecard, November: 1 closing and new figures for 1 show');
+  const { seasonTiles } = require('../../scripts/money-monthly/render.js');
+  const none = seasonTiles({ total: 12, recouped: [], lost: [], running: 12 });
+  assert.deepEqual(none.map(([, l]) => l), ['Opened', 'Recouped or closed yet', 'Still running']);
+  assert.ok(!none.some(([v]) => v === 0));
+  const some = seasonTiles({ total: 12, recouped: [{}], lost: [], running: 11 });
+  assert.deepEqual(some.map(([, l]) => l), ['Opened', 'Recouped', 'Still running']);
+});
+
+test('BRO-9171 box office review fixes: a break is not a closing, missing attendance never inflates the price', () => {
+  const wk = (gross, attendance, seats) => ({ gross, attendance, seatsOffered: seats, performances: 8 });
+  const weeks = {
+    '2025-10-05': { stay: wk(1000, 10, 20), dark: wk(400, 4, 8) },
+    '2026-10-04': { stay: wk(1000, 10, 20), noatt: { gross: 900, performances: 8 } },
+  };
+  const shows = [show({ slug: 'stay', title: 'Stay' }), show({ slug: 'dark', title: 'Dark' }), show({ slug: 'noatt', title: 'No Att' })];
+  const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
+  assert.equal(y.departures.count, 0, 'open show with no closing date is not "closed since last year"');
+  assert.equal(y.arrivals.count, 0, 'a show with no start date is not "new since last year"');
+  assert.equal(y.apart, 2);
+  assert.equal(Math.round(y.price.now), 100, 'the gross with no attendance is left out of the average ticket');
+  assert.equal(y.full.now, 50);
+  assert.match(renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks })), /playing in only part of one period/);
+});
+
+test('BRO-9171 review fixes: absolute thumbnails pass through; revival tag counts; a closed show is never "none closed"', () => {
+  const abs = 'https://cdn.example.com/x/main.jpg';
+  const shows = [show({ slug: 'a', title: 'A', openingDate: '2026-09-20', images: { thumbnail: abs } }), show({ slug: 'b', title: 'B', openingDate: '2026-09-21', status: 'closed' }), show({ slug: 'c', title: 'C', openingDate: '2026-09-22' })];
+  const commercial = { a: { designation: 'TBD' }, b: { designation: 'TBD' }, c: { designation: 'TBD' } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: W });
+  const html = renderHtml(issue);
+  assert.equal(L.thumbOf(shows[0]), abs, 'absolute thumbnail not prefixed with the site');
+  assert.equal(L.thumbOf({ images: { thumbnail: '/images/x.webp' } }), 'https://broadwayscorecard.com/images/x.webp');
+  assert.ok(issue.scoreboard, 'three openings this season make a scoreboard');
+  assert.equal(issue.scoreboard.closedPending, 1);
+  assert.doesNotMatch(html, /Recouped or closed yet/);
+  assert.match(html, /Closed, result not in yet/);
+});
+
+test('BRO-9171 review fix: a tagged revival counts as a revival in the track record', () => {
+  const shows = []; const commercial = {};
+  for (let i = 0; i < 24; i++) {
+    const slug = `s${i}`;
+    shows.push(show({ slug, title: slug, status: 'closed', openingDate: '2023-03-01', type: 'play', tags: i < 12 ? ['revival'] : [] }));
+    commercial[slug] = { designation: i % 2 ? 'Windfall' : 'Flop' };
+  }
+  const bySlug = new Map(shows.map((x) => [x.slug, x]));
+  const t = L.trackRecord(commercial, bySlug);
+  assert.ok(t, 'enough shows for a table');
+  const rev = t.rows.find((r) => /Revival/.test(r.label));
+  assert.ok(rev && rev.total === 12, `revivals counted from the tag: ${JSON.stringify(t.rows)}`);
+});
+
+test('BRO-9171 review fixes (Gemini): off-Broadway never named, zero attendance never prices a ticket, one-year track span reads right', () => {
+  const wk = (gross, attendance, seats) => ({ gross, attendance, seatsOffered: seats, performances: 8 });
+  const weeks = {
+    '2025-10-05': { stay: wk(1000, 10, 20), ob: wk(300, 3, 6) },
+    '2026-10-04': { stay: wk(1000, 10, 20), zero: wk(900, 0, 20), tourish: wk(700, 7, 14) },
+  };
+  const shows = [
+    show({ slug: 'stay', title: 'Stay' }),
+    show({ slug: 'ob', title: 'Off B', category: 'off-broadway', status: 'closed', closingDate: '2026-01-01' }),
+    show({ slug: 'zero', title: 'Zero' }),
+    show({ slug: 'tourish', title: 'Tour', type: 'tour', openingDate: '2026-04-01' }),
+  ];
+  const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
+  assert.equal(y.departures.count, 0, 'an off-Broadway show is never "closed since last year"');
+  assert.equal(y.arrivals.count, 0, 'a tour is never "new since last year"');
+  assert.equal(Math.round(y.price.now), 100, 'a week with zero attendance is left out of the average ticket');
+  const { trackSection } = require('../../scripts/money-monthly/render.js');
+  const one = trackSection({ since: 2024, through: 2024, rows: [{ key: 'all', label: 'All shows', recouped: 1, total: 4, pct: 25 }] });
+  assert.match(one, /opened in 2024 and have since closed/);
+  assert.doesNotMatch(one, /between 2024 and have/);
+  const two = trackSection({ since: 2010, through: 2026, rows: [] });
+  assert.match(two, /opened between 2010 and 2026 and have/);
 });

@@ -101,13 +101,13 @@ test('redactDeep leaves non-plain objects and primitives alone and survives deep
 });
 
 // ------------------------------------------------------------ GA script ----
-function runGa(pathname: string, referrer: string, owner = false) {
+function runGa(pathname: string, referrer: string, owner = false, search = '') {
   const win: Record<string, unknown> = {};
   const calls: unknown[][] = [];
   const dataLayer: unknown[] = [];
   const fn = new Function('window', 'location', 'document', 'localStorage', 'dataLayer',
     gaInitScript('G-TEST123'));
-  fn(win, { pathname }, { referrer }, { getItem: () => (owner ? 'true' : null) }, dataLayer);
+  fn(win, { pathname, search }, { referrer }, { getItem: () => (owner ? 'true' : null) }, dataLayer);
   for (const a of dataLayer) calls.push(Array.from(a as ArrayLike<unknown>));
   return { win, config: calls.find(c => c[0] === 'config') };
 }
@@ -115,6 +115,14 @@ function runGa(pathname: string, referrer: string, owner = false) {
 test('GA bootstrap: switched off on a plans page, on elsewhere', () => {
   assert.equal(runGa(`/plans/${TOKEN}`, '').win['ga-disable-G-TEST123'], true);
   assert.equal(runGa('/show/wicked', '').win['ga-disable-G-TEST123'], undefined);
+});
+
+test('GA bootstrap: switched off on email settings / unsubscribe links (BRO-9347)', () => {
+  assert.equal(runGa('/email-settings', '', false, '?e=a%40b.co&t=tok').win['ga-disable-G-TEST123'], true);
+  assert.equal(runGa('/email-settings', '').win['ga-disable-G-TEST123'], true, 'path alone: the page strips its query on mount');
+  assert.equal(runGa('/unsubscribe', '', false, '?email=a%40b.co').win['ga-disable-G-TEST123'], true);
+  assert.equal(runGa('/other', '', false, '?email=a%40b.co').win['ga-disable-G-TEST123'], true, 'query alone');
+  assert.equal(runGa('/email-settingsx', '', false, '?t=musical').win['ga-disable-G-TEST123'], undefined);
 });
 
 test('GA bootstrap: a plans URL as referrer is redacted; ordinary config unchanged', () => {
@@ -178,4 +186,41 @@ test('critic invite tokens are scrubbed and switch GA/replay off (BRO-7087)', as
   assert.equal(hasPrivateQueryToken(''), false);
   const ev = posthogBeforeSend({ event: '$pageview', properties: { $current_url: url } } as never) as unknown as { properties: { $current_url: string } };
   assert.ok(!ev.properties.$current_url.includes('bfe8280c58'));
+});
+
+test('email settings and unsubscribe links: address and token never reach analytics (BRO-9347)', async () => {
+  const { redactPrivateShareUrl, hasPrivateQueryToken, posthogBeforeSend } = await import('../../src/lib/analytics/redact-url');
+  const settings = 'https://broadwayscorecard.com/email-settings?e=reader%40example.com&t=abc123def456&utm_source=resend';
+  const out = redactPrivateShareUrl(settings);
+  assert.ok(!out.includes('reader%40example.com'), `address leaked: ${out}`);
+  assert.ok(!out.includes('abc123def456'), `token leaked: ${out}`);
+  assert.equal(out, 'https://broadwayscorecard.com/email-settings?e=:redacted&t=:redacted&utm_source=resend');
+  // Reversed order and the unsubscribe page's email= param.
+  assert.equal(redactPrivateShareUrl('/email-settings?t=tok&e=a@b.co'), '/email-settings?t=:redacted&e=:redacted');
+  assert.equal(redactPrivateShareUrl('/unsubscribe?email=a@b.co&market=west-end'), '/unsubscribe?email=:redacted&market=west-end');
+  // The settings page's own API calls (Sentry fetch breadcrumbs).
+  assert.equal(redactPrivateShareUrl('/api/email-prefs?e=a%40b.co&t=tok'), '/api/email-prefs?e=:redacted&t=:redacted');
+  // Other pages keep their e/t params (too generic to strip site-wide).
+  assert.equal(redactPrivateShareUrl('/browse?t=musical&e=1'), '/browse?t=musical&e=1');
+  const ev = posthogBeforeSend({ event: '$pageview', properties: { $current_url: settings } });
+  assert.ok(!JSON.stringify(ev).includes('abc123def456'));
+  assert.equal(hasPrivateQueryToken('?e=a%40b.co&t=x'), true);
+  assert.equal(hasPrivateQueryToken('?email=a%40b.co'), true);
+  assert.equal(hasPrivateQueryToken('?t=musical'), false);
+  // Any number of params, and repeated ones (no pass limit).
+  assert.equal(redactPrivateShareUrl('/email-settings?a=1&e=x&b=2&t=y&c=3&e=z&t=w&email=q'),
+    '/email-settings?a=1&e=:redacted&b=2&t=:redacted&c=3&e=:redacted&t=:redacted&email=:redacted');
+  // Percent-encoded inside another URL (?next=, an encoded referrer).
+  const enc = redactPrivateShareUrl('/login?next=%2Femail-settings%3Fe%3Da%2540b.co%26t%3DTOKEN99%26x%3D1&y=2');
+  assert.ok(!enc.includes('TOKEN99') && !enc.includes('a%2540b.co'), `encoded leaked: ${enc}`);
+  assert.equal(enc, '/login?next=%2Femail-settings%3Fe%3D%3Aredacted%26t%3D%3Aredacted%26x%3D1&y=2');
+});
+
+test('email link pages are recognised by path (BRO-9347)', async () => {
+  const { isEmailLinkPath } = await import('../../src/lib/analytics/redact-url');
+  assert.equal(isEmailLinkPath('/email-settings'), true);
+  assert.equal(isEmailLinkPath('/unsubscribe'), true);
+  assert.equal(isEmailLinkPath('/email-settingsx'), false);
+  assert.match(wrapper, /isEmailLinkPath\(pathname\)/, 'GA/replay switch-off checks the path');
+  assert.match(wrapper, /disable_session_recording:[^\n]*isEmailLinkPath\(window\.location\.pathname\)/, 'replay off at init');
 });
