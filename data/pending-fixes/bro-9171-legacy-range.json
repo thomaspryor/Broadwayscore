@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9171-legacy-range",
   "planId": "a3dbd6f2-010d-43a7-afcd-fbee8c7f03fd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T08:48:15.173Z",
   "submitter": {
     "name": null,
@@ -37,5 +37,19 @@
         "description": "commercial.json: call-me-izzy.weeklyRunningCostRange"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T09:20:39.230Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostRange updated for the-roommate"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostRange updated for call-me-izzy"
+    }
+  ],
+  "executedIn": "ci"
 }
