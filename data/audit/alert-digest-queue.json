@@ -2186,23 +2186,9 @@
     "queuedAt": "2026-12-15T18:57:59.619Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-15T19:33:36.166Z"
-  },
-  {
     "conditionKey": "land-preexisting:tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026#1418682f04",
     "title": "Test red on main: WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure]",
-    "description": "tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9415-claude-tips-review. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49621671140",
+    "description": "tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9405-quote-rows. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49621990526",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -2221,10 +2207,10 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49621671140"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49621990526"
       }
     ],
-    "queuedAt": "2026-12-15T19:35:35.818Z"
+    "queuedAt": "2026-12-15T19:37:52.152Z"
   },
   {
     "conditionKey": "land:land/bro-9400-missing-shows",
