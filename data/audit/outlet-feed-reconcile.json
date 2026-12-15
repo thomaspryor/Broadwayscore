@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T19:35:07.179Z",
+  "generatedAt": "2026-12-15T20:28:43.058Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -125,14 +125,6 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "theatre-reviews-limited",
-      "error": "Timeout fetching https://www.theatrereviews.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -147,13 +139,9 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1149,
+  "itemsScanned": 1164,
   "matchedGaps": 4,
   "possibleGaps": 6,
   "gaps": [

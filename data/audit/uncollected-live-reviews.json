@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-15T19:33:50.496Z",
+  "generatedAt": "2026-12-15T20:27:18.452Z",
   "maxAgeHours": 12,
-  "showsAffected": 1,
-  "strandedFiles": 1,
+  "showsAffected": 13,
+  "strandedFiles": 16,
   "blackoutShows": [],
   "agedStubHours": 48,
   "agedStubFiles": 19,
@@ -318,6 +318,10 @@
       "usable": 1
     },
     {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "usable": 1
+    },
+    {
       "showId": "the-parlour-of-deceptions-off-broadway-2026",
       "usable": 1
     },
@@ -331,6 +335,96 @@
     }
   ],
   "findings": [
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "status": "previews",
+      "stranded": [
+        {
+          "file": "north-west-end--unknown.json",
+          "url": "https://northwestend.com/cinderella-the-atkinson/",
+          "outlet": "North West End",
+          "ageHours": 12.201090277777778
+        },
+        {
+          "file": "thereviewshub--unknown.json",
+          "url": "https://www.thereviewshub.com/cinderella-fairfield-halls-london/",
+          "outlet": "The Reviews Hub",
+          "ageHours": 12.274490833333333
+        }
+      ],
+      "usable": 27,
+      "discovered": 48,
+      "siteCount": 2,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "peter-pan-off-west-end-2026",
+      "title": "Peter Pan",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "fairypoweredproductions--unknown.json",
+          "url": "https://fairypoweredproductions.com/the-pantomime-adventures-of-peter-pan-review-2/",
+          "outlet": "Fairy Powered Productions",
+          "ageHours": 12.158938611111111
+        },
+        {
+          "file": "north-west-end--unknown.json",
+          "url": "https://northwestend.com/the-pantomime-adventures-of-peter-pan-bradford-alhambra/",
+          "outlet": "North West End",
+          "ageHours": 12.201069722222222
+        }
+      ],
+      "usable": 50,
+      "discovered": 56,
+      "siteCount": 11,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
+      "title": "A Christmas Carol",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "stageandcinema--athena-saxon.json",
+          "url": "https://stageandcinema.com/2026/12/09/a-christmas-carol-a-noise-within-pasadena-2026/",
+          "outlet": "Stage and Cinema",
+          "ageHours": 12.2737175
+        },
+        {
+          "file": "theatreandtonic--unknown.json",
+          "url": "https://theatreandtonic.co.uk/blog/a-christmas-carol-at-jack-studio-theatre-london-review",
+          "outlet": "Theatre and Tonic",
+          "ageHours": 12.27321888888889
+        }
+      ],
+      "usable": 14,
+      "discovered": 17,
+      "siteCount": 9,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "the-outsiders-2024",
+      "title": "The Outsiders",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "san-francisco-chronicle--unknown.json",
+          "url": "https://www.sfchronicle.com/entertainment/theater/article/outsiders-sf-review-orpheum-22560739.php",
+          "outlet": "San Francisco Chronicle",
+          "ageHours": 12.05156888888889
+        }
+      ],
+      "usable": 51,
+      "discovered": 56,
+      "siteCount": 33,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
     {
       "showId": "chicago-1996",
       "title": "Chicago",
@@ -346,6 +440,150 @@
       "usable": 23,
       "discovered": 20,
       "siteCount": 9,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "the-phantom-of-the-opera-west-end-1986",
+      "title": "The Phantom of the Opera",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "theatre-news--unknown.json",
+          "url": "https://www.theatre-news.com/news/UK/130829/The-Phantom-of-the-Opera-sequel-Love-Never-Dies-opens-for-UK-amateur-stages",
+          "outlet": "Theatre News",
+          "ageHours": 12.087314444444445
+        }
+      ],
+      "usable": 42,
+      "discovered": 50,
+      "siteCount": 17,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
+      "title": "Jesus Christ Superstar",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "partially-obstructed-view--unknown.json",
+          "url": "http://partially-obstructed-view.blogspot.com/2026/12/theatre-review-jesus-christ-superstar.html",
+          "outlet": "Partially Obstructed View",
+          "ageHours": 12.176560277777778
+        }
+      ],
+      "usable": 39,
+      "discovered": 38,
+      "siteCount": 33,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "other-desert-cities-2026",
+      "title": "Other Desert Cities",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "adriandimanlig--unknown.json",
+          "url": "https://www.adriandimanlig.com/viewpoints-fundamental-familial-discord-at-the-crux-of-jon-robin-baitzs-other-desert-cities-tiffany-nichole-greenes-the-ripple-the-wave-and-bryna-turners-the-visitors/",
+          "outlet": "Adrian Dimanlig",
+          "ageHours": 12.095739166666666
+        }
+      ],
+      "usable": 69,
+      "discovered": 70,
+      "siteCount": 46,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "the-fantasticks-2026",
+      "title": "The Fantasticks",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "totaltheater1--unknown.json",
+          "url": "https://totaltheater1.wordpress.com/2026/12/13/the-fantasticks-2/",
+          "outlet": "TotalTheater",
+          "ageHours": 12.050751388888889
+        }
+      ],
+      "usable": 47,
+      "discovered": 52,
+      "siteCount": 36,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "222-a-ghost-story-off-broadway-2026",
+      "title": "2:22 - A Ghost Story",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "off-off-online--yani-perez.json",
+          "url": "https://www.offoffonline.com/offoffonline/2026/12/7/222",
+          "outlet": "Off Off Online",
+          "ageHours": 12.23550388888889
+        }
+      ],
+      "usable": 23,
+      "discovered": 26,
+      "siteCount": 16,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "much-ado-about-nothing-2026",
+      "title": "Much Ado About Nothing",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "the-knockturnal--unknown.json",
+          "url": "https://theknockturnal.com/a-new-kind-of-much-ado-about-nothing/",
+          "outlet": "The Knockturnal",
+          "ageHours": 12.086641111111112
+        }
+      ],
+      "usable": 67,
+      "discovered": 79,
+      "siteCount": 37,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026",
+      "title": "A Christmas Carol",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "thestage--unknown.json",
+          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
+          "outlet": "The Stage",
+          "ageHours": 12.27476888888889
+        }
+      ],
+      "usable": 16,
+      "discovered": 22,
+      "siteCount": 1,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    },
+    {
+      "showId": "13-going-on-30-toronto-regional-2026",
+      "title": "13 Going on 30",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "frontmezzjunkies--unknown.json",
+          "url": "https://frontmezzjunkies.com/2026/12/14/13-going-on-30-cant-quite-find-the-fireworks/",
+          "outlet": "Front Mezz Junkies",
+          "ageHours": 12.086515
+        }
+      ],
+      "usable": 6,
+      "discovered": 8,
+      "siteCount": 4,
       "diskNotOnSite": false,
       "totalBlackout": false
     }
