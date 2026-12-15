@@ -43,7 +43,8 @@ const { fetchPage, cleanup } = require('./lib/scraper');
 const { classifyArticle } = require('./lib/recoupment-classify');
 const { guardRejectionWarning } = require('./lib/recoupment-production-guard');
 const { pickRecoupmentCandidates, RSS_SCOPE } = require('./lib/recoupment-scan-scope');
-const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, pendingDetectedBy, keepsTrustedPriorClaim } = require('./lib/commercial-feed-health');
+const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, pendingDetectedBy, keepsTrustedPriorClaim, withoutSourceVerification } = require('./lib/commercial-feed-health');
+const { isRejectedSource } = require('./lib/commercial-claim-triage');
 const { runMain } = require('./lib/run-main');
 const { carryHumanReviewHold, claimRecoupedDate } = require('./lib/commercial-apply-gate');
 const { moneyTopicsIn, showsNamedInText, classifyMoneyArticle, buildMoneyPendingRow } = require('./lib/money-news');
@@ -109,6 +110,10 @@ function writeState(state) {
   fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2) + '\n');
 }
 
+function loadRejectedArchive() {
+  try { return loadJSON(dataPath('commercial-pending-archive.json')); }
+  catch { return { shows: {} }; }
+}
 function loadPending() {
   if (!fs.existsSync(PENDING_PATH)) return { shows: {}, lastUpdated: null };
   return loadJSON(PENDING_PATH);
@@ -402,6 +407,7 @@ async function main() {
   // Write pending FIRST; bump state lastSeenGuid only on success (transactional).
   if (pendingFindings.length > 0) {
     const pending = loadPending();
+    const rejectedArchive = loadRejectedArchive();
     pending.shows = pending.shows || {};
     const now = new Date().toISOString();
     // LLM verdicts sometimes return the literal string "null" for recoupedDate;
@@ -410,8 +416,10 @@ async function main() {
     for (const f of pendingFindings) {
       // An untrusted-host claim never overwrites a pending claim from a trusted host (BRO-9400).
       if (keepsTrustedPriorClaim(pending.shows[f.show.slug], f)) continue;
+      // An article whose claim was already settled as rejected or unverified is not filed again (BRO-9400).
+      if (isRejectedSource(rejectedArchive, f.show.slug, f.url)) { log(`  ⏭️  ${f.show.slug}: ${f.url} was already settled; not re-filed`); continue; }
       pending.shows[f.show.slug] = {
-        ...(pending.shows[f.show.slug] || {}),
+        ...withoutSourceVerification(pending.shows[f.show.slug], f.url),
         recouped: true,
         _recoupedClaim: true,
         // BRO-9377: no stated date -> the article's month, so the claim can auto-apply.

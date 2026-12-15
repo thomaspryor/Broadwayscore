@@ -207,3 +207,20 @@ describe('BRO-9400 untrusted claims are queued for corroboration', () => {
     assert.match(src, /detectedBy: pendingDetectedBy\(f\)/);
   });
 });
+
+describe('BRO-9400 a new source starts its own verification', () => {
+  it('drops the old source verification state when the article changes', () => {
+    const prior = { recoupedSource: 'https://a', verifyAttempts: 2, partyCheck: { round: 1 }, autoApplyBlocked: 'x', capitalization: 5 };
+    const out = health.withoutSourceVerification(prior, 'https://b');
+    assert.strictEqual(out.verifyAttempts, undefined);
+    assert.strictEqual(out.partyCheck, undefined);
+    assert.strictEqual(out.autoApplyBlocked, undefined);
+    assert.strictEqual(out.capitalization, 5);
+    assert.strictEqual(health.withoutSourceVerification(prior, 'https://a').verifyAttempts, 2);
+    assert.deepStrictEqual(health.withoutSourceVerification(undefined, 'https://b'), {});
+  });
+  it('the poller skips an article already settled (wiring)', () => {
+    const src = require('fs').readFileSync(new URL('../../scripts/poll-trade-press-rss.js', import.meta.url), 'utf8');
+    assert.match(src, /isRejectedSource\(rejectedArchive, f\.show\.slug, f\.url\)/);
+  });
+});

@@ -70,7 +70,20 @@ function keepsTrustedPriorClaim(prior, finding) {
   return hostGate(null, prior.sourceHost) === 'auto';
 }
 
+// BRO-9400: when a new article replaces a pending claim's source, the old source's verification state (search
+// attempts, party vote, holds) does not carry over to it.
+const SOURCE_VERIFICATION_FIELDS = ['verifyAttempts', 'lastVerifyAttemptAt', 'partyCheck', 'verifiedSourceNeedsHuman',
+  'autoApplyBlocked', 'autoApplyBlockedAt', 'claimStripped', 'claimVerifiedAt'];
+function withoutSourceVerification(prior, newUrl) {
+  if (!prior) return {};
+  if (prior.recoupedSource === newUrl) return { ...prior };
+  const out = { ...prior };
+  for (const k of SOURCE_VERIFICATION_FIELDS) delete out[k];
+  return out;
+}
+
 module.exports = {
+  withoutSourceVerification,
   pendingDetectedBy,
   keepsTrustedPriorClaim,
   alertLanded,

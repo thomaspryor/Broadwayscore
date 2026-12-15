@@ -269,3 +269,24 @@ describe('BRO-9400 apply does not block a claim the party vote still owes', () =
     assert.strictEqual(awaitsReconciler({ _recoupedClaim: true, recouped: true, recoupedSource: 'https://producer.example/x', verifyAttempts: 2 }), true);
   });
 });
+
+describe('BRO-9400 review fixes', () => {
+  const { capAction, PARTY_VOTE_WAIT_DAYS } = require('../../scripts/lib/recoupment-reconcile-gate');
+  const trustedHost = [...TRUSTED_RECOUPMENT_HOSTS][0];
+  it('a claim citing a trusted outlet never waits for the party vote (it never reads trusted pages)', () => {
+    assert.strictEqual(capAction({ _recoupedClaim: true, recouped: true, recoupedSource: `https://${trustedHost}/a`, verifyAttempts: 2 }), 'archive');
+  });
+  it('the party-vote wait ends after PARTY_VOTE_WAIT_DAYS', () => {
+    const now = Date.parse('2026-12-15T00:00:00Z');
+    const row = { _recoupedClaim: true, recouped: true, recoupedSource: 'https://producer.example/x', verifyAttempts: 2 };
+    assert.strictEqual(capAction({ ...row, lastVerifyAttemptAt: '2026-12-10T00:00:00Z' }, now), 'wait');
+    assert.strictEqual(capAction({ ...row, lastVerifyAttemptAt: new Date(now - (PARTY_VOTE_WAIT_DAYS + 1) * 864e5).toISOString() }, now), 'archive');
+  });
+  it('a search outage is not an attempt, and the row keeps its other research (wiring)', () => {
+    const fs = require('fs');
+    const rec = fs.readFileSync(new URL('../../scripts/reconcile-recoupment-claims.js', import.meta.url), 'utf8');
+    assert.match(rec, /if \(searchesAnswered === 0\) return \{ searchOutage: true \};/);
+    assert.match(rec, /if \(result && result\.searchOutage\)/);
+    assert.match(rec, /gate\.carriesNoFigures\(rest\)/);
+  });
+});

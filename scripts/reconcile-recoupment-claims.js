@@ -172,6 +172,7 @@ function buildQueries(title) {
 async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
   const seen = new Set();
   const candidates = [];
+  let searchesAnswered = 0;
   for (const query of buildQueries(title)) {
     let results;
     try {
@@ -181,6 +182,7 @@ async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
       continue;
     }
     if (!results) continue;
+    searchesAnswered++;
     for (const r of results) {
       if (seen.has(r.url)) continue;
       seen.add(r.url);
@@ -219,6 +221,8 @@ async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
       return { verdict, url: c.url, host };
     }
   }
+  // BRO-9400: no search answered (outage, no key): not a real attempt, so it must not count toward archiving.
+  if (searchesAnswered === 0) return { searchOutage: true };
   return null;
 }
 
@@ -317,18 +321,18 @@ async function main() {
         // through the poller. A trusted-verified claim that contradicts a loss designation (verifiedSourceNeedsHuman)
         // is not unverified and is left as before.
         if (capAction(entry) === 'archive') {
-          log(`  🗄️  verifyAttempts=${entry.verifyAttempts || 0}: no trusted outlet confirmed it; archived as unverified.`);
+          log(`  🗄️  verifyAttempts=${entry.verifyAttempts || 0}: no trusted-outlet search confirmed it; recoupment claim archived as unverified.`);
           archivedUnverified++;
           if (!DRY_RUN) {
+            const at = new Date().toISOString();
             recordRejection(archive, {
-              slug, pendingKey: key, entry, now: new Date().toISOString(),
-              detail: `unverified: no trusted outlet (${[...TRUSTED_RECOUPMENT_HOSTS].slice(0, 4).join(', ')}, ...) confirmed it after ${entry.verifyAttempts || MAX_VERIFY_ATTEMPTS} searches (BRO-9400)`,
+              slug, pendingKey: key, entry, now: at,
+              detail: `unverified: ${entry.verifyAttempts || MAX_VERIFY_ATTEMPTS} searches of the trusted outlets found no article confirming it, and the apply pass could not publish it from its own source (BRO-9400)`,
             });
-            if (gate.requiresHumanReview(entry) || gate.isReviewHold(entry)) {
-              pending.shows[key] = { ...gate.withoutRecoupmentClaim(entry), claimStripped: { at: new Date().toISOString(), reason: 'unverified recoupment claim archived (BRO-9400)' } };
-            } else {
-              delete pending.shows[key];
-            }
+            // The row's other research (capitalization, running cost) stays pending for the daily pass.
+            const rest = gate.withoutRecoupmentClaim(entry);
+            if (gate.carriesNoFigures(rest)) delete pending.shows[key];
+            else pending.shows[key] = { ...rest, claimStripped: { at, reason: 'unverified recoupment claim archived (BRO-9400)' } };
           }
           continue;
         }
@@ -364,6 +368,11 @@ async function main() {
       const openingYear = showsBySlug[slug]?.openingDate?.slice(0, 4);
       const disambiguatedTitle = openingYear ? `${title} (${openingYear} Broadway production)` : title;
       const result = await verifyClaim(title, disambiguatedTitle, existingUrls, showsBySlug[slug] || null);
+      if (result && result.searchOutage) {
+        log('  ⚠️  no search answered; this run does not count as an attempt.');
+        skippedError++;
+        continue;
+      }
 
       if (result && gate.recoupClaimDesignationAction(existing) === 'block') {
         // A loss designation (Fizzle/Flop) that a human locked, or that came

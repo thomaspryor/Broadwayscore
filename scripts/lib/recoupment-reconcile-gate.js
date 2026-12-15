@@ -106,12 +106,18 @@ function buildVerifiedOverlay(entry, verdict, articleUrl, host) {
 // only when a trusted outlet DID confirm it but it contradicts a loss designation (verifiedSourceNeedsHuman).
 // 'wait' while the daily party-page vote (verify-pending-recoupment-claims.js) has not yet read the row's cited page,
 // or its last vote lost a model and is due a re-vote: that vote can still confirm the claim.
-function capAction(entry) {
+// The vote only reads a page on an untrusted host, and the wait ends PARTY_VOTE_WAIT_DAYS after the last search, so
+// a page the vote never manages to read cannot hold the claim forever.
+const PARTY_VOTE_WAIT_DAYS = 21;
+function capAction(entry, now = Date.now()) {
   if (!entry) return 'archive';
   if (entry.verifiedSourceNeedsHuman) return 'hold';
-  const { needsClaimVerification } = require('./pending-claim-verify');
-  if (needsClaimVerification(entry) && (!entry.partyCheck || Number.isFinite(entry.partyCheck.retryDays))) return 'wait';
-  return 'archive';
+  const { needsClaimVerification, citedHostTrusted } = require('./pending-claim-verify');
+  const voteOwed = needsClaimVerification(entry) && !citedHostTrusted(entry)
+    && (!entry.partyCheck || Number.isFinite(entry.partyCheck.retryDays));
+  const last = Date.parse(entry.lastVerifyAttemptAt || '');
+  const withinWait = !Number.isFinite(last) || now - last < PARTY_VOTE_WAIT_DAYS * 864e5;
+  return voteOwed && withinWait ? 'wait' : 'archive';
 }
 
 // BRO-9400: a recouped claim the reconciler will still search the trusted outlets for. The daily apply pass leaves
@@ -124,6 +130,7 @@ function awaitsReconciler(entry, maxAttempts = MAX_VERIFY_ATTEMPTS) {
 
 module.exports = {
   MAX_VERIFY_ATTEMPTS,
+  PARTY_VOTE_WAIT_DAYS,
   capAction,
   awaitsReconciler,
   normalizeRecoupedDate,
