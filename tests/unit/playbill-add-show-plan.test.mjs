@@ -174,3 +174,37 @@ test('playbillFallback: a same-title different production is not reported as liv
   assert.equal(await playbillFallback({ title: 'Primary Trust', shows: other, planOut: '/tmp/q.json', today: '2026-12-09', log: (m) => logs.push(m), deps }), 1);
   assert.ok(!logs.some((l) => /Already live/.test(l)));
 });
+
+test('BRO-9400: --apply adds the Playbill row itself, keeps the plan, and falls back to the plan when refused or capped', async () => {
+  const { AUTO_ADD_SOURCE, DAILY_AUTO_ADD_CAP, autoAddsOn } = require('../../scripts/add-requested-show.js');
+  const written = {};
+  const applied = [];
+  const recorded = [];
+  const base = { isRetired: () => false,
+    findPlaybillUrl: async (q) => (q.category === 'off-broadway' ? { url: PLAY_URL } : { url: null }),
+    fetchPage: async () => ({ format: 'html', content: PLAY }),
+    writeFile: (f, b) => { written[f] = b; },
+    appendSummary: () => {},
+    recordAdded: (id) => recorded.push(id),
+  };
+  const ok = { ...base, applyAdd: (a) => { applied.push(a); return { ok: true, msg: `added ${a.show.id}` }; } };
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/a1.json', apply: true, today: '2026-12-09', log: () => {}, deps: ok }), 0);
+  assert.ok(written['/tmp/a1.json'], 'the plan file is written before the add, for the card fallback');
+  assert.equal(applied[0].show.discoverySource, AUTO_ADD_SOURCE);
+  assert.ok(AUTO_ADD_SOURCE.startsWith('manual-user-request'), 'stays provisional for validate-show-venue');
+  assert.deepEqual(recorded, ['primary-trust-off-broadway-2023']);
+
+  const refused = { ...base, applyAdd: () => ({ ok: false, reason: 'add-show: duplicate' }) };
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/a2.json', apply: true, today: '2026-12-09', log: () => {}, deps: refused }), 3);
+  const throws = { ...base, applyAdd: () => { throw new Error('lock busy'); } };
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/a3.json', apply: true, today: '2026-12-09', log: () => {}, deps: throws }), 3);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const full = Array.from({ length: DAILY_AUTO_ADD_CAP }, (_, i) => ({ id: `x-${i}`, slug: `x-${i}`, title: `X ${i}`, discoverySource: AUTO_ADD_SOURCE, discoveredAt: `${today}T01:00:00Z` }));
+  assert.equal(autoAddsOn(full, today), DAILY_AUTO_ADD_CAP);
+  const never = { ...base, applyAdd: () => { throw new Error('must not apply past the cap'); } };
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: full, planOut: '/tmp/a4.json', apply: true, today, log: () => {}, deps: never }), 3);
+  // Without --apply nothing is added (the old plan-only behaviour).
+  const noApply = { ...base, applyAdd: () => { throw new Error('must not apply without --apply'); } };
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/a5.json', today: '2026-12-09', log: () => {}, deps: noApply }), 3);
+});

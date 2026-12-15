@@ -37,6 +37,25 @@ const { writeStagingCandidates, candidateHash, loadStaging } = require('./lib/ve
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { buildAddShowActionFromPlaybill } = require('./lib/playbill-add-show-plan');
 
+// BRO-9400 (owner 2026-12-15: nothing in the data pipeline waits for a person): a Playbill-built add-show action is
+// applied directly. The action already passed applyAddShow's trial (title match, dates, type, duplicate, retired id),
+// and its row cites the Playbill page it came from. A daily cap keeps a burst of requests from flooding the catalog.
+const AUTO_ADD_SOURCE = 'manual-user-request:auto-playbill'; // starts with manual-user-request: still provisional
+const DAILY_AUTO_ADD_CAP = 5;
+function autoAddsOn(shows, day) {
+  return (shows || []).filter((s) => s && s.discoverySource === AUTO_ADD_SOURCE && String(s.discoveredAt || '').slice(0, 10) === day).length;
+}
+function defaultApplyAdd(action) {
+  const guard = require('./lib/shows-write-guard');
+  const { applyAddShow } = require('./lib/add-show-action');
+  const doc = guard.loadShows();
+  const list = Array.isArray(doc) ? doc : doc.shows;
+  const r = applyAddShow(list, action, { root: path.join(__dirname, '..') });
+  if (!r.ok) return r;
+  guard.saveShows(doc);
+  return r;
+}
+
 const USAGE = `add-requested-show.js — Stage + promote a user-requested show via its BWW Review Roundup.
 
 Usage:
@@ -50,11 +69,14 @@ When the roundup path cannot add the show (no roundup, or a Broadway/Off-Broadwa
 production), it falls back to the show's Playbill /production/ page and emits a
 ready add-show action for a data/pending-fixes plan (BRO-5678), then exits 3:
   --plan-out=<file>    where to write that action (default: $RUNNER_TEMP or the OS temp dir)
+  --apply              BRO-9400: add the Playbill-built row to shows.json at once (no person), up to
+                       ${DAILY_AUTO_ADD_CAP} a day; the plan file is still written, and exit 3 stays the fallback
+                       when the add is refused or the cap is reached. Writes the id to $ADDED_SHOW_ID_FILE when set.
 Exit codes: 0 added, 1 nothing found, 3 add-show plan emitted (apply it, see the printed command).
 `;
 
 function parseArgs(argv) {
-  const out = { title: null, venueHint: null, dryRun: argv.includes('--dry-run'), planOut: null };
+  const out = { title: null, venueHint: null, dryRun: argv.includes('--dry-run'), planOut: null, apply: argv.includes('--apply') && !argv.includes('--dry-run') };
   for (const a of argv) {
     if (a.startsWith('--title=')) out.title = a.slice('--title='.length);
     else if (a.startsWith('--plan-out=')) out.planOut = a.slice('--plan-out='.length);
@@ -175,7 +197,7 @@ function loadShows() {
  * Deps are injectable for tests; the defaults are the real resolver
  * (validate-show-venue.js findPlaybillUrl) and fetchPage().
  */
-async function playbillFallback({ title, venueHint, shows, planOut, today = new Date().toISOString().slice(0, 10), log = console.log, deps = {} }) {
+async function playbillFallback({ title, venueHint, shows, planOut, apply = false, today = new Date().toISOString().slice(0, 10), log = console.log, deps = {} }) {
   const findUrl = deps.findPlaybillUrl || require('./validate-show-venue').findPlaybillUrl;
   const fetchPlaybill = deps.fetchPage || fetchPage;
   const writeFile = deps.writeFile || ((f, body) => fs.writeFileSync(f, body));
@@ -218,6 +240,25 @@ async function playbillFallback({ title, venueHint, shows, planOut, today = new 
   const body = JSON.stringify([action], null, 2) + '\n';
   writeFile(file, body);
   const cmd = `node scripts/new-fix-plan.js --id=bro-N --summary=${JSON.stringify(`Add ${action.show.title} (${action.show.category}, ${action.show.openingDate || action.show.previewsStartDate}) requested through feedback`)} --actions=${file}`;
+  if (apply) {
+    const added = autoAddsOn(shows, today);
+    if (added >= DAILY_AUTO_ADD_CAP) {
+      log(`Daily automatic add cap reached (${added}/${DAILY_AUTO_ADD_CAP}); leaving this one as a plan.`);
+    } else {
+      const auto = { ...action, show: { ...action.show, discoverySource: AUTO_ADD_SOURCE, discoveredAt: new Date().toISOString() } };
+      let r;
+      try { r = (deps.applyAdd || defaultApplyAdd)(auto); } catch (e) { r = { ok: false, reason: e.message }; }
+      if (r && r.ok) {
+        log(`ADD-SHOW APPLIED: ${r.msg || auto.show.id}`);
+        // The workflow publishes the id only after validate-data passes (ADDED_SHOW_ID_FILE).
+        const recordAdded = deps.recordAdded || ((id) => { if (process.env.ADDED_SHOW_ID_FILE) fs.writeFileSync(process.env.ADDED_SHOW_ID_FILE, `${id}\n`); });
+        recordAdded(auto.show.id);
+        appendSummary(`## Show added (BRO-9400)\n\n${action.description}\n`);
+        return 0;
+      }
+      log(`Automatic add refused: ${(r && r.reason) || 'unknown'}; leaving it as a plan.`);
+    }
+  }
   log(`ADD-SHOW PLAN READY: ${action.description}`);
   log(`Action written to ${file}. Apply it with:\n  ${cmd}\nthen land the plan and dispatch execute-approved-fix.yml (CLOUD.md § approved-fix plans).`);
   log(body);
@@ -230,7 +271,7 @@ async function main() {
     console.log(USAGE);
     process.exit(0);
   }
-  const { title, venueHint, dryRun, planOut } = parseArgs(process.argv.slice(2));
+  const { title, venueHint, dryRun, planOut, apply } = parseArgs(process.argv.slice(2));
   if (!title) {
     console.error('--title is required');
     console.error(USAGE);
@@ -250,7 +291,7 @@ async function main() {
       console.log('--dry-run: Playbill fallback skipped.');
       process.exit(1);
     }
-    process.exit(await playbillFallback({ title, venueHint, shows, planOut }));
+    process.exit(await playbillFallback({ title, venueHint, shows, planOut, apply }));
   };
 
   console.log(`Looking for a review roundup for "${title}"${venueHint ? ` (venue hint: "${venueHint}")` : ''} across ${ROUNDUP_SOURCES.length} source(s)...`);
@@ -361,4 +402,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { playbillFallback, parseArgs };
+module.exports = { playbillFallback, parseArgs, autoAddsOn, AUTO_ADD_SOURCE, DAILY_AUTO_ADD_CAP };

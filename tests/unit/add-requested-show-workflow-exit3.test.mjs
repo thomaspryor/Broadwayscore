@@ -18,6 +18,19 @@ test('workflow captures rc, files a card on 3 and stays red on other failures', 
   assert.match(yml, /LINEAR_API_KEY: \$\{\{ secrets\.LINEAR_API_KEY \}\}/);
 });
 
+test('BRO-9400: the add applies itself, is validated or restored, and gathers only after the push', () => {
+  assert.match(yml, /--plan-out="\$PLAN_FILE" --apply/);
+  assert.match(yml, /cp data\/shows\.json "\$SHOWS_BACKUP"/);
+  assert.match(yml, /if node scripts\/validate-data\.js; then\s+echo "added_show_id=[\s\S]*?else[\s\S]*?cp "\$SHOWS_BACKUP" data\/shows\.json[\s\S]*?rc=3/);
+  assert.match(yml, /if \[ "\$rc" -eq 1 \] && \[ "\$ORIGIN" = "friction" \]; then[\s\S]*?rc=0/);
+  assert.match(yml, /ORIGIN: \$\{\{ inputs\.origin \}\}/);
+  assert.match(yml, /actions: write/);
+  assert.match(yml, /id: push_core/);
+  assert.match(yml, /steps\.add\.outputs\.added_show_id != '' && steps\.push_core\.outcome == 'success'/);
+  assert.match(yml, /gatherableAddedShowIds/);
+  assert.match(yml, /capped-workflow-dispatch\.js --workflow=gather-reviews\.yml/);
+});
+
 test('the request title is never interpolated into a run script', () => {
   const runs = yml.split(/\n\s+run: \|\n/).slice(1).map((b) => b.split(/\n\s{6}- name:/)[0]);
   for (const r of runs) assert.doesNotMatch(r, /\$\{\{\s*inputs\.(title|venue_hint)/);

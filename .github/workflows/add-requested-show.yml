@@ -24,6 +24,13 @@ on:
         required: false
         type: string
         default: ''
+      origin:
+        # BRO-9400: 'friction' = a zero-result search the weekly PostHog scan found. A refusal (no source found) is an
+        # expected answer for those and stays green; the next scan retries while readers still search for it.
+        description: 'Who asked: feedback (a reader) or friction (weekly search scan)'
+        required: false
+        type: string
+        default: 'feedback'
       dry_run:
         # Smoke-test lane. This workflow is dispatched only by
         # process-feedback.yml on a real user request, so between shipping
@@ -46,6 +53,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # BRO-9400: gather-reviews dispatch for a show added automatically
 
 concurrency:
   # A dedicated lane, NOT shared with scrape-new-aggregators (reverted —
@@ -86,7 +94,7 @@ concurrency:
 jobs:
   add-show:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25  # +5 for the BRO-9400 validate-after-add and gather dispatch
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -127,19 +135,40 @@ jobs:
           VENUE_HINT: ${{ inputs.venue_hint }}
           # Same reason as the two above: never interpolated into the shell.
           DRY_RUN: ${{ inputs.dry_run }}
+          ORIGIN: ${{ inputs.origin }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: |
           PLAN_FILE="${RUNNER_TEMP:-/tmp}/requested-show.actions.json"
+          # BRO-9400: a Playbill-built row is added at once (--apply). It must pass validate-data, or it is taken back
+          # out and the plan goes to the card path below, as before (same restore pattern as tic-daily).
+          SHOWS_BACKUP="${RUNNER_TEMP:-/tmp}/shows.before-add.json"
+          export ADDED_SHOW_ID_FILE="${RUNNER_TEMP:-/tmp}/added-show-id.txt"
+          rm -f "$ADDED_SHOW_ID_FILE"
+          cp data/shows.json "$SHOWS_BACKUP"
           set +e
           if [ "$DRY_RUN" = "true" ]; then
             node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --dry-run
           else
-            node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --plan-out="$PLAN_FILE"
+            node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --plan-out="$PLAN_FILE" --apply
           fi
           rc=$?
           set -e
+          if [ "$rc" -eq 0 ] && [ -s "$ADDED_SHOW_ID_FILE" ]; then
+            if node scripts/validate-data.js; then
+              echo "added_show_id=$(head -1 "$ADDED_SHOW_ID_FILE")" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::validate-data refused the automatic add; shows.json restored, the plan goes to a card"
+              cp "$SHOWS_BACKUP" data/shows.json
+              node scripts/validate-data.js || true
+              rc=3
+            fi
+          fi
           # BRO-9062: exit 3 = a ready add-show plan, not a failure. File it as a Linear card and go green.
           # Exit 1 (refusal) and anything else stay red; so does a card that could not be filed.
+          if [ "$rc" -eq 1 ] && [ "$ORIGIN" = "friction" ]; then
+            echo "No source could confirm this search-scan find; nothing added (the weekly scan retries it)."
+            rc=0
+          fi
           if [ "$rc" -eq 3 ] && [ "$DRY_RUN" != "true" ]; then
             node scripts/file-add-show-plan-card.js "$PLAN_FILE" --title="$SHOW_TITLE" && rc=0 || rc=3
           fi
@@ -200,6 +229,7 @@ jobs:
           fi
 
       - name: Push core data
+        id: push_core
         # dry_run never writes shows.json, so there is nothing to push — and
         # skipping keeps the smoke test provably incapable of touching core
         # data even if a future edit made the script write before its
@@ -209,6 +239,21 @@ jobs:
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: "data: add requested show '${{ inputs.title }}' via feedback-pipeline routing"
+
+      # BRO-9400: a show added automatically gets its reviews gathered (nothing else gathers a new row, BRO-6629),
+      # only once its row is in the private repo and only when it has opened (gatherableAddedShowIds).
+      - name: Gather reviews for the added show
+        if: always() && inputs.dry_run != true && steps.add.outputs.added_show_id != '' && steps.push_core.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORKFLOW_CAP_DISABLED: ${{ vars.WORKFLOW_CAP_DISABLED }}
+          ADDED_ID: ${{ steps.add.outputs.added_show_id }}
+        run: |
+          if [ -f "${RUNNER_TEMP:-/tmp}/.skip-push-core-data" ]; then echo "core data push was refused; not gathering"; exit 0; fi
+          SHOWS=$(node -e 'const {gatherableAddedShowIds}=require("./scripts/lib/add-show-action");const d=require("./data/shows.json");const l=Array.isArray(d)?d:d.shows;console.log(gatherableAddedShowIds(l.filter(s=>s.id===process.env.ADDED_ID)).join(","))')
+          if [ -z "$SHOWS" ]; then echo "$ADDED_ID has not opened yet; the opening-night pipeline gathers it"; exit 0; fi
+          node scripts/capped-workflow-dispatch.js --workflow=gather-reviews.yml -f shows="$SHOWS" -f parallel_jobs=1 -f max_tier=3
 
       - name: Commit scraper-spend ledger
         if: always()

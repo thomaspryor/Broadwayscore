@@ -33,6 +33,7 @@ const { MIN_RAGE_USERS, summarizeRageClicks, isBackedRageClickIssue } = require(
 const { createLinearIssue } = require('./lib/linear-issue-create');
 const { findPriorAnswers, fetchAnsweredCards } = require('./lib/owner-decision-recall');
 const { CLAUDE_SONNET } = require('./lib/models');
+const { missingShowRoute, addRequestInputs } = require('./lib/missing-show-route');
 const {
   authCheck, tracked,
   getRageClickDetails, getGateFunnel, getBtcFunnel,
@@ -487,6 +488,23 @@ async function main() {
     existingHashes.add(hash);
     console.log(`\n${DRY_RUN ? '[dry-run] Would create' : 'Creating'} missing-show card: ${show.canonical_title} (${show.market}, "${show.search_term}" ×${show.search_count})`);
     console.log(`  Hash: ${hash}`);
+    // BRO-9400: a New York production goes straight to the automatic add (add-requested-show.yml checks it against
+    // its Playbill page and adds it); the card is only the fallback when that cannot be started.
+    if (missingShowRoute(show) === 'dispatch') {
+      if (DRY_RUN) {
+        console.log(`  [dry-run] Would dispatch add-requested-show.yml for "${show.canonical_title}"`);
+        missingCreated++;
+        continue;
+      }
+      const { dispatchWorkflow } = require('./lib/gh-api-client');
+      const d = await dispatchWorkflow({ workflow: 'add-requested-show.yml', inputs: addRequestInputs(show), token: process.env.GITHUB_TOKEN, caller: 'posthog-friction-analyzer' });
+      if (d.ok) {
+        console.log(`  Dispatched add-requested-show.yml for "${show.canonical_title}" (no card)`);
+        missingCreated++;
+        continue;
+      }
+      console.warn(`  ::warning::add-requested-show dispatch failed (${d.error}); filing the card instead`);
+    }
     if (!DRY_RUN) {
       const url = await createMissingShowIssue(show, hash);
       created.push({ title: `Missing show: ${show.canonical_title}`, url, hash });
