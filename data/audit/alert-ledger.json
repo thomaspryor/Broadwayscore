@@ -60066,13 +60066,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T02:02:52.287Z",
+      "lastSeen": "2026-12-15T02:12:41.763Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 27
+      "silentRefires": 28
     },
     "land:land/bro-9300-og-local-read": {
       "status": "resolved",
@@ -60572,14 +60572,15 @@
       "status": "open",
       "disposition": "digest",
       "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
-      "firstSeen": "2026-12-15T02:02:52.251Z",
-      "incidentOpenedAt": "2026-12-15T02:02:52.251Z",
-      "lastSeen": "2026-12-15T02:02:52.251Z",
-      "lastNotifiedAt": "2026-12-15T02:02:52.251Z",
-      "lastSurfacedAt": "2026-12-15T02:02:52.251Z",
+      "firstSeen": "2026-12-15T01:05:00.794Z",
+      "incidentOpenedAt": "2026-12-15T01:05:00.794Z",
+      "lastSeen": "2026-12-15T02:12:41.737Z",
+      "lastNotifiedAt": "2026-12-15T01:05:00.794Z",
+      "lastSurfacedAt": "2026-12-15T01:05:00.794Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "opening-night-lane-arm-refused:wild-rose-off-broadway-2026:2026-12-14": {
       "status": "open",
