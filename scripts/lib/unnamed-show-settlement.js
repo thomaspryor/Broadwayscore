@@ -23,7 +23,8 @@ const { tallyVotes, parseVerdict, buildDisputePrompt } = require('./coverage-hol
 
 const STAMP = 'showMentionSettlement';
 const SETTLER = 'unnamed-show-settler';
-const RECHECK_DAYS = 30;
+// Inside the settler's 21-day scope, so a kept-live row really is voted again before its show ages out.
+const RECHECK_DAYS = 14;
 const MAX_FAILURES = 3;
 
 function binding(d) {
@@ -112,9 +113,13 @@ function applyPlan(d, plan, now = Date.now()) {
  * the attempt counts as a failure and nothing else is written.
  */
 async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, now = Date.now() }) {
-  const votes = voterCount >= 2 ? await castVote(prompt()) : [];
+  // Under two voters no vote can reach quorum. Write nothing: a missing key must not burn the failure budget and park
+  // the row for good once the keys are back (the caller reports it).
+  if (!(voterCount >= 2)) return { action: 'skipped (fewer than 2 voters)', changed: false, next: d, votes: [] };
+  const votes = await castVote(prompt());
   const plan = planRow(d, { tally: tallyVotes(votes), now });
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
+  // The caller only votes on included reviews, so an exclusion after the flag is the flag's doing.
   if (plan.action === 'flag-wrong-production' && explain(next, show, filePath) === null) {
     next = applyPlan(JSON.parse(JSON.stringify(d)), planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now }), now);
     return { action: 'flag-ineffective (still live)', changed: true, next, votes };

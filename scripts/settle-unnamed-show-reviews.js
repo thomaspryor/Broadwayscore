@@ -37,6 +37,7 @@ function inScope(show, { recentDays, now = Date.now() }) {
  */
 function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir = path.join(ROOT, 'data') } = {}) {
   const check = require('./lib/opening-night-checks/fulltext-mentions-show.check.js');
+  const { explainExclusion } = require('./lib/review-guards');
   const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : raw.shows || [];
   const reviewsRaw = JSON.parse(fs.readFileSync(path.join(dataDir, 'reviews.json'), 'utf8'));
@@ -46,22 +47,30 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
   const rows = [];
   const stuck = [];
   let scannedShows = 0;
+  let checkErrors = 0;
   for (const show of shows) {
     if (!show || !show.id || (only ? show.id !== only : !inScope(show, { recentDays, now }))) continue;
     scannedShows++;
     let res;
-    try { res = check.run(show, { reviewsDoc, reviewTextsRoot }); } catch { continue; }
+    try { res = check.run(show, { reviewsDoc, reviewTextsRoot }); } catch (err) { checkErrors++; console.error(`[settle-unnamed] check failed on ${show.id}: ${err && err.message}`); continue; }
     for (const v of (res && res.details && res.details.violations) || []) {
       const file = `${show.id}/${v.filename}`;
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(reviewTextsRoot, file), 'utf8')); } catch { continue; }
       if (d._locked === true || !String(d.fullText || '').trim()) continue;
+      // Already ruled on (a flag waiting for the next rebuild to leave reviews.json, or any live verdict): never re-vote.
+      if (d.wrongProduction === true || d.wrongShow === true || S.liveSettlement(d, now)) continue;
+      // Only reviews the rebuild includes: a duplicate sharing the shipped URL, or a file excluded for another reason,
+      // is not what the site shows and must not collect a flag.
+      let live = false;
+      try { live = explainExclusion(d, show, path.join(reviewTextsRoot, file)) === null; } catch { live = false; }
+      if (!live) continue;
       if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
       rows.push({ show: show.id, file, failures: S.failureCount(d) });
     }
   }
   rows.sort((a, b) => (a.failures - b.failures) || a.file.localeCompare(b.file));
-  return { rows, stuck, shows, scannedShows };
+  return { rows, stuck, shows, scannedShows, checkErrors };
 }
 
 async function main() {
@@ -75,10 +84,15 @@ async function main() {
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { siblingProductions } = require('./lib/held-out-settlement');
 
-  const { rows, stuck, shows, scannedShows } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 21) });
+  const { rows, stuck, shows, scannedShows, checkErrors } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 21) });
   const showsById = Object.fromEntries(shows.filter((s) => s && s.id).map((s) => [s.id, s]));
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
   console.log(`[settle-unnamed] ${rows.length} live review(s) never name their show (${scannedShows} show(s) checked); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  if (checkErrors) process.exitCode = 1; // a crashing check must not read as "nothing to settle"
+  if (rows.length && voters.length < 2) {
+    console.log(`::warning::[settle-unnamed] only ${voters.length} model key(s) set; a vote needs 2. Nothing settled or written.`);
+    process.exitCode = 1;
+  }
   for (const r of stuck) console.log(`[settle-unnamed] ${r.file}: vote failed ${r.failures}x running, left for the checklist`);
 
   const results = [];

@@ -110,7 +110,9 @@ function run(show, context) {
     // (or kept it live as the safe default). The check no longer asks a person about it.
     if (settledAsThisShow(data)
         && data.wrongShow !== true && data.wrongProduction !== true
-        && cv.wrongShow !== true && cv.wrongProduction !== true) continue;
+        && data.isRoundupArticle !== true
+        && cv.wrongShow !== true && cv.wrongProduction !== true
+        && cv.wrongArticle !== true) continue;
 
     // Also honor explicit textIssues signal written by the ingest pipeline
     const hasTitleMissingFlag = Array.isArray(data.textIssues)

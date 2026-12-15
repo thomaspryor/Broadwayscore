@@ -102,3 +102,34 @@ test('the prompt never logs; it carries the show and the reason it is asked', ()
   assert.match(p, /One Day/);
   assert.ok(p.indexOf('never prints') < p.indexOf('Answer with one verdict:'));
 });
+
+test('fewer than 2 voters writes nothing (a missing key must not burn the failure budget)', async () => {
+  const d = base();
+  const r = await S.settleRecord(d, { show, filePath: '/tmp/x', explain: explainExclusion, voterCount: 1, prompt: () => 'p', castVote: async () => { throw new Error('must not be called'); }, now: NOW });
+  assert.equal(r.changed, false);
+  assert.equal(S.failureCount(r.next), 0);
+});
+
+test('collectRows: a voted review, a flagged review and an excluded duplicate are never re-voted', () => {
+  const { collectRows } = require('../../scripts/settle-unnamed-show-reviews.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unnamed-rows-'));
+  const rt = path.join(dir, 'review-texts', show.id);
+  fs.mkdirSync(rt, { recursive: true });
+  const fresh = base();
+  const voted = S.applyPlan({ ...base(), url: URL + '-2' }, S.planRow({ ...base(), url: URL + '-2' }, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, now: Date.now() }), Date.now());
+  const flagged = { ...base(), url: URL + '-3', wrongProduction: true, wrongProductionReason: 'x' };
+  fs.writeFileSync(path.join(rt, 'a.json'), JSON.stringify(fresh));
+  fs.writeFileSync(path.join(rt, 'b.json'), JSON.stringify(voted));
+  fs.writeFileSync(path.join(rt, 'c.json'), JSON.stringify(flagged));
+  const recent = { ...show, openingDate: new Date().toISOString().slice(0, 10) };
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([recent]));
+  fs.writeFileSync(path.join(dir, 'reviews.json'), JSON.stringify({ reviews: [URL, URL + '-2', URL + '-3'].map((url) => ({ showId: show.id, url })) }));
+  const { rows, checkErrors } = collectRows({ dataDir: dir });
+  assert.equal(checkErrors, 0);
+  assert.deepEqual(rows.map((r) => r.file), [`${show.id}/a.json`]);
+});
+
+test('held-out queue never re-asks a flag this settler placed', () => {
+  const src = fs.readFileSync(require.resolve('../../scripts/lib/held-out-queue.js'), 'utf8');
+  assert.match(src, /unnamed-show-settlement'\)\.liveSettlement/);
+});
