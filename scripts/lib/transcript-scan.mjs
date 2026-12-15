@@ -208,12 +208,12 @@ function attrOf(attrs, name) {
 // BRO-9402: "Put the moved critics loved/gripes block live?" missed the old "put (it )?live" wording, so the owner's tap
 // read as unclear and he was asked twice. "put ... live" may now have a few words between; bare "land"/"ship" stay out
 // (a "Land the backfill?" card must not clear the visual gate).
-const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this))\b/i;
+const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this)|put (?:it|this|them|these) live)\b/i;
 // "Put X live?" / "Ship these?" count only when X names something on screen.
-const GO_LIVE_RE = /\b(?:put\b[^?.!]{0,60}?\blive|goes live|ship (?:these|them))\b/i;
-const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?)\b/i;
+const GO_LIVE_RE = /\b(?:(?:put|ship|take|make)\b[^?.!]{0,60}?\blive|goes live|ship (?:these|them|both|all))\b/i;
+const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?|lists?|moves?|moved|scorecard)\b/i;
 // A card about something other than how a change looks keeps its question even if it says "put ... live".
-const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|pric(?:e|es|ing)|payments?|stripe|deploy|delete|production|data fix)\b|\$\d/i;
+const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|pric(?:e|es|ing)|payments?|stripe|delete|data fix)\b|\$\d/i;
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
@@ -439,44 +439,50 @@ function optionLetterApproves(events, idx, after) {
 }
 
 const SHOT_EXT_RE = /\.(?:png|jpe?g|webp)$/i;
-/**
- * BRO-9220: the first screenshot the session sent to the owner AFTER the UI files last changed (uiMtimeMs). The owner's
- * yes that follows it approves this diff even when it came before visual-qa wrote its verdict (BRO-8705: asked twice).
- * @returns {{index:number, ts:string}[]|null} every such shot, oldest first (the yes pairs with the last one before it)
- */
 // BRO-9402: in a Claude project thread the owner sees screenshots through the thread's post_message/edit_message
 // (attached image files, image links or an Artifact frame), never SendUserFile, so no thread shot was ever found and a
-// yes given before /visual-qa wrote its verdict read as "older than the verdict". Shared with visual-small-fix.mjs.
+// yes given before /visual-qa wrote its verdict read as "older than the verdict".
 const THREAD_SHOW_TOOLS = new Set(['mcp__hearthbot__post_message', 'mcp__hearthbot__edit_message']);
-/** Did this tool call put an image (or, in a thread, an Artifact) in front of the owner? Input only; see failedToolUseIds. */
-export function showsOwnerImage(e) {
+const defaultMtimeMs = (f) => { try { return statSync(f).mtimeMs; } catch { return NaN; } };
+/** Did this tool call show the owner an image made after `sinceMs`? SendUserFile keeps its old rule (any image); a
+ *  thread post needs at least one attached or linked image file written after the UI edit (an old or unrelated
+ *  screenshot, or an Artifact frame nobody can date, is not proof the owner saw THIS change). */
+export function showsOwnerImage(e, sinceMs = -Infinity, mtime = defaultMtimeMs) {
   if (!e || e.kind !== 'assistant_tool_use') return false;
   if (e.name === 'SendUserFile') {
     const files = Array.isArray(e.input?.files) ? e.input.files : [];
     return files.some((f) => typeof f === 'string' && SHOT_EXT_RE.test(f));
   }
   if (THREAD_SHOW_TOOLS.has(e.name)) {
-    try { const v = shownVisuals(e.input || {}); return v.files.length > 0 || v.frame; } catch { return false; }
+    try { return shownVisuals(e.input || {}).files.some((f) => mtime(f) >= sinceMs); } catch { return false; }
   }
   return false;
 }
-/** Ids of tool calls whose result came back without an error. */
-export function sentToolUseIds(events) {
-  const out = new Set();
-  for (const e of events) if (e.kind === 'tool_result' && !e.isError) out.add(e.tool_use_id);
-  return out;
-}
-export function findShotAfterUiEdit(events, uiMtimeMs) {
+/**
+ * BRO-9220: the first screenshot the session sent to the owner AFTER the UI files last changed (uiMtimeMs). The owner's
+ * yes that follows it approves this diff even when it came before visual-qa wrote its verdict (BRO-8705: asked twice).
+ * BRO-9402: a thread post counts from its clean tool_result (delivered), so a yes sent while it was pending does not.
+ * @returns {{index:number, ts:string}[]|null} every such shot, oldest first (the yes pairs with the last one before it)
+ */
+export function findShotAfterUiEdit(events, uiMtimeMs, { mtime = defaultMtimeMs } = {}) {
   if (!Number.isFinite(uiMtimeMs)) return null;
-  const ok = sentToolUseIds(events);
+  const results = new Map();
+  events.forEach((e, i) => { if (e.kind === 'tool_result' && !results.has(e.tool_use_id)) results.set(e.tool_use_id, i); });
   const out = [];
   for (let i = 0; i < events.length; i++) {
     const e = events[i];
-    // A thread post counts only once its result came back clean (a hook may refuse it; an interrupted one never sent).
-    if (!showsOwnerImage(e) || (e.name !== 'SendUserFile' && !ok.has(e.id))) continue;
-    const t = Date.parse(e.ts || '');
-    if (t > uiMtimeMs) out.push({ index: i, ts: e.ts });
+    if (!showsOwnerImage(e, uiMtimeMs, mtime)) continue;
+    if (e.name === 'SendUserFile') {
+      if (Date.parse(e.ts || '') > uiMtimeMs) out.push({ index: i, ts: e.ts });
+      continue;
+    }
+    const ri = results.get(e.id);
+    const r = ri === undefined ? null : events[ri];
+    if (!r || r.isError) continue;
+    const ts = r.ts || e.ts;
+    if (Date.parse(ts || '') > uiMtimeMs) out.push({ index: ri, ts });
   }
+  out.sort((a, b) => a.index - b.index);
   return out.length ? out : null;
 }
 

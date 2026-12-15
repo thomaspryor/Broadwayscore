@@ -163,7 +163,7 @@ test('an out-of-range numeric entity in a wake does not throw', () => {
 
 // BRO-9402: the owner tapped "Yes, put it live" on this exact card and was asked again.
 test('BRO-9402: real go-live card questions read as their label', () => {
-  for (const q of ['Put the moved critics loved/gripes block live?', 'Confirm once more: put the moved critics block live?', 'Does the new footer look good on your phone?', 'Ship these two layout tweaks?']) {
+  for (const q of ['Put the moved critics loved/gripes block live?', 'Confirm once more: put the moved critics block live?', 'Does the new footer look good on your phone?', 'Ship these two layout tweaks?', 'Put it live?', 'Put this live?', 'Ship both moves (critic and audience lists) live now?', 'Ship it: both moves?']) {
     const r = ownerRecord(wake(pickBody('Yes, put it live', q)));
     assert.equal(ownerWakeText(r, r.message.content), 'Yes, put it live', q);
   }

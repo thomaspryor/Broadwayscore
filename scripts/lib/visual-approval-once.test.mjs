@@ -217,25 +217,32 @@ test('C: captureEvent() from the repo PostHog wrapper is non-rendering, a look-a
 
 // ---------- BRO-9402: thread screenshots ----------
 const post = (min, input, id = `p${min}`) => ({ kind: 'assistant_tool_use', name: 'mcp__hearthbot__post_message', input, id, ts: T(min) });
-const result = (id, isError = false) => ({ kind: 'tool_result', tool_use_id: id, content: '', isError, ts: T(9) });
+const result = (id, min = 9, isError = false) => ({ kind: 'tool_result', tool_use_id: id, content: '', isError, ts: T(min) });
+const IMG = { text: 'Live on the left, new on the right.', attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] };
+const fresh = { mtime: () => Date.parse(T(7)) }; // screenshot written after the last UI edit (T5)
 
-test('BRO-9402: a project-thread post with attached screenshots is the shot, so the tap before the verdict counts', () => {
-  const events = [edit(5), post(8, { text: 'Live on the left, new on the right.', attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] }), result('p8'), yes(10, 'Yes, put it live')];
-  const shot = findShotAfterUiEdit(events, UI_MTIME);
-  assert.deepEqual(shot, [{ index: 1, ts: T(8) }]);
+test('BRO-9402: a delivered project-thread post with a fresh screenshot is the shot, so the tap before the verdict counts', () => {
+  const events = [edit(5), post(8, IMG), result('p8'), yes(10, 'Yes, put it live')];
+  const shot = findShotAfterUiEdit(events, UI_MTIME, fresh);
+  assert.deepEqual(shot, [{ index: 2, ts: T(9) }]);
   assert.equal(queryApprovalOf(events, HASH, { after: VERDICT_AFTER, shot }).approved, true);
 });
 
-test('BRO-9402: an image link in the text and an Artifact frame also count', () => {
-  for (const input of [{ text: 'See [phone](/mnt/project-files/a/b.png)' }, { text: 'here', attached_outputs: [{ kind: 'frame', ref: 'https://claude.ai/artifact/x' }] }]) {
-    assert.ok(findShotAfterUiEdit([edit(5), post(8, input), result('p8')], UI_MTIME), JSON.stringify(input));
-  }
+test('BRO-9402: an image link in the text counts too', () => {
+  assert.ok(findShotAfterUiEdit([edit(5), post(8, { text: 'See [phone](/mnt/project-files/a/b.png)' }), result('p8')], UI_MTIME, fresh));
 });
 
-test('BRO-9402: a refused post (hook blocked it) or a text-only post is not a shot', () => {
-  const img = { attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] };
-  assert.equal(findShotAfterUiEdit([edit(5), post(8, img), result('p8', true)], UI_MTIME), null);
-  assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'no pictures' }), result('p8')], UI_MTIME), null);
-  assert.equal(findShotAfterUiEdit([edit(5), post(8, img)], UI_MTIME), null, 'no result yet: not sent');
-  assert.equal(findShotAfterUiEdit([edit(5), { ...post(8, img), name: 'mcp__hearthbot__request_decision' }, result('p8')], UI_MTIME), null);
+test('BRO-9402: refused, pending, text-only, frame-only, stale-image and decision-card posts are not shots', () => {
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, IMG), result('p8', 9, true)], UI_MTIME, fresh), null, 'refused');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, IMG)], UI_MTIME, fresh), null, 'no result yet');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'no pictures' }), result('p8')], UI_MTIME, fresh), null, 'text only');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'x', attached_outputs: [{ kind: 'frame', ref: 'https://claude.ai/artifact/x' }] }), result('p8')], UI_MTIME, fresh), null, 'frame');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, IMG), result('p8')], UI_MTIME, { mtime: () => Date.parse(T(2)) }), null, 'old screenshot');
+  assert.equal(findShotAfterUiEdit([edit(5), { ...post(8, IMG), name: 'mcp__hearthbot__request_decision' }, result('p8')], UI_MTIME, fresh), null, 'card');
+});
+
+test('BRO-9402: a yes sent while the post was still pending does not follow the shot', () => {
+  const events = [edit(5), post(8, IMG), yes(9, 'Yes, ship it'), result('p8', 10)];
+  const shot = findShotAfterUiEdit(events, UI_MTIME, fresh);
+  assert.equal(queryApprovalOf(events, HASH, { after: VERDICT_AFTER, shot }).approved, false);
 });
