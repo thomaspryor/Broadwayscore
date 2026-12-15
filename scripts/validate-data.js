@@ -1786,6 +1786,13 @@ function validateShowTypes(shows) {
       issues++;
     }
 
+    // BRO-9364: a title-only IBDB revival flag on a show whose own copy says it
+    // is a new work (Wild Rose 2026 vs the 1926 "The Wild Rose"). Advisory
+    // (CLAUDE.md §19): auto-fix-show-data.js clears these daily.
+    if (require('./lib/revival-cross-reference').clearNewWorkIbdbRevival({ ...show, tags: [...(show.tags || [])] })) {
+      warn(`Show "${show.title}" (${show.id}) is flagged a revival from an IBDB title match, but its own copy describes a new work. auto-fix-show-data.js clears it; check the IBDB match if it keeps coming back.`);
+    }
+
     // Mirror of the check above (BRO-7080): engine.ts reads isRevival:true as a
     // revival, so a "new" tag on the same row shows a revival labelled new
     // (Arias with a Twist 2026: isRevival:true, tags:["new"]).

@@ -19,6 +19,7 @@ const https = require('https');
 const { isValidSynopsis, classifyBadSynopsis, cutToLastSentence } = require('./lib/synopsis-validation');
 const { isPlaceholderSynopsis } = require('./lib/opening-night-completeness');
 const { setSynopsis } = require('./lib/synopsis-source');
+const { clearNewWorkIbdbRevival } = require('./lib/revival-cross-reference'); // BRO-9364
 const SYNOPSIS_SOURCE_BY_CALLER = { TodayTix: 'todaytix', LLM: 'llm', 'Venue page': 'venue-page' };
 const { isTourShow } = require('./lib/tour-family');
 const { imageOnDisk } = require('./lib/show-images');
@@ -74,6 +75,7 @@ const SERP_PREFLIGHT = serpCensusPreflight(process.env, {
 const results = {
   timestamp: new Date().toISOString(),
   fixed: [],
+  revivalCleared: 0, // BRO-9364
   needsHumanAttention: [],
   triggeredWorkflows: [],
   errors: []
@@ -937,6 +939,28 @@ async function main() {
   const changedShowIds = new Set();
   let checkpointCount = 0;
 
+  // BRO-9364: a title-only IBDB revival flag whose show copy (often filled in
+  // after discovery) says "new musical"/"world premiere" is wrong. Pure, no
+  // network: runs over every show (closed ones too), before the per-show fix
+  // budget, with its own cap so a loose phrase match can't trip the stability
+  // guard and drop the whole day's save.
+  const REVIVAL_CLEAR_CAP = Math.min(10, fixBudget); // never more than the daily budget, so it cannot trip the 40% guard alone
+  // Not in --backfill-historical runs: --limit there bounds what a run touches.
+  const revivalScope = showIds ? data.shows.filter(s => showIds.has(s.id)) : (backfillHistorical ? [] : data.shows);
+  for (const show of revivalScope) {
+    if (results.revivalCleared >= REVIVAL_CLEAR_CAP) {
+      console.log(`  ⚠ Revival clear cap (${REVIVAL_CLEAR_CAP}) reached; the rest wait for the next run`);
+      break;
+    }
+    if (clearNewWorkIbdbRevival(show)) {
+      results.revivalCleared++;
+      changedShowIds.add(show.id); // counted by the stability guard
+      results.fixed.push(`${show.title}: cleared title-only IBDB revival flag (copy describes a new work)`);
+      console.log(`    ✓ ${show.title} (${show.id}): not a revival, copy describes a new work`);
+      changesMade = true;
+    }
+  }
+
   for (let i = 0; i < targetShows.length; i++) {
     const show = targetShows[i];
     if (backfillHistorical) {
@@ -1017,6 +1041,7 @@ async function main() {
       results.errors.push(`stability-guard-abort: ${guard.reason}`);
       // The aborted fixes were never saved: don't report them as fixed (would trigger a 'fixed N' commit with no shows.json change).
       results.aborted = results.fixed.splice(0);
+      results.revivalCleared = 0;
       changesMade = false;
       process.exitCode = 1;
     }

@@ -129,6 +129,33 @@ function shouldAcceptIbdbRevival(result, show) {
   return !!(result && result.isRevival) && !describesNewWork(show);
 }
 
+/**
+ * BRO-9364: discover Stage 3 decides on an IBDB title match before the show has
+ * a synopsis, and ibdbRevivalChecked stops any recheck. When the copy that
+ * arrives later says "new musical" / "world premiere", shouldAcceptIbdbRevival
+ * would have refused the match (Wild Rose 2026, a new musical, flagged from the
+ * unrelated 1926 Broadway "The Wild Rose"). Clears that flag in place.
+ * Only title-only matches: a row with revivalSourceUrl has independent proof.
+ * Returns true when it changed the show.
+ */
+const NEW_WORK_COPY_SOURCE = 'new-work-copy';
+const RETURNING_WORK_PHRASE = /\b(?:new production|returns?|returning|back by popular|revisit(?:s|ed)?|anniversary|new translation|first (?:new york|broadway|london) (?:revival|production since))\b/i;
+function clearNewWorkIbdbRevival(show, today = new Date().toISOString().slice(0, 10)) {
+  if (!show || show.isRevival !== true || show.revivalSource !== 'ibdb') return false;
+  if (show.revivalSourceUrl) return false;
+  if (!describesNewWork(show)) return false;
+  // A premiere named in the copy of a work that is coming back ("had its world
+  // premiere in 1980 and returns in a new production") is not a new work.
+  const text = [show.description, show.synopsis].filter(Boolean).join(' ');
+  if (RETURNING_WORK_PHRASE.test(text)) return false;
+  show.isRevival = false;
+  show.revivalVerifiedNot = true; // same mark the data-edit route sets (data-edit-action.js)
+  show.revivalSource = NEW_WORK_COPY_SOURCE;
+  show.isRevivalNote = `IBDB title-only revival match cleared ${today}: the show's own copy describes a new work (BRO-9364)`;
+  require('./revival-tags').syncRevivalTags(show);
+  return true;
+}
+
 // BRO-7080 (class of BRO-4436): a same-title row in the same market at the
 // same house that started within the last ~12 months is the SAME production
 // coming back (Degenerates at Playwrights Horizons, Sep-Nov 2026 then
@@ -229,4 +256,4 @@ function detectRevivalByTitleCrossReference(show, existingTitleMap) {
   return { isRevival: false, detectedType: null, confidence: null, match, isTransfer: true };
 }
 
-module.exports = { isReturnEngagement, normalizeRevivalTitle, buildExistingTitleMap, detectRevivalByTitleCrossReference, writersConflict, describesNewWork, shouldAcceptIbdbRevival };
+module.exports = { isReturnEngagement, normalizeRevivalTitle, buildExistingTitleMap, detectRevivalByTitleCrossReference, writersConflict, describesNewWork, shouldAcceptIbdbRevival, clearNewWorkIbdbRevival, NEW_WORK_COPY_SOURCE };

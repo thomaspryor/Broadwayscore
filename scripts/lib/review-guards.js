@@ -1912,6 +1912,18 @@ function isRoundupUrl(url) {
     return { isRoundup: true, reason: 'TheatreIn<City> listing/aggregator page' };
   }
 
+  // New York Theater (newyorktheater.me) weekly digests (BRO-9364): "Stageworthy
+  // News of the Week" and the older "Week in New York Theater" posts hold short
+  // capsules of the critic's reviews of several shows, each linking to its own
+  // full review. A digest swapped onto the A View from the Bridge and In the
+  // Heights slots (Dec 2026) and wiped the real review text. Anchored to the
+  // host and to the slug token, so a review slug naming a show is never hit.
+  // Not matched on purpose: Observer/Guardian "the-week-in-theatre" columns,
+  // which ARE first-party multi-show reviews.
+  if (/newyorktheater\.me\/\d{4}\/\d{2}\/\d{2}\/(?:[^/?#]*-)?(?:stageworthy-news(?:-of-the-week)?(?:-\d+){0,2}|stageworthy-week-in-reviews(?:-\d+){0,2}|(?:\d{4}-)?week-in-new-york-theater)\/?(?:[?#]|$)/i.test(url)) {
+    return { isRoundup: true, reason: 'New York Theater weekly news digest' };
+  }
+
   // The Stage review-round-ups section
   if (/thestage\.co\.uk\/review-round-ups\//i.test(url)) {
     return { isRoundup: true, reason: 'The Stage review-round-ups page' };
@@ -3956,6 +3968,9 @@ const ROUNDUP_HOST_OUTLETS = {
   // widget quoting other outlets, not an individual BWW review. BWW's OWN
   // reviews live at /article/BWW-Review-... and are unaffected.
   'broadwayworld.com': ['broadwayworld', 'broadway-world', 'bww', 'broadwayworldcom'],
+  // BRO-9364: New York Theater weekly digests (isRoundupUrl) filed as the
+  // outlet's own review are excluded at inclusion even on fast rebuilds.
+  'newyorktheater.me': ['nyt-theater'],
 };
 
 /**
