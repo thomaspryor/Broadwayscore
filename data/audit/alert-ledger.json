@@ -60066,13 +60066,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-14T23:48:13.455Z",
+      "lastSeen": "2026-12-15T00:01:06.610Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "land:land/bro-9300-og-local-read": {
       "status": "resolved",
@@ -60453,12 +60453,13 @@
       "title": "Test red on main: gitleaks-code-paths scanner-missing",
       "firstSeen": "2026-12-14T23:48:13.487Z",
       "incidentOpenedAt": "2026-12-14T23:48:13.487Z",
-      "lastSeen": "2026-12-14T23:48:13.487Z",
+      "lastSeen": "2026-12-15T00:01:06.669Z",
       "lastNotifiedAt": "2026-12-14T23:48:13.487Z",
       "lastSurfacedAt": "2026-12-14T23:48:13.487Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-9171-money-email": {
       "status": "open",
@@ -60495,6 +60496,19 @@
       "lastSeen": "2026-12-14T23:48:08.212Z",
       "lastNotifiedAt": "2026-12-14T23:48:08.212Z",
       "lastSurfacedAt": "2026-12-14T23:48:08.212Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9347-email-link-redact": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-tsx red on land/bro-9347-email-link-redact",
+      "firstSeen": "2026-12-15T00:01:06.142Z",
+      "incidentOpenedAt": "2026-12-15T00:01:06.142Z",
+      "lastSeen": "2026-12-15T00:01:06.142Z",
+      "lastNotifiedAt": "2026-12-15T00:01:06.142Z",
+      "lastSurfacedAt": "2026-12-15T00:01:06.142Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
