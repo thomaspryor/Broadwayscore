@@ -745,7 +745,9 @@ export function getShowsAtRisk(): AtRiskShow[] {
     const show = rawShows.find(s => s.slug === slug);
     if (!show) continue;
 
-    const range = getAtRiskModelRange({ ...data, status: show.status });
+    // A fresh trade report on a running show is the range that counts, for the list and its label (BRO-9399).
+    const rr = data.reportedReturn?.running ? data.reportedReturn : null;
+    const range: [number, number, number] | null = rr ? [rr.lo, (rr.lo + rr.hi) / 2, rr.hi] : getAtRiskModelRange({ ...data, status: show.status });
     const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
     const breakEven = getBreakEven(data);
 
@@ -764,7 +766,7 @@ export function getShowsAtRisk(): AtRiskShow[] {
       breakEven: breakEven as number,
       modelRecoupmentPct: range as [number, number, number],
       // The card prints this instead of the %: a fresh trade report wins over the model (BRO-9399).
-      modelHoldLabel: (data.reportedReturn?.running ? reportedReturnLabel(data.reportedReturn) : null) ?? getModelHoldLabel({ ...data, status: show.status }),
+      modelHoldLabel: (rr ? reportedReturnLabel(rr) : null) ?? getModelHoldLabel({ ...data, status: show.status }),
       trend: getRecoupmentTrend(slug),
       closingDate: isFutureDate(show.closingDate) ? show.closingDate ?? null : null,
       closingExtensions: show.closingExtensions ?? null,

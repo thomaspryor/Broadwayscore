@@ -75,6 +75,7 @@ test('a running show with a reported payback carries rp and no estimate beside i
     checked++;
     const text = JSON.stringify(p);
     assert.ok(!/Recoupment estimate:/.test(text), `${show.slug}: hold note beside a reported figure`);
+    assert.equal(p.eb, undefined, `${show.slug}: estimate bar beside a reported figure`);
     assert.ok(!/"Est\. [^"]*returned"/.test(text), `${show.slug}: estimate line beside a reported figure`);
     assert.match(p.rp.c, /\b[A-Z][a-z]{2} \d{4}$/, `${show.slug}: reported figure carries its month`);
   }

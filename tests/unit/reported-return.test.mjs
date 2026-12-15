@@ -103,5 +103,6 @@ test('Reddit claim beside an outlet name, figures across sentences, and 100% nev
     assert.deepEqual([say('backers have not been repaid any of the $12M.', [0, 0])?.lo], [0]);
     assert.equal(say('the show lost its $8 million investment, though backers got back 30%.', [0, 0]), null, 'a stated partial return is not zero');
     assert.deepEqual([say('the show lost its $8 million investment.', [0, 0])?.hi], [0]);
+    assert.equal(say('the show lost its $8 million investment, though investors recouped 30%.', [0, 0]), null, '"recouped 30%" after a loss is not zero');
   });
 }

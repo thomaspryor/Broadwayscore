@@ -30,7 +30,7 @@ const NOT_TRADE = /\b(reddit|deep research|gpt|grosses analysis|inferred|estimat
 const RETURN_VERB = /\b(?:return(?:ed|ing)?|recoup(?:ed|ing)?|paid back|earned back|got back|get back)\b/i;
 const PCT = /(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:%|percent)/gi;
 // Plain-words equivalents of "0% returned": the outlet says nothing came back.
-const NOTHING_RETURNED = /\b(?:lost (?:their|its|the) entire investments?|lost (?:their|its|the) \$\d[\d.,]*\s*(?:million|m)?\s*investment(?![^.;]{0,80}\b(?:got|get|getting|returned|recouped|paid) back)|total loss to (?:its )?investors|(?:has|had|have)(?:n't| not) returned any money|(?:has|had|have)(?:n't| not) (?:yet )?been (?:repaid|paid back) any(?!\s+(?:more|less|further|other|part)\b)(?!\s+of\s+(?:the\s+)?\d)|no money (?:was |has been )?returned)\b/i;
+const NOTHING_RETURNED = /\b(?:lost (?:their|its|the) entire investments?|lost (?:their|its|the) \$\d[\d.,]*\s*(?:million|m)?\s*investment(?![^.;]{0,80}\b(?:(?:got|get|getting|paid) back|returned|recouped|repaid|recovered))|total loss to (?:its )?investors|(?:has|had|have)(?:n't| not) returned any money|(?:has|had|have)(?:n't| not) (?:yet )?been (?:repaid|paid back) any(?!\s+(?:more|less|further|other|part)\b)(?!\s+of\s+(?:the\s+)?\d)|no money (?:was |has been )?returned)\b/i;
 const sentencesOf = (text) => String(text).split(/(?<=[a-z0-9)%][.!?]["']?)\s+(?=[A-Z"'])/);
 
 // Every outlet named in the text, with where it first appears.
