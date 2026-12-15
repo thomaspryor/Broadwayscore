@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-15T17:08:44.296Z",
+  "generatedAt": "2026-12-15T18:08:45.456Z",
   "windowDays": 1095,
-  "targets": 52,
-  "auditedThisRun": 52,
-  "carriedForward": 3162,
+  "targets": 14,
+  "auditedThisRun": 14,
+  "carriedForward": 3200,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -14,9 +14,9 @@
     "totalRecoverable": 42,
     "totalRecovered": 121,
     "humanExcluded": 61,
-    "automatedExcluded": 910,
+    "automatedExcluded": 912,
     "automatedExcludedListed": 693,
-    "priorProductionCitations": 9574
+    "priorProductionCitations": 9565
   },
   "results": [
     {
@@ -147389,8 +147389,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -147436,7 +147435,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T17:08:44.296Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -163325,20 +163324,9 @@
       "category": "broadway",
       "previewsStartDate": "2025-01-03",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company",
         "https://www.broadwayworld.com/article/Review-Roundup-Pulitzer-Prize-Winning-ENGLISH-Opens-On-Broadway-20250123"
       ],
       "aggregatorListedUrls": [
-        "http://nystagereview.com/2022/02/22/english-playwright-sanaz-toossi-looks-at-language-in-so-many-wise-words/",
-        "http://nystagereview.com/2022/02/22/english-lost-in-translation/",
-        "https://observer.com/2022/02/losing-in-translation-iranian-students-struggle-with-feelings-in-english/",
-        "https://www.theatrely.com/post/english-a-stunning-education-in-language-review",
-        "https://cititour.com/NYC_Broadway/English/1062",
-        "https://www.nytimes.com/2022/02/22/theater/english-review-sanaz-toossi.html",
-        "https://www.thewrap.com/english-off-broadway-review-sanaz-toossis-play-gets-lost-in-translation/",
-        "https://www.vulture.com/2022/02/theater-reviews-the-daughter-in-law-and-english.html",
-        "https://www.newyorktheatreguide.com/reviews/english-atlantic-theater-company-off-broadway-review",
-        "https://www.theaterpizzazz.com/english/",
         "https://www.nytimes.com/2025/01/23/theater/english-review-broadway-toossi.html",
         "https://nystagereview.com/2025/01/23/english-speaking-a-universal-language-in-a-broadway-premiere/",
         "https://nystagereview.com/2025/01/23/english-pulitzer-prize-winning-play-translates-well-on-broadway/",
@@ -163365,114 +163353,6 @@
       "inReviewsJson": 31,
       "missing": [
         {
-          "url": "http://nystagereview.com/2022/02/22/english-playwright-sanaz-toossi-looks-at-language-in-so-many-wise-words/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2022/02/22/english-lost-in-translation/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://observer.com/2022/02/losing-in-translation-iranian-students-struggle-with-feelings-in-english/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/English/1062",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/english-off-broadway-review-sanaz-toossis-play-gets-lost-in-translation/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/2022/02/theater-reviews-the-daughter-in-law-and-english.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/english-atlantic-theater-company-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theaterpizzazz.com/english/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
           "url": "https://www.msnbc.com/morning-joe/watch/broadway-play-english-makes-history-with-tony-nominations-239459909914",
           "host": "msnbc.com",
           "knownOutletId": null,
@@ -163492,6 +163372,10 @@
         },
         {
           "host": "broadwaynews.com",
+          "count": 1
+        },
+        {
+          "host": "cititour.com",
           "count": 1
         },
         {
@@ -163523,42 +163407,15 @@
           "count": 1
         },
         {
+          "host": "thewrap.com",
+          "count": 1
+        },
+        {
           "host": "washingtonpost.com",
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.theatrely.com/post/english-a-stunning-education-in-language-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatrely--juan-a-ramirez.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theatrely.com/post/english-a-stunning-education-in-language-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company"
-            }
-          ],
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -163566,84 +163423,20 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 403,
+        "count": 289,
         "byReason": {
-          "non-review-host": 48,
-          "aggregator-internal-nav": 264,
-          "not-http-url": 54,
-          "aggregator-section-root": 8,
-          "roundup-page": 4,
-          "podcast-episode": 12,
-          "production-database-listing": 12,
-          "non-stage-review": 1
+          "not-http-url": 47,
+          "aggregator-internal-nav": 204,
+          "non-review-host": 27,
+          "aggregator-section-root": 4,
+          "roundup-page": 5,
+          "podcast-episode": 2
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/read-the-reviews-for-english-at-atlantic-theater-company",
-          "publishDate": "2022-02-23"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "http://nystagereview.com/2022/02/22/english-playwright-sanaz-toossi-looks-at-language-in-so-many-wise-words/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nystagereview.com/2022/02/22/english-lost-in-translation/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://observer.com/2022/02/losing-in-translation-iranian-students-struggle-with-feelings-in-english/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/English/1062",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/english-off-broadway-review-sanaz-toossis-play-gets-lost-in-translation/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/2022/02/theater-reviews-the-daughter-in-law-and-english.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/english-atlantic-theater-company-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theaterpizzazz.com/english/",
-          "host": "theaterpizzazz.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://www.msnbc.com/morning-joe/watch/broadway-play-english-makes-history-with-tony-nominations-239459909914",
           "host": "msnbc.com",
@@ -163790,17 +163583,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2022/02/22/theater/english-review-sanaz-toossi.html",
-            "host": "nytimes.com",
-            "reason": "url-year-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 18,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-01T17:03:58.456Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "english-off-broadway-2022",
@@ -175516,8 +175303,10 @@
       "previewsStartDate": "2026-11-19",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://liamodell.com/2026/11/27/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace-london-steven-webb-stevie-francesca-moody-productions/",
         "https://www.londontheatre.co.uk/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace",
+        "https://www.londontheatre1.com/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen/",
+        "https://www.londonboxoffice.co.uk/news/post/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-review",
+        "https://liamodell.com/2026/11/27/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace-london-steven-webb-stevie-francesca-moody-productions/",
         "https://everything-theatre.co.uk/2026/11/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
         "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
         "https://www.westendbestfriend.co.uk/news/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
@@ -175527,7 +175316,6 @@
         "https://therecs.co.uk/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
         "https://www.londontheatre1.com/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-2026/",
         "https://www.thereviewshub.com/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-london/",
-        "https://www.londonboxoffice.co.uk/news/post/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-review",
         "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
         "https://www.whatsonstage.com/news/feeling-afraid-as-if-something-terrible-is-going-to-happen-at-the-bush-theatre-review_1548890/",
         "https://www.standard.co.uk/culture/theatre/feeling-afraid-as-if-something-terrible-is-going-to-happen-bush-theatre-review-marcelo-dos-santos-b1120712.html",
@@ -175711,12 +175499,71 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Feeling Afraid As If Something Terrible Is Going To Happen\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Feeling Afraid As If Something Terrible Is Going To Happen\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Feeling Afraid As If Something Terrible Is Going To Happen\" review other",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 3,
+        "byReason": {
+          "non-review-host": 3
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -175753,14 +175600,26 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://liamodell.com/2026/11/27/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace-london-steven-webb-stevie-francesca-moody-productions/",
-            "outletId": "liamodell.com",
+            "url": "https://www.londontheatre.co.uk/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace",
+            "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T04:39:11.266Z"
           },
           {
-            "url": "https://www.londontheatre.co.uk/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace",
-            "outletId": "londontheatre.co.uk",
+            "url": "https://www.londontheatre1.com/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen/",
+            "outletId": "londontheatre1.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T18:08:45.456Z"
+          },
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T04:39:11.266Z"
+          },
+          {
+            "url": "https://liamodell.com/2026/11/27/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace-london-steven-webb-stevie-francesca-moody-productions/",
+            "outletId": "liamodell.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T04:39:11.266Z"
           },
@@ -175819,12 +175678,6 @@
             "firstSeenAt": "2026-11-28T04:39:11.266Z"
           },
           {
-            "url": "https://www.londonboxoffice.co.uk/news/post/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-review",
-            "outletId": "londonboxoffice.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T04:39:11.266Z"
-          },
-          {
             "url": "https://www.britishtheatreguide.info/reviews/feeling-afraid-the-other-palac-26243",
             "outletId": "britishtheatreguide.info",
             "state": "live",
@@ -175843,7 +175696,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-regional-2026",
@@ -202481,8 +202334,8 @@
         "https://www.theaterscene.net/plays/offbway-plays/good-bones/victor-gluck/",
         "https://theaterlife.com/good-bones/",
         "https://culturesauce.com/2024/10/01/good-bones-off-broadway-review/",
-        "https://twi-ny.com/2024/10/22/good-bones-and-firm-foundations-on-and-off-broadway/",
-        "https://pagesonstages.wordpress.com/2024/10/01/good-bones/"
+        "https://pagesonstages.wordpress.com/2024/10/01/good-bones/",
+        "https://twi-ny.com/2024/10/22/good-bones-and-firm-foundations-on-and-off-broadway/"
       ],
       "dirFiles": 23,
       "dirClean": 22,
@@ -202496,10 +202349,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOOD-BONES-Opens-At-The-Public-Theater-20241001"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ]
         }
@@ -202538,13 +202387,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 270,
+        "count": 271,
         "byReason": {
           "not-http-url": 41,
-          "non-review-host": 28,
           "aggregator-internal-nav": 196,
+          "non-review-host": 28,
           "aggregator-section-root": 4,
-          "podcast-episode": 1
+          "podcast-episode": 1,
+          "live-under-other-show": 1
         }
       },
       "dedupedVariants": [],
@@ -202660,14 +202510,14 @@
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
           {
-            "url": "https://twi-ny.com/2024/10/22/good-bones-and-firm-foundations-on-and-off-broadway/",
-            "outletId": "twi-ny.com",
+            "url": "https://pagesonstages.wordpress.com/2024/10/01/good-bones/",
+            "outletId": "pagesonstages.wordpress.com",
             "state": "live",
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
           {
-            "url": "https://pagesonstages.wordpress.com/2024/10/01/good-bones/",
-            "outletId": "pagesonstages.wordpress.com",
+            "url": "https://twi-ny.com/2024/10/22/good-bones-and-firm-foundations-on-and-off-broadway/",
+            "outletId": "twi-ny.com",
             "state": "live",
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
@@ -202684,7 +202534,7 @@
         "liveCount": 15,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-01T18:08:35.335Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "good-for-a-girl-birmingham-rep-regional-2025",
@@ -208139,47 +207989,46 @@
       "category": "broadway",
       "previewsStartDate": "2024-11-21",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-gypsy-on-broadway-starring-audra-mcdonald"
+        "https://www.broadwayworld.com/article/Review-Roundup-GYPSY-Opens-On-Broadway-Starring-Audra-McDonald-20241219"
       ],
       "aggregatorListedUrls": [
+        "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
+        "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
+        "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
+        "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
         "https://www.amny.com/entertainment/broadway/review-audra-mcdonald-stuns-and-soars-in-gypsy/",
-        "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/",
-        "https://cititour.com/NYC_Broadway/Gypsy/1271",
-        "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
-        "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
+        "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
+        "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
+        "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
         "https://ew.com/gypsy-review-audra-mcdonald-comes-up-roses-broadway-revival-8764592",
         "https://www.theguardian.com/stage/2024/dec/20/gypsy-broadway-play-review-audra-mcdonald",
         "https://www.hollywoodreporter.com/lifestyle/arts/gypsy-theater-review-audra-mcdonald-broadway-1236091036/",
-        "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
-        "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
-        "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
+        "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
+        "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
+        "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
+        "https://cititour.com/NYC_Broadway/Gypsy/1271",
         "https://nystagereview.com/2024/12/19/gypsy-everythings-coming-up-audra/",
-        "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
+        "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
         "https://newyorktheater.me/2024/12/19/gypsy-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/gypsy-broadway-review-audra-mcdonald",
-        "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
-        "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
         "https://observer.com/2024/12/review-audra-mcdonald-is-one-mother-of-a-rose-in-a-stupendous-gypsy/",
-        "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
-        "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
         "https://www.timeout.com/newyork/theater/gypsy-broadway-revival-review-audra-mcdonald-rose",
-        "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
-        "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
-        "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
-        "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
-        "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
-        "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
+        "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
+        "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
         "https://www.nydailynews.com/2024/12/19/broadway-review-gypsy-revival-coming-up-roses-thanks-to-audra-mcdonald/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=P5EF8W",
         "https://www.talkinbroadway.com/page/world/Gypsy24.html",
         "https://www.theaterscene.net/musicals/broadway/gypsy-2/victor-gluck/",
         "https://www.theatrereviews.com/broadway-review-gypsy-at-the-majestic-theatre-currently-on/",
+        "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
         "https://pagesonstages.com/2025/01/01/gypsy/",
         "https://theaterscene.com/Gypsy-DD.html",
         "https://www.interestedbystander.com/2025/01/theater-review-gypsy-triumphs-again-on.html",
-        "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
-        "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
-        "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
+        "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
+        "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
+        "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
+        "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
+        "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
         "https://people.com/joy-woods-on-pressures-of-being-broadways-first-black-gypsy-exclusive-11732653"
       ],
       "dirFiles": 60,
@@ -208237,45 +208086,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "chicagotribune--chris-jones.json",
-              "flag": "clean",
-              "urlInDir": "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "knownSyndicationSecondary"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "syndication-primary-held"
-          ],
-          "copyOfLiveReview": true,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-gypsy-on-broadway-starring-audra-mcdonald"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -208283,15 +208094,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 114,
+        "count": 281,
         "byReason": {
-          "not-http-url": 6,
-          "non-review-host": 21,
-          "aggregator-internal-nav": 70,
+          "not-http-url": 41,
+          "aggregator-internal-nav": 196,
+          "non-review-host": 28,
           "aggregator-section-root": 4,
-          "production-database-listing": 11,
-          "non-stage-review": 1,
-          "bare-host": 1
+          "podcast-episode": 12
         }
       },
       "dedupedVariants": [
@@ -208337,26 +208146,50 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
             "url": "https://www.amny.com/entertainment/broadway/review-audra-mcdonald-stuns-and-soars-in-gypsy/",
             "outletId": "amny.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://cititour.com/NYC_Broadway/Gypsy/1271",
-            "outletId": "cititour.com",
+            "url": "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
+            "outletId": "aol.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
-            "outletId": "culturesauce.com",
+            "url": "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
+            "outletId": "wsj.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
-            "outletId": "thedailybeast.com",
+            "url": "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -208379,20 +208212,26 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
-            "outletId": "intomore.com",
+            "url": "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
+            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
-            "outletId": "nypost.com",
+            "url": "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
+            "outletId": "villagevoice.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
-            "outletId": "nystagereview.com",
+            "url": "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
+            "outletId": "thedailybeast.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Gypsy/1271",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -208403,8 +208242,8 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
-            "outletId": "nysun.com",
+            "url": "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
+            "outletId": "nystagereview.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -208421,32 +208260,8 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
-            "outletId": "nj.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
             "url": "https://observer.com/2024/12/review-audra-mcdonald-is-one-mother-of-a-rose-in-a-stupendous-gypsy/",
             "outletId": "observer.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
-            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -208457,38 +208272,14 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
-            "outletId": "usatoday.com",
+            "url": "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
+            "outletId": "intomore.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
-            "outletId": "wsj.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
-            "outletId": "washingtonpost.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
-            "outletId": "thewrap.com",
+            "url": "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
+            "outletId": "nysun.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -208523,6 +208314,12 @@
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
           {
+            "url": "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
             "url": "https://pagesonstages.com/2025/01/01/gypsy/",
             "outletId": "pagesonstages.com",
             "state": "live",
@@ -208541,20 +208338,32 @@
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
           {
-            "url": "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
-            "outletId": "deadline.com",
+            "url": "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
+            "outletId": "nj.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
-            "outletId": "villagevoice.com",
+            "url": "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
+            "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
-            "outletId": "aol.com",
+            "url": "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
+            "outletId": "usatoday.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
+            "outletId": "washingtonpost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
+            "outletId": "thewrap.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -208567,17 +208376,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/",
-            "host": "chicagotribune.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 36,
         "candidateCount": 37
       },
-      "computedAt": "2026-12-01T18:08:35.335Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "ha-ha-ha-ha-ha-ha-ha-regional-2026",
@@ -238312,10 +238115,10 @@
         "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
         "https://www.theaterscene.net/plays/offbway-plays/hole/tony-marinelli/",
         "https://culturesauce.com/hole-musical-off-broadway-review",
-        "https://www.nytimes.com/theater/hole-review-playwrights-horizons",
         "https://newyorktheater.me/2026/12/08/hole-review",
-        "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope",
-        "https://1minutecritic.com/hole-musical-review-playwrights-horizons"
+        "https://www.nytimes.com/theater/hole-review-playwrights-horizons",
+        "https://1minutecritic.com/hole-musical-review-playwrights-horizons",
+        "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope"
       ],
       "dirFiles": 17,
       "dirClean": 12,
@@ -238339,19 +238142,78 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"HOLE!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"HOLE!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"HOLE!\" review playwrights",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "HOLE! Playwrights Horizons review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "HOLE! Playwrights Horizons review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "HOLE! Playwrights Horizons review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 384,
+        "count": 398,
         "byReason": {
-          "non-review-host": 41,
-          "aggregator-internal-nav": 254,
-          "not-http-url": 65,
-          "production-database-listing": 9,
+          "not-http-url": 71,
+          "aggregator-internal-nav": 261,
+          "non-review-host": 43,
           "aggregator-section-root": 9,
+          "production-database-listing": 9,
           "non-stage-review": 2,
-          "roundup-page": 4
+          "show-listing-page": 1,
+          "ticketing-listing": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -238423,28 +238285,28 @@
             "firstSeenAt": "2026-12-10T19:04:22.750Z"
           },
           {
-            "url": "https://www.nytimes.com/theater/hole-review-playwrights-horizons",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-09T19:00:06.631Z"
-          },
-          {
             "url": "https://newyorktheater.me/2026/12/08/hole-review",
             "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-12-11T10:01:36.634Z"
           },
           {
-            "url": "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope",
-            "outletId": "nyunews.com",
+            "url": "https://www.nytimes.com/theater/hole-review-playwrights-horizons",
+            "outletId": "nytimes.com",
             "state": "live",
-            "firstSeenAt": "2026-12-09T02:51:11.152Z"
+            "firstSeenAt": "2026-12-09T19:00:06.631Z"
           },
           {
             "url": "https://1minutecritic.com/hole-musical-review-playwrights-horizons",
             "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-12-13T06:22:52.978Z"
+          },
+          {
+            "url": "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope",
+            "outletId": "nyunews.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T02:51:11.152Z"
           }
         ],
         "censusSchema": 4,
@@ -238452,7 +238314,7 @@
         "liveCount": 9,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-14T21:05:14.766Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "hole-off-west-end-2026",
@@ -304984,8 +304846,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -305031,7 +304892,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T17:08:44.296Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "lizzie-the-musical-hope-mill-regional-2024",
@@ -403240,8 +403101,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -403287,7 +403147,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T17:08:44.296Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "private-lives-2025",
@@ -418983,24 +418843,38 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
+        "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
         "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem-review",
+        "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
+        "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
+        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east",
+        "https://musicaltheatrereview.com/robin-hood-and-the-merry-mandem-stratford-east/",
+        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/",
         "https://www.thereviewshub.com/robin-hood-and-the-merry-mandem-stratford-east-london/",
         "https://rolandcat.substack.com/p/review-robin-hood-and-the-merry-mandem",
-        "https://musicaltheatrereview.com/robin-hood-and-the-merry-mandem-stratford-east/",
         "https://theatreweekly.com/review-robin-hood-and-the-merry-mandem-at-stratford-east/",
-        "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
-        "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
         "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem",
         "https://www.whatsonstage.com/news/robin-hood-and-the-merry-mandem-pantomime-at-stratford-east-review_1738457/",
-        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east",
         "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446"
       ],
-      "dirFiles": 17,
-      "dirClean": 10,
-      "inReviewsJson": 9,
+      "dirFiles": 19,
+      "dirClean": 12,
+      "inReviewsJson": 11,
       "missing": [
         {
           "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east",
+          "host": "eastendkids.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/",
           "host": "eastendkids.co.uk",
           "knownOutletId": null,
           "serpCensus": true,
@@ -419024,8 +418898,48 @@
           ]
         }
       ],
-      "dirOnly": [],
-      "flaggedMisses": [],
+      "dirOnly": [
+        {
+          "host": "theguardian.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
+        {
+          "url": "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
+          "host": "rolandcat.substack.com",
+          "knownOutletId": "rolandcat",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "rolandcat--unknown.json",
+              "flag": "duplicate",
+              "urlInDir": "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "duplicateOf"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "duplicate-of-held"
+          ],
+          "copyOfLiveReview": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 8,
@@ -419078,12 +418992,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Robin Hood and the Merry Mandem\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Robin Hood and the Merry Mandem\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Robin Hood and the Merry Mandem\" review stratford",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Robin Hood and the Merry Mandem Theatre Royal Stratford East review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Robin Hood and the Merry Mandem Theatre Royal Stratford East review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Robin Hood and the Merry Mandem Theatre Royal Stratford East review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 2,
+        "byReason": {
+          "census-junk-host": 1,
+          "venue-production-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -419091,6 +419065,13 @@
       "weIngestBlocked": [
         {
           "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east",
+          "host": "eastendkids.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/",
           "host": "eastendkids.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -419126,6 +419107,13 @@
             "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east"
           },
           {
+            "outletId": "eastendkids.co.uk",
+            "outlet": "eastendkids.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/"
+          },
+          {
             "outletId": "primarytimes",
             "outlet": "primarytimes",
             "critic": "Unknown",
@@ -419142,10 +419130,28 @@
             "firstSeenAt": "2026-11-29T18:03:37.983Z"
           },
           {
+            "url": "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T18:03:37.983Z"
+          },
+          {
             "url": "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem-review",
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T03:25:43.134Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T08:36:22.311Z"
+          },
+          {
+            "url": "https://musicaltheatrereview.com/robin-hood-and-the-merry-mandem-stratford-east/",
+            "outletId": "musicaltheatrereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T18:08:35.335Z"
           },
           {
             "url": "https://www.thereviewshub.com/robin-hood-and-the-merry-mandem-stratford-east-london/",
@@ -419160,28 +419166,10 @@
             "firstSeenAt": "2026-12-01T18:08:35.335Z"
           },
           {
-            "url": "https://musicaltheatrereview.com/robin-hood-and-the-merry-mandem-stratford-east/",
-            "outletId": "musicaltheatrereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T18:08:35.335Z"
-          },
-          {
             "url": "https://theatreweekly.com/review-robin-hood-and-the-merry-mandem-at-stratford-east/",
             "outletId": "theatreweekly.com",
             "state": "live",
             "firstSeenAt": "2026-11-30T11:19:13.822Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T18:03:37.983Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
-            "outletId": "thestage.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T08:36:22.311Z"
           },
           {
             "url": "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem",
@@ -419203,6 +419191,13 @@
             "firstSeenAt": "2026-12-09T20:08:49.779Z"
           },
           {
+            "url": "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/",
+            "outletId": "eastendkids.co.uk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-15T18:08:45.456Z"
+          },
+          {
             "url": "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446",
             "outletId": "primarytimes",
             "state": "GAP",
@@ -419211,11 +419206,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
+            "host": "rolandcat.substack.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "robin-hood-west-end-2024",
@@ -487504,9 +487505,9 @@
         "https://www.amny.com/entertainment/city-of-conversation-theater-review-rich-in-character-and-story-1-8033617/",
         "https://blackstarreviews.com/episode-56-the-conversation-preview"
       ],
-      "dirFiles": 35,
-      "dirClean": 18,
-      "inReviewsJson": 16,
+      "dirFiles": 36,
+      "dirClean": 19,
+      "inReviewsJson": 17,
       "missing": [
         {
           "url": "https://www.amny.com/entertainment/city-of-conversation-theater-review-rich-in-character-and-story-1-8033617/",
@@ -487537,6 +487538,10 @@
         {
           "host": "therecs.co.uk",
           "count": 2
+        },
+        {
+          "host": "theaterpizzazz.com",
+          "count": 1
         },
         {
           "host": "theconversation.com",
@@ -487581,81 +487586,21 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Conversation\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Conversation\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Conversation\" review astor",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Conversation Astor Place Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Conversation Astor Place Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Conversation Astor Place Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 405,
+        "count": 394,
         "byReason": {
-          "non-review-host": 44,
-          "aggregator-internal-nav": 261,
-          "census-junk-host": 1,
-          "no-review-evidence": 1,
           "not-http-url": 70,
-          "production-database-listing": 8,
+          "aggregator-internal-nav": 259,
+          "non-review-host": 38,
           "aggregator-section-root": 9,
-          "non-stage-review": 2,
-          "roundup-page": 4,
+          "roundup-page": 5,
           "podcast-episode": 2,
-          "bare-host": 2,
-          "ticketing-reseller": 1
+          "production-database-listing": 8,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -487797,7 +487742,7 @@
         "liveCount": 10,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-14T21:05:14.766Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -490283,10 +490228,12 @@
         "http://www.usatoday.com/story/life/theater/2014/10/05/broadway-review-the-curious-incident-of-the-dog-in-the-nighttime/16637669/",
         "http://www.asherworldturns.com/theater-recap-july-2015/",
         "https://citygirlnetwork.com/magazine/theatre-bath-royal-the-curious-incident-of-the-dog-in-the-night-time-theatre-review-2026",
+        "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/",
+        "https://time.com/curious-incident-dog-night-time-theater-review",
+        "https://www.offoffonline.com/offoffonline/2026/11/19/the-curious-incident-of-the-dog-in-the-night-time",
         "https://thebouldermag.com/theater-review-curious-incident-dog-night-time",
         "https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66",
         "https://thesceneinto.com/theatre-review-curious-incident-dog-night-time",
-        "https://www.offoffonline.com/offoffonline/2026/11/19/the-curious-incident-of-the-dog-in-the-night-time",
         "https://ohmyomaha.com/review-curious-incident-of-the-dog-in-the-night-time",
         "https://ohmyomaha.com/review-curious-incident-of-the-dog-in-the-night-time/",
         "https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/",
@@ -490765,6 +490712,39 @@
           "reverify": false
         },
         {
+          "url": "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/",
+          "host": "everything-theatre.co.uk",
+          "knownOutletId": "everything-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "everything-theatre--miranda-kuyk.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "ensemble-3-agree"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
           "url": "https://www.pinkprincetheatre.com/post/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre",
           "host": "pinkprincetheatre.com",
           "knownOutletId": "pinkprincetheatre",
@@ -490807,8 +490787,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -490817,7 +490797,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -490827,8 +490807,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -490837,8 +490817,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 2,
+            "results": 3,
+            "accepted": 1,
             "error": null
           },
           {
@@ -490847,26 +490827,39 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 2,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 5,
         "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 1
+          "non-review-host": 5
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://time.com/curious-incident-dog-night-time-theater-review",
+          "host": "time.com",
+          "knownOutletId": "time",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 7
+        }
+      ],
       "weIngestBlocked": [
         {
           "url": "http://www.nytimes.com/2014/10/06/theater/the-curious-incident-of-the-dog-in-the-night-time-opens-on-broadway.html",
@@ -491039,37 +491032,7 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/",
-          "host": "leagueofcincytheatres.info",
-          "outletId": "leagueofcincytheatres",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/ dated 2023-09-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/",
-          "host": "artsfuse.org",
-          "outletId": "artsfuse",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/ dated 2017-10-27, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c",
+          "url": "https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66",
           "host": "medium.com",
           "outletId": "medium",
           "provisional": false,
@@ -491081,64 +491044,94 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c dated 2025-04-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/",
-          "host": "dallasvoice.com",
-          "outletId": "dallasvoice",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/ dated 2017-01-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/",
-          "host": "houstonpress.com",
-          "outletId": "houston-press",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/ dated 2017-01-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66",
-          "host": "medium.com",
-          "outletId": "medium"
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66 dated 2023-03-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.newyorktheatreguide.com/reviews/the-curious-incident-of-the-dog-in-the-night-time",
           "host": "newyorktheatreguide.com",
-          "outletId": "nytg"
+          "outletId": "nytg",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.newyorktheatreguide.com/reviews/the-curious-incident-of-the-dog-in-the-night-time dated 2017-09-22, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.425magazine.com/arts-entertainment/review-the-curious-incident-of-the-dog-in-the-night-time/article_624b9a4f-92ee-5d30-bb45-2bee895102ad.html",
           "host": "425magazine.com",
-          "outletId": "425-magazine"
+          "outletId": "425-magazine",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.425magazine.com/arts-entertainment/review-the-curious-incident-of-the-dog-in-the-night-time/article_624b9a4f-92ee-5d30-bb45-2bee895102ad.html dated 2019-03-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/",
           "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions"
+          "outletId": "fairypoweredproductions",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/ dated 2015-08-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/",
           "host": "artshub.com.au",
-          "outletId": "artshub-au"
+          "outletId": "artshub-au",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/ dated 2024-08-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/",
+          "host": "leagueofcincytheatres.info",
+          "outletId": "leagueofcincytheatres"
+        },
+        {
+          "url": "https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/",
+          "host": "artsfuse.org",
+          "outletId": "artsfuse"
+        },
+        {
+          "url": "https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c",
+          "host": "medium.com",
+          "outletId": "medium"
+        },
+        {
+          "url": "https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/",
+          "host": "dallasvoice.com",
+          "outletId": "dallasvoice"
+        },
+        {
+          "url": "https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/",
+          "host": "houstonpress.com",
+          "outletId": "houston-press"
         }
       ],
       "censusVerdict": {
@@ -491435,11 +491428,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/",
+            "host": "everything-theatre.co.uk",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "the-curious-incident-of-the-dog-in-the-night-time-regional-2024",
@@ -496318,12 +496317,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Extraordinary Nutcracker\" review arlekin",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "aggregator-internal-nav": 2,
+          "non-review-host": 5
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -496337,7 +496396,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "the-f-ck-house-regional-2025",
@@ -557532,6 +557591,9 @@
       "aggregatorListedUrls": [
         "https://everything-theatre.co.uk/2026/11/review-the-silence-and-the-noise-the-park-theatre/",
         "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre",
+        "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
+        "https://rolandcat.substack.com/review-the-silence-and-the-noise",
+        "https://www.broadwayworld.com/translate/ru/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
         "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell",
         "https://morningstaronline.co.uk/article/silence-and-noise-tender-love-tough-lives",
         "https://liamodell.com/2026/11/28/the-silence-and-the-noise-review-park-theatre-finsbury-london-papatango-tom-powell/",
@@ -557542,9 +557604,7 @@
         "https://www.bristol247.com/culture/theatre/review-the-silence-and-the-noise-the-weston-studio-bristol-old-vic-sharp-and-well-paced-but-lacks-some-subtlety/",
         "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre/",
         "https://www.broadwayworld.com/translate/fr/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
-        "https://www.broadwayworld.com/translate/ru/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
         "https://www.broadwayworld.com/translate/es/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
-        "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
         "https://theatresoutheast.com/the-silence-and-the-noise-minerva-theatre-chichester-review/",
         "https://www.broadwayworld.com/translate/de/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
         "https://www.theartsdispatch.com/p/the-silence-and-the-noise-review",
@@ -557603,15 +557663,46 @@
           "count": 1
         },
         {
-          "host": "rolandcat.substack.com",
-          "count": 1
-        },
-        {
           "host": "uktw.co.uk",
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://rolandcat.substack.com/review-the-silence-and-the-noise",
+          "host": "rolandcat.substack.com",
+          "knownOutletId": "rolandcat",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "rolandcat--unknown.json",
+              "flag": "duplicate",
+              "urlInDir": "https://rolandcat.substack.com/review-the-silence-and-the-noise"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "duplicateOf"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "duplicate-of-held"
+          ],
+          "copyOfLiveReview": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 10,
@@ -557628,7 +557719,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -557663,12 +557755,62 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Silence And The Noise\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Silence And The Noise\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Silence And The Noise Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Silence And The Noise Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Silence And The Noise Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 2,
+        "byReason": {
+          "non-stage-review": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -557703,7 +557845,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -557745,6 +557887,18 @@
             "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-11-30T08:00:33.165Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T08:00:33.165Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/translate/ru/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T14:24:56.372Z"
           },
           {
             "url": "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell",
@@ -557807,22 +557961,10 @@
             "firstSeenAt": "2026-12-06T03:10:28.976Z"
           },
           {
-            "url": "https://www.broadwayworld.com/translate/ru/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T14:24:56.372Z"
-          },
-          {
             "url": "https://www.broadwayworld.com/translate/es/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-03T18:58:07.491Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-30T08:00:33.165Z"
           },
           {
             "url": "https://theatresoutheast.com/the-silence-and-the-noise-minerva-theatre-chichester-review/",
@@ -557889,11 +558031,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://rolandcat.substack.com/review-the-silence-and-the-noise",
+            "host": "rolandcat.substack.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 15,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-14T21:05:14.766Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "the-singularity-play-regional-2024",
@@ -618505,21 +618653,10 @@
         "https://www.rendyreviews.com/movie-reviews/wild-rose-review",
         "https://www.lemon8-app.com/experience/review-of-coach-wild-rose-fragrance-scent-and-staying-power"
       ],
-      "dirFiles": 13,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirFiles": 14,
+      "dirClean": 13,
+      "inReviewsJson": 13,
       "missing": [
-        {
-          "url": "https://newyorknotebook.substack.com/p/wild-rose",
-          "host": "newyorknotebook.substack.com",
-          "knownOutletId": "new-york-notebook",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-reviews-for-wild-rose-musical-off-broadway"
-            }
-          ]
-        },
         {
           "url": "https://www.rendyreviews.com/movie-reviews/wild-rose-review",
           "host": "rendyreviews.com",
@@ -618563,90 +618700,18 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Wild Rose\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Wild Rose\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Wild Rose\" review york",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Wild Rose\" Tiffany review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Wild Rose New York Theatre Workshop review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Wild Rose New York Theatre Workshop review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Wild Rose New York Theatre Workshop review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 401,
+        "count": 391,
         "byReason": {
           "not-http-url": 76,
-          "non-review-host": 52,
-          "aggregator-internal-nav": 248,
+          "aggregator-internal-nav": 250,
+          "non-review-host": 46,
           "aggregator-section-root": 9,
-          "roundup-page": 1,
-          "production-database-listing": 9,
-          "non-stage-review": 2,
-          "show-hub": 1,
-          "ticketing-reseller": 1,
-          "write-path-blocked": 1,
-          "news-feature": 1
+          "production-database-listing": 8,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -618668,34 +618733,11 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://newyorknotebook.substack.com/p/wild-rose",
-          "host": "newyorknotebook.substack.com",
-          "outletId": "new-york-notebook",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "new-york-notebook",
-            "outlet": "new-york-notebook",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://newyorknotebook.substack.com/p/wild-rose"
-          },
           {
             "outletId": "rendyreviews.com",
             "outlet": "rendyreviews.com",
@@ -618762,6 +618804,12 @@
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
           },
           {
+            "url": "https://newyorknotebook.substack.com/p/wild-rose",
+            "outletId": "newyorknotebook.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T17:08:44.296Z"
+          },
+          {
             "url": "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
             "outletId": "vulture.com",
             "state": "live",
@@ -618780,13 +618828,6 @@
             "firstSeenAt": "2026-12-15T09:53:43.119Z"
           },
           {
-            "url": "https://newyorknotebook.substack.com/p/wild-rose",
-            "outletId": "new-york-notebook",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-15T17:08:44.296Z"
-          },
-          {
             "url": "https://www.rendyreviews.com/movie-reviews/wild-rose-review",
             "outletId": "rendyreviews.com",
             "state": "GAP",
@@ -618803,10 +618844,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 8,
+        "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-15T17:08:44.296Z"
+      "computedAt": "2026-12-15T18:08:45.456Z"
     },
     {
       "showId": "wilderness-generation-regional-2026",
@@ -624078,31 +624119,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-15T17:08:44.296Z",
+    "at": "2026-12-15T18:08:45.455Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "fly-you-fools-off-west-end-2026",
-      "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "inter-alia-2026",
-      "the-parlour-of-deceptions-off-broadway-2026",
-      "saigon-off-broadway-2026",
-      "wilderness-generation-regional-2026",
-      "its-a-wonderful-life-live-in-chicago-regional-2026",
-      "a-beautiful-noise-regional-2026",
-      "its-a-wonderful-life-a-live-radio-play-2026"
+      "english-2025",
+      "gypsy-2024",
+      "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "death-becomes-her-2024",
-      "six-the-musical-sydney-regional-2026",
-      "cygnets-a-magical-holiday-regional-2026",
-      "a-christmas-carol-west-end-2026"
+      "good-bones-off-broadway-2024"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "death-becomes-her-2024",
-      "computedAt": "2026-12-01T15:55:26.458Z",
-      "ageHours": 336.8
+      "showId": "english-2025",
+      "computedAt": "2026-12-01T17:03:58.456Z",
+      "ageHours": 336.9
     },
     "oldestDueRowAfterRun": null
   }
