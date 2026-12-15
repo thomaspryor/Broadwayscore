@@ -18,17 +18,25 @@ import { fileURLToPath } from 'node:url';
 const LEDGER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'audit', 'provider-spend-daily.jsonl');
 const FIRST_DAY = '2026-12-15';
 const LAST_DAY = '2026-12-22';
-const CEILING = 500;
+// The meter read itself is free; post-fix the honest number is 0. 100 leaves room for meter rounding only
+// (pre-leak off-days ran 148-432, so this also proves the residual trickle stopped).
+const CEILING = 100;
 const NEED_DAYS = 5;
 const CHECKABLE_FROM = Date.parse('2026-12-21T00:00:00Z');
 // After this, too few measured days is a failure (meter broken or never read), not ledger lag.
 const LAG_GRACE_UNTIL = Date.parse('2026-12-23T00:00:00Z');
 
-export function sbOffDays(rows) {
+function sbOffDays(rows) {
   return rows
     .filter((r) => r.day >= FIRST_DAY && r.day <= LAST_DAY && r.providers?.scrapingbee?.status === 'ok'
       && Number.isFinite(r.providers.scrapingbee.dayCredits))
-    .map((r) => ({ day: r.day, credits: r.providers.scrapingbee.dayCredits }));
+    // A retimed row (short-gap re-run) is pro-rated to 24h, so a raw 50 over 2h reads as 600; take the smaller
+    // of the raw window delta and the 24h rate so a re-run can't false-red and a long gap still counts per day.
+    .map((r) => {
+      const sb = r.providers.scrapingbee;
+      const credits = sb.retimed && Number.isFinite(sb.windowCredits) ? Math.min(sb.dayCredits, sb.windowCredits) : sb.dayCredits;
+      return { day: r.day, credits };
+    });
 }
 
 test('ScrapingBee meter stays ~0 credits/day after the fail-closed fix', {
@@ -40,5 +48,6 @@ test('ScrapingBee meter stays ~0 credits/day after the fail-closed fix', {
     if (Date.now() < LAG_GRACE_UNTIL) { t.skip(`ledger lag: ${days.length} measured day(s) since ${FIRST_DAY}, need ${NEED_DAYS}`); return; }
     assert.fail(`only ${days.length} measured ScrapingBee day(s) in ${FIRST_DAY}..${LAST_DAY}, need ${NEED_DAYS}`);
   }
+  assert.ok(days.some((d) => d.day === FIRST_DAY), `no measured row for ${FIRST_DAY}, the first fully post-fix interval`);
   for (const d of days) assert.ok(d.credits < CEILING, `${d.day}: ${d.credits} ScrapingBee credits >= ${CEILING}`);
 });
