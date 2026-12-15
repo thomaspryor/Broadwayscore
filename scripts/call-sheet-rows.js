@@ -13,6 +13,7 @@
  *
  *   node scripts/call-sheet-rows.js            human-readable list
  *   node scripts/call-sheet-rows.js --json     JSON array of rows
+ *   node scripts/call-sheet-rows.js --emailed-since=6h   only asks emailed to the owner in that window
  *
  * Exit codes: 0 = ok, 3 = could not read Linear.
  */
@@ -59,6 +60,38 @@ function revisionOf(d) {
  * decision already answered, cleared by an OWNER-CLEARED comment, or held as unclear is dropped;
  * one with a comment that may answer it is kept but flagged.
  */
+/** When the owner was last emailed this ask (send-owner-decision-emails.js marks the card), ISO or null. */
+function emailedAt(comments) {
+  // Only marks after the last recorded answer or clear: an older ask's email is not this ask's.
+  let boundary = 0;
+  for (const c of comments || []) {
+    const b = String(c.body || '');
+    if (/^\s*\**Owner decision\**\s*\(answered/i.test(b) || /^\s*OWNER-CLEARED\s*:/im.test(b)) boundary = Math.max(boundary, Date.parse(c.createdAt) || 0);
+  }
+  let best = null;
+  for (const c of comments || []) {
+    if (!/Emailed the owner this decision|Listed in the owner's decisions email/.test(String(c.body || ''))) continue;
+    if (!(Date.parse(c.createdAt) > boundary)) continue;
+    if (!best || Date.parse(c.createdAt) > Date.parse(best)) best = c.createdAt;
+  }
+  return best;
+}
+
+/**
+ * --emailed-since=6h | 2026-12-15T00:00:00Z: only asks emailed in that window. The project coordinator's
+ * check runs this so every new board ask also reaches the project chat, not only Tom's inbox (BRO-9403).
+ */
+function sinceMs(argv, now = Date.now()) {
+  const i = argv.findIndex((x) => x === '--emailed-since' || x.startsWith('--emailed-since='));
+  if (i < 0) return null;
+  const v = argv[i] === '--emailed-since' ? String(argv[i + 1] || '') : argv[i].slice('--emailed-since='.length);
+  const h = /^(\d+(?:\.\d+)?)h$/.exec(v);
+  // An ISO time must carry its zone (Z or +hh:mm), or a Mac and a UTC container would read it differently.
+  const iso = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(v);
+  const t = h ? now - Number(h[1]) * 3600000 : iso ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? t : NaN;
+}
+
 function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const rows = [];
@@ -90,6 +123,7 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       updatedAt: issue.updatedAt || null,
       revision: revisionOf(d),
       maybeAnswered: Boolean(hold && hold.reason === 'maybe-answered'),
+      emailedAt: emailedAt(comments),
     });
   }
   return rows;
@@ -134,6 +168,8 @@ async function main(argv = process.argv.slice(2)) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   const { talks, error: talksError } = loadTalks(argv);
   if (talksError) { console.error(`[call-sheet-rows] ${talksError}`); return 2; }
+  const since = sinceMs(argv);
+  if (Number.isNaN(since)) { console.error('[call-sheet-rows] --emailed-since takes Nh or an ISO time'); return 2; }
   const linear = require('./lib/linear-client');
   let issues;
   try {
@@ -143,7 +179,8 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`[call-sheet-rows] could not read Linear: ${err.message}`);
     return 3;
   }
-  const rows = buildRows(issues, { talks });
+  let rows = buildRows(issues, { talks });
+  if (since != null) rows = rows.filter((r) => r.emailedAt && Date.parse(r.emailedAt) >= since);
   // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
   console.error(`[call-sheet-rows] ${rows.length} row(s) from ${issues.length} open card(s)`);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return 0; }
@@ -154,4 +191,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().then((code) => exitFlushed(code), (err) => { console.error(err); exitFlushed(1); });
 
-module.exports = { buildRows, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };
+module.exports = { buildRows, emailedAt, sinceMs, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };
