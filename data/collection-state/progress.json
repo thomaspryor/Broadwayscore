@@ -1,0 +1,74 @@
+{
+  "processed": [
+    "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
+    "a-view-from-the-bridge-off-broadway-2026/the-100-word-review--adam-z-horvath.json",
+    "imitation-of-life-off-broadway-2026/wsj--charles-isherwood.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+  ],
+  "failed": [],
+  "skipped": [],
+  "tierBreakdown": {
+    "playwright": [
+      "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
+      "a-view-from-the-bridge-off-broadway-2026/the-100-word-review--adam-z-horvath.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
+    ],
+    "amp": [],
+    "browserbase": [
+      "data/review-texts/imitation-of-life-off-broadway-2026/wsj--charles-isherwood.json",
+      "imitation-of-life-off-broadway-2026/wsj--charles-isherwood.json",
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
+    "directCookies": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    ],
+    "scrapingbee": [],
+    "brightdata": [],
+    "archiveToday": [],
+    "archive": [
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
+    ]
+  },
+  "startTime": "2026-12-15T03:19:17.375Z",
+  "lastProcessed": "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+  "log": [
+    {
+      "t": "2026-12-15T03:19:45.457Z",
+      "event": "bb-session",
+      "session": "25259cd7",
+      "url": "https://www.wsj.com/articles/imitation-of-life-review-john-legends-musical-melod"
+    },
+    {
+      "t": "2026-12-15T03:19:46.085Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-15T03:20:54.872Z",
+      "event": "bb-session",
+      "session": "e4d4ae40",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
+}
