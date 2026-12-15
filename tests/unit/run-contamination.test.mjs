@@ -113,6 +113,10 @@ test('priorRuns data-edit may move an openingDate earlier, with a new source (BR
   assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-05-01' }], old), /at most 14 days/);
   assert.match(priorRunsValueProblem([{ ...moved, closingDate: '2012-07-01' }], old), /other than openingDate/);
   assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-5-22' }], old), /YYYY-MM-DD/);
+  assert.match(priorRunsValueProblem([{ ...old[0], openingDate: '2012-02-30', source: 'x' }], [{ ...old[0], openingDate: '2012-03-05' }]), /real YYYY-MM-DD/);
+  const earlier = { venue: 'Tour', openingDate: '2012-04-01', closingDate: '2012-05-18', source: 's' };
+  assert.match(priorRunsValueProblem([earlier, { ...moved, openingDate: '2012-05-15' }], [earlier, old[0]]), /overlap priorRuns\[0\]/);
+  assert.equal(priorRunsValueProblem([earlier, moved], [earlier, old[0]]), null, 'no overlap after a 1-day move');
 });
 
 const dg = require('../../scripts/lib/date-guard.js');

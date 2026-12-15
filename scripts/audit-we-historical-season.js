@@ -131,6 +131,9 @@ const windowExceptionKey = (showId, outletId, publishDate) => `${showId}|${outle
 // can never be scored, so a season full of these fails displayable with no
 // other sign of why (2016-17: 215 such files, BRO-5851).
 const FIRST_RUN_LEAD_DAYS = 14;
+// Only date-based flags: a wrong-show, content-check or manual flag is not fixed by a run date.
+const isDateFlag = f => /^(Date guard|Pre-opening guard):/.test(String(f.wrongProductionNote || ''))
+  || f.wrongProductionReason === 'anticipatory_pre_opening_post';
 // The declared prior run whose window (openingDate - FIRST_RUN_LEAD_DAYS .. closingDate)
 // holds this publish date, as its openingDate; null when none does or the date is unusable.
 function firstRunFlagHit(publishDate, priorRuns) {
@@ -140,7 +143,9 @@ function firstRunFlagHit(publishDate, priorRuns) {
   for (const r of priorRuns) {
     if (!r || r.inheritReviews === false || !/^\d{4}-\d{2}-\d{2}/.test(String(r.openingDate || ''))) continue;
     const open = Date.parse(String(r.openingDate).slice(0, 10));
-    const close = /^\d{4}-\d{2}-\d{2}/.test(String(r.closingDate || '')) ? Date.parse(String(r.closingDate).slice(0, 10)) : open;
+    // Same window the rebuild's isWithinPriorRun uses: +7 days of review lag after an explicit
+    // close, open + 180 days when no close is recorded.
+    const close = /^\d{4}-\d{2}-\d{2}/.test(String(r.closingDate || '')) ? Date.parse(String(r.closingDate).slice(0, 10)) + 7 * 86400000 : open + 180 * 86400000;
     if (at >= open - FIRST_RUN_LEAD_DAYS * 86400000 && at <= close) return String(r.openingDate).slice(0, 10);
   }
   return null;
@@ -224,7 +229,7 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
   const firstRunFlagged = [];
   for (const s of promoted) {
     for (const f of textFiles[s.id] || []) {
-      const hit = f && f.wrongProduction === true && firstRunFlagHit(f.publishDate, s.priorRuns);
+      const hit = f && f.wrongProduction === true && isDateFlag(f) && firstRunFlagHit(f.publishDate, s.priorRuns);
       if (hit) firstRunFlagged.push({ showId: s.id, file: f.file, publishDate: String(f.publishDate).slice(0, 10), priorOpening: hit });
     }
   }
@@ -306,8 +311,8 @@ function main() {
     try { names = fs.readdirSync(path.join(textsDir, s.id)).filter(n => n.endsWith('.json')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     textFiles[s.id] = names.map(n => {
       try {
-        const { contentTier, incompleteReason, wrongProduction, publishDate } = JSON.parse(fs.readFileSync(path.join(textsDir, s.id, n), 'utf8'));
-        return { contentTier, incompleteReason, wrongProduction, publishDate, file: n };
+        const { contentTier, incompleteReason, wrongProduction, publishDate, wrongProductionNote, wrongProductionReason } = JSON.parse(fs.readFileSync(path.join(textsDir, s.id, n), 'utf8'));
+        return { contentTier, incompleteReason, wrongProduction, publishDate, wrongProductionNote, wrongProductionReason, file: n };
       } catch { return null; }
     });
   }
@@ -399,4 +404,4 @@ if (require.main === module) {
 }
 
 module.exports = {
-  firstRunFlagHit, auditSeason, posterProblem, synopsisNeedsLook };
+  firstRunFlagHit, isDateFlag, auditSeason, posterProblem, synopsisNeedsLook };

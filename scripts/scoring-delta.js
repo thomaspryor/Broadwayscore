@@ -77,7 +77,7 @@ const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 // runner, so a stale flag on one of those shows' files must stay untouched
 // here too (ship-check adversarial finding, BRO-3338: without this gate the
 // replay could clear a flag rebuild would never even evaluate).
-const { isLongRunningProduction, preOpeningPassScope } = require('./lib/long-runner-registry');
+const { isLongRunningProduction } = require('./lib/long-runner-registry');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { diffUrlDate, describeUrlDate } = require('./lib/url-date-replay');
@@ -813,8 +813,13 @@ function loadBaselineGuards() {
   // change always reported 0 newly included.
   const cfPath = path.join(baselineLibDir, 'content-filters.js');
   if (fs.existsSync(cfPath)) delete require.cache[require.resolve(cfPath)];
+  // BRO-9311: each side's long-runner pass scope (a baseline without
+  // preOpeningPassScope skipped the whole pass for long runners).
+  const lrPath = path.join(baselineLibDir, 'long-runner-registry.js');
+  if (fs.existsSync(lrPath)) delete require.cache[require.resolve(lrPath)];
   return {
     ...guards,
+    __longRunnerLib: fs.existsSync(lrPath) ? require(lrPath) : {},
     __contentFilters: fs.existsSync(cfPath) ? require(cfPath) : {},
     __contentFiltersSrc: fs.existsSync(cfPath) ? fs.readFileSync(cfPath, 'utf8') : '',
     __classALib: fs.existsSync(cmcPath) ? require(cmcPath) : {},
@@ -844,8 +849,11 @@ function loadWorkingTreeGuards() {
   delete require.cache[require.resolve(cmcWtPath)];
   const cfWtPath = path.resolve(REPO_ROOT, 'scripts/lib/content-filters.js'); // BRO-8471
   delete require.cache[require.resolve(cfWtPath)];
+  const lrWtPath = path.resolve(REPO_ROOT, 'scripts/lib/long-runner-registry.js'); // BRO-9311
+  delete require.cache[require.resolve(lrWtPath)];
   return {
     ...guards,
+    __longRunnerLib: require(lrWtPath),
     __contentFilters: require(cfWtPath),
     __contentFiltersSrc: fs.readFileSync(cfWtPath, 'utf8'),
     __classALib: require(cmcWtPath),
@@ -1129,7 +1137,13 @@ function decideInclusion(review, show, guards, filePath) {
   // BRO-9311: rebuild now runs the first three auto-clears (priorRun/tourLeg,
   // dateless-revival, collected-before-previews) for long runners too, and
   // skips only what follows them; the replay gates the same way.
-  const passScope = preOpeningPassScope(!!show?.earliestDate, isLongRunningProduction(show));
+  // Per side (BRO-9311): this side's scope helper, or the old whole-pass skip
+  // for a baseline that predates it, so a scope change shows up as flips.
+  const sideLr = guards.__longRunnerLib || {};
+  const longRunner = (typeof sideLr.isLongRunningProduction === 'function' ? sideLr.isLongRunningProduction : isLongRunningProduction)(show);
+  const passScope = typeof sideLr.preOpeningPassScope === 'function'
+    ? sideLr.preOpeningPassScope(!!show?.earliestDate, longRunner)
+    : (({ hasEarliest }) => ({ autoClears: hasEarliest && !longRunner, guards: hasEarliest && !longRunner }))({ hasEarliest: !!show?.earliestDate });
   const inAutoClearLoop = passScope.autoClears;
   const inPreOpeningGuardLoop = passScope.guards;
 

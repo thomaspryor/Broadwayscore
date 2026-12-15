@@ -323,7 +323,7 @@ function priorRunsValueProblem(newValue, oldValue, show) {
     if (n.inheritReviews !== undefined && typeof n.inheritReviews !== 'boolean') return `priorRuns[${i}].inheritReviews: must be a boolean`;
     const strip = (r) => { const { inheritReviews, ...rest } = r; return JSON.stringify(rest); };
     if (strip(n) !== strip(o)) {
-      const early = earlierOpeningProblem(n, o);
+      const early = earlierOpeningProblem(n, o) || movedRunOverlapProblem(n, newValue, i);
       if (early) return `priorRuns[${i}]: only inheritReviews may change, or openingDate may move earlier (${early})`;
     }
   }
@@ -336,12 +336,26 @@ function priorRunsValueProblem(newValue, oldValue, show) {
 // stayed flagged). Only openingDate, source and inheritReviews may differ, and
 // source must change so the plan records why. Returns a reason or null.
 const PRIOR_RUN_OPEN_SHIFT_MAX_DAYS = 14;
+// The moved run must not reach into another declared run (its window would then
+// clear flags on that other production's reviews).
+function movedRunOverlapProblem(run, runs, index) {
+  const day = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? Date.parse(String(v).slice(0, 10)) : null);
+  const open = day(run.openingDate);
+  const close = day(run.closingDate) ?? (open + 180 * 86400000);
+  for (const [j, other] of runs.entries()) {
+    if (j === index || !other || typeof other !== 'object') continue;
+    const oOpen = day(other.openingDate);
+    if (oOpen === null) continue;
+    const oClose = day(other.closingDate) ?? (oOpen + 180 * 86400000);
+    if (open <= oClose && oOpen <= close) return `the moved run would overlap priorRuns[${j}]`;
+  }
+  return null;
+}
 function earlierOpeningProblem(n, o) {
   const { openingDate: nOpen, source: nSrc, inheritReviews: _ni, ...nRest } = n;
   const { openingDate: oOpen, source: oSrc, inheritReviews: _oi, ...oRest } = o;
   if (JSON.stringify(nRest) !== JSON.stringify(oRest)) return 'fields other than openingDate and source changed';
-  const iso = /^\d{4}-\d{2}-\d{2}$/;
-  if (!iso.test(String(nOpen || '')) || !iso.test(String(oOpen || ''))) return 'openingDate must be YYYY-MM-DD';
+  if (!isIsoDay(nOpen) || !isIsoDay(oOpen)) return 'openingDate must be a real YYYY-MM-DD';
   const shift = (Date.parse(oOpen) - Date.parse(nOpen)) / 86400000;
   if (!(shift > 0)) return 'it may only move earlier';
   if (shift > PRIOR_RUN_OPEN_SHIFT_MAX_DAYS) return `at most ${PRIOR_RUN_OPEN_SHIFT_MAX_DAYS} days`;
