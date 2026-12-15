@@ -37,7 +37,7 @@ function entryKey(entry) {
 
 /**
  * @param {Array<{id:string, outlet:string, ranked?:boolean, entries:Array<{title:string, showId?:string|null, image?:string}>}>} lists
- * @returns {{ rows: Array<{key:string, title:string, showId:string|null, image:string|null, count:number, points:number, listIds:string[], ranks:Object<string,number|null>, outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
+ * @returns {{ rows: Array<{key:string, title:string, showId:string|null, image:string|null, count:number, points:number, listIds:string[], ranks:Object<string,number|null>, outlets:string[], bestRank:number|null}>, tiedAtTop:number, listCount:number, outletCount:number, showCount:number }}
  */
 function tallyCollection(lists) {
   // An unmatched entry whose title another list matched to a show joins that

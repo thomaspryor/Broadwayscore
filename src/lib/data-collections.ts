@@ -12,6 +12,9 @@ import { scoreGateArg } from '@/config/scoring';
 export interface CollectionEntry {
   title: string;
   showId: string | null;
+  /** Poster art saved by the discovery job when there is no show page (BRO-9357). */
+  image?: string;
+  imageSource?: string;
 }
 
 export interface CollectionList {
@@ -47,6 +50,8 @@ export interface CollectionTallyRow {
   key: string;
   title: string;
   showId: string | null;
+  /** Saved art for a row with no show page (public/images/collections/, BRO-9357). */
+  image: string | null;
   count: number;
   /** List points: ranked No. 1 = 10 down to 1, unranked pick = 5.5 (scripts/lib/collection-tally.js). */
   points: number;
