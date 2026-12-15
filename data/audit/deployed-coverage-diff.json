@@ -1,31 +1,16 @@
 {
-  "generatedAt": "2026-12-15T03:02:46.145Z",
+  "generatedAt": "2026-12-15T04:13:07.826Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 383,
+  "checked": 382,
   "clean": 380,
-  "defective": 3,
+  "defective": 2,
   "byType": {
-    "unreachable": 3
+    "score-drift": 1,
+    "unreachable": 1
   },
   "shows": [
-    {
-      "showId": "the-little-mermaid-regional-2026",
-      "title": "The Little Mermaid",
-      "openingDate": "2026-12-10",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-15T03:02:42.845Z"
-    },
     {
       "showId": "diana-the-untold-and-untrue-story-off-broadway-2026",
       "title": "Diana: The Untold and Untrue Story",
@@ -43,20 +28,20 @@
       "firstDefectAt": "2026-12-15T03:02:42.845Z"
     },
     {
-      "showId": "looking-for-justice-in-all-the-wrong-places-regional-2026",
-      "title": "Looking for Justice (In All the Wrong Places)",
-      "openingDate": "2026-11-29",
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-09",
       "ok": false,
       "defects": [
         {
-          "type": "unreachable",
-          "detail": "HTTP 404"
+          "type": "score-drift",
+          "detail": "deployed cs 58.87 vs local 60.59 (Δ1.72)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-15T03:02:42.845Z"
+      "localCount": 13,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-15T04:13:02.721Z"
     }
   ],
   "persistentDefective": 0,

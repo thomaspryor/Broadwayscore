@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T03:03:01.835Z",
+  "generatedAt": "2026-12-15T04:13:19.009Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -105,11 +105,27 @@
     },
     {
       "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "london-theatre-reviews",
       "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+    },
+    {
+      "outletId": "the-recs",
+      "error": "HTTP 403 for https://therecs.co.uk/feed/"
+    },
+    {
+      "outletId": "stageandcinema",
+      "error": "HTTP 403 for https://www.stageandcinema.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "west-end-best-friend",
+      "error": "read ECONNRESET"
     },
     {
       "outletId": "seeing-dance",
@@ -120,6 +136,10 @@
       "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
+      "outletId": "plays-to-see",
+      "error": "HTTP 403 for https://playstosee.com/feed/"
+    },
+    {
       "outletId": "south-london",
       "error": "Timeout fetching https://southlondon.co.uk/feed/"
     },
@@ -128,12 +148,32 @@
       "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
+      "outletId": "fairypoweredproductions",
+      "error": "HTTP 403 for https://fairypoweredproductions.com/feed/"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
       "outletId": "exeunt-magazine",
       "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
     },
     {
       "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+      "error": "Timeout fetching https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "lighting-and-sound-america",
+      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
     },
     {
       "outletId": "times-square-chronicles",
@@ -146,21 +186,16 @@
     {
       "outletId": "theatre-weekly",
       "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "the-spy-in-the-stalls",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 955,
-  "matchedGaps": 4,
+  "itemsScanned": 811,
+  "matchedGaps": 3,
   "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "level": "matched",
-      "outletId": "lighting-and-sound-america",
-      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
-      "headline": "Theatre in Review: A View from the Bridge (La MaMa)",
-      "publishDate": "2026-12-14"
-    },
     {
       "showId": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
