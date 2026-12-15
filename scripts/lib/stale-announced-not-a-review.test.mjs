@@ -16,3 +16,13 @@ test('not_a_review ensemble rejection is not evidence of opening', () => {
 test('ordinary collected review still counts as evidence', () => {
   assert.equal(isEvidenceOfOpening({ ...base }, explainExclusion, { id: 'x' }), true);
 });
+
+test('single-model (agreeCount<2) not_a_review still counts: over-flag, never go quiet', () => {
+  const d = { ...base, rejectedAt: '2026-12-08T22:30:21Z', rejectionReason: 'not_a_review', rejectionAgreeCount: 1 };
+  assert.equal(isEvidenceOfOpening(d, explainExclusion, { id: 'x' }), true);
+});
+
+test('consensus wrong_show ensemble rejection is not evidence', () => {
+  const d = { ...base, rejectedAt: '2026-12-08T22:30:21Z', rejectionReason: 'wrong_show', rejectionAgreeCount: 3 };
+  assert.equal(isEvidenceOfOpening(d, explainExclusion, { id: 'x' }), false);
+});
