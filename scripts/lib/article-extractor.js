@@ -38,6 +38,9 @@ function stripHtml(s) {
     .replace(/<aside[\s\S]*?<\/aside>/g, '')
     .replace(/<figure[^>]*>[\s\S]*?<\/figure>/g, ' ')
     .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' ')
+    // Quote-aware first (BRO-9418): Jetpack <img data-image-description="...<p>..."> holds a '>' inside a
+    // quoted attribute; a plain <[^>]+> stops there and leaks srcset=/data-* text into the body.
+    .replace(/<[a-zA-Z\/!](?:[^>"']|"[^"]*"|'[^']*')*>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&#0?39;|&#x27;|&apos;/gi, "'")
