@@ -39992,23 +39992,20 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
-      "incidentOpenedAt": "2026-12-13T05:42:55.037Z",
+      "incidentOpenedAt": "2026-12-15T07:27:29.924Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-14T16:08:08.927Z",
-      "lastNotifiedAt": "2026-12-14T05:44:37.310Z",
-      "lastSurfacedAt": "2026-12-14T05:44:37.310Z",
-      "notifyCount": 27,
+      "lastSeen": "2026-12-15T07:27:29.924Z",
+      "lastNotifiedAt": "2026-12-15T07:27:29.924Z",
+      "lastSurfacedAt": "2026-12-15T07:27:29.924Z",
+      "notifyCount": 28,
       "cardId": null,
-      "linearIdentifier": "BRO-9295",
+      "linearIdentifier": null,
       "notifyCountAtRelease": 16,
-      "sweptTracker": "BRO-8225",
-      "silentRefires": 11,
-      "resolvedAt": "2026-12-14T16:53:40.393Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-8225"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
