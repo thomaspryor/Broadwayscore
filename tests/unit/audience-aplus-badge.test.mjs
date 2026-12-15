@@ -24,7 +24,10 @@ export function findBadgesMissingTopGrade(files) {
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!FILL.test(line)) return;
-      const ctx = lines.slice(Math.max(0, i - 6), i + 1).join('\n');
+      // Comments don't count: the A+ check has to be code (reviewer, BRO-9401).
+      const ctx = lines.slice(Math.max(0, i - 6), i + 1)
+        .map((l) => l.replace(/\{?\/\*.*?\*\/\}?/g, '').replace(/\/\/.*$/, ''))
+        .join('\n');
       if (!/A\+|isAplus|isTopGrade|audience-top-grade/.test(ctx)) misses.push(`${path.relative(ROOT, f)}:${i + 1}`);
     });
   }
