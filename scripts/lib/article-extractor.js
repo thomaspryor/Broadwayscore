@@ -31,7 +31,9 @@ const { foldDiacritics } = require('./title-match');
 const { decodeBloxRot47 } = require('./blox-rot47-decode');
 
 // Quote-aware <img> matcher (BRO-9307): attributes are tokenised (a quote only opens a value right after "="), and
-// each quoted value is capped, so an unclosed tag cannot rescan the page (quadratic) or swallow paragraphs.
+// each quoted value is capped (3000 chars, 60 attributes), so an unclosed tag cannot rescan the page (quadratic).
+// Known limits (ship-check): a value over the cap, or malformed markup with an unclosed quote, falls back to or
+// can consume up to 3000 chars of the old generic stripping; the Front Mezz branch drops media via the DOM instead.
 const IMG_TAG_RE = /<img\b(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]{0,3000}"|'[^']{0,3000}'|[^\s"'>]+))?){0,60}\s*\/?>/gi;
 
 function stripHtml(s) {
@@ -70,9 +72,9 @@ function stripHtmlKeepParagraphs(s) {
   // pre-Stage-5 single-line stripHtml.
   if (!require('./page-furniture').pageFurnitureEnabled()) return stripHtml(s);
   const marked = String(s || '')
-    .replace(IMG_TAG_RE, ' ')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
+    .replace(IMG_TAG_RE, ' ')
     .replace(/<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>\s*<br\s*\/?>/gi, '\u0000');
   return marked.split('\u0000').map(stripHtml).filter(Boolean).join('\n\n');
 }

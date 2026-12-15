@@ -28,3 +28,9 @@ test('many unclosed img tags with stray quotes stay fast (no quadratic rescans)'
   stripHtmlKeepParagraphs(html);
   assert.ok(Date.now() - t < 3000, `took ${Date.now() - t}ms`);
 });
+
+test('an <img> string inside a script block is removed with the script, in both strippers', () => {
+  const html = '<p>Keep</p><script>var t = "<img src=\'x\'>";</script><p>Also keep</p>';
+  assert.equal(stripHtml(html), 'Keep Also keep');
+  assert.equal(stripHtmlKeepParagraphs(html), 'Keep\n\nAlso keep');
+});
