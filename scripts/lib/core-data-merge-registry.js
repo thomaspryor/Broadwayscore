@@ -382,7 +382,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'commercial-data-write',
-    verifiedBy: '2026-12-08 (BRO-9017): grepped .github/ and scripts/ for the literal filename: the only writer is scripts/search-edgar-form-d.js stampSearched() (skipped on --dry-run), invoked by commercial-weekly.yml (sweep-pending job, "Search EDGAR for Form D filings" step) and, since 2026-12-15 (BRO-9377), by deep-research-commercial.yml (research job, "Search EDGAR for Form D capitalizations (daily)" step); each job's commit step stages it. Both workflows declare concurrency: {group: commercial-data-write, cancel-in-progress: false}. A local run can also write it; a clobbered stamp only means that show is searched again sooner, never lost data.',
+    verifiedBy: '2026-12-08 (BRO-9017): grepped .github/ and scripts/ for the literal filename: the only writer is scripts/search-edgar-form-d.js stampSearched() (skipped on --dry-run), invoked by commercial-weekly.yml (sweep-pending job, "Search EDGAR for Form D filings" step) and, since 2026-12-15 (BRO-9377), by deep-research-commercial.yml (research job, "Search EDGAR for Form D capitalizations (daily)" step); each job\'s commit step stages it. Both workflows declare concurrency: {group: commercial-data-write, cancel-in-progress: false}. A local run can also write it; a clobbered stamp only means that show is searched again sooner, never lost data.',
     note: 'EDGAR Form D rotation ledger ({searchedAt: {showId: ISO}}): which uncited productions were searched when, so each weekly run starts with the least recently searched. Registered the day it was added so staging it in the sweep commit does not disqualify that step\'s Git Data API fallback.',
   },
   {
