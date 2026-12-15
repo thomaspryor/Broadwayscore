@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-15T17:51:19.113Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-15T17:51:53.331Z"
+    "lastRun": "2026-12-15T18:00:06.073Z"
   },
   "drafts": {
     "some-woman-west-end-2026": {
@@ -4294,28 +4294,131 @@
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for One Day the Musical. 64/100 from 34 critics, and the leads get praised almost everywhere",
-      "body": "It opened at the Garrick Theatre, and I found 34 reviews: 3 raves, 15 positive, 8 mixed, 8 negative. Audiences are kinder at an A- (across Show Score, Mezzanine, and London Box Office).\n\nhttps://westendscorecard.com/show/one-day-the-musical-west-end\n\nChristine Stanton at The Reviews Hub called it \"a captivating new take on an iconic love story.\" Meanwhile Nick Curtis at the Evening Standard wrote \"a deeply unnecessary, boringly basic musical.\" And Dominic Cavendish at The Telegraph said \"I wouldn't say that time flies.\"\n\nSharon Rose and Jamie Muscato get a lot of praise, but plenty of reviews found the script rushes through the years and leaves the emotional moments underdeveloped. Which I GET.\n\nI haven't seen this one yet, so I remain undecided on going. Anyone caught it?",
-      "why": "It leads with the show, the score and the review count, then gives readers one real split: praised leads against a script that rushes, with three short quotes spanning rave to pan, and the audience A- sitting above the critics.",
-      "expectedPushback": "Someone will say they love the novel and the score is irrelevant, or that Nick Curtis pans everything.",
-      "suggestedReply": "Fair, I'm just passing along what the critics wrote, and plenty of them liked it, as the audience A- shows. Hopefully the quotes give a feel for both sides.",
+      "title": "Reviews are in for One Day the Musical. 64/100 from 34 critics, with a rave and a pan about the same show",
+      "body": "I found 34 reviews: 3 raves, 15 positive, 8 mixed, 8 negative. Audiences are kinder at an A- (across Show Score, Mezzanine, and London Box Office).\n\nhttps://westendscorecard.com/show/one-day-the-musical-west-end\n\nChristine Stanton at The Reviews Hub called it \"a captivating new take on an iconic love story.\" Meanwhile Nick Curtis at the Evening Standard wrote \"a deeply unnecessary, boringly basic musical.\" The leads, Sharon Rose and Muscato, get a lot of love even in the lukewarm reviews, and the complaints mostly land on the script rushing through the story. Which I GET, it's a lot of years to cover.\n\nI haven't seen this one yet, and I remain undecided on going. Anyone caught it?",
+      "why": "The hook is a rave and a pan side by side, with audiences landing happier than critics, which gives the 64 some texture and invites people who've seen it to weigh in.",
+      "expectedPushback": "Of course audiences give it an A-, it's One Day, and critics were always going to be snobby about an adaptation like this.",
+      "suggestedReply": "Ha, fair, the book has a lot of fans going in. I just collected what the critics wrote, and plenty of them liked it too. Curious where you land if you've seen it!",
       "personalLines": [
         "I haven't seen this one yet, and I remain undecided on going.",
-        "I haven't seen this one yet, and the audience grade has me a little curious.",
-        "I haven't seen this one yet, and I'm not sure it's for me."
+        "Not sure this one's for me, but the leads have me curious.",
+        "I haven't seen it yet, and the audience grade has me leaning toward going."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+One+Day+the+Musical.+64%2F100+from+34+critics%2C+and+the+leads+get+praised+almost+everywhere&text=It+opened+at+the+Garrick+Theatre%2C+and+I+found+34+reviews%3A+3+raves%2C+15+positive%2C+8+mixed%2C+8+negative.+Audiences+are+kinder+at+an+A-+%28across+Show+Score%2C+Mezzanine%2C+and+London+Box+Office%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fone-day-the-musical-west-end%0A%0AChristine+Stanton+at+The+Reviews+Hub+called+it+%22a+captivating+new+take+on+an+iconic+love+story.%22+Meanwhile+Nick+Curtis+at+the+Evening+Standard+wrote+%22a+deeply+unnecessary%2C+boringly+basic+musical.%22+And+Dominic+Cavendish+at+The+Telegraph+said+%22I+wouldn%27t+say+that+time+flies.%22%0A%0ASharon+Rose+and+Jamie+Muscato+get+a+lot+of+praise%2C+but+plenty+of+reviews+found+the+script+rushes+through+the+years+and+leaves+the+emotional+moments+underdeveloped.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+so+I+remain+undecided+on+going.+Anyone+caught+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+One+Day+the+Musical.+64%2F100+from+34+critics%2C+and+the+leads+get+praised+almost+everywhere&text=It+opened+at+the+Garrick+Theatre%2C+and+I+found+34+reviews%3A+3+raves%2C+15+positive%2C+8+mixed%2C+8+negative.+Audiences+are+kinder+at+an+A-+%28across+Show+Score%2C+Mezzanine%2C+and+London+Box+Office%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fone-day-the-musical-west-end%0A%0AChristine+Stanton+at+The+Reviews+Hub+called+it+%22a+captivating+new+take+on+an+iconic+love+story.%22+Meanwhile+Nick+Curtis+at+the+Evening+Standard+wrote+%22a+deeply+unnecessary%2C+boringly+basic+musical.%22+And+Dominic+Cavendish+at+The+Telegraph+said+%22I+wouldn%27t+say+that+time+flies.%22%0A%0ASharon+Rose+and+Jamie+Muscato+get+a+lot+of+praise%2C+but+plenty+of+reviews+found+the+script+rushes+through+the+years+and+leaves+the+emotional+moments+underdeveloped.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+so+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+One+Day+the+Musical.+64%2F100+from+34+critics%2C+with+a+rave+and+a+pan+about+the+same+show&text=I+found+34+reviews%3A+3+raves%2C+15+positive%2C+8+mixed%2C+8+negative.+Audiences+are+kinder+at+an+A-+%28across+Show+Score%2C+Mezzanine%2C+and+London+Box+Office%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fone-day-the-musical-west-end%0A%0AChristine+Stanton+at+The+Reviews+Hub+called+it+%22a+captivating+new+take+on+an+iconic+love+story.%22+Meanwhile+Nick+Curtis+at+the+Evening+Standard+wrote+%22a+deeply+unnecessary%2C+boringly+basic+musical.%22+The+leads%2C+Sharon+Rose+and+Muscato%2C+get+a+lot+of+love+even+in+the+lukewarm+reviews%2C+and+the+complaints+mostly+land+on+the+script+rushing+through+the+story.+Which+I+GET%2C+it%27s+a+lot+of+years+to+cover.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+One+Day+the+Musical.+64%2F100+from+34+critics%2C+with+a+rave+and+a+pan+about+the+same+show&text=I+found+34+reviews%3A+3+raves%2C+15+positive%2C+8+mixed%2C+8+negative.+Audiences+are+kinder+at+an+A-+%28across+Show+Score%2C+Mezzanine%2C+and+London+Box+Office%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fone-day-the-musical-west-end%0A%0AChristine+Stanton+at+The+Reviews+Hub+called+it+%22a+captivating+new+take+on+an+iconic+love+story.%22+Meanwhile+Nick+Curtis+at+the+Evening+Standard+wrote+%22a+deeply+unnecessary%2C+boringly+basic+musical.%22+The+leads%2C+Sharon+Rose+and+Muscato%2C+get+a+lot+of+love+even+in+the+lukewarm+reviews%2C+and+the+complaints+mostly+land+on+the+script+rushing+through+the+story.+Which+I+GET%2C+it%27s+a+lot+of+years+to+cover.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-15T13:41:23.129Z",
-      "reminderAt": "2026-12-15T13:41:23.129Z",
+      "emailedAt": "2026-12-15T18:05:39.263Z",
+      "reminderAt": "2026-12-15T18:05:39.263Z",
       "emailedScore": 64,
       "emailedReviewCount": 34,
       "updateCount": 2,
-      "refreshedAt": "2026-12-15T14:37:47.702Z",
-      "previousScore": 64,
-      "previousReviewCount": 34
+      "verification": {
+        "checkedAt": "2026-12-15T18:00:24.715Z",
+        "mode": "apply",
+        "score": 64,
+        "reviewCount": 34,
+        "durationMs": 282632,
+        "tools": [
+          {
+            "name": "replay-pending-bylines",
+            "ok": true,
+            "secs": 1
+          },
+          {
+            "name": "gap-ingest",
+            "ok": true,
+            "secs": 228
+          },
+          {
+            "name": "unknown-critics",
+            "ok": true,
+            "secs": 5
+          },
+          {
+            "name": "missing-dates",
+            "ok": true,
+            "secs": 46
+          },
+          {
+            "name": "judge",
+            "ok": true,
+            "secs": 2
+          }
+        ],
+        "judge": {
+          "asked": 1,
+          "applied": 0,
+          "rejected": 0
+        },
+        "status": "gaps",
+        "filesChecked": 50,
+        "unnamedLeft": 5,
+        "undatedLeft": 4,
+        "pendingLeft": 1,
+        "added": [
+          {
+            "outlet": "Financial Times"
+          },
+          {
+            "outlet": "The i"
+          }
+        ],
+        "named": [],
+        "dated": [
+          {
+            "outlet": "Radio Times"
+          }
+        ],
+        "recovered": [],
+        "flagCleared": [],
+        "pendingResolved": 0,
+        "gaps": [
+          {
+            "outlet": "juliarank",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "stereoboard.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "usefanpath.com",
+            "reason": "not found yet"
+          },
+          {
+            "outlet": "sunday-telegraph",
+            "reason": "page blocked, only part of the text came through"
+          }
+        ],
+        "addedThisCheck": true,
+        "pendingScoring": true,
+        "pushFailed": false
+      }
     }
   }
 }
