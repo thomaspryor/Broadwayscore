@@ -22,6 +22,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
+const { hasHelpFlag } = require('./lib/cli-help.js');
 const { adjudicationExpectation } = require('./lib/adjudication-expectation');
 const { autoAcceptOutcome } = require('./lib/published-score-star-band');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
@@ -220,6 +221,7 @@ function findSourceFile(review) {
  * Main execution
  */
 async function main() {
+  if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/adjudicate-review-queue.js [--dry-run]\nSettles data/audit/needs-human-review.json rows by model (writes review-text files unless --dry-run).'); return; }
   console.log('🔍 Review Queue Adjudication\n');
 
   if (DRY_RUN) {
