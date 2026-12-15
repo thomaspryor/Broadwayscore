@@ -869,6 +869,11 @@ function itemReadsAsReview(item, show) {
   return titleLedHeadline(headline, forms);
 }
 
+// Both markets known and different (broadway | west-end | regional | tour); an unknown market stays a rival.
+function differentMarkets(a, b) {
+  return !!(a && b && a.market && b.market && a.market !== b.market);
+}
+
 /**
  * Shows a feed item may be about that findMatchingShows could not file on the
  * item alone. Each still needs pageConfirmsShow() on the article page.
@@ -906,7 +911,10 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
     // A dated item only needs to be told apart from siblings running then: a
     // return engagement and its earlier run (Kramer/Fauci Feb vs Oct 2026) do
     // not overlap, so the publish date settles which one an October review is of.
-    if (activeShows.some((o) => o.id !== show.id && titleForms(o).includes(form)
+    // BRO-9420: only a sibling in the SAME market is ambiguous. A West End "It's a Wonderful Life" is not a rival
+    // of Broadway's "It's A Wonderful Life: A Live Radio Play": the feed match put NYSR's review on the London
+    // show, the cross-market guard refused it, and the Broadway show (dropped here as ambiguous) never got it.
+    if (activeShows.some((o) => o.id !== show.id && !differentMarkets(o, show) && titleForms(o).includes(form)
       && (!item.publishDate || publishedInRunWindow(o, item.publishDate)))) continue;
     // A review: the review-only feed, the word "review", or a headline that is the bare title.
     const bare = forms.some((f) => hyphenSpaced(headline.replace(/[_/]+/g, ' ')) === f);
