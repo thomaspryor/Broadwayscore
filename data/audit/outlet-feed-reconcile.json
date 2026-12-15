@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T15:45:51.668Z",
+  "generatedAt": "2026-12-15T17:11:21.425Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -143,14 +143,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "fetchPage returned an unexpected page for https://theatreweekly.com/wp-json/wp/v2/posts?per_page=100&_fields=link,date,t"
     }
   ],
-  "itemsScanned": 1144,
-  "matchedGaps": 3,
+  "itemsScanned": 1141,
+  "matchedGaps": 4,
   "possibleGaps": 6,
   "gaps": [
     {
@@ -161,6 +157,15 @@
       "url": "https://playstosee.com/reviews/one-day-the-musical-2/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=one-day-the-musical-2",
       "headline": "One Day The Musical",
       "publishDate": "2026-12-13"
+    },
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "level": "matched",
+      "outletId": "theatre-weekly",
+      "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
+      "headline": "Review: One Day at Garrick Theatre",
+      "publishDate": "2026-12-11"
     },
     {
       "showId": "spring-awakening-off-broadway-2026",
