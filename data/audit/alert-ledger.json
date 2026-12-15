@@ -60674,7 +60674,7 @@
       "resolvedAt": "2026-12-15T04:59:22.905Z"
     },
     "opening-readiness:failed:bill-bailey-vaudevillean-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening-night readiness check failed for bill-bailey-vaudevillean-off-west-end-2026",
       "firstSeen": "2026-12-15T04:54:21.633Z",
@@ -60690,7 +60690,9 @@
         "mode": "dispatch-at-filing",
         "runId": "49466431845",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49466431845"
-      }
+      },
+      "resolvedAt": "2026-12-15T06:31:09.860Z",
+      "resolveReason": "readiness check passed (https://github.com/thomaspryor/Broadwayscore/actions/runs/49479595107)"
     },
     "land:land/bro-9171-private-cost": {
       "status": "open",
