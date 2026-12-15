@@ -1,42 +1,39 @@
 {
-  "generatedAt": "2026-12-14T17:33:58.481Z",
-  "bannerText": "Within budget · streak 37 of 7 verified days",
+  "generatedAt": "2026-12-15T20:01:06.434Z",
+  "bannerText": "Within budget · streak 38 of 7 verified days",
   "items": [
     {
-      "title": "2026-12-13 · Browserbase: $0.68 (25 sessions, 4.12min)"
+      "title": "2026-12-14 · Browserbase: $1.1 (69 sessions, 214.76min)"
     },
     {
-      "title": "2026-12-13 · Bright Data: $3.84 (33 serp / 2528 unlocker)"
+      "title": "2026-12-14 · Bright Data: $2.73 (73 serp / 1746 unlocker)"
     },
     {
-      "title": "ScrapingBee: 1239 credits (99820 this cycle)"
+      "title": "ScrapingBee: 793 credits (100613 this cycle)"
     },
     {
-      "title": "ScrapingDog: 76635 credits (1313051 this cycle)"
+      "title": "ScrapingDog: 104336 credits (1417387 this cycle)"
     },
     {
-      "title": "Browserbase attribution: 100% attributed — top callers (covers 100% of billed calls): collect-review-texts.js 22, refresh-nyt-critics-picks.js 2, collect-talkinbroadway-index.js 1"
+      "title": "Browserbase attribution: 97% attributed — top callers (covers 97% of billed calls): collect-review-texts.js 48, refresh-nyt-critics-picks.js 14, opening-night-lane 4, collect-talkinbroadway-index.js 1"
     },
     {
-      "title": "Bright Data attribution: 60% attributed — top callers (covers 48% of billed calls): opening-night-poller.js 626, audit-show-review-gap.js 260, ingest-review-from-url.js 175, backfill-unknown-critics.js 100, gather-reviews.js 70"
+      "title": "Bright Data attribution: 100% attributed — top callers (covers 100% of billed calls): opening-night-poller.js 772, audit-show-review-gap.js 529, ingest-review-from-url.js 476, backfill-unknown-critics.js 86, opening-night-lane.js 79"
     },
     {
-      "title": "⚠️ Bright Data top-caller coverage low: 48% of billed calls < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
-    },
-    {
-      "title": "ScrapingBee attribution: 0% attributed"
+      "title": "ScrapingBee attribution: 0% attributed — top callers (covers 0% of billed credits): live9328.js 2cr"
     },
     {
       "title": "⚠️ ScrapingBee top-caller coverage low: 0% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
     },
     {
-      "title": "ScrapingDog attribution: 99% attributed — top callers (covers 71% of billed credits): gather-reviews.js 19295cr, audit-show-review-gap.js 13955cr, discover-opening-night-reviews.js 10407cr, scrape-bww-reviews.js 6212cr, scrape-playbill-verdict.js 4270cr"
+      "title": "ScrapingDog attribution: 94% attributed — top callers (covers 75% of billed credits): gather-reviews.js 35527cr, audit-show-review-gap.js 17998cr, discover-opening-night-reviews.js 11872cr, recover-explicit-ratings.js 8845cr, collect-outlet-reviews.js 4443cr"
     },
     {
-      "title": "⚠️ ScrapingDog top-caller coverage low: 71% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
+      "title": "⚠️ ScrapingDog top-caller coverage low: 75% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
     },
     {
-      "title": "2026-12-13 · LLM APIs (metered estimate, not the full bill): Claude est $9.45 (1496 calls) · Gemini est $1.75 (1688 calls; 8 repeats) · OpenAI est $1.83 (472 calls; 50 search-grounded, 6 repeats) · top: scripts/settle-held-out-reviews.js [Enrich Reviews] $1.41; scripts/collect-review-texts.js [Opening Night Poller] $1.09; scripts/collect-review-texts.js [Collect WE/OB Review Texts] $1.05"
+      "title": "2026-12-14 · LLM APIs (metered estimate, not the full bill): Claude est $19.19 (3208 calls; 1 repeats) · Gemini est $20.63 (16846 calls; 16 search-grounded, 32 repeats) · OpenAI est $17.57 (1078 calls; 403 search-grounded) · top: scripts/deep-research-commercial.js [Deep Research Commercial] $16.26; scripts/audit-live-show-art.js [Audit Live Show Art] $8.47; scripts/gemini/review.js [local] $5.90"
     }
   ],
   "moreCount": 0

@@ -282,3 +282,6 @@
 {"ts":"2026-12-15T19:06:57.887Z","conditionKey":"test-yml:red:Unit Tests:70ca373e","title":"main test.yml red: Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) — \"foo returns the contracted value\"","ok":true,"error":null}
 {"ts":"2026-12-15T19:53:36.130Z","conditionKey":"prod-data-parity:mismatch","title":"Production show pages disagree with deployed critic data","ok":true,"error":null}
 {"ts":"2026-12-15T19:54:11.386Z","conditionKey":"health-check:Workflow repeat-failure: Test Suite / Test Summary / Check results","title":"BSC Daily: Workflow repeat-failure: Test Suite / Test Summary / Check results","ok":true,"error":null}
+{"ts":"2026-12-15T19:57:20.108Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-15T19:57:18.113Z","ok":true,"error":null}
+{"ts":"2026-12-15T19:57:21.613Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-15T19:57:20.253Z","ok":true,"error":null}
+{"ts":"2026-12-15T19:57:51.338Z","conditionKey":"gemini-retirement:input-missing","title":"Gemini shutdown check could not read the deprecations page (input missing)","ok":true,"error":null}

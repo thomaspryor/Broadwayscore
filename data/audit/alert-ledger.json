@@ -9999,13 +9999,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 18 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-14T17:30:50.248Z",
-      "lastNotifiedAt": "2026-12-14T17:30:50.248Z",
+      "lastSeen": "2026-12-15T19:57:25.075Z",
+      "lastNotifiedAt": "2026-12-15T19:57:25.075Z",
       "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
-      "notifyCount": 71,
+      "notifyCount": 72,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -40418,13 +40418,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 15 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-14T17:31:08.408Z",
-      "lastNotifiedAt": "2026-12-14T17:31:08.408Z",
+      "lastSeen": "2026-12-15T19:57:47.411Z",
+      "lastNotifiedAt": "2026-12-15T19:57:47.411Z",
       "lastSurfacedAt": null,
-      "notifyCount": 33,
+      "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -49527,13 +49527,13 @@
     "step-timeout-headroom:near-cap": {
       "status": "open",
       "disposition": "auto",
-      "title": "Opening-night timeout headroom: 2 steps near their timeout cap",
+      "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-12-12T17:04:46.850Z",
-      "lastSeen": "2026-12-14T17:31:49.776Z",
-      "lastNotifiedAt": "2026-12-14T17:31:49.776Z",
+      "lastSeen": "2026-12-15T19:58:29.331Z",
+      "lastNotifiedAt": "2026-12-15T19:58:29.331Z",
       "lastSurfacedAt": null,
-      "notifyCount": 13,
+      "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": "BRO-9251"
     },
@@ -56889,7 +56889,7 @@
       "resolveReason": "latest run no longer failing"
     },
     "provider-spend:attribution-gap:scrapingdog": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Untracked scrapingdog spend: ledger explains only 64%, 78% of billed",
       "firstSeen": "2026-12-08T01:01:58.643Z",
@@ -56900,7 +56900,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-8957",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-15T20:01:06.685Z",
+      "resolveReason": "attributedPct 99%, 94% through 2026-12-14"
     },
     "feedback-outcomes:2026-12-08T01:04:25.701854+00:00,2026-12-08T01:06:28.916813+00:00": {
       "status": "resolved",
@@ -61150,6 +61152,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "gemini-retirement:input-missing": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Gemini shutdown check could not read the deprecations page (input missing)",
+      "firstSeen": "2026-12-15T19:57:50.216Z",
+      "incidentOpenedAt": "2026-12-15T19:57:50.216Z",
+      "lastSeen": "2026-12-15T19:57:50.216Z",
+      "lastNotifiedAt": "2026-12-15T19:57:50.216Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9426"
     },
     "land:land/bro-9400-guard": {
       "status": "open",

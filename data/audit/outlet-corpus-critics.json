@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T17:32:07.060Z",
+ "generatedAt": "2026-12-15T19:58:49.972Z",
  "_comment": "BRO-6947: written by scripts/audit-printed-byline-conflicts.js --cache-out. Critics the review corpus files at each outlet (3+ files, 2+ shows). Read by collect-review-texts.js step 1B-v. Names only.",
  "outlets": {
   "12thnight": [
@@ -51,8 +51,7 @@
   "afridiziak-theatre-news": [
    "Mark Arbouine",
    "Althyr Pivatto",
-   "Christina Nicole",
-   "Ronke Lawal"
+   "Christina Nicole"
   ],
   "age": [
    "Thuy On"
@@ -205,6 +204,9 @@
   "benkayewords": [
    "Ben Kaye"
   ],
+  "berkshire-eagle": [
+   "Jeffrey Borak"
+  ],
   "berkshire-edge": [
    "J. Peter Bergman"
   ],
@@ -238,6 +240,9 @@
   "boston-herald": [
    "Jed Gottlieb",
    "Marilyn Stasio"
+  ],
+  "boycotting-trends": [
+   "Alex Ramon"
   ],
   "british-theatre": [
    "Howard Loxton",
@@ -323,8 +328,8 @@
    "R. Scott Reedy",
    "Zac Thriffiley",
    "Debbie Gilpin",
-   "Natalie O'Donoghue",
    "Richard Sasanow",
+   "Natalie O'Donoghue",
    "Jared Fessler",
    "Emily Werner",
    "Evan Henerson",
@@ -348,13 +353,13 @@
    "Jarrod Michael",
    "Mary Lincer",
    "Rob Levy",
+   "Stephi Wild",
    "Abbie Grundy",
    "Albert Gutierrez",
    "Deborah Bostock-Kelley",
    "Louise Penn",
    "Michael Rabice",
    "Paul Batterson",
-   "Stephi Wild",
    "Aidan O'Connor",
    "Alyson Eng",
    "AniKatrina Fageol",
@@ -378,6 +383,7 @@
    "A.A. Cristi",
    "Andrew Child",
    "Armando Urdiales",
+   "Audrey Cahak",
    "Catherine Burford",
    "Christina Mancuso",
    "Doug Poms",
@@ -393,7 +399,6 @@
    "Timoth David Copney",
    "Andria Tieman",
    "April Sigler",
-   "Audrey Cahak",
    "Christopher Verleger",
    "Courtney Symes",
    "Jade Kops",
@@ -689,6 +694,7 @@
    "Bob Ashby",
    "Constance Beulah",
    "Zoe Winsky",
+   "Celia Wren",
    "Daniella Ignacio",
    "Eric Colchamiro",
    "Isabella Artino"
@@ -868,11 +874,11 @@
    "Neil Norman",
    "Stefan Kyriazis",
    "Julie Carpenter",
+   "Simon Edge",
+   "Paul Callan",
    "George Simpson",
    "Michael Arditti",
-   "Simon Edge",
-   "Mark Shenton",
-   "Paul Callan"
+   "Mark Shenton"
   ],
   "fairypoweredproductions": [
    "Claire Roderick",
@@ -900,11 +906,11 @@
    "Brendan Lemon",
    "Max McGuinness",
    "Tim Bano",
+   "Alexander Gilmour",
    "Alice Saville",
    "Suzi Feay",
-   "Alexander Gilmour",
-   "Andrew Farach-Colton",
    "Richard Fairman",
+   "Andrew Farach-Colton",
    "Tim Auld"
   ],
   "firstnightmagazine": [
@@ -1054,7 +1060,8 @@
    "Christopher Arnott"
   ],
   "herald": [
-   "Neil Cooper"
+   "Neil Cooper",
+   "William Russell"
   ],
   "hillrag": [
    "Gregory Ford",
@@ -1122,15 +1129,15 @@
    "In Good Taste Denver"
   ],
   "independent": [
-   "Alice Saville",
    "Paul Taylor",
+   "Alice Saville",
    "Isobel Lewis",
+   "Michael Coveney",
    "Jessie Thompson",
    "Tim Bano",
    "Holly Williams",
    "Louis Chilton",
    "Ava Wong Davies",
-   "Michael Coveney",
    "Tom Teodorczuk",
    "Caitlin Hornik",
    "Alexandra Pollard",
@@ -1445,11 +1452,13 @@
   ],
   "metro-uk": [
    "Claire Allfree",
+   "Siobhan Murphy",
    "John Nathan",
+   "Robert Shore",
    "Brooke Ivey Johnson",
    "Adam Bloodworth",
-   "Robert Shore",
-   "Siobhan Murphy"
+   "Arwa Haider",
+   "Maxie Szalwinska"
   ],
   "metro-weekly": [
    "André Hereford",
@@ -1753,8 +1762,8 @@
    "James Wilson",
    "Walter Murphy",
    "Rachel S. Kovacs",
-   "Rachel Kovacs",
    "Yani Perez",
+   "Rachel Kovacs",
    "Curtis Russell"
   ],
   "off-script-with-dan-dwyer": [
@@ -2149,13 +2158,13 @@
   "stage-raw": [
    "F. Kathleen Foley",
    "Asa Fris",
+   "Steven Morris",
    "Deborah Klugman",
    "Joel Beers",
-   "Steven Morris",
    "Martín Hernández",
    "Madison Mellon",
-   "G. Bruce Smith",
-   "Molly McLean"
+   "Molly McLean",
+   "G. Bruce Smith"
   ],
   "stageandcinema": [
    "C.J. Fernandes",
@@ -2231,21 +2240,23 @@
    "Stu Brown"
   ],
   "sunday-express": [
+   "Mark Shenton",
    "Michael Arditti",
    "Neil Norman",
    "Stefan Kyriazis"
   ],
   "sunday-telegraph": [
-   "Tim Walker"
+   "Tim Walker",
+   "Tim Auld"
   ],
   "sunday-times": [
    "Quentin Letts",
    "Christopher Hart",
-   "Dominic Maxwell",
    "David Jays",
-   "Patricia Nicol",
-   "Jane Edwardes",
+   "Dominic Maxwell",
    "Maxie Szalwinska",
+   "Jane Edwardes",
+   "Patricia Nicol",
    "Clive Davis",
    "Victoria Segal"
   ],
@@ -2278,25 +2289,27 @@
   ],
   "telegraph": [
    "Dominic Cavendish",
-   "Claire Allfree",
    "Charles Spencer",
+   "Claire Allfree",
    "Marianka Swain",
    "Diane Snyder",
    "Fiona Mountford",
    "Dzifa Benson",
+   "Jane Shilling",
    "Matt Wolf",
    "Ben Lawrence",
    "Tim Walker",
-   "Jane Shilling",
    "Tim Robey",
    "Kirsten Grant",
    "Nick Ferris",
    "Serena Davies",
+   "Tim Auld",
    "Hermione Hoby",
    "Lindsay Johns",
    "Nicholas Kenyon",
-   "Tim Auld",
-   "Tom Wicker"
+   "Tom Wicker",
+   "Chris Bennion",
+   "Laura Thompson"
   ],
   "the-blurb-au": [
    "Alex First"
@@ -2522,8 +2535,8 @@
   ],
   "theatre-south-east": [
    "Helena Featherstone",
-   "Mike Linane",
-   "Sammi O’Neill"
+   "Sammi O’Neill",
+   "Mike Linane"
   ],
   "theatre-vibe": [
    "Lizzie Loveridge"
@@ -2733,19 +2746,24 @@
   "timeout-london": [
    "Andrzej Lukowski",
    "Alice Saville",
+   "Caroline McGinn",
    "Tom Wicker",
    "Tim Bano",
    "Anya Ryan",
-   "Caroline McGinn",
    "Isobel Lewis",
    "Holly Williams",
    "Rosemary Waugh",
    "Holly O’Mahony",
+   "Daisy Bowie-Sell",
    "Nina Culley",
+   "Rachel Halliburton",
+   "Sam Marlowe",
    "Dave Calhoun",
    "Miriam Gillinson",
    "Stewart Pringle",
-   "Andrjez Lukowski"
+   "Andrjez Lukowski",
+   "Laura Barnett",
+   "Nina Caplan"
   ],
   "times-square-chronicles": [
    "Suzanna Bowling",
@@ -2755,10 +2773,11 @@
    "Clive Davis",
    "Dominic Maxwell",
    "Ann Treneman",
-   "Rachel Halliburton",
    "Libby Purves",
+   "Rachel Halliburton",
    "Sam Marlowe",
    "Donald Hutera",
+   "Kate Bassett",
    "Allan Radcliffe",
    "Anya Ryan",
    "Kate Maltby",
@@ -2767,7 +2786,6 @@
    "Holly Williams",
    "Susie Goldsbrough",
    "Debra Craine",
-   "Kate Bassett",
    "Kevin Ng",
    "Patrick Kidd"
   ],
@@ -2924,6 +2942,9 @@
    "Jennifer Farrar",
    "Philip Kennicott"
   ],
+  "wbez": [
+   "Mike Davis"
+  ],
   "wbur": [
    "Jacquinn Sinclair"
   ],
@@ -3009,9 +3030,9 @@
    "Tom Millward",
    "Matt Barton",
    "Mark Valencia",
+   "Ben Hewis",
    "Jim Keaveney",
    "Michael Davies",
-   "Ben Hewis",
    "Diane Parkes",
    "Jane Kemp",
    "Sophia A Jackson",
