@@ -60064,7 +60064,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T01:04:46.604Z",
+      "lastSeen": "2026-12-15T01:05:17.436Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60534,6 +60534,19 @@
       "lastSeen": "2026-12-15T00:41:50.425Z",
       "lastNotifiedAt": "2026-12-15T00:41:50.425Z",
       "lastSurfacedAt": "2026-12-15T00:41:50.425Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the review#b6cb755447": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
+      "firstSeen": "2026-12-15T01:05:17.409Z",
+      "incidentOpenedAt": "2026-12-15T01:05:17.409Z",
+      "lastSeen": "2026-12-15T01:05:17.409Z",
+      "lastNotifiedAt": "2026-12-15T01:05:17.409Z",
+      "lastSurfacedAt": "2026-12-15T01:05:17.409Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

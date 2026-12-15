@@ -1293,5 +1293,32 @@
       }
     ],
     "queuedAt": "2026-12-15T00:41:50.426Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the review#b6cb755447",
+    "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
+    "description": "tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/email-no-poster-fallback. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49420154155",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49420154155"
+      }
+    ],
+    "queuedAt": "2026-12-15T01:05:17.409Z"
   }
 ]
