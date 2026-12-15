@@ -1,6 +1,6 @@
 /**
  * Long-runtime check (BRO-9258, owner rule 2026-12-12): a runtime over 3.5
- * hours is rare enough that a person checks it before it is published.
+ * hours is rare enough that models check it before it is published (settle-long-runtimes.js, owner rule 2026-12-15).
  *
  * Why: Rope (off-Broadway 2026, ~95 minutes) was published as "5h" after the
  * Show Score parser read a review date as a runtime. Three other shows got
@@ -46,7 +46,7 @@ function runtimeMinutesUnclamped(runtime) {
   return (h ? Math.round(parseFloat(h[1]) * 60) : 0) + mins;
 }
 
-/** True when a person confirmed exactly this runtime value for the show. */
+/** True when a check (model vote or a fix plan) confirmed exactly this runtime value for the show. */
 function isVerifiedRuntime(runtime, show) {
   const v = show && show.runtimeVerified;
   if (!(v && typeof v === 'object' && v.source)) return false;
@@ -55,7 +55,7 @@ function isVerifiedRuntime(runtime, show) {
   return a != null && a === runtimeMinutesUnclamped(runtime); // "4h 50m" === "290m"
 }
 
-/** True when this runtime needs a person's check before it is published. */
+/** True when this runtime needs a model check before it is published. */
 function runtimeNeedsCheck(runtime, show) {
   const minutes = runtimeMinutesUnclamped(runtime);
   if (minutes == null || minutes <= RUNTIME_CHECK_MINUTES) return false;
@@ -124,7 +124,7 @@ function holdUncheckedLongRuntimes(shows, onDiskRows, opts = {}) {
 }
 
 /**
- * Rows a person should check: a held value, or a published long runtime with
+ * Rows awaiting the model check: a held value, or a published long runtime with
  * no runtimeVerified.
  * @param {Object[]} shows
  * @returns {{id: string, title: string, runtime: string, kind: 'held'|'unverified'}[]}
@@ -133,6 +133,9 @@ function runtimesToCheck(shows) {
   const out = [];
   for (const s of shows || []) {
     if (!s) continue;
+    // The model check (settle-long-runtimes.js, BRO-9400) already ran to the end for this value: not waiting.
+    const v = s.runtimeHeld && s.runtimeHeld.value ? s.runtimeHeld.value : s.runtime;
+    if (s.runtimeCheck && s.runtimeCheck.done && s.runtimeCheck.value === v) continue;
     if (s.runtimeHeld && s.runtimeHeld.value) {
       out.push({ id: s.id, title: s.title, runtime: s.runtimeHeld.value, kind: 'held' });
     } else if (s.runtime && runtimeNeedsCheck(s.runtime, s)) {

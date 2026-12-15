@@ -32,7 +32,7 @@ EDITABLE_DATA_FIELDS['commercial.json'].push('returnSnapshotAsOf');
 EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'noPlaybillProductionPage', 'statusBackfillSource', 'ibdbRevivalChecked', 'ibdbUrl',
   // BRO-6515: metro slug for regional/tour city hubs (scripts/lib/venue-metro.js)
   'city',
-  // BRO-9258: a person's check of a runtime over 3.5h (runtime-check-guard.js). Plans
+  // BRO-9258: a check of a runtime over 3.5h (runtime-check-guard.js). Plans
   // only: runtimeVerified is { runtime, source } for the checked value; runtimeHeld may only be cleared.
   'runtimeVerified', 'runtimeHeld',
   // BRO-8454: a duplicate merge carries the retired row's listing link (Theatre in Chicago

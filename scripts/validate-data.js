@@ -4685,7 +4685,7 @@ function validateHubOpenRuns(shows) {
   if (bad.length === 0) ok('Every open city-hub run has a closing date or closingDateSource');
   else warn(`[hub-open-run-no-closing] ${bad.length} open city-hub run(s) have no closing date or closingDateSource (stuck in Now playing): ${bad.slice(0, 10).map((s) => s.id).join(', ')}${bad.length > 10 ? ', ...' : ''}`);
 }
-
+// BRO-9258 (owner rule 2026-12-12, corrected 2026-12-15): a runtime over 3.5h is checked by models, never a person.
 // BRO-9258 (owner rule 2026-12-12): a runtime over 3.5h needs a person's check.
 // shows-write-guard holds new ones (runtimeHeld); this lists held values and
 // long runtimes published without runtimeVerified. Advisory (rule 19).
@@ -4695,7 +4695,7 @@ function validateLongRuntimes(shows) {
   const rows = runtimesToCheck(shows);
   if (rows.length === 0) { ok('No runtime over 3.5h is waiting for a check'); return; }
   const list = rows.map((r) => `${r.id} (${r.runtime}${r.kind === 'held' ? ', held' : ''})`).join(', ');
-  warn(`[runtime-over-3.5h] ${rows.length} show runtime(s) over 3.5h need a check (verify, then set runtimeVerified by a fix plan): ${list}`);
+  warn(`[runtime-over-3.5h] ${rows.length} show runtime(s) over 3.5h await the daily model check (settle-long-runtimes.js; nothing waits for a person): ${list}`);
 }
 
 // BRO-9303: an Off-Broadway venue a research model put under 100 seats but with no confirmed
