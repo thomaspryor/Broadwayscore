@@ -194,9 +194,9 @@ test('the AI-text hide rules are live during every screenshot', async () => {
 test('padFileToAspect: real PNGs end exactly 4:5 with the page colour', async (t) => {
   let sharp;
   try { sharp = require('sharp'); } catch { t.skip('sharp not installed here'); return; }
-  const os = await import('node:os');
   const path = await import('node:path');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pad-'));
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'pad-');
   const short = path.join(dir, 'short.png');
   const tall = path.join(dir, 'tall.png');
   await sharp({ create: { width: 1170, height: 900, channels: 3, background: { r: 200, g: 0, b: 0 } } }).png().toFile(short);
