@@ -60066,7 +60066,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T02:40:02.197Z",
+      "lastSeen": "2026-12-15T02:56:20.826Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60559,7 +60559,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9357-list-finder": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9357-list-finder",
       "firstSeen": "2026-12-15T00:41:50.425Z",
@@ -60569,7 +60569,8 @@
       "lastSurfacedAt": "2026-12-15T00:41:50.425Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-15T02:56:20.679Z"
     },
     "land-preexisting:tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the review#b6cb755447": {
       "status": "open",
@@ -60594,6 +60595,19 @@
       "lastSeen": "2026-12-15T01:34:40.191Z",
       "lastNotifiedAt": "2026-12-15T01:34:40.191Z",
       "lastSurfacedAt": "2026-12-15T01:34:40.191Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can pro#6ea78b7856": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]",
+      "firstSeen": "2026-12-15T02:56:20.865Z",
+      "incidentOpenedAt": "2026-12-15T02:56:20.865Z",
+      "lastSeen": "2026-12-15T02:56:20.865Z",
+      "lastNotifiedAt": "2026-12-15T02:56:20.865Z",
+      "lastSurfacedAt": "2026-12-15T02:56:20.865Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

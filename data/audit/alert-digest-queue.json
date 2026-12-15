@@ -1320,5 +1320,32 @@
     "tracked": "BRO-4772",
     "fields": [],
     "queuedAt": "2026-12-15T01:07:00.725Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can pro#6ea78b7856",
+    "title": "Test red on main: every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]",
+    "description": "scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9357-list-finder. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49438315854",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49438315854"
+      }
+    ],
+    "queuedAt": "2026-12-15T02:56:20.866Z"
   }
 ]
