@@ -282,3 +282,21 @@ test('BRO-9129: a no-usable-text block lifts when a text-voiding flag clears or 
   const h = { ...f, showScoreExcerpt: 'a much longer excerpt of forty or more characters here' };
   assert.equal(isBlockedFromRescore(h), false, 'a grown excerpt must unblock');
 });
+
+test('BRO-9129 class guard: every rescoreBlocked* field the stamp writes survives rebase and body adoption', () => {
+  // A block field missing from these lists is dropped on rebase (the block then compares undefined to its
+  // fingerprint and unblocks, so the paid scorer re-runs every drain) or kept stale when a body is adopted.
+  const stamped = new Set();
+  const f = {};
+  stampTerminalScoringFailure(f, 'Review text too short or missing');
+  for (const k of Object.keys(f)) if (k.startsWith('rescoreBlocked')) stamped.add(k);
+  assert.ok(stamped.has('rescoreBlockedTextHash'), 'sanity: the no-usable-text stamp writes the hash');
+  const files = {
+    'push action rebase list': fs.readFileSync(path.join(REPO, '.github/actions/push-review-texts/action.yml'), 'utf8'),
+    'breadcrumb audit list': fs.readFileSync(path.join(REPO, 'scripts/audit-same-job-breadcrumb-coverage.js'), 'utf8'),
+    'stale verdict list': fs.readFileSync(path.join(REPO, 'scripts/lib/merge-review-fields.js'), 'utf8'),
+  };
+  for (const [name, src] of Object.entries(files)) {
+    for (const k of stamped) assert.ok(src.includes(`'${k}'`), `${name} must list ${k}`);
+  }
+});
