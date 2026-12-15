@@ -744,9 +744,11 @@ function Inner({
       {preOpening ? null : !hasEnoughCriticReviews ? (
         <AwaitingCard show={show} reviewCount={reviewCount} reviewsRemaining={reviewsRemaining} noReviewsExpected={noReviewsExpected} arrivalLine={arrivalLineCentered} />
       ) : (
-        <>
+        // Label, verdict, badge and breakdown bar share one shaded panel so the
+        // "Critic Score" label reads as the badge's (owner pick 2026-12-15, BRO-9401).
+        <div className="!mt-5 rounded-lg bg-surface-overlay px-3.5 py-3" data-testid="hero-critic-panel">
         {/* Label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
-        <a href="#critic-reviews" className="flex items-center gap-3 !mt-5 hover:opacity-90 transition-opacity" data-testid="hero-critic-row">
+        <a href="#critic-reviews" className="flex items-center gap-3 hover:opacity-90 transition-opacity" data-testid="hero-critic-row">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Critic Score</p>
             {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
@@ -755,23 +757,22 @@ function Inner({
           </div>
           <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
         </a>
-        </>
+
+        {/* Review-age caveat for long-running shows, under the critic row. */}
+        {reviewAgeNote && (
+          <p className="mt-2 text-xs text-fg-muted leading-snug" data-testid="hero-review-age-note">
+            {reviewAgeNote}
+          </p>
+        )}
+
+        {/* Distribution bar, inside the critic panel. */}
+        {criticReviewsForBar.length > 0 && (
+          <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} className="mt-3" />
+        )}
+        </div>
       )}
 
       {/* No rank line in the hero (owner 2026-12-08: "confusing"). */}
-
-      {/* Review-age caveat for long-running shows, under the critic row. */}
-      {hasEnoughCriticReviews && reviewAgeNote && (
-        <p className="-mt-1 text-xs text-fg-muted leading-snug" data-testid="hero-review-age-note">
-          {reviewAgeNote}
-        </p>
-      )}
-
-
-      {/* Distribution bar — both modes; spans full width under the header. */}
-      {hasEnoughCriticReviews && criticReviewsForBar.length > 0 && (
-        <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} className="max-sm:!mt-3" />
-      )}
 
       {/* Critics' Take — inline directly below the breakdown bar with NO
           card chrome. Per user feedback the rounded-card border made the
@@ -802,7 +803,7 @@ function Inner({
 
       {/* Audience grade under Critics' Take, above the buttons (owner 2026-12-11; all widths since BRO-9327). */}
       {!preOpening && hasEnoughCriticReviews && showAudienceRow && (
-        <a href="#audience" className="flex items-center gap-3 !mt-4 hover:opacity-90 transition-opacity" data-testid="hero-audience-row">
+        <a href="#audience" className="flex items-center gap-3 !mt-4 rounded-lg bg-surface-overlay px-3.5 py-3 hover:opacity-90 transition-opacity" data-testid="hero-audience-row">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
             <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
