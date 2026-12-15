@@ -76,8 +76,10 @@ function analyze(rows, opts = {}) {
     if (!path || isNoise(path)) { noise += 1; continue; }
     kept += 1;
     const route = r.route || '(unknown route)';
-    const e = byRoute.get(route) || { route, hits: 0, paths: new Set() };
+    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set() };
     e.hits += 1; e.paths.add(path); byRoute.set(route, e);
+    if (isCrawlerUa(r.clientUserAgent)) e.crawlerHits += 1;
+    else e.otherHits += 1;
     if (badSlugSegment(path) && isCrawlerUa(r.clientUserAgent)) {
       const n = crawlerNull.get(path) || { path, hits: 0, route };
       n.hits += 1; crawlerNull.set(path, n);
@@ -87,7 +89,7 @@ function analyze(rows, opts = {}) {
     }
   }
   const routes = [...byRoute.values()]
-    .map((e) => ({ route: e.route, hits: e.hits, distinct: e.paths.size, samples: [...e.paths].slice(0, 5).map(safe) }))
+    .map((e) => ({ route: e.route, hits: e.hits, crawlerHits: e.crawlerHits, otherHits: e.otherHits, distinct: e.paths.size, samples: [...e.paths].slice(0, 5).map(safe) }))
     .sort((a, b) => b.distinct - a.distinct || b.hits - a.hits);
   const nullPaths = [...nullSlug.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
   const crawlerNullPaths = [...crawlerNull.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
@@ -112,8 +114,8 @@ function renderSummary(result, meta = {}) {
     for (const n of result.crawlerNullPaths.slice(0, 5)) lines.push(`- \`${n.path}\` (${n.hits} hits, route \`${n.route}\`)`);
   }
   if (result.routes.length) {
-    lines.push('', '| Route | Distinct paths | Hits | Examples |', '| --- | ---: | ---: | --- |');
-    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct} | ${r.hits} | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
+    lines.push('', '| Route | Distinct paths | Hits | Request sources | Examples |', '| --- | ---: | ---: | --- | --- |');
+    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct} | ${r.hits} | ${r.crawlerHits} crawler, ${r.otherHits} other/unknown | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
   }
   return lines.join('\n') + '\n';
 }
