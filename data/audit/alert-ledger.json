@@ -60066,7 +60066,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T01:49:35.595Z",
+      "lastSeen": "2026-12-15T02:02:52.287Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60476,7 +60476,7 @@
       "silentRefires": 1
     },
     "land:land/bro-9353-deploy-freshness": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9353-deploy-freshness",
       "firstSeen": "2026-12-14T23:34:46.021Z",
@@ -60486,7 +60486,8 @@
       "lastSurfacedAt": "2026-12-14T23:34:46.021Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-15T02:02:52.127Z"
     },
     "test-yml:red:Unit Test Shard:8315bc3a": {
       "status": "open",
@@ -60571,11 +60572,11 @@
       "status": "open",
       "disposition": "digest",
       "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
-      "firstSeen": "2026-12-15T01:49:35.551Z",
-      "incidentOpenedAt": "2026-12-15T01:49:35.551Z",
-      "lastSeen": "2026-12-15T01:49:35.551Z",
-      "lastNotifiedAt": "2026-12-15T01:49:35.551Z",
-      "lastSurfacedAt": "2026-12-15T01:49:35.551Z",
+      "firstSeen": "2026-12-15T02:02:52.251Z",
+      "incidentOpenedAt": "2026-12-15T02:02:52.251Z",
+      "lastSeen": "2026-12-15T02:02:52.251Z",
+      "lastNotifiedAt": "2026-12-15T02:02:52.251Z",
+      "lastSurfacedAt": "2026-12-15T02:02:52.251Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
