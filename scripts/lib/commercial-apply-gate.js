@@ -285,32 +285,66 @@ function noteRecoupmentReported(entry, claim) {
   return entry;
 }
 
+/** Freshness window for dating a recoupment by its article (BRO-9377): the poller's own 14-day re-surfacing guard. */
+const CLAIM_MONTH_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** YYYY-MM of a valid date in New York time (a 31 Dec 9 PM ET story is December), or null. */
+function nyMonth(d) {
+  if (!(d instanceof Date) || isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' }).formatToParts(d);
+  const y = parts.find((p) => p.type === 'year');
+  const m = parts.find((p) => p.type === 'month');
+  return y && m ? `${y.value}-${m.value}` : null;
+}
+
+/** A real calendar date from YYYY-MM-DD (or a full ISO time), not in the future. */
+function parseRealDate(v, now) {
+  const t = cleanNullish(v);
+  if (!t) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (m) {
+    const [y, mo, da] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const d = new Date(Date.UTC(y, mo - 1, da, 17)); // midday ET: the date as written stays in its month
+    if (d.getUTCFullYear() !== y || d.getUTCMonth() !== mo - 1 || d.getUTCDate() !== da) return null;
+    if (t.length > 10) { const full = new Date(t); if (!isNaN(full.getTime())) return full > now ? null : full; }
+    return d > new Date(now.getTime() + 24 * 3600 * 1000) ? null : d;
+  }
+  const d = v instanceof Date ? v : new Date(t);
+  return isNaN(d.getTime()) || d > now ? null : d;
+}
+
 /**
  * The recoupedDate for a trade-press recoupment claim (BRO-9377). The model
  * returns a date only when the article states one, but a recoupment
  * announcement reports something that just happened ("producers announced
- * December 15"), so the article's own date gives the month. Without this the
- * row has no date, isAutoApplyableClaim refuses it, and the claim waits for a
- * person (Buena Vista Social Club, 2026-12-15: three trusted outlets, held).
- * Order: a clean stated date, else the article date the model read, else the
- * feed's pubDate. Month precision (YYYY-MM) for the fallbacks.
+ * December 15"), so a FRESH article's own date gives the month. Without this
+ * the row has no date, isAutoApplyableClaim refuses it, and the claim waits for
+ * a person (Buena Vista Social Club, 2026-12-15: three trusted outlets, held).
+ * Order: a stated date (YYYY, YYYY-MM, or YYYY-MM-DD cut to its month), else
+ * the article date the model read, else the feed's pubDate; the fallbacks only
+ * for an article at most 14 days old, month in New York time.
  * @returns {string|null}
  */
-function claimRecoupedDate(verdict, pubDate) {
+function claimRecoupedDate(verdict, pubDate, now = new Date()) {
   const stated = cleanNullish(verdict && verdict.recoupedDate);
   if (stated && RECOUPED_DATE_RE.test(stated)) return stated;
-  const article = cleanNullish(verdict && verdict.articleDate);
-  if (article && /^\d{4}-\d{2}/.test(article)) return article.slice(0, 7);
-  const d = pubDate instanceof Date ? pubDate : (pubDate ? new Date(pubDate) : null);
-  if (d && !isNaN(d.getTime())) return d.toISOString().slice(0, 7);
-  return stated || null;
+  const statedDay = stated ? parseRealDate(stated, now) : null;
+  if (statedDay && /^\d{4}-\d{2}-\d{2}/.test(stated)) return stated.slice(0, 7);
+  if (stated) return null; // a date we cannot read: leave it for the gate to refuse, never guess
+  const articleDay = parseRealDate(verdict && verdict.articleDate, now) || parseRealDate(pubDate, now);
+  if (!articleDay || now.getTime() - articleDay.getTime() > CLAIM_MONTH_MAX_AGE_MS) return null;
+  return nyMonth(articleDay);
 }
 
-/** A dateless rss-poller recoupment row, dated by the month it was detected (BRO-9377). Returns a copy or the row itself. */
-function withRssClaimMonth(row) {
+/**
+ * A dateless rss-poller recoupment row written before the poller stamped the
+ * article month, dated by the month it was detected, only while that
+ * detection is at most 14 days old (BRO-9377). Returns a copy or the row.
+ */
+function withRssClaimMonth(row, now = new Date()) {
   if (!row || row.detectedBy !== 'rss-poller' || row._recoupedClaim !== true) return row;
   if (cleanNullish(row.recoupedDate)) return row;
-  const month = claimRecoupedDate({ recoupedDate: null }, row.detectedAt);
+  const month = claimRecoupedDate({ recoupedDate: null }, row.detectedAt, now);
   return month ? { ...row, recoupedDate: month } : row;
 }
 

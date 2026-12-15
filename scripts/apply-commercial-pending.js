@@ -239,9 +239,9 @@ async function main() {
     // (its verify-attempt counter is written back below).
     let row = RELEASE_HELD ? gate.withoutRecoupmentClaim(entry) : entry;
     // BRO-9377: an RSS recoupment row written before the poller stamped the
-    // article month has no date and would be held for a person forever. The
-    // poller only reads articles from the last 14 days, so the month it found
-    // the article is the announcement month.
+    // article month has no date and would be held for a person forever. Dated
+    // by its detection month (New York time) only while that detection is at
+    // most 14 days old; older rows stay held.
     if (!RELEASE_HELD) row = gate.withRssClaimMonth(row);
 
     // A row that read our own site is settled only by the verified pass (gate.needsPageCheck, BRO-9171).
