@@ -17,6 +17,7 @@ on:
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
       - 'scripts/audit-closing-date-claims.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
+      - 'scripts/audit-person-holds.js' # BRO-9400: tests/unit/person-holds-guard.test.mjs covers it
       - 'scripts/money-research-budget.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/money-research-codex.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/select-poster-upgrades.js' # BRO-9339: tests/unit/poster-upgrade-wiring.test.mjs covers it
