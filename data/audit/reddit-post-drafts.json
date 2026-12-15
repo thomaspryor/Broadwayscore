@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-15T18:00:06.073Z"
+    "lastRun": "2026-12-15T18:53:28.802Z"
   },
   "drafts": {
     "some-woman-west-end-2026": {
@@ -4291,7 +4291,7 @@
       "url": "https://westendscorecard.com/show/one-day-the-musical-west-end",
       "notability": 48,
       "createdAt": "2026-12-15T04:57:30.313Z",
-      "status": "ready",
+      "status": "posted",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
       "title": "Reviews are in for One Day the Musical. 64/100 from 34 critics, with a rave and a pan about the same show",
@@ -4418,7 +4418,11 @@
         "addedThisCheck": true,
         "pendingScoring": true,
         "pushFailed": false
-      }
+      },
+      "postedAt": "2026-12-15T18:16:11.000Z",
+      "postedUrl": "https://www.reddit.com/r/TheWestEnd/comments/1yln6jn/reviews_are_in_for_one_day_the_musical/",
+      "postedSubreddit": "TheWestEnd",
+      "postedScore": 1
     }
   }
 }
