@@ -510,6 +510,87 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.match(fs.readFileSync(path.resolve('scripts/batch-commercial-research.js'), 'utf8'), /needsPageCheck\(entry\)/);
   });
 
+  it('BRO-9171: a labelled record still takes a figure it lacks, and keeps its label', () => {
+    const existing = { designation: 'Flop', capitalization: null, weeklyRunningCost: 250000, recouped: null, capitalizationSource: 'Not publicly disclosed', sources: [{ type: 'trade', url: 'https://www.broadway.com/a' }] };
+    const row = { designation: 'Windfall', recouped: true, capitalization: 3800000, capitalizationSource: 'https://www.nytimes.com/x', weeklyRunningCost: 999999, weeklyRunningCostSource: 'https://x/y', notes: 'research prose', confidence: 'medium', sources: [{ type: 'trade', url: 'https://www.nytimes.com/x' }] };
+    const fill = gate.figuresGapFill(row, existing);
+    assert.deepEqual(Object.keys(fill).sort(), ['capitalization', 'capitalizationSource', 'confidence', 'sources']);
+    assert.equal(fill.capitalization, 3800000);
+    assert.equal(fill.weeklyRunningCost, undefined, 'a figure the record already has is never replaced');
+    assert.equal(gate.figuresGapFill({ capitalization: 1 }, { capitalization: 2 }), null);
+    assert.equal(gate.figuresGapFill({ designation: 'Flop', notes: 'x' }, { capitalization: null }), null);
+    assert.equal(gate.figuresGapFill({ capitalization: '' }, {}), null);
+    const figureEvidence = { capitalization: { found: true, quote: 'capitalized at $3.8 million', source: { type: 'trade', url: 'https://www.nytimes.com/x' } } };
+    const built = gate.buildCommercialEntry(fill, existing, { mergeExisting: true, normalizeSources: (x) => x, figureEvidence });
+    assert.equal(built.designation, 'Flop');
+    assert.equal(built.capitalization, 3800000);
+    assert.equal(built.capitalizationSource, 'nytimes.com: "capitalized at $3.8 million"');
+    assert.equal(built.isEstimate.capitalization, false);
+    assert.equal(built.weeklyRunningCost, 250000);
+    assert.equal(built.recouped, null);
+    assert.equal(built.notes, undefined);
+    // Wiring: only the verified pass fills gaps, never a human-reviewed label, and the page check judges the gap-fill row.
+    const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
+    assert.match(src, /existing\.humanReviewedDesignation !== true && VERIFIED_ONLY \? gate\.figuresGapFill\(row, existing\) : null/);
+    assert.match(src, /verifiedOutcome\(gapFill \? \{ \.\.\.row, sourceVerifyAttempts: entry\.sourceVerifyAttempts \} : entry, figureEvidence\)/);
+  });
+
+  it('BRO-9171: judging the gap-fill row keeps a confirmed figure the full row would have lost', () => {
+    const { verifiedOutcome } = require('../../scripts/lib/pending-verify-policy');
+    const full = { capitalization: 3800000, weeklyRunningCost: 999999 };
+    const fill = { capitalization: 3800000 };
+    // The page confirms capitalization only. The full row would "drop" the cost (harmless) but a page confirming
+    // nothing of the row's other figure must not reject the gap-fill figure.
+    assert.equal(verifiedOutcome(fill, { capitalization: true }).action, 'apply');
+    assert.equal(verifiedOutcome(fill, { capitalization: true }).drop, undefined);
+    assert.deepEqual(verifiedOutcome(full, { capitalization: true }).drop, ['weeklyRunningCost']);
+    // Cost confirmed but the record already has a cost: the full row would apply, the gap-fill row correctly rejects.
+    assert.equal(verifiedOutcome(fill, { weeklyRunningCost: true }).action, 'reject');
+  });
+
+  it('CLI: a gap-fill row held by the record itself stays pending for a person; the found figure is not thrown away', () => {
+    const dir = fs.mkdtempSync(path.resolve('tests/.bro9171-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'pending.json'), JSON.stringify({ shows: {
+        held: { capitalization: 3800000, capitalizationSource: 'https://news.example/cap', confidence: 'medium', sources: ['https://news.example/cap'] },
+      } }));
+      // The record's own notes carry a plausibility warning, so it is held whatever the row says.
+      fs.writeFileSync(path.join(dir, 'commercial.json'), JSON.stringify({ shows: {
+        held: { designation: 'Flop', designationBasis: 'model-estimate', recouped: false, capitalization: null, notes: 'PLAUSIBILITY WARNING: weekly cost looks high' },
+      } }));
+      fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: [{ id: 'held-2025', slug: 'held', title: 'Held', category: 'broadway', status: 'closed' }] }));
+      const out = execFileSync(process.execPath, ['scripts/apply-commercial-pending.js', '--dry-run', '--all', '--verified-only',
+        `--pending-file=${dir}/pending.json`, `--commercial-file=${dir}/commercial.json`, `--shows-file=${dir}/shows.json`], { encoding: 'utf8' });
+      assert.match(out, /adding only the missing capitalization/);
+      assert.match(out, /"held" — left pending for review: model figures failed the plausibility check/);
+      assert.doesNotMatch(out, /Would archive "held"/);
+      assert.match(out, /would apply 0, skip 1/);
+    } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
+  });
+
+  it('BRO-9171: a gap-fill row is archived only when the row, not the record, is what fails', () => {
+    const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
+    assert.match(src, /if \(heldBeforeFetch && gapFill && !recordAloneHeld\(\)\) \{/);
+    assert.match(src, /if \(holdReason && gapFill && !recordAloneHeld\(\)\) \{/);
+    assert.match(src, /if \(gapFill && recordAloneErrors\.length === 0\) \{\s*archiveGapFill/);
+  });
+
+  it('BRO-9171: the gap-fill row carries the estimate flag and cost method, and fills a sentinel string', () => {
+    const fill = gate.figuresGapFill(
+      { weeklyRunningCost: 650000, weeklyRunningCostSource: 'Estimate: comparable plays', isEstimate: { weeklyRunningCost: true, capitalization: false }, costMethodology: 'industry-estimate', capitalization: 4000000 },
+      { designation: 'Flop', capitalization: 'unknown', weeklyRunningCost: null });
+    assert.equal(fill.capitalization, 4000000, 'a sentinel string is missing, as the gap research targets define it');
+    assert.equal(fill.weeklyRunningCost, 650000);
+    assert.deepEqual(fill.isEstimate, { weeklyRunningCost: true, capitalization: false });
+    assert.equal(fill.costMethodology, 'industry-estimate');
+    // A real number on the record is never replaced.
+    assert.equal(gate.figuresGapFill({ capitalization: 1 }, { capitalization: 0 }), null);
+    // Through the builder, an estimate the page repeats is still printed as an estimate.
+    const built = gate.buildCommercialEntry(gate.figuresGapFill({ capitalization: 4000000, capitalizationSource: 'https://news.example/c', isEstimate: { capitalization: true } }, { designation: 'Flop', capitalization: null }),
+      { designation: 'Flop', capitalization: null }, { mergeExisting: true, figureEvidence: { capitalization: { found: true, quote: '$4 million', source: { url: 'https://news.example/c' } } } });
+    assert.equal(built.isEstimate.capitalization, true);
+  });
+
   it('a noData attempt record is never appliable', () => {
     assert.equal(gate.isReviewHold({ noData: true, requiresHumanReview: true }), true);
     assert.equal(gate.isReviewHold({ designation: 'Flop' }), false);
