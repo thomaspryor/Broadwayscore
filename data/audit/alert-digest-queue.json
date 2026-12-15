@@ -1322,6 +1322,20 @@
     "queuedAt": "2026-12-15T01:07:00.725Z"
   },
   {
+    "conditionKey": "pending-unrecoverable:penelope-an-epic-new-musical-off-broadway-2026",
+    "title": "1 review(s) for penelope-an-epic-new-musical-off-broadway-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- link-mediaoutreach-meltwater-com--62861e5e.json (link-mediaoutreach-meltwater-com): fetch failed: All scraping methods failed http://link.mediaoutreach.meltwater.com/ls/click?upn=u001.u8JcNrbg5R2ViA8LhtDBq-2Bkq4XweI2Jjmb6dX3Uou5hvVyL55XrFKZTwPSaLxtQE9zqL6rBGP1syQWWgBDZhxo32-2FwtE-2BCE0ZFQ-2BADxG7cOTsdVI-2BqokKBlKfWjvQxfMG6RU5DOTI6qTeiUglVZlTFe4goEfHPEVewSe4GJTCkSkZ2znGDXmk2Ti9o1-2Fy942buVtLmAokq2by4wEr4fEp9mQblA83gSxo3IyQgF7p-2BwHFhXDRctBXY8wzja2EYMazFESqCrXLNI5FrKOSNQV4qX0WKQm5oy8thAIFSB3-2FNPmUZ4mGFA0Xqshy5Aqh0e5Js2-2FqQUldzx96f2i-2BjmLiFE-2Fo9s4xztL3gHGv8ddvArVJOkfhh5BJVhYoSNzIrvteVQ64U4VOqjXPwmQvTysrEgM7NI1Ztkrjs8ONtJ2E2TDTULNkCMWXSXBujf7-2Fuc-2FvrMp_9eAe64VGiig3WEWwnMxjaCIRHdcG16AQ9cSZgh7t8-2FoUl-2BXsbNTVxwK3oprcMX1xhr88ctxy5kKFZjp6BtKr96IcVT101hpM-2BhYGobbXTL-2BduYR3K-2F8iY6LY88hOmMbWtMTNmukfclDudfM9oyTPOTV7-2BHBzcaQSSSnLpk3pIOAgf-2FgNdiysGStTZT3WmUq7vBYGklo9GdVZvcAaldeOhSfmMTyrExrUlUpGV2Osf5KGo74UTLp62KMAk5E7otsGsdJgMHKU6GIU4W30-2Bfsgj458j0t-2FFSFwTydNAOgvKRkY-2BOpM9GWA2EZYxO7PMDV1e7LQOheqlpNZKn3Wjh3vP2g3gxTpbW0k7xE3UEG5CHutrx9uPT3T1edH-2BUfcVgnT",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T02:08:53.542Z"
+  },
+  {
     "conditionKey": "t1-gaps:needs-manual-recovery",
     "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
     "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
