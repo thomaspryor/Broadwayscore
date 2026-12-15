@@ -221,7 +221,7 @@ export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColum
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className={`w-full text-sm ${extraColumns.length ? 'min-w-[860px]' : 'min-w-[640px]'}`}>
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -421,7 +421,7 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm min-w-[640px]">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">

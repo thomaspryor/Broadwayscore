@@ -143,7 +143,7 @@ export function SortableAwardScoreTable({ data, initialRenderLimit }: SortableAw
         <span className="ml-auto text-xs text-fg-muted">{sortedData.length} show{sortedData.length !== 1 ? 's' : ''}</span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">

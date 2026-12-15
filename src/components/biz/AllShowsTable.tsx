@@ -253,7 +253,7 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
 
   return (
     <div className="card rounded-xl overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-gray-400 border-b border-white/10 bg-surface-overlay">

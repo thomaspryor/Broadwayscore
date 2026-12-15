@@ -44,9 +44,12 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
 
 const CATEGORY_LABEL: Record<string, string> = { broadway: 'Broadway', 'off-broadway': 'Off-Broadway' };
 
+/** Column label: the critic's surname, or "Ryan +2" for a shared byline. */
 function surname(critic: string) {
-  const parts = critic.trim().split(/\s+/);
-  return parts[parts.length - 1];
+  const names = critic.split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean);
+  const parts = (names[0] || critic).trim().split(/\s+/).filter(w => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w));
+  const last = parts[parts.length - 1] || critic.trim();
+  return names.length > 1 ? `${last} +${names.length - 1}` : last;
 }
 
 function OutletMark({ outlet, short }: { outlet: string; short: string }) {
@@ -137,10 +140,10 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                 <span className="sm:hidden"> Swipe the table sideways to see every list.</span>
               </p>
             </div>
-            <div className="mt-3 card overflow-x-auto">
+            <div className="mt-3 card table-sticky-head">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 text-left align-bottom">
+                  <tr className="border-b border-white/10 text-left align-bottom bg-surface-raised">
                     <th scope="col" className="sticky left-0 z-10 bg-surface-raised px-3 py-2 text-xs font-bold uppercase tracking-wider text-fg-muted">Show</th>
                     <th scope="col" className="px-3 py-2 text-left text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Year-End<br />Points</th>
                     {lists.map(l => (
@@ -153,7 +156,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                       </th>
                     ))}
                     <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Critic<br />Score</th>
-                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year}<br />Rank</th> : null}
+                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year} Score<br />Rank</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -169,18 +172,19 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                           <div className="flex items-center gap-2 sm:gap-2.5 w-[9.5rem] sm:w-auto sm:min-w-[16rem] sm:max-w-[22rem]">
                             <span className="w-4 sm:w-5 shrink-0 text-right text-xs font-bold tabular-nums text-fg-muted">{place}</span>
                             <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 overflow-hidden rounded bg-surface-overlay">
-                              {show?.images && (
-                                <ShowImage
-                                  sizes="40px"
-                                  sources={[
-                                    show.images.thumbnail ? getOptimizedImageUrl(show.images.thumbnail, 'thumbnail') : null,
-                                    show.images.poster ? getOptimizedImageUrl(show.images.poster, 'thumbnail') : null,
-                                  ]}
-                                  alt=""
-                                  className="w-full h-full object-cover"
-                                  fallback={<PosterPlaceholder className="bg-surface-overlay" />}
-                                />
-                              )}
+                              {(() => {
+                                // Show page image first, then list art the finder saved, then the shared placeholder.
+                                const sources = show?.images
+                                  ? [
+                                      show.images.thumbnail ? getOptimizedImageUrl(show.images.thumbnail, 'thumbnail') : null,
+                                      show.images.poster ? getOptimizedImageUrl(show.images.poster, 'thumbnail') : null,
+                                    ]
+                                  : row.image ? [row.image] : [];
+                                const fallback = <PosterPlaceholder className="bg-surface-overlay" />;
+                                return sources.some(Boolean)
+                                  ? <ShowImage sizes="40px" sources={sources} alt="" className="w-full h-full object-cover" fallback={fallback} />
+                                  : fallback;
+                              })()}
                             </div>
                             <div className="min-w-0">
                               {show ? (
