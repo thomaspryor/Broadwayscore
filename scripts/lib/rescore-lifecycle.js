@@ -130,6 +130,9 @@ function markRescoreFlagged(fileData, flaggedAt) {
  * no producer needs to remember to clear the stamp.
  */
 
+/** The exact error ensemble-scorer.ts / openai-scorer.ts return when buildScoringInput yields no text. */
+const NO_USABLE_TEXT_ERROR = 'Review text too short or missing';
+
 /**
  * True iff `error` is a deterministic text-gate rejection — i.e. safe to
  * fingerprint against fullText length and permanently skip on repeat.
@@ -149,7 +152,13 @@ function markRescoreFlagged(fileData, flaggedAt) {
  * @returns {boolean}
  */
 function isDeterministicTextGateFailure(error) {
-  return typeof error === 'string' && error.startsWith('input_validation_failed:');
+  if (typeof error !== 'string') return false;
+  // BRO-9129: the scorer's pre-LLM "no usable text" exit (ensemble-scorer.ts /
+  // openai-scorer.ts) is a pure function of the stored text too, but carries no
+  // input_validation_failed prefix. Unstamped, a file whose only text is a listing-page
+  // stub was re-selected by every nightly drain and pinned the needsRescore queue at 1
+  // for 5+ days (yellow-face-2024/aaartsalliance, flagged 2026-11-25).
+  return error.startsWith('input_validation_failed:') || error === NO_USABLE_TEXT_ERROR;
 }
 
 /**

@@ -202,7 +202,10 @@ test('isDeterministicTextGateFailure excludes hallucinated_score (ship-check P1)
   // inputValidationFailed boolean (which ensemble-scorer.ts also sets here)
   // would permanently exclude these files from --needs-rescore.
   assert.equal(isDeterministicTextGateFailure('hallucinated_score: LLM admitted scoring non-review content'), false);
-  assert.equal(isDeterministicTextGateFailure('Review text too short or missing'), false);
+  // BRO-9129: the pre-LLM no-usable-text exit is deterministic in the stored text, so it is stamped too
+  // (it pinned the nightly drain's residual at 1 for 5+ days when it was not).
+  assert.equal(isDeterministicTextGateFailure('Review text too short or missing'), true);
+  assert.equal(isDeterministicTextGateFailure('Review text too short or missing, retry'), false);
   assert.equal(isDeterministicTextGateFailure(undefined), false);
 });
 
@@ -250,4 +253,22 @@ test('every scoring success path in index.ts retires the rescore queue', () => {
         'See scripts/lib/rescore-lifecycle.js.'
     );
   }
+});
+
+test('BRO-9129 class guard: every pre-LLM "no usable text" scorer exit is a stamped terminal failure', () => {
+  // Each scorer returns this literal when buildScoringInput yields no text. If a scorer's error
+  // string drifts from the one isDeterministicTextGateFailure() knows, the file is re-selected by
+  // every nightly drain forever and pins the needsRescore progress-watch at its residual.
+  for (const rel of ['scripts/llm-scoring/ensemble-scorer.ts', 'scripts/llm-scoring/openai-scorer.ts']) {
+    const src = fs.readFileSync(path.join(REPO, rel), 'utf8');
+    const m = src.match(/error: '(Review text too short[^']*)'/);
+    assert.ok(m, `${rel} must still return the no-usable-text error`);
+    assert.equal(isDeterministicTextGateFailure(m[1]), true, `${rel} error "${m[1]}" must be a terminal text-gate failure`);
+  }
+  // Stamped, it leaves the queue until the text changes, then re-enters on its own.
+  const f = { needsRescore: true, fullText: 'x'.repeat(3367) };
+  stampTerminalScoringFailure(f, 'Review text too short or missing');
+  assert.equal(isBlockedFromRescore(f), true);
+  f.fullText += ' recovered';
+  assert.equal(isBlockedFromRescore(f), false, 'new text must unblock it');
 });
