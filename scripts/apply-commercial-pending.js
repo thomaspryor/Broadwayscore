@@ -310,7 +310,7 @@ async function main() {
     }
     const isClaimAutoApply = claimAutoApplyable;
     if (isClaimAutoApply) {
-      console.log(`  ✅ "${showId}" — auto-applying recouped claim from trusted source ${entry.detectedBy} @ ${entry.sourceHost}`);
+      console.log(`  ✅ "${showId}" — auto-applying recouped claim from verified source ${entry.detectedBy} @ ${entry.sourceHost}`);
     }
 
     if (!resolved) {
@@ -497,6 +497,7 @@ async function main() {
       // research notes were all stripped).
       gate.keepExistingPublicText(commercialEntry, existing);
     }
+    if (isClaimAutoApply && !(existing && existing.recouped === true)) gate.noteRecoupmentReported(commercialEntry, row);
     // Validate every candidate, including daily/weekly bulk and --show.
     // Restricting this guard to held-row releases let an Easy Winner with
     // recouped=null abort the whole daily publish (BRO-4623).
