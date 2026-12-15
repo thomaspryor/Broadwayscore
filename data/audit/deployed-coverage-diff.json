@@ -1,13 +1,59 @@
 {
-  "generatedAt": "2026-12-15T05:28:09.811Z",
+  "generatedAt": "2026-12-15T07:09:58.373Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 382,
-  "clean": 382,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 380,
+  "defective": 2,
+  "byType": {
+    "score-drift": 1,
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "9 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nydailynews, nysr, nytg, theatermania, thewrap, timeout"
+        }
+      ],
+      "missingFromProd": [
+        "culturesauce",
+        "ew",
+        "independent",
+        "nydailynews",
+        "nysr",
+        "nytg",
+        "theatermania",
+        "thewrap",
+        "timeout"
+      ],
+      "localCount": 9,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-15T07:09:53.700Z"
+    },
+    {
+      "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "title": "Robin Hood and the Merry Mandem",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.78 vs local 82.11 (Δ0.33)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-15T07:09:53.700Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

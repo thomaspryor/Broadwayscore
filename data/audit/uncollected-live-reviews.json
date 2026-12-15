@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-15T05:27:33.914Z",
+  "generatedAt": "2026-12-15T07:09:08.478Z",
   "maxAgeHours": 12,
-  "showsAffected": 0,
-  "strandedFiles": 0,
+  "showsAffected": 1,
+  "strandedFiles": 1,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 20,
-  "agedStubShows": 19,
+  "agedStubFiles": 19,
+  "agedStubShows": 18,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -219,26 +219,14 @@
       ]
     },
     {
-      "showId": "crazy-for-you-west-end-2011",
-      "status": "closed",
+      "showId": "chicago-1996",
+      "status": "open",
       "stubs": [
         {
-          "file": "thestage--mark-shenton.json",
-          "url": "https://www.thestage.co.uk/reviews/crazy-for-you-review-at-open-air-theatre-regents-park-london",
-          "outlet": "The Stage",
-          "ageHours": 1117.8424669444444
-        }
-      ]
-    },
-    {
-      "showId": "collaborators-west-end-2012",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "nytimes--unknown.json",
-          "url": "https://www.nytimes.com/2012/02/12/theater/richard-ii-madness-of-king-george-and-collaborators-in-london.html",
-          "outlet": "The New York Times",
-          "ageHours": 1117.8969544444444
+          "file": "theatermania--unknown.json",
+          "url": "http://www.theatermania.com/new-york-city-theater/reviews/10-2011/chicago_43253.html",
+          "outlet": "TheaterMania",
+          "ageHours": null
         }
       ]
     }
@@ -326,10 +314,6 @@
       "usable": 1
     },
     {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "usable": 1
-    },
-    {
       "showId": "the-parlour-of-deceptions-off-broadway-2026",
       "usable": 1
     },
@@ -340,11 +324,26 @@
     {
       "showId": "a-very-scrumpy-holiday-carol-regional-2026",
       "usable": 2
-    },
-    {
-      "showId": "rent-san-regional-2026",
-      "usable": 5
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "showId": "chicago-1996",
+      "title": "Chicago",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "theatermania--unknown.json",
+          "url": "http://www.theatermania.com/new-york-city-theater/reviews/10-2011/chicago_43253.html",
+          "outlet": "TheaterMania",
+          "ageHours": null
+        }
+      ],
+      "usable": 23,
+      "discovered": 20,
+      "siteCount": 8,
+      "diskNotOnSite": false,
+      "totalBlackout": false
+    }
+  ]
 }
