@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:30:07.621Z",
+  "generatedAt": "2026-12-15T00:43:58.234Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -24,11 +24,6 @@
       "openingDate": "2026-12-13"
     },
     {
-      "id": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
-      "title": "Miss Bennet: Christmas at Pemberley",
-      "openingDate": "2026-12-08"
-    },
-    {
       "id": "anthony-devito-jersey-boy-off-broadway-2026",
       "title": "Anthony DeVito: Jersey Boy",
       "openingDate": "2026-12-09"
@@ -49,29 +44,9 @@
       "openingDate": "2026-12-14"
     },
     {
-      "id": "hole-off-broadway-2026",
-      "title": "HOLE!",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "potted-panto-west-end-2026",
-      "title": "Potted Panto",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "matthew-bournes-cinderella-off-west-end-2026",
-      "title": "Matthew Bourne's Cinderella",
-      "openingDate": "2026-12-08"
-    },
-    {
       "id": "that-tap-dance-show-off-broadway-2026",
       "title": "That Tap Dance Show",
       "openingDate": "2026-12-10"
-    },
-    {
-      "id": "divine-beyond-the-flamingos-off-broadway-2026",
-      "title": "Divine Beyond The Flamingos",
-      "openingDate": "2026-12-08"
     },
     {
       "id": "mexodus-regional-2026",
@@ -87,36 +62,6 @@
       "id": "the-little-mermaid-regional-2026",
       "title": "The Little Mermaid",
       "openingDate": "2026-12-10"
-    },
-    {
-      "id": "flying-monkeys-regional-2026",
-      "title": "Flying Monkeys",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
-      "title": "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "an-irish-carol-regional-2026",
-      "title": "An Irish Carol",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "the-tall-girls-regional-2026",
-      "title": "The Tall Girls",
-      "openingDate": "2026-12-08"
-    },
-    {
-      "id": "tropical-secrets-regional-2026",
-      "title": "Tropical Secrets",
-      "openingDate": "2026-12-08"
     },
     {
       "id": "a-very-scrumpy-holiday-carol-regional-2026",
@@ -136,6 +81,10 @@
   ],
   "skipped": [
     {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -151,24 +100,8 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -181,110 +114,12 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1078,
-  "matchedGaps": 19,
-  "possibleGaps": 7,
+  "itemsScanned": 1162,
+  "matchedGaps": 4,
+  "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/13/review-a-christmas-carol-continues/",
-      "headline": "REVIEW: A Christmas Carol Continues",
-      "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "everything-theatre",
-      "url": "https://everything-theatre.co.uk/2026/12/review-a-christmas-carol-jack-studio-theatre/",
-      "headline": "Review: A Christmas Carol, Jack Studio Theatre",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "fairypoweredproductions",
-      "url": "https://fairypoweredproductions.com/a-christmas-carol-review-14/",
-      "headline": "A Christmas Carol Review",
-      "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "the-knockturnal",
-      "url": "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc/",
-      "headline": "Magic Is Found in ‘A Christmas Carol’ at PAC NYC",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-old-fire-st-26316",
-      "headline": "A Christmas Carol Continues",
-      "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "reviewsgate",
-      "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
-      "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
-      "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
-      "headline": "A Christmas Carol – Albany Theatre, Coventry",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
-      "headline": "A Christmas Carol – Jack Studio, London",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-the-grange-theatre-northwich/",
-      "headline": "A Christmas Carol – The Grange Theatre, Northwich.",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
-      "headline": "A Christmas Carol – Tobacco Factory, Bristol",
-      "publishDate": "2026-12-14"
-    },
     {
       "showId": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
@@ -293,24 +128,6 @@
       "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
       "headline": "Theatre in Review: A View from the Bridge (La MaMa)",
       "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "level": "matched",
-      "outletId": "nyt-theater",
-      "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-      "headline": "A View from the Bridge Review at La MaMa",
-      "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
-      "title": "Miss Bennet: Christmas at Pemberley",
-      "level": "matched",
-      "outletId": "cherylmarkosky",
-      "url": "https://cherylmarkosky.com/2026/12/09/bww-review-miss-bennet-christmas-at-pemberley-park-theatre/",
-      "headline": "BWW Review: MISS BENNET: CHRISTMAS AT PEMBERLEY, Park Theatre",
-      "publishDate": "2026-12-09"
     },
     {
       "showId": "monument-west-end-2026",
@@ -322,6 +139,15 @@
       "publishDate": "2026-12-14"
     },
     {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
+    },
+    {
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
       "title": "The Rise and Fall of Little Voice",
       "level": "matched",
@@ -331,87 +157,6 @@
       "publishDate": "2026-12-11"
     },
     {
-      "showId": "wild-rose-off-broadway-2026",
-      "title": "Wild Rose",
-      "level": "matched",
-      "outletId": "one-minute-critic",
-      "url": "https://1minutecritic.com/wild-rose-off-broadway-review-madeline-brewer/",
-      "headline": "Madeline Brewer chases three chords and the truth in ‘Wild Rose’",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "wild-rose-off-broadway-2026",
-      "title": "Wild Rose",
-      "level": "matched",
-      "outletId": "exeunt-magazine",
-      "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
-      "headline": "Review: Wild Rose at New York Theatre Workshop",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "wild-rose-off-broadway-2026",
-      "title": "Wild Rose",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
-      "headline": "Wild Rose: Country Jukebox Musical Will Make You Kick Up Your Heels",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "wild-rose-off-broadway-2026",
-      "title": "Wild Rose",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
-      "headline": "Wild Rose: She Dreams a Dream",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "frontmezzjunkies",
-      "url": "https://frontmezzjunkies.com/2026/12/06/scrooge-and-the-spirit-of-1949-sing-strong-at-the-grand-theatre-london/",
-      "headline": "Scrooge and the Spirit of 1949 Sing Strong at the Grand Theatre, London",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "artsdesk",
-      "url": "https://theartsdesk.com/theatre/christmas-carol-old-vic-review-giles-terera-sensational-scrooge-rolls-royce-christmas-show",
-      "headline": "A Christmas Carol, Old Vic review - Giles Terera is a sensational Scrooge in this Rolls-Royce Christmas show",
-      "publishDate": null
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "theatreandtonic",
-      "url": "https://theatreandtonic.co.uk/blog/starkids-vhs-christmas-carol-golden-goose-theatre-london-review",
-      "headline": "STARKID’S VHS Christmas Carol at Golden Goose Theatre, London Review",
-      "publishDate": "2026-12-05"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
-      "headline": "Review: Scrooge! Cirque Extravaganza (Blackpool Opera House)",
-      "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "jackstage",
-      "url": "https://www.jackstage.co.uk/post/christmas-carol-goes-wrong-review-leeds-grand-theatre-uk-tour",
-      "headline": "Christmas Carol Goes Wrong Review - Leeds Grand Theatre (UK Tour)",
-      "publishDate": "2026-12-09"
-    },
-    {
       "showId": "charles-dickens-a-christmas-carol-regional-2026",
       "title": "Charles Dickens’ “A Christmas Carol”",
       "level": "possible",
@@ -419,15 +164,6 @@
       "url": "https://ayoungishperspective.co.uk/2026/12/13/review-a-christmas-carol-continues/",
       "headline": "REVIEW: A Christmas Carol Continues",
       "publishDate": "2026-12-13"
-    },
-    {
-      "showId": "hole-off-broadway-2026",
-      "title": "HOLE!",
-      "level": "possible",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
-      "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
-      "publishDate": "2026-12-08"
     }
   ]
 }

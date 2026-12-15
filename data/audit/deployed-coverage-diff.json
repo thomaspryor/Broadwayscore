@@ -1,13 +1,101 @@
 {
-  "generatedAt": "2026-12-14T23:29:54.847Z",
+  "generatedAt": "2026-12-15T00:43:39.579Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 403,
-  "clean": 403,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 401,
+  "clean": 397,
+  "defective": 4,
+  "byType": {
+    "score-drift": 2,
+    "missing-from-prod": 2
+  },
+  "shows": [
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "9 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nydailynews, nysr, nytg, theatermania, thewrap, timeout"
+        }
+      ],
+      "missingFromProd": [
+        "culturesauce",
+        "ew",
+        "independent",
+        "nydailynews",
+        "nysr",
+        "nytg",
+        "theatermania",
+        "thewrap",
+        "timeout"
+      ],
+      "localCount": 9,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-15T00:43:35.295Z"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-citadel-theatre-company",
+      "title": "It's a Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "9 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nydailynews, nysr, nytg, theatermania, thewrap, timeout"
+        }
+      ],
+      "missingFromProd": [
+        "culturesauce",
+        "ew",
+        "independent",
+        "nydailynews",
+        "nysr",
+        "nytg",
+        "theatermania",
+        "thewrap",
+        "timeout"
+      ],
+      "localCount": 13,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-15T00:43:35.295Z"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 58.59 vs local 64.89 (Δ6.3)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-15T00:43:35.295Z"
+    },
+    {
+      "showId": "a-masked-ball-off-west-end-2026",
+      "title": "A Masked Ball",
+      "openingDate": "2026-11-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 69.35 vs local 69 (Δ0.35)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-15T00:43:35.295Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

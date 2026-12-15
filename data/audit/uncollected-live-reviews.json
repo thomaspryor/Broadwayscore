@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-14T23:29:15.597Z",
+  "generatedAt": "2026-12-15T00:42:53.259Z",
   "maxAgeHours": 12,
   "showsAffected": 0,
   "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 16,
-  "agedStubShows": 15,
+  "agedStubFiles": 18,
+  "agedStubShows": 17,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -135,6 +135,18 @@
       ]
     },
     {
+      "showId": "a-life-in-the-theatre-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--unknown.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "come-fly-away-2010",
       "status": "closed",
       "stubs": [
@@ -193,6 +205,18 @@
           "ageHours": null
         }
       ]
+    },
+    {
+      "showId": "jersey-boys-2005",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--unknown.json",
+          "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
     }
   ],
   "siteCountsLoaded": true,
@@ -228,10 +252,6 @@
     {
       "showId": "toc-toc-off-broadway-2026",
       "usable": 4
-    },
-    {
-      "showId": "wild-rose-off-broadway-2026",
-      "usable": 3
     },
     {
       "showId": "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026",
@@ -283,10 +303,6 @@
     },
     {
       "showId": "lambs-festival-of-christmas-regional-2026",
-      "usable": 1
-    },
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
       "usable": 1
     },
     {
