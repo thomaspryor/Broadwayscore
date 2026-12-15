@@ -72,6 +72,9 @@ function queueCandidate(data, show, filePath, opts = {}) {
   // re-ask it and release it (two settlers overturning each other on separately drawn votes).
   const lwp = require('./live-wrong-production-settlement').liveSettlement(data, today.getTime());
   if (lwp && lwp.verdict === 'other_production' && data.wrongProduction === true) return null;
+  // BRO-9409: same for a flag the unnamed-show vote placed.
+  const usm = require('./unnamed-show-settlement').liveSettlement(data, today.getTime());
+  if (usm && usm.verdict === 'other_production' && data.wrongProduction === true) return null;
   if (!isRecentShow(show, today, recentDays)) return null;
   const rule = explain(data, show, filePath);
   if (!rule || !QUEUE_RULES.includes(rule)) return null;

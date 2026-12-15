@@ -76,6 +76,24 @@ jobs:
           fi
           node scripts/reconcile-broadcast-state.js $ARGS
 
+      # BRO-9409 (owner 2026-12-15): a West End show that already went out in a
+      # SENT West End Sunday roundup is not sent as a one-off, so its unsent
+      # opening-night draft is deleted (never sent) and its tracker records are
+      # marked discarded, which also stops the "updated with new numbers" and
+      # reminder emails. Each draft goes through the discard script's own
+      # guards (tracker unsent, live GET says draft). Never fails the job.
+      - name: Discard drafts a sent West End roundup already covered
+        if: inputs.show == '' || inputs.show == null
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/discard-stuck-broadcast-drafts.js --roundup-covered
+          else
+            node scripts/discard-stuck-broadcast-drafts.js --roundup-covered --execute
+          fi
+
       # opening-night-sent.json is one of push-core-data's CORE_FILES and (as
       # of task #1759) untracked+ignored in the public repo — no public commit
       # step needed. push-core-data diffs data/opening-night-sent.json against
