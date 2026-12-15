@@ -81,6 +81,7 @@ concurrency:
   # concurrency-queue-ok: the group is shared by every commercial-data writer and must stay
   # static. An evicted opened-show dispatch from update-show-status.yml is covered by
   # commercial-weekly.yml's Saturday --all-tbd deep-research pass, which sorts recent openings first (BRO-4870).
+  # The daily run holds the group up to ~15 min longer since BRO-9377 added the EDGAR Form D search.
   group: commercial-data-write
   cancel-in-progress: false
 
@@ -91,7 +92,8 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # 110 = 50 min research + 15 min EDGAR search (BRO-9377) + commits/core push.
+    timeout-minutes: 110
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -172,6 +174,17 @@ jobs:
           echo "Running: node scripts/deep-research-commercial.js $ARGS"
           node scripts/deep-research-commercial.js $ARGS
 
+      - name: Search EDGAR for Form D capitalizations (daily)
+        # BRO-9377: was Saturday-only (commercial-weekly.yml). The daily gaps run now also searches SEC Form D
+        # filings for productions with no cited capitalization, rotating oldest-searched first (ledger
+        # data/audit/edgar-form-d-searched.json), and queues cited hits for the daily pending job to verify.
+        # !cancelled(): a failed research step must not skip the free SEC search. Scope matches the gaps branch
+        # above (own cron or the self-heal redispatch), so named-show dispatches never pay its 12 minutes.
+        if: ${{ !cancelled() && inputs.dry_run != true && ((github.event_name == 'schedule' && inputs.shows == '') || inputs.redispatched == true) }}
+        run: timeout 900 node scripts/search-edgar-form-d.js --max-minutes=12 --report=/tmp/edgar-form-d-report.json
+        # lint-allow-swallow: advisory discovery; a failed search leaves the pending queue and ledger unchanged and the next daily run retries
+        continue-on-error: true
+
       - name: Commit pending results
         if: always() && inputs.dry_run != true
         # Task #574: this step (the workflow's own end-of-job commit) was NOT
@@ -187,7 +200,7 @@ jobs:
         run: |
           # commercial.json is gitignored (core data); push-core-data syncs it to the private repo.
           git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows (BRO-5043)
-          bash scripts/lib/git-add-existing.sh data/commercial-gap-tries.json data/commercial-pending-review.json data/deep-research-cost-log.json data/deep-research-progress.json data/commercial-research-spend.json data/commercial-research-queue.json
+          bash scripts/lib/git-add-existing.sh data/commercial-gap-tries.json data/commercial-pending-review.json data/deep-research-cost-log.json data/deep-research-progress.json data/commercial-research-spend.json data/commercial-research-queue.json data/audit/edgar-form-d-searched.json
 
           if git diff --staged --quiet; then
             echo "No pending results to commit"
