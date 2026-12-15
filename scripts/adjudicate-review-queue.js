@@ -198,6 +198,18 @@ function findSourceFile(review) {
   const outletMatch = files.find(f => f.startsWith(outletId + '--') && f.toLowerCase().includes(kebabCritic));
   if (outletMatch) return path.join(showDir, outletMatch);
 
+  // BRO-9400: file names drop accents and middle initials ("Nilgün Yusuf", "J. Kelly Nestruck") and an unknown
+  // critic is "Unknown" in the queue, so 9 of 140 rows were skipped as "not found" every day for weeks. Read the
+  // outlet's files and match the critic stored inside, the same record the rebuild queued.
+  const candidates = files.filter(f => f.startsWith(outletId + '--') && f.endsWith('.json'));
+  const records = [];
+  for (const f of candidates) {
+    try { records.push({ f, d: JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf-8')) }); } catch { /* unreadable: not a match */ }
+  }
+  const byCritic = records.filter(r => r.d && r.d.outletId === outletId && r.d.criticName === criticName);
+  if (byCritic.length === 1) return path.join(showDir, byCritic[0].f);
+  if (records.length === 1 && /^unknown$/i.test(criticName)) return path.join(showDir, records[0].f);
+
   return null;
 }
 
@@ -284,6 +296,21 @@ async function main() {
     }
 
     // Skip if already resolved as wrongProduction or verified clean
+    // BRO-9400: an earlier "legitimate" contamination verdict written before the allow flag existed left the review
+    // excluded by the fullText tour/film guard forever (motown-the-musical-2016/nbcny). Give it the flag the guard reads.
+    const priorKind = contaminationKindForQueueReason(review.reason);
+    if (sourceData.wrongProduction !== true && sourceData.tourCheckVerified === 'false-positive' && priorKind
+      && !(priorKind === 'tour' ? sourceData.allowTourSignal : sourceData.allowFilmSignal)) {
+      console.log('  ✅ Earlier verdict said legitimate; setting the allow flag it was missing');
+      if (!DRY_RUN) {
+        applyContaminationAllow(sourceData, priorKind,
+          `adjudicate-review-queue ${new Date().toISOString().slice(0, 10)}: earlier verdict ${sourceData.tourCheckNote ? String(sourceData.tourCheckNote).slice(0, 160) : 'false-positive'}`);
+        fs.writeFileSync(filePath, JSON.stringify(sourceData, null, 2) + '\n');
+        changedFiles.push(filePath);
+      }
+      results.resolved++;
+      continue;
+    }
     if (sourceData.wrongProduction === true || sourceData.tourCheckVerified) {
       console.log(`  ⏭️  Already resolved (wrongProduction=${sourceData.wrongProduction}, tourCheckVerified=${sourceData.tourCheckVerified}) — skipping`);
       results.skipped++;
@@ -364,9 +391,23 @@ Respond with ONLY this JSON (no markdown fences):
         if (result.confidence === 'high' || result.confidence === 'medium') {
           if (isWrongMarket) {
             // Honor manual clears — don't re-flag a human-verified review.
-            if (shouldSkipWrongProductionAudit(sourceData) || laneBypasses(sourceData, 'wrongProduction')) {
-              console.log(`  ⏭️  Skipping wrongProduction set — file has manual-clear breadcrumb`);
+            if (laneBypasses(sourceData, 'wrongProduction')) {
+              console.log(`  ⏭️  Skipping wrongProduction set — opening-night lane review`);
               results.skipped++;
+              continue;
+            }
+            // BRO-9400: a person already ruled this review is the right production (manual clear). Skipping left it
+            // excluded by the tour/film text guard with nothing ever deciding it (4 rows, weeks). Their earlier
+            // ruling settles it: set the allow flag the guard reads instead of waiting for someone.
+            if (shouldSkipWrongProductionAudit(sourceData)) {
+              console.log(`  ✅ Earlier manual clear says this production; setting the allow flag (model said ${result.verdict})`);
+              sourceData.tourCheckVerified = 'false-positive';
+              sourceData.tourCheckNote = `Kept by an earlier manual wrong-production clear; adjudicator said ${result.verdict}: ${String(result.reasoning || '').slice(0, 160)}`;
+              applyContaminationAllow(sourceData, contaminationKindForQueueReason(review.reason),
+                `adjudicate-review-queue ${new Date().toISOString().slice(0, 10)}: ${sourceData.tourCheckNote}`);
+              fs.writeFileSync(filePath, JSON.stringify(sourceData, null, 2) + '\n');
+              changedFiles.push(filePath);
+              results.resolved++;
               continue;
             }
             // CV-affirms bailout (#651, Heathers zafar-arif FP): when the

@@ -52,11 +52,15 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
   let scanned = 0;
   let dirs = [];
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
+  const { isVenueMismatch } = require('./lib/review-guards');
   for (const dir of dirs) {
     if (only && dir !== only) continue;
     const show = showsById[dir];
-    if (!only && !inScope(show, { recentDays, all, now })) continue;
     if (!show) continue;
+    // BRO-9400: venue-url-mismatch rows are settled for every West End / Off-West End show, whatever its date (the
+    // rebuild re-flags them on every run, so an old show's row is as stuck as a new one's).
+    const venueOnly = !only && !inScope(show, { recentDays, all, now });
+    if (venueOnly && show.category !== 'west-end' && show.category !== 'off-west-end') continue;
     let names = [];
     try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')); } catch { continue; }
     for (const name of names) {
@@ -64,21 +68,25 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
       const filePath = path.join(reviewDir, dir, name);
       let d;
       try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
-      if (!d || !d.contentVerification || d.contentVerification.wrongProduction !== true) continue; // cheap pre-filter
+      if (!d) continue;
+      let venueMismatch = false;
+      try { venueMismatch = !!(d.url && isVenueMismatch(d.url, show.venue, show.category || 'broadway').isMismatch); } catch { venueMismatch = false; }
+      const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
+      if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch)) continue; // cheap pre-filter
       let live = false;
       try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
       let promotion = null;
       // Same inputs the rebuild's CV pre-pass hands it (rebuild-all-reviews.js laneHolds / cvLowButStrong), so a lane
       // review comes back reason 'lane' and is never voted on.
-      const cv = d.contentVerification;
+      const cv = d.contentVerification || {};
       const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
       let laneHolds = false;
       try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
       try { promotion = cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }); } catch { promotion = null; }
-      const why = S.whyNotRow(d, { live, promotion, now });
+      const why = S.whyNotRow(d, { live, promotion, venueMismatch, now });
       if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '' });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}) });
     }
   }
   rows.sort((a, b) => (a.failures - b.failures) || String(b.opening).localeCompare(String(a.opening)) || a.file.localeCompare(b.file));

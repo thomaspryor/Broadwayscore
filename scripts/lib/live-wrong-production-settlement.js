@@ -64,6 +64,20 @@ function liveSettlement(d, now = Date.now()) {
   return s;
 }
 
+/** A person's earlier ruling on which production this review covers (a manual clear or a reviewed verdict). */
+function handSettledProduction(d) {
+  return !!d && (d.wrongProductionManualClear === true || d.wrongProductionOverride === true || typeof d.humanReviewedWrongProduction === 'boolean');
+}
+
+/**
+ * BRO-9400: has the "is this URL's venue another production?" question been answered for this body? The rebuild's
+ * venue-url-mismatch check stops re-queueing a review once it has: a live vote (any verdict, a split included, until its
+ * recheck date) or a person's earlier ruling. A flag placed by the vote excludes the review on its own.
+ */
+function venueQuestionSettled(d, now = Date.now()) {
+  return handSettledProduction(d) || liveSettlement(d, now) !== null;
+}
+
 /** Consecutive failed attempts on the current body. */
 function failureCount(d) {
   const s = d && d[STAMP];
@@ -79,17 +93,24 @@ function failureCount(d) {
  * @param {{live:boolean, promotion:{promote:boolean, reason?:string}|null, now?:number}} ctx
  * @returns {string|null} why it is NOT a row, or null when it is one
  */
-function whyNotRow(d, { live, promotion, now = Date.now() }) {
+function whyNotRow(d, { live, promotion, venueMismatch = false, now = Date.now() }) {
   if (!d) return 'no-record';
   const cv = d.contentVerification;
-  if (!cv || cv.wrongProduction !== true) return 'cv-not-wrong-production';
+  // BRO-9400: a West End review whose URL names another venue (rebuild's isVenueMismatch, e.g. an Almeida run filed
+  // under the Ambassadors transfer) asks the same "which production" question. Before this it only went to
+  // data/audit/needs-human-review.json, where nothing answered it (the same 115 rows from Nov 1 to Dec 15).
+  const venueRow = venueMismatch === true && !(cv && cv.wrongProduction === true && promotion && promotion.promote);
+  if (!venueRow && (!cv || cv.wrongProduction !== true)) return 'cv-not-wrong-production';
   if (d.wrongProduction === true || d.wrongShow === true) return 'already-flagged';
   if (!live) return 'not-live';
   if (d._locked === true) return 'locked';
-  if (d.wrongProductionManualClear === true || d.wrongProductionOverride === true) return 'hand-cleared';
-  if (typeof d.humanReviewedWrongProduction === 'boolean') return 'hand-reviewed';
-  if (!promotion || promotion.promote) return 'rebuild-promotes';
-  if (!ADVISORY_REASONS.has(promotion.reason)) return `carve-out:${promotion.reason || 'none'}`;
+  if (handSettledProduction(d)) return d.wrongProductionManualClear === true || d.wrongProductionOverride === true ? 'hand-cleared' : 'hand-reviewed';
+  if (venueRow) {
+    if (promotion && promotion.reason === 'lane') return 'carve-out:lane';
+  } else {
+    if (!promotion || promotion.promote) return 'rebuild-promotes';
+    if (!ADVISORY_REASONS.has(promotion.reason)) return `carve-out:${promotion.reason || 'none'}`;
+  }
   if (!String(d.fullText || '').trim()) return 'no-text';
   if (liveSettlement(d, now)) return 'settled';
   if (failureCount(d) >= MAX_FAILURES) return 'settler-failing';
@@ -202,5 +223,5 @@ function buildPrompt(show, d, siblings) {
 
 module.exports = {
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, failureCount, whyNotRow, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, whyNotRow, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };
