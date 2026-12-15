@@ -277,6 +277,13 @@ function isRealSplit(a, b, min) {
 const AUDIENCE_MIN_REVIEWS = 25;
 const audienceEligible = n => n >= AUDIENCE_MIN_REVIEWS;
 
+/**
+ * Cutting review text at a fixed length can split an emoji in half. JSON.stringify then
+ * writes a lone \\ud83d escape and OpenAI refuses the whole request ("Invalid body",
+ * Beetlejuice 2026-12-15). Replace any lone surrogate before sending.
+ */
+const wellFormed = s => String(s).toWellFormed();
+
 /** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. */
 const RULES_VERSION = 5;
 
@@ -295,4 +302,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint, wellFormed };

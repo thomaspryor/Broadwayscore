@@ -158,3 +158,9 @@ test('two lines about the same named person are one point (Wild Rose, 2026-12-15
   assert.deepEqual(out.gripes.map(r => r.phrase), ['Unlikable Rose-Lynn']);
   assert.equal(out.loved.length, 2);
 });
+
+test('a review cut in the middle of an emoji still makes a valid request (Beetlejuice, 2026-12-15)', () => {
+  const cut = 'Loved it 😀'.slice(0, 10); // ends on a lone high surrogate
+  const body = JSON.stringify({ input: T.wellFormed(cut) });
+  assert.ok(!/\\ud[89ab]/i.test(body));
+});

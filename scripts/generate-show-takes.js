@@ -86,7 +86,7 @@ async function callModel(model, prompt, effort = 'low') {
   usage.calls++;
   const r = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, input: prompt, text: { format: { type: 'json_object' } }, reasoning: { effort } }),
+    body: JSON.stringify({ model, input: T.wellFormed(prompt), text: { format: { type: 'json_object' } }, reasoning: { effort } }),
     signal: AbortSignal.timeout(180000),
   });
   const j = await r.json();
