@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9034-2",
   "planId": "bf6e1b2b-8a13-438f-ab7b-48d433120ad4",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T06:59:12.961Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,14 @@
         "description": "london-road-west-end-2012/metrolondon--slobhan-murphy.json: criticName"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T16:14:28.476Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "london-road-west-end-2012/metrolondon--slobhan-murphy.json criticName: \"Slobhan Murphy\" -> \"Siobhan Murphy\""
+    }
+  ],
+  "executedIn": "ci"
 }
