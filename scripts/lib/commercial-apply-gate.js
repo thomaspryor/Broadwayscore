@@ -156,6 +156,17 @@ function withoutRecoupmentClaim(entry) {
   return rest;
 }
 
+// BRO-9400: the recoupment claim of a backfill row the verified pass released automatically. Kept pending without
+// the human-review hold, so the reconciler searches the trusted outlets for it (applied or archived as unverified).
+function recoupmentClaimStub(entry) {
+  const out = {};
+  for (const k of ['title', 'slug', 'showId', 'recouped', 'recoupedDate', 'recoupedSource', '_recoupedClaim', 'sources', 'detectedBy', 'sourceHost', 'researchedAt', 'confidence']) {
+    if (entry[k] !== undefined) out[k] = entry[k];
+  }
+  if (entry.backfill) out.claimFromBackfill = entry.backfill;
+  return out;
+}
+
 // A released row fills gaps; the record's own notes stay, and so does its
 // recoupment citation while the recoupment answer is unchanged (BRO-5041).
 function keepExistingPublicText(entry, existing) {
@@ -374,8 +385,12 @@ function isAutoApplyableClaim(entry, autoApplyClaimsFrom, show) {
  *             the silence it was inferred from is gone, so the designation
  *             goes back to TBD for research/model to set (owner policy B,
  *             BRO-5020: a silence-based label must flip on recoupment news)
- *   'block' - a human-locked (humanReviewedDesignation) or otherwise
- *             non-inferred loss designation: a human decides, never auto
+ *   'reset' too for any other loss or not-yet-recouped label, human-reviewed
+ *             included (BRO-9400, owner 2026-12-15: a trusted outlet saying a
+ *             show recouped settles it; nothing waits for a person). The claim
+ *             only gets here verified (isAutoApplyableClaim, or the reconciler's
+ *             trusted-outlet search with the production's opening year).
+ * There is no 'block' any more: no verified recoupment waits for a person.
  */
 function recoupClaimDesignationAction(existing) {
   if (!existing) return 'keep';
@@ -386,10 +401,7 @@ function recoupClaimDesignationAction(existing) {
   if (existing.designationBasis === DESIGNATION_BASES.MODEL_ESTIMATE && existing.humanReviewedDesignation !== true
     && designation && designation !== 'TBD') return 'reset';
   if (!isUnrecoupedDesignation(designation)) return 'keep';
-  if (existing.humanReviewedDesignation === true) return 'block';
-  if (existing.classifiedBy === 'classify-stale-closures') return 'reset';
-  if (existing.designationBasis === DESIGNATION_BASES.NO_RECOUPMENT_ANNOUNCED) return 'reset';
-  return 'block';
+  return 'reset';
 }
 
 /**
@@ -534,6 +546,11 @@ function buildCommercialEntry(entry, existing, opts = {}) {
     // The inferred "closed, no recoupment found" Fizzle is contradicted by a
     // verified recoupment: drop it and its inference stamps.
     result.designation = designation || 'TBD';
+    // A reviewed loss label the verified recoupment contradicts is no longer a reviewed label (BRO-9400).
+    if (result.humanReviewedDesignation === true) {
+      delete result.humanReviewedDesignation;
+      result.designationResetBy = { reason: 'verified recoupment contradicted the reviewed loss label', from: existing.designation, at: new Date().toISOString() };
+    }
     delete result.designationBasis;
     delete result.needsLossEvidence;
     delete result.classifiedBy;
@@ -693,6 +710,7 @@ module.exports = {
   PARTY_CONFIRMED,
   noteRecoupmentReported,
   recoupClaimDesignationAction,
+  recoupmentClaimStub,
   buildCommercialEntry,
   stampDesignationBasis,
 };

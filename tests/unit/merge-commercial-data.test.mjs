@@ -57,6 +57,15 @@ describe('mergeCommercialJson', () => {
     assert.equal(stats.overlaid, 1);
   });
 
+  it('BRO-9400: a verified-recoupment reset of a reviewed label is not undone by a stale copy', () => {
+    const ours = { shows: { 'a': { designation: 'TBD', recouped: true, lastUpdated: '2026-12-15T00:00:00.000Z',
+      designationResetBy: { reason: 'verified recoupment contradicted the reviewed loss label', from: 'Flop', at: '2026-12-15T00:00:00.000Z' } } } };
+    const remote = { shows: { 'a': { designation: 'Flop', recouped: false, humanReviewedDesignation: true, lastUpdated: '2026-12-14T00:00:00.000Z' } } };
+    const { merged } = mergeCommercialJson(ours, remote);
+    assert.equal(merged.shows.a.designation, 'TBD');
+    assert.equal(merged.shows.a.humanReviewedDesignation, undefined, 'the deliberate reset stands');
+  });
+
   it('preserves humanReviewedRecouped flag', () => {
     const ours = { shows: { 'a': { recouped: false, lastUpdated: '2026-05-24T00:00:00.000Z' } } };
     const remote = { shows: { 'a': {

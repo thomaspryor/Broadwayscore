@@ -74,11 +74,17 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
   { name: 'review-cards-complete', load: () => require('./lib/opening-night-checks/review-cards-complete.check.js') },
   { name: 'orphan-scoresource', load: () => require('./lib/opening-night-checks/orphan-scoresource.check.js') },
   { name: 'wrong-production-bww', load: () => require('./lib/opening-night-checks/wrong-production-bww.check.js') },
+  // BRO-9400: the short-text warning keys on `…:short:<showId>` and the checklist only runs near opening night, so a
+  // landed fix (BRO-9189) left its card open on a ledger row nothing re-ran. Firing = this check still has a short
+  // warning (its error variant can carry them too, under the other key).
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', needsReviewTexts: true,
+    firing: (r) => !r.ok && !!(r.details && Array.isArray(r.details.shortWarnings) && r.details.shortWarnings.length),
+    load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
 ];
 
 function replayTarget(key) {
   for (const c of REPLAYABLE_OPENING_NIGHT_CHECKS) {
-    const prefix = `opening-night-${c.name}-`;
+    const prefix = c.keyPrefix || `opening-night-${c.name}-`;
     if (key.startsWith(prefix) && key.length > prefix.length) return { ...c, showId: key.slice(prefix.length) };
   }
   return null;
@@ -149,7 +155,7 @@ function replayOpeningNightCheck(key, env = process.env) {
   }
   if (!result || typeof result.then === 'function' || typeof result.ok !== 'boolean') return null;
   const emitted = result.details && result.details.remediation && result.details.remediation.conditionKey;
-  if (!result.ok && (!emitted || emitted === key)) {
+  if (target.firing ? target.firing(result) : (!result.ok && (!emitted || emitted === key))) {
     return { code: 1, message: `FAIL: "${key}" still firing — re-ran the ${target.name} check on ${show.id}: ${result.message}` };
   }
   return { code: 0, message: `PASS: "${key}" not firing — re-ran the ${target.name} check on ${show.id} against current data: ${result.message} (the alert-ledger row, if still open, closes on the router's quiet sweep)` };

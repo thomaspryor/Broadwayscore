@@ -77,7 +77,7 @@ describe('update-commercial-data applyChanges stamps designationBasis', () => {
     assert.equal(r.designation, 'Windfall');
     assert.equal('designationBasis' in r, false);
   });
-  it('recoupment news flips a silence-basis loss back to TBD; a reported loss is left for a person', () => {
+  it('recoupment news flips any loss label back to TBD, a reported or reviewed one too (BRO-9400: no person decides)', () => {
     const flip = (row) => {
       const commercial = { _meta: {}, shows: { 'x-show': { ...row } } };
       applyChanges([{ slug: 'x-show', field: 'recouped', oldValue: row.recouped, newValue: true, confidence: 'high', source: 'Deadline' }], [], commercial, new Map());
@@ -87,7 +87,11 @@ describe('update-commercial-data applyChanges stamps designationBasis', () => {
     assert.equal(r.designation, 'TBD');
     assert.equal(r.recouped, true);
     assert.equal('designationBasis' in r, false);
-    assert.equal(flip({ designation: 'Flop', recouped: false, designationBasis: 'reported-loss' }).designation, 'Flop');
+    assert.equal(flip({ designation: 'Flop', recouped: false, designationBasis: 'reported-loss' }).designation, 'TBD');
+    const reviewed = flip({ designation: 'Flop', recouped: false, humanReviewedDesignation: true });
+    assert.equal(reviewed.designation, 'TBD');
+    assert.equal(reviewed.humanReviewedDesignation, undefined);
+    assert.equal(reviewed.designationResetBy.from, 'Flop');
   });
   it('a win label settles the evidence flag; TBD keeps it', () => {
     assert.equal('needsLossEvidence' in run({ designation: 'TBD', needsLossEvidence: true }, 'Windfall'), false);

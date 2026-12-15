@@ -112,6 +112,9 @@ function overlayHumanReviewed(target, candidate) {
   // adjacent values they protect. Manual review wins regardless of timestamps.
   let touched = false;
   for (const f of HUMAN_REVIEWED_COMMERCIAL_FIELDS) {
+    // BRO-9400: a verified recoupment that reset a reviewed loss label deletes the flag on purpose
+    // (designationResetBy); a stale copy must not restore it.
+    if (f === 'humanReviewedDesignation' && target.designationResetBy) continue;
     if (candidate?.[f] === true && target[f] !== true) {
       target[f] = true;
       touched = true;

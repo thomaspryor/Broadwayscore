@@ -65,6 +65,7 @@ const {
   capAction,
   isConfirmingVerdict,
   buildVerifiedOverlay,
+  legacyVerifiedHoldRetry,
 } = require('./lib/recoupment-reconcile-gate');
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -275,7 +276,10 @@ async function main() {
       log(`⏱ Time budget (${timeBudget.minutes} min) reached — ${entries.length - entryIdx} entries deferred to next run.`);
       break;
     }
-    const [key, entry] = entries[entryIdx];
+    const [key, storedEntry] = entries[entryIdx];
+    // BRO-9400: a claim a trusted outlet confirmed but that was held because it contradicted a loss label
+    // (verifiedSourceNeedsHuman, written before the reset became automatic) gets one more search, which now applies it.
+    const entry = legacyVerifiedHoldRetry(storedEntry);
     const slug = resolveSlug(key, entry);
     const title = entry.title || showsBySlug[slug]?.title || slug;
     log(`— ${key} (slug: ${slug}) —`);
@@ -374,30 +378,8 @@ async function main() {
         continue;
       }
 
-      if (result && gate.recoupClaimDesignationAction(existing) === 'block') {
-        // A loss designation (Fizzle/Flop) that a human locked, or that came
-        // from research rather than the classify-stale-closures inference,
-        // and a trusted article now says it recouped. That contradiction is a
-        // human call, not something to overwrite automatically. Verifying
-        // first costs one SERP pass per entry (the attempt cap below stops
-        // repeats) and hands the reviewer the confirming URL.
-        const why = existing.humanReviewedDesignation === true
-          ? 'is human-reviewed'
-          : `rests on a reported loss, not on silence (classifiedBy: ${existing.classifiedBy || 'none'}, basis: ${existing.designationBasis || 'none'})`;
-        log(`  🔒 verified via ${result.host}, but "${existing.designation}" ${why} — leaving for human review.`);
-        stillUnverifiable++;
-        if (!DRY_RUN) {
-          // At the attempt cap so later runs stop re-spending SERP calls on it.
-          pending.shows[key] = {
-            ...entry,
-            verifyAttempts: MAX_VERIFY_ATTEMPTS,
-            lastVerifyAttemptAt: new Date().toISOString(),
-            verifiedSourceNeedsHuman: result.url,
-          };
-        }
-        continue;
-      }
-
+      // BRO-9400: a verified recoupment resets any contradicted loss label (gate.recoupClaimDesignationAction,
+      // buildCommercialEntry); nothing is left for a person here.
       if (result) {
         log(`  ✅ verified via ${result.host} — applying recouped:true.`);
         verifiedApplied++;

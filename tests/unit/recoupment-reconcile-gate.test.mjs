@@ -227,6 +227,20 @@ describe('BRO-9400 claims at the verify cap are settled, not held', () => {
   it('archives a claim no trusted outlet confirmed', () => {
     assert.strictEqual(capAction({ verifyAttempts: MAX_VERIFY_ATTEMPTS }), 'archive');
   });
+  it('BRO-9400: a legacy trusted-confirmed hold gets one more search instead of waiting for a person', () => {
+    const { legacyVerifiedHoldRetry, shouldAttemptVerification: should } = require('../../scripts/lib/recoupment-reconcile-gate');
+    const r = legacyVerifiedHoldRetry({ verifyAttempts: MAX_VERIFY_ATTEMPTS, verifiedSourceNeedsHuman: 'https://x', lastVerifyAttemptAt: '2026-12-01' });
+    assert.strictEqual(r.verifiedSourceNeedsHuman, undefined);
+    assert.strictEqual(r.verifyAttempts, 0, 'a full search budget');
+    assert.strictEqual(r.priorConfirmedUrl, 'https://x');
+    assert.strictEqual(should(r), true);
+    assert.strictEqual(capAction(r), 'archive', 'a failed retry settles as unverified, never hold');
+    const plain = { verifyAttempts: 1 };
+    assert.strictEqual(legacyVerifiedHoldRetry(plain), plain);
+    const src = fs.readFileSync('scripts/reconcile-recoupment-claims.js', 'utf8');
+    assert.match(src, /const entry = legacyVerifiedHoldRetry\(storedEntry\)/);
+    assert.doesNotMatch(src, /recoupClaimDesignationAction\(existing\) === 'block'/);
+  });
   it('holds only a trusted-confirmed claim that contradicts a loss designation', () => {
     assert.strictEqual(capAction({ verifyAttempts: 2, verifiedSourceNeedsHuman: 'https://x' }), 'hold');
   });

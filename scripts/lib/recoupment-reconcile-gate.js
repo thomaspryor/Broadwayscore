@@ -129,7 +129,20 @@ function awaitsReconciler(entry, maxAttempts = MAX_VERIFY_ATTEMPTS) {
   return shouldAttemptVerification(entry, maxAttempts) || capAction(entry) !== 'hold';
 }
 
+// BRO-9400: rows held before a verified recoupment reset loss labels automatically carry verifiedSourceNeedsHuman and
+// sit at the attempt cap. Drop the stamp and give them a fresh search budget, so the reconciler applies them instead of 'hold'.
+function legacyVerifiedHoldRetry(entry) {
+  if (!entry || !entry.verifiedSourceNeedsHuman) return entry;
+  // A full search budget (one failed search must not settle a claim a trusted outlet already confirmed);
+  // the confirming URL is kept for the record.
+  const out = { ...entry, verifyAttempts: 0, priorConfirmedUrl: entry.verifiedSourceNeedsHuman };
+  delete out.verifiedSourceNeedsHuman;
+  delete out.lastVerifyAttemptAt;
+  return out;
+}
+
 module.exports = {
+  legacyVerifiedHoldRetry,
   MAX_VERIFY_ATTEMPTS,
   PARTY_VOTE_WAIT_DAYS,
   capAction,

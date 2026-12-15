@@ -239,6 +239,29 @@ test('replay: ALERT_REPLAY_DISABLED=1 restores the ledger-only verdict', () => {
   assert.equal(r.status, 1, 'ledger row is open and fresh');
 });
 
+// BRO-9400: the short-text warning (BRO-9189 The Jungle Book) is replayed too, so a landed fix closes its card.
+const SHORT_KEY = 'opening-night-fulltext-mentions-show:short:ugly-2026';
+test('replay: a short-text warning answers from the real check, not the stale ledger row', () => {
+  const ledger = writeLedger('replay-short-ledger.json', { ...FRESH, [SHORT_KEY]: { status: 'open', lastSeen: iso(6) } });
+  const shipped = { showId: 'ugly-2026', outletId: 'times-uk', criticName: 'C', assignedScore: 70, url: 'https://x/ugly' };
+  const tag = Math.random().toString(36).slice(2);
+  const run = (fullText) => {
+    const showsPath = path.join(dir, `shows-s-${tag}.json`);
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [ugly()] }));
+    const reviewsPath = path.join(dir, `reviews-s-${tag}.json`);
+    fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews: [shipped] }));
+    const textsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alert-absent-short-'));
+    fs.mkdirSync(path.join(textsDir, 'ugly-2026'));
+    fs.writeFileSync(path.join(textsDir, 'ugly-2026', 'times-uk--c.json'), JSON.stringify({ url: shipped.url, outletId: 'times-uk', criticName: 'C', fullText }));
+    const argv = alertAbsentCheckCmd(SHORT_KEY).split(' ').slice(2);
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: textsDir }, encoding: 'utf8' });
+  };
+  assert.equal(run('').status, 1, 'the shipped text is still empty: still firing');
+  const ok = run('The Ugly One is a sharp, funny play. '.repeat(30));
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /re-ran the fulltext-mentions-show check/);
+});
+
 test('replay: only exact opening-night-<check>-<show> keys of listed checks are replayed', () => {
   const { replayTarget } = require('../../scripts/check-alert-condition-absent.js');
   assert.deepEqual(replayTarget(REVIVAL_KEY) && replayTarget(REVIVAL_KEY).showId, 'ugly-2026');
@@ -250,10 +273,12 @@ test('replay: only exact opening-night-<check>-<show> keys of listed checks are 
 test('replay: every listed check exists and emits exactly opening-night-<name>-<show.id>', () => {
   const { REPLAYABLE_OPENING_NIGHT_CHECKS } = require('../../scripts/check-alert-condition-absent.js');
   const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
-  for (const { name } of REPLAYABLE_OPENING_NIGHT_CHECKS) {
+  for (const { name, keyPrefix } of REPLAYABLE_OPENING_NIGHT_CHECKS) {
     const src = fs.readFileSync(path.join(checksDir, `${name}.check.js`), 'utf8');
     const keys = [...src.matchAll(/conditionKey:\s*`([^`]*)`/g)].map(m => m[1]);
     assert.ok(keys.length > 0, `${name} emits a conditionKey`);
+    // A check with its own keyPrefix must emit exactly that prefix + show.id for one of its keys.
+    if (keyPrefix) { assert.ok(keys.includes(`${keyPrefix}\${show.id}`), `${name} emits ${keyPrefix}\${show.id}`); continue; }
     for (const k of keys) assert.ok(k.startsWith(`opening-night-${name}-$`), `${name} key "${k}" must be opening-night-${name}-\${show.id}`);
   }
 });
