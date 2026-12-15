@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261215-r38",
   "planId": "444a54ac-1bd8-419e-9797-b92e5f8a0392",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T10:17:31.645Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T10:21:21.077Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tituba-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
