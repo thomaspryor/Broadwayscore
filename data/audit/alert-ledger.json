@@ -60493,7 +60493,7 @@
       "resolvedAt": "2026-12-15T02:02:52.127Z"
     },
     "test-yml:red:Unit Test Shard:8315bc3a": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (2) / Run scripts/lib tests shard — \"selectForTree never re-picks a live-world verify-* probe from the refused-run extra list (BRO-9244)\"",
       "firstSeen": "2026-12-15T02:07:44.633Z",
@@ -60504,10 +60504,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9360",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-15T04:27:59.069Z",
+      "resolveReason": "job-green"
     },
     "test-yml:red:Unit Test Shard:b2189a96": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (4) / Run unit tests (node batch shard) — \"repo has no orphaned audit writes beyond the reviewed baseline\"",
       "firstSeen": "2026-12-15T02:07:44.941Z",
@@ -60521,7 +60523,9 @@
       "silentRefires": 2,
       "absentRunIds": [
         "49453668631"
-      ]
+      ],
+      "resolvedAt": "2026-12-15T04:27:59.143Z",
+      "resolveReason": "job-green"
     },
     "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152": {
       "status": "open",
