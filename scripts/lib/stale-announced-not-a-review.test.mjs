@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: review-guards loads data/shows.json at require time (untracked core data); runs in check-corpus-drift.yml (BRO-9384).
 // BRO-9384: an ensemble 'not_a_review' rejection must not count as evidence a show opened.
 import test from 'node:test';
 import assert from 'node:assert/strict';
