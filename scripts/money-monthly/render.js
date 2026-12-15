@@ -19,12 +19,14 @@ const row = (url, title, detail) => `<div style="padding:8px 0;border-bottom:1px
 const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 // "9 months" from an opening date (YYYY-MM-DD) to a recoupment month (YYYY-MM).
 const monthsBetween = (opened, ym) => { const [y1, m1] = opened.split('-').map(Number); const [y2, m2] = ym.split('-').map(Number); const n = (y2 - y1) * 12 + (m2 - m1); return n >= 1 ? `${n} month${n === 1 ? '' : 's'}` : 'within a month'; };
+// Short form ("Dec 2026") for row lines, so they fit on one line on a phone (owner, Dec 15).
+const monthShort = (ym) => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? `${MN[Number(m[2]) - 1].slice(0, 3)} ${m[1]}` : String(ym || ''); };
 const monthName = (ym) => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? `${MN[Number(m[2]) - 1]} ${m[1]}` : String(ym || ''); };
 
 function intro(issue) {
   const w = issue.window;
   if (issue.quiet) return `Nothing crossed our bar in ${w.label}: no new recoupments, closings, filings or reported costs, and no box office weeks on file.`;
-  return `Here is what moved in Broadway's money data in ${w.label}${w.catchup ? ` (${dayNoYear(w.start)} to ${dayNoYear(w.end)})` : ''}.`;
+  return `What moved in Broadway's money data${w.catchup ? `, ${dayNoYear(w.start)} to ${dayNoYear(w.end)}` : ` in ${w.label}`}.`;
 }
 
 const capText = (cap) => (cap ? `${cap.upTo ? 'up to ' : ''}${esc(usd(cap.value))}` : null);
@@ -56,7 +58,7 @@ const pillCell = (label, color) => `<td width="104" valign="top" align="right" s
 // Owner (Dec 15): what is next for the show: "Next: National tour from June 2027", "Also: West End since December 2025".
 function nextText(next) {
   if (!Array.isArray(next) || !next.length) return null;
-  const one = (n) => `${n.where === 'National tour' ? 'national tour' : n.where}${n.start ? ` ${n.started ? 'since' : 'from'} ${monthName(n.start.slice(0, 7))}` : n.announced ? (n.year ? ` (announced for ${n.year})` : ' (announced, dates to come)') : ''}`;
+  const one = (n) => `${n.where === 'National tour' ? 'national tour' : n.where}${n.start ? ` ${n.started ? 'since' : 'from'} ${monthShort(n.start.slice(0, 7))}` : n.announced ? (n.year ? ` (announced for ${n.year})` : ' (announced, dates to come)') : ''}`;
   const now = next.filter((n) => n.started).map(one);
   const later = next.filter((n) => !n.started).map(one);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -65,7 +67,10 @@ function nextText(next) {
 const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:3px">${meta([...metaBits, nextText(x.next)])}</div>${extra}</td>${right}</tr></table></td></tr></table>`;
 // Owner (Dec 15): the capitalization and weekly cost figures are bold so they stand out in a row.
 const num = (html) => `<b style="color:${T.text};font-weight:700">${html}</b>`;
-const tilesOf = (x) => [x.site && x.site.cap ? `Capitalization ${num(esc(x.site.cap))}` : (x.cap ? `Capitalization ${num(capText(x.cap))}` : null), x.site && x.site.weekly ? `Weekly cost ${num(esc(x.site.weekly))}` : null];
+// Owner (Dec 15): rows were tall, so capitalization, weekly cost and the source share one line.
+// Each item keeps together and the dot stays at the end of the line it follows (no lone "·" or label split from its number).
+const oneLine = (bits) => { const b = bits.filter(Boolean); return b.length ? b.map((x) => `<span style="white-space:nowrap">${x}</span>`).join('&nbsp;· ') : null; };
+const tilesOf = (x, extra = null) => [oneLine([x.site && x.site.cap ? `Capitalization ${num(esc(x.site.cap))}` : (x.cap ? `Capitalization ${num(capText(x.cap))}` : null), x.site && x.site.weekly ? `Weekly cost ${num(esc(x.site.weekly))}` : null, extra])];
 
 // Stat tiles, like the site's tile row.
 // Owner (Dec 15): the label sits above the number. Optional third item: a line under the number
@@ -92,7 +97,7 @@ function scoreboardSection(b, prev, same) {
   const rows = [];
   if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Recouped this season: ${names(b.recouped)}</div>`);
   if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:6px">Closed without recouping this season: ${names(b.lost)}</div>`);
-  return section(prev ? 'This season vs last season' : 'This season so far', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.${prev ? ` ${same ? ` The middle column is last season at this same point in the year, for a like-for-like comparison. The last column is how last season ended up.` : ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.`}` : ''}</div>`
+  return section(prev ? 'This season vs last season' : 'This season so far', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial shows by the season they opened (seasons start June 1).${prev ? ` ${same ? `Middle column: last season at this point in the year. Last column: how last season ended.` : ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.`}` : ''}</div>`
     + `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
 }
 
@@ -215,7 +220,7 @@ function atRiskRow(x) {
   return showRow(x, [grossVsBreakEven(x)], paidBackCell(x.site, x.modelHoldLabel));
 }
 function closingWatchRow(x) {
-  const weeks = Number.isFinite(x.weeksBelowBreakEven) && x.weeksBelowBreakEven > 0 ? `${x.weeksBelowBreakEven} week${x.weeksBelowBreakEven === 1 ? '' : 's'} under break-even so far` : null;
+  const weeks = Number.isFinite(x.weeksBelowBreakEven) && x.weeksBelowBreakEven > 0 ? `${x.weeksBelowBreakEven} week${x.weeksBelowBreakEven === 1 ? '' : 's'} under break-even so&nbsp;far` : null;
   return showRow(x, [grossVsBreakEven(x), weeks], paidBackCell(x.site, null));
 }
 
@@ -224,7 +229,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const parts = [];
   if (s.recoupments.length) {
     parts.push(section(s.recoupments.length === 1 ? 'Recouped' : `Recouped: ${s.recoupments.length} shows`, `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">These shows have paid back everything their investors put in. From here, investors share in the profits.</div>`
-      + s.recoupments.map((r) => showRow(r, [`Recouped ${esc(monthName(r.date))}${r.opened ? `, ${monthsBetween(r.opened, r.date)} after opening` : ''}`, ...tilesOf(r), r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null], pillCell('Recouped', T.open))).join('')));
+      + s.recoupments.map((r) => showRow(r, [`Recouped ${esc(monthShort(r.date))}${r.opened ? `, ${monthsBetween(r.opened, r.date)} after opening` : ''}`, ...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], '')).join('')));
   }
   if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
@@ -245,10 +250,10 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const html = `<!doctype html><html><body style="margin:0;background:${T.surface};font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:${T.surface}"><tr><td align="center">
 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:${T.surfaceRaised};color:${T.text}">
-<tr><td style="padding:24px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${T.brand}">Broadway Scorecard · Profitability Scorecard</div>
+<tr><td style="padding:24px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${T.brand}">Profitability Scorecard</div>
 <div style="font-size:26px;font-weight:700;line-height:1.25;margin-top:8px">${esc(`Profitability update, ${issue.window.label}`)}</div>
-<div style="color:${T.textMuted};font-size:15px;line-height:1.6;margin-top:10px">${esc(intro(issue))}</div>
-<div style="background:${T.surfaceOverlay};border-radius:10px;padding:12px 14px;margin-top:14px;color:${T.textMuted};font-size:13px;line-height:1.6"><span style="color:${T.text};font-weight:600">How to read this.</span> <span style="color:${T.text}">Capitalization</span> is the money investors put up to open a show. A show has <span style="color:${T.text}">recouped</span> when investors have got all of it back. <span style="color:${T.text}">Paid back</span> percentages are the share of that money returned so far. <span style="color:${T.text}">Break-even</span> is the weekly gross a show needs to cover its costs.</div></td></tr>
+<div style="color:${T.textMuted};font-size:15px;line-height:1.5;margin-top:8px">${esc(intro(issue))}</div>
+<div style="background:${T.surfaceOverlay};border-radius:10px;padding:10px 12px;margin-top:12px;color:${T.textMuted};font-size:13px;line-height:1.5"><span style="color:${T.text}">Capitalization</span>: money raised to open a show. <span style="color:${T.text}">Paid back</span>: share of it returned to investors; <span style="color:${T.text}">recouped</span> means all of it. <span style="color:${T.text}">Break-even</span>: weekly gross needed to cover costs.</div></td></tr>
 ${parts.join('\n')}
 <tr><td style="padding:0 24px 24px 24px"><a href="${SITE}/biz" style="display:inline-block;background:${T.brand};color:${T.surface};text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px">Open the Profitability Scorecard</a></td></tr>
 <tr><td style="padding:16px 24px 28px 24px;border-top:1px solid ${T.border};color:${T.textDim};font-size:12px;line-height:1.6">You are getting this because you signed up for the Profitability Scorecard. Estimates are ours, built from public filings and trade reports. <a href="${esc(unsubscribeUrl)}" style="color:${T.textMuted}">${unsubscribeUrl.includes('RESEND_UNSUBSCRIBE_URL') ? `${FOOTER_PREFS_LABEL}, or unsubscribe` : 'Unsubscribe'}</a></td></tr>

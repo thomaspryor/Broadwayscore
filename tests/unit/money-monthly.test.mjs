@@ -116,6 +116,17 @@ test('catch-up window: a backfilled older recoupment does not ride in on firstAd
   assert.equal(L.isRecoupmentNews({ recouped: true, recoupedDate: '2026-08', firstAdded: '2026-09-02' }, w), true); // middle month
 });
 
+test('owner Dec 15: recouped rows are compact (no pill, capitalization + weekly cost + source on one line)', () => {
+  const commercial = { a: { recouped: true, recoupedDate: '2026-09', firstAdded: '2026-09-03', designation: 'Easy Winner', capitalization: 6.5e6, capitalizationSource: 'https://example.com/cap', recoupedSource: 'https://example.com/a' } };
+  const shows = [{ slug: 'a', title: 'A Show', market: 'broadway', status: 'open', openingDate: '2026-07-01' }];
+  const html = renderHtml(L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) }));
+  assert.match(html, /Recouped Sep 2026, 2 months after opening/);
+  const recoupedPart = html.slice(html.indexOf('A Show'), html.indexOf('A Show') + 3000);
+  assert.doesNotMatch(recoupedPart, />Recouped</, 'no pill repeating the section heading');
+  assert.match(html, /<div><span style="white-space:nowrap">Capitalization <b[^>]*>\$6\.5M<\/b><\/span>&nbsp;· <span style="white-space:nowrap"><a [^>]*>Source<\/a><\/span><\/div>/);
+  assert.doesNotMatch(html, /Broadway Scorecard · Profitability Scorecard/);
+});
+
 test('subject counts every item, and every one is listed (owner, Dec 15: all of them, no top five)', () => {
   const commercial = {}; const shows = [];
   for (let i = 0; i < 7; i++) {
@@ -517,8 +528,8 @@ test('owner Dec 15: each show row says what is next (tours, West End moves), clo
   const n = L.nextLivesOf(bway, all, '2026-12-15');
   assert.deepEqual(n.map((x) => [x.where, x.started]), [['National tour', true], ['National tour', false]]);
   const html = renderHtml({ ...L.buildIssue({ commercial: { big: { designation: 'TBD', capitalization: 5e6 } }, shows: all, snapshot: null, window: { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false }, profitOf: () => ({ eb: { v: '~10–20%', w: 15 } }) }) });
-  assert.match(html, /Also running: national tour since September 2026/);
-  assert.match(html, /Next: National tour from June 2027/);
+  assert.match(html, /Also running: national tour since Sep 2026/);
+  assert.match(html, /Next: National tour from Jun 2027/);
   assert.doesNotMatch(html, /West End/);
   const ann = renderHtml({ ...L.buildIssue({ commercial: { big: { designation: 'TBD', capitalization: 5e6 } }, shows: [bway], snapshot: null, window: { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false }, profitOf: () => ({ eb: { v: '~10–20%', w: 15 } }), announcedTours: [{ parentId: 'big', firstDate: null, tourYear: 2027 }] }) });
   assert.match(ann, /Next: National tour \(announced for 2027\)/);
