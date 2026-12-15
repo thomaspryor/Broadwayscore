@@ -370,7 +370,13 @@ async function main() {
     // deep-research already has 'TBD' bumped to something like 'Easy Winner').
     // Without this exception the Friday pipeline is a no-op for the very
     // shows it's designed to catch. Ship-check P0 finding.
-    if (existing && existing.designation && existing.designation !== 'TBD' && !SINGLE_SHOW && !isClaimAutoApply) {
+    // A labelled record still takes a figure it lacks (gate.figuresGapFill); the label and everything else stay.
+    const gapFill = existing && existing.designation && existing.designation !== 'TBD' && !SINGLE_SHOW && !isClaimAutoApply
+      && existing.humanReviewedDesignation !== true && VERIFIED_ONLY ? gate.figuresGapFill(row, existing) : null;
+    if (gapFill) {
+      console.log(`  "${showId}" already has designation "${existing.designation}" — adding only the missing ${Object.keys(gapFill).filter((k) => k === 'capitalization' || k === 'weeklyRunningCost').join(' and ')}`);
+      row = gapFill;
+    } else if (existing && existing.designation && existing.designation !== 'TBD' && !SINGLE_SHOW && !isClaimAutoApply) {
       console.log(`  "${showId}" already has designation "${existing.designation}" — skipping`);
       // A research row never overwrites a labelled record, so it can only sit here: archive it quietly.
       if (VERIFIED_ONLY && !DRY_RUN) rejectedIds.set(showId, { reason: `the record already carries the designation "${existing.designation}"; a research row does not overwrite it`, archivedReason: 'record-already-designated', prefix: 'superseded' });
@@ -414,7 +420,9 @@ async function main() {
       continue;
     }
     if (VERIFIED_ONLY && !isClaimAutoApply) {
-      const outcome = verifiedOutcome(entry, figureEvidence);
+      // A gap-fill row carries only the figures the record lacks: judge those, not the full research row (the
+      // figures it left out were never checked and would otherwise drop or reject the confirmed one).
+      const outcome = verifiedOutcome(gapFill ? { ...row, sourceVerifyAttempts: entry.sourceVerifyAttempts } : entry, figureEvidence);
       if (outcome.action === 'defer') {
         console.log(`  ⏳ "${showId}" — page-check cap reached; left pending for the next run`);
         skipped++;

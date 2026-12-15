@@ -510,6 +510,44 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.match(fs.readFileSync(path.resolve('scripts/batch-commercial-research.js'), 'utf8'), /needsPageCheck\(entry\)/);
   });
 
+  it('BRO-9171: a labelled record still takes a figure it lacks, and keeps its label', () => {
+    const existing = { designation: 'Flop', capitalization: null, weeklyRunningCost: 250000, recouped: null, capitalizationSource: 'Not publicly disclosed', sources: [{ type: 'trade', url: 'https://www.broadway.com/a' }] };
+    const row = { designation: 'Windfall', recouped: true, capitalization: 3800000, capitalizationSource: 'https://www.nytimes.com/x', weeklyRunningCost: 999999, weeklyRunningCostSource: 'https://x/y', notes: 'research prose', confidence: 'medium', sources: [{ type: 'trade', url: 'https://www.nytimes.com/x' }] };
+    const fill = gate.figuresGapFill(row, existing);
+    assert.deepEqual(Object.keys(fill).sort(), ['capitalization', 'capitalizationSource', 'confidence', 'sources']);
+    assert.equal(fill.capitalization, 3800000);
+    assert.equal(fill.weeklyRunningCost, undefined, 'a figure the record already has is never replaced');
+    assert.equal(gate.figuresGapFill({ capitalization: 1 }, { capitalization: 2 }), null);
+    assert.equal(gate.figuresGapFill({ designation: 'Flop', notes: 'x' }, { capitalization: null }), null);
+    assert.equal(gate.figuresGapFill({ capitalization: '' }, {}), null);
+    const figureEvidence = { capitalization: { found: true, quote: 'capitalized at $3.8 million', source: { type: 'trade', url: 'https://www.nytimes.com/x' } } };
+    const built = gate.buildCommercialEntry(fill, existing, { mergeExisting: true, normalizeSources: (x) => x, figureEvidence });
+    assert.equal(built.designation, 'Flop');
+    assert.equal(built.capitalization, 3800000);
+    assert.equal(built.capitalizationSource, 'nytimes.com: "capitalized at $3.8 million"');
+    assert.equal(built.isEstimate.capitalization, false);
+    assert.equal(built.weeklyRunningCost, 250000);
+    assert.equal(built.recouped, null);
+    assert.equal(built.notes, undefined);
+    // Wiring: only the verified pass fills gaps, never a human-reviewed label, and the page check judges the gap-fill row.
+    const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
+    assert.match(src, /existing\.humanReviewedDesignation !== true && VERIFIED_ONLY \? gate\.figuresGapFill\(row, existing\) : null/);
+    assert.match(src, /verifiedOutcome\(gapFill \? \{ \.\.\.row, sourceVerifyAttempts: entry\.sourceVerifyAttempts \} : entry, figureEvidence\)/);
+  });
+
+  it('BRO-9171: judging the gap-fill row keeps a confirmed figure the full row would have lost', () => {
+    const { verifiedOutcome } = require('../../scripts/lib/pending-verify-policy');
+    const full = { capitalization: 3800000, weeklyRunningCost: 999999 };
+    const fill = { capitalization: 3800000 };
+    // The page confirms capitalization only. The full row would "drop" the cost (harmless) but a page confirming
+    // nothing of the row's other figure must not reject the gap-fill figure.
+    assert.equal(verifiedOutcome(fill, { capitalization: true }).action, 'apply');
+    assert.equal(verifiedOutcome(fill, { capitalization: true }).drop, undefined);
+    assert.deepEqual(verifiedOutcome(full, { capitalization: true }).drop, ['weeklyRunningCost']);
+    // Cost confirmed but the record already has a cost: the full row would apply, the gap-fill row correctly rejects.
+    assert.equal(verifiedOutcome(fill, { weeklyRunningCost: true }).action, 'reject');
+  });
+
   it('a noData attempt record is never appliable', () => {
     assert.equal(gate.isReviewHold({ noData: true, requiresHumanReview: true }), true);
     assert.equal(gate.isReviewHold({ designation: 'Flop' }), false);

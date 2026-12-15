@@ -55,6 +55,23 @@ function carriesNoFigures(entry) {
   return !['capitalization', 'weeklyRunningCost', 'recoupedDate', 'estimatedRecoupmentPct'].some(k => has(entry[k]));
 }
 
+// BRO-9171 (Dec 14): a research row for a show that already carries a final label never changes the label, but a
+// figure the record lacks (capitalization or weekly cost) was thrown away with the rest of the row (Celebrity
+// Autobiography: $3.8M found, record still blank). This returns the row cut down to the missing figures, their
+// sources and the row's source list, or null when it fills nothing. The verified pass still checks each figure.
+const GAP_FIGURES = [['capitalization', 'capitalizationSource'], ['weeklyRunningCost', 'weeklyRunningCostSource']];
+function figuresGapFill(row, existing) {
+  if (!row || !existing) return null;
+  const has = v => v !== null && v !== undefined && v !== '';
+  const out = {};
+  for (const [f, src] of GAP_FIGURES) {
+    if (has(row[f]) && !has(existing[f])) { out[f] = row[f]; if (has(row[src])) out[src] = row[src]; }
+  }
+  if (!Object.keys(out).length) return null;
+  for (const k of ['sources', 'confidence', 'researchedAt', 'lastResearchedAt', 'researchAttempts', '_selfReferenced']) if (row[k] !== undefined) out[k] = row[k];
+  return out;
+}
+
 // BRO-8946: the class behind "rows held for a person" (BRO-8050, 8137, 8549, 8885). A research row that only says
 // "did not recoup" (no figures) against a human-reviewed record that does not say it recouped adds nothing: the row
 // can never be applied (human review wins) and no person has anything to decide. Archive it as a duplicate instead
@@ -525,6 +542,7 @@ module.exports = {
   markSelfReferenced,
   holdCameOnlyFromSelfReference,
   figuresOnlyInVerifiedPass,
+  figuresGapFill,
   needsPageCheck,
   holdForBackfill,
   carryHumanReviewHold,

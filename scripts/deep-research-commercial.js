@@ -844,8 +844,10 @@ async function main() {
 
   for (const slug of targetSlugs) {
     flushCostLog(); // also catches the previous show's rows when it left the loop body early with `continue`
-    // Skip if already completed in this batch
-    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && progress.completed.includes(slug)) {
+    // Skip if already completed in this batch. A show named with --shows is researched anyway: a person or thread
+    // named it on purpose (BRO-9171: The Heart was skipped on a deliberate re-run). The run budget and the weekly cap
+    // still bound spend; no scheduled caller passes --shows.
+    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && !namedSlugSet.has(slug) && progress.completed.includes(slug)) {
       console.log(`  ${slug} — already completed this batch`);
       continue;
     }

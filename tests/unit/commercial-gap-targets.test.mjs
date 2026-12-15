@@ -133,3 +133,13 @@ test('pending rows (researchedAt, no lastResearchedAt) age out too, and a held b
   const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
   assert.match(src, /isBackfill && !FORCE && !OUT_PATH && !namedSlugSet\.has\(slug\) && priorPending/);
 });
+
+test('BRO-9171: a show named with --shows is researched even when this batch already completed it', () => {
+  const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+  const i = src.indexOf('already completed this batch');
+  const guard = src.slice(src.lastIndexOf('if (', i), i);
+  assert.match(guard, /!namedSlugSet\.has\(slug\) && progress\.completed\.includes\(slug\)/);
+  // Scheduled runs never name shows, so their resume checkpoint is unchanged.
+  const wf = fs.readFileSync(new URL('../../.github/workflows/deep-research-commercial.yml', import.meta.url), 'utf8');
+  assert.match(wf, /node scripts\/deep-research-commercial\.js --gaps --queue --max-shows=2/);
+});
