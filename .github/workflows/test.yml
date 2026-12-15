@@ -8,6 +8,7 @@ on:
       - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
       - 'scripts/collect-audience-text.js' # BRO-9266: scripts/lib/audience-text-store.test.mjs requires it
+      - 'scripts/send-welcome-series.js' # BRO-9316: scripts/lib/welcome-series.test.mjs requires it
       - 'scripts/weekly-review-sheet.js' # BRO-9222: scripts/weekly-review-sheet.test.mjs covers its diff, baseline guard and token scrubbing
       - 'scripts/enrich-awards-with-precursors.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs checks the annual awards docs against its flags
       - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs

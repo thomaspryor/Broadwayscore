@@ -72,6 +72,7 @@ import { savePendingAction, clearPendingAction } from '@/lib/deferred-auth';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import { removeLocalShow } from '@/lib/local-watchlist';
 import { getWatchlistCtaLabel } from '@/lib/watchlist-cta-label';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 import { usePendingRatingDraft } from '@/hooks/usePendingRatingDraft';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import { saveLocalRating } from '@/lib/local-ratings';
@@ -178,14 +179,14 @@ export default function ShowHeroRedesign(props: ShowHeroRedesignProps) {
   return <Inner {...useLiveHeroProps(props)} />;
 }
 
-type DeepLink = { rate: boolean; stars: number | null; edit: boolean };
+type DeepLink = { rate: boolean; stars: number | null; edit: boolean; save: boolean };
 
 function readDeepLink(search: string): DeepLink {
   const params = new URLSearchParams(search);
   const raw = params.get('stars') ? parseFloat(params.get('stars')!) : null;
   // Untrusted input: ?stars=abc → NaN, ?stars=99 → out of range. Drop invalid values.
   const stars = raw !== null && Number.isFinite(raw) && raw >= 0.5 && raw <= 5 ? raw : null;
-  return { rate: params.get('rate') === '1', stars, edit: params.get('edit') === '1' };
+  return { rate: params.get('rate') === '1', stars, edit: params.get('edit') === '1', save: params.get('save') === '1' };
 }
 
 // ─── Inner ───────────────────────────────────────────────────────────────
@@ -242,11 +243,13 @@ function Inner({
 
   // ?rate=1 / ?stars=N / ?edit=1 deep-link helpers (kept compatible with /my-shows entry points).
   // Read once after mount so the prerendered HTML stays server-rendered.
-  const [deepLink, setDeepLink] = useState<DeepLink>({ rate: false, stars: null, edit: false });
+  const [deepLink, setDeepLink] = useState<DeepLink>({ rate: false, stars: null, edit: false, save: false });
   useEffect(() => { setDeepLink(readDeepLink(window.location.search)); }, []);
   const autoRate = deepLink.rate;
   const autoRateStars = deepLink.stars;
   const autoEditLatest = deepLink.edit;
+  const autoSave = deepLink.save;
+  const autoSaveDone = useRef(false);
   // No rating for a show nobody could have seen yet (BRO-77): the Rate button
   // and the ?rate=1 deep link follow the same gate as the poster hover stars.
   const seeable = useCouldHaveSeenShow(show);
@@ -409,6 +412,40 @@ function Inner({
       showToast?.('Couldn’t update To See.', 'error');
     }
   }, [isAuthenticated, authLoading, onWatchlist, show.id, addToWatchlist, removeFromWatchlist, toggleLocal, showToast]);
+
+  // ?save=1: the one-tap "Save to my To See list" link in the getting-started
+  // emails (BRO-9316). Only ever adds (never the button's toggle, so the link
+  // can't remove a save), and drops the parameter so a reload after removing
+  // the show doesn't save it again.
+  useEffect(() => {
+    if (!autoSave || autoSaveDone.current || authLoading) return;
+    autoSaveDone.current = true;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('save');
+      safeReplaceState(url.pathname + url.search + url.hash, window.history.state);
+    } catch { /* keep the parameter; the save below still runs once */ }
+    const already = () => showToast?.(<>Already on your <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a> list</>, 'info');
+    void (async () => {
+      if (!isAuthenticated) {
+        if (isSavedLocally(show.id)) already();
+        else toggleLocal(show.id, 'show_want_to_see');
+        return;
+      }
+      try {
+        if ((await getWatchlist(true)).some(w => w.show_id === show.id)) { already(); return; }
+        await addToWatchlist(show.id);
+        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success');
+      } catch {
+        // Another tab or a double tap may have saved it first (the insert then
+        // fails on the duplicate): saved is saved.
+        const saved = await getWatchlist(true).then(l => l.some(w => w.show_id === show.id), () => false);
+        if (saved) already();
+        else showToast?.('Couldn’t add to To See. Tap Want to See to try again.', 'error');
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSave, authLoading, isAuthenticated]);
 
   const handleRateIt = useCallback(() => {
     // Open the editor for everyone. Unauthenticated users invest first; we gate

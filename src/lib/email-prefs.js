@@ -18,6 +18,8 @@ const LISTS = Object.freeze([
   { key: 'fantasy', segmentId: '4fcd672e-e925-436c-95df-4df17ce67b42', topics: ['fantasy'] },
   // BRO-9318: per-person show news goes to anyone following a show, list or not.
   { key: 'shows', segmentId: null, topics: ['show_updates'], always: true },
+  // BRO-9316: the getting-started emails for new accounts.
+  { key: 'account', segmentId: null, topics: ['getting_started'], always: true },
 ]);
 const PAUSED_SEGMENT_ID = 'eee3c658-39ce-4462-ad1c-e4f3584d31e7';
 const PAUSE_DAYS = 30;
@@ -104,12 +106,26 @@ function planChange(state, action, now = Date.now()) {
     }
     case 'pause': {
       if (state.unsubscribed) return { error: 'unsubscribed' };
-      const wasOn = state.pausedUntil ? null : onTopicKeys(state);
       const until = new Date(now + PAUSE_DAYS * 86400000).toISOString().slice(0, 10);
-      for (const k of member) out.topics[k] = false;
       out.properties = { paused_until: until };
+      // Remember every type's state so resume restores exactly that and leaves
+      // alone any type added after the pause (it was never switched off by it).
       // NOTHING_ON: a pause taken with every type already off must resume to all off, never all on.
-      if (wasOn) out.properties.paused_topics = wasOn.length ? wasOn.join(',') : NOTHING_ON;
+      if (!state.pausedUntil) {
+        const wasOn = onTopicKeys(state);
+        out.properties.paused_topics = encodePaused(wasOn, [...member].filter((k) => !wasOn.includes(k)));
+      } else {
+        // Extending a pause keeps its snapshot. An old-form snapshot doesn't
+        // name types added since, so record any of those still on now, or
+        // switching them off below would outlast the resume (BRO-9316 review).
+        const prev = decodePaused(state.pausedTopics);
+        const stillOn = prev && prev.legacy ? ADDED_AFTER_LEGACY_PAUSES.filter((k) => onTopicKeys(state).includes(k)) : [];
+        if (stillOn.length) {
+          const on = [...prev.on, ...stillOn];
+          out.properties.paused_topics = encodePaused(on, [...member].filter((k) => !on.includes(k)));
+        }
+      }
+      for (const k of member) out.topics[k] = false;
       out.pausedSegment = 'add';
       return out;
     }
@@ -147,12 +163,56 @@ function planChange(state, action, now = Date.now()) {
   }
 }
 
-/** Restore a paused reader. `pausedTopics` is the stored comma list (null = all member topics). */
+/**
+ * Types that came after the first pauses were stored in the old "on only"
+ * form. Such a pause never switched them off, so resume must not either.
+ */
+const ADDED_AFTER_LEGACY_PAUSES = ['getting_started'];
+const PAUSE_FORMAT_MARK = '~2';
+
+/**
+ * The stored pause snapshot: one comma list, so the old reader (which turns on
+ * exactly the names it finds and everything else off) still resumes correctly
+ * if this code is rolled back. Types that were off carry an "off:" prefix the
+ * old reader never matches; the mark says every touched type is named.
+ */
+function encodePaused(on, off) {
+  return [...(on.length ? on : [NOTHING_ON]), ...off.map((k) => `off:${k}`), PAUSE_FORMAT_MARK].join(',');
+}
+/** { on, off, legacy } from a stored snapshot, or null when there is none. */
+function decodePaused(stored) {
+  if (typeof stored !== 'string' || !stored) return null;
+  const parts = stored.split(',').filter(Boolean);
+  return {
+    on: parts.filter((k) => k !== NOTHING_ON && k !== PAUSE_FORMAT_MARK && !k.startsWith('off:')),
+    off: parts.filter((k) => k.startsWith('off:')).map((k) => k.slice(4)),
+    legacy: !parts.includes(PAUSE_FORMAT_MARK),
+  };
+}
+
+/**
+ * Restore a paused reader from the stored snapshot (null = all member topics
+ * back on). A type the snapshot doesn't name is left as it is.
+ */
 function planResume(state, pausedTopics) {
   const member = memberTopicKeys(state);
-  const list = typeof pausedTopics === 'string' && pausedTopics ? pausedTopics.split(',').filter((k) => k !== NOTHING_ON) : member;
   const out = { topics: {}, properties: { paused_until: null, paused_topics: null }, pausedSegment: 'remove' };
-  for (const k of member) out.topics[k] = list.includes(k);
+  const snap = decodePaused(pausedTopics);
+  if (!snap) {
+    for (const k of member) out.topics[k] = true;
+    return out;
+  }
+  if (!snap.legacy) {
+    for (const k of member) {
+      if (snap.on.includes(k)) out.topics[k] = true;
+      else if (snap.off.includes(k)) out.topics[k] = false;
+    }
+    return out;
+  }
+  for (const k of member) {
+    if (snap.on.includes(k)) out.topics[k] = true;
+    else if (!ADDED_AFTER_LEGACY_PAUSES.includes(k)) out.topics[k] = false;
+  }
   return out;
 }
 

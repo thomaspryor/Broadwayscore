@@ -28,17 +28,20 @@ const EMAIL_TOPICS = Object.freeze({
   // BRO-9318: one weekly per-person email about followed / want-to-see shows.
   // Sent transactionally with topic_id, so Resend skips anyone opted out.
   show_updates: { id: '9b6b0f2b-b73a-463c-bf7b-b881517e0f31', name: 'Show updates' },
+  // BRO-9316: the getting-started emails a new account gets in its first two
+  // weeks (scripts/send-welcome-series.js). Sent transactionally with topic_id.
+  getting_started: { id: '057b0548-84e1-4ade-8ad0-f50f1c8b4ea8', name: 'Getting started' },
 });
 
 const isLondon = (market) => market === 'west-end' || market === 'off-west-end';
 
 /**
  * Topic key for a reader email.
- * @param {'weekly'|'opening'|'money'|'fantasy'|'show_updates'} kind
+ * @param {'weekly'|'opening'|'money'|'fantasy'|'show_updates'|'getting_started'} kind
  * @param {string} [market] 'broadway' (default) | 'west-end' | 'off-west-end'
  */
 function topicKeyFor(kind, market) {
-  if (kind === 'money' || kind === 'fantasy' || kind === 'show_updates') return kind;
+  if (kind === 'money' || kind === 'fantasy' || kind === 'show_updates' || kind === 'getting_started') return kind;
   if (kind !== 'weekly' && kind !== 'opening') throw new Error(`Unknown email kind "${kind}"`);
   return `${isLondon(market) ? 'we' : 'bw'}_${kind}`;
 }

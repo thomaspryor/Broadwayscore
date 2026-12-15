@@ -21,6 +21,7 @@ const LIST_LABEL: Record<string, string> = {
   money: 'Profitability Scorecard',
   fantasy: 'Broadway Fantasy League',
   shows: 'Your shows',
+  account: 'Your account',
 };
 
 const TOPIC_COPY: Record<string, { name: string; freq: string; about: string }> = {
@@ -31,6 +32,7 @@ const TOPIC_COPY: Record<string, { name: string; freq: string; about: string }> 
   money: { name: 'Monthly money email', freq: 'Monthly', about: 'Which shows are making money, from box office and cost estimates.' },
   fantasy: { name: 'League standings', freq: 'Weekly in season', about: 'Your fantasy league standings while a season runs.' },
   show_updates: { name: 'Show updates', freq: 'Weekly at most', about: 'News about the shows you follow or want to see, only when there is some.' },
+  getting_started: { name: 'Getting started', freq: 'First 2 weeks', about: 'A few emails after you make an account to help you get going. They stop on their own.' },
 };
 
 // One line under each list a reader can add from this page.

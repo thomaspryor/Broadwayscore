@@ -21,7 +21,7 @@ const state = (o = {}) => prefs.buildState({ contact: contact(o.contact), topics
 test('state: Broadway reader sees Broadway + show updates, can add West End and Profitability', () => {
   const s = state();
   const keys = s.lists.map((l) => `${l.key}:${l.member ? 'member' : 'joinable'}`);
-  assert.deepEqual(keys, ['broadway:member', 'west-end:joinable', 'money:joinable', 'shows:member']);
+  assert.deepEqual(keys, ['broadway:member', 'west-end:joinable', 'money:joinable', 'shows:member', 'account:member']);
   assert.deepEqual(s.lists[0].topics, [{ key: 'bw_weekly', on: true }, { key: 'bw_opening', on: true }]);
   assert.equal(prefs.buildState({ contact: null }).exists, false);
 });
@@ -39,7 +39,7 @@ test('set_topic: one switch changes one email type only', () => {
 
 test('sunday_only: weekly on, everything else the reader gets off', () => {
   const p = prefs.planChange(state({ segs: [SEG.broadway, SEG.money] }), { type: 'sunday_only' });
-  assert.deepEqual(p.topics, { bw_weekly: true, bw_opening: false, money: false, show_updates: false });
+  assert.deepEqual(p.topics, { bw_weekly: true, bw_opening: false, money: false, show_updates: false, getting_started: false });
   assert.equal(p.money, 'stamp');
 });
 
@@ -47,21 +47,21 @@ test('unsubscribed reader turning one thing on gets ONLY that thing back', () =>
   const s = state({ contact: { unsubscribed: true } });
   const p = prefs.planChange(s, { type: 'set_topic', topic: 'bw_weekly', on: true });
   assert.equal(p.unsubscribed, false);
-  assert.deepEqual(p.topics, { bw_weekly: true, bw_opening: false, show_updates: false });
-  assert.deepEqual(prefs.planChange(s, { type: 'keep_roundup' }).topics, { bw_weekly: true, bw_opening: false, show_updates: false });
+  assert.deepEqual(p.topics, { bw_weekly: true, bw_opening: false, show_updates: false, getting_started: false });
+  assert.deepEqual(prefs.planChange(s, { type: 'keep_roundup' }).topics, { bw_weekly: true, bw_opening: false, show_updates: false, getting_started: false });
 });
 
 test('pause: everything off, remembers what was on, resumes to exactly that', () => {
   const now = Date.parse('2026-12-14T15:00:00Z');
   const s = state({ topics: optOut('bw_opening') });
   const p = prefs.planChange(s, { type: 'pause' }, now);
-  assert.deepEqual(p.topics, { bw_weekly: false, bw_opening: false, show_updates: false });
+  assert.deepEqual(p.topics, { bw_weekly: false, bw_opening: false, show_updates: false, getting_started: false });
   assert.equal(p.properties.paused_until, '2027-01-13');
-  assert.equal(p.properties.paused_topics, 'bw_weekly,show_updates');
+  assert.equal(p.properties.paused_topics, 'bw_weekly,show_updates,getting_started,off:bw_opening,~2');
   assert.equal(p.pausedSegment, 'add');
-  const paused = state({ contact: { properties: { paused_until: '2027-01-13' } }, topics: optOut('bw_weekly', 'bw_opening', 'show_updates') });
-  const r = prefs.planResume(paused, 'bw_weekly,show_updates');
-  assert.deepEqual(r.topics, { bw_weekly: true, bw_opening: false, show_updates: true });
+  const paused = state({ contact: { properties: { paused_until: '2027-01-13' } }, topics: optOut('bw_weekly', 'bw_opening', 'show_updates', 'getting_started') });
+  const r = prefs.planResume(paused, 'bw_weekly,show_updates,getting_started,off:bw_opening,~2');
+  assert.deepEqual(r.topics, { bw_weekly: true, bw_opening: false, show_updates: true, getting_started: true });
   assert.equal(r.pausedSegment, 'remove');
   assert.ok(prefs.pauseIsDue('2027-01-13', Date.parse('2027-01-13T12:00:00Z')));
   assert.ok(!prefs.pauseIsDue('2027-01-13', now));
@@ -151,14 +151,14 @@ test('client sends the topics PATCH as an array', async () => {
 
 test('ending a pause by making a choice brings back what was on, then applies the choice', () => {
   const paused = state({
-    contact: { properties: asResend({ paused_until: '2027-01-13', paused_topics: 'bw_weekly,show_updates' }) },
-    topics: optOut('bw_weekly', 'bw_opening', 'show_updates'),
+    contact: { properties: asResend({ paused_until: '2027-01-13', paused_topics: 'bw_weekly,show_updates,getting_started' }) },
+    topics: optOut('bw_weekly', 'bw_opening', 'show_updates', 'getting_started'),
   });
   const p = prefs.planChange(paused, { type: 'set_topic', topic: 'bw_opening', on: true });
-  assert.deepEqual(p.topics, { bw_weekly: true, bw_opening: true, show_updates: true });
+  assert.deepEqual(p.topics, { bw_weekly: true, bw_opening: true, show_updates: true, getting_started: true });
   assert.equal(p.pausedSegment, 'remove');
   const r = prefs.planChange(paused, { type: 'resume' });
-  assert.deepEqual(r.topics, { bw_weekly: true, bw_opening: false, show_updates: true }, 'resume uses the stored list, not the request');
+  assert.deepEqual(r.topics, { bw_weekly: true, bw_opening: false, show_updates: true, getting_started: true }, 'resume uses the stored list, not the request');
 });
 
 test('stateAfter: the page shows the plan just applied, without re-reading Resend', () => {
@@ -185,10 +185,10 @@ test('resume when not paused changes nothing (stale tab after the daily job resu
 
 test('pause with everything already off resumes to everything off', () => {
   const now = Date.parse('2026-12-14T12:00:00Z');
-  const allOff = state({ topics: optOut('bw_weekly', 'bw_opening', 'show_updates') });
+  const allOff = state({ topics: optOut('bw_weekly', 'bw_opening', 'show_updates', 'getting_started') });
   const p = prefs.planChange(allOff, { type: 'pause' }, now);
   assert.ok(p.properties.paused_topics, 'stores a non-empty marker');
-  const paused = state({ contact: { properties: asResend({ paused_until: '2027-01-13', paused_topics: p.properties.paused_topics }) }, topics: optOut('bw_weekly', 'bw_opening', 'show_updates') });
+  const paused = state({ contact: { properties: asResend({ paused_until: '2027-01-13', paused_topics: p.properties.paused_topics }) }, topics: optOut('bw_weekly', 'bw_opening', 'show_updates', 'getting_started') });
   const r = prefs.planChange(paused, { type: 'resume' });
   assert.ok(Object.values(r.topics).every((v) => v === false), JSON.stringify(r.topics));
 });
@@ -205,4 +205,57 @@ test('a write that 404s throws; a read that 404s means absent', async () => {
   assert.equal(await c.req('GET', '/contacts/x'), null);
   await assert.rejects(() => c.req('PATCH', '/contacts/x', {}));
   await assert.rejects(() => c.req('POST', '/contacts/x/segments/y'));
+});
+
+// BRO-9316 review: a pause must defer the getting-started emails, never end them.
+test('pause then resume brings Getting started back on', () => {
+  const st = state({});
+  const pause = prefs.planChange(st, { type: 'pause' }, Date.parse('2026-12-14'));
+  assert.equal(pause.topics.getting_started, false, 'a pause holds every email, this one too');
+  assert.match(pause.properties.paused_topics, /~2$/, 'stored in the marked form');
+  const paused = prefs.stateAfter(st, pause);
+  const back = prefs.planResume(paused, paused.pausedTopics);
+  assert.equal(back.topics.getting_started, true);
+});
+
+test('resume leaves alone a type the pause never touched', () => {
+  const st = state({});
+  // Old-form pause, stored before getting_started existed: only the on list.
+  const legacy = prefs.planResume(st, 'bw_weekly,bw_opening');
+  assert.equal(legacy.topics.bw_weekly, true);
+  assert.equal(legacy.topics.fantasy === undefined || legacy.topics.fantasy === false, true);
+  assert.ok(!('getting_started' in legacy.topics), 'a type added after an old pause is not switched off by resume');
+  // New form: a type in neither list was added after the pause.
+  const later = prefs.planResume(st, 'bw_weekly,off:bw_opening,~2');
+  assert.equal(later.topics.bw_weekly, true);
+  assert.equal(later.topics.bw_opening, false);
+  assert.ok(!('getting_started' in later.topics));
+  // Everything off at pause time stays off.
+  const none = prefs.planResume(st, '-,off:bw_weekly,off:bw_opening,off:getting_started,~2');
+  assert.equal(none.topics.bw_weekly, false);
+  assert.equal(none.topics.getting_started, false);
+});
+
+// BRO-9316 review round 3 (Codex): the old reader splits on commas and turns
+// on exactly the names it finds. A snapshot written now must still resume
+// right under that reader if this code is rolled back.
+test('a pause snapshot resumes correctly under the old reader too', () => {
+  const s = state({ topics: optOut('bw_opening') });
+  const stored = prefs.planChange(s, { type: 'pause' }, Date.parse('2026-12-14')).properties.paused_topics;
+  const oldReader = (list, member) => Object.fromEntries(member.map((k) => [k, list.split(',').includes(k)]));
+  assert.deepEqual(oldReader(stored, ['bw_weekly', 'bw_opening', 'show_updates', 'getting_started']),
+    { bw_weekly: true, bw_opening: false, show_updates: true, getting_started: true });
+  const allOff = prefs.planChange(state({ topics: optOut('bw_weekly', 'bw_opening', 'show_updates', 'getting_started') }), { type: 'pause' }, Date.parse('2026-12-14')).properties.paused_topics;
+  assert.ok(!Object.values(oldReader(allOff, ['bw_weekly', 'bw_opening', 'show_updates', 'getting_started'])).some(Boolean), 'nothing comes back on');
+});
+
+test('extending an old-form pause keeps Getting started from staying off', () => {
+  // Paused before getting_started existed (old on-only snapshot); the type is on.
+  const st = state({ contact: { properties: { paused_until: '2026-12-20', paused_topics: 'bw_weekly' } }, topics: optOut('bw_weekly', 'bw_opening', 'show_updates') });
+  const ext = prefs.planChange(st, { type: 'pause' }, Date.parse('2026-12-14'));
+  assert.equal(ext.topics.getting_started, false, 'the extension holds it too');
+  const back = prefs.planResume(prefs.stateAfter(st, ext), ext.properties.paused_topics);
+  assert.equal(back.topics.getting_started, true, 'and resume brings it back');
+  assert.equal(back.topics.bw_weekly, true);
+  assert.equal(back.topics.bw_opening, false);
 });
