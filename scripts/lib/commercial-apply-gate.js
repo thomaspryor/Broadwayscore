@@ -65,7 +65,14 @@ function figuresGapFill(row, existing) {
   const has = v => v !== null && v !== undefined && v !== '';
   const out = {};
   for (const [f, src] of GAP_FIGURES) {
-    if (has(row[f]) && !has(existing[f])) { out[f] = row[f]; if (has(row[src])) out[src] = row[src]; }
+    // "Missing" means what the gap research targets mean (missingFigureTargets): not a finite number, so a sentinel
+    // string such as "unknown" is filled too instead of being researched again and again.
+    if (!has(row[f]) || Number.isFinite(existing[f])) continue;
+    out[f] = row[f];
+    if (has(row[src])) out[src] = row[src];
+    // The row's own estimate flag and cost method travel with the figure, so an estimate is never published as reported.
+    if (row.isEstimate && row.isEstimate[f] !== undefined) out.isEstimate = { ...out.isEstimate, [f]: row.isEstimate[f] };
+    if (f === 'weeklyRunningCost' && has(row.costMethodology)) out.costMethodology = row.costMethodology;
   }
   if (!Object.keys(out).length) return null;
   for (const k of ['sources', 'confidence', 'researchedAt', 'lastResearchedAt', 'researchAttempts', '_selfReferenced']) if (row[k] !== undefined) out[k] = row[k];

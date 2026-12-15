@@ -147,6 +147,9 @@ test('BRO-9171: a show named with --shows is researched even when this batch alr
   // ...but past the cooldown, or with no recorded time, a named show runs.
   assert.equal(skipCompletedThisBatch('the-heart', progress, { named: true, nowMs: now + NAMED_RERUN_COOLDOWN_MS }), false);
   assert.equal(skipCompletedThisBatch('legacy', progress, { named: true, nowMs: now }), false);
+  // --force runs a named show even right after it finished; it does not lift the checkpoint for unnamed shows.
+  assert.equal(skipCompletedThisBatch('the-heart', progress, { named: true, force: true, nowMs: now }), false);
+  assert.equal(skipCompletedThisBatch('the-heart', progress, { force: true, nowMs: now }), true);
   // A repeat completion is recorded once, with its new time.
   markCompletedThisBatch(progress, 'the-heart', '2026-12-15T12:05:00Z');
   markCompletedThisBatch(progress, 'new-show', '2026-12-15T12:06:00Z');
@@ -156,7 +159,7 @@ test('BRO-9171: a show named with --shows is researched even when this batch alr
   // The script uses these (not a bare includes()) and keeps completedAt when it saves progress.
   const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /progress\.completed\.push\(/);
-  assert.match(src, /skipCompletedThisBatch\(slug, progress, \{ named: namedSlugSet\.has\(slug\) \}\)/);
+  assert.match(src, /skipCompletedThisBatch\(slug, progress, \{ named: namedSlugSet\.has\(slug\), force: FORCE \}\)/);
   assert.match(src, /completedAt: progress\.completedAt \|\| \{\}/);
   // Scheduled runs never name shows, so their resume checkpoint is unchanged.
   const wf = fs.readFileSync(new URL('../../.github/workflows/deep-research-commercial.yml', import.meta.url), 'utf8');

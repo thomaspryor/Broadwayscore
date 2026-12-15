@@ -766,7 +766,7 @@ async function main() {
       const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
       const anchor = p.startedAt || p.lastRunAt;
       if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(p.completed)) {
-        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !skipCompletedThisBatch(s, p, { named: namedSlugSet.has(s) }));
+        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !skipCompletedThisBatch(s, p, { named: namedSlugSet.has(s), force: FORCE }));
       }
     } catch (e) { /* no progress file: nothing done this batch */ }
   }
@@ -846,8 +846,8 @@ async function main() {
     flushCostLog(); // also catches the previous show's rows when it left the loop body early with `continue`
     // Skip if already completed in this batch. A show named with --shows is researched anyway (BRO-9171: The Heart
     // was skipped on a deliberate re-run), unless it finished in the last two hours: re-dispatching the same list
-    // after a timeout does not pay again for the shows that already finished (skipCompletedThisBatch).
-    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && skipCompletedThisBatch(slug, progress, { named: namedSlugSet.has(slug) })) {
+    // after a timeout does not pay again for the shows that already finished (skipCompletedThisBatch; --force overrides).
+    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && skipCompletedThisBatch(slug, progress, { named: namedSlugSet.has(slug), force: FORCE })) {
       console.log(`  ${slug} — already completed this batch`);
       continue;
     }

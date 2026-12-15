@@ -373,9 +373,10 @@ async function main() {
     // A labelled record still takes a figure it lacks (gate.figuresGapFill); the label and everything else stay.
     const gapFill = existing && existing.designation && existing.designation !== 'TBD' && !SINGLE_SHOW && !isClaimAutoApply
       && existing.humanReviewedDesignation !== true && VERIFIED_ONLY ? gate.figuresGapFill(row, existing) : null;
-    // A gap-fill row that is held or fails validation can never apply either: archive it like any row onto a
-    // labelled record, instead of re-checking its pages every run and raising a card nobody can act on. Recorded on a
-    // dry run too (the archive write below is skipped then), so a dry run reports it.
+    // A gap-fill row that is held or fails validation because of the row itself can never apply: archive it like any
+    // row onto a labelled record, instead of re-checking its pages every run. When the record alone is the problem,
+    // the row stays pending for a person (the defect is the record's, and archiving would lose the found figure).
+    // Recorded on a dry run too (the archive write below is skipped then), so a dry run reports it.
     const archiveGapFill = (why) => {
       rejectedIds.set(showId, { reason: `the record already carries the designation "${existing.designation}" and the missing figure could not be added (${why})`, archivedReason: 'record-already-designated', prefix: 'superseded' });
     };
@@ -403,7 +404,8 @@ async function main() {
     const keyShowRecord = keyShow && keyShow.slug === commercialKey ? keyShow : undefined;
     const publicRecordOptions = { ownerApproved: Boolean(RELEASE_HELD && row.ownerApproved === true) };
     const heldBeforeFetch = sanitizeForPublicRecord(gate.buildCommercialEntry(row, existing, { isClaimAutoApply, mergeExisting, normalizeSources }), keyShowRecord, publicRecordOptions).holdReason;
-    if (heldBeforeFetch && gapFill) {
+    const recordAloneHeld = () => Boolean(existing && sanitizeForPublicRecord(existing, keyShowRecord, publicRecordOptions).holdReason);
+    if (heldBeforeFetch && gapFill && !recordAloneHeld()) {
       console.log(`  🛑 "${showId}" — missing figure not added: ${heldBeforeFetch}; archived`);
       archiveGapFill(`held before checking: ${heldBeforeFetch}`);
       skipped++;
@@ -476,7 +478,7 @@ async function main() {
       keyShowRecord,
       publicRecordOptions,
     );
-    if (holdReason && gapFill) {
+    if (holdReason && gapFill && !recordAloneHeld()) {
       console.log(`  🛑 "${showId}" — missing figure not added: ${holdReason}; archived`);
       archiveGapFill(`held after checking: ${holdReason}`);
       skipped++;
@@ -507,7 +509,7 @@ async function main() {
       // BRO-8137: a row that only asserts a designation, with no figure and no recoupment to back it, can never apply.
       // Only when the existing record is clean on its own: otherwise the defect is the record's, and a person must see it.
       const recordAloneErrors = existing ? commercialRecordErrors(commercialKey, existing, { showRecord: keyShowRecord, allRecords: commercial.shows }) : [];
-      if (gapFill) {
+      if (gapFill && recordAloneErrors.length === 0) {
         archiveGapFill(`record validation: ${rowErrors[0]}`);
       } else if (gate.carriesNoFigures(row) && recordAloneErrors.length === 0) {
         if (VERIFIED_ONLY && !DRY_RUN) rejectedIds.set(showId, { reason: `the row cites no figures and fails record validation (${rowErrors[0]})`, archivedReason: 'no-new-figures', prefix: 'superseded' });

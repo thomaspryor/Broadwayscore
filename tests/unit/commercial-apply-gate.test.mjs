@@ -548,13 +548,13 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.equal(verifiedOutcome(fill, { weeklyRunningCost: true }).action, 'reject');
   });
 
-  it('CLI: a held gap-fill row onto a labelled record is archived, not left pending to be re-checked every day', () => {
+  it('CLI: a gap-fill row held by the record itself stays pending for a person; the found figure is not thrown away', () => {
     const dir = fs.mkdtempSync(path.resolve('tests/.bro9171-'));
     try {
       fs.writeFileSync(path.join(dir, 'pending.json'), JSON.stringify({ shows: {
         held: { capitalization: 3800000, capitalizationSource: 'https://news.example/cap', confidence: 'medium', sources: ['https://news.example/cap'] },
       } }));
-      // The record's own notes carry a plausibility warning, so the merged entry is held before any page is fetched.
+      // The record's own notes carry a plausibility warning, so it is held whatever the row says.
       fs.writeFileSync(path.join(dir, 'commercial.json'), JSON.stringify({ shows: {
         held: { designation: 'Flop', designationBasis: 'model-estimate', recouped: false, capitalization: null, notes: 'PLAUSIBILITY WARNING: weekly cost looks high' },
       } }));
@@ -562,11 +562,33 @@ describe('backfill hold helpers (BRO-4990)', () => {
       const out = execFileSync(process.execPath, ['scripts/apply-commercial-pending.js', '--dry-run', '--all', '--verified-only',
         `--pending-file=${dir}/pending.json`, `--commercial-file=${dir}/commercial.json`, `--shows-file=${dir}/shows.json`], { encoding: 'utf8' });
       assert.match(out, /adding only the missing capitalization/);
-      assert.match(out, /"held" — missing figure not added: model figures failed the plausibility check/);
-      assert.match(out, /Would archive "held" \(record-already-designated\): [^\n]*held before checking/);
-      assert.doesNotMatch(out, /"held" — left pending for review/);
+      assert.match(out, /"held" — left pending for review: model figures failed the plausibility check/);
+      assert.doesNotMatch(out, /Would archive "held"/);
       assert.match(out, /would apply 0, skip 1/);
     } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
+  });
+
+  it('BRO-9171: a gap-fill row is archived only when the row, not the record, is what fails', () => {
+    const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
+    assert.match(src, /if \(heldBeforeFetch && gapFill && !recordAloneHeld\(\)\) \{/);
+    assert.match(src, /if \(holdReason && gapFill && !recordAloneHeld\(\)\) \{/);
+    assert.match(src, /if \(gapFill && recordAloneErrors\.length === 0\) \{\s*archiveGapFill/);
+  });
+
+  it('BRO-9171: the gap-fill row carries the estimate flag and cost method, and fills a sentinel string', () => {
+    const fill = gate.figuresGapFill(
+      { weeklyRunningCost: 650000, weeklyRunningCostSource: 'Estimate: comparable plays', isEstimate: { weeklyRunningCost: true, capitalization: false }, costMethodology: 'industry-estimate', capitalization: 4000000 },
+      { designation: 'Flop', capitalization: 'unknown', weeklyRunningCost: null });
+    assert.equal(fill.capitalization, 4000000, 'a sentinel string is missing, as the gap research targets define it');
+    assert.equal(fill.weeklyRunningCost, 650000);
+    assert.deepEqual(fill.isEstimate, { weeklyRunningCost: true, capitalization: false });
+    assert.equal(fill.costMethodology, 'industry-estimate');
+    // A real number on the record is never replaced.
+    assert.equal(gate.figuresGapFill({ capitalization: 1 }, { capitalization: 0 }), null);
+    // Through the builder, an estimate the page repeats is still printed as an estimate.
+    const built = gate.buildCommercialEntry(gate.figuresGapFill({ capitalization: 4000000, capitalizationSource: 'https://news.example/c', isEstimate: { capitalization: true } }, { designation: 'Flop', capitalization: null }),
+      { designation: 'Flop', capitalization: null }, { mergeExisting: true, figureEvidence: { capitalization: { found: true, quote: '$4 million', source: { url: 'https://news.example/c' } } } });
+    assert.equal(built.isEstimate.capitalization, true);
   });
 
   it('a noData attempt record is never appliable', () => {
