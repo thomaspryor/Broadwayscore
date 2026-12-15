@@ -25,6 +25,11 @@ commission?
   50/50, not from when the code shipped.
 - **Client**: `src/components/ads/AdSlot.tsx` via `usePostHogFlag(ADS_FLAG)`;
   decision in `decideAdRender()` (`src/lib/ads.ts`)
+- **Exposure timing (deliberate)**: the flag is read, and the exposure logged,
+  when an eligible show page loads, before the reader scrolls. The metrics are
+  per pageview, so every eligible pageview belongs in an arm. Do not move the
+  read behind the scroll gate mid-test (BRO-9347 audit; guarded in
+  `tests/unit/ads-decision.test.ts`).
 - **Registry entry**: `scripts/lib/flag-registry.js` (`REGISTERED_FLAGS`)
 - **Who never sees ads, whatever the flag says**: signed-in members, visitors
   while auth is still loading, the UK/EEA/CH (`bwsc_ad_region` cookie from

@@ -21,10 +21,13 @@ export default function FooterSignupBand() {
   const { loading, isAuthenticated } = useAuth();
   const marketId = useCurrentMarket();
   const market = marketId === 'west-end' || marketId === 'off-west-end' ? 'west-end' : 'broadway';
-  const [subscribed, setSubscribed] = useState(false);
+  // null until storage is read; scoped to the market it was read for, so a
+  // client-side move between markets is unknown until re-read (BRO-9347).
+  const [read, setRead] = useState<{ market: string; subscribed: boolean } | null>(null);
+  const subscribed = read && read.market === market ? read.subscribed : null;
 
   useEffect(() => {
-    const recheck = () => setSubscribed(isFormspreeSubscribed(market));
+    const recheck = () => setRead({ market, subscribed: isFormspreeSubscribed(market) });
     recheck();
     window.addEventListener('bsc_subscribed', recheck);
     return () => window.removeEventListener('bsc_subscribed', recheck);
@@ -56,7 +59,12 @@ export default function FooterSignupBand() {
               : 'max-w-md mx-auto'
           }
         >
-          {layout.boxes.includes('email') && <FooterEmailCapture />}
+          {layout.boxes.includes('email') && (
+            // One stable wrapper, so the form is not remounted when pending ends.
+            <div className={layout.pending ? 'invisible' : undefined} aria-hidden={layout.pending || undefined}>
+              <FooterEmailCapture />
+            </div>
+          )}
           {layout.boxes.includes('account') && <FooterAccountBox />}
         </div>
       )}
