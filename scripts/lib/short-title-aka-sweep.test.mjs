@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
+// The matchers read shows.json (press-name registry): point them at an empty fixture so no live row decides a result.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { shortTitleAkaGaps, fixPlanCommand, decideShortTitleAkaAlert, CONDITION_KEY } = require('./short-title-aka-sweep.js');
 
 const now = Date.parse('2026-12-15T12:00:00Z');
