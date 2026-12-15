@@ -491,8 +491,8 @@
           "title": "Death Becomes Her",
           "slug": "death-becomes-her",
           "rank": 9,
-          "value": 81.2,
-          "displayValue": "81.2",
+          "value": 80.6,
+          "displayValue": "80.6",
           "season": "2024-2025",
           "venue": "Lunt-Fontanne Theatre",
           "type": "musical",
@@ -514,7 +514,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/just-in-time-2025/thumbnail.webp",
           "openingDate": "2025-04-26",
-          "closingDate": null,
+          "closingDate": "2027-01-10",
           "status": "open",
           "isRevival": false
         }
@@ -1337,8 +1337,8 @@
           "title": "Harry Potter and the Cursed Child",
           "slug": "harry-potter",
           "rank": 6,
-          "value": 84.3,
-          "displayValue": "84.3",
+          "value": 84.5,
+          "displayValue": "84.5",
           "season": "2017-2018",
           "venue": "Lyric Theatre",
           "type": "play",
@@ -3375,8 +3375,8 @@
           "title": "Chicago",
           "slug": "chicago",
           "rank": 1,
-          "value": 85.9,
-          "displayValue": "85.9",
+          "value": 87.1,
+          "displayValue": "87.1",
           "season": "1996-1997",
           "venue": "Ambassador Theatre",
           "type": "musical",
@@ -3777,10 +3777,26 @@
           "isRevival": false
         },
         {
+          "showId": "chicago-1996",
+          "title": "Chicago",
+          "slug": "chicago",
+          "rank": 22,
+          "value": 87.1,
+          "displayValue": "87.1",
+          "season": "1996-1997",
+          "venue": "Ambassador Theatre",
+          "type": "musical",
+          "thumbnail": "/images/shows/chicago-1996/thumbnail.webp",
+          "openingDate": "1996-11-14",
+          "closingDate": null,
+          "status": "open",
+          "isRevival": true
+        },
+        {
           "showId": "springsteen-on-broadway-2021",
           "title": "Springsteen on Broadway",
           "slug": "springsteen-on-broadway-2021",
-          "rank": 22,
+          "rank": 23,
           "value": 87,
           "displayValue": "87.0",
           "season": "2020-2021",
@@ -3796,7 +3812,7 @@
           "showId": "the-importance-of-being-earnest-2011",
           "title": "The Importance of Being Earnest",
           "slug": "the-importance-of-being-earnest-2011",
-          "rank": 23,
+          "rank": 24,
           "value": 87,
           "displayValue": "87.0",
           "season": "2010-2011",
@@ -3812,7 +3828,7 @@
           "showId": "cats-the-jellicle-ball-2026",
           "title": "CATS: The Jellicle Ball",
           "slug": "cats-the-jellicle-ball",
-          "rank": 24,
+          "rank": 25,
           "value": 86.9,
           "displayValue": "86.9",
           "season": "2025-2026",
@@ -3821,22 +3837,6 @@
           "thumbnail": "/images/shows/cats-the-jellicle-ball-2026/thumbnail.webp",
           "openingDate": "2026-04-07",
           "closingDate": "2026-08-08",
-          "status": "closed",
-          "isRevival": true
-        },
-        {
-          "showId": "she-loves-me-2016",
-          "title": "She Loves Me",
-          "slug": "she-loves-me-2016",
-          "rank": 25,
-          "value": 86.9,
-          "displayValue": "86.9",
-          "season": "2015-2016",
-          "venue": "Studio 54",
-          "type": "musical",
-          "thumbnail": "/images/shows/she-loves-me-2016/thumbnail.jpg",
-          "openingDate": "2016-03-17",
-          "closingDate": "2016-07-10",
           "status": "closed",
           "isRevival": true
         }
@@ -5497,10 +5497,26 @@
           "isRevival": false
         },
         {
+          "showId": "harry-potter-and-the-cursed-child-both-parts-west-end-2021",
+          "title": "Harry Potter And The Cursed Child: Both Parts",
+          "slug": "harry-potter-and-the-cursed-child-both-parts-west-end",
+          "rank": 4,
+          "value": 87,
+          "displayValue": "87.0",
+          "season": "2016-2017",
+          "venue": "Palace Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/harry-potter-and-the-cursed-child-both-parts-west-end-2021/thumbnail.webp",
+          "openingDate": "2016-07-25",
+          "closingDate": "2026-09-20",
+          "status": "closed",
+          "isRevival": false
+        },
+        {
           "showId": "angels-in-america-west-end-2017",
           "title": "Angels in America",
           "slug": "angels-in-america-west-end-2017",
-          "rank": 4,
+          "rank": 5,
           "value": 86.8,
           "displayValue": "86.8",
           "season": "2016-2017",
@@ -5516,7 +5532,7 @@
           "showId": "half-a-sixpence-west-end-2016",
           "title": "Half a Sixpence",
           "slug": "half-a-sixpence-west-end-2016",
-          "rank": 5,
+          "rank": 6,
           "value": 86,
           "displayValue": "86.0",
           "season": "2016-2017",
@@ -5525,22 +5541,6 @@
           "thumbnail": "/images/shows/half-a-sixpence-west-end-2016/thumbnail.jpg",
           "openingDate": "2016-11-19",
           "closingDate": "2017-09-02",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
-          "showId": "harry-potter-and-the-cursed-child-both-parts-west-end-2021",
-          "title": "Harry Potter And The Cursed Child: Both Parts",
-          "slug": "harry-potter-and-the-cursed-child-both-parts-west-end",
-          "rank": 6,
-          "value": 85.7,
-          "displayValue": "85.7",
-          "season": "2016-2017",
-          "venue": "Palace Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/harry-potter-and-the-cursed-child-both-parts-west-end-2021/thumbnail.webp",
-          "openingDate": "2016-07-25",
-          "closingDate": "2026-09-20",
           "status": "closed",
           "isRevival": false
         },
@@ -7161,8 +7161,8 @@
           "title": "A View from the Bridge",
           "slug": "a-view-from-the-bridge-off-broadway",
           "rank": 8,
-          "value": 85.5,
-          "displayValue": "85.5",
+          "value": 85.7,
+          "displayValue": "85.7",
           "season": "2026-2027",
           "venue": "La MaMa Experimental Theatre Club",
           "type": "play",
@@ -10434,7 +10434,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/just-in-time-2025/thumbnail.webp",
           "openingDate": "2025-04-26",
-          "closingDate": null,
+          "closingDate": "2027-01-10",
           "status": "open",
           "isRevival": false
         },
@@ -15080,7 +15080,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026/thumbnail.webp",
           "openingDate": "2026-05-26",
-          "closingDate": "2027-01-17",
+          "closingDate": "2027-03-14",
           "status": "open",
           "isRevival": false
         },
@@ -16154,7 +16154,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026/thumbnail.webp",
           "openingDate": "2026-05-26",
-          "closingDate": "2027-01-17",
+          "closingDate": "2027-03-14",
           "status": "open",
           "isRevival": false
         },
@@ -16223,26 +16223,10 @@
           "isRevival": true
         },
         {
-          "showId": "hole-off-broadway-2026",
-          "title": "HOLE!",
-          "slug": "hole-off-broadway",
-          "rank": 23,
-          "value": 90.6,
-          "displayValue": "90.6",
-          "season": "2026-2027",
-          "venue": "Playwrights Horizons",
-          "type": "musical",
-          "thumbnail": "/images/shows/hole-off-broadway-2026/thumbnail.jpg",
-          "openingDate": "2026-12-08",
-          "closingDate": "2027-01-10",
-          "status": "open",
-          "isRevival": false
-        },
-        {
           "showId": "im-assuming-you-know-david-greenspan-off-broadway-2025",
           "title": "I'm Assuming You Know David Greenspan",
           "slug": "im-assuming-you-know-david-greenspan-off-broadway-2025",
-          "rank": 24,
+          "rank": 23,
           "value": 90.09,
           "displayValue": "90.09",
           "season": "2024-2025",
@@ -16258,7 +16242,7 @@
           "showId": "vanya-off-broadway-2025",
           "title": "Vanya",
           "slug": "vanya",
-          "rank": 25,
+          "rank": 24,
           "value": 90.08,
           "displayValue": "90.08",
           "season": "2024-2025",
@@ -16268,6 +16252,22 @@
           "openingDate": "2025-03-18",
           "closingDate": "2025-05-11",
           "status": "closed",
+          "isRevival": false
+        },
+        {
+          "showId": "hole-off-broadway-2026",
+          "title": "HOLE!",
+          "slug": "hole-off-broadway",
+          "rank": 25,
+          "value": 90.07,
+          "displayValue": "90.07",
+          "season": "2026-2027",
+          "venue": "Playwrights Horizons",
+          "type": "musical",
+          "thumbnail": "/images/shows/hole-off-broadway-2026/thumbnail.jpg",
+          "openingDate": "2026-12-08",
+          "closingDate": "2027-01-10",
+          "status": "open",
           "isRevival": false
         }
       ]
@@ -20086,7 +20086,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/just-in-time-2025/thumbnail.webp",
           "openingDate": "2025-04-26",
-          "closingDate": null,
+          "closingDate": "2027-01-10",
           "status": "open",
           "isRevival": false
         }
@@ -27880,7 +27880,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/just-in-time-2025/thumbnail.webp",
           "openingDate": "2025-04-26",
-          "closingDate": null,
+          "closingDate": "2027-01-10",
           "status": "open",
           "isRevival": false
         },
@@ -31334,7 +31334,7 @@
           "type": "musical",
           "thumbnail": "/images/shows/just-in-time-2025/thumbnail.webp",
           "openingDate": "2025-04-26",
-          "closingDate": null,
+          "closingDate": "2027-01-10",
           "status": "open",
           "isRevival": false
         },
@@ -31876,7 +31876,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 24
+        "rank": 25
       },
       {
         "listType": "audience-gold",
@@ -32571,7 +32571,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 22
+        "rank": 23
       },
       {
         "listType": "audience-gold",
@@ -33209,11 +33209,6 @@
         "listType": "critical-gold",
         "season": "2015-2016",
         "rank": 2
-      },
-      {
-        "listType": "critical-gold",
-        "season": "all-time",
-        "rank": 25
       },
       {
         "listType": "audience-gold",
@@ -33948,7 +33943,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 23
+        "rank": 24
       },
       {
         "listType": "audience-gold",
@@ -34767,6 +34762,11 @@
         "listType": "critical-gold",
         "season": "1996-1997",
         "rank": 1
+      },
+      {
+        "listType": "critical-gold",
+        "season": "all-time",
+        "rank": 22
       },
       {
         "listType": "audience-gold",
@@ -35934,26 +35934,26 @@
         "rank": 3
       }
     ],
-    "angels-in-america-west-end-2017": [
+    "harry-potter-and-the-cursed-child-both-parts-west-end-2021": [
       {
         "listType": "critical-gold-west-end",
         "season": "2016-2017",
         "rank": 4
-      }
-    ],
-    "half-a-sixpence-west-end-2016": [
-      {
-        "listType": "critical-gold-west-end",
-        "season": "2016-2017",
-        "rank": 5
       },
       {
         "listType": "audience-gold-west-end",
         "season": "2016-2017",
-        "rank": 4
+        "rank": 1
       }
     ],
-    "harry-potter-and-the-cursed-child-both-parts-west-end-2021": [
+    "angels-in-america-west-end-2017": [
+      {
+        "listType": "critical-gold-west-end",
+        "season": "2016-2017",
+        "rank": 5
+      }
+    ],
+    "half-a-sixpence-west-end-2016": [
       {
         "listType": "critical-gold-west-end",
         "season": "2016-2017",
@@ -35962,7 +35962,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "2016-2017",
-        "rank": 1
+        "rank": 4
       }
     ],
     "no-mans-land-west-end-2016": [
@@ -36833,7 +36833,7 @@
       {
         "listType": "audience-gold-off-broadway",
         "season": "all-time",
-        "rank": 24
+        "rank": 23
       }
     ],
     "beckett-briefs-off-broadway-2025": [
@@ -36857,7 +36857,7 @@
       {
         "listType": "audience-gold-off-broadway",
         "season": "all-time",
-        "rank": 25
+        "rank": 24
       }
     ],
     "becoming-eve-off-broadway-2025": [
@@ -40132,7 +40132,7 @@
       {
         "listType": "audience-gold-off-broadway",
         "season": "all-time",
-        "rank": 23
+        "rank": 25
       }
     ],
     "a-christmas-carol-west-end-2026": [
