@@ -60936,7 +60936,8 @@
       "linearIdentifier": "BRO-9407",
       "silentRefires": 2,
       "absentRunIds": [
-        "49623173522"
+        "49619250523",
+        "49623613730"
       ]
     },
     "opening-night-fulltext-mentions-show:one-day-the-musical-west-end-2026": {
@@ -61010,14 +61011,21 @@
       "status": "open",
       "disposition": "auto",
       "title": "main test.yml red: Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) — \"foo returns the contracted value\"",
-      "firstSeen": "2026-12-15T19:25:13.741Z",
-      "incidentOpenedAt": "2026-12-15T19:25:13.741Z",
-      "lastSeen": "2026-12-15T19:25:13.741Z",
-      "lastNotifiedAt": "2026-12-15T19:25:13.741Z",
+      "firstSeen": "2026-12-15T19:06:55.711Z",
+      "incidentOpenedAt": "2026-12-15T19:06:55.711Z",
+      "lastSeen": "2026-12-15T19:33:20.355Z",
+      "lastNotifiedAt": "2026-12-15T19:06:55.711Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9417"
+      "linearIdentifier": "BRO-9417",
+      "dispatch": {
+        "requestedAt": "2026-12-15T19:06:55.711Z",
+        "mode": "dispatch-at-filing",
+        "runId": "49619250523",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49619250523"
+      },
+      "silentRefires": 1
     },
     "land:land/bro-9415-claude-tips-review": {
       "status": "open",
