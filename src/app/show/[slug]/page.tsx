@@ -1034,14 +1034,6 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               </RedesignOn>
             )}
 
-            {/* BRO-9266: what critics loved / common gripes / where they split (open shows only). */}
-            {takes.critic && (
-              <>
-                <TakeLists view={takes.critic} showId={show.id} className="mt-3 sm:mt-4 mb-1" />
-                <div className="h-px bg-white/5 my-4" aria-hidden="true" />
-              </>
-            )}
-
             {/* Only the cards in the server markup go inline; the rest load from reviews.json (BRO-6278). */}
             <LiveReviewsList
               reviews={reviewItems.slice(0, REVIEWS_INLINE_COUNT)}
@@ -1056,6 +1048,12 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               category={getTierMarket(show)}
               showTiers={!isOpera}
             />
+
+            {/* BRO-9266: what critics loved / common gripes / where they split (open shows only).
+                At the bottom of the card, under the reviews (owner, 2026-12-15, BRO-9401). */}
+            {takes.critic && (
+              <TakeLists view={takes.critic} showId={show.id} className="mt-4 pt-4 border-t border-white/5" />
+            )}
 
             {/* Subtle in-card methodology link — explains how CriticScore is
                 computed without a verbose accordion. Links to the same

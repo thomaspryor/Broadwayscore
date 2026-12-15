@@ -15,9 +15,13 @@ export interface TakeRow {
   phrase: string;
   /** Right-hand note: word label (audience) or outlet tag (critic). */
   note?: string;
-  /** Split rows: one tag per side. */
+  /** Critic rows: every outlet that made the point, for wide screens (owner, 2026-12-15). */
+  noteFull?: string;
+  /** Split rows: one tag per side, plus the full outlet list per side. */
   pro?: string;
   con?: string;
+  proFull?: string;
+  conFull?: string;
 }
 
 export interface TakeSection {
@@ -53,12 +57,26 @@ export function shortOutlet(name: string): string {
   return SHORT[name] || name.replace(/^The /, '');
 }
 
+/** Outlets best-known first, one per display name ("NYT" and "The New York Times" are the same outlet). */
+function byProminence(outlets: string[], tierOf: (name: string) => number): string[] {
+  const rank = (o: string) => { const i = PROMINENCE.indexOf(o); return i < 0 ? 99 : i; };
+  const seen = new Set<string>();
+  return [...outlets]
+    .sort((a, b) => tierOf(a) - tierOf(b) || rank(a) - rank(b) || a.localeCompare(b))
+    .map(shortOutlet)
+    .filter(n => !seen.has(n) && !!seen.add(n));
+}
+
 /** The outlet to name on a line, then how many others made the same point. */
 export function outletTag(outlets: string[], tierOf: (name: string) => number): string {
-  if (!outlets.length) return '';
-  const rank = (o: string) => { const i = PROMINENCE.indexOf(o); return i < 0 ? 99 : i; };
-  const lead = [...outlets].sort((a, b) => tierOf(a) - tierOf(b) || rank(a) - rank(b) || a.localeCompare(b))[0];
-  return outlets.length > 1 ? `${shortOutlet(lead)} +${outlets.length - 1}` : shortOutlet(lead);
+  const list = byProminence(outlets, tierOf);
+  if (!list.length) return '';
+  return list.length > 1 ? `${list[0]} +${list.length - 1}` : list[0];
+}
+
+/** Every outlet, in the same order the short tag picks its lead from (wide screens, owner 2026-12-15). */
+export function outletList(outlets: string[], tierOf: (name: string) => number): string {
+  return byProminence(outlets, tierOf).join(', ');
 }
 
 /** Word label relative to the most-mentioned line in the same list. */
@@ -89,11 +107,11 @@ export function buildCriticView(raw: RawShowTake['critic'], tierOf: (name: strin
   const loved = byWeight(raw.loved, p => p.outlets.length).slice(0, nl);
   const gripes = byWeight(raw.gripes, p => p.outlets.length).slice(0, ng);
   const sections: TakeSection[] = [
-    { kind: 'loved', label: 'What critics loved', rows: loved.map(p => ({ mark: '+', phrase: p.phrase, note: outletTag(p.outlets, tierOf) })) },
-    { kind: 'gripes', label: 'Common gripes', rows: gripes.map(p => ({ mark: '−', phrase: p.phrase, note: outletTag(p.outlets, tierOf) })),
+    { kind: 'loved', label: 'What critics loved', rows: loved.map(p => ({ mark: '+', phrase: p.phrase, note: outletTag(p.outlets, tierOf), noteFull: outletList(p.outlets, tierOf) })) },
+    { kind: 'gripes', label: 'Common gripes', rows: gripes.map(p => ({ mark: '−', phrase: p.phrase, note: outletTag(p.outlets, tierOf), noteFull: outletList(p.outlets, tierOf) })),
       empty: `No complaint came up in more than ${raw.minSupport - 1} ${raw.minSupport - 1 === 1 ? 'review' : 'reviews'}` },
   ];
-  if (split.length) sections.push({ kind: 'split', label: 'Where critics split', rows: split.map(t => ({ mark: '±', phrase: t.topic, pro: outletTag(t.praised, tierOf), con: outletTag(t.panned, tierOf) })) });
+  if (split.length) sections.push({ kind: 'split', label: 'Where critics split', rows: split.map(t => ({ mark: '±', phrase: t.topic, pro: outletTag(t.praised, tierOf), con: outletTag(t.panned, tierOf), proFull: outletList(t.praised, tierOf), conFull: outletList(t.panned, tierOf) })) });
   return { kind: 'critic', sections };
 }
 
