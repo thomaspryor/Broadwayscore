@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-15T05:19:04.008Z",
+  "generatedAt": "2026-12-15T12:34:33.517Z",
   "night": "2026-12-14",
   "counts": {
     "total": 1,
-    "passed": 0,
+    "passed": 1,
     "failed": 0,
-    "notGraded": 1
+    "notGraded": 0
   },
   "lines": [
     {
-      "verdict": "PENDING",
-      "line": "Wild Rose: not graded yet, still being checked."
+      "verdict": "PASS",
+      "line": "Wild Rose: published by the regular pipeline; 10 of 10 reviews live by 12:00am, passed."
     }
   ],
   "scoreboard": {
-    "graded": 33,
-    "passed": 7,
-    "passedOnOwn": 4
+    "graded": 34,
+    "passed": 8,
+    "passedOnOwn": 5
   },
   "missFirstSeen": {}
 }
