@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T11:55:04.712Z",
+  "updatedAt": "2026-12-15T12:04:17.675Z",
   "shows": {
     "monument-west-end-2026": {
       "openingDate": "2026-12-09",
@@ -919,6 +919,12 @@
           "scored": true
         },
         {
+          "outletId": "telegraph",
+          "criticName": "Dominic Cavendish",
+          "url": null,
+          "scored": true
+        },
+        {
           "outletId": "times-uk",
           "criticName": "Clive Davis",
           "url": "https://www.thetimes.com/culture/theatre-dance/article/one-day-the-musical-review-tbql8nct6",
@@ -987,12 +993,32 @@
     },
     "inspecting-carol-regional-2026": {
       "openingDate": "2026-12-09",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "stage-raw",
+          "criticName": "Molly McLean",
+          "url": "https://stageraw.com/stage-raw-review-inspecting-carol/",
+          "scored": true
+        },
+        {
+          "outletId": "stagescenela",
+          "criticName": "Steven Stanley",
+          "url": "https://stagescenela.com/2026/12/inspecting-carol/",
+          "scored": true
+        }
+      ],
       "lastAlertAt": null
     },
     "a-wonderful-life-regional-2026": {
       "openingDate": "2026-12-10",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "stage-raw",
+          "criticName": "Asa Fris",
+          "url": "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+          "scored": true
+        }
+      ],
       "lastAlertAt": null
     }
   }
