@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9256-shows",
   "planId": "445f5473-9e63-440b-bcf5-e88e484bb99c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T06:15:07.029Z",
   "submitter": {
     "name": null,
@@ -469,5 +469,59 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T06:26:12.714Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ivanov-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added specky-clark-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added derangements-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added time-passes-for-ellen-brody-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added edward-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added guac-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added maedeup-weaving-shin-yun-bok-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hildegard-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added what-to-wear-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added voyage-into-infinity-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
