@@ -133,20 +133,20 @@ const windowExceptionKey = (showId, outletId, publishDate) => `${showId}|${outle
 const FIRST_RUN_LEAD_DAYS = 14;
 // Only date-based flags: a wrong-show, content-check or manual flag is not fixed by a run date.
 const isDateFlag = f => /^(Date guard|Pre-opening guard):/.test(String(f.wrongProductionNote || ''))
+  || /^(Date guard|Pre-opening guard):/.test(String(f.wrongProductionReason || ''))
   || f.wrongProductionReason === 'anticipatory_pre_opening_post';
-// The declared prior run whose window (openingDate - FIRST_RUN_LEAD_DAYS .. closingDate)
-// holds this publish date, as its openingDate; null when none does or the date is unusable.
+// The declared prior run whose review window (the rebuild's own priorRunWindow, opened
+// FIRST_RUN_LEAD_DAYS earlier) holds this publish date, as its openingDate; null when none
+// does or the date is unusable.
 function firstRunFlagHit(publishDate, priorRuns) {
   const day = String(publishDate || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Array.isArray(priorRuns)) return null;
+  const { priorRunWindow } = require('./lib/wrong-production-autoclear');
   const at = Date.parse(day);
   for (const r of priorRuns) {
-    if (!r || r.inheritReviews === false || !/^\d{4}-\d{2}-\d{2}/.test(String(r.openingDate || ''))) continue;
-    const open = Date.parse(String(r.openingDate).slice(0, 10));
-    // Same window the rebuild's isWithinPriorRun uses: +7 days of review lag after an explicit
-    // close, open + 180 days when no close is recorded.
-    const close = /^\d{4}-\d{2}-\d{2}/.test(String(r.closingDate || '')) ? Date.parse(String(r.closingDate).slice(0, 10)) + 7 * 86400000 : open + 180 * 86400000;
-    if (at >= open - FIRST_RUN_LEAD_DAYS * 86400000 && at <= close) return String(r.openingDate).slice(0, 10);
+    if (!r || r.inheritReviews === false) continue;
+    const w = priorRunWindow(r);
+    if (w && at >= w.fromMs - FIRST_RUN_LEAD_DAYS * 86400000 && at <= w.toMs) return String(r.openingDate).slice(0, 10);
   }
   return null;
 }
@@ -388,7 +388,7 @@ function main() {
     } else {
       console.log(`INFO completeness: no reference list for ${season} (node scripts/build-we-season-reference.js --season=${season})`);
     }
-    if (c.firstRunFlags.value) console.log(`WARN first-run flags: ${c.firstRunFlags.value} flagged review(s) dated in or just before a declared first run (rebuild clears ones inside the window; one dated before it means the run's openingDate is late: move it to the earliest first-run review with new-fix-plan.js): ${c.firstRunFlags.rows.map(r => `${r.showId}/${r.file} ${r.publishDate} (run opens ${r.priorOpening})`).join(', ')}`);
+    if (c.firstRunFlags.value) console.log(`WARN first-run flags: ${c.firstRunFlags.value} flagged review(s) dated in or just before a declared first run (the rebuild clears ones inside the window; one dated before it is worth a look: if it is that run's press review, the run's openingDate is late and new-fix-plan.js can move it up to 14 days): ${c.firstRunFlags.rows.map(r => `${r.showId}/${r.file} ${r.publishDate} (run opens ${r.priorOpening})`).join(', ')}`);
     if (c.previews.value) console.log(`INFO previews: ${c.previews.value} row(s) with a sourced press night but no sourced first preview (previews stored as the press night): ${c.previews.rows.join(', ')}`);
     const rs = c.recoverySources;
     console.log(`${mark(rs.pass)} recovery sources: ${rs.missing.length ? `never run here: ${rs.missing.join(', ')}` : 'all free sources have searched this season'}${rs.lowered ? ' (required: this season uses a lowered displayable floor)' : ''}`);

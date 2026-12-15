@@ -472,6 +472,7 @@ test('firstRunFlagHit: flagged reviews in or just before a declared first run (B
   assert.equal(firstRunFlagHit('2012-05-27', runs), '2012-05-23', 'inside the run');
   assert.equal(firstRunFlagHit('2012-05-09', runs), '2012-05-23', '14 days before');
   assert.equal(firstRunFlagHit('2012-05-08', runs), null, '15 days before');
+  assert.equal(firstRunFlagHit('2012-05-01', [{ ...runs[0], previewsStartDate: '2012-05-10' }]), '2012-05-23', 'window opens at a declared first preview');
   assert.equal(firstRunFlagHit('2012-07-02', runs), '2012-05-23', 'inside the 7-day review lag after the close');
   assert.equal(firstRunFlagHit('2012-07-03', runs), null, 'past the review lag');
   assert.equal(firstRunFlagHit('2012-09-01', [{ openingDate: '2012-05-23' }]), '2012-05-23', 'no close: open + 180 days');
@@ -481,5 +482,6 @@ test('firstRunFlagHit: flagged reviews in or just before a declared first run (B
   const { isDateFlag } = require('../audit-we-historical-season.js');
   assert.equal(isDateFlag({ wrongProductionNote: 'Date guard: review 2012-05-22 is 7d before' }), true);
   assert.equal(isDateFlag({ wrongProductionReason: 'anticipatory_pre_opening_post' }), true);
+  assert.equal(isDateFlag({ wrongProductionReason: 'Pre-opening guard: review is 40d before' }), true);
   assert.equal(isDateFlag({ wrongProductionNote: 'Collector LLM: wrong production (high)' }), false);
 });

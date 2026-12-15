@@ -31,11 +31,15 @@ test('rebuild skips long runners only after the priorRuns auto-clear', () => {
   const start = src.indexOf('const longRunSkipsGuards =');
   const skip = src.indexOf('if (longRunSkipsGuards) continue;');
   assert.ok(start > 0 && skip > start, 'scope set before the skip');
-  // Every auto-clear the pass runs before its guards sits between scope and skip...
-  for (const counter of ['flagOutranksClearHealed++', 'datelessRevivalAutoCleared++', 'collectedBeforePreviewsAutoCleared++', 'priorRunAutoCleared++']) {
+  // The priorRuns clear (and the human-flag heal) sit between scope and skip...
+  for (const counter of ['flagOutranksClearHealed++', 'priorRunAutoCleared++']) {
     const at = src.indexOf(counter, start);
     assert.ok(at > start && at < skip, `${counter} must run before the long-runner skip`);
   }
+  // ...the provisional-hold releases there are gated off for long runners (they rely
+  // on the dated guard to re-decide, which long runners skip)...
+  assert.match(src, /if \(!longRunSkipsGuards && shouldAutoClearDatelessRevival\(/);
+  assert.match(src, /if \(!longRunSkipsGuards && shouldAutoClearCollectedBeforePreviews\(/);
   // ...and nothing there sets a flag: long runners must still never be flagged by this pass.
   assert.equal(/wrongProduction\s*=\s*true/.test(src.slice(start, skip)), false, 'no flag is set before the long-runner skip');
   assert.ok(src.indexOf('staleDateGuardAutoCleared++', start) > skip, 'stale dated-guard clear stays guarded');
@@ -47,5 +51,11 @@ test('the scoring-delta replay uses the same scope', () => {
   assert.match(src, /sideLr\.preOpeningPassScope\(!!show\?\.earliestDate, longRunner\)/);
   assert.match(src, /__longRunnerLib: require\(lrWtPath\)/, 'working-tree side loads its own scope');
   assert.match(src, /__longRunnerLib: fs\.existsSync\(lrPath\)/, 'baseline side loads its own scope');
-  assert.match(src, /if \(inAutoClearLoop\) \{[\s\S]*shouldAutoClearWrongProductionPriorRun[\s\S]*if \(inPreOpeningGuardLoop\) \{[\s\S]*shouldAutoClearStaleDateGuard/);
+  const a = src.indexOf('if (inAutoClearLoop) {'), b = src.indexOf('if (inPreOpeningGuardLoop) {');
+  assert.ok(a > 0 && b > a, 'priorRun replay block before the guarded block');
+  const priorRunAt = src.indexOf('shouldAutoClearWrongProductionPriorRun(review', a);
+  assert.ok(priorRunAt > a && priorRunAt < b, 'priorRun replay runs for long runners');
+  for (const fn of ['shouldAutoClearDatelessRevival(review', 'shouldAutoClearCollectedBeforePreviews(review', 'shouldAutoClearStaleDateGuard(review']) {
+    assert.ok(src.indexOf(fn, a) > b, `${fn} replay stays in the guarded block`);
+  }
 });

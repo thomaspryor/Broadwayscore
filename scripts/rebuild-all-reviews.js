@@ -2033,7 +2033,7 @@ const crossShowFingerprints = new Map();
     if (!showEarliest) continue;
     // Long-run WE shows (opened before 2015) — skip the pre-opening GUARDS.
     // A 2004 Stage review of Phantom is perfectly valid for a show running since 1986.
-    // The auto-clears below still run for them (BRO-9311): flag-wrong-production-by-date.js
+    // The priorRuns/tourLegs auto-clear below still runs for them (BRO-9311): flag-wrong-production-by-date.js
     // has no long-runner skip, so it flags these shows' first-run reviews, and skipping the
     // whole loop here meant a priorRuns window declared later never released them
     // (every West End show that opened before 2015 is a "long runner" by that rule).
@@ -2075,10 +2075,10 @@ const crossShowFingerprints = new Map();
 
         // Dateless-revival auto-clear: our HOLD (set below) is provisional —
         // strip it the moment the review gains a usable date (the dated guard
-        // then re-decides; for a long runner, which skips the guards, the
-        // release is final) or a human overrides. Runs before the wrongProduction
+        // then re-decides; long runners skip the guards, so this release is
+        // not run for them either) or a human overrides. Runs before the wrongProduction
         // short-circuit so a held file can recover.
-        if (shouldAutoClearDatelessRevival(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
+        if (!longRunSkipsGuards && shouldAutoClearDatelessRevival(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
           const wasNote = d.wrongProductionNote || d.wrongProductionReason || '(no marker)';
           d.wrongProduction = false;
           d.wrongProductionAutoCleared = `rebuild: dateless-revival hold released (was: ${wasNote})`;
@@ -2100,7 +2100,7 @@ const crossShowFingerprints = new Map();
         // contract as the dateless-revival hold above. The predicate re-runs the
         // guard on the CURRENT record + show and releases once it no longer
         // fires (date arrived, priorRuns/tourLegs declared, preview date fixed).
-        if (shouldAutoClearCollectedBeforePreviews(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
+        if (!longRunSkipsGuards && shouldAutoClearCollectedBeforePreviews(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
           const wasNote = d.wrongProductionNote || d.wrongProductionReason || '(no marker)';
           d.wrongProduction = false;
           d.wrongProductionAutoCleared = `rebuild: collected-before-previews hold released (was: ${wasNote})`;
@@ -2156,7 +2156,9 @@ const crossShowFingerprints = new Map();
           // Fall through — don't skip, file may still need other guards
         }
 
-        // Long-runners stop here: the auto-clears above apply, the guards below do not.
+        // Long-runners stop here: the priorRuns/tourLegs clear above applies, the
+        // provisional-hold releases above and the guards below do not (a release
+        // relies on the dated guard to re-decide, which long runners skip).
         if (longRunSkipsGuards) continue;
 
         // Stale dated pre-opening guard auto-clear: the dated guard below

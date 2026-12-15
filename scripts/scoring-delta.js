@@ -1134,9 +1134,8 @@ function decideInclusion(review, show, guards, filePath) {
   // could clear a stale flag on one of those shows' files that rebuild would
   // never even evaluate (the flag can only exist there from before the show
   // was reclassified, e.g. a retroactive long-runner correction).
-  // BRO-9311: rebuild now runs the first three auto-clears (priorRun/tourLeg,
-  // dateless-revival, collected-before-previews) for long runners too, and
-  // skips only what follows them; the replay gates the same way.
+  // BRO-9311: rebuild now runs the priorRun/tourLeg auto-clear for long
+  // runners too; everything after it stays skipped for them. Same gate here.
   // Per side (BRO-9311): this side's scope helper, or the old whole-pass skip
   // for a baseline that predates it, so a scope change shows up as flips.
   const sideLr = guards.__longRunnerLib || {};
@@ -1162,6 +1161,9 @@ function decideInclusion(review, show, guards, filePath) {
       if ((priorRunClear || tourLegClear) && !classAVeto(guards)(review, show)) wrongProductionCleared = true; // BRO-8231
     }
 
+  }
+
+  if (inPreOpeningGuardLoop) {
     // Dateless-revival auto-clear — mirrors rebuild-all-reviews.js:1393's
     // hasUsableDate ctx (parseDate(publishDate) only — see resolveReviewDate's
     // docstring for why the URL-date fallback is deliberately NOT replayed).
@@ -1184,9 +1186,7 @@ function decideInclusion(review, show, guards, filePath) {
       });
     }
 
-  }
 
-  if (inPreOpeningGuardLoop) {
     // Stale dated guard auto-clear — mirrors rebuild-all-reviews.js's block:
     // isDatedGuardNote (both 'Pre-opening guard:' and 'Date guard:' notes), no
     // manual/human override, evaluateDateGuard on the CURRENT run only

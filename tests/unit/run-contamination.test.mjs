@@ -109,14 +109,18 @@ test('priorRuns data-edit may move an openingDate earlier, with a new source (BR
   assert.equal(priorRunsValueProblem([moved], old), null);
   assert.equal(priorRunsValueProblem([{ ...moved, inheritReviews: true }], old), null);
   assert.match(priorRunsValueProblem([{ ...moved, source: old[0].source }], old), /source must change/);
-  assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-05-24' }], old), /only move earlier/);
+  assert.equal(priorRunsValueProblem([old[0]], [moved]), null, 'a move can be undone (later, same limit)');
+  assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-05-23' }], old), /did not change/);
   assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-05-01' }], old), /at most 14 days/);
   assert.match(priorRunsValueProblem([{ ...moved, closingDate: '2012-07-01' }], old), /other than openingDate/);
   assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-5-22' }], old), /YYYY-MM-DD/);
   assert.match(priorRunsValueProblem([{ ...old[0], openingDate: '2012-02-30', source: 'x' }], [{ ...old[0], openingDate: '2012-03-05' }]), /real YYYY-MM-DD/);
-  const earlier = { venue: 'Tour', openingDate: '2012-04-01', closingDate: '2012-05-18', source: 's' };
+  const earlier = { venue: 'Tour', openingDate: '2012-04-01', closingDate: '2012-05-10', source: 's' };
   assert.match(priorRunsValueProblem([earlier, { ...moved, openingDate: '2012-05-15' }], [earlier, old[0]]), /overlap priorRuns\[0\]/);
   assert.equal(priorRunsValueProblem([earlier, moved], [earlier, old[0]]), null, 'no overlap after a 1-day move');
+  // The earlier run's 7-day review lag after its close counts as its window too.
+  const lag = { ...earlier, closingDate: '2012-05-16', inheritReviews: false };
+  assert.match(priorRunsValueProblem([lag, { ...moved, openingDate: '2012-05-20' }], [lag, old[0]]), /overlap priorRuns\[0\]/);
 });
 
 const dg = require('../../scripts/lib/date-guard.js');
