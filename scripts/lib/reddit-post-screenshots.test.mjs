@@ -83,7 +83,13 @@ function fakeBrowser({ missing = [], failing = [] } = {}) {
 test('SHOTS: scorecard, compact review list, audience card (optional)', () => {
   assert.deepEqual(SHOTS.map(s => s.name), ['scorecard.png', 'reviews.png', 'audience.png']);
   const reviews = SHOTS.find(s => s.name === 'reviews.png');
-  assert.match(reviews.css, /\[data-testid="review-body"\]/, 'pull quotes hidden so many rows fit');
+  // Owner 2026-12-15: "Why no pull quotes??" The critic's own quote shows
+  // (clamped to the site's 3 lines); only its "more" toggle and the
+  // fallback summary text (dimmer gray-400 paragraph) are hidden.
+  assert.doesNotMatch(reviews.css, /data-testid="review-body"\]/, 'pull quotes must show');
+  assert.doesNotMatch(reviews.css, /\[data-testid="review-quote"\](?!\.text-gray-400)[^{]*\{[^}]*display:\s*none/, 'real quotes are never hidden');
+  assert.match(reviews.css, /\[data-testid="review-quote-toggle"\]/, 'the "more" toggle is hidden');
+  assert.match(reviews.css, /\[data-testid="review-quote"\]\.text-gray-400/, 'summary fallback text is hidden');
   assert.equal(SHOTS.find(s => s.name === 'audience.png').optional, true);
   // Placeholders ("Audience data will be added", "Reviews coming after press night") never match.
   assert.match(SHOTS.find(s => s.name === 'audience.png').selector, /audience-scorecard-heading/);
@@ -102,6 +108,10 @@ test('site markup still carries what the screenshot selectors rely on', () => {
   assert.match(list, /<article\b/, 'review rows are <article>s');
   assert.match(list, /<p className="[^"]*\bleading-snug\b/, 'pull quote <p> has leading-snug');
   assert.match(list, /data-testid="review-body"/, 'quote + byline block is marked review-body');
+  assert.match(list, /data-testid="review-quote-toggle"/, 'quote toggle is marked review-quote-toggle');
+  // The summary fallback is the only text-gray-400 quote; real quotes are gray-300.
+  assert.match(list, /review\.summary \? \(\s*<ClampedQuote className=\{`\$\{quoteClass\} text-gray-400`\}/);
+  assert.match(list, /review\.quote \? \(\s*<ClampedQuote className=\{`\$\{quoteClass\} text-gray-300`\}/);
   // The "earlier run" tag must sit OUTSIDE the hidden block, so it is kept.
   const tag = list.indexOf('review.priorRunLabel && (');
   const body = list.indexOf('data-testid="review-body"');

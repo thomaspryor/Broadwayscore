@@ -63,20 +63,21 @@ const SHOTS = [
   {
     // :has(article): before press night the section is a "Reviews coming" placeholder.
     name: 'reviews.png', selector: '#critic-reviews:has(article)', label: 'Critic reviews',
-    // The owner posts the review list, many rows to one image. Each pull
-    // quote is 4-6 lines at phone width, so with quotes only one review fit.
-    // Each row's quote block (ReviewsList.tsx, data-testid="review-body")
-    // holds the clamped quote, its "more" toggle and the byline; it goes, and
-    // so does the arrow link in the header row. The "earlier run" tag is a
+    // Owner 2026-12-15 ("Why no pull quotes??"): each row keeps the critic's
+    // own pull quote, clamped to the site's 3 lines (about three rows fit in
+    // 4:5). Hidden: the quote's "more" toggle and fade, the summary fallback
+    // (the dimmer text-gray-400 quote, shown when a review has no pull
+    // quote), and the arrow link in the header row. The "earlier run" tag is a
     // sibling <span> outside that block and stays, so an old review never
     // reads as current. The Sort row is a page control, not content.
     // Whole rows only: rows that would not fit in 4:5 are hidden so the card
     // closes with its own bottom edge instead of being sliced (trimRows).
     trimRows: 'article',
-    css: '#critic-reviews article [data-testid="review-body"], #critic-reviews article a[aria-label^="Read full review"], #critic-reviews div:has(> button):not(:has(article)):not(article *), '
+    css: '#critic-reviews article [data-testid="review-quote"].text-gray-400, #critic-reviews article [data-testid="review-quote-toggle"], #critic-reviews article a[aria-label^="Read full review"], #critic-reviews div:has(> button):not(:has(article)):not(article *), '
       // Page furniture under the rows: "Show N more reviews", the tier key and
       // "How this score works" pushed rows out of the 4:5 frame.
-      + '#critic-reviews button[aria-expanded], #critic-reviews [data-testid="tier-scale"], #critic-reviews > p:has(> a[href="/methodology"]) { display: none !important; }',
+      + '#critic-reviews button[aria-expanded]:not([data-testid="review-quote-toggle"]), #critic-reviews [data-testid="tier-scale"], #critic-reviews > p:has(> a[href="/methodology"]) { display: none !important; }'
+      + ' #critic-reviews [data-testid="review-quote"] { -webkit-mask-image: none !important; mask-image: none !important; }',
   },
   // The real card only (AudienceBuzzCard). In previews the same slot holds an
   // "Audience data will be added" placeholder, which is not worth posting.
