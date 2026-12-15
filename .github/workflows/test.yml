@@ -1523,6 +1523,7 @@ on:
       - 'scripts/lib/push-with-retry.push-rc-diagnosis.test.sh'
       # BRO-2879: local pre-push hook rejection stops after one attempt, exit 4.
       - 'scripts/lib/push-with-retry.hook-rejection.test.sh'
+      - 'scripts/lib/push-with-retry.orphan-unrelated-base.test.sh'
       # BRO-3668: dirty-worktree autostash.
       - 'scripts/lib/push-with-retry.autostash.test.sh'
       # BRO-6594: git rename detection pairing unrelated pending stubs.
@@ -5643,6 +5644,21 @@ jobs:
         # refused on the BRO-142 stale-marker guard and failed the poller run.
         if: always()  # independent suite — don't let an earlier red step skip it
         run: bash scripts/lib/push-with-retry.orphan-rebase-head.test.sh
+
+      - name: Run push-with-retry unrelated-base orphan test (bash integration)
+        # BRO-8968. A local origin/main with no merge-base to HEAD overflowed the
+        # orphan detector's buffer and read as "outgoing commit has NO parent"
+        # (2 red collect-review-texts runs/week). Advisory first (BRO-2123).
+        if: always()  # independent suite — don't let an earlier red step skip it
+        continue-on-error: true
+        run: bash scripts/lib/push-with-retry.orphan-unrelated-base.test.sh
+
+      - name: Run pre-push unknown-remote-tip test (bash integration)
+        # BRO-8968. The hook lazy-fetched an unknown remote tip in CI partial
+        # clones (50-97s per push attempt) until push-with-retry ran out of time.
+        if: always()
+        continue-on-error: true
+        run: bash scripts/hooks/pre-push-missing-tip.test.sh
 
       - name: Run push-with-retry autostash test (bash integration)
         # BRO-3668/3669/3667/3687. A caller that arrives with tracked files

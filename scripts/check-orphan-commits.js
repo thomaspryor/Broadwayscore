@@ -30,6 +30,13 @@
  * Exit 0: no parentless commits (or range empty / base missing → nothing to check).
  * Exit 1: one or more parentless commits found (prints them).
  * Exit 2: usage / git error.
+ * Exit 3: base and head share NO merge-base, so the range is meaningless (every
+ *         commit of head's history is "outgoing"). Either head is a rootless
+ *         snapshot (task #209) or the local base ref is stale/foreign/shallow-cut.
+ *         The caller must refresh the base ref and re-check (BRO-8968: this case
+ *         used to overflow execFileSync's 1 MB buffer listing all ~364k commits,
+ *         exit 2, and push-with-retry.sh read that as an orphan — 2 red
+ *         collect-review-texts runs a week with no orphan anywhere).
  *
  * The pure detectors `findOrphanCommits(revListParentsOutput)` and
  * `findOrphanShasFromCompare(compareObj)` are exported for unit tests (CLAUDE.md §15).
@@ -91,6 +98,13 @@ function parseArgs(argv) {
   return out;
 }
 
+/** True when a raw `git cat-file commit` body has a parent header (null → unknown → true, fail open). */
+function objectNamesParent(rawCommit) {
+  if (rawCommit === null || rawCommit === undefined) return true;
+  const header = String(rawCommit).split('\n\n')[0];
+  return /^parent [0-9a-f]{40,64}$/m.test(header);
+}
+
 /** Resolve the (base, head) range from CLI flags. Returns null if unresolvable. */
 function resolveRange(args) {
   if (args.range && typeof args.range === 'string' && args.range.includes('..')) {
@@ -105,7 +119,8 @@ function resolveRange(args) {
 
 function gitOrNull(gitArgs) {
   try {
-    return execFileSync('git', gitArgs, { encoding: 'utf8' });
+    // BRO-8968: 64 MB, not the 1 MB default — an overflow returns null (exit 2).
+    return execFileSync('git', gitArgs, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
   } catch {
     return null;
   }
@@ -182,13 +197,27 @@ function main() {
   }
 
   const spec = `${range.base}..${range.head}`;
-  const out = gitOrNull(['rev-list', '--parents', spec]);
+  // BRO-8968: no common ancestor = the range is all of head's history. Report
+  // it as its own state so the caller can refresh the base instead of reading
+  // a buffer overflow as an orphan.
+  if (gitOrNull(['merge-base', range.base, range.head]) === null) {
+    const shallow = (gitOrNull(['rev-parse', '--is-shallow-repository']) || '').trim();
+    console.error(
+      `check-orphan-commits: ${range.base} and ${range.head} share no merge-base ` +
+        `(is-shallow-repository=${shallow || 'unknown'}) — base ref stale/foreign/shallow-cut, or head is rootless. Cannot judge this range.`
+    );
+    process.exit(3);
+  }
+  // Only parentless commits matter, so ask git for just those (tiny output).
+  const out = gitOrNull(['rev-list', '--parents', '--max-parents=0', spec]);
   if (out === null) {
-    console.error(`check-orphan-commits: \`git rev-list --parents ${spec}\` failed.`);
+    console.error(`check-orphan-commits: \`git rev-list --parents --max-parents=0 ${spec}\` failed.`);
     process.exit(2);
   }
 
-  const orphans = findOrphanCommits(out);
+  // A shallow-clone boundary commit LOOKS parentless to rev-list (its parents are
+  // grafted away) but its object names parents: not an orphan.
+  const orphans = findOrphanCommits(out).filter((sha) => !objectNamesParent(gitOrNull(['cat-file', 'commit', sha])));
   if (orphans.length === 0) {
     console.log(`check-orphan-commits: OK — no parentless commits in ${spec}.`);
     process.exit(0);
@@ -211,4 +240,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { findOrphanCommits, findOrphanShasFromCompare, resolveRange, parseArgs };
+module.exports = { findOrphanCommits, findOrphanShasFromCompare, resolveRange, parseArgs, objectNamesParent };

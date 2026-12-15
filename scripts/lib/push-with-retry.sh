@@ -1071,11 +1071,35 @@ assert_no_orphan_commit() {
   git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1 || return 0
 
   # BRO-2370 follow-up — see assert_no_conflict_markers' identical comment above.
-  if ! _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD"; then
-    echo "::error::Refusing to push: an outgoing commit has NO parent (a second repo root). See task #209 — a shallow checkout feeding a rebase/merge/reset path produced a rootless full-tree commit. Do NOT push this; investigate how HEAD became unborn."
-    restore_head_if_moved "orphan-commit" 1  # force: the descendant IS the corruption (task #769 exception)
-    exit 1
+  local _orc=0
+  _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
+  # BRO-8968: exit 3 = origin/$PULL_BRANCH and HEAD share no merge-base, so the
+  # range can't be judged. Refresh the remote-tracking ref once and re-check:
+  # a stale/foreign local ref then passes, a genuinely rootless HEAD (task #209)
+  # still has no common ancestor and is refused below exactly as before.
+  if [ "$_orc" -eq 3 ]; then
+    echo "::warning::push-with-retry: origin/$PULL_BRANCH and HEAD share no merge-base before the orphan check; refreshing origin/$PULL_BRANCH and re-checking (BRO-8968)"
+    if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ]; then
+      # unbounded-fetch-ok: complete (non-shallow) checkout only; negotiation against local haves keeps it cheap.
+      git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 || true
+    fi
+    _orc=0
+    _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
   fi
+  case "$_orc" in
+    0) ;;
+    1|3)
+      echo "::error::Refusing to push: an outgoing commit has NO parent (a second repo root), or HEAD shares no history with origin/$PULL_BRANCH even after a refresh (detector exit $_orc). See task #209 — a shallow checkout feeding a rebase/merge/reset path produced a rootless full-tree commit. Do NOT push this; investigate how HEAD became unborn."
+      restore_head_if_moved "orphan-commit" 1  # force: the descendant IS the corruption (task #769 exception)
+      exit 1
+      ;;
+    *)
+      # Detector error/timeout is not evidence of an orphan (this function's
+      # documented fail-open contract); guard-no-orphan-commit.yml re-checks
+      # every push to main server-side.
+      echo "::warning::push-with-retry: orphan-commit detector could not run (exit $_orc); continuing (fail-open, BRO-8968)"
+      ;;
+  esac
 }
 
 # BRANCH may be a refspec like "HEAD:main" (for push) or a plain branch
