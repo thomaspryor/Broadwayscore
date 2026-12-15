@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:09:58.373Z",
+  "generatedAt": "2026-12-15T07:50:25.245Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,35 +7,24 @@
   "clean": 380,
   "defective": 2,
   "byType": {
-    "score-drift": 1,
-    "missing-from-prod": 1
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "title": "It’s a Wonderful Life: A Live Radio Play",
-      "openingDate": "2026-11-27",
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "openingDate": "2026-12-13",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "9 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nydailynews, nysr, nytg, theatermania, thewrap, timeout"
+          "type": "score-drift",
+          "detail": "deployed cs 56.21 vs local 56.33 (Δ0.12)"
         }
       ],
-      "missingFromProd": [
-        "culturesauce",
-        "ew",
-        "independent",
-        "nydailynews",
-        "nysr",
-        "nytg",
-        "theatermania",
-        "thewrap",
-        "timeout"
-      ],
-      "localCount": 9,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-15T07:09:53.700Z"
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-15T07:50:19.997Z"
     },
     {
       "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
@@ -45,13 +34,13 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 81.78 vs local 82.11 (Δ0.33)"
+          "detail": "deployed cs 82.89 vs local 81.78 (Δ1.11)"
         }
       ],
       "missingFromProd": [],
       "localCount": 10,
       "deployedCount": 10,
-      "firstDefectAt": "2026-12-15T07:09:53.700Z"
+      "firstDefectAt": "2026-12-15T07:50:19.997Z"
     }
   ],
   "persistentDefective": 0,
