@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-14T21:52:04.325Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-15T00:31:46.518Z"
+    "lastRun": "2026-12-15T00:56:12.341Z"
   },
   "drafts": {
     "anon-a-tempest-at-our-kitchen-table-off-broadway-2026": {
@@ -4280,30 +4280,32 @@
       "market": "off-broadway",
       "subreddit": "offbroadwayNYC",
       "score": 59,
-      "reviewCount": 5,
+      "reviewCount": 6,
       "url": "https://broadwayscorecard.com/show/wild-rose-off-broadway",
       "notability": 6,
       "createdAt": "2026-12-15T00:31:46.517Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Wild Rose. 59/100 from 5 critics, and the praise mostly goes to Madeline Brewer",
-      "body": "I found 5 reviews: no raves, 1 positive, 3 mixed, 1 negative. It's a revival at New York Theatre Workshop with Madeline Brewer, Barrett Doss, and Mare Winningham. Audiences are at a B (across Mezzanine, Show Score, and Theatr).\n\nhttps://broadwayscorecard.com/show/wild-rose-off-broadway\n\nCaroline Cao at New York Theatre Guide called it an \"imperfect but charming country musical that could use sharper spurs.\" Meanwhile Zachary Stewart at TheaterMania wrote \"It’s a wonder of IP law with a truly compelling story, but something about it left me cold.\" I'm still not sure what a wonder of IP law looks like onstage, but I'm curious now.\n\nFive is a small pile, so I'm curious how it plays in the room. Anyone seen it?\n\nI haven't seen this one yet, and I remain undecided on going.",
-      "why": "Leads with the 59 and the one thing the reviews agree on (Brewer gets the praise), then lets two short quotes carry it, with the odd 'wonder of IP law' line giving Tom a wry aside and a real question for a small sub.",
-      "expectedPushback": "Five reviews isn't enough to hang a score on, and a number can't tell you if a country musical at NYTW is worth seeing.",
-      "suggestedReply": "Fair, five is a small pile, and I'd take it as a rough snapshot rather than a verdict. The Critic Score is just a weighted average of the published critic reviews, so the quotes are the more useful part here.",
+      "title": "6 reviews are in for Wild Rose at NYTW. 59/100, with Madeline Brewer getting the praise and the show getting a lot of shrugs",
+      "body": "I found 6 reviews: 0 raves, 1 positive, 4 mixed, 1 negative. Audiences are at a B (across Mezzanine, Show Score, and Theatr).\n\nhttps://broadwayscorecard.com/show/wild-rose-off-broadway\n\nBrewer and the country score seem to be the draw. Caroline Cao at New York Theatre Guide called it an \"imperfect but charming country musical that could use sharper spurs.\" Meanwhile Lane Williamson at Exeunt wrote \"the results do not add up to a satisfying whole.\" Zachary Stewart at TheaterMania was in the mixed pile, saying \"something about it left me cold.\"\n\nSo it sounds like a show with lots of good parts that doesn't quite come together yet. Which I GET.\n\nI haven't seen this one yet, and I remain undecided on going. Anyone caught it?",
+      "why": "It leads with the show and the number, then hangs the hook on the one thing the critics agree on (good parts, unfinished whole), with short quotes and a casual, honest closer.",
+      "expectedPushback": "Six reviews is hardly enough to put a number on anything, especially for a small Off-Broadway show.",
+      "suggestedReply": "Fair, 6 is a small pile, so I wouldn't read too much into the number. I mostly just like seeing what everyone wrote in one place. The Critic Score is a weighted average of the published critic reviews.",
       "personalLines": [
-        "Still undecided on this one.",
-        "Brewer has me curious, but I'm not rushing to get tickets.",
-        "Mixed reviews don't scare me off, so I'm leaning toward going, but I haven't seen it yet."
+        "I haven't seen this one yet, and I remain undecided on going.",
+        "I haven't seen this one yet. Brewer is tempting me, but the reviews have me on the fence.",
+        "I haven't seen this one yet, and I'm not sure it's for me."
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Wild+Rose.+59%2F100+from+5+critics%2C+and+the+praise+mostly+goes+to+Madeline+Brewer&text=I+found+5+reviews%3A+no+raves%2C+1+positive%2C+3+mixed%2C+1+negative.+It%27s+a+revival+at+New+York+Theatre+Workshop+with+Madeline+Brewer%2C+Barrett+Doss%2C+and+Mare+Winningham.+Audiences+are+at+a+B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fwild-rose-off-broadway%0A%0ACaroline+Cao+at+New+York+Theatre+Guide+called+it+an+%22imperfect+but+charming+country+musical+that+could+use+sharper+spurs.%22+Meanwhile+Zachary+Stewart+at+TheaterMania+wrote+%22It%E2%80%99s+a+wonder+of+IP+law+with+a+truly+compelling+story%2C+but+something+about+it+left+me+cold.%22+I%27m+still+not+sure+what+a+wonder+of+IP+law+looks+like+onstage%2C+but+I%27m+curious+now.%0A%0AFive+is+a+small+pile%2C+so+I%27m+curious+how+it+plays+in+the+room.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Wild+Rose.+59%2F100+from+5+critics%2C+and+the+praise+mostly+goes+to+Madeline+Brewer&text=I+found+5+reviews%3A+no+raves%2C+1+positive%2C+3+mixed%2C+1+negative.+It%27s+a+revival+at+New+York+Theatre+Workshop+with+Madeline+Brewer%2C+Barrett+Doss%2C+and+Mare+Winningham.+Audiences+are+at+a+B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fwild-rose-off-broadway%0A%0ACaroline+Cao+at+New+York+Theatre+Guide+called+it+an+%22imperfect+but+charming+country+musical+that+could+use+sharper+spurs.%22+Meanwhile+Zachary+Stewart+at+TheaterMania+wrote+%22It%E2%80%99s+a+wonder+of+IP+law+with+a+truly+compelling+story%2C+but+something+about+it+left+me+cold.%22+I%27m+still+not+sure+what+a+wonder+of+IP+law+looks+like+onstage%2C+but+I%27m+curious+now.%0A%0AFive+is+a+small+pile%2C+so+I%27m+curious+how+it+plays+in+the+room.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=6+reviews+are+in+for+Wild+Rose+at+NYTW.+59%2F100%2C+with+Madeline+Brewer+getting+the+praise+and+the+show+getting+a+lot+of+shrugs&text=I+found+6+reviews%3A+0+raves%2C+1+positive%2C+4+mixed%2C+1+negative.+Audiences+are+at+a+B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fwild-rose-off-broadway%0A%0ABrewer+and+the+country+score+seem+to+be+the+draw.+Caroline+Cao+at+New+York+Theatre+Guide+called+it+an+%22imperfect+but+charming+country+musical+that+could+use+sharper+spurs.%22+Meanwhile+Lane+Williamson+at+Exeunt+wrote+%22the+results+do+not+add+up+to+a+satisfying+whole.%22+Zachary+Stewart+at+TheaterMania+was+in+the+mixed+pile%2C+saying+%22something+about+it+left+me+cold.%22%0A%0ASo+it+sounds+like+a+show+with+lots+of+good+parts+that+doesn%27t+quite+come+together+yet.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=6+reviews+are+in+for+Wild+Rose+at+NYTW.+59%2F100%2C+with+Madeline+Brewer+getting+the+praise+and+the+show+getting+a+lot+of+shrugs&text=I+found+6+reviews%3A+0+raves%2C+1+positive%2C+4+mixed%2C+1+negative.+Audiences+are+at+a+B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fwild-rose-off-broadway%0A%0ABrewer+and+the+country+score+seem+to+be+the+draw.+Caroline+Cao+at+New+York+Theatre+Guide+called+it+an+%22imperfect+but+charming+country+musical+that+could+use+sharper+spurs.%22+Meanwhile+Lane+Williamson+at+Exeunt+wrote+%22the+results+do+not+add+up+to+a+satisfying+whole.%22+Zachary+Stewart+at+TheaterMania+was+in+the+mixed+pile%2C+saying+%22something+about+it+left+me+cold.%22%0A%0ASo+it+sounds+like+a+show+with+lots+of+good+parts+that+doesn%27t+quite+come+together+yet.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Wild+Rose.+59%2F100+from+5+critics%2C+and+the+praise+mostly+goes+to+Madeline+Brewer&text=I+found+5+reviews%3A+no+raves%2C+1+positive%2C+3+mixed%2C+1+negative.+It%27s+a+revival+at+New+York+Theatre+Workshop+with+Madeline+Brewer%2C+Barrett+Doss%2C+and+Mare+Winningham.+Audiences+are+at+a+B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fwild-rose-off-broadway%0A%0ACaroline+Cao+at+New+York+Theatre+Guide+called+it+an+%22imperfect+but+charming+country+musical+that+could+use+sharper+spurs.%22+Meanwhile+Zachary+Stewart+at+TheaterMania+wrote+%22It%E2%80%99s+a+wonder+of+IP+law+with+a+truly+compelling+story%2C+but+something+about+it+left+me+cold.%22+I%27m+still+not+sure+what+a+wonder+of+IP+law+looks+like+onstage%2C+but+I%27m+curious+now.%0A%0AFive+is+a+small+pile%2C+so+I%27m+curious+how+it+plays+in+the+room.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.",
-      "emailedAt": "2026-12-15T00:34:19.060Z",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=6+reviews+are+in+for+Wild+Rose+at+NYTW.+59%2F100%2C+with+Madeline+Brewer+getting+the+praise+and+the+show+getting+a+lot+of+shrugs&text=I+found+6+reviews%3A+0+raves%2C+1+positive%2C+4+mixed%2C+1+negative.+Audiences+are+at+a+B+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fwild-rose-off-broadway%0A%0ABrewer+and+the+country+score+seem+to+be+the+draw.+Caroline+Cao+at+New+York+Theatre+Guide+called+it+an+%22imperfect+but+charming+country+musical+that+could+use+sharper+spurs.%22+Meanwhile+Lane+Williamson+at+Exeunt+wrote+%22the+results+do+not+add+up+to+a+satisfying+whole.%22+Zachary+Stewart+at+TheaterMania+was+in+the+mixed+pile%2C+saying+%22something+about+it+left+me+cold.%22%0A%0ASo+it+sounds+like+a+show+with+lots+of+good+parts+that+doesn%27t+quite+come+together+yet.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "emailedAt": "2026-12-15T01:00:04.872Z",
       "emailedScore": 59,
-      "emailedReviewCount": 5
+      "emailedReviewCount": 6,
+      "reminderAt": "2026-12-15T01:00:04.872Z",
+      "updateCount": 1
     }
   }
 }
