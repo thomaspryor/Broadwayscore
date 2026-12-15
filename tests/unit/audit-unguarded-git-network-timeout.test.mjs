@@ -80,3 +80,11 @@ test('push-rescue routes its git wrapper through the guarded helper (the scanner
   assert.match(src, /function git\(args, opts = \{\}\) \{\s*const r = runGit\('git', args,/);
   assert.doesNotMatch(src, /spawnSync\('git'/);
 });
+
+test('network-capable library callers use the process guard', async () => {
+  const fs = await import('node:fs');
+  for (const file of ['scripts/lib/deploy-reveal.js', 'scripts/lib/image-pointers.js']) {
+    const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    assert.match(src, /require\('\.\/git-proc-guard\.js'\)\.runGit\('git',/);
+  }
+});

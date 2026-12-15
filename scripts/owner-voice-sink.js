@@ -13,7 +13,6 @@ const DUE_MS = 2 * 60e3;
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const { clonePrivateRepo } = require('./lib/private-repo-clone.js');
 const { spoolDir } = require('./owner-voice-capture.js');
 const OV = require('./lib/owner-voice.js');
@@ -79,9 +78,9 @@ function main(argv) {
   try {
     const env = authEnv();
     // token via env header (never argv, never .git/config); no token: the shared helper (cloud proxy or gh)
-    if (env.GIT_CONFIG_COUNT) execFileSync('git', ['clone', '--depth', '1', '-q', `https://github.com/${REPO}.git`, repo], { stdio: 'pipe', env, timeout: 90000 });
+    if (env.GIT_CONFIG_COUNT) require('./lib/git-proc-guard.js').runGitOrThrow(['clone', '--depth', '1', '-q', `https://github.com/${REPO}.git`, repo], { stdio: 'pipe', env, timeout: 90000 });
     else clonePrivateRepo(REPO, repo);
-    const git = (...a) => execFileSync('git', ['-C', repo, ...a], { stdio: 'pipe', encoding: 'utf8', env, timeout: 60000 });
+    const git = (...a) => require('./lib/git-proc-guard.js').runGitOrThrow(['-C', repo, ...a], { stdio: 'pipe', encoding: 'utf8', env, timeout: 60000 });
     for (let attempt = 0; attempt < 4; attempt++) {
       if (attempt) { git('fetch', '-q', 'origin'); git('reset', '-q', '--hard', '@{u}'); } // drop the failed local commit, rebuild on the new tip
       const existing = {};

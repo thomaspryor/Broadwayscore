@@ -82,8 +82,8 @@ const CODE_DIRS = ['src', 'supabase', 'public/*.html'];
 const NOT_SITE_CODE = /(?:^|\/)(?:tests?|__tests__|fixtures?)\/|\.(?:test|spec)\./;
 
 function git(args, root) {
-  const { spawnSync } = require('child_process');
-  return spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 8 << 20, timeout: 20000 });
+  const { runGit } = require('./lib/git-proc-guard.js');
+  return runGit('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 8 << 20, timeout: 20000 });
 }
 
 /**
