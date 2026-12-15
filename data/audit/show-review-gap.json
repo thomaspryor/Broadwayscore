@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-15T00:39:10.205Z",
+  "generatedAt": "2026-12-15T01:21:50.682Z",
   "windowDays": 1095,
-  "targets": 27,
-  "auditedThisRun": 27,
-  "carriedForward": 3171,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3192,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 703,
-    "missingCurrentRun": 1799,
+    "missingCurrentRun": 1800,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 860,
     "totalRecoverable": 44,
@@ -16,7 +16,7 @@
     "humanExcluded": 61,
     "automatedExcluded": 907,
     "automatedExcludedListed": 689,
-    "priorProductionCitations": 9675
+    "priorProductionCitations": 9670
   },
   "results": [
     {
@@ -175996,79 +175996,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Father Christmas Needs a Wee!\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Father Christmas Needs a Wee!\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Father Christmas Needs a Wee!\" review marble",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Father Christmas Needs a Wee! The Arts at Marble Arch Powered by TodayTix review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Father Christmas Needs a Wee! The Arts at Marble Arch Powered by TodayTix review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Father Christmas Needs a Wee! The Arts at Marble Arch Powered by TodayTix review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 16,
-        "byReason": {
-          "non-review-host": 5,
-          "ticketing-listing": 2,
-          "no-review-evidence": 1,
-          "write-path-blocked": 1,
-          "show-hub": 2,
-          "venue-production-page": 2,
-          "event-listing": 1,
-          "ticketing-reseller": 1,
-          "event-listings-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -176082,7 +176015,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T01:21:50.682Z"
     },
     {
       "showId": "father-christmas-off-west-end-2026",
@@ -180046,9 +179979,9 @@
       "previewsStartDate": "2026-12-12",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
         "https://www.nytimes.com/finn-cohen",
-        "https://www.backstage.com/forums/finn-atlantic-theatre-39382"
+        "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
+        "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/"
       ],
       "dirFiles": 1,
       "dirClean": 0,
@@ -180114,76 +180047,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Finn\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Finn\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Finn\" review atlantic",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 8,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
-        "byReason": {
-          "aggregator-internal-nav": 3,
-          "non-review-host": 3,
-          "census-junk-host": 1,
-          "no-review-evidence": 2,
-          "tag-index-page": 2,
-          "write-path-blocked": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -180275,7 +180144,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T01:21:50.682Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -250250,16 +250119,16 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 427,
+        "count": 428,
         "byReason": {
-          "aggregator-internal-nav": 246,
-          "not-http-url": 106,
+          "not-http-url": 111,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
-          "non-review-host": 48,
+          "aggregator-internal-nav": 246,
+          "non-review-host": 47,
           "non-stage-review": 2,
-          "roundup-page": 5,
-          "podcast-episode": 2
+          "podcast-episode": 2,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
@@ -250302,8 +250171,8 @@
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": true,
-          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.newyorker.com/goings-on-about-town/movies/imitation-of-life",
@@ -250504,7 +250373,7 @@
         "liveCount": 10,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T01:21:50.682Z"
     },
     {
       "showId": "imitations-off-west-end-2026",
@@ -340869,16 +340738,11 @@
       "status": "previews",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-11",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/02/23/theater/mother-russia-review.html",
-        "https://www.newyorktheatreguide.com/reviews/mother-russia-off-broadway-review",
-        "https://www.theatrely.com/post/lauren-yees-back-with-mother-russia-review",
-        "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
-        "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
+        "https://oazis.app/en/event/mother-russia-london",
         "https://www.timeout.com/london/theatre/mother-russia",
+        "https://www.britishtheatreguide.info/reviews/mother-russia-leo-k-theater-24236",
         "https://hitthetheatre.co.uk/london/shows/mother-russia"
       ],
       "dirFiles": 1,
@@ -340886,67 +340750,14 @@
       "inReviewsJson": 0,
       "missing": [
         {
-          "url": "https://www.nytimes.com/2026/02/23/theater/mother-russia-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "url": "https://oazis.app/en/event/mother-russia-london",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
+          "serpCensus": true,
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mother-russia-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatrely.com/post/lauren-yees-back-with-mother-russia-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
-            }
-          ]
-        },
-        {
-          "url": "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223"
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -341024,64 +340835,93 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Mother Russia\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mother Russia\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mother Russia\" review hampstead",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 285,
+        "count": 12,
         "byReason": {
-          "aggregator-internal-nav": 204,
-          "not-http-url": 47,
-          "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "roundup-page": 3
+          "aggregator-internal-nav": 1,
+          "non-review-host": 4,
+          "listicle-page": 1,
+          "venue-production-page": 1,
+          "non-review-path": 1,
+          "stored-date-before-production": 2,
+          "ticketing-listing": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
+      "nonReviewCandidates": [
         {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223",
-          "publishDate": "2026-02-23"
+          "url": "https://www.britishtheatreguide.info/reviews/mother-russia-leo-k-theater-24236",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-03-14"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.nytimes.com/2026/02/23/theater/mother-russia-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mother-russia-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/lauren-yees-back-with-mother-russia-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
-          "host": "theaterpizzazz.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://hitthetheatre.co.uk/london/shows/mother-russia",
           "host": "hitthetheatre.co.uk",
@@ -341091,6 +340931,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://oazis.app/en/event/mother-russia-london",
+          "host": "oazis.app",
+          "outletId": "oazis",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
         {
           "url": "https://www.timeout.com/london/theatre/mother-russia",
           "host": "timeout.com",
@@ -341112,6 +340967,13 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "oazis",
+            "outlet": "oazis",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://oazis.app/en/event/mother-russia-london"
+          },
+          {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
             "critic": "Unknown",
@@ -341129,6 +340991,13 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://oazis.app/en/event/mother-russia-london",
+            "outletId": "oazis",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-15T01:21:50.682Z"
+          },
+          {
             "url": "https://www.timeout.com/london/theatre/mother-russia",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
@@ -341144,11 +341013,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/mother-russia-leo-k-theater-24236",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 2
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T01:21:50.682Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -363974,14 +363849,14 @@
           "outletId": "patch",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "nut-cracked-off-broadway-2026: https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist dated 2025-11-06, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
@@ -364040,7 +363915,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T01:21:50.682Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -475097,12 +474972,74 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Animals Come to the Table\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Animals Come to the Table\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Animals Come to the Table\" review wanamaker",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 7,
+          "write-path-blocked": 1,
+          "guide-article": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -475217,7 +475154,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-15T01:21:50.682Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -625858,25 +625795,19 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-15T00:39:10.205Z",
+    "at": "2026-12-15T01:21:50.682Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-christmas-story-regional-2026",
-      "dick-whittington-and-his-cat-off-west-end-2026",
-      "galileo-2026",
-      "tim-and-scrooge-off-broadway-2026",
-      "much-ado-about-nothing-2026"
+      "finn-off-broadway-2026",
+      "mother-russia-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "christmas-carol-goes-wrong-west-end-2026",
-      "all-of-me-off-broadway-2024"
-    ],
-    "neverAuditedDueAtStart": 3,
+    "catalogueAttempted": [],
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "all-of-me-off-broadway-2024",
-      "computedAt": "2026-11-30T23:06:51.317Z",
-      "ageHours": 337.3
+      "showId": "imitation-of-life-off-broadway-2026",
+      "computedAt": "2026-12-14T22:11:44.390Z",
+      "ageHours": 3.1
     },
     "oldestDueRowAfterRun": null
   }

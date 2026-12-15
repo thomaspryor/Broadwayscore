@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T00:43:58.234Z",
+  "generatedAt": "2026-12-15T01:24:05.849Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -96,8 +96,8 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "theatre-reviews-limited",
+      "error": "Timeout fetching https://www.theatrereviews.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -114,10 +114,14 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1162,
-  "matchedGaps": 4,
+  "itemsScanned": 1163,
+  "matchedGaps": 5,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -128,6 +132,15 @@
       "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
       "headline": "Theatre in Review: A View from the Bridge (La MaMa)",
       "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "level": "matched",
+      "outletId": "nyt-theater",
+      "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+      "headline": "A View from the Bridge Review at La MaMa",
+      "publishDate": "2026-12-13"
     },
     {
       "showId": "monument-west-end-2026",
