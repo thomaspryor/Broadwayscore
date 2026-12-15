@@ -1491,5 +1491,33 @@
       }
     ],
     "queuedAt": "2026-12-15T05:35:57.250Z"
+  },
+  {
+    "conditionKey": "traffic:ga4-engaged-sessions",
+    "title": "Traffic (7d): 6,043 engaged sessions; 8.1x raw-session inflation (48,923 raw sessions). Weekly update 2026-12-15.",
+    "description": "GA4 engaged sessions across all channels for the seven completed days ending yesterday. Inflation is raw sessions divided by engaged sessions.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T05:52:38.975Z"
+  },
+  {
+    "conditionKey": "geo-bots:(not set)",
+    "title": "New bot country detected: (not set)",
+    "description": "Weekly geo audit found (not set) matching the bot signature in GA4. GA4: 154 sessions • 12.3% engagement • 4.1s • 1.10 pages/session (thresholds: ≥25 sessions, <15% engagement, <15s avg session, <1.1 pages/session) Add to data/audit/known-bot-geos.json + memory/analytics-real-users-segment.md + REAL_USERS_WHERE in scripts/lib/posthog-query.js (by ISO code) + the 3 PostHog Real Users insights + the GA4 Real Users comparison.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T05:52:40.230Z"
   }
 ]
