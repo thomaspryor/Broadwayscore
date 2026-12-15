@@ -1880,6 +1880,34 @@
     "queuedAt": "2026-12-15T10:25:42.978Z"
   },
   {
+    "conditionKey": "ob-venue-go-live:terce-a-practical-breviary-off-broadway-2027",
+    "title": "Terce: A Practical Breviary @ Signature Theatre — off-Broadway show added",
+    "description": "Auto-promoted via a TheaterMania Off-Broadway listing (matched TheaterMania OB entry \"Terce: A Practical Breviary\" at \"Pershing Square Signature Center\" (exact)). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/terce-a-practical-breviary-off-broadway-2027",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T11:23:22.036Z"
+  },
+  {
+    "conditionKey": "ob-venue-go-live:the-stand-in-off-broadway-2027",
+    "title": "The Stand In @ WP Theater — off-Broadway show added",
+    "description": "Auto-promoted via the venue listing (venue's own listing: 2027-01-30 to 2027-02-28, 29 performances). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/the-stand-in-off-broadway-2027",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T11:23:22.066Z"
+  },
+  {
     "conditionKey": "mezzanine:transient-failure",
     "title": "Mezzanine Scraper Failed — Transient API Failure",
     "description": "The Mezzanine audience data update failed mid-run (likely ECONNRESET, timeout, or server error from theaterdiary.com). The script already retried transient errors 3× with backoff. No token action required — the next scheduled run usually recovers on its own. Investigate only if 2+ consecutive failures.",
