@@ -1639,20 +1639,6 @@
     "queuedAt": "2026-12-15T09:17:32.605Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-15T09:54:32.623Z"
-  },
-  {
     "conditionKey": "arm-yield:pipeline:discover-tour-stop-reviews",
     "title": "Tour-stop discovery (review files produced) has stopped updating (4 days)",
     "description": "A discovery pipeline is running but has stopped producing review files. Nothing new since 2026-12-11, 4 days ago. It has never before gone quiet for more than 2 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 4d, from 24 productive day(s) / 285 item(s) between 2026-11-12 and 2026-12-11.)",
@@ -1925,5 +1911,19 @@
       }
     ],
     "queuedAt": "2026-12-15T11:26:55.238Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T12:05:11.663Z"
   }
 ]

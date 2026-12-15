@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T09:55:38.460Z",
+  "generatedAt": "2026-12-15T12:06:03.878Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -79,6 +79,26 @@
       "openingDate": "2026-12-12"
     },
     {
+      "id": "tituba-regional-2026",
+      "title": "Tituba",
+      "openingDate": "2026-12-13"
+    },
+    {
+      "id": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
+      "title": "Step Afrika's! Magical Musical Holiday Step Show",
+      "openingDate": "2026-12-11"
+    },
+    {
+      "id": "inspecting-carol-regional-2026",
+      "title": "Inspecting Carol",
+      "openingDate": "2026-12-09"
+    },
+    {
+      "id": "a-wonderful-life-regional-2026",
+      "title": "A Wonderful Life",
+      "openingDate": "2026-12-10"
+    },
+    {
       "id": "the-little-mermaid-regional-2026",
       "title": "The Little Mermaid",
       "openingDate": "2026-12-10"
@@ -96,38 +116,42 @@
     {
       "showId": "monument-upstairs-west-end-2026",
       "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "tituba-regional-2026-court-theatre",
+      "reason": "no data/review-texts directory for this show"
     }
   ],
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "this-week-in-new-york",
-      "error": "HTTP 403 for https://twi-ny.com/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "musical-theatre-review",
-      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
     },
     {
-      "outletId": "times-square-chronicles",
-      "error": "All scraping methods failed"
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1083,
-  "matchedGaps": 1,
-  "possibleGaps": 2,
+  "itemsScanned": 1137,
+  "matchedGaps": 3,
+  "possibleGaps": 6,
   "gaps": [
     {
       "showId": "one-day-the-musical-west-end-2026",
@@ -137,6 +161,51 @@
       "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
       "headline": "Review: One Day at Garrick Theatre",
       "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "matched",
+      "outletId": "the-spy-in-the-stalls",
+      "url": "https://thespyinthestalls.com/2026/12/the-rise-and-fall-of-little-voice/",
+      "headline": "THE RISE AND FALL OF LITTLE VOICE★★★★Dorfman Theatre",
+      "publishDate": "2026-12-15"
+    },
+    {
+      "showId": "a-wonderful-life-regional-2026",
+      "title": "A Wonderful Life",
+      "level": "possible",
+      "outletId": "fairypoweredproductions",
+      "url": "https://fairypoweredproductions.com/its-a-wonderful-life-review/",
+      "headline": "It’s A Wonderful Life Review",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-wonderful-life-regional-2026",
+      "title": "A Wonderful Life",
+      "level": "possible",
+      "outletId": "londonlivinglarge",
+      "url": "https://www.londonlivinglarge.com/2026/12/its-wonderful-life-jermyn-street.html",
+      "headline": "It’s a Wonderful Life! ★★★★★ Jermyn Street Theatre | Nov 19 2026 - Jan 10, 2027",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-wonderful-life-regional-2026",
+      "title": "A Wonderful Life",
+      "level": "possible",
+      "outletId": "west-end-best-friend",
+      "url": "https://www.westendbestfriend.co.uk/news/review-its-a-wonderful-life-theatre41",
+      "headline": "Review: IT’S A WONDERFUL LIFE, Theatre@41",
+      "publishDate": "2026-12-12"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-regional-2026",
@@ -155,6 +224,15 @@
       "url": "https://totaltheater1.wordpress.com/2026/12/14/joanna-castle-miller-offers-three-plays-in-bad-faith/",
       "headline": "Joanna Castle Miller Offers Three Plays in Bad Faith",
       "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "possible",
+      "outletId": "south-london",
+      "url": "https://southlondon.co.uk/area/southwark/review-little-voice-at-the-dorfman-theatre/",
+      "headline": "Review: Little Voice at the Dorfman Theatre",
+      "publishDate": "2026-12-15"
     }
   ]
 }
