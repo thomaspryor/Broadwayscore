@@ -175,7 +175,7 @@ async function openWork() {
 async function findProblems(reports, { facts, panel, work }) {
   const factsNote = [
     typeof facts.openDecisions === 'number' ? `- Open owner decisions right now: ${facts.openDecisions}` : '',
-    '- Show pages get most traffic around opening night; a drop in the weeks after an opening is normal.',
+    "- One show's own page traffic falls in the weeks after its opening; that is normal. It says nothing about money, sales or site-wide totals.",
   ].filter(Boolean).join('\n');
   const lister = [panel.voters[0]];
   const candidates = new Array(reports.length);
@@ -195,6 +195,7 @@ async function findProblems(reports, { facts, panel, work }) {
     const prompt = R.buildVerifyPrompt(c, { subject: c.email.subject, openWork: work, found: found.map((f, k) => ({ n: k + 1, issue: f.issue })), factsNote });
     const votes = await castVote(panel.voters, prompt, R.parseVerify);
     const answers = votes.map((v) => v.verdict);
+    if (args.fixture) log(`candidate: ${c.issue} -> ${JSON.stringify(answers.map((a) => a && a.real))}`);
     if (answers.filter(Boolean).length < 2) { stats.verifyShort += 1; continue; }
     const m = R.mergeVerify(answers);
     if (!m) continue;
@@ -293,7 +294,9 @@ async function main() {
     // Fixture output is plaintext email content; never in a public Actions log.
     if (process.env.GITHUB_ACTIONS) { log('--fixture is for local use only'); process.exit(1); }
     const emails = JSON.parse(fs.readFileSync(args.fixture, 'utf8'));
-    const found = await findProblems(emails.filter(R.isReport), { facts: {}, panel, work: [] });
+    const reports = emails.filter(R.isReport);
+    const found = await findProblems(reports, { facts: {}, panel, work: [] });
+    log(`${reports.length} reports, ${stats.candidates} possible problems, ${found.length} real; not judged: ${stats.panelShort} listing, ${stats.verifyShort} verifying`);
     console.log(JSON.stringify(found.map((p) => ({ subject: p.email.subject, issue: p.issue, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen })), null, 2));
     return;
   }

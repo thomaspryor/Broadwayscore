@@ -274,8 +274,16 @@ const MAX_BODY = 7000;
  * models judge (tone, jargon, numbers) never need any of these. PURE.
  */
 // Broad on purpose (a missed phone number goes to three vendors); dates and ids are kept by phoneOrKeep.
-const PHONE = /(?<![\w/=.-])\+?\(?\d[\d\s().-]{7,}\d(?![\w])/g;
-const phoneOrKeep = (m) => (/^\d{4}-\d{2}-\d{2}(?:[ T]\d|$)/.test(m.trim()) ? m : '<phone>');
+// One line only, never after $ or a decimal point: report figures ("$128.26\n24 conversions",
+// "556 (4.45% of views)") were read as phone numbers and the model saw nonsense (Dec 15).
+const PHONE = /(?<![\w/=.$%,-])\+?\(?\d[\d \t().-]{5,}\d(?![\w%])/g;
+const phoneOrKeep = (m) => {
+  const digits = m.replace(/\D/g, '').length;
+  if (/^\(?\d{4}-\d{2}-\d{2}(?:[ T]\d|\)?$)/.test(m.trim())) return m; // a date
+  if (digits >= 10 && digits <= 15) return '<phone>'; // with area code or country code
+  if (digits === 7 && /^\d{3}[-. ]\d{4}$/.test(m.trim())) return '<phone>'; // local 555-1234
+  return m;
+};
 function scrubForModels(text) {
   return ownWords(String(text || ''))
     // Links: keep where they go, drop query strings (tracking noise, tokens, subscriber ids).
@@ -583,7 +591,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     'Tom runs Broadway Scorecard (a theater review site) alone. Automated reports about the site, its data, its scheduled jobs, money and traffic arrive in his email.',
     'He does not want to read them hunting for trouble. Your job: list every problem this report shows that someone should look into or fix.',
     'Count: sharp drops or jumps in money, traffic, sign-ups or conversions; anything failed, broken, missing, late, stale or partial (for example a "partial data" warning); numbers that disagree with each other or with the live facts below; work or decisions stuck for a long time; errors, warnings or red flags the report raises.',
-    'Do not count: how the email is written (wording, layout, jargon, length); normal patterns (show pages spike at opening night and fall off after; quiet holiday weeks); a problem the report itself says is already fixed.',
+    'Do not count: how the email is written (wording, layout, jargon, length); normal patterns (shows get visits during previews before their official opening; show pages spike at opening night and fall off after; quiet holiday weeks); a problem the report itself says is already fixed.',
     '<name>, <email>, <phone> and <redacted> are privacy placeholders. Links show without their query strings.',
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
@@ -623,10 +631,10 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     candidate.quote ? `The report says: "${scrubForModels(candidate.quote)}"` : '',
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
-    '1. real: is this a real problem someone should look into or fix? "no" for normal patterns (opening-night spikes and the falloff after), wording or layout complaints, or a guess the report does not support.',
+    '1. real: should someone look into this? Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: preview-period visits before a show's official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
     '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
     openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
-    '3. duplicateOf: is it the same problem as one already found today? Give its number, or null.',
+    '3. duplicateOf: is it the same problem as one already found today? Give its number, or null. Several numbers from one report that move together are one problem (commission, sales and new customers all falling in the same affiliate report is one drop), so give the earlier number.',
     found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
     '4. title: a short title for a fix card, plain words, under 80 characters.',
     '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',

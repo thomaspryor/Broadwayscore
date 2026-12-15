@@ -309,3 +309,14 @@ test('the daily note lists problems with their status and still says when nothin
   assert.match(busy.html, /fix started/);
   assert.ok(!/BRO-\d/.test(busy.subject + busy.html));
 });
+
+test('scrubber keeps report figures but still hides phone numbers', () => {
+  const body = 'OUR EARNINGS\n$128.26\n24 conversions\nTicket clicks 556 (4.45% of views)\nvs prior 7d (2026-12-01 to 2026-12-07)';
+  const out = R.scrubForModels(body);
+  assert.ok(out.includes('$128.26\n24 conversions'), out);
+  assert.ok(out.includes('556 (4.45% of views)'), out);
+  assert.ok(out.includes('(2026-12-01 to 2026-12-07)'), out);
+  for (const p of ['call 212-555-1234', '(212) 555 1234', '+44 20 7946 0958', 'ring 555-1234']) {
+    assert.ok(R.scrubForModels(p).includes('<phone>'), p);
+  }
+});
