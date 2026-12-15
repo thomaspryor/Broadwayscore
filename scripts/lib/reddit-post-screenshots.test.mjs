@@ -97,7 +97,7 @@ test('SHOTS: scorecard, compact review list, audience card (optional)', () => {
   }
   assert.match(reviews.css, /\[data-testid="review-quote-toggle"\]/, 'the "more" toggle is hidden');
   assert.match(reviews.css, /\[data-testid="review-quote"\]\.text-gray-400/, 'summary fallback text is hidden');
-  assert.match(reviews.css, /#critic-reviews:has\(article \[data-testid="review-quote"\]\.text-gray-300\) article:has\(\[data-testid="review-quote"\]\.text-gray-400\)/, 'summary-only rows drop out when quoted rows exist');
+  assert.match(reviews.css, /#critic-reviews:has\(article \[data-testid="review-quote"\]\.text-gray-300\) article:not\(:has\(\[data-testid="review-quote"\]\.text-gray-300\)\)/, 'rows without a real quote drop out when quoted rows exist');
   assert.equal(SHOTS.find(s => s.name === 'audience.png').optional, true);
   // Placeholders ("Audience data will be added", "Reviews coming after press night") never match.
   assert.match(SHOTS.find(s => s.name === 'audience.png').selector, /audience-scorecard-heading/);
@@ -120,6 +120,9 @@ test('site markup still carries what the screenshot selectors rely on', () => {
   // The summary fallback is the only text-gray-400 quote; real quotes are gray-300.
   assert.match(list, /review\.summary \? \(\s*<ClampedQuote className=\{`\$\{quoteClass\} text-gray-400`\}/);
   assert.match(list, /review\.quote \? \(\s*<ClampedQuote className=\{`\$\{quoteClass\} text-gray-300`\}/);
+  assert.match(list, /review\.pullQuote \? \(\s*<ClampedQuote className=\{`\$\{quoteClass\} text-gray-300`\}/, 'pullQuote fallback is a real quote (gray-300)');
+  // The critic name leads the quote (leadIn), so the 3-line clamp never cuts it.
+  assert.match(list, /\{leadIn\}&ldquo;\{nestQuotes\(review\.quote\)\}/);
   // The "earlier run" tag must sit OUTSIDE the hidden block, so it is kept.
   const tag = list.indexOf('review.priorRunLabel && (');
   const body = list.indexOf('data-testid="review-body"');

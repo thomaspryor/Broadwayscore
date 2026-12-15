@@ -78,10 +78,12 @@ const SHOTS = [
       // "How this score works" pushed rows out of the 4:5 frame.
       + '#critic-reviews button[aria-expanded]:not([data-testid="review-quote-toggle"]), #critic-reviews [data-testid="tier-scale"], #critic-reviews > p:has(> a[href="/methodology"]) { display: none !important; }'
       + ' #critic-reviews [data-testid="review-quote"] { -webkit-mask-image: none !important; mask-image: none !important; }'
-      // A summary-only row would show no quote and no critic name (that <p>
-      // holds the name too), so when any row has a real quote, summary-only
-      // rows drop out and every row shown carries its critic and quote.
-      + ' #critic-reviews:has(article [data-testid="review-quote"].text-gray-300) article:has([data-testid="review-quote"].text-gray-400) { display: none !important; }',
+      // A row without a real quote (summary-only, whose <p> also holds the
+      // critic name, or one with no text at all) would show only outlet and
+      // score. When any row has a real quote, every row without one drops
+      // out, so each row shown leads with its critic and their quote. With
+      // no real quotes at all, rows stay as outlet + score (the old look).
+      + ' #critic-reviews:has(article [data-testid="review-quote"].text-gray-300) article:not(:has([data-testid="review-quote"].text-gray-300)) { display: none !important; }',
   },
   // The real card only (AudienceBuzzCard). In previews the same slot holds an
   // "Audience data will be added" placeholder, which is not worth posting.
