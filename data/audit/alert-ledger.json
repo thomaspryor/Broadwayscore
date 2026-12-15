@@ -60068,13 +60068,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T04:16:46.138Z",
+      "lastSeen": "2026-12-15T04:27:21.525Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 36
+      "silentRefires": 37
     },
     "land:land/bro-9300-og-local-read": {
       "status": "resolved",
@@ -60642,6 +60642,19 @@
       "lastSeen": "2026-12-15T03:48:05.098Z",
       "lastNotifiedAt": "2026-12-15T03:48:05.098Z",
       "lastSurfacedAt": "2026-12-15T03:48:05.098Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9364-wild-rose-review-check": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9364-wild-rose-review-check",
+      "firstSeen": "2026-12-15T04:27:21.407Z",
+      "incidentOpenedAt": "2026-12-15T04:27:21.407Z",
+      "lastSeen": "2026-12-15T04:27:21.407Z",
+      "lastNotifiedAt": "2026-12-15T04:27:21.407Z",
+      "lastSurfacedAt": "2026-12-15T04:27:21.407Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
