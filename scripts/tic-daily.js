@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const tic = require('./lib/theatreinchicago');
-const { runDaily, saveAddedShows, drainIngestQueue, withBackfill } = require('./lib/tic-daily');
+const { runDaily, saveAddedShows, drainIngestQueue, withBackfill, backfillSynopses, applySynopsisFills, SYNOPSIS_TRIED_KEY } = require('./lib/tic-daily');
 const { getCity, assertRunnable } = require('./lib/tic-cities');
 const { openingDateFor } = require('./tic-stage-shows');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
@@ -121,9 +121,45 @@ async function dispatchIngest() {
   console.log(`[tic-daily] ${queue.length - left.length} dispatched, ${left.length} left for the next run`);
 }
 
+/**
+ * BRO-9410: give older rows their listing's About text, a few per run. Runs after stageAndAdd has
+ * written every pickup file, so nothing here can strand a new show's ingest. Fills land on a fresh
+ * copy of shows.json (rows filled meanwhile by another writer are left alone), and the tried stamps
+ * are saved only after that write succeeded. Never fails the run.
+ */
+async function fillSynopses() {
+  const today = new Date().toISOString().slice(0, 10);
+  const deadline = Date.now() + Number(arg('synopsis-seconds', 150)) * 1000;
+  const log = (m) => console.log(`[tic-daily] ${m}`);
+  try {
+    let doc = loadShows();
+    const seen = readJson(SEEN, {});
+    const tried = { ...(seen[SYNOPSIS_TRIED_KEY] || {}) };
+    const rec = readJson(ADDED, {});
+    const skip = new Set(rec.on === today ? (rec.added || []).map((a) => a.id) : []);
+    const io = { detail: async (p) => tic.parseDetailPage((await fetchPage(tic.detailUrl(p.id, p.slug, CITY.base), { skipVerify: true })).content) };
+    const { fills, attempted } = await backfillSynopses({ shows: doc.shows, tried, today, io, city: CITY, max: Number(arg('synopsis-max', 40)), skip, deadline, log });
+    if (flag('dry-run')) { for (const f of fills) log(`dry-run synopsis ${f.id}: ${f.text}`); return; }
+    if (fills.length) {
+      doc = loadShows();
+      const done = applySynopsisFills(doc.shows, fills);
+      if (done.length) saveShows(doc, { reason: 'tic-daily synopsis backfill (BRO-9410)' });
+      log(`filled ${done.length} synopses`);
+    }
+    for (const id of attempted) tried[id] = today;
+    const fresh = readJson(SEEN, {});
+    fresh[SYNOPSIS_TRIED_KEY] = tried;
+    fs.mkdirSync(path.dirname(SEEN), { recursive: true });
+    fs.writeFileSync(SEEN, JSON.stringify(fresh, null, 1) + '\n');
+  } catch (e) {
+    console.log(`::warning::tic-daily: synopsis backfill skipped (${e.message})`);
+  }
+}
+
 async function main() {
   if (flag('dispatch-ingest')) return dispatchIngest();
   await stageAndAdd();
+  if (process.env.TIC_SYNOPSIS_BACKFILL_DISABLED !== 'true') await fillSynopses();
   await cleanup();
 }
 

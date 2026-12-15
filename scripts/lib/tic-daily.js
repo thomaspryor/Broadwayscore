@@ -378,4 +378,69 @@ function saveAddedShows(doc, added, { save, nextSeen, today, log = () => {} }) {
   return landed;
 }
 
-module.exports = { withBackfill, saveAddedShows, ticIdOf, latestRowByTicId, pickCandidates, pickTopups, pickRemountChecks, isRemount, drainIngestQueue, RULES_VERSION, REMOUNT_GAP_DAYS, isRetry, evaluate, runDaily, RETRY_REASONS };
+// BRO-9410: rows staged before tic-stage kept the listing description have no About text.
+// Each run fills a few from their own listing page; a listing with nothing usable is not
+// asked again for SYNOPSIS_RETRY_DAYS. The tried dates live in the seen file under this key.
+const SYNOPSIS_TRIED_KEY = '_synopsisTried';
+const SYNOPSIS_RETRY_DAYS = 60;
+
+/**
+ * Rows of this city's site with no synopsis, running shows first, then newest. Only the newest row
+ * per listing id: a remount shares the id and the listing now describes the latest season.
+ */
+function pickSynopsisBackfill(shows, tried = {}, today, city = getCity('chicago'), max = 40, skip = new Set()) {
+  const fresh = (d) => d && (Date.parse(today) - Date.parse(d)) / 86400000 < SYNOPSIS_RETRY_DAYS;
+  const rank = (s) => (s.status === 'open' || s.status === 'previews' ? 0 : 1);
+  const latest = new Set(latestRowByTicId(shows, city).values());
+  return shows
+    .filter((s) => s && latest.has(s) && s.category === 'regional' && !String(s.synopsis || '').trim() && !fresh(tried[s.id]) && !skip.has(s.id))
+    .sort((a, b) => rank(a) - rank(b) || String(b.openingDate || '').localeCompare(String(a.openingDate || '')))
+    .slice(0, max);
+}
+
+/** The listing page is this row's production: its title matches the row's title or a title it was listed under. */
+function listingMatchesShow(detail, show) {
+  const t = normTitle(detail && detail.title);
+  if (!t) return false;
+  return [show.title, show.titleNormalizedFrom, ...(show.akaTitles || [])].some((x) => x && normTitle(x) === t);
+}
+
+/**
+ * Fetches each picked row's listing page (io.detail({id, slug})) and returns the gated descriptions
+ * as { fills: [{id, text}], attempted: [ids] }. Mutates nothing: the caller writes the fills onto a
+ * fresh copy of shows.json under the write lock, and stamps `attempted` only once that save landed.
+ * Stops early at `deadline` (ms epoch) so a slow scraper cannot eat the run's time budget.
+ */
+async function backfillSynopses({ shows, tried, today, io, city = getCity('chicago'), max = 40, skip, deadline = Infinity, log = () => {} }) {
+  const fills = [];
+  const attempted = [];
+  for (const show of pickSynopsisBackfill(shows, tried, today, city, max, skip)) {
+    if (Date.now() > deadline) { log('synopsis backfill: time budget used, the rest wait for the next run'); break; }
+    const id = ticIdOf(show, city);
+    const m = new RegExp(`${city.host.replace(/\./g, '\\.')}/([^/]+)/${id}/`).exec((show.evidenceUrls || []).join(' '));
+    attempted.push(show.id);
+    let detail = null;
+    try { detail = await io.detail({ id, slug: m ? m[1] : 'show' }); } catch (e) { log(`synopsis ${show.id}: fetch failed (${e.message})`); continue; }
+    if (!listingMatchesShow(detail, show)) { log(`synopsis ${show.id}: listing title "${detail && detail.title}" is not this show`); continue; }
+    const text = stage.listingSynopsis(show, detail);
+    if (!text) { log(`synopsis ${show.id}: listing has no usable description`); continue; }
+    fills.push({ id: show.id, text });
+  }
+  return { fills, attempted };
+}
+
+/** Writes fills onto rows that still have no synopsis (a concurrent writer may have filled one). Returns ids written. */
+function applySynopsisFills(shows, fills) {
+  const { setSynopsis } = require('./synopsis-source');
+  const byId = new Map(shows.filter(Boolean).map((s) => [s.id, s]));
+  const done = [];
+  for (const f of fills) {
+    const row = byId.get(f.id);
+    if (!row || String(row.synopsis || '').trim()) continue;
+    setSynopsis(row, f.text, 'listing');
+    done.push(f.id);
+  }
+  return done;
+}
+
+module.exports = { pickSynopsisBackfill, backfillSynopses, applySynopsisFills, listingMatchesShow, SYNOPSIS_TRIED_KEY, withBackfill, saveAddedShows, ticIdOf, latestRowByTicId, pickCandidates, pickTopups, pickRemountChecks, isRemount, drainIngestQueue, RULES_VERSION, REMOUNT_GAP_DAYS, isRetry, evaluate, runDaily, RETRY_REASONS };

@@ -14,7 +14,7 @@
 const { sanitizeVenueForWrite, isBroadwayCategory } = require('./venue-classification');
 const { MARKET_BEFORE_TOUR_RE } = require('./tour-family');
 const { marketSuffixMismatch } = require('./show-id-market-suffix');
-const { setSynopsis } = require('./synopsis-source');
+const { setSynopsis, SYNOPSIS_SOURCES } = require('./synopsis-source');
 const { isCrossCountryShowPair } = require('./prior-run-market');
 const { isShoutedTitle, isExemptFromTitleCase } = require('./title-display-case');
 
@@ -40,6 +40,8 @@ const ALLOWED = new Set([
   'titleNormalizedFrom', 'titleNormalizedAt', 'akaTitles',
   // BRO-7668: the theatre's own site from the listing (tic-stage.js), the show page's buy button.
   'officialUrl',
+  // BRO-9410: provenance for a synopsis an automated pickup supplied (tic-stage.js 'listing').
+  'synopsisSource',
 ]);
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const STATUSES = ['upcoming', 'announced', 'previews', 'open', 'closed'];
@@ -190,7 +192,9 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
 
   const added = { ...show, venue: venueTbd ? null : sanitizeVenueForWrite(show.venue), discoverySource: show.discoverySource || 'manual-user-request' };
   // Approved additions carry manual provenance, just like approved synopsis edits.
-  if (added.synopsis) setSynopsis(added, added.synopsis, 'manual');
+  // An automated pickup that already stamped its source keeps it (BRO-9410: a
+  // TIC listing description is 'discovery', not a hand edit).
+  if (added.synopsis) setSynopsis(added, added.synopsis, SYNOPSIS_SOURCES.includes(show.synopsisSource) ? show.synopsisSource : 'manual');
   // Persist the declared distinction on the row: the prebuild gate (and the
   // shows.json write guard) read show.distinctFrom, not the action (BRO-6578).
   if (Array.isArray(action.distinctFrom) && action.distinctFrom.length) {

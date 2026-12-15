@@ -178,6 +178,22 @@ function isAnnualReturn(opening, closing) {
   return Math.abs(gap - years * 365) <= 45;
 }
 
+/**
+ * BRO-9410: the About text for a show from its listing page's description,
+ * through the same shape/award/wrong-show gate as other producer copy. '' when
+ * the listing has none or the gate refuses it.
+ */
+const MIN_LISTING_SYNOPSIS = 150;
+function listingSynopsis(show, detail, ctx = { showsById: {} }) {
+  // parseDetailPage returns cheerio .text(): already tag-free and entity-decoded.
+  const raw = detail && !detail.empty ? String(detail.description || '') : '';
+  const { gateScrapedSynopsis, truncateAtSentence } = require('./synopsis-fact-check');
+  const text = truncateAtSentence(raw.replace(/\s+/g, ' ').trim(), 600);
+  // A lone epigraph ("One morning, upon awakening...") is not an About section.
+  if (text.length < MIN_LISTING_SYNOPSIS) return '';
+  return gateScrapedSynopsis({ id: show.id, title: show.title, status: show.status, creativeTeam: show.creativeTeam }, text, ctx).ok ? text : '';
+}
+
 function buildShowEntry({ page, detail, dates, discoveredAt, city = getCity('chicago'), knownWriters }) {
   const year = pickYear(dates.openingDate);
   const venue = venueLine(detail, page, city) || String(page.venue || ''); // venue-write-guard-ok: staged entry only; add-show runs sanitizeVenueForWrite on apply
@@ -224,6 +240,10 @@ function buildShowEntry({ page, detail, dates, discoveredAt, city = getCity('chi
     evidenceUrls: [`${city.base}/${page.slug || 'show'}/${page.id}/`],
   };
   if (closing) entry.closingDate = closing;
+  // BRO-9410: the listing's own description is the show page's About section. Staging
+  // dropped it, so 1,270 regional pages with reviews had no description.
+  const synopsis = listingSynopsis(entry, detail);
+  if (synopsis) require('./synopsis-source').setSynopsis(entry, synopsis, 'listing');
   // BRO-7668: keep the theatre's own website the listing printed, when it is the
   // venue's site, so the show page has a "Visit Official Site" button from day one
   // instead of a missing_tickets gap no ticket enricher could fill.
@@ -349,6 +369,7 @@ function dedupeId(entry, page, taken) {
 }
 
 module.exports = {
+  listingSynopsis,
   dedupeId,
   MIN_REVIEWS, TOUR_HOUSES, VIRTUAL_VENUE,
   normTitle, slugify, linkedReviews, prefilter, detailFilter, venueLine, venueLineFromCities, buildShowEntry, findDuplicate, looksLikeNonPlay, isAnnualReturn, sameHouse, houseOf,
