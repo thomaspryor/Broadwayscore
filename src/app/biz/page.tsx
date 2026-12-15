@@ -4,7 +4,7 @@
  */
 
 import Link from 'next/link';
-import { splitStruggling } from '@/lib/closing-watch';
+import { BIZ_SECTION_CARD_LIMIT } from '@/lib/closing-watch';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -12,6 +12,7 @@ import { featureFlags } from '@/config/feature-flags';
 import {
   getShowsApproachingRecoupment,
   getShowsAtRisk,
+  getHealthSectionLabels,
   getClosingWatch,
   getNearBreakEven,
   getRecentRecoupments,
@@ -123,12 +124,12 @@ export default function BizDashboard() {
   const approachingRecoupment = getShowsApproachingRecoupment();
   const closingWatch = getClosingWatch();
   // Each show is listed once (BRO-7246): Closing Watch first, then At Risk (its card says more), then Close to break-even.
-  const watchSlugs = new Set(closingWatch.map((s) => s.slug));
-  const struggling = getShowsAtRisk().filter((s) => !watchSlugs.has(s.slug));
   // Already announced a closing while below break-even: the outcome is known, so not "at risk" (owner 2026-11-10).
-  const { closing: closingUnrecouped, atRisk: atRiskShows } = splitStruggling(struggling);
-  const atRiskSlugs = new Set(struggling.map((s) => s.slug));
-  const nearBreakEven = getNearBreakEven().filter((s) => !atRiskSlugs.has(s.slug));
+  // One assignment (assignBizSections) picks the sections and the table's Now label, so they never disagree (owner 2026-12-15).
+  const sections = getHealthSectionLabels();
+  const closingUnrecouped = getShowsAtRisk().filter((s) => sections.get(s.slug) === 'Closing Before Recouping');
+  const atRiskShows = getShowsAtRisk().filter((s) => sections.get(s.slug) === 'At Risk');
+  const nearBreakEven = getNearBreakEven().filter((s) => sections.get(s.slug) === 'Close to break-even');
   const recentRecoupments = getRecentRecoupments(24);
   const allOpenShows = getAllOpenShowsWithCommercial();
 
@@ -276,8 +277,8 @@ export default function BizDashboard() {
             {closingWatch.length > 0 && (
               <>
                 <p className="text-gray-400 text-sm mb-4">
-                  Running shows that haven&apos;t announced a closing but whose last 4 weeks of grosses are under
-                  estimated break-even. The closing date is our estimate, based on how long past Broadway shows
+                  Running shows that haven&apos;t announced a closing but whose average gross over the last 4
+                  weeks is under estimated break-even (single weeks can still land above it). The closing date is our estimate, based on how long past Broadway shows
                   kept running once their grosses fell this far.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -303,7 +304,7 @@ export default function BizDashboard() {
               they are on track to close without paying back their investors.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {closingUnrecouped.slice(0, 6).map((show) => (
+              {closingUnrecouped.slice(0, BIZ_SECTION_CARD_LIMIT).map((show) => (
                 <AtRiskCard key={show.slug} {...show} />
               ))}
             </div>
@@ -314,14 +315,15 @@ export default function BizDashboard() {
         {atRiskShows.length > 0 && (
           <section className="mb-10">
             <h2 className="text-xl font-bold text-white mb-4">
-              Struggling / At Risk
+              At Risk
             </h2>
             <p className="text-gray-400 text-sm mb-4">
               Running shows whose 4-week average gross is below estimated break-even
-              and whose model estimate is under 30% recouped even in the high case.
+              and that our model puts under 30% recouped even in the best case. For a show too new for a
+              published estimate, that early reading is what lists it.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {atRiskShows.slice(0, 6).map((show) => (
+              {atRiskShows.slice(0, BIZ_SECTION_CARD_LIMIT).map((show) => (
                 <AtRiskCard key={show.slug} {...show} />
               ))}
             </div>

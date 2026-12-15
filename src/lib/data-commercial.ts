@@ -31,6 +31,9 @@ import {
   resolveRecoupWeeks,
   computeGrossTrend,
   getHealthTier,
+  type HealthTier,
+  type HealthTierResult,
+  HEALTH_SECTION_LABELS,
   healthWindowAverage,
   summarizeCapital,
   isExcludedFromSeasonStats,
@@ -71,7 +74,7 @@ import fs from 'fs';
 import path from 'path';
 import { getMarketDate } from './date-utils';
 import { isTopTonyWinner } from './data-awards';
-import { bankedShareSeries, calibrateClosingWatch, seasonalIndexSeries, adjustedRatioSeries, estimateClosing, isBoxOfficeDriven, isOnClosingWatch, isNearBreakEven, isNewNearOrBelowBreakEven, isNewShow, holdsAtLowerBreakEven, addWeeks, weeksBelowBreakEven as countWeeksBelowBreakEven, type ClosingObservation } from './closing-watch';
+import { bankedShareSeries, calibrateClosingWatch, seasonalIndexSeries, adjustedRatioSeries, estimateClosing, isBoxOfficeDriven, isOnClosingWatch, isNearBreakEven, isNewNearOrBelowBreakEven, isNewShow, holdsAtLowerBreakEven, assignBizSections, addWeeks, weeksBelowBreakEven as countWeeksBelowBreakEven, type ClosingObservation } from './closing-watch';
 import { isLossDesignation } from '../../scripts/lib/commercial-designations';
 import { conversionOf, isConvertedToCommercial, commercialRunWeeks, recoupClockStart } from '../../scripts/lib/commercial-conversion';
 import {
@@ -1097,6 +1100,28 @@ function positiveOrNull(value: number | null | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 }
 
+let healthSections: Map<string, HealthTier> | null = null;
+/**
+ * The /biz section a running show is listed in, keyed by slug, picked the way the
+ * page picks it (each show once: Closing Watch, then Closing Before Recouping or At
+ * Risk via splitStruggling, then Close to break-even). Built once per process.
+ */
+export function getHealthSectionLabels(): Map<string, HealthTier> {
+  if (!healthSections) {
+    healthSections = assignBizSections({ closingWatch: getClosingWatch(), struggling: getShowsAtRisk(), near: getNearBreakEven() });
+  }
+  return healthSections;
+}
+
+/** The table's "Now" label names the section a show is listed in, so the two never disagree (owner, 2026-12-15). */
+function withSectionLabel(slug: string, result: HealthTierResult | null): HealthTierResult | null {
+  if (!result) return null;
+  const section = getHealthSectionLabels().get(slug);
+  // Close to break-even needs no override: an established show there is already 0.9x-1.1x, and a
+  // New one (listed as too early to judge, at any ratio) keeps its true ratio word.
+  return section && (HEALTH_SECTION_LABELS as ReadonlyArray<string>).includes(section) ? { ...result, tier: section } : result;
+}
+
 /**
  * One /biz table row. Closed shows get no weekly gross and no trend (their
  * recent weeks are empty); only a reported, cited investor multiple is passed
@@ -1124,7 +1149,7 @@ function toCommercialShowRow(slug: string, show: RawShow, data: ShowCommercial):
     weeklyCapacity: running ? positiveOrNull(grossData?.thisWeek?.capacity) : null,
     weeklyAtp: running ? positiveOrNull(grossData?.thisWeek?.atp) : null,
     weeklyCost: data.weeklyRunningCost || null,
-    healthTier: getHealthTier({ status: show.status, avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))), breakEven: getBreakEven(data) }),
+    healthTier: withSectionLabel(slug, getHealthTier({ status: show.status, avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))), breakEven: getBreakEven(data) })),
     weeklyCostIsEstimate: isEstimatedRunningCost(data),
     weeklyCostRangeText: weeklyCostRangeText(data),
     weeklyCostBasis: data.weeklyRunningCostBasis ?? null,
