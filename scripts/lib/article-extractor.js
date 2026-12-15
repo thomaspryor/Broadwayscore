@@ -1372,6 +1372,9 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
     const $ = require('cheerio').load(html);
     const body = $('article.post .entry-content').first();
     body.find('.sharedaddy, .jp-relatedposts, #jp-post-flair, #comments, .comments-area, .comment, .pingback').remove();
+    // Jetpack <img> tags carry data-image-description/caption attributes holding markup; the tag-stripper
+    // leaks them into the text (BRO-9307, The Prom: srcset/data-* strings in the stored body). Drop media.
+    body.find('img, picture, figure, noscript, script, style, iframe').remove();
     const text = stripHtmlKeepParagraphs(body.html() || '');
     return text.length >= 300 ? text : null;
   }

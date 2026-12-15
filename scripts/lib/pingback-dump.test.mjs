@@ -26,3 +26,11 @@ test('Front Mezz post body is authoritative over comments', () => {
 test('missing post body does not fall back to comments', () => {
   assert.equal(extractArticleText(`<section id="comments"><p>${comments}</p></section>`, 'frontmezzjunkies.com'), null);
 });
+
+test('Front Mezz Jetpack image attributes never leak into the stored body (BRO-9307)', () => {
+  const img = '<img data-attachment-id="1" data-image-title="The Prom\n\n" data-image-description="&lt;p&gt;x&lt;/p&gt;" data-medium-file="https://frontmezzjunkies.com/a.jpg?w=300" src="https://frontmezzjunkies.com/a.jpg" class="size-full" alt="The Prom" srcset="https://frontmezzjunkies.com/a.jpg 2100w, https://frontmezzjunkies.com/a.jpg?w=150 150w" sizes="(max-width: 2100px) 100vw, 2100px">';
+  const html = `<html><body><article class="post"><div class="entry-content"><p>${img}</p><figure><img src="https://frontmezzjunkies.com/b.jpg" alt="x"></figure><p>${review}</p><div class="sharedaddy">Share</div></div></article></body></html>`;
+  const text = extractArticleText(html, 'frontmezzjunkies.com');
+  assert.ok(text.includes('thoughtful interpretation'));
+  assert.ok(!/srcset|data-|<img|https?:|sizes=/.test(text), text.slice(0, 200));
+});
