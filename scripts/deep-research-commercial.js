@@ -36,7 +36,7 @@ const { createRunBudget } = require('./lib/run-budget');
 const { monthToDateSpend, monthlyRunsLeft, readCostLog } = require('./money-research-budget');
 const { MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
-const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts } = require('./lib/commercial-gap-targets');
+const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, skipCompletedThisBatch, markCompletedThisBatch } = require('./lib/commercial-gap-targets');
 const nowIso = () => new Date().toISOString();
 const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
@@ -766,7 +766,7 @@ async function main() {
       const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
       const anchor = p.startedAt || p.lastRunAt;
       if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(p.completed)) {
-        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !p.completed.includes(s));
+        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !skipCompletedThisBatch(s, p, { named: namedSlugSet.has(s) }));
       }
     } catch (e) { /* no progress file: nothing done this batch */ }
   }
@@ -844,10 +844,10 @@ async function main() {
 
   for (const slug of targetSlugs) {
     flushCostLog(); // also catches the previous show's rows when it left the loop body early with `continue`
-    // Skip if already completed in this batch. A show named with --shows is researched anyway: a person or thread
-    // named it on purpose (BRO-9171: The Heart was skipped on a deliberate re-run). The run budget and the weekly cap
-    // still bound spend; no scheduled caller passes --shows.
-    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && !namedSlugSet.has(slug) && progress.completed.includes(slug)) {
+    // Skip if already completed in this batch. A show named with --shows is researched anyway (BRO-9171: The Heart
+    // was skipped on a deliberate re-run), unless it finished in the last two hours: re-dispatching the same list
+    // after a timeout does not pay again for the shows that already finished (skipCompletedThisBatch).
+    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && skipCompletedThisBatch(slug, progress, { named: namedSlugSet.has(slug) })) {
       console.log(`  ${slug} — already completed this batch`);
       continue;
     }
@@ -1134,7 +1134,7 @@ async function main() {
 
       if (OUT_PATH) {
         writeOutResult(slug, { ...analysis, _cost: costRecord });
-        progress.completed.push(slug);
+        markCompletedThisBatch(progress, slug);
         continue;
       }
 
@@ -1183,7 +1183,7 @@ async function main() {
       }
 
       // Checkpoint progress
-      progress.completed.push(slug);
+      markCompletedThisBatch(progress, slug);
       if (!DRY_RUN) {
         fs.writeFileSync(PROGRESS_PATH, JSON.stringify(progress, null, 2) + '\n');
       }
@@ -1211,6 +1211,7 @@ async function main() {
   if (!DRY_RUN && researchedCount > 0) {
     fs.writeFileSync(PROGRESS_PATH, JSON.stringify({
       completed: progress.completed,
+      completedAt: progress.completedAt || {},
       startedAt: progress.startedAt,
       lastRunAt: new Date().toISOString(),
       lastRunShows: researchedCount,

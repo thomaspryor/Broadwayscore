@@ -548,6 +548,27 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.equal(verifiedOutcome(fill, { weeklyRunningCost: true }).action, 'reject');
   });
 
+  it('CLI: a held gap-fill row onto a labelled record is archived, not left pending to be re-checked every day', () => {
+    const dir = fs.mkdtempSync(path.resolve('tests/.bro9171-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'pending.json'), JSON.stringify({ shows: {
+        held: { capitalization: 3800000, capitalizationSource: 'https://news.example/cap', confidence: 'medium', sources: ['https://news.example/cap'] },
+      } }));
+      // The record's own notes carry a plausibility warning, so the merged entry is held before any page is fetched.
+      fs.writeFileSync(path.join(dir, 'commercial.json'), JSON.stringify({ shows: {
+        held: { designation: 'Flop', designationBasis: 'model-estimate', recouped: false, capitalization: null, notes: 'PLAUSIBILITY WARNING: weekly cost looks high' },
+      } }));
+      fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: [{ id: 'held-2025', slug: 'held', title: 'Held', category: 'broadway', status: 'closed' }] }));
+      const out = execFileSync(process.execPath, ['scripts/apply-commercial-pending.js', '--dry-run', '--all', '--verified-only',
+        `--pending-file=${dir}/pending.json`, `--commercial-file=${dir}/commercial.json`, `--shows-file=${dir}/shows.json`], { encoding: 'utf8' });
+      assert.match(out, /adding only the missing capitalization/);
+      assert.match(out, /"held" — missing figure not added: model figures failed the plausibility check/);
+      assert.match(out, /Would archive "held" \(record-already-designated\): [^\n]*held before checking/);
+      assert.doesNotMatch(out, /"held" — left pending for review/);
+      assert.match(out, /would apply 0, skip 1/);
+    } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
+  });
+
   it('a noData attempt record is never appliable', () => {
     assert.equal(gate.isReviewHold({ noData: true, requiresHumanReview: true }), true);
     assert.equal(gate.isReviewHold({ designation: 'Flop' }), false);

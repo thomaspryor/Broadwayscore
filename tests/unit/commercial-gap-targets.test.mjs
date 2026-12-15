@@ -134,11 +134,30 @@ test('pending rows (researchedAt, no lastResearchedAt) age out too, and a held b
   assert.match(src, /isBackfill && !FORCE && !OUT_PATH && !namedSlugSet\.has\(slug\) && priorPending/);
 });
 
-test('BRO-9171: a show named with --shows is researched even when this batch already completed it', () => {
+test('BRO-9171: a show named with --shows is researched even when this batch already completed it, unless it just finished', () => {
+  const { skipCompletedThisBatch, markCompletedThisBatch, NAMED_RERUN_COOLDOWN_MS } = require('../../scripts/lib/commercial-gap-targets.js');
+  const now = Date.parse('2026-12-15T12:00:00Z');
+  const progress = { completed: ['the-heart', 'legacy'], completedAt: { 'the-heart': '2026-12-15T11:30:00Z' } };
+  // Unnamed (scheduled) runs keep the plain checkpoint.
+  assert.equal(skipCompletedThisBatch('the-heart', progress, { nowMs: now }), true);
+  assert.equal(skipCompletedThisBatch('legacy', progress, { nowMs: now }), true);
+  assert.equal(skipCompletedThisBatch('other', progress, { nowMs: now }), false);
+  // Named: finished 30 minutes ago, so a re-dispatch of the same list skips it (no paying twice)...
+  assert.equal(skipCompletedThisBatch('the-heart', progress, { named: true, nowMs: now }), true);
+  // ...but past the cooldown, or with no recorded time, a named show runs.
+  assert.equal(skipCompletedThisBatch('the-heart', progress, { named: true, nowMs: now + NAMED_RERUN_COOLDOWN_MS }), false);
+  assert.equal(skipCompletedThisBatch('legacy', progress, { named: true, nowMs: now }), false);
+  // A repeat completion is recorded once, with its new time.
+  markCompletedThisBatch(progress, 'the-heart', '2026-12-15T12:05:00Z');
+  markCompletedThisBatch(progress, 'new-show', '2026-12-15T12:06:00Z');
+  assert.deepEqual(progress.completed, ['the-heart', 'legacy', 'new-show']);
+  assert.equal(progress.completedAt['the-heart'], '2026-12-15T12:05:00Z');
+  assert.equal(markCompletedThisBatch({}, 'x', 't').completed.length, 1);
+  // The script uses these (not a bare includes()) and keeps completedAt when it saves progress.
   const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
-  const i = src.indexOf('already completed this batch');
-  const guard = src.slice(src.lastIndexOf('if (', i), i);
-  assert.match(guard, /!namedSlugSet\.has\(slug\) && progress\.completed\.includes\(slug\)/);
+  assert.doesNotMatch(src, /progress\.completed\.push\(/);
+  assert.match(src, /skipCompletedThisBatch\(slug, progress, \{ named: namedSlugSet\.has\(slug\) \}\)/);
+  assert.match(src, /completedAt: progress\.completedAt \|\| \{\}/);
   // Scheduled runs never name shows, so their resume checkpoint is unchanged.
   const wf = fs.readFileSync(new URL('../../.github/workflows/deep-research-commercial.yml', import.meta.url), 'utf8');
   assert.match(wf, /node scripts\/deep-research-commercial\.js --gaps --queue --max-shows=2/);

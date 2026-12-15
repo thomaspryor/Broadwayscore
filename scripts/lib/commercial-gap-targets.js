@@ -71,4 +71,25 @@ function nextResearchAttempts(entry, nowIso, windowDays = RESEARCH_ATTEMPT_WINDO
   return stale ? 1 : ((entry && entry.researchAttempts) || 0) + 1;
 }
 
-module.exports = { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, RESEARCH_ATTEMPT_WINDOW_DAYS, MAX_RESEARCH_ATTEMPTS };
+// The batch checkpoint (deep-research-progress.json) skips a show already researched this batch. A show named with
+// --shows goes through anyway (a person or thread named it on purpose, BRO-9171), unless it finished within the last
+// NAMED_RERUN_COOLDOWN_MS: re-dispatching the same list after a timeout must not pay for the shows that already finished.
+const NAMED_RERUN_COOLDOWN_MS = 2 * 3_600_000;
+function skipCompletedThisBatch(slug, progress, { named = false, nowMs = Date.now() } = {}) {
+  if (!progress || !Array.isArray(progress.completed) || !progress.completed.includes(slug)) return false;
+  if (!named) return true;
+  const at = progress.completedAt && progress.completedAt[slug];
+  const t = at ? Date.parse(at) : NaN;
+  // A completion with no time (older progress files) is not recent as far as anyone can tell: let the named show run.
+  return Number.isFinite(t) && nowMs - t < NAMED_RERUN_COOLDOWN_MS;
+}
+// Records a completion once (no duplicate slugs) with its time.
+function markCompletedThisBatch(progress, slug, atIso = new Date().toISOString()) {
+  if (!Array.isArray(progress.completed)) progress.completed = [];
+  if (!progress.completed.includes(slug)) progress.completed.push(slug);
+  if (!progress.completedAt || typeof progress.completedAt !== 'object') progress.completedAt = {};
+  progress.completedAt[slug] = atIso;
+  return progress;
+}
+
+module.exports = { skipCompletedThisBatch, markCompletedThisBatch, NAMED_RERUN_COOLDOWN_MS, missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, RESEARCH_ATTEMPT_WINDOW_DAYS, MAX_RESEARCH_ATTEMPTS };
