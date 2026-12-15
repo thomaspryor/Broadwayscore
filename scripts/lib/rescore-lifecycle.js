@@ -130,6 +130,15 @@ function markRescoreFlagged(fileData, flaggedAt) {
  * no producer needs to remember to clear the stamp.
  */
 
+const TEXT_VOIDING_FLAGS = ['misattributedFullText', 'wrongShow', 'wrongProduction', 'showNotMentioned'];
+/** sha1 of fullText, every excerpt field and the flags that void fullText: any change can make text usable. */
+function noUsableTextFingerprint(data) {
+  const { EXCERPT_FIELDS: fields } = require('./excerpt-fields');
+  return require('crypto').createHash('sha1').update(JSON.stringify([
+    (data && data.fullText) || '', fields.map((f) => (data && data[f]) || ''), TEXT_VOIDING_FLAGS.map((f) => !!(data && data[f])),
+  ])).digest('hex');
+}
+
 /** The exact error ensemble-scorer.ts / openai-scorer.ts return when buildScoringInput yields no text. */
 const NO_USABLE_TEXT_ERROR = 'Review text too short or missing';
 
@@ -186,6 +195,9 @@ function stampTerminalScoringFailure(fileData, reason, blockedAt) {
   // the length fingerprint so isBlockedFromRescore() unblocks on that event
   // too.
   fileData.rescoreBlockedHadExcerpt = hasExcerpt(fileData);
+  // Review finding (BRO-9129): "no usable text" also depends on excerpt length and the flags that void
+  // fullText, which length + hasExcerpt cannot see. Fingerprint all of it for this one reason.
+  if (reason === NO_USABLE_TEXT_ERROR) fileData.rescoreBlockedTextHash = noUsableTextFingerprint(fileData);
   return fileData;
 }
 
@@ -214,6 +226,7 @@ function isBlockedFromRescore(data) {
   }
   const currentLength = (data.fullText || '').length;
   if (currentLength !== data.rescoreBlockedTextLength) return false;
+  if (data.rescoreBlockedReason === NO_USABLE_TEXT_ERROR && data.rescoreBlockedTextHash !== noUsableTextFingerprint(data)) return false;
   // An excerpt appearing/disappearing since the block changes whether the
   // scorer's isExcerpt:true bypass applies — re-evaluate rather than trust
   // a stale fullText-only fingerprint. See stampTerminalScoringFailure().

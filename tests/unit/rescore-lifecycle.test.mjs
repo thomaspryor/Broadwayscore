@@ -272,3 +272,13 @@ test('BRO-9129 class guard: every pre-LLM "no usable text" scorer exit is a stam
   f.fullText += ' recovered';
   assert.equal(isBlockedFromRescore(f), false, 'new text must unblock it');
 });
+
+test('BRO-9129: a no-usable-text block lifts when a text-voiding flag clears or an excerpt grows', () => {
+  const f = { needsRescore: true, fullText: 'x'.repeat(3000), wrongShow: true, showScoreExcerpt: 'short ten' };
+  stampTerminalScoringFailure(f, 'Review text too short or missing');
+  assert.equal(isBlockedFromRescore(f), true);
+  const g = { ...f }; delete g.wrongShow;
+  assert.equal(isBlockedFromRescore(g), false, 'clearing wrongShow must unblock');
+  const h = { ...f, showScoreExcerpt: 'a much longer excerpt of forty or more characters here' };
+  assert.equal(isBlockedFromRescore(h), false, 'a grown excerpt must unblock');
+});

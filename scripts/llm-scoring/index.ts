@@ -932,7 +932,7 @@ function saveReviewFile(filePath: string, data: any, opts: { skipRejectionReason
  * that already passed the length/nav-chrome gates, so a retry can legitimately
  * succeed. Gating on the boolean would permanently exclude those files from
  * --needs-rescore (the text they'd be fingerprinted against never changes).
- * The prefix check catches only the two real gates.
+ * The prefix check catches the deterministic gates (input_validation_failed:* and the no-usable-text exit).
  */
 function maybeStampBlockedRescore(filePath: string, error: string | undefined, dryRun: boolean): void {
   if (dryRun) return;
