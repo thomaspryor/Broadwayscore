@@ -19,18 +19,18 @@ function tourAutomationMode(value, now = new Date()) {
 
 /**
  * Mode for creating STANDALONE tours (BRO-4931): touring shows with no tracked
- * production to descend from, found on Tours To You alone. A parented tour of
- * an Off-Broadway, regional or West End show follows TOUR_AUTOCREATE like a
- * Broadway one; a standalone one is new ground (the page's title and type are
- * the only anchor), so it is report-only until the owner has seen the first
- * results and sets TOUR_STANDALONE_AUTOCREATE=write. Unset is always report,
- * never date-switched. It is never louder than the main switch: with
- * TOUR_AUTOCREATE=off or report it is off or report too.
+ * production to descend from, found on Tours To You alone (the page's title and
+ * type are the only anchor). It was report-only until the owner looked at the
+ * first results; BRO-9400 (owner 2026-12-15: nothing in the data pipeline waits
+ * for a person) removed that wait: unset (or unreadable) now follows the main
+ * switch, so standalone tours are written once TOUR_AUTOCREATE writes.
+ * TOUR_STANDALONE_AUTOCREATE=off|report still turns it down. It is never louder
+ * than the main switch: with TOUR_AUTOCREATE=off or report it is off or report too.
  */
 const RANK = { off: 0, report: 1, write: 2 };
 function standaloneTourMode(value, mainMode) {
   const v = String(value || '').trim().toLowerCase();
-  const own = Object.prototype.hasOwnProperty.call(RANK, v) ? v : 'report';
+  const own = Object.prototype.hasOwnProperty.call(RANK, v) ? v : 'write';
   const main = Object.prototype.hasOwnProperty.call(RANK, mainMode) ? mainMode : 'report';
   return RANK[own] <= RANK[main] ? own : main;
 }

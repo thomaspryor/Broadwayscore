@@ -21,6 +21,10 @@ test('duplicate schedules are not routed, while ordinary suggestions still are (
   assert.equal(shouldRouteTourCandidate({ createOutcome: 'skip-duplicate-schedule' }), false);
   assert.equal(shouldRouteTourCandidate({ createOutcome: 'skip-duplicate-schedule', ambiguous: 'a / b' }), false);
   assert.equal(shouldRouteTourCandidate({ createOutcome: 'suggest' }), true);
+  // BRO-9400: a schedule the create step called a limited run is its answer, not a question for anyone.
+  assert.equal(shouldRouteTourCandidate({ createOutcome: 'suggest', createReason: 'dates: only 3 engagements: a regional co-production or a limited run, not a national tour' }), false);
+  assert.equal(shouldRouteTourCandidate({ createOutcome: 'skip-too-few-stops' }), false);
+  assert.equal(shouldRouteTourCandidate({ createOutcome: 'suggest', createReason: 'no launch date confirmed' }), true);
 });
 
 test('creation outcomes stay on their exact candidate segment and a later decision replaces them (BRO-6637)', t => {

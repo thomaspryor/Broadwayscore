@@ -434,7 +434,15 @@ function applyTourCreationResults(rows, results) {
  * Pure.
  */
 function shouldRouteTourCandidate(c) {
-  return !!c && c.createOutcome !== 'skip-duplicate-schedule' && !(c.ended && !c.ambiguous);
+  return !!c && c.createOutcome !== 'skip-duplicate-schedule' && !(c.ended && !c.ambiguous) && !isLimitedRunVerdict(c);
+}
+
+// BRO-9400 (owner 2026-12-15: nothing waits for a person): the create step already decided a schedule this short is a
+// limited run, not a national tour (Potted Potter, 3 stops, became a card nobody needed). It re-checks every day, so a
+// run that grows into a tour is decided again; nobody is asked.
+function isLimitedRunVerdict(c) {
+  if (c && c.createOutcome === 'skip-too-few-stops') return true; // tour-create-decision.js tooFewStops
+  return /only \d+ engagements?: a regional co-production or a limited run, not a national tour/.test(String((c && c.createReason) || ''));
 }
 
 /**

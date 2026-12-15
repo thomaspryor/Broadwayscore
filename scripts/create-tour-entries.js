@@ -31,13 +31,10 @@
  * TOUR_AUTOCREATE=off|report|write (repo variable) wins; unset = report-only
  * until tour-automation-mode.js LIVE_FROM, then write.
  * TOUR_STANDALONE_AUTOCREATE=off|report|write governs tours with no tracked
- * production behind them (BRO-4931); default report, never louder than
- * TOUR_AUTOCREATE. NOTE: the daily step in .github/workflows/scrape-new-aggregators.yml
- * passes only TOUR_AUTOCREATE, so the variable has no effect in CI until that
- * step's env also carries TOUR_STANDALONE_AUTOCREATE: ${{ vars.TOUR_STANDALONE_AUTOCREATE }}
- * (a workflow edit that needs the infrastructure review first). Until then the
- * daily job reports standalone tours and a person writes the first batch with
- * --only. A tour of an Off-Broadway or regional parent is written only with 5+
+ * production behind them (BRO-4931); unset follows TOUR_AUTOCREATE (BRO-9400:
+ * no person writes the first batch), never louder than it. The daily step in
+ * .github/workflows/scrape-new-aggregators.yml passes only TOUR_AUTOCREATE, so in CI
+ * standalone tours follow it. A tour of an Off-Broadway or regional parent is written only with 5+
  * distinct cities and a launch confirmed by Wikipedia, a BWW roundup or by hand
  * (lib/tour-create-decision.js); a UK parent only through an override row.
  */
@@ -70,13 +67,13 @@ const USAGE = `create-tour-entries.js — create national-tour entries from roun
   --no-discover  skip finding running tours on Tours To You
   --only=ID,ID   only these candidates (parent ids or page keys such as page:the-bodyguard), e.g. a first small batch
   TOUR_AUTOCREATE=off|report   kill switch / force report-only
-  TOUR_STANDALONE_AUTOCREATE=off|report|write   tours with no tracked production (default report, never louder than TOUR_AUTOCREATE)`;
+  TOUR_STANDALONE_AUTOCREATE=off|report|write   tours with no tracked production (unset follows TOUR_AUTOCREATE, never louder)`;
 
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
   const mode = tourAutomationMode(process.env.TOUR_AUTOCREATE);
-  // Tours with no tracked production behind them are new ground: own switch, default report (BRO-4931).
+  // Tours with no tracked production behind them are new ground: own switch, unset follows the main one (BRO-4931, BRO-9400).
   const standaloneMode = standaloneTourMode(process.env.TOUR_STANDALONE_AUTOCREATE, mode);
   // Every run leaves a report, even an empty one: the daily digest reads its
   // timestamp to tell a quiet week from a job that stopped running.
