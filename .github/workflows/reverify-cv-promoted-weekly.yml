@@ -110,10 +110,10 @@ jobs:
         run: |
           {
             echo "## Weekly CV-promoted re-verify"
-            echo '### stale-hash'; echo '```'; tail -25 /tmp/reverify-stale.log 2>/dev/null; echo '```'
-            echo '### nulled'; echo '```'; tail -25 /tmp/reverify-nulled.log 2>/dev/null; echo '```'
-            echo '### CV-promoted not-a-review (last 365 days)'; echo '```'; tail -25 /tmp/reverify-nonreview.log 2>/dev/null; echo '```'
-            echo '### url-place (included reviews, url names another place)'; echo '```'; tail -25 /tmp/reverify-urlplace.log 2>/dev/null; echo '```'
+            echo '### stale-hash'; echo '```'; tail -25 /tmp/reverify-stale.log 2>/dev/null || true; echo '```'
+            echo '### nulled'; echo '```'; tail -25 /tmp/reverify-nulled.log 2>/dev/null || true; echo '```'
+            echo '### CV-promoted not-a-review (last 365 days)'; echo '```'; tail -25 /tmp/reverify-nonreview.log 2>/dev/null || true; echo '```'
+            echo '### url-place (included reviews, url names another place)'; echo '```'; tail -25 /tmp/reverify-urlplace.log 2>/dev/null || true; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Notify on failure

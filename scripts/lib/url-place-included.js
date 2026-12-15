@@ -38,17 +38,17 @@ const URL_PLACE_MIN_TEXT = 200;
  * content verdict, the drain ran weekly, and the audit alerts daily, so every new url-place ingest filed an
  * "unjudged" card days before the drain could see it (BRO-8553, BRO-8884, BRO-9277). The drain now also runs
  * daily (reverify-cv-promoted-weekly.yml, url-place only, before the 02:15 health check) and a row inside
- * this window since its newest ingest/fetch stamp is "pending": queued for the drain, not alerted. A row
+ * this window since its first ingest/fetch stamp is "pending": queued for the drain, not alerted. A row
  * still unjudged after the window has survived at least one daily drain, so the alert is real.
  */
 const URL_PLACE_GRACE_MS = 48 * 3600 * 1000;
 
-/** Newest ingest/fetch stamp on the file in ms, or null (no stamp = no grace). */
+/** EARLIEST ingest/fetch stamp on the file in ms (first observation; a re-fetch must not restart the window), or null (no stamp = no grace). */
 function ingestedAtMs(d) {
   let best = null;
   for (const k of ['firstSeenAt', 'addedAt', 'textFetchedAt']) {
     const t = d && typeof d[k] === 'string' ? Date.parse(d[k]) : NaN;
-    if (Number.isFinite(t) && (best === null || t > best)) best = t;
+    if (Number.isFinite(t) && (best === null || t < best)) best = t;
   }
   return best;
 }
@@ -129,9 +129,9 @@ function classifyUrlPlaceFile(d, show, now = Date.now()) {
   const cv = d.contentVerification;
   if (!cv || computeCvIsStale(d)) {
     if (urlPlaceHeldIsCurrent(d)) return { place, state: 'held' };
-    if (!d.fullText || String(d.fullText).length < URL_PLACE_MIN_TEXT) return { place, state: 'untextable' };
     const at = ingestedAtMs(d);
     if (at !== null && now - at >= 0 && now - at < URL_PLACE_GRACE_MS) return { place, state: 'pending' };
+    if (!d.fullText || String(d.fullText).length < URL_PLACE_MIN_TEXT) return { place, state: 'untextable' };
     return { place, state: 'unjudged' };
   }
   return { place, state: cv.wrongProduction === true ? 'flagged' : 'contradicted' };

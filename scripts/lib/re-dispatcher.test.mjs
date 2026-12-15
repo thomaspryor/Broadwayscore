@@ -202,6 +202,9 @@ test('the two reverify scripts are on a weekly schedule with --limit (BRO-4282 A
 test('BRO-9323: the daily 01:23 cron runs only the url-place drain, the weekly sweeps stay off it', () => {
   const yaml = fs.readFileSync(path.join(ROOT, '.github/workflows/reverify-cv-promoted-weekly.yml'), 'utf8');
   assert.match(yaml, /cron:\s*'23 1 \* \* \*'/);
+  const daily = yaml.match(/cron:\s*'(\d+ 1 \* \* \*)'/)[1];
+  assert.ok(yaml.includes(`if [ "$SCHEDULE" != '${daily}' ]`), 'the shell guard must name the daily cron exactly');
+  assert.match(yaml, /tail -25 \/tmp\/reverify-stale\.log 2>\/dev\/null \|\| true/, 'Summary runs under bash -e: a missing daily log must not fail the job');
   assert.match(yaml, /SCHEDULE: \$\{\{ github\.event\.schedule \}\}/);
   const guarded = yaml.split("if [ \"$SCHEDULE\" != '23 1 * * *' ]; then")[1].split('\n          fi\n')[0];
   assert.match(guarded, /reverify-stale-cv-promoted\.js --limit/);

@@ -166,10 +166,12 @@ test('BRO-9323: a fresh ingest is pending (queued, not alerted) for 48h; no stam
   const fresh = { ...base, firstSeenAt: '2026-12-14T14:44:03Z' };
   assert.equal(classifyUrlPlaceFile(fresh, SHOW, now).state, 'pending');
   assert.equal(classifyUrlPlaceFile(fresh, SHOW, now + URL_PLACE_GRACE_MS).state, 'unjudged', 'past the window it alerts');
-  assert.equal(classifyUrlPlaceFile({ ...base, addedAt: '2026-12-01T00:00:00Z', textFetchedAt: '2026-12-14T20:00:00Z' }, SHOW, now).state, 'pending', 'newest stamp wins');
+  assert.equal(classifyUrlPlaceFile({ ...base, addedAt: '2026-12-01T00:00:00Z', textFetchedAt: '2026-12-14T20:00:00Z' }, SHOW, now).state, 'unjudged', 'a re-fetch does not restart the window: earliest stamp wins');
+  assert.equal(classifyUrlPlaceFile({ ...base, textFetchedAt: '2026-12-14T20:00:00Z' }, SHOW, now).state, 'pending');
   assert.equal(ingestedAtMs({ addedAt: 'garbage' }), null);
   assert.equal(classifyUrlPlaceFile(base, SHOW, now).state, 'unjudged', 'no stamp, no grace');
-  assert.equal(classifyUrlPlaceFile({ ...fresh, fullText: 'short' }, SHOW, now).state, 'untextable');
+  assert.equal(classifyUrlPlaceFile({ ...fresh, fullText: 'short' }, SHOW, now).state, 'pending', 'a fresh short-text ingest gets the grace too');
+  assert.equal(classifyUrlPlaceFile({ ...fresh, fullText: 'short' }, SHOW, now + URL_PLACE_GRACE_MS).state, 'untextable');
   assert.equal(classifyUrlPlaceFile({ ...base, fullText: undefined }, SHOW, now).state, 'untextable');
   const hits = [{ state: 'pending', acked: false }, { state: 'untextable', acked: false }];
   assert.equal(unjudged(hits).length, 0, 'neither files the unjudged card');
