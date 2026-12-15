@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-15T20:05:12.429Z",
+  "generatedAt": "2026-12-15T21:54:24.380Z",
   "shadow": true,
-  "checkoutSha": "b0920ff640e9a777bdee1aa7f0c9af2ba86214a4",
-  "totalCandidates": 323,
-  "eligibleCandidates": 161,
+  "checkoutSha": "276ca18a1f57e6fbe7e369f585a2343a76ff22e7",
+  "totalCandidates": 321,
+  "eligibleCandidates": 165,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 9,
-    "fail": 13,
-    "unverifiable": 8,
+    "pass": 7,
+    "fail": 16,
+    "unverifiable": 7,
     "generic": 2,
-    "prepassed": 0
+    "prepassed": 1
   },
   "genericVerify": [
     {
@@ -28,12 +28,18 @@
       "status": "pass"
     }
   ],
-  "prepassed": [],
+  "prepassed": [
+    {
+      "id": "BRO-9333",
+      "name": "Visual gate fires on any command that mentions git push",
+      "verifyCmd": "node --test scripts/lib/push-command.test.mjs"
+    }
+  ],
   "alreadyDone": [
     {
-      "id": "BRO-9334",
-      "name": "Thread answers to escalated asks should clear the Linear card",
-      "verifyCmd": "node --test scripts/lib/thread-answer-clears-linear.test.mjs",
+      "id": "BRO-9333",
+      "name": "Visual gate fires on any command that mentions git push",
+      "verifyCmd": "node --test scripts/lib/push-command.test.mjs",
       "detail": null
     },
     {
@@ -71,21 +77,39 @@
       "name": "StubHub nightly price refresh gets 0 fetches when GitHub fires update-show-status after the Bright Data daily breaker trips (4 of last 6 nights)",
       "verifyCmd": "node --test scripts/lib/stubhub-redirect-guard.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-9121",
-      "name": "Off-Off-Broadway label: cover multi-space venues and 97-99 seat margins",
-      "verifyCmd": "node --test scripts/lib/off-off-broadway.test.mjs scripts/lib/off-off-broadway-live.test.mjs tests/unit/venue-info-data.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9088",
-      "name": "Opening-night lane: populate aggregator thumbs (bwwThumb/dtliThumb) from the aggregator page into fetched reviews",
-      "verifyCmd": "node --test tests/unit/opening-night-lane-aggregator-thumbs-discovery.test.mjs",
-      "detail": null
     }
   ],
   "failing": [
+    {
+      "id": "BRO-9430",
+      "name": "Root cause: first pass keeps missing whatsonstage reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-whatsonstage --quiet",
+      "detail": "FAIL: last case 3d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9429",
+      "name": "Root cause: first pass keeps missing artsdesk reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-artsdesk --quiet",
+      "detail": "FAIL: last case 6d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9420",
+      "name": "Root cause: first pass keeps missing nysr reviews (all markets, 4 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nysr --quiet",
+      "detail": "FAIL: last case 1d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9323",
+      "name": "Root cause: \"included review whose url names another place have no fresh content verdict\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class included-review-whose-url-names-another-place-fresh --quiet",
+      "detail": "FAIL: last case 2d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9322",
+      "name": "Root cause: \"Autofix: persistent visitor rows with no open card\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class persistent-visitor-rows-open --quiet",
+      "detail": "FAIL: last case 1d ago, needs 21\n"
+    },
     {
       "id": "BRO-9297",
       "name": "Opening-night audit 2026-12-14",
@@ -132,7 +156,7 @@
       "id": "BRO-9179",
       "name": "Root cause: first pass keeps missing london-box-office reviews (West End, 3 shows in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-west-end-london-box-office --quiet",
-      "detail": "FAIL: last case 5d ago, needs 28\n"
+      "detail": "FAIL: last case 6d ago, needs 28\n"
     },
     {
       "id": "BRO-9178",
@@ -151,21 +175,15 @@
       "name": "Root cause: \"Bundle Size Check is red on main\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class bundle-size-check-red-main --quiet",
       "detail": "FAIL: last case 5d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9087",
-      "name": "Root cause: \"Close-out batch: card with no runnable check\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class close-out-batch-runnable-check --quiet",
-      "detail": "FAIL: last case 6d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9080",
-      "name": "Root cause: \"Data: approved-fix drift\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class data-approved-drift --quiet",
-      "detail": "FAIL: last case 6d ago, needs 21\n"
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-9428",
+      "name": "Regional discovery stamps the current season's closing date on an older-year entry of a perennial title (Chicago Christmas shows)",
+      "verifyCmd": "node --test scripts/lib/perennial-closing-overlap.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/perennial-closing-overlap.test.mjs"
+    },
     {
       "id": "BRO-9416",
       "name": "Health check for every Claude scheduled task, not just the board workers",
@@ -201,28 +219,9 @@
       "name": "Audit every reader-facing email (volume, deliverability, opens, design)",
       "verifyCmd": "test -f docs/email-audit-report.md",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: docs/email-audit-report.md"
-    },
-    {
-      "id": "BRO-9098",
-      "name": "Codex runner log 2026-12 (summaries only, no work)",
-      "verifyCmd": "test -f memory/codex-runner-log-2026-12.md",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: memory/codex-runner-log-2026-12.md"
-    },
-    {
-      "id": "BRO-9096",
-      "name": "Owner inbox: every ask findable, talkable, plain words (Call Sheet fixes)",
-      "verifyCmd": "node --test scripts/verify-call-sheet-asks.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/verify-call-sheet-asks.test.mjs"
     }
   ],
   "landedButOpen": [
-    {
-      "id": "BRO-9334",
-      "name": "Thread answers to escalated asks should clear the Linear card",
-      "branch": "land/codex-bro-9334",
-      "sha": "513965e371eaabc83478ca259664bd47ff276681",
-      "landedAt": "2026-12-15T13:54:14.621Z"
-    },
     {
       "id": "BRO-9312",
       "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
@@ -264,20 +263,6 @@
       "branch": "land/retro-bro-9143",
       "sha": "97d935394384868729f1e2de3c89e11e291bdb97",
       "landedAt": "2026-12-11T18:39:43.000Z"
-    },
-    {
-      "id": "BRO-9121",
-      "name": "Off-Off-Broadway label: cover multi-space venues and 97-99 seat margins",
-      "branch": "land/bro-9121-venue-rooms",
-      "sha": "b639a7db5049ec644b93acb593fd02e808f97d61",
-      "landedAt": "2026-12-10T17:28:03.747Z"
-    },
-    {
-      "id": "BRO-9088",
-      "name": "Opening-night lane: populate aggregator thumbs (bwwThumb/dtliThumb) from the aggregator page into fetched reviews",
-      "branch": "land/bro-9088-aggregator-thumbs",
-      "sha": "9e6d7e2939cc93e56ae7ae21ee9f3b49bc8fa90c",
-      "landedAt": "2026-12-09T16:50:58.480Z"
     }
   ]
 }
