@@ -33,8 +33,7 @@
  * The first full run reports counts by market and by show. Nothing is capped
  * silently: every finding is flagged (the drain caps its own daily spend).
  *
- * With --alert, anything found goes through owner-alert-router (digest). The
- * repair is automatic, so the alert is a record, not a task.
+ * With --alert, findings that could not be queued go through owner-alert-router.
  *
  * Usage: node scripts/detect-star-band-regressions.js [--tol=2]
  *          [--history-days=7] [--apply] [--alert] [--json=PATH] [--help]
@@ -47,7 +46,7 @@ const path = require('path');
 const glob = require('glob');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { shouldResolveStarBandAlert } = require('./lib/star-band-alert-decision.js');
+const { shouldResolveStarBandAlert, unqueuedStarBandFindings } = require('./lib/star-band-alert-decision.js');
 const { starBandVerdict, scoringRegression, DEFAULT_TOL } = require('./lib/star-band-regression');
 const { scoringStamp } = require('./lib/scoring-recency');
 const { shouldUseAnchoredMode } = require('./lib/star-reliability');
@@ -159,11 +158,12 @@ if (APPLY) {
     // false-truncation-flag.yml, so the standing run only REPORTS it unless explicitly enabled.
     if (f.kind === 'false-truncation' && process.env.FALSE_TRUNCATION_APPLY !== 'true') continue;
     const d = readJson(f.abs);
-    if (!d || d.needsRescore === true) continue;
+    if (!d) continue;
+    if (d.needsRescore === true) { f.queued = true; continue; }
     markRescoreNeeded(d, f.kind === 'false-truncation' ? 'false-truncation-warning' : f.kind === 'unanchored' ? 'late-star-anchor' : `late-star-anchor:${f.kind}`, undefined, { requeue: true });
     delete d.rescoreCompletedAt;
     if (f.kind === 'out-of-band') d.starBandFlaggedAt = new Date().toISOString();
-    if (safeWriteReview(f.abs, d, { force: true })?.wrote !== false) flagged++;
+    if (safeWriteReview(f.abs, d, { force: true })?.wrote !== false) { flagged++; f.queued = true; }
   }
 }
 
@@ -187,18 +187,22 @@ if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ byKind, byMarket, bySh
   if (!ALERT) return;
   // BRO-7512: a whole-corpus run with nothing actionable is a definitive green observation. Returning
   // silently left 'star-band:regressions' open in the ledger forever once the flagged reviews drained.
-  if (shouldResolveStarBandAlert(findings)) {
-    try { require('./lib/owner-alert-router').resolveCondition('star-band:regressions', { reason: 'detector clean over the whole corpus (BRO-7512)' }); }
+  const actionable = unqueuedStarBandFindings(findings, APPLY);
+  if (shouldResolveStarBandAlert(findings) || actionable.length === 0) {
+    try {
+      const router = require('./lib/owner-alert-router');
+      router.resolveCondition('star-band:regressions', { reason: 'detector clean or findings queued for rescore' });
+      router.removeDigestLines('star-band:regressions');
+    }
     catch (e) { console.error(`::warning::star-band resolve failed: ${e.message}`); }
     return; // false-truncation is report-only (see above), never alerts
   }
   const { routeAlert } = require('./lib/owner-alert-router');
   // false-truncation is report-only (staged drain), so it is neither flagged nor part of this alert's count (BRO-6121).
-  const actionable = findings.filter(f => f.kind !== 'false-truncation');
   await routeAlert({
     conditionKey: 'star-band:regressions',
-    title: `Star-band detector: ${actionable.length} review(s) ${APPLY ? 'flagged for anchored re-score' : 'found'}`,
-    description: `${JSON.stringify(Object.fromEntries(Object.entries(byKind).filter(([k]) => k !== 'false-truncation')))} across the whole corpus, by market ${JSON.stringify(byMarket)}. ${APPLY ? 'Each was flagged needsRescore and the normal drain repairs it, no action needed.' : 'Dry run, nothing flagged.'}\n` + actionable.slice(0, 10).map(f => `- [${f.kind}] ${f.file} ${f.detail}`).join('\n'),
+    title: `Star-band detector: ${actionable.length} review(s) ${APPLY ? 'could not be queued for anchored re-score' : 'found'}`,
+    description: `${APPLY ? 'These findings could not be queued for rescore.' : 'Dry run, nothing flagged.'}\n` + actionable.slice(0, 10).map(f => `- [${f.kind}] ${f.file} ${f.detail}`).join('\n'),
     severity: 'warning',
     disposition: 'digest',
     cooldownHours: 24,

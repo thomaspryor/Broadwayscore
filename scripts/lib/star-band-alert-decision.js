@@ -9,4 +9,9 @@ function actionableFindings(findings) {
 function shouldResolveStarBandAlert(findings) {
   return actionableFindings(findings).length === 0;
 }
-module.exports = { actionableFindings, shouldResolveStarBandAlert };
+// Only suppress findings confirmed queued by this run. A failed write or a dry
+// run still needs an alert; report-only false truncations never do.
+function unqueuedStarBandFindings(findings, applied) {
+  return actionableFindings(findings).filter((f) => !applied || !f.queued);
+}
+module.exports = { actionableFindings, shouldResolveStarBandAlert, unqueuedStarBandFindings };
