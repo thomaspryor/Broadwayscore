@@ -257,6 +257,23 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
 
+      # BRO-9409: live reviews of recent shows whose saved text never names the show (the
+      # opening-night checklist's fulltext-mentions-show finding) get the same cross-model vote.
+      # Every model that answered saying "review" stamps it and the check stops asking; all
+      # saying another production flags it; anything else keeps it live. Owner 2026-12-15:
+      # nothing waits for a person. Logs file names and vote counts only. Before the push below.
+      - name: Settle reviews that never name their show (cross-model vote)
+        id: settle-unnamed-show
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-unnamed-show-reviews.js --apply 2>&1 | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 6
+
       # Self-healing late-star re-anchor (no API — pure local flag pass).
       # Opening-night race: a WE/OWE review is LLM-scored UNANCHORED (llm-v6) before
       # the outlet's star widget is scraped; the star arrives later but nothing
@@ -493,6 +510,7 @@ jobs:
             settle-coverage-holes=${{ steps.settle-coverage-holes.outcome }}
             settle-held-out=${{ steps.settle-held-out.outcome }}
             settle-live-wrong-production=${{ steps.settle-live-wrong-production.outcome }}
+            settle-unnamed-show=${{ steps.settle-unnamed-show.outcome }}
         run: |
           crashed=""
           for kv in $OUTCOMES; do

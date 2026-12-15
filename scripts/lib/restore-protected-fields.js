@@ -77,6 +77,7 @@ const MANUAL_FIELDS = [
   'coverageHoleSettlement',
   'heldOutSettlement',
   'liveWrongProductionSettlement', // BRO-9286: live wrong-production settler verdicts, same reason
+  'showMentionSettlement', // BRO-9409: unnamed-show settler verdicts, same reason
   'wrongProductionManualClear',
   'wrongArticleManualClear',
   'wrongShowManualClear',

@@ -250,6 +250,8 @@ const PROTECTED_FIELDS = [
   'heldOutSettlement',
   // BRO-9286: the live wrong-production settler's verdicts and failure counter, same reason.
   'liveWrongProductionSettlement',
+  // BRO-9409: the unnamed-show settler's verdicts and failure counter, same reason.
+  'showMentionSettlement',
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',

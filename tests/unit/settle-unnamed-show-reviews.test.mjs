@@ -1,0 +1,104 @@
+// BRO-9409: the opening-night checklist's fulltext-mentions-show check asked the owner to look at a live review whose
+// saved text never printed the show's title (One Day at the Garrick, The Stage: names the novel, cast and director,
+// the headline was not saved). The settler (scripts/lib/unnamed-show-settlement.js + scripts/settle-unnamed-show-reviews.js)
+// settles it by model vote. These tests run the REAL check before and after a settlement, and pin that a flag needs
+// every model, that a split keeps today's site, and that a refetched body re-opens the question.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+
+const S = require('../../scripts/lib/unnamed-show-settlement.js');
+const check = require('../../scripts/lib/opening-night-checks/fulltext-mentions-show.check.js');
+const { explainExclusion } = require('../../scripts/lib/review-guards.js');
+
+const NOW = Date.parse('2026-12-15T12:00:00Z');
+const show = { id: 'one-day-test-west-end-2026', title: 'One Day – The Musical', openingDate: '2026-12-11', status: 'open', category: 'west-end', venue: 'Garrick Theatre' };
+const URL = 'https://thestage.co.uk/reviews/one-day-the-musical-review-garrick-theatre-london';
+const base = () => ({
+  showId: show.id, outletId: 'thestage', outlet: 'The Stage', criticName: 'Dave Fargnoli', url: URL, publishDate: '2026-12-11',
+  fullText: 'David Nicholls’ much-loved novel scores a hat trick with this beautifully affecting musical adaptation, directed by Max Webster, with Sharon Rose and Jamie Muscato. '.repeat(10),
+  contentTier: 'complete', isFullReview: true, llmScore: { score: 80, confidence: 'high' }, assignedScore: 80,
+  contentVerification: { isValid: true, confidence: 'high', wrongProduction: false, wrongArticle: false },
+});
+const unanimous = (verdict, n = 2) => ({ outcome: 'decided', verdict, counts: { [verdict]: n }, answered: n });
+
+function runCheck(d) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unnamed-show-'));
+  fs.mkdirSync(path.join(root, show.id));
+  fs.writeFileSync(path.join(root, show.id, 'thestage--dave-fargnoli.json'), JSON.stringify(d));
+  return check.run(show, { reviewTextsRoot: root, reviewsDoc: { [show.id]: [{ url: URL }] } });
+}
+
+test('fixture: the real check reports the review that never names the show', () => {
+  const r = runCheck(base());
+  assert.equal(r.severity, 'error');
+  assert.equal(r.details.violations.length, 1);
+});
+
+test('a unanimous "review" vote is stamped and the real check then accepts the review', () => {
+  const d = base();
+  const plan = S.planRow(d, { tally: unanimous('review'), now: NOW });
+  assert.equal(plan.action, 'confirmed-this-show');
+  const next = S.applyPlan(JSON.parse(JSON.stringify(d)), plan, NOW);
+  assert.equal(next.wrongProduction, undefined, 'nothing about the site changes');
+  assert.equal(runCheck(next).severity, 'ok');
+});
+
+test('a refetched body re-opens the question (the stamp is bound to the text judged)', () => {
+  const d = base();
+  const next = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally: unanimous('review'), now: NOW }), NOW);
+  next.fullText = next.fullText + ' A different saved body.';
+  assert.equal(S.liveSettlement(next, NOW), null);
+  assert.equal(runCheck(next).severity, 'error');
+});
+
+test('a split keeps the review live, stops the check asking, and re-votes after the recheck date', () => {
+  const d = base();
+  const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, now: NOW });
+  assert.equal(plan.action, 'kept-live');
+  const next = S.applyPlan(JSON.parse(JSON.stringify(d)), plan, NOW);
+  assert.equal(next.wrongProduction, undefined);
+  assert.equal(S.settledAsThisShow(next, NOW), true);
+  assert.equal(S.settledAsThisShow(next, NOW + (S.RECHECK_DAYS + 1) * 864e5), false);
+});
+
+test('other_production flags only when every model that answered says so, and the flag takes it off the site', async () => {
+  const d = base();
+  const twoOfThree = S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2, review: 1 }, answered: 3 }, now: NOW });
+  assert.equal(twoOfThree.action, 'kept-live');
+  const r = await S.settleRecord(d, {
+    show, filePath: `/tmp/x/${show.id}/thestage--dave-fargnoli.json`, explain: explainExclusion, voterCount: 2,
+    prompt: () => 'p', castVote: async () => [{ model: 'openai', verdict: 'other_production' }, { model: 'gemini', verdict: 'other_production' }], now: NOW,
+  });
+  assert.equal(r.action, 'flag-wrong-production');
+  assert.equal(r.next.wrongProduction, true);
+  assert.notEqual(explainExclusion(r.next, show, `/tmp/x/${show.id}/thestage--dave-fargnoli.json`), null);
+  assert.ok(r.next.approvedFixes.some((f) => f.field === 'wrongProduction' && f.by === S.SETTLER));
+});
+
+test('no quorum counts a failure and leaves the check reporting the review', () => {
+  const d = base();
+  const next = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally: { outcome: 'no-quorum', answered: 1 }, now: NOW }), NOW);
+  assert.equal(S.failureCount(next), 1);
+  assert.equal(runCheck(next).severity, 'error');
+});
+
+test('the stamp survives a stale rewrite (protected in both field lists)', () => {
+  const src = fs.readFileSync(require.resolve('../../scripts/lib/review-write-guard.js'), 'utf8');
+  const restore = fs.readFileSync(require.resolve('../../scripts/lib/restore-protected-fields.js'), 'utf8');
+  assert.match(src, /'showMentionSettlement'/);
+  assert.match(restore, /'showMentionSettlement'/);
+});
+
+test('the prompt never logs; it carries the show and the reason it is asked', () => {
+  const p = S.buildPrompt(show, base(), []);
+  assert.match(p, /never prints the show's title/);
+  assert.match(p, /One Day/);
+  assert.ok(p.indexOf('never prints') < p.indexOf('Answer with one verdict:'));
+});
