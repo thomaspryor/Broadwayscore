@@ -148,7 +148,15 @@ function isEvidenceOfOpening(data, explainExclusion, show) {
   // rules consult show metadata for their stale-flag recovery paths. Calling it
   // with data alone would discount a review whose flag the guard itself would
   // have cleared.
-  return !NOT_EVIDENCE_OF_OPENING.has(explainExclusion(data, show));
+  const rule = explainExclusion(data, show);
+  if (NOT_EVIDENCE_OF_OPENING.has(rule)) return false;
+  // BRO-9384: an ensemble 'not_a_review' verdict means the text is not a review
+  // of this production at all (room-on-the-broom-live-on-stage-west-end-2026:
+  // a Times news item about a BBC TV special). Unlike truncated/paywalled files,
+  // it is no sign a critic saw the show. explainExclusion reports it as
+  // 'rejectionReason'; only this narrow reason is discounted.
+  if (rule === 'rejectionReason' && data.rejectionReason === 'not_a_review') return false;
+  return true;
 }
 
 /**
