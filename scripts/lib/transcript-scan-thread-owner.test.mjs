@@ -170,7 +170,7 @@ test('BRO-9402: real go-live card questions read as their label', () => {
 });
 
 test('BRO-9402: non-visual cards keep their question, so a tap is not a visual yes', () => {
-  for (const q of ['Put the migration live?', 'Land the backfill tonight?', 'Continue the data backfill tonight?', 'Spend $400 on the ad test?']) {
+  for (const q of ['Put the migration live?', 'Land the backfill tonight?', 'Continue the data backfill tonight?', 'Spend $400 on the ad test?', 'Put the new pricing change live?', 'Ship them to the printer?', 'Put the Stripe payment flow live?']) {
     const r = ownerRecord(wake(pickBody('Yes', q)));
     assert.notEqual(ownerWakeText(r, r.message.content), 'Yes', q);
   }

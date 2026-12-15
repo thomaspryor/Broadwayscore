@@ -236,5 +236,6 @@ test('BRO-9402: a refused post (hook blocked it) or a text-only post is not a sh
   const img = { attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] };
   assert.equal(findShotAfterUiEdit([edit(5), post(8, img), result('p8', true)], UI_MTIME), null);
   assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'no pictures' }), result('p8')], UI_MTIME), null);
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, img)], UI_MTIME), null, 'no result yet: not sent');
   assert.equal(findShotAfterUiEdit([edit(5), { ...post(8, img), name: 'mcp__hearthbot__request_decision' }, result('p8')], UI_MTIME), null);
 });

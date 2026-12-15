@@ -208,9 +208,12 @@ function attrOf(attrs, name) {
 // BRO-9402: "Put the moved critics loved/gripes block live?" missed the old "put (it )?live" wording, so the owner's tap
 // read as unclear and he was asked twice. "put ... live" may now have a few words between; bare "land"/"ship" stay out
 // (a "Land the backfill?" card must not clear the visual gate).
-const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|put\b[^?.!]{0,60}?\blive|go(?:es)? live|ship (?:it|this|these|them)|design|layout|page)\b/i;
+const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this))\b/i;
+// "Put X live?" / "Ship these?" count only when X names something on screen.
+const GO_LIVE_RE = /\b(?:put\b[^?.!]{0,60}?\blive|goes live|ship (?:these|them))\b/i;
+const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?)\b/i;
 // A card about something other than how a change looks keeps its question even if it says "put ... live".
-const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|\$\d)/i;
+const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|pric(?:e|es|ing)|payments?|stripe|deploy|delete|production|data fix)\b|\$\d/i;
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
@@ -230,7 +233,9 @@ export function ownerWakeText(r, text) {
     // A tapped decision-card option arrives as: Chose "<label>" on the decision card asking "<question>". The label is
     // the owner's answer (the platform verifies the tap came from the owner's own client), so it is what gets judged.
     const pick = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/.exec(body);
-    parts.push(pick && VISUAL_CARD_QUESTION_RE.test(pick[2]) && !NON_VISUAL_CARD_RE.test(pick[2]) ? pick[1] : body);
+    const q = pick && pick[2];
+    const visual = q && !NON_VISUAL_CARD_RE.test(q) && (VISUAL_CARD_QUESTION_RE.test(q) || (GO_LIVE_RE.test(q) && VISUAL_NOUN_RE.test(q)));
+    parts.push(visual ? pick[1] : body);
   }
   const out = parts.filter(Boolean).join('\n');
   return out || null;
@@ -455,19 +460,20 @@ export function showsOwnerImage(e) {
   }
   return false;
 }
-/** Ids of tool calls whose result was an error (a hook refused the send, the tool failed): nothing was shown. */
-export function failedToolUseIds(events) {
+/** Ids of tool calls whose result came back without an error. */
+export function sentToolUseIds(events) {
   const out = new Set();
-  for (const e of events) if (e.kind === 'tool_result' && e.isError) out.add(e.tool_use_id);
+  for (const e of events) if (e.kind === 'tool_result' && !e.isError) out.add(e.tool_use_id);
   return out;
 }
 export function findShotAfterUiEdit(events, uiMtimeMs) {
   if (!Number.isFinite(uiMtimeMs)) return null;
-  const failed = failedToolUseIds(events);
+  const ok = sentToolUseIds(events);
   const out = [];
   for (let i = 0; i < events.length; i++) {
     const e = events[i];
-    if (!showsOwnerImage(e) || failed.has(e.id)) continue;
+    // A thread post counts only once its result came back clean (a hook may refuse it; an interrupted one never sent).
+    if (!showsOwnerImage(e) || (e.name !== 'SendUserFile' && !ok.has(e.id))) continue;
     const t = Date.parse(e.ts || '');
     if (t > uiMtimeMs) out.push({ index: i, ts: e.ts });
   }
