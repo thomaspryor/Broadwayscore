@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T14:38:58.458Z",
+  "generatedAt": "2026-12-15T15:44:11.659Z",
   "windowDays": 45,
   "showsScanned": 306,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 871.6134519444445,
+      "fileAgeHours": 872.6996294444444,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 849.0650438888889,
+      "nonTerminalAgeHours": 850.1520441666667,
       "needsManualRecovery": true
     },
     {
@@ -38,10 +38,34 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 840.8452944444444,
+      "fileAgeHours": 841.93147,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 839.7005988888889,
+      "nonTerminalAgeHours": 840.7875991666667,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "fly-you-fools-off-west-end-2026",
+      "title": "Fly, You Fools!",
+      "openingDate": "2026-11-28",
+      "file": "times-uk--dominic-maxwell.json",
+      "outletId": "times-uk",
+      "tier": 1,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/fly-you-fools-review-lord-of-the-rings-90zb3w2dr",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=fly-you-fools-off-west-end-2026 --url=https://www.thetimes.com/culture/theatre-dance/article/fly-you-fools-review-lord-of-the-rings-90zb3w2dr --outlet=times-uk --critic=\"Dominic Maxwell\"   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-15T14:25:47.548Z",
+      "fileAgeHours": 1.3065666666666667,
+      "gapSeenAt": "2026-12-15T15:44:11.659Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []

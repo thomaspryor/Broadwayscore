@@ -1941,20 +1941,6 @@
     "queuedAt": "2026-12-15T12:34:07.662Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-15T14:38:58.459Z"
-  },
-  {
     "conditionKey": "404-watch:route-flood",
     "title": "A burst of missing pages in one section of the site",
     "description": "/show/[slug]: 87 different missing addresses (e.g. /show/edinburgh-fringe-comedy-previews-off-west-end, /show/vittorio-angelone-you-cant-say-nothing-any-more-off-west-end, /show/wild-rose)",
@@ -1967,6 +1953,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-15T15:09:32.846Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-15.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T15:44:11.661Z"
   },
   {
     "conditionKey": "land:land/bro-9396-alltime-money-daily",
