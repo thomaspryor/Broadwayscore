@@ -180,10 +180,9 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                                       show.images.poster ? getOptimizedImageUrl(show.images.poster, 'thumbnail') : null,
                                     ]
                                   : row.image ? [row.image] : [];
-                                const fallback = <PosterPlaceholder className="bg-surface-overlay" />;
                                 return sources.some(Boolean)
-                                  ? <ShowImage sizes="40px" sources={sources} alt="" className="w-full h-full object-cover" fallback={fallback} />
-                                  : fallback;
+                                  ? <ShowImage sizes="40px" sources={sources} alt="" className="w-full h-full object-cover" fallback={<PosterPlaceholder className="bg-surface-overlay" />} />
+                                  : <PosterPlaceholder className="bg-surface-overlay" />;
                               })()}
                             </div>
                             <div className="min-w-0">
