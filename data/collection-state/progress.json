@@ -1,18 +1,16 @@
 {
   "processed": [
-    "the-rise-and-fall-of-little-voice-west-end-2026/guardian--arifa-akbar.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/whatsonstage--sarah-crompton.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json"
+    "wild-rose-off-broadway-2026/off-off-online--stanford-friedman.json",
+    "wild-rose-off-broadway-2026/the-recs--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "wild-rose-off-broadway-2026/talkinbroadway--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-rise-and-fall-of-little-voice-west-end-2026/guardian--arifa-akbar.json",
-      "the-rise-and-fall-of-little-voice-west-end-2026/whatsonstage--sarah-crompton.json",
-      "the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json",
-      "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json"
+      "wild-rose-off-broadway-2026/off-off-online--stanford-friedman.json",
+      "wild-rose-off-broadway-2026/the-recs--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -20,10 +18,24 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/wild-rose-off-broadway-2026/talkinbroadway--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-15T13:22:06.118Z",
-  "lastProcessed": "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-  "log": []
+  "startTime": "2026-12-15T14:20:01.286Z",
+  "lastProcessed": "wild-rose-off-broadway-2026/the-recs--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-15T14:21:19.251Z",
+      "event": "bb-session",
+      "session": "32b93c26",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
+    },
+    {
+      "t": "2026-12-15T14:21:19.716Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ]
 }
