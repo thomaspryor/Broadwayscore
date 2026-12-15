@@ -16,7 +16,7 @@
 // Same code commit: ordered by core-data commit time (coreDataTime deployment meta, BRO-9373).
 // /go-live-now (deploy-now.js) does not stamp it, so a gate check against such a deploy fails open.
 const { execFileSync } = require('child_process');
-const { decideFreshness, compareApiPath, healDecision } = require('./lib/deploy-freshness.js');
+const { decideFreshness, compareApiPath, healDecision, host } = require('./lib/deploy-freshness.js');
 require('./lib/cli-help').exitOnHelp(module);
 
 const PROJECT_ID = 'prj_wmBnDUrCQCwabIAYPbnMiIP3wg15';
@@ -47,6 +47,7 @@ async function liveSha() {
   const d = await domainSha();
   if (d) return d;
   console.log('[freshness] domain gave no commit; using the newest READY production deployment instead');
+  liveCoreDataTime = null; liveUrl = null; // the domain's stamp does not describe the fallback deployment
   const { fetchLatestProdDeploy } = require('./check-prod-deploy.js');
   return (await fetchLatestProdDeploy()).sha;
 }
@@ -88,10 +89,14 @@ async function main() {
   if (process.argv.includes('--heal')) {
     // READY can come a few seconds before the domain moves, so wait up to 60s for this run to be
     // the one serving before deciding (domain only: the newest-READY fallback cannot say that).
+    // With DEPLOY_URL known, wait for this deployment itself: another build of the same commit
+    // can be serving for those seconds (BRO-9373).
+    const ourUrl = process.env.DEPLOY_URL || null;
+    const servingUs = (live) => live === ourSha && (!ourUrl || !liveUrl || host(ourUrl) === host(liveUrl));
     let live = null;
     for (let i = 0; i < 7; i++) {
       live = await domainSha();
-      if (live === ourSha) break;
+      if (servingUs(live)) break;
       if (i < 6) await sleep(10000);
     }
     let candidates = [];
@@ -111,7 +116,7 @@ async function main() {
         .filter((r) => String(r.id) !== String(process.env.GITHUB_RUN_ID || ''));
     }
     const h = healDecision({ ourSha, live, candidates, compare, mainSha, pending, ourData: ourCoreDataTime(),
-      ourUrl: process.env.DEPLOY_URL || null, liveUrl });
+      ourUrl, liveUrl });
     console.log(`${h.warn ? '::warning::' : ''}[freshness] heal: ${h.reason}`);
     return h.dispatch ? 11 : 0;
   }

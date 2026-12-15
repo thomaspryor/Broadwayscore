@@ -101,4 +101,4 @@ function healDecision({ ourSha, live, candidates, compare, mainSha = null, pendi
   return { dispatch: true, reason: what, newer };
 }
 
-module.exports = { decideFreshness, compareApiPath, findNewerReady, healDecision, olderData };
+module.exports = { decideFreshness, compareApiPath, findNewerReady, healDecision, olderData, host };

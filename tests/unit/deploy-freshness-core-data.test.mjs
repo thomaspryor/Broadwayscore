@@ -63,6 +63,9 @@ test('deploys are stamped with coreDataTime and the gate reads it', () => {
   assert.match(gate, /coreDataTime: d\.meta && d\.meta\.coreDataTime/, 'heal candidates carry coreDataTime');
   assert.match(gate, /liveCoreDataTime = \(d && d\.meta && d\.meta\.coreDataTime\)/, 'domain lookup reads coreDataTime');
   assert.match(gate, /decideFreshness\(\{[\s\S]*?ourData: ourCoreDataTime\(\), liveData: liveCoreDataTime/s);
-  assert.match(gate, /healDecision\(\{[\s\S]*?ourData: ourCoreDataTime\(\),\s*ourUrl: process\.env\.DEPLOY_URL/s);
+  assert.match(gate, /healDecision\(\{[\s\S]*?ourData: ourCoreDataTime\(\),\s*ourUrl, liveUrl/s);
+  assert.match(gate, /servingUs = \(live\) => live === ourSha && \(!ourUrl \|\| !liveUrl \|\| host\(ourUrl\) === host\(liveUrl\)\)/, 'heal waits for this deployment, not just this commit');
+  assert.match(gate, /if \(servingUs\(live\)\) break;/);
+  assert.match(gate, /liveCoreDataTime = null; liveUrl = null;/, 'fallback deployment does not inherit the domain stamp');
   assert.match(gate, /\{id, sha: \.head_sha, status\}/, 'pending runs carry their status');
 });
