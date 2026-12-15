@@ -108,7 +108,7 @@ export function BestValueTable({ rows, market = 'broadway' }: BestValueTableProp
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">

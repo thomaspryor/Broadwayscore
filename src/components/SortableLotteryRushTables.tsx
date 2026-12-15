@@ -172,7 +172,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -445,7 +445,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -673,7 +673,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">

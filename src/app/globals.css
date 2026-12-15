@@ -94,6 +94,28 @@
 }
 
 @layer components {
+  /* Long tables keep their column headers in view (owner, Dec 14: "the column headers
+     should be sticky"). Put this on the table's scroll wrapper (the div that had
+     overflow-x-auto). The wrapper scrolls both ways and is never taller than the
+     screen below the fixed 4rem site header, so its header row can stick at its top
+     on phones too; position:sticky cannot stick to the page from inside an
+     overflow-x box. Header cells take their row's background, so give the
+     <thead> <tr> a bg-surface-* class. A cell that is also sticky-left (the show
+     column) sits above both. */
+  .table-sticky-head {
+    overflow: auto;
+    max-height: calc(100dvh - 5.5rem);
+    overscroll-behavior-x: contain;
+  }
+  .table-sticky-head thead th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: inherit;
+  }
+  .table-sticky-head thead th.sticky {
+    z-index: 30;
+  }
   /* Full-width section band (My Shows, Shared Plans; the iOS app's section
      headers, BRO-4558). The fill and the top/bottom hairlines are a
      border-image painted out over the page gutter; outset is paint-only, so
