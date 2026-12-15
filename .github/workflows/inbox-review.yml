@@ -14,8 +14,8 @@ name: Inbox Review
 # back from the job log with scripts/cloud-run-script.js's extractOutput + sealed-output open.
 # Live mode files cards and sends the owner one transactional note (never a broadcast, rule 17).
 #
-# Kill switch: live runs (scheduled or dispatched) need the repo variable
-# INBOX_REVIEW_ENABLED == 'true'. Unset it to stop everything but dry runs.
+# Kill switch: on by default (owner approved, Dec 14). Set the repo variable
+# INBOX_REVIEW_ENABLED to exactly `false` to stop scheduled and live runs; dry runs ignore it.
 # Rollback of filed cards: every card this files has the description line
 # "inbox-review-key: <key>" and source inbox-review; find them with linear-client's
 # listIssuesByProvenance({ descriptionMarkers: ['inbox-review-key:'] }) and cancel.
@@ -51,7 +51,7 @@ permissions:
 
 jobs:
   review:
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run') || vars.INBOX_REVIEW_ENABLED == 'true' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run') || vars.INBOX_REVIEW_ENABLED != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
