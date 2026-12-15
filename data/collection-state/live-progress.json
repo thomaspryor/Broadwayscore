@@ -1,99 +1,43 @@
 {
-  "updatedAt": "2026-12-15T04:14:44.235Z",
-  "processed": 42,
-  "failed": 26,
-  "successRate": "61.8%",
+  "updatedAt": "2026-12-15T04:50:37.490Z",
+  "processed": 76,
+  "failed": 34,
+  "successRate": "69.1%",
   "tierBreakdown": {
-    "playwright": 19,
+    "playwright": 48,
     "amp": 0,
-    "browserbase": 10,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 5,
-    "archive": 14
+    "brightdata": 4,
+    "archiveToday": 2,
+    "archive": 12
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
-      "t": "2026-12-15T03:58:17.773Z",
+      "t": "2026-12-15T04:21:46.511Z",
       "event": "bb-session",
-      "session": "3205aed1",
-      "url": "https://www.nytimes.com/2024/11/21/theater/death-becomes-her-review-hilty-simard"
+      "session": "2eff2bca",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-15T03:58:18.442Z",
+      "t": "2026-12-15T04:46:31.032Z",
+      "event": "bb-session",
+      "session": "aee0bd03",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-15T04:50:05.406Z",
+      "event": "bb-session",
+      "session": "12b7c32c",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-15T04:50:06.195Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-15T03:59:51.541Z",
-      "event": "bb-session",
-      "session": "ff2841c1",
-      "url": "https://www.nytimes.com/2026/03/28/theater/dog-day-afternoon-broadway-jon-bernth"
-    },
-    {
-      "t": "2026-12-15T03:59:52.159Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-15T04:03:27.364Z",
-      "event": "bb-session",
-      "session": "968459da",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
-    {
-      "t": "2026-12-15T04:03:42.894Z",
-      "event": "bb-session",
-      "session": "b15770f7",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-15T04:03:43.508Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-15T04:04:00.952Z",
-      "event": "bb-session",
-      "session": "3d6119fd",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-15T04:04:28.365Z",
-      "event": "bb-session",
-      "session": "b68a8195",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-15T04:04:50.104Z",
-      "event": "bb-session",
-      "session": "b55463e3",
-      "url": "https://www.wsj.com/articles/the-outsiders-review-the-greasers-go-to-broadway-da"
-    },
-    {
-      "t": "2026-12-15T04:04:50.719Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-15T04:06:52.746Z",
-      "event": "bb-session",
-      "session": "8055e03b",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-15T04:06:53.346Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-15T04:12:31.214Z",
-      "event": "bb-session",
-      "session": "7cca2157",
-      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/beyonce-kelly-rowland"
     }
   ]
 }
