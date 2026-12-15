@@ -274,25 +274,30 @@ const MAX_BODY = 7000;
  * models judge (tone, jargon, numbers) never need any of these. PURE.
  */
 // Broad on purpose (a missed phone number goes to three vendors); dates and ids are kept by phoneOrKeep.
-// One line only, never after $ or a decimal point: report figures ("$128.26\n24 conversions",
-// "556 (4.45% of views)") were read as phone numbers and the model saw nonsense (Dec 15).
-const PHONE = /(?<![\w/=.$%,-])\+?\(?\d[\d \t().-]{5,}\d(?![\w%])/g;
-const phoneOrKeep = (m) => {
-  const digits = m.replace(/\D/g, '').length;
-  if (/^\(?\d{4}-\d{2}-\d{2}(?:[ T]\d|\)?$)/.test(m.trim())) return m; // a date
-  if (digits >= 10 && digits <= 15) return '<phone>'; // with area code or country code
-  if (digits === 7 && /^\d{3}[-. ]\d{4}$/.test(m.trim())) return '<phone>'; // local 555-1234
-  return m;
-};
+// Phone shapes, not digit runs: a digit-run rule either missed numbers after "Tel." or ","
+// or ate report figures ("$128.26\n24 conversions", tab-separated table rows) (Dec 15).
+const EXT = String.raw`(?:\s*(?:x|ext\.?|extension)\s*\d{1,5})?`;
+const PHONE_PATTERNS = [
+  // US/Canada: (212) 555-1234, 212.555.1234, 212/555/1234, 1-212-555-1234, +1 212 555 1234, 2125551234
+  new RegExp(String.raw`(?<!\d)(?:\+?1[\s.\-/]?)?\(?\d{3}\)?[\s.\-/]?\d{3}[\s.\-/]?\d{4}${EXT}(?!\d)`, 'gi'),
+  // International with a leading +: +44 20 7946 0958, +33 1 23 45 67 89
+  new RegExp(String.raw`\+\d{1,3}(?:[\s.\-]?\(?\d{1,4}\)?){2,5}${EXT}(?!\d)`, 'gi'),
+  // National numbers with a trunk 0 (UK and most of Europe): 020 7946 0958, 07700 900123
+  /(?<![\d$.,])0\d{2,4}[\s-]?\d{3,6}(?:[\s-]?\d{3,4})?(?!\d|\.\d)/g,
+  // Local seven digits with a separator: 555-1234, 555.1234
+  /(?<![\d$.,])\d{3}[-.]\d{4}(?![\d%]|\.\d)/g,
+  // Anything labelled as a phone number, whatever its shape
+  /\b(?:tel|phone|mobile|cell|fax|whatsapp|call me at|text me at)\b[\s.:#,]*\+?[\d][\d\s().\-/]{5,}\d/gi,
+];
+const scrubPhones = (t) => PHONE_PATTERNS.reduce((acc, re) => acc.replace(re, (m) => (/^\(?\d{4}-\d{2}-\d{2}/.test(m.trim()) || (/^0/.test(m) && !/^\d{10,11}$/.test(m.replace(/\D/g, ''))) ? m : m.replace(/\+?[\d(][\d\s().\-/]*\d(?:\s*(?:x|ext\.?|extension)\s*\d{1,5})?/i, '<phone>'))), t);
 function scrubForModels(text) {
-  return ownWords(String(text || ''))
+  return scrubPhones(ownWords(String(text || ''))
     // Links: keep where they go, drop query strings (tracking noise, tokens, subscriber ids).
     .replace(/(https?:\/\/[^\s?#)>\]]+)[?#][^\s)>\]]*/g, '$1')
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
-    .replace(PHONE, phoneOrKeep)
     .replace(/^(\s*(?:name|full name|from|reply-to|e-?mail|phone|address|sender)\s*:).*$/gim, '$1 <redacted>')
     // The owner's own name is not private; a reader's is.
-    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+(?!Tom\b(?!\s+[A-Z]))[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
+    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+(?!Tom\b(?!\s+[A-Z]))[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>'));
 }
 
 /** Things that look like problems in a plain-text read but are expected (dry run Dec 14: 48 of 52 flagged). */
@@ -623,7 +628,7 @@ function parseIssues(text) {
  * Prompt for one panel model to judge one candidate problem. openWork: [{id, title}] of open
  * cards; found: [{n, issue}] accepted earlier this run. PURE.
  */
-function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [], factsNote = '' } = {}) {
+function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [], factsNote = '', knownTopics = [] } = {}) {
   return [
     'Tom runs Broadway Scorecard (a theater review site) alone. A reader of his automated reports flagged a possible problem. Judge it.',
     `Report: ${scrubForModels(subject)}`,
@@ -638,6 +643,7 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
     '4. title: a short title for a fix card, plain words, under 80 characters.',
     '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
+    knownTopics.length ? `If it is the same thing as one of these earlier topics, give that topic exactly: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
     '',
     'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"..."}',
   ].filter((x) => x !== '').join('\n');
@@ -685,6 +691,14 @@ function issueKey(topic) {
   return `${ISSUE_PREFIX}${slug || 'unnamed'}`;
 }
 
+/** Topics of this reviewer's earlier problem cards, so a model can reuse one and the key stays stable. PURE. */
+function knownTopics(issues) {
+  const re = new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([a-z0-9-]+)`);
+  const out = new Set();
+  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed') out.add(m[1].replace(/-/g, ' ')); }
+  return [...out];
+}
+
 /** Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards). PURE. */
 function isIssueCard(issue) {
   return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
@@ -695,7 +709,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
   const gen = generatorFor(found.email);
   const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
   const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
-  const title = `From the inbox: ${found.title || found.issue}`.slice(0, 120);
+  const title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
     '',
@@ -717,8 +731,19 @@ function issueCardFor(found, { cameBack = null } = {}) {
 }
 
 /** One plain line about a reported problem for the owner's note. PURE. */
+const STATUS_WORDS = {
+  handled: 'already being worked on',
+  filed: 'fix started',
+  'came-back': 'came back after an earlier fix, fix restarted',
+  open: 'a fix is already under way',
+  cooling: 'a fix just finished; watching whether it held',
+  'gave-up': 'keeps coming back after fixes; needs a different approach',
+  held: 'noted, fix waits for a free slot',
+  failed: 'could not start a fix today; will try again tomorrow',
+  unchecked: 'not filed today: could not check what is already being worked on',
+};
 function problemLine(p) {
-  const status = p.handledBy ? 'already being worked on' : p.filed ? (p.cameBack ? 'came back, fix restarted' : 'fix started') : p.held ? 'noted, fix waits for a free slot' : 'seen before, still being watched';
+  const status = STATUS_WORDS[p.status] || (p.handledBy ? STATUS_WORDS.handled : 'noted');
   return `${p.title || p.issue} (${status})`;
 }
 
@@ -728,10 +753,13 @@ function problemLine(p) {
  */
 function reportNote({ checked = { reports: 0, emails: 0, drafts: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [], inboxChecked = true }) {
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-  const fresh = problems.filter((p) => !p.handledBy);
+  const started = problems.filter((p) => p.status === 'filed' || p.status === 'came-back');
+  const inHand = problems.filter((p) => p.handledBy || p.status === 'open' || p.status === 'cooling');
+  const other = problems.length - started.length - inHand.length;
   const head = [];
-  if (fresh.length) head.push(`${n(fresh.length, 'problem', 'problems')} being fixed`);
-  if (problems.length - fresh.length) head.push(`${problems.length - fresh.length} already in hand`);
+  if (started.length) head.push(`${n(started.length, 'fix', 'fixes')} started`);
+  if (inHand.length) head.push(`${inHand.length} already in hand`);
+  if (other > 0) head.push(`${n(other, 'problem', 'problems')} still open`);
   if (fixed.length) head.push(`${n(fixed.length, 'fix', 'fixes')} done`);
   if (waiting.length) head.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
   if (unjudged) head.push(`${n(unjudged, 'report', 'reports')} not checked`);
@@ -759,6 +787,7 @@ function reportNote({ checked = { reports: 0, emails: 0, drafts: 0 }, problems =
 }
 
 module.exports = {
+  knownTopics,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
   issueKey, isIssueCard, issueCardFor, problemLine, reportNote,

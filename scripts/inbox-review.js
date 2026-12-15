@@ -160,11 +160,11 @@ function openDecisionCount() {
 // ── Review ──────────────────────────────────────────────────────────────────
 
 async function openWork() {
-  if (!process.env.LINEAR_API_KEY) return [];
+  if (!process.env.LINEAR_API_KEY) return null;
   try {
     const { listOpenIssues } = require('./lib/linear-client');
     return (await listOpenIssues()).map((i) => ({ id: i.identifier, title: i.title }));
-  } catch { return []; }
+  } catch { return null; } // unknown: the caller files nothing rather than duplicate work it could not see
 }
 
 /**
@@ -172,17 +172,22 @@ async function openWork() {
  * time); each candidate then needs two of the panel to call it real. Candidates are judged one
  * by one so each can be matched against the ones already found this run.
  */
-async function findProblems(reports, { facts, panel, work }) {
+async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
   const factsNote = [
     typeof facts.openDecisions === 'number' ? `- Open owner decisions right now: ${facts.openDecisions}` : '',
     "- One show's own page traffic falls in the weeks after its opening; that is normal. It says nothing about money, sales or site-wide totals.",
   ].filter(Boolean).join('\n');
-  const lister = [panel.voters[0]];
+  const openIds = new Set((work || []).map((w) => w.id));
   const candidates = new Array(reports.length);
   let next = 0;
   const worker = async () => {
     for (let i = next++; i < reports.length; i = next++) {
-      const [v] = await castVote(lister, R.buildIssuePrompt(reports[i], { factsNote }), R.parseIssues);
+      // One model lists; if it fails or is capped, the next one tries.
+      let v = null;
+      for (const voter of panel.voters) {
+        [v] = await castVote([voter], R.buildIssuePrompt(reports[i], { factsNote }), R.parseIssues);
+        if (v && Array.isArray(v.verdict)) break;
+      }
       if (!v || !Array.isArray(v.verdict)) { stats.panelShort += 1; candidates[i] = []; continue; }
       candidates[i] = v.verdict.map((c) => ({ ...c, email: reports[i] }));
     }
@@ -192,13 +197,14 @@ async function findProblems(reports, { facts, panel, work }) {
   stats.candidates = all.length;
   const found = [];
   for (const c of all) {
-    const prompt = R.buildVerifyPrompt(c, { subject: c.email.subject, openWork: work, found: found.map((f, k) => ({ n: k + 1, issue: f.issue })), factsNote });
+    const prompt = R.buildVerifyPrompt(c, { subject: c.email.subject, openWork: work || [], found: found.map((f, k) => ({ n: k + 1, issue: f.issue })), factsNote, knownTopics });
     const votes = await castVote(panel.voters, prompt, R.parseVerify);
     const answers = votes.map((v) => v.verdict);
     if (args.fixture) log(`candidate: ${c.issue} -> ${JSON.stringify(answers.map((a) => a && a.real))}`);
     if (answers.filter(Boolean).length < 2) { stats.verifyShort += 1; continue; }
     const m = R.mergeVerify(answers);
     if (!m) continue;
+    if (m.handledBy && !openIds.has(m.handledBy)) m.handledBy = null; // an id the models made up hides nothing
     if (m.duplicateOf && found[m.duplicateOf - 1]) { found[m.duplicateOf - 1].seen += 1; continue; }
     found.push({ ...c, ...m, key: R.issueKey(m.topic), seen: 1 });
   }
@@ -235,7 +241,7 @@ async function quiet(fn) {
   try { return await fn(); } finally { for (const [k, f] of saved) console[k] = f; }
 }
 
-async function fileCards(problems, prior) {
+async function fileCards(problems, prior, { workKnown = true } = {}) {
   const { createLinearIssue } = require('./lib/linear-issue-create');
   // Only this reviewer's problem cards count (the Dec 14 wording cards do not).
   const mine = prior.filter(R.isIssueCard);
@@ -243,10 +249,11 @@ async function fileCards(problems, prior) {
   let open = mine.filter((i) => !isTerminalStateType(i.state && i.state.type)).length;
   let failed = 0;
   for (const p of problems) {
-    if (p.handledBy) continue;
+    if (p.handledBy) { p.status = 'handled'; continue; }
+    if (!workKnown) { p.status = 'unchecked'; continue; }
     const d = R.filingDecision(mine, p.key);
-    if (!d.file) continue;
-    if (open >= MAX_CARDS) { p.held = true; continue; }
+    if (!d.file) { p.status = d.why; continue; }
+    if (open >= MAX_CARDS) { p.held = true; p.status = 'held'; continue; }
     const card = R.issueCardFor(p, { cameBack: d.cameBack });
     try {
       // No conditionKey: it reopens a recently Done card, which skips filingDecision's cooldown and give-up.
@@ -254,9 +261,13 @@ async function fileCards(problems, prior) {
         noVerify: 'the daily inbox reviewer re-reads every report and files a new card if this comes back' }));
       p.filed = issue.identifier;
       p.cameBack = d.cameBack;
+      p.status = d.cameBack ? 'came-back' : 'filed';
       open += 1;
+      // Two problems with the same key in one run: the second sees this card as open.
+      mine.push({ identifier: issue.identifier, description: card.notes, state: { type: 'unstarted' } });
     } catch (err) {
-      if (err && err.code === 'NEAR_DUPLICATE_OPEN') { p.handledBy = 'open card'; continue; }
+      if (err && err.code === 'NEAR_DUPLICATE_OPEN') { p.handledBy = 'open card'; p.status = 'handled'; continue; }
+      p.status = 'failed';
       failed += 1; // never log err.message: it can carry the card text
     }
   }
@@ -295,6 +306,7 @@ async function main() {
     if (process.env.GITHUB_ACTIONS) { log('--fixture is for local use only'); process.exit(1); }
     const emails = JSON.parse(fs.readFileSync(args.fixture, 'utf8'));
     const reports = emails.filter(R.isReport);
+    if (!panel) { console.log(JSON.stringify(reports.map((e) => e.subject), null, 2)); return; } // --no-panel: which emails count as reports
     const found = await findProblems(reports, { facts: {}, panel, work: [] });
     log(`${reports.length} reports, ${stats.candidates} possible problems, ${found.length} real; not judged: ${stats.panelShort} listing, ${stats.verifyShort} verifying`);
     console.log(JSON.stringify(found.map((p) => ({ subject: p.email.subject, issue: p.issue, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen })), null, 2));
@@ -323,13 +335,16 @@ async function main() {
   const facts = { openDecisions: openDecisionCount() };
   const reports = automated.filter(R.isReport);
   const work = await openWork();
-  const problems = await findProblems(reports, { facts, panel, work });
+  if (work === null) log('could not read open work from Linear; problems will be reported but no cards filed');
+  const prior = await priorCards().catch(() => null);
+  const knownTopics = R.knownTopics(prior || []);
+  const problems = await findProblems(reports, { facts, panel, work, knownTopics });
   const waiting = await needsReply(threads, panel);
   log(`${reports.length} reports, ${stats.candidates} possible problems, ${problems.length} real (${problems.filter((p) => p.handledBy).length} already in hand), ${waiting.length} threads waiting on a reply, ${stats.panelShort + stats.verifyShort} not judged, spend $${panel.totalUsd().toFixed(2)}`);
 
   if (DRY) {
     const report = {
-      at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort,
+      at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort + stats.verifyShort,
       reports: reports.map((e) => e.subject),
       problems: problems.map((p) => ({ subject: p.email.subject, at: new Date(p.email.at).toISOString(), issue: p.issue, quote: p.quote, area: p.area, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen, card: R.issueCardFor(p).title })),
       waiting: waiting.map((t) => ({ from: t.from, subject: t.subject, age: age(t.lastAt) })),
@@ -348,10 +363,9 @@ async function main() {
     return;
   }
 
-  const prior = await priorCards();
-  const filed = await fileCards(problems, prior);
+  const filed = await fileCards(problems, prior || [], { workKnown: work !== null && prior !== null });
   log(`filed ${filed.length} fix cards: ${filed.map((p) => p.filed).join(', ') || 'none'}`);
-  const sent = await sendNote({ prior, problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
+  const sent = await sendNote({ prior: prior || [], problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
   log(sent ? 'owner note sent' : 'no owner note sent');
 }
 

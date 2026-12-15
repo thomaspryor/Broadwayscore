@@ -303,8 +303,8 @@ test('the daily note lists problems with their status and still says when nothin
   const quiet = R.reportNote({ checked: { reports: 40 } });
   assert.match(quiet.subject, /nothing wrong/);
   assert.match(quiet.html, /40 reports/);
-  const busy = R.reportNote({ checked: { reports: 40 }, problems: [{ title: 'Affiliate earnings fell 46%', handledBy: 'BRO-1' }, { title: 'Review gathering stalled', filed: 'BRO-2' }] });
-  assert.match(busy.subject, /1 problem being fixed, 1 already in hand/);
+  const busy = R.reportNote({ checked: { reports: 40 }, problems: [{ title: 'Affiliate earnings fell 46%', handledBy: 'BRO-1' }, { title: 'Review gathering stalled', filed: 'BRO-2', status: 'filed' }] });
+  assert.match(busy.subject, /1 fix started, 1 already in hand/);
   assert.match(busy.html, /already being worked on/);
   assert.match(busy.html, /fix started/);
   assert.ok(!/BRO-\d/.test(busy.subject + busy.html));
@@ -316,7 +316,31 @@ test('scrubber keeps report figures but still hides phone numbers', () => {
   assert.ok(out.includes('$128.26\n24 conversions'), out);
   assert.ok(out.includes('556 (4.45% of views)'), out);
   assert.ok(out.includes('(2026-12-01 to 2026-12-07)'), out);
-  for (const p of ['call 212-555-1234', '(212) 555 1234', '+44 20 7946 0958', 'ring 555-1234']) {
-    assert.ok(R.scrubForModels(p).includes('<phone>'), p);
+  for (const p of ['call 212-555-1234', '(212) 555 1234', '+44 20 7946 0958', 'ring 555-1234', 'Tel.212-555-1234',
+    'Mobile,212-555-1234', 'tel212-555-1234', '212-555-1234x12', '212-555-1234 ext 5', '212/555/1234', '2125551234', '+33 1 23 45 67 89']) {
+    const out2 = R.scrubForModels(p);
+    assert.ok(out2.includes('<phone>') && !/\d{3}/.test(out2), `${p} -> ${out2}`);
   }
+  // Report tables keep their figures.
+  for (const t of ['Visits\t120\t45\t300\t22', 'Row 120 45 300 22 7', '$4,315.66 sales, 12,506 views']) {
+    assert.equal(R.scrubForModels(t), t);
+  }
+});
+
+test('card titles are scrubbed and topics round-trip to the same key', () => {
+  const t = R.issueCardFor({ title: 'Reply to jane@x.com at 212-555-1234', issue: 'x', key: 'k', email: { subject: 's', at: 0 } }).title;
+  assert.ok(!/jane|555/.test(t), t);
+  const topics = R.knownTopics([{ description: `${R.KEY_PREFIX}-key: ${R.ISSUE_PREFIX}affiliate-commission-drop\nx` }, { description: 'other' }]);
+  assert.deepEqual(topics, ['affiliate commission drop']);
+  assert.equal(R.issueKey(topics[0]), `${R.ISSUE_PREFIX}affiliate-commission-drop`);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /"affiliate commission drop"/);
+});
+
+test('the note only says a fix started when a card was filed', () => {
+  const subject = R.reportNote({ checked: { reports: 3 }, problems: [
+    { title: 'A', status: 'filed' }, { title: 'B', handledBy: 'BRO-1', status: 'handled' }, { title: 'C', status: 'failed' }, { title: 'D', status: 'unchecked' },
+  ] }).subject;
+  assert.equal(subject, 'Inbox check: 1 fix started, 1 already in hand, 2 problems still open');
+  const html = R.reportNote({ checked: { reports: 1 }, problems: [{ title: 'C', status: 'failed' }] }).html;
+  assert.match(html, /could not start a fix today/);
 });
