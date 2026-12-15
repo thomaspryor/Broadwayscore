@@ -253,6 +253,7 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
 
   return (
     <div className="card rounded-xl overflow-hidden">
+      <p className="px-4 pt-3 pb-2 text-xs text-fg-muted sm:hidden" data-testid="all-shows-swipe">Swipe the table sideways for more columns →</p>
       <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
@@ -352,6 +353,18 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     >
                       <RowLinkArrow label={show.title} />
                     </Link>
+                    {showHealthTier && show.healthTier && (
+                      <div
+                        className="text-xs mt-0.5 whitespace-nowrap"
+                        title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}
+                        data-testid="biz-health-tier"
+                      >
+                        <span className="text-fg-muted">Now: </span>
+                        <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
+                        <span className="block text-fg-muted" aria-hidden="true">4-week avg: {Math.round(show.healthTier.ratio * 100)}% of break-even{show.weeklyCostIsEstimate ? ' (est.)' : ''}</span>
+                        <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
+                      </div>
+                    )}
                     {running && show.closingDate && (
                       <div className="text-xs text-fg-muted whitespace-nowrap" data-testid="biz-closing-label">
                         {getClosingLabel(show, formatDataDate(show.closingDate) ?? show.closingDate).text}
@@ -365,18 +378,6 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     <span className={designation.textClass} title={show.lossCaveat ?? designation.description}>
                       {designation.label}
                     </span>
-                    {showHealthTier && show.healthTier && (
-                      <div
-                        className="text-xs whitespace-nowrap"
-                        title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}
-                        data-testid="biz-health-tier"
-                      >
-                        <span className="text-fg-muted">Now: </span>
-                        <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
-                        {show.weeklyCostIsEstimate && <span className="text-fg-muted"> (est.)</span>}
-                        <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
-                      </div>
-                    )}
                     {show.nonprofitOrg && (
                       <div className="text-xs text-fg-muted">{getNonprofitTag(show)}</div>
                     )}
