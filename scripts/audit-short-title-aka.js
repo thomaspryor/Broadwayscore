@@ -30,6 +30,7 @@ try {
 }
 
 const days = Number(arg('days') || 30);
+if (!Number.isFinite(days) || days < 0) { console.error(`audit-short-title-aka: --days must be a non-negative number (got ${arg('days')})`); process.exit(2); }
 const { rows, errors } = shortTitleAkaGaps(shows, { days });
 for (const e of errors) console.error(`audit-short-title-aka: could not check ${e.id}: ${e.message}`);
 console.log(`short-title akaTitles gaps (opening within ${days}d): ${rows.length}`);
