@@ -459,3 +459,29 @@ export function splitStruggling<T extends {
     atRisk: shows.filter((s) => !announced(s)),
   };
 }
+
+/** How many cards /biz shows in its At Risk and Closing Before Recouping sections. */
+export const BIZ_SECTION_CARD_LIMIT = 6;
+
+/**
+ * Which /biz section lists each running show, the way the page picks it (owner, 2026-12-15:
+ * the table's "Now" label names that section, so the two never disagree). Each show is listed
+ * once: Closing Watch, then the struggling shows split into Closing Before Recouping and At Risk
+ * (only the cards the page shows, BIZ_SECTION_CARD_LIMIT each, in the given order), then Close
+ * to break-even, minus every struggling show (the page drops them even past the card limit).
+ */
+export function assignBizSections<T extends { slug: string; closingDate: string | null; closingExtensions?: ReadonlyArray<unknown> | null; closingExtensionCount?: number | null }>(lists: {
+  closingWatch: ReadonlyArray<{ slug: string }>;
+  struggling: T[];
+  near: ReadonlyArray<{ slug: string }>;
+}): Map<string, 'Closing Watch' | 'Closing Before Recouping' | 'At Risk' | 'Close to break-even'> {
+  const m = new Map<string, 'Closing Watch' | 'Closing Before Recouping' | 'At Risk' | 'Close to break-even'>();
+  for (const s of lists.closingWatch) m.set(s.slug, 'Closing Watch');
+  const struggling = lists.struggling.filter((s) => !m.has(s.slug));
+  const { closing, atRisk } = splitStruggling(struggling);
+  for (const s of closing.slice(0, BIZ_SECTION_CARD_LIMIT)) m.set(s.slug, 'Closing Before Recouping');
+  for (const s of atRisk.slice(0, BIZ_SECTION_CARD_LIMIT)) m.set(s.slug, 'At Risk');
+  const strugglingSlugs = new Set(struggling.map((s) => s.slug));
+  for (const s of lists.near) if (!m.has(s.slug) && !strugglingSlugs.has(s.slug)) m.set(s.slug, 'Close to break-even');
+  return m;
+}

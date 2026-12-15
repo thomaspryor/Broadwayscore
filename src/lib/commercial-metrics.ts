@@ -225,17 +225,30 @@ export function isAtRisk(input: AtRiskInput): boolean {
  * can recompute: trailing 4-week average gross divided by weekly break-even
  * (getBreakEven, the same figure as the at-risk list and the show page). No
  * weighting, no blend. Shown on /biz only (owner, 2026-12-05).
+ *
+ * One vocabulary across /biz (owner, 2026-12-15: "Why do we say Healthy and
+ * Critical here, but not use the term Critical elsewhere?" and "Make sure the
+ * terms we use are clearly 'Now' terms"): every ratio tier names where this
+ * month's grosses sit against break-even, in the section words ("Close to break-even" is the section's own 0.9x to 1.1x
+ * band), and a show listed in a section reads that section's name instead
+ * (HEALTH_SECTION_LABELS, applied in data-commercial).
  */
-export type HealthTier = 'Blockbuster' | 'Healthy' | 'Holding' | 'Struggling' | 'Critical';
+export type HealthRatioTier = 'Raking it in' | 'Making money' | 'Close to break-even' | 'Below break-even' | 'Bleeding money';
+/** A /biz section a running show can be listed in; the table's label then names it. */
+export type HealthSectionLabel = 'Closing Watch' | 'Closing Before Recouping' | 'At Risk';
+export type HealthTier = HealthRatioTier | HealthSectionLabel;
 
-/** Lowest gross-to-break-even ratio for each tier, best first. Critical is everything below Struggling. */
-export const HEALTH_TIER_CUTOFFS: ReadonlyArray<{ tier: HealthTier; minRatio: number }> = [
-  { tier: 'Blockbuster', minRatio: 2 },
-  { tier: 'Healthy', minRatio: 1.25 },
-  { tier: 'Holding', minRatio: 1 },
-  { tier: 'Struggling', minRatio: 0.8 },
-  { tier: 'Critical', minRatio: 0 },
+/** Lowest gross-to-break-even ratio for each tier, best first. "Bleeding money" is everything under 0.8x (the old Critical cutoff). */
+export const HEALTH_TIER_CUTOFFS: ReadonlyArray<{ tier: HealthRatioTier; minRatio: number }> = [
+  { tier: 'Raking it in', minRatio: 2 },
+  { tier: 'Making money', minRatio: 1.1 },
+  { tier: 'Close to break-even', minRatio: 0.9 },
+  { tier: 'Below break-even', minRatio: 0.8 },
+  { tier: 'Bleeding money', minRatio: 0 },
 ];
+
+/** Section names that replace the ratio tier, in the order the page lists them. */
+export const HEALTH_SECTION_LABELS: ReadonlyArray<HealthSectionLabel> = ['Closing Watch', 'Closing Before Recouping', 'At Risk'];
 
 /**
  * The average behind the health tier, from the status window (newest first,

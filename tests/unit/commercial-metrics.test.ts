@@ -276,17 +276,32 @@ test('getSeason: reads the date string, not a UTC-parsed Date', async () => {
 test('getHealthTier: each cutoff is inclusive, best tier first', async () => {
   const { getHealthTier, HEALTH_TIER_CUTOFFS } = await import('../../src/lib/commercial-metrics');
   const tier = (avgGross: number) => getHealthTier({ status: 'open', avgGross, breakEven: 1_000_000 })?.tier;
-  assert.equal(tier(2_000_000), 'Blockbuster');
-  assert.equal(tier(1_999_999), 'Healthy');
-  assert.equal(tier(1_250_000), 'Healthy');
-  assert.equal(tier(1_249_999), 'Holding');
-  assert.equal(tier(1_000_000), 'Holding');
-  assert.equal(tier(999_999), 'Struggling');
-  assert.equal(tier(800_000), 'Struggling');
-  assert.equal(tier(799_999), 'Critical');
-  assert.equal(tier(1), 'Critical');
-  assert.deepEqual(HEALTH_TIER_CUTOFFS.map((c) => c.tier), ['Blockbuster', 'Healthy', 'Holding', 'Struggling', 'Critical']);
-  assert.deepEqual(getHealthTier({ status: 'previews', avgGross: 1_500_000, breakEven: 1_000_000 }), { tier: 'Healthy', ratio: 1.5 });
+  assert.equal(tier(2_000_000), 'Raking it in');
+  assert.equal(tier(1_999_999), 'Making money');
+  assert.equal(tier(1_100_000), 'Making money');
+  assert.equal(tier(1_099_999), 'Close to break-even');
+  assert.equal(tier(900_000), 'Close to break-even');
+  assert.equal(tier(899_999), 'Below break-even');
+  assert.equal(tier(800_000), 'Below break-even');
+  assert.equal(tier(799_999), 'Bleeding money');
+  assert.equal(tier(1), 'Bleeding money');
+  assert.deepEqual(HEALTH_TIER_CUTOFFS.map((c) => c.tier), ['Raking it in', 'Making money', 'Close to break-even', 'Below break-even', 'Bleeding money']);
+  assert.deepEqual(getHealthTier({ status: 'previews', avgGross: 1_500_000, breakEven: 1_000_000 }), { tier: 'Making money', ratio: 1.5 });
+});
+
+// One vocabulary on /biz (owner, 2026-12-15): the table's words are the section words, and the
+// "Close to break-even" band is the section's own band, so a show never reads one thing in the
+// table and another in the section.
+test('health tiers: no word outside the /biz section vocabulary, near band matches the section', async () => {
+  const { HEALTH_TIER_CUTOFFS, HEALTH_SECTION_LABELS } = await import('../../src/lib/commercial-metrics');
+  const { NEAR_BREAKEVEN_MARGIN, NEAR_BREAKEVEN_FLOOR } = await import('../../src/lib/closing-watch');
+  const words = [...HEALTH_TIER_CUTOFFS.map((c) => c.tier), ...HEALTH_SECTION_LABELS];
+  // Owner, 2026-12-15: "Make sure the terms we use are clearly 'Now' terms": no word that reads like a
+  // run verdict (Blockbuster, Healthy) or a score word (Critical).
+  for (const banned of ['Critical', 'Holding', 'Struggling', 'Blockbuster', 'Healthy', 'Profitable', 'Booming', 'Losing money']) assert.ok(!words.includes(banned as never), banned);
+  const near = HEALTH_TIER_CUTOFFS.findIndex((c) => c.tier === 'Close to break-even');
+  assert.equal(HEALTH_TIER_CUTOFFS[near].minRatio, NEAR_BREAKEVEN_FLOOR);
+  assert.equal(HEALTH_TIER_CUTOFFS[near - 1].minRatio, 1 + NEAR_BREAKEVEN_MARGIN);
 });
 
 test('getHealthTier: no tier when the show is closed or a figure is missing', async () => {
@@ -313,4 +328,23 @@ test('healthWindowAverage: needs the newest week and 3 of 4 counted weeks (BRO-8
     ({ week, gross, performances, attendance: null, seatsOffered: null, atp: null, capacity: null });
   const newRun = [wk('2026-11-29', 900, 8), wk('2026-11-22', 300, 4), wk('2026-11-15', 300, 3), wk('2026-11-08', 300, 2)];
   assert.equal(healthWindowAverage(statusWindowGrosses(newRun)), null, 'three partial preview weeks give no tier');
+});
+
+// The table's Now label names the /biz section that lists the show (owner, 2026-12-15).
+test('assignBizSections: one section per show, page order, only cards the page shows', async () => {
+  const { assignBizSections, BIZ_SECTION_CARD_LIMIT } = await import('../../src/lib/closing-watch');
+  const s = (slug: string, closingDate: string | null = null) => ({ slug, closingDate });
+  const struggling = [s('watched'), s('closer', '2027-01-03'), ...Array.from({ length: BIZ_SECTION_CARD_LIMIT + 1 }, (_, i) => s(`risk${i}`))];
+  const m = assignBizSections({
+    closingWatch: [{ slug: 'watched' }],
+    struggling,
+    near: [{ slug: 'near' }, { slug: 'risk0' }, { slug: `risk${BIZ_SECTION_CARD_LIMIT}` }, { slug: 'watched' }],
+  });
+  assert.equal(m.get('watched'), 'Closing Watch');
+  assert.equal(m.get('closer'), 'Closing Before Recouping');
+  assert.equal(m.get('risk0'), 'At Risk');
+  assert.equal(m.get(`risk${BIZ_SECTION_CARD_LIMIT - 1}`), 'At Risk');
+  // Past the card limit: not shown under At Risk, and the page keeps it off Close to break-even too.
+  assert.equal(m.get(`risk${BIZ_SECTION_CARD_LIMIT}`), undefined);
+  assert.equal(m.get('near'), 'Close to break-even');
 });
