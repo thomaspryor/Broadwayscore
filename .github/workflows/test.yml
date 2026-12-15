@@ -291,6 +291,8 @@ on:
       # `vercel build --prod` (BRO-4525); prod-held-flags-guard.test.mjs checks
       # that, but a solo edit dropping the call would otherwise trigger ZERO CI.
       - 'scripts/deploy-now.js'
+      # BRO-9353/9373: deploy freshness gate, tests/unit/deploy-freshness*.test.mjs
+      - 'scripts/deploy-freshness-gate.js'
       # tests/unit/tour-schedule-now-next.test.ts requires tourStops from
       # scripts/fetch-tour-schedules.js (BRO-4601).
       - 'scripts/fetch-tour-schedules.js'
