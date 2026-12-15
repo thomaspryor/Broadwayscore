@@ -266,7 +266,7 @@ async function readUnlandedJobsDigestResolved(opts, { getIssue, timeoutMs = 1500
   let row = readUnlandedJobsDigest(opts);
   if (!row.gaveUpTaskIds || !row.gaveUpTaskIds.length) return row;
   const lookup = getIssue || require('./linear-client.js').getIssue;
-  const ids = row.gaveUpTaskIds.slice(0, 8);
+  const ids = row.gaveUpTaskIds.slice(0, 40); // the row lists 8, but every gave-up card is resolved so a 9th closed card cannot hold it at error
   const states = await Promise.all(ids.map(async (t) => {
     let timer;
     try {
