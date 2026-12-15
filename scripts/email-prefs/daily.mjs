@@ -6,7 +6,7 @@
 //     "email me a link" step, so this only has to catch up, never be perfect.
 //  2. End pauses that are due: restore exactly the email types the reader had on.
 //
-// Usage: node scripts/email-prefs/daily.mjs [--all] [--days=14] [--dry-run]
+// Usage: node scripts/email-prefs/daily.mjs [--all] [--days=14] [--dry-run] [--no-site-check]
 //   --all   token every contact (first run, or after the service key rotates).
 //           Checkpoints to $EMAIL_PREFS_CHECKPOINT so a rerun skips done ones.
 // Env: RESEND_API_KEY, SUPABASE_SERVICE_ROLE_KEY (signing key).
@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { createPrefsClient, planResume, pauseIsDue, buildState, PAUSED_SEGMENT_ID } = require('../../src/lib/email-prefs.js');
-const { signingKey, tokenFor, TOKEN_PROPERTY } = require('../../src/lib/email-prefs-token.js');
+const { signingKey, tokenFor, TOKEN_PROPERTY, siteKeyCheck } = require('../../src/lib/email-prefs-token.js');
 const { contactProp } = require('../../src/lib/email-topics.js');
 
 const args = process.argv.slice(2);
@@ -30,6 +30,16 @@ if (!process.env.RESEND_API_KEY || !key) {
   // Fail loud: a green step that skipped would leave paused readers paused past their date.
   console.error('email-prefs daily: RESEND_API_KEY or SUPABASE_SERVICE_ROLE_KEY missing');
   process.exit(1);
+}
+// 0. Links this job (and other jobs) sign must verify on the live site. A key that
+// differs here would quietly break every footer and one-click link these jobs write.
+if (!DRY && !args.includes('--no-site-check')) {
+  const site = await siteKeyCheck(key);
+  if (site === 'mismatch') {
+    console.error('email-prefs daily: the live site rejects links signed here (signing key differs from Vercel). Set EMAIL_PREFS_SECRET to the same value in both. Nothing written.');
+    process.exit(1);
+  }
+  console.log(`site key check: ${site}`);
 }
 // 600ms between calls: Resend allows 2/s per team, shared with other jobs.
 const c = createPrefsClient({ apiKey: process.env.RESEND_API_KEY, gapMs: 600 });

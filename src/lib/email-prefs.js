@@ -132,6 +132,9 @@ function planChange(state, action, now = Date.now()) {
     case 'unsubscribe_all':
       endPause();
       out.unsubscribed = true;
+      // Per-person emails (show updates) are transactional sends scoped by topic, so
+      // opt those topics out too instead of relying on the global flag reaching them (BRO-9315).
+      for (const l of LISTS) if (l.always) for (const k of l.topics) if (member.has(k)) out.topics[k] = false;
       // Also stamp the Profitability sign-up, so a pending money welcome email never goes out.
       if (member.has('money')) out.money = 'stamp';
       return out;

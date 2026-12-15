@@ -103,7 +103,24 @@ function oneClickUrl(email, topicKey, key, origin = SITE) {
  */
 const BROADCAST_SETTINGS_URL = `${SITE}/email-settings?e={{{contact.email}}}&t={{{contact.${TOKEN_PROPERTY}}}}`;
 
+const SITE_CHECK_EMAIL = 'delivered@resend.dev';
+
+/**
+ * Does the live site verify links signed with this key? Links are signed in two
+ * places (the site, and jobs in GitHub Actions), so a key that differs between
+ * them breaks every job-signed link at once. 'ok' | 'mismatch' | 'unreachable'.
+ */
+async function siteKeyCheck(key, { origin = SITE, fetchImpl = fetch } = {}) {
+  const url = `${origin}/api/email-prefs?check=1&e=${encodeURIComponent(SITE_CHECK_EMAIL)}&t=${tokenFor(SITE_CHECK_EMAIL, key)}`;
+  let res;
+  try { res = await fetchImpl(url, { signal: AbortSignal.timeout(15000) }); } catch { return 'unreachable'; }
+  if (res.status === 200) return 'ok';
+  if (res.status === 401) return 'mismatch';
+  return 'unreachable';
+}
+
 module.exports = {
+  siteKeyCheck,
   TOKEN_PROPERTY, normalizeEmail, signingKey, tokenFor, verifyToken, settingsUrl, oneClickUrl, BROADCAST_SETTINGS_URL,
   UNSIGNED_MONEY_LINKS_UNTIL, unsignedMoneyLinkAllowed, moneyUnsubscribeUrl,
 };
