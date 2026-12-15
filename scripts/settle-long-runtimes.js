@@ -33,6 +33,7 @@ const ONLY = arg('show', null);
 const LIMIT = Number(arg('limit', 10)) || 10;
 const MAX_USD = Number(arg('max-usd', 1)) || 1;
 const BUDGET_MIN = Number(arg('time-budget-min', 0)) || 0; // 0 = no wall-clock budget
+// venue-write-guard-ok: show.venue is only read into the model prompt; this script never writes a venue.
 const MAX_PAGES = 4;
 const PAGE_CHARS = 6000;
 // "running time", "runs about", "4 hours", "4h 30m", "225 minutes"
