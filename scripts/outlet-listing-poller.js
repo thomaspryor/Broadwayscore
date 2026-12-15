@@ -166,6 +166,7 @@ const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ u
 const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
 // Sitemaps list every article, so only slugs that say "review" are taken from them (the topic page is reviews-only and stays unfiltered).
 const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
+const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; // BRO-9429
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 // BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
 const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
@@ -299,7 +300,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // /news/feed/ is a WordPress RSS feed with reviews mixed in; urlFilter keeps -review_NNN slugs.
   whatsonstage:      { strategy: 'rss', url: 'https://www.whatsonstage.com/news/feed/', urlFilter: /-review_\d+/ },
   // ArtsDesk: SSR theatre listing; review URLs contain "-review-" in path after the show/venue slug
-  artsdesk:          { strategy: 'listing-html', url: 'https://theartsdesk.com/theatre', urlFilter: /\/theatre\/[^/]+-review-/, usePlainFetch: true, perShowSerp: true },
+  // BRO-9429: reviews of dance-led productions sit under /dance/ and /opera/, not /theatre/: Matthew Bourne's Cinderella
+  // (/dance/matthew-bournes-cinderella-sadlers-wells-review-...) never reached the first pass and was found 4 days later
+  // by audit-aggregator-gap. Read those sections too, and let the filter keep their slugs.
+  artsdesk:          { strategy: 'listing-html', url: 'https://theartsdesk.com/theatre', extraUrls: ['https://theartsdesk.com/dance', 'https://theartsdesk.com/opera'], urlFilter: ARTSDESK_REVIEW_URL_FILTER, usePlainFetch: true, perShowSerp: true },
   // British Theatre Guide: /reviews/ serves an Atom feed to non-browser User-Agents — use RSS strategy
   'british-theatre': { strategy: 'rss', url: 'https://www.britishtheatreguide.info/reviews/' },
 
@@ -1859,7 +1863,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, GUARDIAN_EXTRA_FEEDS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
