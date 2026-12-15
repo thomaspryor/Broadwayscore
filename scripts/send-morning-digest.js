@@ -1326,8 +1326,8 @@ async function main() {
     }
     // BRO-8969: last day's jobs that ended without landing, how many the
     // runner continued, and which it gave up on (error: the owner's to look at).
-    const { readUnlandedJobsDigest } = require('./lib/job-continuation.js');
-    const unlanded = readUnlandedJobsDigest({ root: require('./lib/repo-root').MAIN_REPO_ROOT, nowMs, isStrandedShaLanded });
+    const { readUnlandedJobsDigestResolved } = require('./lib/job-continuation.js');
+    const unlanded = await readUnlandedJobsDigestResolved({ root: require('./lib/repo-root').MAIN_REPO_ROOT, nowMs, isStrandedShaLanded });
     console.log(`[digest] ${unlanded.name}: ${unlanded.status} ${unlanded.message}`);
     if (unlanded.status !== 'ok') {
       if (!sections.health) sections.health = {};
