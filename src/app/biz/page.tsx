@@ -369,8 +369,10 @@ export default function BizDashboard() {
           <p className="text-gray-400 text-sm mb-4">
             Commercial data for every open Broadway production we track.
           </p>
-          <HealthTierLegend />
           <AllShowsTable shows={allOpenShows} initialLimit={10} showHealthTier />
+          <div className="mt-3">
+            <HealthTierLegend />
+          </div>
         </section>
 
         </MoneyGate>

@@ -970,15 +970,17 @@ export function buildRecoupFindings(shows: RecoupShowInput[], asOf: string): Rec
     const c = trackedRecord(s);
     if (!season || !seasons.has(season) || !c || isExcludedFromSeasonStats(c)) continue;
     const recouped = c.recouped === true;
+    // Only shows whose story is over count: recouped, or closed. A show still
+    // running has not failed to recoup, so it stays out of the denominator (BRO-9404).
+    const decided = recouped || s.status === 'closed';
     const b = buckets[`${s.type}|${s.isRevival === true}`];
-    if (b && typeof s.isRevival === 'boolean') {
+    if (b && typeof s.isRevival === 'boolean' && decided) {
       b.total++;
       if (recouped) {
         b.recouped++;
         if (s.slug && s.title) b.recoupedShows.push({ slug: s.slug, title: s.title, year: s.openingDate.slice(0, 4) });
       }
     }
-    const decided = recouped || s.status === 'closed';
     const score = typeof s.criticScore === 'number' ? s.criticScore : null;
     if (!decided || score == null) continue;
     (recouped ? recScores : lossScores).push(score);

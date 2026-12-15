@@ -266,6 +266,11 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                 Show
                 <SortIcon active={sortColumn === 'title'} direction={sortDirection} />
               </th>
+              {showHealthTier && (
+                <th className="py-3 px-4 font-medium whitespace-nowrap" title="This month: average weekly gross over the last 4 weeks against weekly break-even">
+                  Now
+                </th>
+              )}
               <th
                 className="py-3 px-4 font-medium whitespace-nowrap cursor-pointer hover:text-white transition-colors select-none group"
                 onClick={() => handleSort('recoupment')}
@@ -353,24 +358,25 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     >
                       <RowLinkArrow label={show.title} />
                     </Link>
-                    {showHealthTier && show.healthTier && (
-                      <div
-                        className="text-xs mt-0.5 whitespace-nowrap"
-                        title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}
-                        data-testid="biz-health-tier"
-                      >
-                        <span className="text-fg-muted">Now: </span>
-                        <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
-                        <span className="block text-fg-muted" aria-hidden="true">4-week avg: {Math.round(show.healthTier.ratio * 100)}% of break-even{show.weeklyCostIsEstimate ? ' (est.)' : ''}</span>
-                        <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
-                      </div>
-                    )}
                     {running && show.closingDate && (
                       <div className="text-xs text-fg-muted whitespace-nowrap" data-testid="biz-closing-label">
                         {getClosingLabel(show, formatDataDate(show.closingDate) ?? show.closingDate).text}
                       </div>
                     )}
                   </td>
+                  {showHealthTier && (
+                    <td className="py-3 px-4 whitespace-nowrap" data-testid="biz-health-tier-cell">
+                      {show.healthTier ? (
+                        <span title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)} data-testid="biz-health-tier">
+                          <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
+                          {show.weeklyCostIsEstimate && <span className="text-fg-muted text-xs"> (est.)</span>}
+                          <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
+                        </span>
+                      ) : (
+                        <span className="text-fg-muted">—</span>
+                      )}
+                    </td>
+                  )}
                   <td className="py-3 px-4">
                     <RecoupedCell show={show} />
                   </td>

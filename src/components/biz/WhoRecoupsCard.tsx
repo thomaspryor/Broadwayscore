@@ -63,7 +63,7 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
             <div className="space-y-2" data-testid="critic-bands">
               {[
                 { label: `Critic score ${HIGH_SCORE}+`, r: highRate, band: atLeast80 },
-                { label: `Critic score under ${LOW_SCORE}`, r: lowRate, band: under60 },
+                { label: `Critic score <${LOW_SCORE}`, r: lowRate, band: under60 },
               ].map((row) => (
                 <div key={row.label} className="grid grid-cols-[8.5rem_1fr_auto] sm:grid-cols-[11rem_1fr_auto] items-center gap-3">
                   <span className="text-gray-300">{row.label}</span>
@@ -107,9 +107,9 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
         </div>
       )}
       <p className="px-4 pb-4 text-xs text-fg-muted">
-        Leaves out nonprofit-only runs and tour stops, which have no investors to repay. Shows still running count as
-        not recouped yet, so the rates by show type can only go up. The critic rows count shows with a critic score
-        that have recouped or closed, and show a correlation only. Recoupment comes from producer announcements and
+        Leaves out nonprofit-only runs and tour stops, which have no investors to repay. Counts only shows that have
+        recouped or closed: a show still running is left out until one or the other happens. The critic rows show a
+        correlation only. Recoupment comes from producer announcements and
         trade press. Critic scores are Broadway Scorecard&apos;s.
       </p>
     </div>
