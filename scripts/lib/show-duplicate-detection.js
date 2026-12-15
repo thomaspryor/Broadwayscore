@@ -469,6 +469,46 @@ function titleMatchBelongsToOtherRow(shows, show, ttId) {
   return shows.find((s) => s && s.id && s.id !== show.id && ticketIdentityKeys(s).has(key)) || null;
 }
 
+// The reopen path's twin: TodayTix reuses one listing for a return engagement
+// (Death Note at the Barbican, 2026 run and 2027 return), so a live listing on
+// a closed row's id is the newer row's when a row that is not closed holds it
+// too. Reopening the old row would hand it the new run's dates. Returns that
+// live row, or null.
+function liveRowHoldingListing(shows, closedRow, ttId) {
+  if (!Array.isArray(shows) || !closedRow || ttId == null || String(ttId).trim() === '') return null;
+  const key = `todaytix:${String(ttId).trim()}`;
+  return shows.find((s) => s && s.id && s.id !== closedRow.id && s.status !== 'closed' && ticketIdentityKeys(s).has(key)) || null;
+}
+
+// Audit for the damage titleMatchBelongsToOtherRow prevents: two same-title rows
+// in one market, each on its own TodayTix listing, with the same closing date,
+// where at least one date came from TodayTix. Returns "rowA <- rowB (date)" lines.
+function findTodayTixDateBleed(shows) {
+  const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const byTitle = new Map();
+  for (const s of shows || []) {
+    if (!s || !s.id || !s.closingDate || !norm(s.title)) continue;
+    const k = `${s.market || ''}|${norm(s.title)}`;
+    if (!byTitle.has(k)) byTitle.set(k, []);
+    byTitle.get(k).push(s);
+  }
+  const out = [];
+  for (const rows of byTitle.values()) {
+    for (const a of rows) {
+      if (!/todaytix/i.test(String(a.closingDateSource || ''))) continue;
+      const aKeys = ticketIdentityKeys(a);
+      if (aKeys.size === 0) continue;
+      for (const b of rows) {
+        if (b === a || b.closingDate !== a.closingDate) continue;
+        const bKeys = ticketIdentityKeys(b);
+        if (bKeys.size === 0 || [...aKeys].some((k) => bKeys.has(k))) continue;
+        out.push(`${a.id} <- ${b.id} (${a.closingDate})`);
+      }
+    }
+  }
+  return out;
+}
+
 // URL-shaped twin of findTicketIdentityHolder for writers that discover a ticket
 // URL rather than an id (enrich-fallback-ticket-links.js, BRO-6280): the row that
 // already holds the TodayTix listing the URL points at, or null (non-TodayTix URL,
@@ -530,6 +570,8 @@ module.exports = {
   findTicketIdentityHolder,
   findTicketUrlHolder,
   titleMatchBelongsToOtherRow,
+  liveRowHoldingListing,
+  findTodayTixDateBleed,
   ticketIdentityKeys,
   isDeclaredTransferPair,
   canonicalVenue,
