@@ -808,9 +808,10 @@ function Inner({
             <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
             {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted">Based on <span className={COUNT_UNDERLINE}>{audienceCount.toLocaleString('en-US')} {audienceCount === 1 ? 'rating' : 'ratings'}</span>{audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? ' (small sample)' : ''}</p>}
           </div>
+          {/* A+ gets the same gradient + shimmer as the audience card and list badges (owner, 2026-12-15, BRO-9401). */}
           <div
-            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold sm:w-20 sm:h-20"
-            style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
+            className={`w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold sm:w-20 sm:h-20${audienceGrade!.grade === 'A+' ? ' audience-top-grade' : ''}`}
+            style={audienceGrade!.grade === 'A+' ? undefined : { background: audienceGrade!.color, color: audienceGrade!.textColor }}
           >
             {audienceGrade!.grade}
           </div>
