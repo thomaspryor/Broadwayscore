@@ -48,6 +48,9 @@ const HUB_REGIONS = Object.freeze({
   'long-island': ['NY'], brooklyn: ['NY'], hawaii: ['HI'], fargo: ['ND', 'MN'],
   'uk-regional': ['GB'], 'australia-melbourne': ['AU'], 'new-zealand': ['NZ'], philippines: ['PH'], japan: ['JP'],
   belgium: ['BE'], austria: ['AT'],
+  // BRO-9375: corpus hubs with no row (Walnut Street Frozen /delaware/, Belfast Little Mermaid /ireland/).
+  // 'DE' is Delaware here (US state); the Ireland hub spans Northern Ireland, so it lists GB as well as IE.
+  delaware: ['DE', 'PA', 'NJ', 'MD'], ireland: ['IE', 'GB'],
   // BRO-8815: alpha-3, never 'DE' (that is Delaware in US_STATES: a Wilmington, DE show would read as a match
   // and release a wrong_city_hub flag). showRegionCodes never emits DEU, so this hub only ever says mismatch.
   germany: ['DEU'],
