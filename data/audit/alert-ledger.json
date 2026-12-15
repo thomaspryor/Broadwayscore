@@ -60498,13 +60498,13 @@
       "title": "main test.yml red: Unit Test Shard (2) / Run scripts/lib tests shard — \"selectForTree never re-picks a live-world verify-* probe from the refused-run extra list (BRO-9244)\"",
       "firstSeen": "2026-12-15T02:07:44.633Z",
       "incidentOpenedAt": "2026-12-15T02:07:44.633Z",
-      "lastSeen": "2026-12-15T03:55:15.832Z",
+      "lastSeen": "2026-12-15T04:23:35.399Z",
       "lastNotifiedAt": "2026-12-15T02:07:44.633Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9360",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "test-yml:red:Unit Test Shard:b2189a96": {
       "status": "open",
@@ -60518,9 +60518,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9361",
-      "silentRefires": 1,
+      "silentRefires": 2,
       "absentRunIds": [
-        "49452619074"
+        "49455294152"
       ]
     },
     "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152": {
