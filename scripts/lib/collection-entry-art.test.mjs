@@ -1,14 +1,12 @@
 // Art and re-matching for critics'-list entries with no show page (BRO-9357).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { rematchEntries, isProductionPageFor, titleNamesShow, findEntryArt, pageTitle, ogImage } = require('./collection-entry-art.js');
 const { matchShowId, artDue, ambiguousTitle } = require('../discover-collection-lists.js');
 const { tallyCollection } = require('./collection-tally.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 const SHOWS = [
   { id: 'the-family-dog-off-broadway-2026', title: 'The Family Dog', category: 'off-broadway', openingDate: '2026-10-01' },
@@ -61,8 +59,8 @@ function fakeFetch(pages) {
   return async url => { if (!(url in pages)) throw new Error('404'); return { content: pages[url] }; };
 }
 
-test('a non-Playbill page needs the New York check and the image check before its art is used', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'art-'));
+test('a non-Playbill page needs the New York check and the image check before its art is used', async t => {
+  const root = makeTmpDir(t, 'art-');
   const page = '<html><head><title>Hildegard | LA Opera</title><meta property="og:image" content="https://127.0.0.1:1/x.jpg"></head><body>2026</body></html>';
   const serpQuery = async q => (/Playbill/.test(q) ? [] : [{ url: 'https://www.laopera.org/hildegard', title: 'Hildegard | LA Opera' }]);
   let imageChecked = false;
@@ -78,8 +76,8 @@ test('a non-Playbill page needs the New York check and the image check before it
   assert.match(none.error, /no page or image check/, 'no checks configured is an error, retried next run');
 });
 
-test('search down is an error (retried), not a week-long miss; a bad candidate does not stop the next', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'art-'));
+test('search down is an error (retried), not a week-long miss; a bad candidate does not stop the next', async t => {
+  const root = makeTmpDir(t, 'art-');
   const checks = { verify: async () => true, checkPage: async () => true };
   const down = await findEntryArt({ title: 'Guac', year: 2026, slug: 's', root, serpQuery: async () => null, fetchPage: fakeFetch({}), ...checks });
   assert.ok(down.error && !down.reason);

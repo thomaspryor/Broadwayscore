@@ -74,9 +74,8 @@ function artFileName(title) {
 
 function download(url, redirects = 3) {
   return new Promise((resolve, reject) => {
-    let req;
     try {
-      req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 20000 }, res => {
+      const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 20000 }, res => {
         res.on('error', reject);
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
           res.resume();
@@ -94,8 +93,9 @@ function download(url, redirects = 3) {
         res.on('data', c => { size += c.length; if (size > 10 * 1024 * 1024) { res.destroy(new Error('image over 10 MB')); return; } chunks.push(c); });
         res.on('end', () => resolve(Buffer.concat(chunks)));
       });
-    } catch (e) { reject(e); return; }
-    req.on('error', reject).on('timeout', () => req.destroy(new Error('image timeout')));
+      req.on('timeout', () => { req.destroy(new Error('image timeout')); });
+      req.on('error', reject);
+    } catch (e) { reject(e); }
   });
 }
 
