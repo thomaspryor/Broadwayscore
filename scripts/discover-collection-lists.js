@@ -365,7 +365,8 @@ async function readRoundup(url) {
   } catch (e) {
     const scraper = require('./lib/scraper');
     if (!scraper.wasUrlMismatch(url)) throw e;
-    const auditPath = process.env.SCRAPER_URL_MISMATCH_AUDIT_PATH || path.join(ROOT, 'data', 'audit', 'url-mismatch-suspects.json');
+    // The scraper owns this audit file (and its test override); read its path, never re-derive it.
+    const auditPath = scraper.URL_MISMATCH_AUDIT_PATH;
     let entries = [];
     try { entries = JSON.parse(fs.readFileSync(auditPath, 'utf8')); } catch { /* no audit, cannot follow */ }
     const next = movedTo(url, entries);
