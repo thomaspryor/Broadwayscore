@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9171-st-cost",
   "planId": "30078f95-fe70-418a-954c-bcf9a802ee2f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T19:17:30.737Z",
   "submitter": {
     "name": null,
@@ -54,5 +54,29 @@
         "description": "commercial.json: stranger-things.weeklyRunningCostSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T19:47:39.662Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCost updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostBasis updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: costMethodology updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostSource updated for stranger-things"
+    }
+  ],
+  "executedIn": "ci"
 }
