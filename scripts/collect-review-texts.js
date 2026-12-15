@@ -2632,7 +2632,7 @@ async function fetchWithScrapingdogText(url) {
 }
 
 async function fetchWithScrapingBee(url, useStealth = false) {
-  if (!CONFIG.scrapingBeeKey || !axios) {
+  if (require('./lib/sb-switch').isScrapingBeeOff() || !CONFIG.scrapingBeeKey || !axios) { // BRO-9399
     throw new Error('ScrapingBee not configured');
   }
   if (_sbPageExhausted) {
@@ -2732,6 +2732,7 @@ async function fetchWithScrapingBee(url, useStealth = false) {
       };
     }
 
+    if (require('./lib/sb-switch').isScrapingBeeOff()) throw new Error('ScrapingBee is off (BRO-9399)');
     const response = await axios.get('https://app.scrapingbee.com/api/v1/', requestConfig);
 
     stats.scrapingBeePageCredits += credits;

@@ -180,6 +180,7 @@ function sbBreakerBlock() {
  * Fetch via ScrapingBee (fallback)
  */
 async function fetchViaScrapingBee(url) {
+  if (require('./sb-switch').isScrapingBeeOff()) throw new Error('ScrapingBee is off (BRO-9399) and direct Reddit access failed');
   const apiKey = sbSwitchKey();
   if (!apiKey) {
     throw new Error('SCRAPINGBEE_API_KEY not set and direct Reddit access failed');

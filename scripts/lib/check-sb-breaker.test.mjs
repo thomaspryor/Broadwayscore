@@ -13,6 +13,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +52,7 @@ function run({ dayCredits = 0, env = {}, args = [], history = [], prevState = 't
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-breaker-'));
   const preload = path.join(dir, 'stub-fetch.cjs');
   fs.writeFileSync(preload, `
+    globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true; // BRO-9399 legacy SB path test
     const payload = process.env.FAKE_SB_USAGE;
     global.fetch = async (url) => {
       if (!String(url).includes('app.scrapingbee.com/api/v1/usage')) throw new Error('unexpected fetch ' + url);
@@ -75,6 +78,7 @@ function run({ dayCredits = 0, env = {}, args = [], history = [], prevState = 't
         PATH: process.env.PATH,
         HOME: process.env.HOME,
         SCRAPINGBEE_API_KEY: 'test-sb-key',
+        NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT || 'child-v8',
         FAKE_SB_USAGE: usagePayload ?? JSON.stringify(usage(dayCredits)),
         SB_BREAKER_STATE_PATH: statePath,
         PROVIDER_SPEND_DAILY_PATH: dailyPath,

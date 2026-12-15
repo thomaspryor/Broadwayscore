@@ -74,9 +74,10 @@ async function main() {
   const ss = require('./lib/show-score-discover');
   const showScoreGuards = { urlMap: ss.loadShowScoreUrlMap(repoDir), allShows: Array.isArray(shows) ? shows : shows.shows || [] };
   const serpSearch = async (query) => {
-    if (!env.BRIGHTDATA_TOKEN && !env.SCRAPINGBEE_API_KEY) throw new Error('SERP: no BRIGHTDATA_TOKEN or SCRAPINGBEE_API_KEY');
+    const sbKey = require('./lib/sb-switch').scrapingBeeKey(env); // BRO-9399: always '' (ScrapingBee permanently off)
+    if (!env.BRIGHTDATA_TOKEN && !sbKey) throw new Error('SERP: no BRIGHTDATA_TOKEN (ScrapingBee is off)');
     const { serpQuery } = require('./lib/url-discovery');
-    return (await serpQuery(query, { nbResults: 10, emptyAuthoritative: false, brightDataKey: env.BRIGHTDATA_TOKEN, scrapingBeeKey: env.SCRAPINGBEE_API_KEY, log: () => {} })) || [];
+    return (await serpQuery(query, { nbResults: 10, emptyAuthoritative: false, brightDataKey: env.BRIGHTDATA_TOKEN, scrapingBeeKey: sbKey, log: () => {} })) || [];
   };
 
   const out = path.resolve(outDir);

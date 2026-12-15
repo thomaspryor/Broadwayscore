@@ -465,8 +465,9 @@ function walledVerdict(config, withCookies, withoutCookies) {
 async function checkLiveAccess(fileKey, testUrl, cookies, authCookies, minBodyChars, config = {}) {
   const { vacuousControl } = config;
   const { wallMarker } = walledProbeArgs({ ...config, testUrl, minBodyChars });
-  const apiKey = require('./lib/sb-switch').scrapingBeeKey(); // BRO-8330
-  if (!apiKey) {
+  const sbSwitch = require('./lib/sb-switch');
+  const apiKey = sbSwitch.scrapingBeeKey(); // BRO-8330
+  if (sbSwitch.isScrapingBeeOff() || !apiKey) { // BRO-9399
     return { status: 'skip', message: 'SCRAPINGBEE_API_KEY not set' };
   }
 

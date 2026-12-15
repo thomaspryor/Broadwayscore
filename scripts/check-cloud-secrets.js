@@ -184,7 +184,7 @@ function main() {
   for (const name of TIER_1) {
     // BRO-8330: a key switched off on purpose is not missing.
     if (name === 'SCRAPINGBEE_API_KEY' && require('./lib/sb-switch').isScrapingBeeOff()) {
-      console.log(`  · ${name.padEnd(28)} intentionally off (SCRAPINGBEE_DISABLED=1)`);
+      console.log(`  · ${name.padEnd(28)} ${require('./lib/sb-switch').offStatusLine()}`);
       continue;
     }
     const s = statusFor(name, fromDisk);

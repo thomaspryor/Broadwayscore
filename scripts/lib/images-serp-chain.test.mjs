@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 process.env.SCRAPINGDOG_API_KEY = 'sd-test-key';
 process.env.SD_CAPS_DISABLED = '1';

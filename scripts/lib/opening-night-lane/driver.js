@@ -178,9 +178,10 @@ function showScoreGuards(repoDir) {
 function realSerpSearch(env) {
   return async (query) => {
     // serpQuery returns nothing when no key is set; that must read as a failure, not as "no results".
-    if (!env.BRIGHTDATA_TOKEN && !env.SCRAPINGBEE_API_KEY) throw new Error('SERP: no BRIGHTDATA_TOKEN or SCRAPINGBEE_API_KEY');
+    const sbKey = require('../sb-switch').scrapingBeeKey(env); // BRO-9399: always '' (ScrapingBee permanently off)
+    if (!env.BRIGHTDATA_TOKEN && !sbKey) throw new Error('SERP: no BRIGHTDATA_TOKEN (ScrapingBee is off)');
     const { serpQuery } = require('../url-discovery');
-    return (await serpQuery(query, { nbResults: 10, emptyAuthoritative: false, brightDataKey: env.BRIGHTDATA_TOKEN, scrapingBeeKey: env.SCRAPINGBEE_API_KEY, log: () => {} })) || [];
+    return (await serpQuery(query, { nbResults: 10, emptyAuthoritative: false, brightDataKey: env.BRIGHTDATA_TOKEN, scrapingBeeKey: sbKey, log: () => {} })) || [];
   };
 }
 

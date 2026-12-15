@@ -42,7 +42,7 @@ const SERP_DISCOVERY_CAP = resolveIntEnv(process.env.SD_SERP_DISCOVERY_CAP, {
   name: 'SD_SERP_DISCOVERY_CAP',
 });
 
-const SB_KEY = process.env.SCRAPINGBEE_API_KEY || '';
+const SB_KEY = require('./lib/sb-switch').scrapingBeeKey(); // BRO-9399: always ''
 const BD_KEY = process.env.BRIGHTDATA_TOKEN || '';
 
 const ARCHIVE_DIR = path.join(__dirname, '..', 'data', 'aggregator-archive', 'stagedoor');

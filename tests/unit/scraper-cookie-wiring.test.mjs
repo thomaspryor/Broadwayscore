@@ -29,6 +29,8 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'module';
 import { MockAgent, setGlobalDispatcher, getGlobalDispatcher } from 'undici';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 // BRO-2664: CI runs this file directly (`node <file>`, no --test), so
 // provider-telemetry's NODE_TEST_CONTEXT guard does not apply and every

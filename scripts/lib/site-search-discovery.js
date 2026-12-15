@@ -1373,7 +1373,7 @@ function extractVultureTheaterArticleUrls(html) {
  */
 function fetchWithScrapingBee(url, timeoutMs = 30000) {
   return new Promise((resolve, reject) => {
-    if (!SCRAPINGBEE_KEY) return reject(new Error('No ScrapingBee key'));
+    if (require('./sb-switch').isScrapingBeeOff() || !SCRAPINGBEE_KEY) return reject(new Error('ScrapingBee is off (BRO-9399)'));
     // BRO-8280: this direct render bypassed the shared SB host cooldown, so a host that
     // never renders (ew.com: 404 on every render, ~12k credits/mo) was re-paid on every
     // poll tick. Consult it like fetchPage does; a blocked host rejects exactly as a

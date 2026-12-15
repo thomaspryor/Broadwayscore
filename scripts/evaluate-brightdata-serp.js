@@ -17,7 +17,7 @@ const { usdFor } = require('./lib/provider-pricing');
 const QUERIES_ARG = process.argv.find(a => a.startsWith('--queries='));
 const NUM_QUERIES = QUERIES_ARG ? parseInt(QUERIES_ARG.split('=')[1]) : 20;
 
-const SCRAPINGBEE_KEY = process.env.SCRAPINGBEE_API_KEY;
+const SCRAPINGBEE_KEY = require('./lib/sb-switch').scrapingBeeKey(); // BRO-9399: always ''
 const BRIGHTDATA_TOKEN = process.env.BRIGHTDATA_TOKEN;
 
 if (!SCRAPINGBEE_KEY) console.warn('⚠ SCRAPINGBEE_API_KEY not set — skipping ScrapingBee');
@@ -52,6 +52,7 @@ function buildTestQueries() {
 }
 
 async function searchScrapingBee(query) {
+  if (require('./lib/sb-switch').isScrapingBeeOff()) throw new Error('ScrapingBee is off (BRO-9399)');
   const url = `https://app.scrapingbee.com/api/v1/store/google?api_key=${SCRAPINGBEE_KEY}&search=${encodeURIComponent(query)}&nb_results=5`;
   const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`ScrapingBee ${res.status}`);

@@ -33,7 +33,7 @@ const { isAggregatorPageUrl } = require('./lib/review-slot-guards');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { serpQuery } = require('./lib/url-discovery');
-const { isScrapingBeeOff } = require('./lib/sb-switch');
+const { isScrapingBeeOff, scrapingBeeKey } = require('./lib/sb-switch');
 
 // Reuse extraction functions from existing scrapers
 const { extractStarRatings, extractSectionReviews, extractShowTitle, fetchRenderedPageHtml } = require('./scrape-westendtheatre-roundups');
@@ -98,7 +98,7 @@ const TS_KNOWN_URLS = {
 };
 const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const COOKIE_JAR = '/tmp/sweep-we-cookies.txt';
-const SB_KEY = process.env.SCRAPINGBEE_API_KEY || '';
+const SB_KEY = scrapingBeeKey(); // BRO-9399: always '' (ScrapingBee permanently off)
 // BRO-8330: with ScrapingBee switched off its key is blank, and the "SB render"
 // fallbacks below used to vanish with it. Run them through the normal fetchPage
 // chain instead (measured 2026-11-25: The Stage round-ups and the theatre.reviews

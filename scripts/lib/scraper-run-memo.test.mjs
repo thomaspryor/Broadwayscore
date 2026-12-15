@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 const require = createRequire(import.meta.url);
 const { createRunMemo } = require('./scraper-run-memo.js');
@@ -95,6 +97,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Scrapingdog (https.get) always errors; Bright Data (https.request) always
 // serves a page. Counts SD scrape attempts per fetch.
 const CHILD = `
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true; // BRO-9399 legacy SB path test
 'use strict';
 const https = require('https');
 const { EventEmitter } = require('events');
@@ -193,6 +196,7 @@ test('fetchPage: SCRAPER_RUN_MEMO_DISABLED=true keeps trying SD every time', () 
 // 500, Bright Data returns the JSON. Before BRO-6364 fetchJSON ignored the run
 // memo, so all 8 weekly calls paid the full ~40s chain and the job timed out.
 const JSON_CHILD = `
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true; // BRO-9399 legacy SB path test
 'use strict';
 const https = require('https');
 const { EventEmitter } = require('events');

@@ -9,6 +9,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { realNowMs } from '../helpers/clock-shift.mjs';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const SCRIPT = path.join(ROOT, 'scripts', 'check-sb-breaker.js');
@@ -30,6 +32,7 @@ function run({ usage, prevState = null, env = {}, history = [] }) {
   fs.writeFileSync(daily, history.map((r) => JSON.stringify(r)).join('\n') + '\n');
   const preload = path.join(dir, 'preload.cjs');
   fs.writeFileSync(preload, `
+    globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true; // BRO-9399 legacy SB path test
     const path = require('path');
     const billing = require(${JSON.stringify(path.join(ROOT, 'scripts/lib/provider-billing.js'))});
     billing.fetchSbUsage = async () => (${JSON.stringify(usage)});

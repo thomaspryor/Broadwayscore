@@ -1028,7 +1028,7 @@ async function fetchScrapingdogYouTube(kind, videoId, options = {}) {
  */
 async function fetchWithScrapingBee(url, options = {}) {
   const onSkip = typeof options.onSkip === 'function' ? options.onSkip : () => {};
-  if (!SCRAPINGBEE_KEY || _scrapingBeePageExhausted) {
+  if (require('./sb-switch').isScrapingBeeOff() || !SCRAPINGBEE_KEY || _scrapingBeePageExhausted) { // BRO-9399
     onSkip('sb-unavailable');
     return null;
   }
@@ -1107,6 +1107,7 @@ async function fetchWithScrapingBee(url, options = {}) {
 
   const startedAt = Date.now();
   try {
+    if (require('./sb-switch').isScrapingBeeOff()) return null; // BRO-9399: checked again at the request
     let apiUrl = `https://app.scrapingbee.com/api/v1/?api_key=${SCRAPINGBEE_KEY}&url=${encodeURIComponent(url)}&render_js=${renderJs}`;
     if (premium) apiUrl += '&premium_proxy=true';
     apiUrl += _providerPassthroughParams(options, 'sb', renderJs);
@@ -2234,7 +2235,7 @@ async function fetchJSON(url, options = {}) {
   }
 
   // Last resort: ScrapingBee (render_js=false = 1 credit)
-  if (SCRAPINGBEE_KEY && !_sbCreditsLow && !_scraperStats.sbBudgetExceeded && !_scrapingBeePageExhausted && !skipSbAggregator(url) && !skips.has('scrapingbee') && sbHostCooldown.consult(url).allowed) {
+  if (!require('./sb-switch').isScrapingBeeOff() && SCRAPINGBEE_KEY && !_sbCreditsLow && !_scraperStats.sbBudgetExceeded && !_scrapingBeePageExhausted && !skipSbAggregator(url) && !skips.has('scrapingbee') && sbHostCooldown.consult(url).allowed) {
     const startedAt = Date.now();
     try {
       const apiUrl = `https://app.scrapingbee.com/api/v1/?api_key=${SCRAPINGBEE_KEY}&url=${encodeURIComponent(url)}&render_js=false`;

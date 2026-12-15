@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 const require = createRequire(import.meta.url);
 const { hasSerpProvider } = require('../../scripts/lib/url-discovery.js');
 const read = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');

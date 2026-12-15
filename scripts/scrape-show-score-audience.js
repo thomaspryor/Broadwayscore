@@ -111,7 +111,7 @@ const totalShards = totalShardsArg ? parseInt(totalShardsArg.split('=')[1]) : nu
 const shardMode = shard !== null && totalShards !== null;
 
 // Config
-const SCRAPINGBEE_KEY = process.env.SCRAPINGBEE_API_KEY;
+const SCRAPINGBEE_KEY = require('./lib/sb-switch').scrapingBeeKey(); // BRO-9399: always ''
 
 // Paths
 const showsPath = path.join(__dirname, '../data/shows.json');
