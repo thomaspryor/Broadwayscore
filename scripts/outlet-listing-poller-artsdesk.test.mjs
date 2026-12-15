@@ -30,3 +30,12 @@ test('filter keeps the Cinderella dance review and theatre reviews, drops sectio
   assert.ok(!c.urlFilter.test('https://theartsdesk.com/dance'));
   assert.ok(!c.urlFilter.test('https://theartsdesk.com/film/some-film-review-x'));
 });
+
+test('the recovery census also lists artsdesk dance and opera reviews', () => {
+  const src = require('./lib/outlet-census-sources.js');
+  const reg = src.LONDON_SOURCES.artsdesk ? src.LONDON_SOURCES : src.SOURCES;
+  const f = reg.artsdesk.urlFilter;
+  assert.ok(f.test('https://theartsdesk.com/dance/matthew-bournes-cinderella-sadlers-wells-review-rhinestones-amid-rubble'));
+  assert.ok(f.test('https://theartsdesk.com/theatre/lives-others-adelphi-theatre-review-slick-staging'));
+  assert.ok(!f.test('https://theartsdesk.com/dance/best-2025-dance'));
+});
