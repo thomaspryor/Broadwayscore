@@ -33,7 +33,8 @@ function share(n: number, total: number): number | null {
 const DETAIL = { current: 'currentDetail', last: 'lastDetail', avg: 'avgDetail' } as const;
 
 function perSeason(n: number, seasons: number): string {
-  return String(Math.round(n / seasons));
+  const v = n / seasons;
+  return v > 0 && v < 0.5 ? '<1' : String(Math.round(v));
 }
 
 /** Segment shares (% of the bar) below which the label drops to the acronym, and below which it is left off. */

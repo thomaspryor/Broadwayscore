@@ -623,7 +623,8 @@ function avgCountDetail(ps: SeasonProfile[], num: (p: SeasonProfile) => number, 
   if (!ps.length) return null;
   const per = (f: (p: SeasonProfile) => number) => {
     const v = ps.reduce((a, p) => a + f(p), 0) / ps.length;
-    return Math.round(v);
+    // A share that is real but under half a show a season reads "<1", never "0".
+    return v > 0 && v < 0.5 ? '<1' : String(Math.round(v));
   };
   return ps.reduce((a, p) => a + den(p), 0) > 0 ? `${per(num)} of ${per(den)}` : null;
 }

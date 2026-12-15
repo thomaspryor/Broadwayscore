@@ -253,7 +253,7 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
 
   return (
     <div className="card rounded-xl overflow-hidden">
-      <p className="px-4 pt-3 pb-2 text-xs text-fg-muted sm:hidden" data-testid="all-shows-swipe">Swipe the table sideways for each show&apos;s verdict and capitalization →</p>
+      <p className="px-4 pt-3 pb-2 text-xs text-fg-muted sm:hidden" data-testid="all-shows-swipe">Swipe the table sideways for more columns →</p>
       <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>

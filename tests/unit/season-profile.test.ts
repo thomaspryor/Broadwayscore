@@ -648,3 +648,16 @@ test('Who Recoups bars use the true 0-100% scale', async () => {
   const src = readFileSync(new URL('../../src/components/biz/WhoRecoupsCard.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /\/\s*max[A-Z]?\w*\)\s*\*\s*100/, 'a bar width divides by a maximum');
 });
+
+// BRO-9404: a real but small per-season average reads "<1", never "0 of 13" beside a non-zero share.
+test('a per-season average under one show reads "<1", not "0"', () => {
+  const shows = [
+    ...season(2026, 4, { musicals: 2 }),
+    ...season(2025, 10, { musicals: 1 }),
+    ...season(2024, 10, { musicals: 0 }),
+    ...season(2023, 20, { musicals: 0 }),
+  ];
+  const cmp = compareSeason(buildSeasonProfiles(shows), '2026-2027', '2026-10-20')!;
+  const m = cmp.rows.find((r) => r.label === 'Musicals')!;
+  assert.equal(m.avgDetail, '<1 of 13');
+});
