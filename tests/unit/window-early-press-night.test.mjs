@@ -7,11 +7,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const springAwakening = { id: 'spring-awakening-off-broadway-2026', title: 'Spring Awakening', category: 'off-broadway', status: 'previews', openingDate: '2026-12-17', previewsStartDate: '2026-11-27', venue: 'Studio Seaview' };
+// Fixture (not live data/shows.json): the matcher's rival-title and show-name registries read every show.
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([springAwakening]));
+require('../../scripts/lib/show-names').setPressNameShows([springAwakening]);
 const ow = require('../../scripts/lib/outlet-opening-window.js');
 const { findMatchingShows } = require('../../scripts/lib/outlet-listing-helpers.js');
 const poller = require('../../scripts/outlet-listing-poller.js');
 
-const springAwakening = { id: 'spring-awakening-off-broadway-2026', title: 'Spring Awakening', category: 'off-broadway', status: 'previews', openingDate: '2026-12-17', previewsStartDate: '2026-11-27', venue: 'Studio Seaview' };
 const RUN_AT = Date.parse('2026-12-14T16:12:57Z');
 const HEADLINE = 'Review: Danya Taymor’s Very Nice College Production of Spring Awakening';
 const SLUG = 'review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001';
