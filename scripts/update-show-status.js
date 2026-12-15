@@ -30,7 +30,7 @@ const { openingDateSourceHint } = require('./lib/opening-date-sources');
 const { decideAnnouncedPromotion, blockAnnouncedCatchUp, typeForListedShow } = require('./lib/announced-promotion');
 const { decidePrematurePreviews } = require('./lib/premature-previews');
 const showsWriteGuard = require('./lib/shows-write-guard');
-const { findTicketIdentityHolder, titleMatchBelongsToOtherRow } = require('./lib/show-duplicate-detection');
+const { findTicketIdentityHolder, titleMatchBelongsToOtherRow, liveRowHoldingListing } = require('./lib/show-duplicate-detection');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -279,6 +279,11 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
               const closedNorm = (closedMatch.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
               if (closedNorm && normTtTitle && closedNorm !== normTtTitle && !closedNorm.includes(normTtTitle) && !normTtTitle.includes(closedNorm)) {
                 console.log(`  ⚠️  TodayTix ID ${ttShow.id} recycled: our "${closedMatch.title}" vs TT "${ttShow.displayName || ttShow.name}" — skipping`);
+                break;
+              }
+              const liveHolder = liveRowHoldingListing(data.shows, closedMatch, ttShow.id);
+              if (liveHolder) {
+                console.log(`  ⏭️  ${closedMatch.title}: TodayTix ${ttShow.id} is also ${liveHolder.id}'s (${liveHolder.status}), the newer run — staying closed`);
                 break;
               }
               // Feed presence alone isn't proof of an active run — TodayTix can carry a
