@@ -42,7 +42,7 @@ test('no key is unknown, exhausted is a failure, attention line is a warning', (
 function runCheckWithCurl(body, code) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-curl-'));
   fs.writeFileSync(path.join(dir, 'curl'), `#!/bin/sh\nprintf '%s\\n%s' '${body}' '${code}'\n`, { mode: 0o755 });
-  const script = `const m = require(${JSON.stringify(path.join(here, 'opening-night-readiness.js'))}); console.log(JSON.stringify(m.checkScrapingBeeCredits()));`;
+  const script = `globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true; /* BRO-9399 legacy SB path test */ const m = require(${JSON.stringify(path.join(here, 'opening-night-readiness.js'))}); console.log(JSON.stringify(m.checkScrapingBeeCredits()));`;
   const out = execFileSync(process.execPath, ['-e', script], {
     env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SCRAPINGBEE_API_KEY: 'k' },
     encoding: 'utf8',

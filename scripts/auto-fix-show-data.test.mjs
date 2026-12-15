@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
-process.env.SCRAPINGBEE_API_KEY = process.env.SCRAPINGBEE_API_KEY || 'test-key';
+process.env.SCRAPINGDOG_API_KEY = process.env.SCRAPINGDOG_API_KEY || 'test-key'; // BRO-9399: ScrapingBee no longer counts as a SERP provider
 
 const targetPath = require.resolve('./auto-fix-show-data.js');
 const urlDiscoveryPath = require.resolve('./lib/url-discovery.js');
