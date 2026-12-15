@@ -92,7 +92,7 @@ export default function SeasonComparisonTable({ comparison }: { comparison: Seas
       <div className="px-4 py-3 text-xs text-fg-muted space-y-1">
         {avgLabel && (
           <p>
-            Prior seasons avg covers {avgLabel} ({baselineSeasons} seasons, skipping 2019-20 and 2020-21).
+            Prior seasons avg covers {avgLabel} ({baselineSeasons} seasons, skipping 2019-20 and 2020-21). Counts under it are per season, rounded to whole shows.
           </p>
         )}
         {inProgress && (

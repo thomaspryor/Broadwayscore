@@ -146,7 +146,7 @@ export default function MixCard({ columns, overallRows, withinRows, linkGroups }
                     <span className={i === 0 ? 'font-semibold text-white' : 'text-gray-300'}>
                       {formatRowValue('pct', share(c.mix[s.key], c.mix.total))}
                     </span>
-                    <span className="block text-xs text-fg-muted">{c.seasons > 1 ? 'about ' : ''}{perSeason(c.mix[s.key], c.seasons)} of {perSeason(c.mix.total, c.seasons)}{c.seasons > 1 ? ' a season' : ''}</span>
+                    <span className="block text-xs text-fg-muted">{perSeason(c.mix[s.key], c.seasons)} of {perSeason(c.mix.total, c.seasons)}</span>
                   </td>
                 ))}
               </tr>

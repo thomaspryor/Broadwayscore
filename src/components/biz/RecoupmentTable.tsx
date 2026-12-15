@@ -169,7 +169,7 @@ export default function RecoupmentTable({ shows }: RecoupmentTableProps) {
                   >
                     <RowLinkArrow label={show.title} />
                   </Link>
-                  <span className="block text-xs text-fg-muted sm:hidden" data-testid="recoup-reported-mobile">
+                  <span className="block text-xs text-fg-muted sm:hidden whitespace-nowrap" data-testid="recoup-reported-mobile">
                     {show.reportedAfterClosing ? 'Reported' : 'Recouped'} {show.recoupDateIsEstimate ? '~' : ''}{formatDate(show.recoupDate)}
                   </span>
                 </td>

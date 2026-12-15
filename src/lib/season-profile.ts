@@ -618,16 +618,14 @@ function pctDetail(n: number, d: number): string | null {
   return d > 0 ? `${n} of ${d}` : null;
 }
 
-/** "about 15 of 36 a season": a pooled share's counts as rounded per-season averages. */
+/** "15 of 36": a pooled share's counts as per-season averages, rounded to whole shows. */
 function avgCountDetail(ps: SeasonProfile[], num: (p: SeasonProfile) => number, den: (p: SeasonProfile) => number): string | null {
   if (!ps.length) return null;
   const per = (f: (p: SeasonProfile) => number) => {
     const v = ps.reduce((a, p) => a + f(p), 0) / ps.length;
     return Math.round(v);
   };
-  const exact = (f: (p: SeasonProfile) => number) => ps.reduce((a, p) => a + f(p), 0) % ps.length === 0;
-  const about = exact(num) && exact(den) ? '' : 'about ';
-  return ps.reduce((a, p) => a + den(p), 0) > 0 ? `${about}${per(num)} of ${per(den)} a season` : null;
+  return ps.reduce((a, p) => a + den(p), 0) > 0 ? `${per(num)} of ${per(den)}` : null;
 }
 
 function disclosedDetail(agg: MoneyAggregate): string | null {
@@ -828,7 +826,7 @@ export function compareSeason(profiles: SeasonProfile[], season: string, asOf: s
       currentDetail: disclosedDetail({ ...a, of: curOf }),
       ...pair((q) => ({ v: q && ok(q) ? mean(agg(q)) : null, d: q && ok(q) ? disclosedDetail(agg(q)) : null })),
       avg,
-      avgDetail: used.length ? avgCountDetail(used, (p) => agg(p).known, (p) => agg(p).of)?.replace(' a season', ' disclosed a season') ?? null : null,
+      avgDetail: used.length ? `${avgCountDetail(used, (p) => agg(p).known, (p) => agg(p).of)} disclosed` : null,
       avgSeasons: n,
     });
   };
@@ -845,7 +843,7 @@ export function compareSeason(profiles: SeasonProfile[], season: string, asOf: s
     currentDetail: disclosedDetail(capAll(cur)),
     ...pair((q) => ({ v: q && hasTrackedCoverage(q) && capAll(q).known > 0 ? capAll(q).total : null, d: q && hasTrackedCoverage(q) ? disclosedDetail(capAll(q)) : null })),
     avg: avgOf(capSeasons.map((p) => capAll(p).total)),
-    avgDetail: capSeasons.length ? avgCountDetail(capSeasons, (p) => capAll(p).known, (p) => capAll(p).of)?.replace(' a season', ' disclosed a season') ?? null : null,
+    avgDetail: capSeasons.length ? `${avgCountDetail(capSeasons, (p) => capAll(p).known, (p) => capAll(p).of)} disclosed` : null,
     avgSeasons: capSeasons.length,
   });
   moneyRow('Average capitalization, musical', (p) => p.capitalization.musical, (p) => p.musicals);
