@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T01:16:04.106Z",
+  "generatedAt": "2026-12-15T01:58:47.889Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -12,9 +12,9 @@
       "status": "previews",
       "slug": "wild-rose-off-broadway",
       "thumbnail": "/images/shows/wild-rose-off-broadway-2026/thumbnail.jpg",
-      "siteScore": 61.04,
-      "liveScore": 61,
-      "scoreDrift": -0.03999999999999915,
+      "siteScore": 62.69,
+      "liveScore": 63,
+      "scoreDrift": 0.3100000000000023,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -29,10 +29,9 @@
         "ready": false,
         "reasons": [
           "8/12 total",
-          "T1:0/3",
-          "hi-conf:7/8"
+          "T1:0/3"
         ],
-        "highConfidence": 7,
+        "highConfidence": 8,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -409,6 +408,18 @@
           "t": "2026-12-15T01:16:04.106Z",
           "rc": 8,
           "s": 61.04,
+          "t1": 0,
+          "t2": 6,
+          "t3": 2,
+          "p": 2,
+          "m": 5,
+          "n": 1,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-15T01:58:47.889Z",
+          "rc": 8,
+          "s": 62.69,
           "t1": 0,
           "t2": 6,
           "t3": 2,
