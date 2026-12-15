@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9245",
   "planId": "7edf277b-cd69-4cc7-acb9-50c76360ff8d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T17:01:52.546Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T18:35:01.941Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json wrongProduction: false -> true (retracted clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongProductionAutoCleared, wrongProductionAutoClearedAt)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json wrongProductionReason: \"other-production-url\" -> \"Review text identifies Royal Lyceum Theatre in Edinburgh, not Cygnet Theatre in San Diego\""
+    }
+  ],
+  "executedIn": "ci"
 }
