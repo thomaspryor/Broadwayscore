@@ -972,18 +972,23 @@ async function checkNeverRunWorkflowCoverage(files) {
     } catch {
       retentionHorizon = null;
     }
-    const offenders = findNeverRunWorkflows({
+    const detectorArgs = {
       workflows: knownWorkflows,
       runCountsByFile,
       now: Date.now(),
       minAgeDays: NEVER_RUN_MIN_AGE_DAYS,
       exemptFiles,
-      retentionHorizon,
-    });
+    };
+    const offenders = findNeverRunWorkflows({ ...detectorArgs, retentionHorizon });
+    // Zero-run workflows the horizon hid (their runs may have aged out): kept in the snapshot so the hiding is auditable.
+    const retentionSuppressed = retentionHorizon === null
+      ? []
+      : findNeverRunWorkflows(detectorArgs).filter((f) => !offenders.includes(f));
 
     return {
       skipped: false,
       offenders,
+      retentionSuppressed,
       retentionHorizon: retentionHorizon === null ? null : new Date(retentionHorizon).toISOString(),
       totalChecked: knownWorkflows.length,
       unknownCount: unknownCountFiles.length,
