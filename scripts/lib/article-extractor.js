@@ -30,6 +30,10 @@ const { publishedStampToLocalDate, pageOffsetStamps } = require('./local-date');
 const { foldDiacritics } = require('./title-match');
 const { decodeBloxRot47 } = require('./blox-rot47-decode');
 
+// Quote-aware <img> matcher (BRO-9307): attributes are tokenised (a quote only opens a value right after "="), and
+// each quoted value is capped, so an unclosed tag cannot rescan the page (quadratic) or swallow paragraphs.
+const IMG_TAG_RE = /<img\b(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]{0,3000}"|'[^']{0,3000}'|[^\s"'>]+))?){0,60}\s*\/?>/gi;
+
 function stripHtml(s) {
   return (s || '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
@@ -38,7 +42,7 @@ function stripHtml(s) {
     .replace(/<aside[\s\S]*?<\/aside>/g, '')
     // Quote-aware <img> strip first (BRO-9307): Jetpack puts markup in data-image-description, and the generic
     // <[^>]+> below stops at that inner '>' and leaks srcset/data-* text into stored bodies (283 files, 2026-12-15).
-    .replace(/<img\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi, ' ')
+    .replace(IMG_TAG_RE, ' ')
     .replace(/<figure[^>]*>[\s\S]*?<\/figure>/g, ' ')
     .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
@@ -66,7 +70,7 @@ function stripHtmlKeepParagraphs(s) {
   // pre-Stage-5 single-line stripHtml.
   if (!require('./page-furniture').pageFurnitureEnabled()) return stripHtml(s);
   const marked = String(s || '')
-    .replace(/<img\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi, ' ')
+    .replace(IMG_TAG_RE, ' ')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>\s*<br\s*\/?>/gi, '\u0000');

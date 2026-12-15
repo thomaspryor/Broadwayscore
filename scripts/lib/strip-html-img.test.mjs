@@ -15,3 +15,16 @@ test('stripHtmlKeepParagraphs drops them too and keeps paragraphs', () => {
   const out = stripHtmlKeepParagraphs(`<p>One.</p><p>${img}</p><p>Two.</p>`);
   assert.equal(out, 'One.\n\nTwo.');
 });
+
+test('unquoted apostrophe in an img attribute does not swallow later paragraphs', () => {
+  const out = stripHtmlKeepParagraphs("<p>Intro</p><img alt=Don't src=a.jpg><p>Para two here.</p><p>Para three isn't bad.</p>");
+  assert.ok(out.includes('Para two here.') && out.includes("Para three isn't bad."), out);
+});
+
+test('many unclosed img tags with stray quotes stay fast (no quadratic rescans)', () => {
+  const html = ("<img src='x " + 'text '.repeat(10)).repeat(5000);
+  const t = Date.now();
+  stripHtml(html);
+  stripHtmlKeepParagraphs(html);
+  assert.ok(Date.now() - t < 3000, `took ${Date.now() - t}ms`);
+});
