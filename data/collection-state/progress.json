@@ -1,166 +1,23 @@
 {
   "processed": [
-    "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
-    "spring-awakening-off-broadway-2026/the-100-word-review--unknown.json",
-    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
-    "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
-    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
-    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
-    "the-conversation-off-broadway-2026/smh--callum-godde.json",
-    "the-conversation-off-broadway-2026/the-recs--unknown.json",
-    "galileo-2026/one-minute-critic--matthew-wexler.json",
-    "galileo-2026/onstage-blog--chris-peterson.json",
-    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
-    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
-    "inter-alia-2026/new-york-city-theatre--unknown.json",
-    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
-    "a-view-from-the-bridge-off-broadway-2026/wsj--charles-isherwood.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-    "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-    "monument-west-end-2026/north-west-end--shivangi-nigam.json",
-    "monument-west-end-2026/north-west-end--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-    "potted-panto-west-end-2026/londonbornandbred--maya.json",
-    "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
-    "stick-man-off-west-end-2026/londonbornandbred--simon.json",
-    "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-    "jack-and-the-beanstalk-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
-    "cinderella-buttons-undone-off-west-end-2026/british-theatre--simon-sladen.json",
-    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
-    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-    "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
-    "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json",
-    "the-jungle-book-west-end-2026/theatre-news--unknown.json",
-    "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
-    "the-jungle-book-west-end-2026/telegraph--unknown.json",
-    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
-    "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
-    "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
     "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json"
   ],
-  "failed": [
-    "wild-rose-off-broadway-2026/talkinbroadway--unknown.json",
-    "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
-    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
-    "one-day-the-musical-west-end-2026/mickeyjotheatre--mickey-jo-boucher.json",
-    "one-day-the-musical-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
-      "spring-awakening-off-broadway-2026/the-100-word-review--unknown.json",
-      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
-      "divine-beyond-the-flamingos-off-broadway-2026/theater-pizzazz--unknown.json",
-      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
-      "the-conversation-off-broadway-2026/the-recs--unknown.json",
-      "galileo-2026/onstage-blog--chris-peterson.json",
-      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
-      "the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json",
-      "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-      "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-      "monument-west-end-2026/north-west-end--shivangi-nigam.json",
-      "monument-west-end-2026/north-west-end--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-      "potted-panto-west-end-2026/londonbornandbred--maya.json",
-      "stick-man-off-west-end-2026/londonbornandbred--simon.json",
-      "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
-      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-      "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
-      "the-jungle-book-west-end-2026/theatre-news--unknown.json",
-      "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
-      "the-jungle-book-west-end-2026/telegraph--unknown.json",
-      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-      "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
-      "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
-      "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
       "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
-      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
-      "data/review-texts/a-view-from-the-bridge-off-broadway-2026/wsj--charles-isherwood.json",
-      "a-view-from-the-bridge-off-broadway-2026/wsj--charles-isherwood.json",
-      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
-    ],
+    "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "the-conversation-off-broadway-2026/smh--callum-godde.json",
-      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
-      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
-      "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
-    "brightdata": [
-      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json"
-    ],
-    "archiveToday": [
-      "data/review-texts/wild-rose-off-broadway-2026/talkinbroadway--unknown.json"
-    ],
-    "archive": [
-      "galileo-2026/one-minute-critic--matthew-wexler.json",
-      "inter-alia-2026/new-york-city-theatre--unknown.json",
-      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
-      "jack-and-the-beanstalk-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
-      "cinderella-buttons-undone-off-west-end-2026/british-theatre--simon-sladen.json"
-    ]
+    "brightdata": [],
+    "archiveToday": [],
+    "archive": []
   },
-  "startTime": "2026-12-15T19:26:32.127Z",
+  "startTime": "2026-12-15T21:17:01.742Z",
   "lastProcessed": "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json",
-  "log": [
-    {
-      "t": "2026-12-15T19:45:05.071Z",
-      "event": "bb-session",
-      "session": "ceee41d9",
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
-    },
-    {
-      "t": "2026-12-15T19:45:05.715Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-15T19:45:59.098Z",
-      "event": "bb-session",
-      "session": "4322001a",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-15T20:42:40.764Z",
-      "event": "bb-session",
-      "session": "c0b575f2",
-      "url": "https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in"
-    },
-    {
-      "t": "2026-12-15T20:42:41.683Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-15T21:00:54.268Z",
-      "event": "bb-session",
-      "session": "7fa0744d",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
-    },
-    {
-      "t": "2026-12-15T21:14:20.651Z",
-      "event": "bb-session",
-      "session": "e0d682d0",
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
-    },
-    {
-      "t": "2026-12-15T21:14:20.769Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    }
-  ]
+  "log": []
 }
