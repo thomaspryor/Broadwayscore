@@ -28,7 +28,7 @@ export default function HeaderSubscribeButton() {
   const { loading: authLoading, isAuthenticated } = useAuth();
   const pathname = usePathname();
   const onBizPage = pathname === '/biz' || pathname?.startsWith('/biz/');
-  const { status, errorMessage, submit, isSubscribed, market } = useFormspreeCapture({
+  const { status, errorMessage, submit, isSubscribed, subscriptionKnown, market } = useFormspreeCapture({
     userGroup: 'main-site-subscriber',
     source: 'header',
   });
@@ -53,7 +53,7 @@ export default function HeaderSubscribeButton() {
   }, [email, submit, pauseForHint]);
 
   // Signed-in visitors are already on the list (auto-subscribe on sign-in).
-  if (!isOpen && (isSubscribed || isAuthenticated || (featureFlags.userAccounts && authLoading))) return null;
+  if (!isOpen && (!subscriptionKnown || isSubscribed || isAuthenticated || (featureFlags.userAccounts && authLoading))) return null;
   if (!isOpen && onBizPage) return null;
 
   return (

@@ -269,3 +269,19 @@ test('script load starts only when the slot is within reach below the screen', (
   assert.equal(shouldStartAdLoad(500, 844, AD_LOAD_AHEAD_PX), false); // on screen
   assert.equal(shouldStartAdLoad(-200, 844, AD_LOAD_AHEAD_PX), false); // scrolled past
 });
+
+// BRO-9347: an audit flagged the page-load flag read as "exposure counted
+// before the scroll gate". It is deliberate: the registered metrics are per
+// show-page pageview (docs/experiments/ads.md), so every eligible pageview must
+// be assigned and logged, whether or not the reader reaches the slot. Gating
+// the read on the scroll would drop early ticket clicks from the analysis and
+// change what an exposure means in the middle of the live test.
+test('AdSlot assigns every eligible pageview: the ads flag read is not gated on the scroll', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/components/ads/AdSlot.tsx', 'utf8');
+  const call = src.match(/usePostHogFlag\(\s*ADS_FLAG\s*,\s*([^,]+),/);
+  assert.ok(call, 'AdSlot reads ADS_FLAG through usePostHogFlag');
+  assert.equal(call![1].trim(), 'exposable', 'the flag read depends only on eligibility, never on scroll position');
+  const doc = readFileSync('docs/experiments/ads.md', 'utf8');
+  assert.match(doc, /per 1,000 real pageviews/, 'the metric that makes page-load exposure correct is still the registered one');
+});
