@@ -62,8 +62,8 @@ jobs:
     # 5 min (hard step cap) + near-opening IBDB refresh 10 min (hard `timeout 600`,
     # BRO-8188, ~9 shows, usually ~1 min) + push retries up to 20 min (PUSH_DEADLINE_SEC=1200
     # below) + setup-node/misc ~5 min ≈ 109-128 min worst case, ~5-24 min margin to 133.
-    # +6 (BRO-9400): long-runtime model check, 8 min hard step cap, ~1-5 min normally.
-    timeout-minutes: 144
+    # +10 (BRO-9400): long-runtime model check, 8 min hard step cap (~1-5 min normally); audit-push-retry-budgets.js needs 15% headroom.
+    timeout-minutes: 148
     outputs:
       new_shows_count: ${{ steps.discover.outputs.new_shows_count }}
       new_shows: ${{ steps.discover.outputs.new_shows }}

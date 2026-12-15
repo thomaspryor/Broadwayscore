@@ -516,18 +516,25 @@ Respond with ONLY this JSON (no markdown fences):
       const llmScore = (sourceData.llmScore && sourceData.llmScore.score) || review.llmScore || 65;
       // BRO-4839: never auto-accept a score outside the critic's own star/grade band (a printed 2/5 published as 91).
       // Send it back for a band-anchored rescore instead of leaving an override that beats the star at rebuild.
+      // BRO-9400: a rating dispute the model vote already settled (settle-rating-disputes.js) keeps its verdict: the
+      // score sits in the voted band as adjudicatedScore, so blocking it again would only re-open a settled dispute.
+      if (require('./lib/rating-vote-settlement').ratingVoteSettled(sourceData)) {
+        console.log(`  ✅ Rating dispute already settled by model vote (${sourceData.ratingVoteSettlement.result}); leaving it`);
+        results.skipped++;
+        continue;
+      }
       const outcome = autoAcceptOutcome(sourceData, llmScore);
       if (outcome.action !== 'accept') {
         // adjudicationAttempts survives a rescore, so a file the scorer keeps placing outside its band would come back
         // here daily and be re-queued (and re-paid for) forever: autoAcceptOutcome blocks it after a few refusals.
         const giveUp = outcome.action === 'block';
-        console.log(`  🛑 Max attempts reached (${attempts}) but LLM score ${llmScore} is outside the critic's rating (${outcome.violation.detail}) — ${giveUp ? `refused ${outcome.refusals - 1}x already, leaving it for a human (the star may be wrong)` : 'queueing a band-anchored rescore, not auto-accepting'}`);
+        console.log(`  🛑 Max attempts reached (${attempts}) but LLM score ${llmScore} is outside the critic's rating (${outcome.violation.detail}) — ${giveUp ? `refused ${outcome.refusals - 1}x already, handing it to the rating vote (settle-rating-disputes.js)` : 'queueing a band-anchored rescore, not auto-accepting'}`);
         if (!DRY_RUN) {
           sourceData.autoAcceptRefusals = outcome.refusals;
           if (giveUp) {
             sourceData.needsRescore = false;
             delete sourceData.rescoreFlaggedAt; // BRO-117: the stamp retires with its flag
-            sourceData.autoAcceptBlocked = `LLM score ${llmScore} stays outside the critic's rating (${outcome.violation.detail}) after ${outcome.refusals - 1} band-anchored rescores; check the extracted rating`;
+            sourceData.autoAcceptBlocked = `LLM score ${llmScore} stays outside the critic's rating (${outcome.violation.detail}) after ${outcome.refusals - 1} band-anchored rescores; the rating vote settles it (settle-rating-disputes.js)`;
           } else {
             markRescoreNeeded(sourceData, 'auto-accept-outside-star-band', undefined, { requeue: true });
           }
