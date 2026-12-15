@@ -7643,7 +7643,7 @@
     },
     "unverified:the-amish-project": {
       "capitalization": 6000000,
-      "capitalizationSource": "SEC Form D (Nov 2, 2026): 'The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.' https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/primary_doc.xml",
+      "capitalizationSource": "SEC Form D (Nov 2, 2026): \"The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.\" https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -7651,41 +7651,37 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public materials identify the show as upcoming at the Broadhurst Theatre. The only public financing figure I found is the Form D maximum capitalization of $6,000,000 (with a $4,500,000 minimum); no public weekly running cost was disclosed.",
-      "confidence": "medium",
+      "notes": "Upcoming limited engagement. The official show's privacy page links The Amish Project to Queen Oberon Limited Liability Company, whose SEC filing reports a $6 million maximum capitalization and $4.5 million minimum capitalization. No verified weekly cost or recoupment data is available.",
+      "confidence": "high",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/primary_doc.xml",
+          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
           "date": "2026-11-02"
         },
         {
           "type": "manual",
-          "url": "https://amishprojectbroadway.com/gdpr",
+          "url": "https://amishprojectbroadway.com/privacy",
           "date": null
         },
         {
           "type": "trade",
-          "url": "https://www.ibdb.com/broadway-production/the-amish-project-548608",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadway.org/shows/the-amish-project?l=1",
-          "date": null
+          "url": "https://shubert.nyc/press/tony-award-winner-jonathan-groff-returns-to-broadway-in-the-amish-project/",
+          "date": "2026-10-23"
         }
       ],
       "title": "The Amish Project",
       "slug": "the-amish-project",
       "openingDate": null,
       "status": "upcoming",
-      "researchedAt": "2026-11-14T23:02:57.132Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-15T04:04:25.209Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "sourceVerifyAttempts": 2,
       "pendingKey": "the-amish-project",
-      "archivedAt": "2026-11-15T09:28:14.893Z",
+      "archivedAt": "2026-12-15T05:07:34.805Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the capitalization figure"
+      "archivedDetail": "a cited page could not be fetched on 3 runs (capitalization unchecked)"
     },
     "superseded:oh-mary-2024": {
       "title": "Oh, Mary!",
@@ -8326,7 +8322,24 @@
       "archivedAt": "2026-12-15T04:12:30.277Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
+    },
+    "paranormal-activity__held-figures-2026-12-15": {
+      "designation": null,
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "notes": "A producer's portfolio page reports the Broadway production recouped in December 2026. Not yet reported by trade press.",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://offscripttheatricals.com/portfolio/paranormal-activity",
+          "date": null
+        }
+      ],
+      "archivedAt": "2026-12-15T05:07:21.481Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
     }
   },
-  "lastUpdated": "2026-12-15T04:28:00.915Z"
+  "lastUpdated": "2026-12-15T05:07:34.805Z"
 }

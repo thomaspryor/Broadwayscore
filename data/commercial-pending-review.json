@@ -50,73 +50,7 @@
         "at": "2026-12-15T04:12:13.013Z",
         "reason": "gemini said not-party"
       }
-    },
-    "the-amish-project": {
-      "capitalization": 6000000,
-      "capitalizationSource": "SEC Form D (Nov 2, 2026): \"The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.\" https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": null,
-      "recoupedDate": null,
-      "recoupedSource": null,
-      "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "Upcoming limited engagement. The official show's privacy page links The Amish Project to Queen Oberon Limited Liability Company, whose SEC filing reports a $6 million maximum capitalization and $4.5 million minimum capitalization. No verified weekly cost or recoupment data is available.",
-      "confidence": "high",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
-          "date": "2026-11-02"
-        },
-        {
-          "type": "manual",
-          "url": "https://amishprojectbroadway.com/privacy",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://shubert.nyc/press/tony-award-winner-jonathan-groff-returns-to-broadway-in-the-amish-project/",
-          "date": "2026-10-23"
-        }
-      ],
-      "title": "The Amish Project",
-      "slug": "the-amish-project",
-      "openingDate": null,
-      "status": "upcoming",
-      "researchedAt": "2026-12-15T04:04:25.209Z",
-      "model": "gpt-5.6-sol",
-      "researchTrigger": "manual",
-      "sourceVerifyAttempts": 2
-    },
-    "paranormal-activity": {
-      "capitalization": null,
-      "capitalizationSource": null,
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": true,
-      "recoupedDate": "2026-12",
-      "recoupedSource": "OFFSCRIPT Theatricals, a producer (undated; accessed Dec 15, 2026): \"Recouped its Broadway capitalization, December 2026.\" https://offscripttheatricals.com/portfolio/paranormal-activity",
-      "estimatedRecoupmentPct": null,
-      "designation": null,
-      "notes": "A producer's portfolio page reports the Broadway production recouped in December 2026. Not yet reported by trade press.",
-      "confidence": "medium",
-      "sources": [
-        {
-          "type": "manual",
-          "url": "https://offscripttheatricals.com/portfolio/paranormal-activity",
-          "date": null
-        }
-      ],
-      "_recoupedClaim": true,
-      "_recoupedNote": "AI claimed recouped — requires human verification with citation before applying",
-      "title": "Paranormal Activity",
-      "slug": "paranormal-activity",
-      "status": "open",
-      "researchedAt": "2026-12-15T04:31:26.233Z",
-      "model": "chatgpt-deep-research",
-      "researchTrigger": "manual"
     }
   },
-  "lastUpdated": "2026-12-15T04:28:00.917Z"
+  "lastUpdated": "2026-12-15T05:08:20.836Z"
 }
