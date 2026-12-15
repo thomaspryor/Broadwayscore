@@ -106,8 +106,9 @@ Answer:
 - "verdict": "${PARTY_CONFIRMED}" only if the page is published by a party to THIS Broadway production (a producer or co-producer named on the page, the show's official site, its general manager or press office) AND the page itself states this Broadway production recouped (paid back its capitalization). "not-party" if a party did not publish it. "not-stated" if it does not say this show recouped. "other-production" if the recoupment it states is a tour, West End, Off-Broadway, regional or earlier production.
 - "partners": every name the page gives for who produces THIS show with the publisher (the publisher itself, and the partners it says it works with on this show), copied as written, at most 8. [] if none.
 - "quote": the one sentence from the page, copied exactly, that states the recoupment. "" if none.
+- "date": the month the page says it recouped, as YYYY-MM ("YYYY" if it gives only a year, "" if none).
 - "why": one short sentence.
-{"verdict":"...","partners":["..."],"quote":"...","why":"..."}`;
+{"verdict":"...","partners":["..."],"quote":"...","date":"...","why":"..."}`;
 }
 
 /** A page may name any address as its own; follow only an https URL on a public host name (never an IP or localhost). */
@@ -126,7 +127,7 @@ function parsePartyReply(text) {
   try { j = JSON.parse(m[0]); } catch { return null; }
   if (!j || !PARTY_VERDICTS.has(j.verdict)) return null;
   const partners = Array.isArray(j.partners) ? j.partners.filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim()).slice(0, 8) : [];
-  return { verdict: j.verdict, partners, quote: typeof j.quote === 'string' ? j.quote.trim() : '' };
+  return { verdict: j.verdict, partners, quote: typeof j.quote === 'string' ? j.quote.trim() : '', date: typeof j.date === 'string' ? j.date.trim() : '' };
 }
 
 /** Whether the quote is on the page with the show's title within QUOTE_WINDOW characters of it. */
@@ -196,11 +197,17 @@ function grossThroughMonth(weeks, key, recoupedDate, fromDate = null) {
  * Decide a party-page vote. votes: castVote results whose verdict is a parsePartyReply object (or null).
  * @returns {{ok:true, party:string, models:string[], grossRatio:number}|{ok:false, reason:string}}
  */
-function decidePartyVote({ votes, pageText, docTitle = '', title, ibdbCredits, gross, capitalization }) {
+function decidePartyVote({ votes, pageText, docTitle = '', title, ibdbCredits, gross, capitalization, recoupedDate }) {
   const answered = (votes || []).filter((v) => v && v.verdict && typeof v.verdict === 'object');
-  if (answered.length < 2) return { ok: false, reason: `only ${answered.length} model(s) answered` };
+  // Too few answers says nothing about the page: retry on the next run, no cooldown.
+  if (answered.length < 2) return { ok: false, retryable: true, reason: `only ${answered.length} model(s) answered` };
+  // The grosses are only a plausibility check at the recoup month, so a year-only date cannot be checked.
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(recoupedDate || ''))) return { ok: false, reason: `the page gives no recoup month (${recoupedDate || 'none'})` };
   const notYes = answered.find((v) => v.verdict.verdict !== PARTY_CONFIRMED);
   if (notYes) return { ok: false, reason: `${notYes.model} said ${notYes.verdict.verdict}` };
+  // The date that will be published comes from the classifier; every voter must read the same month off the page.
+  const badDate = answered.find((v) => String(v.verdict.date || '').slice(0, 7) !== recoupedDate);
+  if (badDate) return { ok: false, reason: `${badDate.model} read the recoup month as ${badDate.verdict.date || 'none'}, not ${recoupedDate}` };
   const badQuote = answered.find((v) => !quoteOnShowPage({ pageText, docTitle, quote: v.verdict.quote, title }));
   if (badQuote) return { ok: false, reason: `${badQuote.model}'s quote is not on the page next to the title` };
   const credits = String(ibdbCredits || '');

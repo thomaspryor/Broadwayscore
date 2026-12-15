@@ -20,11 +20,11 @@ const IBDB = (names) => `<html><body><h2>Production Staff</h2><p>Produced by ${n
 const PARA_CREDITS = ibdbProducerCredits(IBDB('Ken Davenport , Crooked Letter Theatricals , Gooding Agrawal / An 11:11 Experience , Seaview'));
 const ODC_CREDITS = ibdbProducerCredits(IBDB('ATG Productions , Bad Robot Live , deRoy / Trezza , Klausner / Hoffman'));
 
-const vote = (model, partners, quote = QUOTE, verdict = PARTY_CONFIRMED) => ({ model, verdict: { verdict, partners, quote } });
+const vote = (model, partners, quote = QUOTE, verdict = PARTY_CONFIRMED, date = '2026-12') => ({ model, verdict: { verdict, partners, quote, date } });
 const allYes = (partners) => ['claude', 'openai', 'gemini'].map((m) => vote(m, partners));
 const base = (html, title, credits, extra = {}) => ({
   votes: allYes(['Example Theatricals', 'Neil Gooding', '11:11 Experience']), pageText: pagePlainText(html), docTitle: pageDocTitle(html),
-  title, ibdbCredits: credits, gross: 15e6, capitalization: 8e6, ...extra,
+  title, ibdbCredits: credits, gross: 15e6, capitalization: 8e6, recoupedDate: '2026-12', ...extra,
 });
 
 const row = {
@@ -191,4 +191,17 @@ test('an out-of-range recoup month never writes "undefined" into notes', () => {
   const { noteRecoupmentReported } = require('../../scripts/lib/commercial-apply-gate.js');
   const e = { recouped: true, recoupedDate: '2026-13', notes: 'No recoupment has been reported.' };
   assert.equal(noteRecoupmentReported(e, {}).notes, 'No recoupment has been reported.');
+});
+
+test('every voter must read the same recoup month the classifier gave, and a year-only date is held', () => {
+  const votes = [vote('claude', ['Neil Gooding']), vote('openai', ['Neil Gooding']), vote('gemini', ['Neil Gooding'], QUOTE, PARTY_CONFIRMED, '2026-06')];
+  assert.match(decidePartyVote(base(PARA_HTML, 'Haunted House Play', PARA_CREDITS, { votes })).reason, /read the recoup month as 2026-06/);
+  assert.match(decidePartyVote(base(PARA_HTML, 'Haunted House Play', PARA_CREDITS, { recoupedDate: '2026' })).reason, /no recoup month/);
+});
+
+test('too few model answers is retryable, a real disagreement is not', () => {
+  const one = [vote('openai', ['Neil Gooding']), { model: 'claude', verdict: null }];
+  assert.equal(decidePartyVote(base(PARA_HTML, 'Haunted House Play', PARA_CREDITS, { votes: one })).retryable, true);
+  const no = [vote('claude', ['Neil Gooding']), vote('openai', ['Neil Gooding'], QUOTE, 'not-party')];
+  assert.equal(decidePartyVote(base(PARA_HTML, 'Haunted House Play', PARA_CREDITS, { votes: no })).retryable, undefined);
 });

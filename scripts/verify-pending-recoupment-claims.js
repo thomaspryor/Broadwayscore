@@ -72,7 +72,8 @@ async function fetchCitedPage(fetchPage, url) {
  */
 async function partyVote({ url, show, slug, html, verdict, fetchPage, voters, weeks, commercial }) {
   // Everything that can fail without a model call is checked first (no IBDB fetch, no votes on a row that must hold).
-  if (!verdict || verdict.recouped !== true) return { ok: false, reason: 'the page does not say the show recouped' };
+  if (!verdict || /^LLM error|unfetched/.test(verdict.reason || '')) return { ok: false, retryable: true, reason: `classifier unavailable (${(verdict && verdict.reason) || 'no answer'})` };
+  if (verdict.recouped !== true) return { ok: false, reason: 'the page does not say the show recouped' };
   if (verdict.productionMatch !== 'exact' || verdict.confidence !== 'high') return { ok: false, reason: `classifier read: ${verdict.productionMatch || 'unknown'} production, ${verdict.confidence || 'unknown'} confidence` };
   if (!show.ibdbUrl) return { ok: false, reason: 'the show has no IBDB link to check the producers against' };
   const rec = (commercial.shows || {})[slug] || {};
@@ -82,7 +83,7 @@ async function partyVote({ url, show, slug, html, verdict, fetchPage, voters, we
   if (!(capitalization > 0)) return { ok: false, reason: 'no reported capitalization to compare the grosses with' };
   if (!(gross / capitalization >= GROSS_TO_CAP)) return { ok: false, reason: `grosses through the recoup month are ${(gross / capitalization).toFixed(2)}x capitalization, under ${GROSS_TO_CAP}x` };
   let ibdbHtml = '';
-  try { ibdbHtml = await fetchHtml(fetchPage, show.ibdbUrl); } catch (e) { return { ok: false, reason: `IBDB fetch failed (${e.message})` }; }
+  try { ibdbHtml = await fetchHtml(fetchPage, show.ibdbUrl); } catch (e) { return { ok: false, retryable: true, reason: `IBDB fetch failed (${e.message})` }; }
   const ibdbCredits = ibdbProducerCredits(ibdbHtml);
   const { describeProduction } = require('./lib/recoupment-classify');
   const pageText = pagePlainText(html);
@@ -91,7 +92,8 @@ async function partyVote({ url, show, slug, html, verdict, fetchPage, voters, we
   const votes = await castVote(voters, prompt, parsePartyReply);
   for (const v of votes) console.log(`    ${v.model}: ${v.verdict ? `${v.verdict.verdict}, partners: ${v.verdict.partners.join(' | ') || 'none'}` : `no answer (${v.error || 'unreadable'})`}`);
   console.log(`    IBDB producer credits: ${ibdbCredits.length} chars`);
-  return decidePartyVote({ votes, pageText, docTitle: pageDocTitle(html), title: show.title, ibdbCredits, gross, capitalization });
+  const month = String(verdict.recoupedDate || '').slice(0, 7);
+  return decidePartyVote({ votes, pageText, docTitle: pageDocTitle(html), title: show.title, ibdbCredits, gross, capitalization, recoupedDate: month });
 }
 
 function dataFile(name) {
@@ -156,8 +158,8 @@ async function main() {
       vote = await partyVote({ url, show, slug, html, verdict, fetchPage, voters: party.voters, weeks: party.weeks, commercial: party.commercial });
       if (!vote.ok) {
         console.log(`    party check: ${vote.reason}`);
-        row.partyCheck = { at: new Date().toISOString(), reason: vote.reason };
-        partyChecked++;
+        // A service failure (classifier, IBDB, too few model answers) is retried next run; only a real answer waits.
+        if (!vote.retryable) { row.partyCheck = { at: new Date().toISOString(), reason: vote.reason }; partyChecked++; }
       }
     }
     const d = decideStamp(row, verdict, vote, { url });
