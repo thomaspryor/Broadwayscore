@@ -34,12 +34,8 @@ export default function HealthTierLegend() {
   return (
     <div className="text-sm text-gray-400 mb-4" data-testid="biz-health-tier-legend">
       <p className="mb-2">
-        <span className="text-gray-300 font-semibold">Now</span> is how a show is doing this month, next to its
-        designation for the whole run. It is the average weekly gross over the last 4 weeks divided by the show&apos;s
-        weekly break-even. It needs the latest week and at least 3 of the 4, and leaves out partial preview weeks.
-        Shows without enough weeks or a break-even figure get no label. &quot;(est.)&quot; marks an estimated break-even.
-        A show listed in one of the sections above (Closing Watch, Closing Before Recouping, At Risk, Close to
-        break-even) shows that section&apos;s name.
+        <span className="text-gray-300 font-semibold">Now</span>: the last 4 weeks of grosses against weekly
+        break-even, or the section above that lists the show.
       </p>
       <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {HEALTH_TIER_CUTOFFS.map((c, i) => (
