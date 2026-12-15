@@ -197,8 +197,18 @@ function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = f
   if (!data || !classA) return false;
   if (data.wrongProduction === true || data.wrongShow === true) return false;
   if (laneHeld || humanCleared) return false;
-  if (data.wrongProductionManualClear === true || data.wrongProductionOverride === true) return false;
+  if (data.wrongProductionManualClear === true || data.wrongProductionOverride === true
+    || data.wrongProductionCleared === true) return false;
   return true;
+}
+
+/**
+ * Release our own flag once the file is no longer class A (a sibling's
+ * openingDate was corrected, the sibling was removed, or the file was given
+ * `_auditAllowCrossMarket`). Only touches flags this guard wrote.
+ */
+function shouldReleaseClassALeakFlag(data, { classA }) {
+  return !!data && data.wrongProduction === true && data.wrongProductionReason === CLASS_A_FLAG_REASON && !classA;
 }
 
 const CLASS_A_FLAG_REASON = 'class-a-sibling-run';
@@ -206,6 +216,7 @@ const CLASS_A_FLAG_REASON = 'class-a-sibling-run';
 module.exports = {
   makeClassAVeto,
   shouldFlagClassALeak,
+  shouldReleaseClassALeakFlag,
   CLASS_A_FLAG_REASON,
   buildSiblingIdsMap,
   classAApplies,

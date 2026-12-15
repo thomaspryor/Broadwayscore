@@ -128,7 +128,12 @@ function isClassAPossiblyLive(index, { showId, outletId, url, criticName }, { no
   const critic = canon(normalizeCritic, criticName, 'unknown');
   if (!url && critic === 'unknown') return true;
   if (url && index.byUrl.has(`${showId}|||${outlet}|||${canon(normalizeUrl, url, url)}`)) return true;
-  if (critic !== 'unknown' && index.byCritic.has(`${showId}|||${outlet}|||${critic}`)) return true;
+  if (critic !== 'unknown') return index.byCritic.has(`${showId}|||${outlet}|||${critic}`);
+  // Unnamed file whose url is not live: its live entry may carry another url (a
+  // corrected url, a duplicate-fold winner). Fail closed if this show has ANY
+  // live entry from the same outlet.
+  const prefix = `${showId}|||${outlet}|||`;
+  for (const k of index.byUrl.keys()) if (k.startsWith(prefix)) return true;
   return false;
 }
 

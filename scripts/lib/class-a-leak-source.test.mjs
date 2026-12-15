@@ -96,3 +96,42 @@ test('gate side wiring: the audit counts only live class-A hits in --gate', () =
   assert.match(src, /live: isClassAPossiblyLive\(wpLiveIndex,/);
   assert.match(src, /shouldRunClass\('B'\) \|\| shouldRunClass\('A'\)/, 'liveness index must be built when only class A runs');
 });
+
+// ── ship-check follow-ups ─────────────────────────────────────────────────────
+const { shouldReleaseClassALeakFlag, buildSiblingIdsMap, buildSiblingOpeningsMap } = require('./cross-market-contamination.js');
+
+test('flag side: a wrongProductionCleared human verdict is respected', () => {
+  assert.equal(shouldFlagClassALeak({ ...leak, wrongProductionCleared: true }, { classA: true }), false);
+});
+
+test('release: our own flag lifts once the file is no longer class A; nobody else\'s does', () => {
+  const ours = { ...leak, wrongProduction: true, wrongProductionReason: CLASS_A_FLAG_REASON };
+  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: false }), true);
+  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: true }), false);
+  assert.equal(shouldReleaseClassALeakFlag({ ...ours, wrongProductionReason: 'prior-run-republish' }, { classA: false }), false);
+  const src = fs.readFileSync(new URL('../rebuild-all-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /shouldReleaseClassALeakFlag\(d, \{ classA: isClassAContaminated\(d, showRecord\) \}\)/);
+});
+
+test('sibId map stays aligned with the openings map (unparseable sibling openings skipped in both)', () => {
+  const s2 = [
+    { id: 'x-2001', title: 'X', openingDate: '2001-01-01' },
+    { id: 'x-tba', title: 'X', openingDate: 'TBA' },
+    { id: 'x-2010', title: 'X', openingDate: '2010-05-05' },
+    { id: 'x-none', title: 'X' },
+    { id: 'x-2020', title: 'X', openingDate: '2020-02-02' },
+  ];
+  const ids = buildSiblingIdsMap(s2, parseDate); const op = buildSiblingOpeningsMap(s2, parseDate);
+  for (const s of s2) assert.equal(ids.get(s.id).length, op.get(s.id).length, s.id);
+  assert.deepEqual(ids.get('x-2001'), ['x-2010', 'x-2020']);
+  const c = makeClassAVeto(s2, parseDate).classify({ publishDate: '2020-02-10' }, s2[0]);
+  assert.equal(c.isClassA, true); assert.equal(c.sibId, 'x-2020');
+});
+
+test('gate side: an unnamed file whose url moved still counts as live when its outlet is live on the show', () => {
+  const idx = buildWpLiveIndex([{ showId: 'arcadia-1995', outletId: 'times-uk', criticName: null, url: 'https://www.thetimes.com/new-url' }], norm);
+  const f = { showId: 'arcadia-1995', outletId: 'times-uk', criticName: 'Unknown', url: 'https://www.thetimes.com/old-url' };
+  const n2 = { ...norm, normalizeCritic: s => (!s || /^unknown$/i.test(s) ? 'unknown' : String(s).toLowerCase()) };
+  assert.equal(isClassAPossiblyLive(idx, f, n2), true);
+  assert.equal(isClassAPossiblyLive(idx, { ...f, showId: 'arcadia-west-end-2026' }, n2), false);
+});

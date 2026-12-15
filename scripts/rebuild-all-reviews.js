@@ -1430,7 +1430,7 @@ for (const s of showsData.shows) {
 }
 // BRO-8229: allowCrossMarket/allowEarlyDate must never un-flag a strict class-A leak.
 const isClassAContaminated = require('./lib/cross-market-contamination').makeClassAVeto(showsData.shows, parseDate);
-const { shouldFlagClassALeak, CLASS_A_FLAG_REASON } = require('./lib/cross-market-contamination');
+const { shouldFlagClassALeak, shouldReleaseClassALeakFlag, CLASS_A_FLAG_REASON } = require('./lib/cross-market-contamination');
 
 // priorRuns as every pre-window guard call in this file must see them
 // (BRO-5333): an inheritReviews:false run that has its own sibling entry no
@@ -2297,6 +2297,18 @@ const crossShowFingerprints = new Map();
           restoreParkedFullText(d, { keepIfCvWrongProduction: true, source: WRONG_CITY_HUB_REASON }); // the ingest gate parked the body
           if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (BWW hub matches show city)');
           if (safeWriteReview(fp, d, { force: true })?.wrote !== false) wrongCityHubReleased++;
+        }
+
+        // BRO-8229: lift our own class-A sibling-run flag once the file is no longer class A.
+        if (shouldReleaseClassALeakFlag(d, { classA: isClassAContaminated(d, showRecord) })) {
+          const wasNote = d.wrongProductionNote;
+          d.wrongProduction = false;
+          d.wrongProductionAutoCleared = `rebuild: no longer a class-A sibling-run review (was: ${wasNote})`;
+          d.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
+          for (const k of ['wrongProductionNote', 'wrongProductionReason', 'wrongProductionSiblingId']) delete d[k];
+          if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (no longer class-A sibling-run)');
+          safeWriteReview(fp, d, { force: true });
+          console.log(`  [CLASS-A-SIBLING-RUN-RELEASED] ${sid}/${f}`);
         }
 
         if (d.wrongProduction || d.wrongShow) continue;
