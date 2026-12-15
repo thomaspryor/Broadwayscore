@@ -288,7 +288,31 @@ async function main() {
 
   console.log(`\n${passed + failed} tests: ${passed} passed, ${failed} failed\n`);
 
+  await cleanup();
   if (failed > 0) process.exit(1);
+}
+
+// The suite writes real rows (anon cannot delete them). With the service-role
+// key in the environment, remove exactly this run's rows so test teams never
+// linger in the database or the player email audience (BRO-9358).
+async function cleanup() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    console.log(`Cleanup skipped (no service-role key). Rows left: emails test-suite-${RUN_ID}-*@test.invalid, league "Test League ${RUN_ID}".`);
+    return;
+  }
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'return=representation' };
+  const like = encodeURIComponent(`test-suite-${RUN_ID}-*@test.invalid`);
+  try {
+    const e = await fetch(`${url}/rest/v1/fantasy_entries?email=like.${like}&select=id`, { method: 'DELETE', headers });
+    const l = await fetch(`${url}/rest/v1/fantasy_leagues?created_by=like.${like}&select=code`, { method: 'DELETE', headers });
+    const ne = e.ok ? (await e.json()).length : `failed (${e.status})`;
+    const nl = l.ok ? (await l.json()).length : `failed (${l.status})`;
+    console.log(`Cleanup: removed ${ne} test entries and ${nl} test leagues.`);
+  } catch (err) {
+    console.log(`Cleanup failed: ${err.message}. Rows left: emails test-suite-${RUN_ID}-*@test.invalid.`);
+  }
 }
 
 main().catch(err => {
