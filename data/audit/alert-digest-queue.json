@@ -1546,5 +1546,32 @@
       }
     ],
     "queuedAt": "2026-12-15T07:27:29.928Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/box-office-status.test.ts::real data: the Reported/Estimate label and the range width com#0fff222ecc",
+    "title": "Test red on main: real data: the Reported/Estimate label and the range width come from one flag [testCodeFailure]",
+    "description": "tests/unit/box-office-status.test.ts::real data: the Reported/Estimate label and the range width come from one flag [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8388-stuck-absence. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49489787629",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/box-office-status.test.ts::real data: the Reported/Estimate label and the range width come from one flag [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49489787629"
+      }
+    ],
+    "queuedAt": "2026-12-15T07:59:44.527Z"
   }
 ]
