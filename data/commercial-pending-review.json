@@ -87,45 +87,8 @@
       "researchedAt": "2026-12-15T04:04:25.209Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "manual",
-      "sourceVerifyAttempts": 1
-    },
-    "paranormal-activity": {
-      "capitalization": 7910000,
-      "capitalizationSource": "SEC EDGAR (Sep 15, 2026): \"Total Amount Sold $7,910,000\" of an $8,000,000 offering. https://www.sec.gov/Archives/edgar/data/2153516/000215351626000001/xslFormDX01/primary_doc.xml",
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": null,
-      "recoupedDate": null,
-      "recoupedSource": null,
-      "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "The SEC filing reports $7.91 million actually sold, with a total offering ceiling of $8 million and $90,000 remaining. The filing does not separately label either figure as the production budget. No verified weekly cost or recoupment announcement was found; the limited engagement remains open.",
-      "confidence": "medium",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2153516/000215351626000001/xslFormDX01/primary_doc.xml",
-          "date": "2026-09-15"
-        },
-        {
-          "type": "manual",
-          "url": "https://filingdossier.com/research/paranormal-broadway-sec-review-dollar8m-raise-behind-the-paranormal-activity-broadway-production",
-          "date": "2026-09-21"
-        },
-        {
-          "type": "manual",
-          "url": "https://www.ibdb.com/broadway-production/paranormal-activity-546939",
-          "date": null
-        }
-      ],
-      "title": "Paranormal Activity",
-      "slug": "paranormal-activity",
-      "openingDate": "2026-08-25",
-      "status": "open",
-      "researchedAt": "2026-12-15T04:23:23.591Z",
-      "model": "gpt-5.6-sol",
-      "researchTrigger": "manual"
+      "sourceVerifyAttempts": 2
     }
   },
-  "lastUpdated": "2026-12-15T04:12:54.017Z"
+  "lastUpdated": "2026-12-15T04:28:00.917Z"
 }

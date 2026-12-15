@@ -1035,8 +1035,8 @@
       "archivedDetail": "the record already carries the designation \"Flop\"; a research row does not overwrite it"
     },
     "unverified:paranormal-activity": {
-      "capitalization": 8000000,
-      "capitalizationSource": "SEC Form D (Paranormal Broadway Ltd Liability Co) disclosed a $8,000,000 total offering amount; $7,910,000 had been sold as of the 2026-09-15 filing.",
+      "capitalization": 7910000,
+      "capitalizationSource": "SEC EDGAR (Sep 15, 2026): \"Total Amount Sold $7,910,000\" of an $8,000,000 offering. https://www.sec.gov/Archives/edgar/data/2153516/000215351626000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -1044,7 +1044,7 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public financing records show an $8.0M offering (7.91M sold to 114 investors). The latest public Broadway League gross I found was $1,072,921 for the week ending 2026-10-25 at 98% capacity, but I could not verify a weekly nut or any recoupment announcement.",
+      "notes": "The SEC filing reports $7.91 million actually sold, with a total offering ceiling of $8 million and $90,000 remaining. The filing does not separately label either figure as the production budget. No verified weekly cost or recoupment announcement was found; the limited engagement remains open.",
       "confidence": "medium",
       "sources": [
         {
@@ -1053,25 +1053,25 @@
           "date": "2026-09-15"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadwayleague.com/research/grosses-broadway-nyc/?ew=2026-10-25&sw=2026-10-25",
-          "date": "2026-10-25"
+          "type": "manual",
+          "url": "https://filingdossier.com/research/paranormal-broadway-sec-review-dollar8m-raise-behind-the-paranormal-activity-broadway-production",
+          "date": "2026-09-21"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadway.com/buzz/207805/paranormal-activity-scares-up-an-eight-week-extension-on-broadway/",
-          "date": "2026-10-09"
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/paranormal-activity-546939",
+          "date": null
         }
       ],
       "title": "Paranormal Activity",
       "slug": "paranormal-activity",
       "openingDate": "2026-08-25",
       "status": "open",
-      "researchedAt": "2026-11-02T21:53:02.811Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-15T04:23:23.591Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "paranormal-activity",
-      "archivedAt": "2026-11-03T09:41:03.453Z",
+      "archivedAt": "2026-12-15T04:28:00.915Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -8328,5 +8328,5 @@
       "archivedDetail": "no trusted cited page states the capitalization figure"
     }
   },
-  "lastUpdated": "2026-12-15T04:12:30.277Z"
+  "lastUpdated": "2026-12-15T04:28:00.915Z"
 }
