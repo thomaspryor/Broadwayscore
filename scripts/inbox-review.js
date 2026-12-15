@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * inbox-review.js (BRO-9308): read every automated email the owner got (and every reply
- * draft waiting for him) the way he would, and turn each problem into a fix card for the
- * script that wrote it. Rules and decisions: scripts/lib/inbox-review.js.
+ * inbox-review.js (BRO-9308): read what the owner's automated reports say (drops, failed or
+ * late jobs, partial data, numbers that disagree, stalled work), check each problem with a
+ * model panel, skip what open work already covers, and file a fix card for the rest, so he
+ * never has to spot it and ask a session (owner, Dec 15 2026). Also lists reply drafts and
+ * unanswered business mail waiting on him. Rules and decisions: scripts/lib/inbox-review.js.
  *
  * Runs in .github/workflows/inbox-review.yml (Gmail, Linear and model keys are CI secrets).
  * This repo is PUBLIC and so are its Actions logs: the log only ever carries counts. Email
@@ -25,7 +27,7 @@ const R = require('./lib/inbox-review');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { isTerminalStateType } = require('./lib/linear-state-types');
 const { castVote } = require('./lib/model-vote');
-const stats = { panelShort: 0, capped: [] }; // emails the panel could not judge; lists cut at their read cap
+const stats = { panelShort: 0, verifyShort: 0, candidates: 0, capped: [] }; // reports/problems the models could not judge; lists cut at their read cap
 
 const REPO = path.join(__dirname, '..');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -33,7 +35,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true];
 }));
 const HOURS = Number(args.hours || 26); // a daily run with a little overlap; each email is judged about once
-const MAX_USD = Number(args['max-usd'] || 3);
+const MAX_USD = Number(args['max-usd'] || 4);
 const MAX_CARDS = Number(args['max-cards'] || 6);
 const DRY = Boolean(args['dry-run'] || args.fixture);
 const log = (...a) => console.log('[inbox-review]', ...a); // counts only, never email content
@@ -148,14 +150,6 @@ async function inboxThreads(token) {
 
 // ── Live facts ──────────────────────────────────────────────────────────────
 
-async function liveShows() {
-  try {
-    const res = await fetch('https://broadwayscorecard.com/data/mobile-shows.json', { signal: AbortSignal.timeout(20000) });
-    const j = await res.json();
-    return Array.isArray(j.shows) ? j.shows : [];
-  } catch { return []; }
-}
-
 function openDecisionCount() {
   try {
     const rows = JSON.parse(execFileSync('node', [path.join(REPO, 'scripts', 'call-sheet-rows.js'), '--json'], { cwd: REPO, encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'] }));
@@ -163,56 +157,51 @@ function openDecisionCount() {
   } catch { return null; }
 }
 
-async function cardStates(emails) {
-  const ids = new Set();
-  for (const e of emails) if (/decision|waiting on you|for you/i.test(e.subject)) for (const id of `${e.subject}\n${e.body}`.match(/\bBRO-\d+\b/g) || []) ids.add(id);
-  const out = {};
-  if (!ids.size || !process.env.LINEAR_API_KEY) return out;
-  const { getIssue } = require('./lib/linear-client');
-  for (const id of [...ids].slice(0, 30)) {
-    try { const i = await getIssue(id); if (i && i.state) out[id] = { type: i.state.type, completedAt: i.completedAt || null, canceledAt: i.canceledAt || null }; } catch { /* unknown stays unknown */ }
-  }
-  return out;
-}
-
 // ── Review ──────────────────────────────────────────────────────────────────
 
-async function review(emails, { facts, panel }) {
-  const guidelines = (() => { try { return fs.readFileSync(path.join(REPO, 'docs', 'owner-email-guidelines.md'), 'utf8'); } catch { return ''; } })();
-  const subjects = emails.map((e) => (e.kind === 'reader-draft' ? '(reply draft)' : `${new Date(e.at).toISOString().slice(0, 16)}Z ${e.subject}`));
+async function openWork() {
+  if (!process.env.LINEAR_API_KEY) return [];
+  try {
+    const { listOpenIssues } = require('./lib/linear-client');
+    return (await listOpenIssues()).map((i) => ({ id: i.identifier, title: i.title }));
+  } catch { return []; }
+}
+
+/**
+ * Find the problems the reports show. One model lists candidates per report (six reports at a
+ * time); each candidate then needs two of the panel to call it real. Candidates are judged one
+ * by one so each can be matched against the ones already found this run.
+ */
+async function findProblems(reports, { facts, panel, work }) {
   const factsNote = [
     typeof facts.openDecisions === 'number' ? `- Open owner decisions right now: ${facts.openDecisions}` : '',
     '- Show pages get most traffic around opening night; a drop in the weeks after an opening is normal.',
-    '- Review disputes are settled by a model vote, never by the owner.',
-    '- Em dashes are fine in emails to Tom (his own rule); never flag them there.',
   ].filter(Boolean).join('\n');
-  // Six emails at a time: one at a time took over 20 minutes for 50 emails (first sealed run, Dec 14).
-  // The pool starts them in order, so reply drafts (listed first) are still judged before the spend cap bites.
-  const reviewed = new Array(emails.length);
+  const lister = [panel.voters[0]];
+  const candidates = new Array(reports.length);
   let next = 0;
-  const worker = async () => { for (let i = next++; i < emails.length; i = next++) reviewed[i] = await judge(emails[i], i); };
-  await Promise.all(Array.from({ length: Math.min(6, emails.length) }, worker));
-  return reviewed;
-
-  async function judge(email, i) {
-    const generator = R.generatorFor(email);
-    const det = [
-      ...R.deterministicChecks(email),
-      ...R.checkScoreClaims(email, facts.shows),
-      ...R.checkDecisionFacts(email, facts),
-    ];
-    let pan = [];
-    if (panel && panel.voters.length >= 2) {
-      const prompt = R.buildPanelPrompt(email, { guidelines, otherSubjects: subjects.filter((_, j) => j !== i), factsNote });
-      const votes = (await castVote(panel.voters, prompt, R.parsePanelAnswer)).map((v) => ({ model: v.model, findings: v.verdict }));
-      const answered = votes.filter((v) => Array.isArray(v.findings)).length;
-      if (answered < 2) stats.panelShort += 1;
-      pan = R.mergePanel(votes, { quorum: 2 });
+  const worker = async () => {
+    for (let i = next++; i < reports.length; i = next++) {
+      const [v] = await castVote(lister, R.buildIssuePrompt(reports[i], { factsNote }), R.parseIssues);
+      if (!v || !Array.isArray(v.verdict)) { stats.panelShort += 1; candidates[i] = []; continue; }
+      candidates[i] = v.verdict.map((c) => ({ ...c, email: reports[i] }));
     }
-    const seen = new Set(det.map((f) => f.rule));
-    const findings = [...det, ...pan.filter((f) => !seen.has(f.rule))];
-    return { email, generator, findings };
+  };
+  await Promise.all(Array.from({ length: Math.min(6, reports.length) }, worker));
+  const all = candidates.flat();
+  stats.candidates = all.length;
+  const found = [];
+  for (const c of all) {
+    const prompt = R.buildVerifyPrompt(c, { subject: c.email.subject, openWork: work, found: found.map((f, k) => ({ n: k + 1, issue: f.issue })), factsNote });
+    const votes = await castVote(panel.voters, prompt, R.parseVerify);
+    const answers = votes.map((v) => v.verdict);
+    if (answers.filter(Boolean).length < 2) { stats.verifyShort += 1; continue; }
+    const m = R.mergeVerify(answers);
+    if (!m) continue;
+    if (m.duplicateOf && found[m.duplicateOf - 1]) { found[m.duplicateOf - 1].seen += 1; continue; }
+    found.push({ ...c, ...m, key: R.issueKey(m.topic), seen: 1 });
   }
+  return found;
 }
 
 async function needsReply(threads, panel) {
@@ -245,40 +234,43 @@ async function quiet(fn) {
   try { return await fn(); } finally { for (const [k, f] of saved) console[k] = f; }
 }
 
-async function fileCards(groups, prior) {
+async function fileCards(problems, prior) {
   const { createLinearIssue } = require('./lib/linear-issue-create');
-  const filed = [];
-  let failed = 0;
+  // Only this reviewer's problem cards count (the Dec 14 wording cards do not).
+  const mine = prior.filter(R.isIssueCard);
   // Never more than MAX_CARDS of these open at once: workers have other work.
-  const open = prior.filter((i) => !isTerminalStateType(i.state && i.state.type)).length;
-  for (const g of groups) {
-    if (filed.length + open >= MAX_CARDS) break;
-    const d = R.filingDecision(prior, g.key);
+  let open = mine.filter((i) => !isTerminalStateType(i.state && i.state.type)).length;
+  let failed = 0;
+  for (const p of problems) {
+    if (p.handledBy) continue;
+    const d = R.filingDecision(mine, p.key);
     if (!d.file) continue;
-    const card = R.cardFor(g, { cameBack: d.cameBack });
+    if (open >= MAX_CARDS) { p.held = true; continue; }
+    const card = R.issueCardFor(p, { cameBack: d.cameBack });
     try {
       // No conditionKey: it reopens a recently Done card, which skips filingDecision's cooldown and give-up.
-      // The key line in the description is what filingDecision matches on.
       const { issue } = await quiet(() => createLinearIssue({ title: card.title, description: card.notes, dispatch: true, source: 'inbox-review',
-        noVerify: 'the daily inbox reviewer re-reads every email and files a new card if this comes back' }));
-      filed.push({ id: issue.identifier, group: g });
+        noVerify: 'the daily inbox reviewer re-reads every report and files a new card if this comes back' }));
+      p.filed = issue.identifier;
+      p.cameBack = d.cameBack;
+      open += 1;
     } catch (err) {
-      if (err && err.code === 'NEAR_DUPLICATE_OPEN') continue; // already being fixed under another card
+      if (err && err.code === 'NEAR_DUPLICATE_OPEN') { p.handledBy = 'open card'; continue; }
       failed += 1; // never log err.message: it can carry the card text
     }
   }
   if (failed) log(`${failed} fix cards could not be filed`);
-  return { filed, failed };
+  return problems.filter((p) => p.filed);
 }
 
 const age = (ms) => { const h = Math.round((Date.now() - ms) / 3600e3); return h < 48 ? `${h} hours` : `${Math.round(h / 24)} days`; };
 
-async function sendNote({ prior, filed, waiting, drafts, checked, unjudged, capped, inboxChecked }) {
-  const fixed = prior.filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3).map((i) => R.fixedLine(i.title));
-  const note = R.ownerNote({
-    checked, unjudged, capped, inboxChecked,
-    found: filed.map((f) => R.foundLine(f.group)),
-    fixed,
+async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, capped, inboxChecked }) {
+  const fixed = prior.filter(R.isIssueCard)
+    .filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3)
+    .map((i) => String(i.title || '').replace(/^From the inbox:\s*/, '').replace(/\bBRO-\d+\b/g, '').trim());
+  const note = R.reportNote({
+    checked, unjudged, capped, inboxChecked, problems, fixed,
     waiting: waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) })),
     drafts: drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') })),
   });
@@ -301,8 +293,8 @@ async function main() {
     // Fixture output is plaintext email content; never in a public Actions log.
     if (process.env.GITHUB_ACTIONS) { log('--fixture is for local use only'); process.exit(1); }
     const emails = JSON.parse(fs.readFileSync(args.fixture, 'utf8'));
-    const reviewed = await review(emails, { facts: { shows: await liveShows() }, panel });
-    console.log(JSON.stringify(reviewed.map((r) => ({ subject: r.email.subject, generator: r.generator.key, findings: r.findings })), null, 2));
+    const found = await findProblems(emails.filter(R.isReport), { facts: {}, panel, work: [] });
+    console.log(JSON.stringify(found.map((p) => ({ subject: p.email.subject, issue: p.issue, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen })), null, 2));
     return;
   }
 
@@ -325,18 +317,18 @@ async function main() {
   if (!automated.length) { log('no automated email found in the window; the Gmail read is broken'); process.exit(1); }
   if (!panel || panel.voters.length < 2) { log('fewer than 2 model keys; the panel cannot judge'); process.exit(1); }
 
-  const facts = { shows: await liveShows(), openDecisions: openDecisionCount(), cardStates: await cardStates(automated) };
-  // Drafts first: they go out in the owner's name, so they are judged before any spend cap bites.
-  const reviewed = await review([...drafts, ...automated], { facts, panel });
-  const groups = R.groupRootCauses(reviewed);
+  const facts = { openDecisions: openDecisionCount() };
+  const reports = automated.filter(R.isReport);
+  const work = await openWork();
+  const problems = await findProblems(reports, { facts, panel, work });
   const waiting = await needsReply(threads, panel);
-  log(`${reviewed.filter((r) => r.findings.length).length} emails with problems, ${groups.length} root causes, ${waiting.length} threads waiting on a reply, ${stats.panelShort} emails the panel could not judge, spend $${panel ? panel.totalUsd().toFixed(2) : '0.00'}`);
+  log(`${reports.length} reports, ${stats.candidates} possible problems, ${problems.length} real (${problems.filter((p) => p.handledBy).length} already in hand), ${waiting.length} threads waiting on a reply, ${stats.panelShort + stats.verifyShort} not judged, spend $${panel.totalUsd().toFixed(2)}`);
 
   if (DRY) {
     const report = {
       at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort,
-      emails: reviewed.map((r) => ({ subject: r.email.subject, at: new Date(r.email.at).toISOString(), kind: r.email.kind, generator: r.generator.key, findings: r.findings })),
-      rootCauses: groups.map((g) => ({ key: g.key, label: g.generator.label, rule: g.rule, count: g.examples.length, card: R.cardFor(g).title })),
+      reports: reports.map((e) => e.subject),
+      problems: problems.map((p) => ({ subject: p.email.subject, at: new Date(p.email.at).toISOString(), issue: p.issue, quote: p.quote, area: p.area, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen, card: R.issueCardFor(p).title })),
       waiting: waiting.map((t) => ({ from: t.from, subject: t.subject, age: age(t.lastAt) })),
       drafts: drafts.map((d) => ({ to: d.to, subject: d.subject, threaded: d.threaded })),
     };
@@ -354,9 +346,9 @@ async function main() {
   }
 
   const prior = await priorCards();
-  const { filed } = await fileCards(groups, prior);
-  log(`filed ${filed.length} fix cards: ${filed.map((f) => f.id).join(', ') || 'none'}`);
-  const sent = await sendNote({ prior, filed, waiting, drafts, checked: { emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort, capped: stats.capped, inboxChecked });
+  const filed = await fileCards(problems, prior);
+  log(`filed ${filed.length} fix cards: ${filed.map((p) => p.filed).join(', ') || 'none'}`);
+  const sent = await sendNote({ prior, problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
   log(sent ? 'owner note sent' : 'no owner note sent');
 }
 

@@ -250,3 +250,62 @@ test('review fixes: phone formats, line-anchored quote cut, header tags, entitie
   assert.match(R.htmlToLines('<div>Hi</div><blockquote class="gmail_quote">Name: Reader</blockquote>'), /^Hi$/);
   assert.match(R.scrubForModels('Hi Tom Smith,'), /Hi <name>/);
 });
+
+// ── Dec 15 rework: act on what the reports say, not on how they are written ──
+
+test('reports are the emails about the business; drafts, previews and the reviewer\'s own note are not', () => {
+  const at = Date.parse('2026-12-15T10:00:00Z');
+  assert.equal(R.isReport({ subject: 'Affiliate Report 2026-12-08 to 2026-12-14', body: 'x', at }), true);
+  assert.equal(R.isReport({ subject: 'Morning digest — Mon, Dec 14 · site: 9 issues', body: 'x', at }), true);
+  assert.equal(R.isReport({ subject: 'Re: New submission', body: 'x', at, kind: 'reader-draft' }), false);
+  assert.equal(R.isReport({ subject: '[PREVIEW 3: slimmer] How NYC openings scored', body: 'x', at }), false);
+  assert.equal(R.isReport({ subject: '[Test, welcome, path A] Welcome', body: 'x', at }), false);
+  assert.equal(R.isReport({ subject: 'Inbox check: 2 problems being fixed', body: 'x', at }), false);
+});
+
+test('the issue prompt asks for problems the report shows, never for wording', () => {
+  const p = R.buildIssuePrompt({ subject: 'Affiliate Report', body: 'Commission -46.2%\nPARTIAL DATA: baseline unavailable', at: 0 });
+  assert.match(p, /partial data/i);
+  assert.match(p, /Do not count: how the email is written/);
+  assert.match(p, /Commission -46\.2%/);
+  const parsed = R.parseIssues('{"issues":[{"issue":"Commission fell 46% and the report says its baseline is missing","quote":"PARTIAL DATA","area":"money"},{"issue":""}]}');
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].area, 'money');
+  assert.equal(R.parseIssues('not json'), null);
+});
+
+test('a problem stands only on a 2-of-3 vote, and "already handled" needs two votes too', () => {
+  const v = (real, handledBy = null, duplicateOf = null) => ({ real, handledBy, duplicateOf, title: 'Affiliate earnings fell 46%', topic: 'affiliate commission drop' });
+  assert.equal(R.mergeVerify([v(true), v(false), v(false)]), null);
+  assert.equal(R.mergeVerify([v(true), null, null]), null);
+  const m = R.mergeVerify([v(true, 'BRO-9400'), v(true, 'BRO-9400'), v(false)]);
+  assert.equal(m.handledBy, 'BRO-9400');
+  assert.equal(R.mergeVerify([v(true, 'BRO-9400'), v(true), v(true)]).handledBy, null, 'one model\'s guess does not hide a new problem');
+  assert.equal(R.mergeVerify([v(true, null, 1), v(true, null, 1), v(true)]).duplicateOf, 1);
+  const p = R.parseVerify('{"real":"yes","handledBy":"BRO-12","duplicateOf":"2","title":"t","topic":"x y"}');
+  assert.deepEqual([p.real, p.handledBy, p.duplicateOf], [true, 'BRO-12', 2]);
+  assert.equal(R.parseVerify('{"real":"maybe"}'), null);
+});
+
+test('problem cards: stable key, counted apart from the old wording cards, no reader text on the card', () => {
+  assert.equal(R.issueKey('Affiliate Commission Drop!'), 'inbox-review:issue:affiliate-commission-drop');
+  assert.equal(R.issueKey(''), 'inbox-review:issue:unnamed');
+  const card = R.issueCardFor({ issue: 'Commission fell 46%', quote: 'Commission -46.2%', title: 'Affiliate earnings fell 46%', key: R.issueKey('affiliate commission drop'), email: { subject: 'Affiliate Report', at: 0 } });
+  assert.match(card.notes, /^inbox-review-key: inbox-review:issue:affiliate-commission-drop\n/);
+  assert.match(card.title, /^From the inbox: Affiliate earnings fell 46%/);
+  assert.ok(R.isIssueCard({ description: card.notes }));
+  assert.ok(!R.isIssueCard({ description: 'inbox-review-key: inbox-review:money-signup:jargon\n' }), 'wording cards do not use up the problem-card slots');
+  const reader = R.issueCardFor({ issue: 'x', quote: 'Name: Jane Reader', title: 't', key: 'inbox-review:issue:x', email: { subject: 'Reader feedback: Jane', at: 0 } });
+  assert.ok(!/Jane/.test(reader.notes));
+});
+
+test('the daily note lists problems with their status and still says when nothing is wrong', () => {
+  const quiet = R.reportNote({ checked: { reports: 40 } });
+  assert.match(quiet.subject, /nothing wrong/);
+  assert.match(quiet.html, /40 reports/);
+  const busy = R.reportNote({ checked: { reports: 40 }, problems: [{ title: 'Affiliate earnings fell 46%', handledBy: 'BRO-1' }, { title: 'Review gathering stalled', filed: 'BRO-2' }] });
+  assert.match(busy.subject, /1 problem being fixed, 1 already in hand/);
+  assert.match(busy.html, /already being worked on/);
+  assert.match(busy.html, /fix started/);
+  assert.ok(!/BRO-\d/.test(busy.subject + busy.html));
+});

@@ -2,19 +2,18 @@
 /**
  * inbox-review.js (BRO-9308): pure rules for the daily inbox reviewer.
  *
- * The owner kept finding problems in his automated emails himself (digest counts with no
- * explanation, a "Stuck" line pointing at an attachment, a redundant growth brief, traffic
- * emails that read normal post-opening falloff as a problem, reader drafts in a corporate
- * voice, a money email of falsely precise numbers). scripts/inbox-review.js reads every
- * automated email and new draft the way he would, and this module holds every decision it
- * makes, so the tests require() the real rules (CLAUDE.md §15).
+ * What it is for (owner, Dec 15 2026): read what the owner's automated emails REPORT (an
+ * affiliate report showing a 46% drop with a "partial data" warning, failed or late jobs,
+ * numbers that disagree, work stalled for weeks) and get each real problem fixed, so he never
+ * has to spot it and ask a session. It does not grade how the emails are written: he called
+ * that ridiculous, the emails rarely change. The Dec 14 wording rules below (RULES,
+ * deterministicChecks, buildPanelPrompt) are no longer run; they stay for reference until removed.
  *
- * No I/O here. Two kinds of finding:
- *  - deterministic: certain from the text alone (an em dash, a card id, "1 days").
- *  - panel: a model reads the email against the owner's rubric; a finding stands only
- *    when at least two models raise the same rule on the same email (consensus), so one
- *    model's taste never files a card.
- * Facts are checked against live data by the runner, which passes them in as `facts`.
+ * Flow (runner: scripts/inbox-review.js): for each report email, one model lists the problems it
+ * shows (buildIssuePrompt). Each candidate then goes to the panel (buildVerifyPrompt): is it real
+ * and actionable, is open work already handling it, is it the same as one found earlier this run.
+ * It stands on a 2-of-3 vote. Real, unhandled problems become fix cards (issueCardFor).
+ * No I/O here, so the tests require() the real rules (CLAUDE.md section 15).
  */
 
 const { classifySubject } = require('./scheduled-email-count-rules');
@@ -562,8 +561,199 @@ function fixedLine(title) {
   return `${m[2]}: ${what}`;
 }
 
+// ── What the emails report (the job since Dec 15) ───────────────────────────
+
+const ISSUE_PREFIX = `${KEY_PREFIX}:issue:`;
+const AREAS = ['money', 'traffic', 'data', 'jobs', 'site', 'reviews', 'email', 'social', 'app', 'other'];
+// Content Tom sends or posts himself, and previews of reader emails: not reports about the business.
+const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready']);
+const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
+
+/** True for an email that reports on the site, data, jobs or business (not a draft or preview). PURE. */
+function isReport(email) {
+  if (email.kind === 'reader-draft') return false;
+  const subject = String(email.subject || '');
+  if (OWN_NOTE.test(subject) || PREVIEW_SUBJECT.test(subject)) return false;
+  return !NOT_REPORTS.has(generatorFor(email).key);
+}
+
+/** Prompt for one model to list the problems one report shows. PURE. */
+function buildIssuePrompt(email, { factsNote = '' } = {}) {
+  return [
+    'Tom runs Broadway Scorecard (a theater review site) alone. Automated reports about the site, its data, its scheduled jobs, money and traffic arrive in his email.',
+    'He does not want to read them hunting for trouble. Your job: list every problem this report shows that someone should look into or fix.',
+    'Count: sharp drops or jumps in money, traffic, sign-ups or conversions; anything failed, broken, missing, late, stale or partial (for example a "partial data" warning); numbers that disagree with each other or with the live facts below; work or decisions stuck for a long time; errors, warnings or red flags the report raises.',
+    'Do not count: how the email is written (wording, layout, jargon, length); normal patterns (show pages spike at opening night and fall off after; quiet holiday weeks); a problem the report itself says is already fixed.',
+    '<name>, <email>, <phone> and <redacted> are privacy placeholders. Links show without their query strings.',
+    factsNote ? `Live facts as of now:\n${factsNote}` : '',
+    '',
+    `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
+    `Subject: ${scrubForModels(email.subject)}`,
+    scrubForModels(email.body).slice(0, MAX_BODY),
+    '',
+    `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
+    'A report with nothing wrong gets {"issues":[]}. At most 4 issues, most important first.',
+  ].filter((x) => x !== '').join('\n');
+}
+
+/** Parse one model's issue list, or null when unreadable. PURE. */
+function parseIssues(text) {
+  const s = String(text || '');
+  const i = s.indexOf('{');
+  const j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  let o;
+  try { o = JSON.parse(s.slice(i, j + 1)); } catch { return null; }
+  if (!o || !Array.isArray(o.issues)) return null;
+  return o.issues
+    .filter((x) => x && typeof x.issue === 'string' && x.issue.trim())
+    .slice(0, 4)
+    .map((x) => ({ issue: x.issue.trim().slice(0, 240), quote: String(x.quote || '').slice(0, 160), area: AREAS.includes(x.area) ? x.area : 'other' }));
+}
+
+/**
+ * Prompt for one panel model to judge one candidate problem. openWork: [{id, title}] of open
+ * cards; found: [{n, issue}] accepted earlier this run. PURE.
+ */
+function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [], factsNote = '' } = {}) {
+  return [
+    'Tom runs Broadway Scorecard (a theater review site) alone. A reader of his automated reports flagged a possible problem. Judge it.',
+    `Report: ${scrubForModels(subject)}`,
+    `Problem: ${scrubForModels(candidate.issue)}`,
+    candidate.quote ? `The report says: "${scrubForModels(candidate.quote)}"` : '',
+    factsNote ? `Live facts as of now:\n${factsNote}` : '',
+    '',
+    '1. real: is this a real problem someone should look into or fix? "no" for normal patterns (opening-night spikes and the falloff after), wording or layout complaints, or a guess the report does not support.',
+    '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
+    openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
+    '3. duplicateOf: is it the same problem as one already found today? Give its number, or null.',
+    found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
+    '4. title: a short title for a fix card, plain words, under 80 characters.',
+    '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
+    '',
+    'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"..."}',
+  ].filter((x) => x !== '').join('\n');
+}
+
+/** Parse one panel answer, or null when unreadable. PURE. */
+function parseVerify(text) {
+  const s = String(text || '');
+  const i = s.indexOf('{');
+  const j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  let o;
+  try { o = JSON.parse(s.slice(i, j + 1)); } catch { return null; }
+  if (!o || !/^(yes|no)$/i.test(String(o.real || ''))) return null;
+  const id = /^[A-Z]+-\d+$/.test(String(o.handledBy || '')) ? String(o.handledBy) : null;
+  const dup = Number.isInteger(o.duplicateOf) ? o.duplicateOf : (/^\d+$/.test(String(o.duplicateOf || '')) ? Number(o.duplicateOf) : null);
+  return { real: String(o.real).toLowerCase() === 'yes', handledBy: id, duplicateOf: dup, title: String(o.title || '').slice(0, 100), topic: String(o.topic || '').slice(0, 60) };
+}
+
+/**
+ * Combine panel answers for one candidate. A verdict needs `quorum` models to agree; with no
+ * quorum the candidate is dropped (a split panel files nothing). Returns null when it is not a
+ * real problem, else {handledBy, duplicateOf, title, topic}. PURE.
+ */
+function mergeVerify(answers, { quorum = 2 } = {}) {
+  const ok = (answers || []).filter(Boolean);
+  if (ok.filter((a) => a.real).length < quorum) return null;
+  const real = ok.filter((a) => a.real);
+  const most = (vals) => {
+    const c = new Map();
+    for (const v of vals) if (v != null) c.set(v, (c.get(v) || 0) + 1);
+    const top = [...c.entries()].sort((a, b) => b[1] - a[1])[0];
+    return top && top[1] >= quorum ? top[0] : null;
+  };
+  // "Already handled" also takes a quorum: one model's guess must not hide a new problem.
+  const handledBy = most(ok.map((a) => a.handledBy));
+  const duplicateOf = most(ok.map((a) => a.duplicateOf));
+  const titled = real.find((a) => a.title) || real[0];
+  return { handledBy, duplicateOf, title: titled.title, topic: most(real.map((a) => a.topic.toLowerCase().trim())) || titled.topic };
+}
+
+/** Stable key for a problem, from its topic words. PURE. */
+function issueKey(topic) {
+  const slug = foldDiacritics(String(topic || '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 6).join('-');
+  return `${ISSUE_PREFIX}${slug || 'unnamed'}`;
+}
+
+/** Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards). PURE. */
+function isIssueCard(issue) {
+  return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
+}
+
+/** Title and notes for the card that fixes one reported problem. found: {issue, quote, area, title, key, email}. PURE. */
+function issueCardFor(found, { cameBack = null } = {}) {
+  const gen = generatorFor(found.email);
+  const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
+  const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
+  const title = `From the inbox: ${found.title || found.issue}`.slice(0, 120);
+  const notes = [
+    `${KEY_PREFIX}-key: ${found.key}`,
+    '',
+    ...(cameBack ? [`This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`, ''] : []),
+    `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
+    '',
+    `Problem: ${redact(found.issue)}`,
+    `Where it showed up: ${noQuote ? `an email from ${date}` : `"${redact(found.email.subject).slice(0, 120)}" (${date})`}${gen.script ? `, sent by \`${gen.script}\`` : ''}`,
+    ...(!noQuote && found.quote ? [`It says: "${redact(found.quote)}"`] : []),
+    '',
+    'What to do: find the cause and fix it at the root (CLAUDE.md rule 21). If the system is fine and the report is wrong (a bad baseline, missing data shown as a real drop), fix the report so it stops raising false alarms.',
+    '',
+    '## Acceptance criteria',
+    '- The cause is named in the Outcome comment, with the numbers that show it.',
+    '- The underlying problem is fixed, or the report is fixed so it no longer shows it falsely.',
+    '- The daily inbox reviewer reads the next reports; if the problem shows up again after this card is Done it files a new card naming this one.',
+  ].join('\n');
+  return { title, notes };
+}
+
+/** One plain line about a reported problem for the owner's note. PURE. */
+function problemLine(p) {
+  const status = p.handledBy ? 'already being worked on' : p.filed ? (p.cameBack ? 'came back, fix restarted' : 'fix started') : p.held ? 'noted, fix waits for a free slot' : 'seen before, still being watched';
+  return `${p.title || p.issue} (${status})`;
+}
+
+/**
+ * The owner's daily note, report version. problems: [{title, issue, handledBy, filed, cameBack, held}];
+ * fixed: [lines]; waiting/drafts as before. PURE.
+ */
+function reportNote({ checked = { reports: 0, emails: 0, drafts: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [], inboxChecked = true }) {
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const fresh = problems.filter((p) => !p.handledBy);
+  const head = [];
+  if (fresh.length) head.push(`${n(fresh.length, 'problem', 'problems')} being fixed`);
+  if (problems.length - fresh.length) head.push(`${problems.length - fresh.length} already in hand`);
+  if (fixed.length) head.push(`${n(fixed.length, 'fix', 'fixes')} done`);
+  if (waiting.length) head.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
+  if (unjudged) head.push(`${n(unjudged, 'report', 'reports')} not checked`);
+  const subject = `Inbox check: ${head.length ? head.join(', ') : 'nothing wrong in your reports'}`;
+  const needs = [];
+  if (waiting.length) needs.push('the replies below');
+  if (drafts.length) needs.push(`${n(drafts.length, 'draft', 'drafts')} to look over and send`);
+  const lines = [];
+  lines.push(`<p style="margin:0 0 14px">I read ${n(checked.reports, 'report', 'reports')} from the last day for problems they show. ${problems.length ? '' : 'None showed anything wrong. '}${needs.length ? `Waiting on you: ${needs.join(' and ')}.` : 'Nothing needs you.'}</p>`);
+  if (unjudged) lines.push(`<p style="margin:0 0 14px">I could not check ${n(unjudged, 'report', 'reports')} today (a model was down or the spending cap was hit).</p>`);
+  if (!inboxChecked) lines.push('<p style="margin:0 0 14px">Gmail would not let me look through your inbox for unanswered mail today, so that part was skipped.</p>');
+  if (capped.length) lines.push(`<p style="margin:0 0 14px">There were more ${capped.join(' and ')} than one run reads, so some wait for tomorrow.</p>`);
+  const list = (title, items, render) => {
+    if (!items.length) return;
+    lines.push(`<p style="margin:14px 0 6px"><b>${title}</b></p><ul style="margin:0;padding-left:18px">`);
+    for (const it of items) lines.push(`<li style="margin:0 0 6px">${render(it)}</li>`);
+    lines.push('</ul>');
+  };
+  list('Problems your reports showed', problems, (p) => esc(problemLine(p)));
+  list('Fixed since yesterday', fixed, esc);
+  list('Waiting on your reply', waiting, (w) => `<a href="${esc(w.url)}">${esc(w.from)}: ${esc(w.subject)}</a> (${esc(w.age)})`);
+  list('Reply drafts ready for you to send', drafts, (d) => `<a href="${esc(d.url)}">${esc(d.to)}</a>`);
+  const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#111;max-width:560px">${lines.join('\n')}</div>`;
+  return { subject, html };
+}
+
 module.exports = {
   htmlToLines,
+  ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
+  issueKey, isIssueCard, issueCardFor, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,
