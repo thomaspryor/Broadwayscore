@@ -45,7 +45,7 @@ const { guardRejectionWarning } = require('./lib/recoupment-production-guard');
 const { pickRecoupmentCandidates, RSS_SCOPE } = require('./lib/recoupment-scan-scope');
 const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, untrustedClaimAlertOpts, alertLanded } = require('./lib/commercial-feed-health');
 const { runMain } = require('./lib/run-main');
-const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
+const { carryHumanReviewHold, claimRecoupedDate } = require('./lib/commercial-apply-gate');
 const { moneyTopicsIn, showsNamedInText, classifyMoneyArticle, buildMoneyPendingRow } = require('./lib/money-news');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
@@ -385,7 +385,7 @@ async function main() {
   log(`Promotable findings: ${pendingFindings.length} (+${reviewFindings.length} for human review) | money claims: ${allMoney.length}`);
   for (const f of allMoney) log(`  💰 ${f.show.slug}: ${f.row.moneyClaims.map(c => `${c.field}=${c.value}`).join(', ')} (${f.host}) ${f.url}`);
   for (const f of allFindings) {
-    log(`  ✅ ${f.show.slug}: ${f.verdict.recoupedDate || 'date?'} (${f.host})`);
+    log(`  ✅ ${f.show.slug}: ${claimRecoupedDate(f.verdict, f.rssItem && f.rssItem.pubDate) || 'date?'} (${f.host})`);
     log(`     ${f.url}`);
   }
 
@@ -419,14 +419,14 @@ async function main() {
     const now = new Date().toISOString();
     // LLM verdicts sometimes return the literal string "null" for recoupedDate;
     // normalize to real null so downstream apply/validate never see a bad date.
-    const { cleanNullish } = require('./lib/commercial-apply-gate');
     let written = 0;
     for (const f of pendingFindings) {
       pending.shows[f.show.slug] = {
         ...(pending.shows[f.show.slug] || {}),
         recouped: true,
         _recoupedClaim: true,
-        recoupedDate: cleanNullish(f.verdict.recoupedDate) || null,
+        // BRO-9377: no stated date -> the article's month, so the claim can auto-apply.
+        recoupedDate: claimRecoupedDate(f.verdict, f.rssItem && f.rssItem.pubDate),
         recoupedSource: f.url,
         confidence: f.verdict.confidence,
         evidence: f.verdict.evidence || null,

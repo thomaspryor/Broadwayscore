@@ -1023,3 +1023,33 @@ describe('addsNothingToReviewedRecord (BRO-8946)', () => {
     assert.equal(gate.addsNothingToReviewedRecord(row, { ...reviewed, designation: 'Windfall' }), false);
   });
 });
+
+// BRO-9377: a trusted recoupment article with no stated date used to be held
+// for a person forever (Buena Vista Social Club, 2026-12-15). The article's
+// month stands in for the date.
+it('claimRecoupedDate: stated date wins, else article month, else feed pubDate month', () => {
+  const { claimRecoupedDate } = gate;
+  assert.equal(claimRecoupedDate({ recoupedDate: '2026-11' }, new Date('2026-12-15T12:00:00Z')), '2026-11');
+  assert.equal(claimRecoupedDate({ recoupedDate: 'null', articleDate: '2026-12-15' }, null), '2026-12');
+  assert.equal(claimRecoupedDate({ recoupedDate: null, articleDate: null }, new Date('2026-12-15T14:00:00Z')), '2026-12');
+  assert.equal(claimRecoupedDate({ recoupedDate: null }, null), null);
+  assert.equal(claimRecoupedDate({ recoupedDate: 'December 2026' }, 'not a date'), 'December 2026');
+});
+
+it('claimRecoupedDate output makes a dateless trusted rss claim auto-applyable', () => {
+  const { claimRecoupedDate, isAutoApplyableClaim } = gate;
+  const show = { id: 'buena-vista-social-club-2025', slug: 'buena-vista-social-club', title: 'Buena Vista Social Club', category: 'broadway', openingDate: '2025-03-19', closingDate: '2027-01-17' };
+  const base = { recouped: true, _recoupedClaim: true, recoupedSource: 'https://playbill.com/article/buena-vista-social-club-recoups-initial-investment', confidence: 'high', sourceHost: 'playbill.com', detectedBy: 'rss-poller' };
+  assert.equal(isAutoApplyableClaim({ ...base, recoupedDate: null }, ['rss-poller'], show), false);
+  const dated = { ...base, recoupedDate: claimRecoupedDate({ recoupedDate: null, articleDate: null }, new Date('2026-12-15T14:00:00Z')) };
+  assert.equal(isAutoApplyableClaim(dated, ['rss-poller'], show), true);
+});
+
+it('withRssClaimMonth dates a stored dateless rss-poller claim by its detection month, nothing else', () => {
+  const row = { recouped: true, _recoupedClaim: true, recoupedDate: null, detectedBy: 'rss-poller', detectedAt: '2026-12-15T14:43:09.125Z' };
+  assert.equal(gate.withRssClaimMonth(row).recoupedDate, '2026-12');
+  assert.equal(row.recoupedDate, null);
+  assert.equal(gate.withRssClaimMonth({ ...row, recoupedDate: '2026-11' }).recoupedDate, '2026-11');
+  assert.equal(gate.withRssClaimMonth({ ...row, detectedBy: 'deep-research' }).recoupedDate, null);
+  assert.equal(gate.withRssClaimMonth({ ...row, _recoupedClaim: undefined }).recoupedDate, null);
+});

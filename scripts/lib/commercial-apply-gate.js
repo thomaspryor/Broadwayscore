@@ -285,6 +285,35 @@ function noteRecoupmentReported(entry, claim) {
   return entry;
 }
 
+/**
+ * The recoupedDate for a trade-press recoupment claim (BRO-9377). The model
+ * returns a date only when the article states one, but a recoupment
+ * announcement reports something that just happened ("producers announced
+ * December 15"), so the article's own date gives the month. Without this the
+ * row has no date, isAutoApplyableClaim refuses it, and the claim waits for a
+ * person (Buena Vista Social Club, 2026-12-15: three trusted outlets, held).
+ * Order: a clean stated date, else the article date the model read, else the
+ * feed's pubDate. Month precision (YYYY-MM) for the fallbacks.
+ * @returns {string|null}
+ */
+function claimRecoupedDate(verdict, pubDate) {
+  const stated = cleanNullish(verdict && verdict.recoupedDate);
+  if (stated && RECOUPED_DATE_RE.test(stated)) return stated;
+  const article = cleanNullish(verdict && verdict.articleDate);
+  if (article && /^\d{4}-\d{2}/.test(article)) return article.slice(0, 7);
+  const d = pubDate instanceof Date ? pubDate : (pubDate ? new Date(pubDate) : null);
+  if (d && !isNaN(d.getTime())) return d.toISOString().slice(0, 7);
+  return stated || null;
+}
+
+/** A dateless rss-poller recoupment row, dated by the month it was detected (BRO-9377). Returns a copy or the row itself. */
+function withRssClaimMonth(row) {
+  if (!row || row.detectedBy !== 'rss-poller' || row._recoupedClaim !== true) return row;
+  if (cleanNullish(row.recoupedDate)) return row;
+  const month = claimRecoupedDate({ recoupedDate: null }, row.detectedAt);
+  return month ? { ...row, recoupedDate: month } : row;
+}
+
 function isAutoApplyableClaim(entry, autoApplyClaimsFrom, show) {
   if (!Array.isArray(autoApplyClaimsFrom) || autoApplyClaimsFrom.length === 0) return false;
   if (!autoApplyClaimsFrom.includes(entry.detectedBy)) return false;
@@ -601,6 +630,8 @@ function stampDesignationBasis(result, entry, existing) {
 }
 
 module.exports = {
+  claimRecoupedDate,
+  withRssClaimMonth,
   requiresHumanReview,
   BACKFILL_TAG,
   heldReleaseRefusal,
