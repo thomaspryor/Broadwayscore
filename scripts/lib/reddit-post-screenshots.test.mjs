@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { clipRect, cleanCut, padToAspect, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
+const { clipRect, cleanCut, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
 
 test('a short card is padded and kept whole', () => {
   const c = clipRect({ x: 16, y: 100, width: 398, height: 300 }, 430);
@@ -107,7 +107,14 @@ test('site markup still carries what the screenshot selectors rely on', () => {
   const body = list.indexOf('data-testid="review-body"');
   assert.ok(tag > 0 && body > tag, '"earlier run" tag renders before (outside) the review-body block');
   assert.match(audience, /aria-labelledby="audience-scorecard-heading"/);
+  // Furniture hidden under the review rows (owner 2026-12-15 round).
+  assert.match(list, /data-testid="tier-scale"/);
+  assert.match(list, /aria-expanded=\{isExpanded\}/);
+  assert.match(page, /<Link href="\/methodology"[^>]*>\s*How this score works/);
+  assert.match(reviewsCss(), /tier-scale/);
+  assert.equal(SHOTS.find(s => s.name === 'reviews.png').trimRows, 'article', 'whole rows only, never a sliced card');
 });
+const reviewsCss = () => SHOTS.find(s => s.name === 'reviews.png').css;
 
 test('a page without an audience card still gets the other two images', async () => {
   const audience = SHOTS.find(s => s.name === 'audience.png').selector;
@@ -135,8 +142,8 @@ test('a shot css applies to that shot only, and is removed even when the shot fa
 // Owner 2026-12-15: every image in a post is the same 4:5 shape (the Reddit
 // gallery crops the others to the first one's shape).
 test('padToAspect brings a short image to exactly 4:5, centered', () => {
-  assert.deepEqual(padToAspect(1000, 1250), { top: 0, bottom: 0 });
-  assert.deepEqual(padToAspect(1000, 1300), { top: 0, bottom: 0 }, 'never shrinks');
+  assert.deepEqual(padToAspect(1000, 1250), { top: 0, bottom: 0, trim: 0 });
+  assert.deepEqual(padToAspect(1000, 1252), { top: 0, bottom: 0, trim: 2 });
   const p = padToAspect(1146, 900);
   assert.equal(900 + p.top + p.bottom, Math.round(1146 * MAX_ASPECT));
   assert.ok(Math.abs(p.top - p.bottom) <= 1);
@@ -144,7 +151,7 @@ test('padToAspect brings a short image to exactly 4:5, centered', () => {
 
 test('every image comes out padded to the same shape', () => {
   const src = fs.readFileSync(new URL('./reddit-post-screenshots.js', import.meta.url), 'utf8');
-  assert.match(src, /await page\.screenshot\([^\n]*\n\s*\/\/[^\n]*\n\s*await padFileToAspect\(file\)/, 'padFileToAspect runs right after each screenshot');
+  assert.match(src, /await page\.screenshot\([^\n]*\n\s*\/\/[^\n]*\n\s*await padFileToAspect\(file, \{ background: pageBg \}\)/, 'padFileToAspect runs right after each screenshot');
 });
 
 test('narrower than the old 430px shots (owner 2026-12-15)', () => {
@@ -180,4 +187,33 @@ test('the AI-text hide rules are live during every screenshot', async () => {
   await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
   assert.equal(fb.shots.length, 3);
   for (const s of fb.shots) assert.ok(s.live.some(c => c.includes('hero-critics-take')), `${s.path} taken with Critics' Take visible`);
+});
+
+// A real PNG through sharp: short ones padded with the given colour, a tall
+// one a few px over trimmed, both ending at the same pixel size.
+test('padFileToAspect: real PNGs end exactly 4:5 with the page colour', async (t) => {
+  let sharp;
+  try { sharp = require('sharp'); } catch { t.skip('sharp not installed here'); return; }
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pad-'));
+  const short = path.join(dir, 'short.png');
+  const tall = path.join(dir, 'tall.png');
+  await sharp({ create: { width: 1170, height: 900, channels: 3, background: { r: 200, g: 0, b: 0 } } }).png().toFile(short);
+  await sharp({ create: { width: 1170, height: 1465, channels: 3, background: { r: 200, g: 0, b: 0 } } }).png().toFile(tall);
+  await padFileToAspect(short, { background: { r: 15, g: 15, b: 20 } });
+  await padFileToAspect(tall);
+  const a = await sharp(short).metadata(), b = await sharp(tall).metadata();
+  assert.deepEqual([a.width, a.height], [1170, 1463]);
+  assert.deepEqual([b.width, b.height], [1170, 1463]);
+  const { data } = await sharp(short).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([...data.slice(0, 3)], [15, 15, 20], 'padding is the page background');
+  const mid = await sharp(short).extract({ left: 0, top: 700, width: 1, height: 1 }).raw().toBuffer();
+  assert.deepEqual([...mid.slice(0, 3)], [200, 0, 0], 'the image itself is untouched');
+});
+
+test('parseRgb reads computed colours and rejects the rest', () => {
+  assert.deepEqual(parseRgb('rgb(15, 15, 20)'), { r: 15, g: 15, b: 20 });
+  assert.deepEqual(parseRgb('rgba(1, 2, 3, 0.5)'), { r: 1, g: 2, b: 3 });
+  assert.equal(parseRgb(''), null);
 });

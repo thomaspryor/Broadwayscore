@@ -45,10 +45,10 @@ const HIDE_ALWAYS = [
   '[role="complementary"][aria-label="Critics\' Take"]',
   '[data-testid^="take-"]',
   'div.h-px:has(+ [data-testid^="take-"])',
+  '[data-testid^="take-"] + div.h-px',
   '[data-testid="hero-action-cluster"]',
   '[data-testid="hero-list-caption"]',
   '[data-testid="your-rating"]',
-  '[data-testid="hero-status-pill"]',
 ];
 const PAD = 12; // breathing room around the card, CSS px
 
@@ -70,7 +70,13 @@ const SHOTS = [
     // so does the arrow link in the header row. The "earlier run" tag is a
     // sibling <span> outside that block and stays, so an old review never
     // reads as current. The Sort row is a page control, not content.
-    css: '#critic-reviews article [data-testid="review-body"], #critic-reviews article a[aria-label^="Read full review"], #critic-reviews div:has(> button):not(:has(article)):not(article *) { display: none !important; }',
+    // Whole rows only: rows that would not fit in 4:5 are hidden so the card
+    // closes with its own bottom edge instead of being sliced (trimRows).
+    trimRows: 'article',
+    css: '#critic-reviews article [data-testid="review-body"], #critic-reviews article a[aria-label^="Read full review"], #critic-reviews div:has(> button):not(:has(article)):not(article *), '
+      // Page furniture under the rows: "Show N more reviews", the tier key and
+      // "How this score works" pushed rows out of the 4:5 frame.
+      + '#critic-reviews button[aria-expanded], #critic-reviews [data-testid="tier-scale"], #critic-reviews > p:has(> a[href="/methodology"]) { display: none !important; }',
   },
   // The real card only (AudienceBuzzCard). In previews the same slot holds an
   // "Audience data will be added" placeholder, which is not worth posting.
@@ -128,6 +134,10 @@ function tidyForScreenshot() {
     const pos = getComputedStyle(e).position;
     if (pos === 'fixed' || pos === 'sticky') e.style.setProperty('display', 'none', 'important');
   }
+  // Page links ("See all audience scores", "Load more") are not content.
+  for (const a of document.querySelectorAll('a, button')) {
+    if (/^(see all|load more|show more|show all)\b/i.test((a.textContent || '').trim())) a.style.setProperty('display', 'none', 'important');
+  }
   for (const img of document.images) {
     if (!img.complete || img.naturalWidth > 0) continue;
     const badge = img.parentElement && img.parentElement.getBoundingClientRect().width <= 64 ? img.parentElement : img;
@@ -150,6 +160,9 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
     await page.addStyleTag({ content: '[role="dialog"], [data-testid*="cookie" i], [data-testid*="consent" i], [aria-label$="To See"], [aria-label$="To See list"], [aria-label^="Remove from To See"], [aria-label^="Your rating"] { display: none !important; }' });
     await page.addStyleTag({ content: `${HIDE_ALWAYS.join(', ')} { display: none !important; }` });
     await page.waitForTimeout(800);
+    // The page's own background fills the padding (not a sampled pixel: a
+    // card near the page edge would lend its colour to the whole band).
+    const pageBg = parseRgb(await page.evaluate(() => getComputedStyle(document.body).backgroundColor).catch(() => ''));
     const out = [];
     for (const shot of SHOTS) {
       const el = page.locator(shot.selector).first();
@@ -165,6 +178,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
         await page.waitForTimeout(400);
         await page.evaluate(tidyForScreenshot);
         if (shot.name === 'scorecard.png') await page.evaluate(fitPillRow);
+        if (shot.trimRows) await el.evaluate(trimRowsToFit, { rows: shot.trimRows, pad: PAD, maxAspect: MAX_ASPECT, pageWidth: VIEWPORT.width });
         // Page coordinates, so the clip works however far down the card sits.
         const { box, blocks } = await el.evaluate(n => {
           const abs = r => ({ top: r.top + scrollY, bottom: r.bottom + scrollY });
@@ -181,7 +195,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
         const file = path.join(outDir, shot.name);
         await page.screenshot({ path: file, clip: clipRect(box, VIEWPORT.width, { blocks }), fullPage: true });
         // Same shape for every image, or the Reddit gallery crops the rest.
-        await padFileToAspect(file).catch(e => log(`  screenshot ${shot.name} kept unpadded (${e.message.split('\n')[0]})`));
+        await padFileToAspect(file, { background: pageBg }).catch(e => log(`  screenshot ${shot.name} kept unpadded (${e.message.split('\n')[0]})`));
         out.push({ file, name: shot.name, label: shot.label });
       } catch (e) {
         log(`  screenshot ${shot.name} skipped (${e.message.split('\n')[0]})`);
@@ -198,14 +212,36 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
   }
 }
 
+// Runs in the page, on the card: hide its last rows until the padded card is
+// no taller than maxAspect, keeping at least one row. The card then ends with
+// its own border, so nothing is cut mid-row.
+/* istanbul ignore next */
+function trimRowsToFit(card, { rows, pad, maxAspect, pageWidth }) {
+  const list = [...card.querySelectorAll(rows)].filter(r => r.getBoundingClientRect().height > 0);
+  // Same width clipRect will use (padded, clamped to the page).
+  const tooTall = () => {
+    const r = card.getBoundingClientRect();
+    const width = Math.min(pageWidth, Math.ceil(r.right + pad)) - Math.max(0, Math.floor(r.left - pad));
+    return Math.ceil(r.height + 2 * pad) > Math.floor(width * maxAspect);
+  };
+  let hidden = 0;
+  while (list.length > 1 && tooTall()) { list.pop().style.setProperty('display', 'none', 'important'); hidden++; }
+  return hidden;
+}
+
 // Runs in the page: shrink the hero's pill row until it fits on one line.
 /* istanbul ignore next */
 function fitPillRow() {
   const row = document.querySelector('[data-testid="hero-pill-row"]');
   if (!row) return 1;
   row.style.removeProperty('zoom');
+  const fits = () => row.scrollWidth <= row.clientWidth || !row.clientWidth;
+  if (fits()) return 1;
+  // Too wide: the status pill (Now Playing, Closing Soon) goes first, since
+  // the meta line under the title already gives the dates; then shrink.
+  const status = row.querySelector('[data-testid="hero-status-pill"]');
+  if (status) { status.style.setProperty('display', 'none', 'important'); if (fits()) return 1; }
   const need = row.scrollWidth, have = row.clientWidth;
-  if (need <= have || !have) return 1;
   const z = Math.max(0.6, Math.floor((have / need) * 100) / 100);
   row.style.setProperty('zoom', String(z), 'important');
   return z;
@@ -217,23 +253,41 @@ function fitPillRow() {
  */
 function padToAspect(width, height, maxAspect = MAX_ASPECT) {
   const target = Math.round(width * maxAspect);
-  if (height >= target) return { top: 0, bottom: 0 };
+  if (height >= target) return { top: 0, bottom: 0, trim: height - target };
   const extra = target - height;
   const top = Math.floor(extra / 2);
-  return { top, bottom: extra - top };
+  return { top, bottom: extra - top, trim: 0 };
 }
 
-// Pads a PNG in place to exactly MAX_ASPECT, filling with its own top-left
-// pixel (the page background inside the clip's padding).
-async function padFileToAspect(file, sharpLib = null) {
+// "rgb(15, 15, 20)" -> {r,g,b}; anything else -> null (sample a pixel instead).
+function parseRgb(css) {
+  const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(css || '');
+  return m ? { r: +m[1], g: +m[2], b: +m[3] } : null;
+}
+
+// Makes a PNG exactly MAX_ASPECT in place: pads a short one with the page
+// background (falls back to its top-left pixel), and trims the few pixels a
+// clipped tall one can run over (CSS rounding times SCALE), so every image in
+// a post has the same pixel size.
+async function padFileToAspect(file, { background = null, sharpLib = null } = {}) {
   const sharp = sharpLib || require('sharp');
-  const img = sharp(file);
-  const { width, height } = await img.metadata();
-  const { top, bottom } = padToAspect(width, height);
-  if (!top && !bottom) return;
-  const { data } = await sharp(file).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
-  const buf = await sharp(file).extend({ top, bottom, left: 0, right: 0, background: { r: data[0], g: data[1], b: data[2], alpha: 1 } }).png().toBuffer();
-  fs.writeFileSync(file, buf);
+  const { width, height } = await sharp(file).metadata();
+  const { top, bottom, trim } = padToAspect(width, height);
+  let buf;
+  if (trim > 0) {
+    if (trim > 8) return; // a real overshoot is clipRect's job; leave it
+    buf = await sharp(file).extract({ left: 0, top: 0, width, height: height - trim }).png().toBuffer();
+  } else if (top || bottom) {
+    let bg = background;
+    if (!bg) {
+      const { data, info } = await sharp(file).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+      bg = info.channels >= 3 ? { r: data[0], g: data[1], b: data[2] } : { r: data[0], g: data[0], b: data[0] };
+    }
+    buf = await sharp(file).extend({ top, bottom, left: 0, right: 0, background: { ...bg, alpha: 1 } }).png().toBuffer();
+  } else return;
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, buf);
+  fs.renameSync(tmp, file);
 }
 
-module.exports = { clipRect, cleanCut, padToAspect, padFileToAspect, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
+module.exports = { clipRect, cleanCut, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
