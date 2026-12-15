@@ -290,9 +290,29 @@ function main(argv) {
     }
     if (refused) return 1;
   }
+  // Capture the original inputs before completeActions mutates its cached data copies.
+  const commercialPreview = dryRun && raw.some((a) => a.type === 'data-edit' && a.file === 'commercial.json');
+  let backtest, beforeBacktest;
+  if (commercialPreview) {
+    backtest = require('./backtest-closing-watch.mjs');
+    if (!backtest.hasBacktestData(coreDataDir)) {
+      console.error(`REFUSED closing-watch backtest: shows.json, commercial.json and grosses-history.json required in ${coreDataDir}`);
+      return 1;
+    }
+    beforeBacktest = backtest.loadBacktestInputs(coreDataDir);
+  }
   const snapshotTree = !fs.existsSync(path.join(reviewTextsDir, '.git'));
   const { actions, problems } = completeActions(raw, { loadData, readReview, snapshotTree, reviewCloneUnverified: () => reviewCloneUnverified });
   if (problems.length) { for (const p of problems) console.error(`  REFUSED ${p}`); return 1; }
+
+  if (commercialPreview) {
+    const afterBacktest = { ...beforeBacktest, commercial: cache['commercial.json'].shows };
+    if (cache['shows.json']) afterBacktest.shows = cache['shows.json'].shows;
+    console.log(require('./lib/fix-plan-backtest-delta').closingWatchDelta(actions, beforeBacktest, afterBacktest, backtest.runClosingWatchBacktest));
+  }
+  if (dryRun && actions.some((a) => ['batch-transform', 'add-commercial-entry', 'drop-orphan-key', 'run-script', 'add-show', 'retire-show', 'retitle-show'].includes(a.type))) {
+    console.log('warning: closing-watch preview only includes data-edit actions; other actions may also change its inputs');
+  }
 
   const plans = buildPlans(id, summary, actions, { risk: get('risk') || 'low' });
   const files = plans.map((p) => path.join(PLAN_DIR, `${p.name}.json`));
