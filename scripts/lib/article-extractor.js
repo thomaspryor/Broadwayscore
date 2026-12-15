@@ -61,6 +61,11 @@ function stripHtml(s) {
  * paragraph boundary from the line-based furniture cleaner and the trailer
  * checks. Paragraph breaks only; the text inside each block is stripHtml's.
  */
+// BRO-9307: strip whole <img> tags BEFORE paragraph splitting. A Jetpack data-image-description holds "<p>..</p>", and
+// splitting on that inner </p> cut the tag in two so stripHtml could no longer see it (srcset/data-* text leaked).
+// Tokenised (a quote opens a value only after "="), values capped, so unclosed tags cannot rescan the page.
+const KEEP_PARAGRAPHS_IMG_RE = /<img\b(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]{0,3000}"|'[^']{0,3000}'|[^\s"'>]+))?){0,60}\s*\/?>/gi;
+
 function stripHtmlKeepParagraphs(s) {
   // Kill switch (PAGE_FURNITURE_DISABLED / TRAILER_FIXES_DISABLED): the
   // pre-Stage-5 single-line stripHtml.
@@ -68,6 +73,7 @@ function stripHtmlKeepParagraphs(s) {
   const marked = String(s || '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
+    .replace(KEEP_PARAGRAPHS_IMG_RE, ' ')
     .replace(/<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>\s*<br\s*\/?>/gi, '\u0000');
   return marked.split('\u0000').map(stripHtml).filter(Boolean).join('\n\n');
 }
