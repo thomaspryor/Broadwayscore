@@ -453,6 +453,37 @@
     "queuedAt": "2026-12-15T20:46:40.855Z"
   },
   {
+    "conditionKey": "land:land/job/linear-BRO-9421-mxp4hch3",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-9421-mxp4hch3",
+    "description": "land.yml did not land land/job/linear-BRO-9421-mxp4hch3: the rebase gate went red at e4559250a1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-9421-mxp4hch3 @ e4559250a1 (origin/land/job/linear-BRO-9421-mxp4hch3) → origin/main @ 215d94bd7c REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 060505e6fe: Rebasing (1/1) error: could not apply e4559250a14... BRO-9421: star-band detector alert is an info receipt when --apply auto-repairs (stops recurring BSC Daily cards) hint: Resolve all conflicts m Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49638333416",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-9421-mxp4hch3"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "e4559250a1468bb82c7e9954b873df6b5d5875fa"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49638333416"
+      }
+    ],
+    "queuedAt": "2026-12-15T21:29:41.001Z"
+  },
+  {
     "conditionKey": "watchdog-park:linear:BRO-8244",
     "title": "Watchdog parked #linear:BRO-8244 — redispatch never produced a launch",
     "description": "Watchdog: card \"Root cause: \"Cron stale + consecutive days: Replay Push Rescue\" keeps coming back (3 cards in 30 days)\" was claimed for redispatch at 2026-12-15T20:29:36.576Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8244), then re-arm with node scripts/linear-next.js --id BRO-8244 --force once fixed.",
