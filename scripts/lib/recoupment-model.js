@@ -616,6 +616,99 @@ function getPreviewGrossMultiplier(previewWeek) {
 }
 
 /**
+ * Gross-multiple anchor (BRO-9398). How many times its capitalization a show
+ * has grossed, against how many weeks it took, is a better guide to how much
+ * it has paid back than the weekly running cost the simulation charges: that
+ * cost is a guess or a secondhand figure, and the recoupment % moves about 3
+ * points per 1% of cost on a show grossing close to it (Buena Vista Social
+ * Club: $700K analyst cost read 42% the month it recouped; $560K reads 100%).
+ *
+ * Fitted on the 72 reported recoupments in the timing backtest: at the week a
+ * show recouped, its cumulative gross / capitalization was about
+ * exp(a) * weeks^b (musicals a -0.514 b 0.526: 4.8x at 52 weeks; plays a
+ * -0.189 b 0.496: 2.8x at 12 weeks), with half the spread of the simulation's
+ * error (sd of log 0.23 / 0.19 against 0.68 / 0.66).
+ *
+ * Each scenario becomes (1 - w) x simulation + w x multiple, w = 0.6 from week
+ * 12 (ramped from 0 at week 4: a run's first weeks carry preview and opening
+ * costs the multiple does not see). The multiple keeps 40% of the simulation
+ * so a show with a heavy weekly cost (Death Becomes Her, Cabaret 2024) still
+ * reads low. Running shows only: on the 8 closed shows with a reported partial
+ * loss the blend read the expensive flops far too high (Death Becomes Her 17 ->
+ * 38 of a reported 0, The Great Comet 30 -> 60 of 10-20; displayed error 5.8 ->
+ * 12.4), so a closed show's loss size stays on the simulation.
+ * Low and high take the multiple at exp(-/+0.35), sized so about 80%
+ * of the recoupment weeks fall inside the range (the old range held 38 of 72).
+ * Weight and band were chosen by five-fold cross-validation by show (out of
+ * sample: mean distance from 100% at the recoupment week 36.4 -> 22.8). With
+ * these constants, over the 72 recoupment weeks: mean distance 36.4 -> 24.5
+ * points (median 24.1 -> 15.7), within 15 points 21 -> 35, range holds 100%
+ * 38 -> 55; central >= 100 on a failed or not-yet-recouped checkpoint 8 -> 5
+ * of 112; closed shows unchanged. Official runs:
+ * backtest-recoupment-ground-truth.js --timing (MAE 13.1 -> 6.6, no group
+ * worse) and the default reported-truth run (unchanged, 0 new false recouped).
+ */
+const GROSS_MULTIPLE = {
+  musical: { a: -0.514, b: 0.526 },
+  play: { a: -0.189, b: 0.496 },
+  weight: 0.6,
+  rampFrom: 4,
+  rampTo: 12,
+  band: 0.35,
+};
+function grossMultipleWeight(weeks) {
+  const { weight, rampFrom, rampTo } = GROSS_MULTIPLE;
+  return weight * Math.min(1, Math.max(0, (weeks - rampFrom) / (rampTo - rampFrom)));
+}
+/**
+ * @param {object} results - the three scenarios, changed in place
+ * @param {Array<{gross:number}>} schedule - played weeks of this production
+ * @param {number} cap - capitalization (net of any SVOG netted off it)
+ * @param {string} category - classifyShow category
+ * @param {{ excludedCreditPct?: number, capForPct?: number }} [o]
+ *   excludedCreditPct: a NY tax credit the run leaves out (the "returned so far"
+ *   basis), taken off the multiple too; capForPct: the simulation's
+ *   denominator, so cumulativeProfit stays pct x capForPct (model-return-v2
+ *   rebuilds the % from it). The simulation's own figures stay as
+ *   simulatedPct / simulatedProfit.
+ */
+function anchorToGrossMultiple(results, schedule, cap, category, o = {}) {
+  const weeks = Math.min(schedule.length, 520); // the simulation's own cap
+  const weight = grossMultipleWeight(weeks);
+  if (!(weight > 0) || !(cap > 0)) return null;
+  const fit = /^musical/.test(category) ? GROSS_MULTIPLE.musical : GROSS_MULTIPLE.play;
+  const multiple = schedule.slice(0, weeks).reduce((sum, w) => sum + (w.gross || 0), 0) / cap;
+  const raw = 100 * multiple / Math.exp(fit.a + fit.b * Math.log(weeks));
+  const band = Math.exp(GROSS_MULTIPLE.band);
+  // The credit comes off after the band, so the range keeps its order.
+  const excluded = o.excludedCreditPct || 0;
+  const pct = raw - excluded;
+  const at = { optimistic: raw * band - excluded, central: pct, pessimistic: raw / band - excluded };
+  for (const [name, scenario] of Object.entries(results)) {
+    if (!at[name] && at[name] !== 0) continue;
+    const v = (1 - weight) * scenario.recoupmentPct + weight * at[name];
+    scenario.simulatedPct = scenario.recoupmentPct;
+    scenario.recoupmentPct = Math.round(v * 10) / 10;
+    scenario.recouped = v >= 100;
+    if (!scenario.recouped) scenario.recoupWeek = null;
+    if (o.capForPct > 0) {
+      scenario.simulatedProfit = scenario.cumulativeProfit;
+      scenario.cumulativeProfit = Math.round(v / 100 * o.capForPct);
+    }
+  }
+  return { weight, multiple, pct, weeks };
+}
+
+/** Schedule rows of this production: dated rows from before its previews (an earlier production sharing the grosses key) are left out. */
+function ownProductionWeeks(schedule, show) {
+  // Two weeks' slack before previews; ten before opening when the previews date is unknown.
+  const start = show.previewsStartDate ? Date.parse(show.previewsStartDate) - 14 * 86400000 : Date.parse(show.openingDate || '') - 70 * 86400000;
+  if (!Number.isFinite(start)) return schedule;
+  const from = new Date(start).toISOString().slice(0, 10);
+  return schedule.filter((w) => !w.date || w.date >= from);
+}
+
+/**
  * Calculate recoupment for a single show.
  *
  * @param {object} show - Show data from shows.json
@@ -705,7 +798,10 @@ const PLAY_LIVE_OPTS = Object.freeze({ impliedCost: true, eraIndex: true, costSp
 // at 100% 26 weeks before its announcement. Producers hold an operating
 // reserve out of profits before they distribute, on top of what the raise
 // budgeted, and a closed show's % already leaves the reserve out (capForPct).
-const ALL_LIVE_OPTS = Object.freeze({ previewsFromWeekly: true, costBasis: true });
+// grossMultiple (BRO-9398): each scenario blended with the gross multiple
+// (anchorToGrossMultiple). Timing MAE at recoupment 20 -> 9.5, inside 31 -> 42
+// of 72, no group worse; reported truth unchanged, 0 new false recouped.
+const ALL_LIVE_OPTS = Object.freeze({ previewsFromWeekly: true, costBasis: true, grossMultiple: true });
 function withMusicalDefaults(show, opts) {
   const category = classifyShow(show);
   const live = { ...ALL_LIVE_OPTS, ...(/^musical/.test(category) ? MUSICAL_LIVE_OPTS : /^play/.test(category) ? PLAY_LIVE_OPTS : {}) };
@@ -810,7 +906,8 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   // reserve and tax-credit estimate follow it (they are weeks of the real
   // nut), and costSplit is skipped so the share is not taken off twice.
   const basisNut = typedBasisNut(opts, commercial, category, weeklyUncut);
-  const weeklyNut = basisNut ? basisNut.nut : commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals });
+  const nutScale = opts.nutScale > 0 ? opts.nutScale : 1; // analysis hook (BRO-9398): scales every week's cost
+  const weeklyNut = nutScale * (basisNut ? basisNut.nut : commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals }));
   // opts.costSourcedOnly (shadow, BRO-5073): a weekly cost with no cited
   // source counts as 'unsourced', and only a cited cost lifts quality (a
   // methodology label with no cost behind it does not).
@@ -952,7 +1049,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   // A record with no cost figure at all keeps the live nut (flat era
   // deflator): a category estimate is never carried back by the index.
   const datedCosts = opts.datedCosts && datedCostsApply(show, commercial, warnings);
-  const nutByWeek = datedCosts ? datedWeeklyNuts(show, commercial, category, weeklySchedule, weeklyUncut) : null;
+  const nutByWeek = datedCosts ? datedWeeklyNuts(show, commercial, category, weeklySchedule, weeklyUncut)?.map((n) => n * nutScale) ?? null : null;
   if (datedCosts && !nutByWeek) {
     return { error: 'No dated cost for the run', warnings: ['No dated cost for the run'] };
   }
@@ -1030,6 +1127,20 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
     };
   }
 
+  // BRO-9398: running shows only, on PLAYED weeks of this production (the fit's
+  // basis: timing replays run as of a date). A live run's schedule also holds
+  // weeks to the announced closing date, filled at the average gross.
+  let anchored = null;
+  if (opts.grossMultiple && !isClosed && !(show.status === 'closed' && !asOf)) {
+    const played = runWindow(show, { now, playedOnly: true });
+    const playedSchedule = played.totalRunWeeks < totalRunWeeks
+      ? buildWeeklySchedule(show, grossesAllTime, grossesWeekly, played.previewWeeks, played.totalRunWeeks, [], opts)
+      : weeklySchedule;
+    anchored = anchorToGrossMultiple(results, ownProductionWeeks(playedSchedule, show), capitalization - svogGrant, category,
+      { excludedCreditPct: taxCreditExcluded ? 100 * taxCreditExcluded / (capitalization - svogGrant) : 0, capForPct });
+  }
+  if (anchored) warnings.push(`Blended ${Math.round(anchored.weight * 100)}% with the gross multiple: grossed ${anchored.multiple.toFixed(1)}x capitalization in ${anchored.weeks} played weeks (${Math.round(anchored.pct)}% on that measure alone)`);
+
   constrainNonRecoupment(results, commercial, warnings, opts);
 
   // --- Weekly breakeven ---
@@ -1076,6 +1187,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
     baseVariableRate: Math.round(baseVarRate * 1000) / 1000,
     previewWeeks,
     totalRunWeeks: weeklySchedule.length,
+    scheduleGross: Math.round(weeklySchedule.reduce((sum, w) => sum + (w.gross || 0), 0)),
 
     // Three scenarios
     optimistic: results.optimistic,
@@ -1125,8 +1237,9 @@ function impliedCostFor(show, commercial, grossesAllTime, grossesWeekly, opts) {
     category: classifyShow(show),
     citedCost: isCitedReportedWeeklyCost(commercial),
     weeklyDates: Object.keys(grossesWeekly || {}),
+    // The simulation's own cost is what is solved for: no gross-multiple blend (BRO-9398).
     pctAt: (nut, asOf) => {
-      const r = calculateRecoupment(show, withNut(hidden, nut), grossesAllTime, grossesWeekly, { ...opts, impliedCost: false, asOf, taxCreditPre: true, noReserve: true });
+      const r = calculateRecoupment(show, withNut(hidden, nut), grossesAllTime, grossesWeekly, { ...opts, impliedCost: false, grossMultiple: false, asOf, taxCreditPre: true, noReserve: true });
       return r && !r.error ? r.recoupmentPctCentral : null;
     },
   });
@@ -1605,6 +1718,9 @@ module.exports = {
   LONG_RUN_WEEKS,
   MUSICAL_LIVE_OPTS,
   PLAY_LIVE_OPTS,
+  GROSS_MULTIPLE,
+  grossMultipleWeight,
+  anchorToGrossMultiple,
   ALL_LIVE_OPTS,
   calculateRecoupment,
   calculateLifetimeRecoupment,
