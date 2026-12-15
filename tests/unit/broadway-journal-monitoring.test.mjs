@@ -224,3 +224,9 @@ describe('BRO-9400 a new source starts its own verification', () => {
     assert.match(src, /isRejectedSource\(rejectedArchive, f\.show\.slug, f\.url\)/);
   });
 });
+
+describe('BRO-9400 a trusted confirmation is never replaced', () => {
+  it('keeps a row a trusted outlet already confirmed, whatever its source host', () => {
+    assert.strictEqual(health.keepsTrustedPriorClaim({ _recoupedClaim: true, sourceHost: 'broadwaynews.com', verifiedSourceNeedsHuman: 'https://t' }, { gate: 'review' }), true);
+  });
+});

@@ -66,8 +66,9 @@ function pendingDetectedBy(finding) {
   return finding && finding.gate === 'review' ? 'rss-poller-untrusted' : 'rss-poller';
 }
 function keepsTrustedPriorClaim(prior, finding) {
-  if (!finding || finding.gate !== 'review' || !prior || prior._recoupedClaim !== true || !prior.sourceHost) return false;
-  return hostGate(null, prior.sourceHost) === 'auto';
+  if (!finding || finding.gate !== 'review' || !prior || prior._recoupedClaim !== true) return false;
+  if (prior.verifiedSourceNeedsHuman) return true; // a trusted outlet already confirmed this show's claim
+  return !!prior.sourceHost && hostGate(null, prior.sourceHost) === 'auto';
 }
 
 // BRO-9400: when a new article replaces a pending claim's source, the old source's verification state (search

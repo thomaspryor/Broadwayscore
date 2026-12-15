@@ -230,10 +230,10 @@ describe('BRO-9400 claims at the verify cap are settled, not held', () => {
   it('holds only a trusted-confirmed claim that contradicts a loss designation', () => {
     assert.strictEqual(capAction({ verifyAttempts: 2, verifiedSourceNeedsHuman: 'https://x' }), 'hold');
   });
-  it('a claim under the cap waits for the reconciler; at the cap or trusted-confirmed it does not', () => {
+  it("every recouped claim is the reconciler's to settle except a trusted-confirmed one against a loss label", () => {
     assert.strictEqual(awaitsReconciler({ verifyAttempts: 0 }), true);
     assert.strictEqual(awaitsReconciler({}), true);
-    assert.strictEqual(awaitsReconciler({ verifyAttempts: MAX_VERIFY_ATTEMPTS }), false);
+    assert.strictEqual(awaitsReconciler({ verifyAttempts: MAX_VERIFY_ATTEMPTS }), true);
     assert.strictEqual(awaitsReconciler({ verifyAttempts: 0, verifiedSourceNeedsHuman: 'https://x' }), false);
     assert.strictEqual(awaitsReconciler(null), false);
   });

@@ -124,8 +124,9 @@ function capAction(entry, now = Date.now()) {
 // it pending without stamping it "a person must confirm" (autoApplyBlocked), because the reconciler settles it:
 // applied when a trusted outlet confirms, archived as unverified after MAX_VERIFY_ATTEMPTS.
 function awaitsReconciler(entry, maxAttempts = MAX_VERIFY_ATTEMPTS) {
+  // Under the cap it searches; at the cap it waits for the party vote or archives the claim. Only 'hold' is left.
   if (!entry || entry.verifiedSourceNeedsHuman) return false;
-  return shouldAttemptVerification(entry, maxAttempts) || capAction(entry) === 'wait';
+  return shouldAttemptVerification(entry, maxAttempts) || capAction(entry) !== 'hold';
 }
 
 module.exports = {

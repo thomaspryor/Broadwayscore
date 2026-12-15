@@ -435,7 +435,7 @@ async function main() {
       };
       written++;
     }
-    writePending(pending);
+    if (written > 0) writePending(pending);
     log(`\nWrote ${written} entries to ${path.relative(process.cwd(), PENDING_PATH)}`);
   }
 
