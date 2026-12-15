@@ -15,6 +15,7 @@
  *   --offset=N           Skip first N undated reviews (for batching)
  *   --domains=high-yield Only process reviews from high-yield domains (>70% date rate)
  *   --domains=a.com,b.com  Only process specific domains
+ *   --opened-year=2026   Only shows whose openingDate is in these years (comma list), BRO-9312
  *   --prioritize         Sort high-yield domains first (even without --domains filter)
  *   --free-only          Only use free sources (cookies + Archive.org), no paid scrapers
  *   --retry-failed       Re-try reviews that previously failed (ignores dateBackfillAttempted marker)
@@ -41,6 +42,7 @@ const { fetchPage, verifyFetchedUrl } = require('./lib/scraper');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { runPublishDateBackfillTriage } = require('./lib/publish-date-backfill-triage');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { parseOpenedYears, showOpenedIn } = require('./lib/backfill-opened-year');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -59,6 +61,9 @@ const domainMode = args.find(a => a.startsWith('--domains='))?.split('=')[1]; //
 const prioritize = args.includes('--prioritize'); // sort by high-yield domains first
 const freeOnly = args.includes('--free-only'); // skip paid scrapers (Archive.org + direct fetch only)
 const retryFailed = args.includes('--retry-failed'); // re-try reviews that previously failed backfill
+const openedYearArg = args.find(a => a.startsWith('--opened-year='))?.split('=')[1]; // BRO-9312: only shows opened in these years
+const openedYears = parseOpenedYears(openedYearArg);
+if (openedYearArg && !openedYears) { console.error('ERROR: --opened-year takes 4-digit years, e.g. 2026 or 2025,2026'); process.exit(1); }
 const recheckDates = args.includes('--recheck-dates'); // BRO-5674: re-read early non-page dates
 const { needsOpeningWindowDateRecheck, isDateRecheckCandidate, resolvePageDateReplacement } = require('./lib/publish-date-provenance');
 
@@ -207,12 +212,12 @@ async function main() {
   const shows = listShowDirs(baseDir);
 
   let showById = new Map();
-  if (recheckDates) {
+  if (recheckDates || openedYears) {
     try {
       const sj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
       showById = new Map((sj.shows || sj).map(s => [s.id, s]));
     } catch (e) {
-      console.error('ERROR: --recheck-dates needs data/shows.json');
+      console.error('ERROR: --recheck-dates / --opened-year need data/shows.json');
       process.exit(1);
     }
   }
@@ -222,6 +227,7 @@ async function main() {
   let skippedAttempted = 0;
   for (const show of shows) {
     if (showFilter && show !== showFilter) continue;
+    if (openedYears && !showOpenedIn(showById.get(show), openedYears)) continue;
     const dir = path.join(baseDir, show);
     const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
     for (const file of files) {
@@ -374,8 +380,9 @@ async function main() {
         console.log(freeOnly ? '  ✗ No free source available' : '  ✗ All sources failed');
         failed++;
         // BRO-5769: without a marker the scheduled free-only sweep re-picks the same unreachable files every
-        // week and starves the rest. Recheck mode only; --retry-failed retries them (e.g. with paid scrapers).
-        if (recheckDates && !dryRun) markAttempted(filePath, freeOnly ? 'no-free-source' : 'all-sources-failed');
+        // week and starves the rest. BRO-9312: undated mode marks too, or the daily 30-review sweep re-picks the
+        // same unreachable files forever. --retry-failed retries them (e.g. with paid scrapers).
+        if (!dryRun) markAttempted(filePath, freeOnly ? 'no-free-source' : 'all-sources-failed');
         continue;
       }
 

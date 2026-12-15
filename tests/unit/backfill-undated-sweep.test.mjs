@@ -1,0 +1,48 @@
+// BRO-9312: new reviews kept arriving with no publishDate because the daily backfill only rechecked dates
+// already set. Guard: the scheduled run must also sweep undated reviews of recent shows, and the
+// --opened-year filter must pick shows by opening year.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { parseOpenedYears, showOpenedIn } = require('../../scripts/lib/backfill-opened-year.js');
+
+test('parseOpenedYears accepts years and rejects junk', () => {
+  assert.deepEqual([...parseOpenedYears('2026')], ['2026']);
+  assert.deepEqual([...parseOpenedYears('2025, 2026')], ['2025', '2026']);
+  assert.equal(parseOpenedYears(''), null);
+  assert.equal(parseOpenedYears('26'), null);
+  assert.equal(parseOpenedYears('2026,abc'), null);
+});
+
+test('showOpenedIn matches by openingDate year', () => {
+  const years = parseOpenedYears('2026');
+  assert.equal(showOpenedIn({ openingDate: '2026-03-25' }, years), true);
+  assert.equal(showOpenedIn({ openingDate: '2025-12-01' }, years), false);
+  assert.equal(showOpenedIn({}, years), false);
+  assert.equal(showOpenedIn(undefined, years), false);
+  assert.equal(showOpenedIn({ openingDate: '2019-01-01' }, null), true);
+});
+
+test('the scheduled backfill sweeps undated reviews of recent shows (free only)', () => {
+  const wf = readFileSync('.github/workflows/backfill-review-dates.yml', 'utf8');
+  const m = wf.match(/- name: Date undated reviews on recent shows \(schedule\)[\s\S]*?(?=\n      - name:|\n      # )/);
+  assert.ok(m, 'undated sweep step missing from backfill-review-dates.yml');
+  assert.match(m[0], /github\.event_name == 'schedule'/);
+  assert.match(m[0], /backfill-review-dates\.js[^\n]*--free-only[^\n]*--opened-year=/);
+  assert.doesNotMatch(m[0], /--recheck-dates/);
+});
+
+test('undated mode marks unreachable files so the sweep moves on', () => {
+  const src = readFileSync('scripts/backfill-review-dates.js', 'utf8');
+  assert.match(src, /if \(!dryRun\) markAttempted\(filePath, freeOnly \? 'no-free-source'/);
+  assert.doesNotMatch(src, /recheckDates && !dryRun\) markAttempted/);
+});
+
+test('the sweep step carries cookie secrets but no paid scraper keys', () => {
+  const wf = readFileSync('.github/workflows/backfill-review-dates.yml', 'utf8');
+  const m = wf.match(/- name: Date undated reviews on recent shows \(schedule\)[\s\S]*?(?=\n      - name:|\n      # )/);
+  assert.match(m[0], /COOKIES_BUNDLE_1:/);
+  assert.doesNotMatch(m[0], /SCRAPINGBEE|SCRAPINGDOG|BRIGHTDATA/);
+});
