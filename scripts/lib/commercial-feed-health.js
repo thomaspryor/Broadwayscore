@@ -59,7 +59,20 @@ function alertLanded(res) {
   return !!res && res.dispatchOk !== false && !res.dispatchError;
 }
 
+// BRO-9400: untrusted-host claims (gate 'review') are written to pending, marked by detectedBy, for the
+// recoupment reconciler to corroborate against trusted outlets. They never replace a pending claim that a
+// trusted host made.
+function pendingDetectedBy(finding) {
+  return finding && finding.gate === 'review' ? 'rss-poller-untrusted' : 'rss-poller';
+}
+function keepsTrustedPriorClaim(prior, finding) {
+  if (!finding || finding.gate !== 'review' || !prior || prior._recoupedClaim !== true || !prior.sourceHost) return false;
+  return hostGate(null, prior.sourceHost) === 'auto';
+}
+
 module.exports = {
+  pendingDetectedBy,
+  keepsTrustedPriorClaim,
   alertLanded,
   DEAD_FEED_ERROR_THRESHOLD,
   shouldAlertDeadFeed,

@@ -62,6 +62,7 @@ const {
   MAX_VERIFY_ATTEMPTS,
   isStaleDuplicate,
   shouldAttemptVerification,
+  capAction,
   isConfirmingVerdict,
   buildVerifiedOverlay,
 } = require('./lib/recoupment-reconcile-gate');
@@ -88,6 +89,8 @@ function dataPath(filename, { writable = false } = {}) {
 const SHOWS_PATH = dataPath('shows.json');
 const COMMERCIAL_PATH = dataPath('commercial.json', { writable: true });
 const PENDING_PATH = dataPath('commercial-pending-review.json', { writable: true });
+const ARCHIVE_PATH = dataPath('commercial-pending-archive.json', { writable: true });
+const { recordRejection } = require('./lib/commercial-claim-triage');
 const CALIBRATION_PATH = dataPath('recoupment-calibration-anchors.json', { writable: true });
 // dataPath('commercial.json', {writable:true}) always resolves to the local
 // (worktree/CI-checked-out) path, never the main-repo fallback — bind the
@@ -221,6 +224,9 @@ async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
 
 async function main() {
   const pending = loadJSON(PENDING_PATH, { shows: {} });
+  const archive = loadJSON(ARCHIVE_PATH, { shows: {} });
+  archive.shows = archive.shows || {};
+  let archivedUnverified = 0;
   // loadCommercial() throws on a missing file (unlike loadJSON's silent
   // fallback) — guard with existsSync so a worktree without the gitignored
   // core-data file still degrades to an empty {shows:{}} like before.
@@ -305,6 +311,32 @@ async function main() {
       }
 
       if (!shouldAttemptVerification(entry)) {
+        // BRO-9400: owner rule, nothing waits for a person. A claim no trusted outlet confirmed after
+        // MAX_VERIFY_ATTEMPTS searches is settled as unverified: archived (never published), its source URL
+        // remembered so the same claim is not re-filed. A later trusted article is a new URL and re-enters
+        // through the poller. A trusted-verified claim that contradicts a loss designation (verifiedSourceNeedsHuman)
+        // is not unverified and is left as before.
+        if (capAction(entry) === 'archive') {
+          log(`  🗄️  verifyAttempts=${entry.verifyAttempts || 0}: no trusted outlet confirmed it; archived as unverified.`);
+          archivedUnverified++;
+          if (!DRY_RUN) {
+            recordRejection(archive, {
+              slug, pendingKey: key, entry, now: new Date().toISOString(),
+              detail: `unverified: no trusted outlet (${[...TRUSTED_RECOUPMENT_HOSTS].slice(0, 4).join(', ')}, ...) confirmed it after ${entry.verifyAttempts || MAX_VERIFY_ATTEMPTS} searches (BRO-9400)`,
+            });
+            if (gate.requiresHumanReview(entry) || gate.isReviewHold(entry)) {
+              pending.shows[key] = { ...gate.withoutRecoupmentClaim(entry), claimStripped: { at: new Date().toISOString(), reason: 'unverified recoupment claim archived (BRO-9400)' } };
+            } else {
+              delete pending.shows[key];
+            }
+          }
+          continue;
+        }
+        if (capAction(entry) === 'wait') {
+          log(`  ⏳ verifyAttempts=${entry.verifyAttempts || 0}: no trusted outlet yet; waiting for the party-page vote on its cited page.`);
+          stillUnverifiable++;
+          continue;
+        }
         log(`  🛑 verifyAttempts=${entry.verifyAttempts || 0} — at cap (${MAX_VERIFY_ATTEMPTS}), leaving for human review.`);
         stillUnverifiable++;
         continue;
@@ -403,6 +435,7 @@ async function main() {
   log(`Verified + applied:         ${verifiedApplied}${verifiedSlugs.length ? ' (' + verifiedSlugs.join(', ') + ')' : ''}`);
   log(`Still unverifiable:         ${stillUnverifiable}`);
   log(`Skipped (error):            ${skippedError}`);
+  log(`Archived as unverified:     ${archivedUnverified}`);
   log(`SERP verify calls used:     ${verifyCallsUsed}/${MAX_VERIFY_CALLS}`);
 
   if (DRY_RUN) {
@@ -416,8 +449,10 @@ async function main() {
   // the applied claim) rather than the reverse order, where a kill drops the
   // claim from the queue without ever having applied it (ship-check finding).
   if (verifiedApplied > 0) saveCommercial(commercial);
-  if (closedStale > 0 || verifiedApplied > 0 || stillUnverifiable > 0) {
+  if (closedStale > 0 || verifiedApplied > 0 || stillUnverifiable > 0 || archivedUnverified > 0) {
     pending.lastUpdated = new Date().toISOString();
+    // Archive before pending: a kill between the two leaves the row pending (re-archived next run), never lost.
+    if (archivedUnverified > 0) { archive.lastUpdated = pending.lastUpdated; writeJSON(ARCHIVE_PATH, archive); }
     writeJSON(PENDING_PATH, pending);
   }
 

@@ -78,6 +78,7 @@ const AUTO_APPLY_CLAIMS_FROM = flags['auto-apply-claims-from']
 
 const { carriedClearedGuard } = require('./lib/cleared-field-guard');
 const gate = require('./lib/commercial-apply-gate');
+const { awaitsReconciler } = require('./lib/recoupment-reconcile-gate');
 const { sanitizeForPublicRecord, commercialRecordErrors } = require('./lib/commercial-record-checks');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { createRunBudget } = require('./lib/run-budget');
@@ -307,6 +308,15 @@ async function main() {
     // key the claim is written to, not scopeShow (resolveScopeShow trusts
     // entry.slug and strips -YYYY, so it can name a different production).
     const claimAutoApplyable = hasRecoupedClaim(row) && isAutoApplyableClaim(row, keyShow);
+    if (hasRecoupedClaim(row) && !SINGLE_SHOW && !claimAutoApplyable && awaitsReconciler(entry)) {
+      // BRO-9400: the recoupment reconciler searches the trusted outlets for this claim and applies or archives it.
+      console.log(`  ⏳ "${showId}" — recouped claim not yet confirmed by a trusted outlet; left for the recoupment reconciler`);
+      if (VERIFIED_ONLY && !DRY_RUN && pending.shows[showId] && pending.shows[showId].autoApplyBlocked === 'recoupment claim: a person must confirm it against the cited source') {
+        delete pending.shows[showId].autoApplyBlocked; delete pending.shows[showId].autoApplyBlockedAt; pendingDirty = true;
+      }
+      skipped++;
+      continue;
+    }
     if (hasRecoupedClaim(row) && !SINGLE_SHOW && !claimAutoApplyable) {
       console.log(`  🛡️  "${showId}" — has recouped claim, requires manual review (${RELEASE_HELD ? 'settle it on the review page' : `use --show=${showId}`})`);
       noteBlocked(showId, 'recoupment claim: a person must confirm it against the cited source');

@@ -43,7 +43,7 @@ const { fetchPage, cleanup } = require('./lib/scraper');
 const { classifyArticle } = require('./lib/recoupment-classify');
 const { guardRejectionWarning } = require('./lib/recoupment-production-guard');
 const { pickRecoupmentCandidates, RSS_SCOPE } = require('./lib/recoupment-scan-scope');
-const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, untrustedClaimAlertOpts, alertLanded } = require('./lib/commercial-feed-health');
+const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, pendingDetectedBy, keepsTrustedPriorClaim } = require('./lib/commercial-feed-health');
 const { runMain } = require('./lib/run-main');
 const { carryHumanReviewHold, claimRecoupedDate } = require('./lib/commercial-apply-gate');
 const { moneyTopicsIn, showsNamedInText, classifyMoneyArticle, buildMoneyPendingRow } = require('./lib/money-news');
@@ -378,11 +378,14 @@ async function main() {
       console.log(`::warning::RSS poller burned ${n} LLM calls on feed "${outletId}" (threshold ${PER_FEED_LLM_WARN_THRESHOLD}). Likely a title collision with a film/TV franchise — audit recent classifications.`);
     }
   }
-  // Untrusted-host claims (Broadway Journal) never touch pending/commercial data:
-  // they go to a human via one aggregate alert (BRO-6167).
-  const reviewFindings = allFindings.filter(f => f.gate === 'review');
-  const pendingFindings = allFindings.filter(f => f.gate !== 'review');
-  log(`Promotable findings: ${pendingFindings.length} (+${reviewFindings.length} for human review) | money claims: ${allMoney.length}`);
+  // Untrusted-host claims (Broadway Journal, Broadway News) used to go to a human via one aggregate alert
+  // (BRO-6167). BRO-9400 (owner rule: nothing waits for a person): they are written to pending like any claim,
+  // marked with their untrusted host. The auto-apply gate never publishes them on their own (the host is not
+  // trusted); reconcile-recoupment-claims.js searches the trusted outlets and applies the claim when one
+  // confirms it, or archives it as unverified after its attempts.
+  const pendingFindings = allFindings;
+  const untrustedCount = allFindings.filter(f => f.gate === 'review').length;
+  log(`Promotable findings: ${pendingFindings.length} (${untrustedCount} from untrusted hosts, left for the reconciler to corroborate) | money claims: ${allMoney.length}`);
   for (const f of allMoney) log(`  💰 ${f.show.slug}: ${f.row.moneyClaims.map(c => `${c.field}=${c.value}`).join(', ')} (${f.host}) ${f.url}`);
   for (const f of allFindings) {
     log(`  ✅ ${f.show.slug}: ${claimRecoupedDate(f.verdict, f.rssItem && f.rssItem.pubDate) || 'date?'} (${f.host})`);
@@ -394,23 +397,7 @@ async function main() {
     return;
   }
 
-  // A review finding exists only as this alert. If it cannot be delivered, hold
-  // the feed's lastSeenGuid so the next poll sees the item again.
-  const heldFeeds = new Set();
-  if (reviewFindings.length > 0) {
-    const { routeAlert } = require('./lib/owner-alert-router');
-    let landed = false;
-    try {
-      const res = await routeAlert(untrustedClaimAlertOpts(reviewFindings));
-      landed = alertLanded(res);
-    } catch (e) { log(`  ⚠️  untrusted-claim alert failed: ${e.message}`); }
-    if (!landed) {
-      for (const [outletId, r] of Object.entries(feedResults)) {
-        if (r && (r.findings || []).some(f => f.gate === 'review')) heldFeeds.add(outletId);
-      }
-      log(`  ⚠️  holding lastSeenGuid for: ${[...heldFeeds].join(', ')}`);
-    }
-  }
+  const heldFeeds = new Set(); // feeds whose lastSeenGuid must not advance (none since BRO-9400)
 
   // Write pending FIRST; bump state lastSeenGuid only on success (transactional).
   if (pendingFindings.length > 0) {
@@ -421,6 +408,8 @@ async function main() {
     // normalize to real null so downstream apply/validate never see a bad date.
     let written = 0;
     for (const f of pendingFindings) {
+      // An untrusted-host claim never overwrites a pending claim from a trusted host (BRO-9400).
+      if (keepsTrustedPriorClaim(pending.shows[f.show.slug], f)) continue;
       pending.shows[f.show.slug] = {
         ...(pending.shows[f.show.slug] || {}),
         recouped: true,
@@ -431,7 +420,7 @@ async function main() {
         confidence: f.verdict.confidence,
         evidence: f.verdict.evidence || null,
         sourceHost: f.host,
-        detectedBy: 'rss-poller',
+        detectedBy: pendingDetectedBy(f),
         detectedAt: now,
         researchedAt: now,
         promoteRecommended: true,

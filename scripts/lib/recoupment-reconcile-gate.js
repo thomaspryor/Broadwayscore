@@ -101,8 +101,31 @@ function buildVerifiedOverlay(entry, verdict, articleUrl, host) {
   };
 }
 
+// BRO-9400 (owner rule: nothing waits for a person). What the reconciler does with a claim that reached the
+// verify cap: 'archive' when no trusted outlet confirmed it (settled as unverified, never published), 'hold'
+// only when a trusted outlet DID confirm it but it contradicts a loss designation (verifiedSourceNeedsHuman).
+// 'wait' while the daily party-page vote (verify-pending-recoupment-claims.js) has not yet read the row's cited page,
+// or its last vote lost a model and is due a re-vote: that vote can still confirm the claim.
+function capAction(entry) {
+  if (!entry) return 'archive';
+  if (entry.verifiedSourceNeedsHuman) return 'hold';
+  const { needsClaimVerification } = require('./pending-claim-verify');
+  if (needsClaimVerification(entry) && (!entry.partyCheck || Number.isFinite(entry.partyCheck.retryDays))) return 'wait';
+  return 'archive';
+}
+
+// BRO-9400: a recouped claim the reconciler will still search the trusted outlets for. The daily apply pass leaves
+// it pending without stamping it "a person must confirm" (autoApplyBlocked), because the reconciler settles it:
+// applied when a trusted outlet confirms, archived as unverified after MAX_VERIFY_ATTEMPTS.
+function awaitsReconciler(entry, maxAttempts = MAX_VERIFY_ATTEMPTS) {
+  if (!entry || entry.verifiedSourceNeedsHuman) return false;
+  return shouldAttemptVerification(entry, maxAttempts) || capAction(entry) === 'wait';
+}
+
 module.exports = {
   MAX_VERIFY_ATTEMPTS,
+  capAction,
+  awaitsReconciler,
   normalizeRecoupedDate,
   isStaleDuplicate,
   shouldAttemptVerification,
