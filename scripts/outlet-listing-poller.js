@@ -166,9 +166,19 @@ const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.u
 // Sitemaps list every article, so only slugs that say "review" are taken from them (the topic page is reviews-only and stays unfiltered).
 const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
+// BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
+const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
+const GUARDIAN_EXTRA_FEEDS = [
+  'https://www.theguardian.com/stage/theatre/rss',
+  'https://www.theguardian.com/stage/musicals/rss',
+  'https://www.theguardian.com/stage/off-broadway/rss',
+  { url: 'https://www.theguardian.com/us/culture/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER },
+];
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
-  guardian:            { strategy: 'rss', url: 'https://www.theguardian.com/stage/rss' },
+  // BRO-9419: /stage/rss is the UK stage desk; Guardian US reviews (Spring Awakening, 2026-12-14) are in the
+  // section feeds below and /us/culture/rss, never in it. Exported GUARDIAN_EXTRA_FEEDS for the class guard.
+  guardian:            { strategy: 'rss', url: 'https://www.theguardian.com/stage/rss', extraUrls: GUARDIAN_EXTRA_FEEDS },
   'one-minute-critic': { strategy: 'rss', url: 'https://1minutecritic.com/feed' },
   // culturesauce: use .net canonical (registry domain); urlFilter guards against film/TV posts
   culturesauce:        { strategy: 'rss', url: 'https://culturesauce.net/feed', urlFilter: /\/[^/]*-review\b/ },
@@ -1845,7 +1855,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, GUARDIAN_EXTRA_FEEDS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470

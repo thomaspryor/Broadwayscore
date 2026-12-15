@@ -565,6 +565,18 @@ function headlineCapitalizes(headline, word) {
   return new RegExp(`(^|[^A-Za-z])(${esc(cap)}|${esc(w.toUpperCase())})(?![A-Za-z])`).test(h);
 }
 
+// BRO-9419: a title with a possessive creator ("Matthew Bourne's Cinderella") also reads without the 's, as a URL slug
+// writes it ("matthew-bourne-cinderella-..."). Only multi-word results of 3+ words, so a short title never loosens.
+function titleFormsWithoutPossessive(title, norm) {
+  const forms = [norm];
+  const raw = String(title || '');
+  if (/\w['\u2019]s\b/.test(raw)) {
+    const alt = hyphenSpaced(raw.replace(/(\w)['\u2019]s\b/g, '$1').replace(/[_/]+/g, ' '));
+    if (alt && alt !== norm && alt.split(/\s+/).length >= 3) forms.push(alt);
+  }
+  return forms;
+}
+
 function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { nowMs = Date.now(), publishDate = null, rivalIndex = undefined } = {}) {
   if (!headline && !urlSlug) return [];
   if (looksLikeBookReview(headline, urlSlug)) return [];
@@ -621,11 +633,15 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
     // also keep "heat" spaced out of a slug from matching inside "theatre"
     // (BRO-4185's concern).
     const hay = ` ${combined} `;
-    let at = hay.indexOf(` ${norm} `);
     let ok = false;
-    while (at !== -1 && !ok) {
-      ok = !(tokens[0] === 'and' && at > 0);
-      at = hay.indexOf(` ${norm} `, at + 1);
+    // BRO-9419: "<Creator>'s <Title>" is written "Matthew Bourne Cinderella" in a Guardian slug; the possessive-free form counts too.
+    for (const form of titleFormsWithoutPossessive(show.title, norm)) {
+      let at = hay.indexOf(` ${form} `);
+      while (at !== -1 && !ok) {
+        ok = !(tokens[0] === 'and' && at > 0);
+        at = hay.indexOf(` ${form} `, at + 1);
+      }
+      if (ok) break;
     }
     // A one-word title found only in the headline (not the URL) must be written
     // as a title there, capitalized: "this song cycle with heart" is not a
@@ -663,7 +679,7 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
   // own title: "Hamlet at St. Luke's Theatre ... soon" belongs to Hamlet.
   const kept = matches.filter((show) => !venueOnly.has(show)
     || !matches.some((o) => o !== show && !venueOnly.has(o) && sharesVenueForm(o, show)));
-  const longestOnly = dropTitlesInsideLongerMatch(kept, headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined);
+  const longestOnly = dropTitlesInsideLongerMatch(kept, headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined, urlSlug);
   return dropTitlesOwnedByRival(longestOnly, headline, urlSlug, rivalIndex);
 }
 
@@ -685,11 +701,26 @@ function dropTitlesOwnedByRival(shows, headline, urlSlug, rivalIndex) {
 // show), and TSC's "School Girls; Or, ..." did the same (BRO-6921). The shorter
 // show is dropped only when every mention of it sits inside the longer title,
 // so "Girls and Two Girls: a double bill" keeps both.
-function dropTitlesInsideLongerMatch(shows, combined) {
+function dropTitlesInsideLongerMatch(shows, combined, slugText = '') {
   if (shows.length < 2) return shows;
   const norm = (s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '));
   const hay = ` ${combined} `;
+  // BRO-9419: the slug writes "Matthew Bourne's Cinderella" as "matthew-bourne-cinderella", so the plain
+  // "Cinderella" that also matched belongs to it: a title left over once the slug's longer form is cut out is dropped.
+  const slugHay = slugText ? ` ${hyphenSpaced(String(slugText).replace(/[/_.]+/g, ' '))} ` : '';
+  const ownedBySlug = (show) => {
+    if (!slugHay) return false;
+    const n = norm(show);
+    if (!slugHay.includes(` ${n} `)) return false;
+    const owners = shows.filter((o) => o !== show).flatMap((o) => titleFormsWithoutPossessive(o.title, norm(o)).slice(1))
+      .filter((f) => f.length > n.length && ` ${f} `.includes(` ${n} `) && slugHay.includes(` ${f} `));
+    if (!owners.length) return false;
+    let rest = slugHay;
+    for (const f of owners.sort((a, b) => b.length - a.length)) rest = rest.split(` ${f} `).join(' | ');
+    return !rest.includes(` ${n} `);
+  };
   return shows.filter((show) => {
+    if (ownedBySlug(show)) return false;
     const n = norm(show);
     const longer = shows.map(norm).filter((on) => on.length > n.length && ` ${on} `.includes(` ${n} `));
     if (!longer.length || !hay.includes(` ${n} `)) return true;
