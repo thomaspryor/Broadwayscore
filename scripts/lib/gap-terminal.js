@@ -38,15 +38,17 @@ const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
 // BRO-8949: the owner's standing answer for group C (2026-12-03, BRO-8739: "find better sources AND close reviews
 // that can't be found"). The nightly applies it (gap-terminal.js --apply-standing) to reviews that are still group C
 // under tonight's evidence, so closures stop waiting on a per-batch reply (terminal stayed 0 for every night through
-// 12-07). Paywalled (A) and dead-link (B) groups still go to the owner batch. Reversible: gap-terminal.js --clear.
+// 12-07). BRO-9365: on 2026-12-14 the owner answered "A" (write off older-show reviews where every method
+// failed), so the paywalled (A) and dead-link (B) groups are standing too; no owner batch is left to ask.
+// Reversible: gap-terminal.js --clear.
 // Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
 const STANDING_MAX_PER_RUN = 300;
 /** May the standing approval (re)write this review's record? Never after a recorded withdrawal (--clear). Pure. */
 function standingMayWrite(review) { return !(review && review.textUnrecoverableClearReason); }
 
 const STANDING_APPROVAL = Object.freeze({
-  groups: Object.freeze(['NOT_FINDABLE']),
-  approvedBy: 'Owner standing answer 2026-12-03 (BRO-8739): "find better sources AND close reviews that can\'t be found." Applied nightly to group C only (BRO-8949).',
+  groups: Object.freeze(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE']),
+  approvedBy: 'Owner standing answers 2026-12-03 (BRO-8739): "find better sources AND close reviews that can\'t be found." (group C, BRO-8949) and 2026-12-14 (BRO-9365): "A" = stop trying to recover full text for older-show reviews where every method failed (groups A and B).',
 });
 
 /**

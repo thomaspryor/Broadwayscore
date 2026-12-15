@@ -202,6 +202,7 @@ function writeOwnerBatch(groups) {
   const batchJson = path.join(STATE_DIR, `owner-batch-${TODAY}.json`);
   const items = {};
   for (const [g, list] of Object.entries(groups.owner)) {
+    if (GT.STANDING_APPROVAL.groups.includes(g)) continue; // BRO-9365: answered once for all; the nightly closes these, never re-ask
     items[g] = list.map(({ row, evidence }) => ({ reviewKey: row.reviewKey, url: row.url || null, reason: g, evidence }));
   }
   fs.writeFileSync(batchJson, JSON.stringify({ createdAt: new Date().toISOString(), items }, null, 2));

@@ -32,7 +32,7 @@ const PARKED_LABEL = Object.freeze({
   excluded: 'wrong show or production on file',
   adapter_off: 'logged-in browser switched off for this outlet',
   recheck_recent: 'every way tried, kept open (recent show, never written off)',
-  given_up_historic: 'every way tried, waiting for your decision (older show)',
+  given_up_historic: 'every way tried, older show (no longer retried; closed nightly once the evidence rule is met)',
 });
 const REASON = {
   'rejected:not_longer': 'Found a copy, but it was no longer than what we have',

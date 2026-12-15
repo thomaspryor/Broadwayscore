@@ -196,9 +196,19 @@ test('durable across a rebase; a recorded clear is honored (three-way sync)', ()
   assert.equal(guard.isIntentionalClear('textUnrecoverable', local, committed), true);
 });
 
-test('BRO-8949: the standing approval covers group C only, and its records validate', () => {
-  assert.deepEqual([...GT.STANDING_APPROVAL.groups], ['NOT_FINDABLE']);
+test('BRO-8949/BRO-9365: the standing approval covers groups A, B and C, and its records validate', () => {
+  assert.deepEqual([...GT.STANDING_APPROVAL.groups], ['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE']);
+  assert.deepEqual([...GT.STANDING_APPROVAL.groups].sort(), [...GT.OWNER_REASONS].sort(), 'every owner group is standing');
   assert.match(GT.STANDING_APPROVAL.approvedBy, /2026-12-03/);
+  assert.match(GT.STANDING_APPROVAL.approvedBy, /2026-12-14/);
+  for (const reason of ['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE']) {
+    const r = { outletId: 'alive', url: 'https://example.com/r' };
+    r.textUnrecoverable = GT.buildTerminalRecord({ review: r, reason, evidence: ['url dead (http_404)', 'wayback: no capture'], decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy });
+    assert.equal(GT.validateTerminal(r, { recency: 'historic' }).valid, true, reason);
+    assert.equal(GT.validateTerminal(r, { recency: 'recent' }).valid, false, `${reason}: recent shows are never closed`);
+  }
+  const fs = require('fs');
+  assert.match(fs.readFileSync(require.resolve('../gap-terminal.js'), 'utf8'), /STANDING_APPROVAL\.groups\.includes\(g\)\) continue/, 'owner batch never re-asks a standing group');
   const review = { outletId: 'alive', url: null };
   review.textUnrecoverable = GT.buildTerminalRecord({ review, reason: 'NOT_FINDABLE', evidence: ['SERP: no_candidates'], decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy });
   assert.equal(GT.validateTerminal(review, { recency: 'historic' }).valid, true);
