@@ -118,6 +118,13 @@ function holdUncheckedLongRuntimes(shows, onDiskRows, opts = {}) {
       show.runtimeHeld.source = show.runtimeSource;
       if (prevSource === undefined) delete show.runtimeSource; else show.runtimeSource = prevSource;
     }
+    // The model check already dropped this exact value (settle-long-runtimes.js): refuse it again without a new
+    // hold, so a scraper re-writing it daily neither churns shows.json nor re-queues the check.
+    const rc = show.runtimeCheck || (prev && prev.runtimeCheck);
+    if (rc && rc.done && rc.value === value && /^dropped/.test(rc.result || '')) {
+      if (prevHeld && prevHeld.value !== value) show.runtimeHeld = prevHeld; else delete show.runtimeHeld;
+      continue;
+    }
     held.push({ id: show.id, value, kept: show.runtime });
   }
   return held;

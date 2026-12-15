@@ -10,14 +10,15 @@
  * A source never writes its own number (pages for other stagings and broadcasts fooled the models in the dry run).
  * Decisions: scripts/lib/long-runtime-settlement.js. Kill switch: LONG_RUNTIME_SETTLER_DISABLED=true.
  *
- * Usage: node scripts/settle-long-runtimes.js [--apply] [--show=ID] [--limit=10] [--max-usd=1]
+ * Usage: node scripts/settle-long-runtimes.js [--apply] [--show=ID] [--limit=10] [--max-usd=1] [--time-budget-min=N]
+ * Each settled show is saved at once (a step timeout loses nothing done); the least recently tried go first.
  */
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `settle-long-runtimes.js — settle runtimes over 3.5h by model vote (BRO-9400).
 
 Usage:
-  node scripts/settle-long-runtimes.js [--apply] [--show=ID] [--limit=N] [--max-usd=X]
+  node scripts/settle-long-runtimes.js [--apply] [--show=ID] [--limit=N] [--max-usd=X] [--time-budget-min=N]
 
   Without --apply nothing is written (dry run). Needs at least two of ANTHROPIC_API_KEY,
   OPENAI_API_KEY, GEMINI_API_KEY, and a SERP provider for the search.`;
@@ -30,6 +31,7 @@ const APPLY = argv.includes('--apply');
 const ONLY = arg('show', null);
 const LIMIT = Number(arg('limit', 10)) || 10;
 const MAX_USD = Number(arg('max-usd', 1)) || 1;
+const BUDGET_MIN = Number(arg('time-budget-min', 0)) || 0; // 0 = no wall-clock budget
 const MAX_PAGES = 4;
 const PAGE_CHARS = 6000;
 
@@ -46,6 +48,7 @@ async function main() {
   const due = shows
     .map((show) => ({ show, cand: S.candidateOf(show, { isVerifiedRuntime }) }))
     .filter(({ show, cand }) => cand && (!ONLY || show.id === ONLY) && S.isDue(show, cand, now))
+    .sort((a, b) => S.lastTried(a.show).localeCompare(S.lastTried(b.show)))
     .slice(0, LIMIT);
   console.log(`Long runtimes due for a model check: ${due.length}${APPLY ? '' : ' (dry run)'}`);
   if (!due.length) return;
@@ -58,9 +61,12 @@ async function main() {
 
   let changed = 0;
   const at = new Date().toISOString();
+  const deadline = BUDGET_MIN ? Date.now() + BUDGET_MIN * 60_000 : Infinity;
+  const save = () => { if (APPLY) saveShows(data); };
   try {
     for (const { show, cand } of due) {
       if (totalUsd() >= MAX_USD) { console.log(`Spend cap $${MAX_USD} reached; the rest wait for the next run.`); break; }
+      if (Date.now() >= deadline) { console.log(`Time budget ${BUDGET_MIN} min used; the rest wait for the next run.`); break; }
       console.log(`— ${show.id}: ${cand.kind} ${cand.value}`);
       const queries = [`"${show.title}" running time${show.venue ? ` ${show.venue}` : ''}`, `"${show.title}" run time hours intermission`];
       const urls = [];
@@ -72,7 +78,12 @@ async function main() {
         searched++;
         for (const r of results) if (r && r.url && !urls.includes(r.url)) urls.push(r.url);
       }
-      if (!searched) { console.log('  no search answered; not counted as an attempt'); continue; }
+      if (!searched) {
+        console.log('  no search answered; not counted as an attempt');
+        // Stamp the try so this show goes to the back of the line and cannot starve the others.
+        if (APPLY) { show.runtimeCheck = { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }; save(); }
+        continue;
+      }
 
       let found = null;
       for (const url of urls.slice(0, MAX_PAGES)) {
@@ -112,12 +123,13 @@ async function main() {
         show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done, result: done ? `left as published: ${outcome.reason}` : 'no source yet', source };
       }
       changed++;
+      save(); // per show: a cancelled step keeps what was settled
     }
   } finally {
     await cleanup().catch(() => {});
   }
   console.log(`Model spend: $${totalUsd().toFixed(3)}`);
-  if (APPLY && changed) { saveShows(data); console.log(`shows.json updated (${changed} show(s)).`); }
+  if (APPLY && changed) console.log(`shows.json updated (${changed} show(s)).`);
 }
 
 if (require.main === module) {

@@ -46,6 +46,13 @@ function isDue(show, candidate, now = Date.now()) {
   return !Number.isFinite(at) || now - at >= RETRY_DAYS * 864e5;
 }
 
+/** When the model check last tried this show ('' if never): the least recently tried go first. */
+function lastTried(show) {
+  const c = show && show.runtimeCheck;
+  if (!c) return '';
+  return [c.triedAt, c.at].filter(Boolean).sort().pop() || '';
+}
+
 function buildPrompt({ title, venue, category, openingDate, url, pageText }) {
   return `You check one fact about a theater production. Reply with JSON only.
 
@@ -115,4 +122,4 @@ function settle(candidate, found, attemptsBefore = 0) {
   return candidate.kind === 'held' ? { action: 'drop', reason: 'no source states it' } : { action: 'stop', reason: 'no source found' };
 }
 
-module.exports = { AGREE_TOLERANCE, MATCH_TOLERANCE, RETRY_DAYS, MAX_ATTEMPTS, formatRuntime, candidateOf, isDue, buildPrompt, parseReply, decidePage, settle };
+module.exports = { AGREE_TOLERANCE, MATCH_TOLERANCE, RETRY_DAYS, MAX_ATTEMPTS, formatRuntime, candidateOf, isDue, lastTried, buildPrompt, parseReply, decidePage, settle };

@@ -101,3 +101,28 @@ describe('runtimesToCheck after the model check', () => {
     assert.deepEqual(runtimesToCheck(shows).map((r) => r.id), ['b', 'c', 'd']);
   });
 });
+
+describe('lastTried', () => {
+  it('orders never-tried first, then by the latest of triedAt and at', () => {
+    assert.equal(S.lastTried({}), '');
+    assert.equal(S.lastTried({ runtimeCheck: { at: '2026-12-01T00:00:00Z', triedAt: '2026-12-10T00:00:00Z' } }), '2026-12-10T00:00:00Z');
+  });
+});
+
+describe('holdUncheckedLongRuntimes after a drop', () => {
+  const { holdUncheckedLongRuntimes } = require('../../scripts/lib/runtime-check-guard');
+  it('refuses a value the model check dropped without re-holding it', () => {
+    const shows = [{ id: 'x', runtime: '5h', runtimeCheck: { value: '5h', done: true, result: 'dropped: a source states 1h 35m' } }];
+    const held = holdUncheckedLongRuntimes(shows, () => [{ id: 'x', runtime: null }], { env: {} });
+    assert.equal(held.length, 0);
+    assert.equal(shows[0].runtime, null);
+    assert.equal(shows[0].runtimeHeld, undefined);
+  });
+  it('still holds a new long value the check has not seen', () => {
+    const shows = [{ id: 'y', runtime: '5h' }];
+    const held = holdUncheckedLongRuntimes(shows, () => [{ id: 'y', runtime: '2h' }], { env: {} });
+    assert.equal(held.length, 1);
+    assert.equal(shows[0].runtime, '2h');
+    assert.equal(shows[0].runtimeHeld.value, '5h');
+  });
+});
