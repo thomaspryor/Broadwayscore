@@ -16,4 +16,19 @@ function findShowByIdOrAlias(shows, id) {
     || null;
 }
 
-module.exports = { findShowByIdOrAlias };
+// BRO-8968: map requested ids (CLI/dispatch input) to live ids. A former id
+// (in some show's `aliases`) becomes that show's id; unknown ids pass through
+// unchanged so the caller still reports them. Duplicates collapse.
+function resolveShowIdAliases(shows, ids) {
+  const out = [];
+  const renamed = [];
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const show = findShowByIdOrAlias(shows, id);
+    const live = show ? show.id : id;
+    if (show && live !== id) renamed.push({ from: id, to: live });
+    if (!out.includes(live)) out.push(live);
+  }
+  return { ids: out, renamed };
+}
+
+module.exports = { findShowByIdOrAlias, resolveShowIdAliases };
