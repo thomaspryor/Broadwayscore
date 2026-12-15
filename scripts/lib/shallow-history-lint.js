@@ -6,7 +6,7 @@
 // lines or relying on the default cwd is not seen; it catches the common one-line form.
 const ROOT_RE = /\b(?:ROOT|REPO_ROOT|repoRoot|REPO|root)\b|process\.cwd\(\)/;
 // HEAD~, HEAD~N, HEAD^, HEAD^N: quoted or inside a shell command string.
-const HIST_RE = /(?:^|[\s'"`=])HEAD(?:~\d*|\^\d*)(?![\w.])/;
+const HIST_RE = /(?:^|[\s'"`=.])HEAD(?:~(?!0(?!\d))\d*|\^(?!\{)\d*)(?!\w)/; // not HEAD~0 / HEAD^{tree}; ranges ok
 
 /** -> [{ line, text }] for each line that diffs the real repo's history. */
 function findShallowHistoryUses(src) {

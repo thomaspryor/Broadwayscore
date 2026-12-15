@@ -21,11 +21,16 @@ test('flags HEAD~N against the repo root, not temp repos or opted-out lines', ()
   assert.equal(findShallowHistoryUses("execSync(`git -C ${ROOT} diff HEAD^`);").length, 1);
   assert.equal(findShallowHistoryUses("spawnSync('node', ['x.js', '--base=HEAD~1'], { cwd: root });").length, 1);
   assert.equal(findShallowHistoryUses("  // base HEAD~1 vs root").length, 0);
+  assert.equal(findShallowHistoryUses('execSync("git diff HEAD~1...HEAD", { cwd: ROOT });').length, 1);
+  assert.equal(findShallowHistoryUses('execSync("git diff HEAD..HEAD~1", { cwd: ROOT });').length, 1);
+  assert.equal(findShallowHistoryUses("git(ROOT, 'rev-parse', 'HEAD^{tree}');").length, 0);
+  assert.equal(findShallowHistoryUses("git(ROOT, 'rev-parse', 'HEAD~0');").length, 0);
+  assert.equal(findShallowHistoryUses("git(ROOT, 'rev-parse', 'HEAD~10');").length, 1);
   assert.equal(findShallowHistoryUses("const ROOT_HEAD = 'HEAD'; // HEADLINE").length, 0);
 });
 
-test('no tracked test file diffs the real repo past HEAD (CI checkout is depth 1)', () => {
-  const ls = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', '--', 'scripts', 'tests', '.claude', 'src'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+test('no tracked or new (untracked) test file diffs the real repo past HEAD (CI checkout is depth 1)', () => {
+  const ls = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'scripts', 'tests', '.claude', 'src'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   assert.equal(ls.status, 0, ls.stderr);
   const files = ls.stdout.split('\0').filter((f) => /\.test\.(?:mjs|cjs|js|ts|tsx)$/.test(f) && f !== 'scripts/lib/shallow-history-lint.test.mjs');
   const hits = [];
