@@ -29,7 +29,7 @@ const { KNOWN_STAR_OUTLETS, buildUserPrompt } = require('./lib/adjudication-prom
 const { getExcerpts } = require('./lib/excerpt-fields');
 const { shouldSkipWrongProductionAudit, humanClearsWrongProduction } = require('./lib/review-guards');
 const { ADJUDICATED_NOTE_PREFIX } = require('./lib/wrong-production-autoclear');
-const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
+const { invalidateWrongProductionAutoClear, safeWriteReview } = require('./lib/review-write-guard');
 const { applyContaminationAllow, contaminationKindForQueueReason } = require('./lib/contamination-allow-signal');
 const { markRescoreNeeded } = require('./lib/rescore-flagging');
 
@@ -309,7 +309,7 @@ async function main() {
       if (!DRY_RUN) {
         applyContaminationAllow(sourceData, priorKind,
           `adjudicate-review-queue ${new Date().toISOString().slice(0, 10)}: earlier verdict ${sourceData.tourCheckNote ? String(sourceData.tourCheckNote).slice(0, 160) : 'false-positive'}`);
-        fs.writeFileSync(filePath, JSON.stringify(sourceData, null, 2) + '\n');
+        safeWriteReview(filePath, sourceData); // guarded write (review-write-safety)
         changedFiles.push(filePath);
       }
       results.resolved++;
@@ -417,7 +417,7 @@ Respond with ONLY this JSON (no markdown fences):
               sourceData.tourCheckNote = `Kept by an earlier manual wrong-production clear; adjudicator said ${result.verdict}: ${String(result.reasoning || '').slice(0, 160)}`;
               applyContaminationAllow(sourceData, contaminationKindForQueueReason(review.reason),
                 `adjudicate-review-queue ${new Date().toISOString().slice(0, 10)}: ${sourceData.tourCheckNote}`);
-              fs.writeFileSync(filePath, JSON.stringify(sourceData, null, 2) + '\n');
+              safeWriteReview(filePath, sourceData); // guarded write (review-write-safety)
               changedFiles.push(filePath);
               results.resolved++;
               continue;
