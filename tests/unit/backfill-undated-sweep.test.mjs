@@ -34,6 +34,7 @@ test('the scheduled backfill sweeps undated reviews of recent shows (free only)'
   assert.doesNotMatch(m[0], /--recheck-dates/);
 });
 
+  const src = readFileSync('scripts/backfill-review-dates.js', 'utf8');
 test('undated mode marks unreachable files so the sweep moves on', () => {
   assert.match(src, /\(recheckDates \|\| freeOnly\)\) markAttempted\(filePath, freeOnly \? 'no-free-source'/);
   // a free-only failure must not set the marker that paid runs honour
