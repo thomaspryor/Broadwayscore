@@ -120,3 +120,11 @@ test('edge punctuation from capture is trimmed, initials keep their period', () 
 test('a registry spelling that would change the critic page slug is never adopted', () => {
   assert.equal(displayCriticName("Kate O'Donnell", 'outlet-c'), "Kate O'Donnell");
 });
+
+test('BRO-9427: a registry spelling that ends in the separator dot is tidied, never shown with it', () => {
+  _useCriticRegistry({ critics: { 'andrzej-lukowski': { displayName: 'Andrzej Lukowski·', knownOutlets: ['timeout-london'] } } });
+  try {
+    assert.equal(displayCriticName('Andrzej Lukowski', 'timeout-london'), 'Andrzej Lukowski');
+    assert.equal(displayCriticName('Charles Spencer·', 'The Telegraph'), 'Charles Spencer');
+  } finally { _useCriticRegistry(REGISTRY); }
+});

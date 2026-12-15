@@ -554,7 +554,8 @@ async function main() {
           const dateText = meta ? meta.textContent.replace(/\s*by\s.*/, '').trim() : '';
           result.push({
             outlet: h2.textContent.trim(),
-            critic: criticLink ? criticLink.textContent.trim() : null,
+            // BRO-9427: the byline link can end in the page's separator dot ("Andrzej Lukowski·")
+            critic: criticLink ? criticLink.textContent.replace(/[\s·•|]+$/, '').trim() : null,
             date: dateText,
             fullText
           });
