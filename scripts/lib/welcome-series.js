@@ -36,7 +36,9 @@ const crypto = require('crypto');
 // null = OFF: the series sends nothing to readers (test copies to the owner
 // still work). To switch on, set the current UTC time; only accounts created
 // at or after it enter the series. The holdout window starts here too.
-const SERIES_SEND_FROM = null;
+// Tom switched it on Dec 15 2026 (decision card, 14:05 UTC). Set ahead of the land
+// so no account gets both the old welcome and this one while the land runs.
+const SERIES_SEND_FROM = '2026-12-15T16:00:00Z';
 
 const HOLDOUT_PERCENT = 20;
 const HOLDOUT_WEEKS = 12;

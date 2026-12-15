@@ -12,9 +12,13 @@ const t = require('./welcome-series-templates.js');
 
 const NY = 'America/New_York';
 
-test('switch ships OFF', () => {
-  assert.equal(s.SERIES_SEND_FROM, null);
-  assert.deepEqual(s.seriesEligible({ userId: 'x', createdAt: '2027-01-01T00:00:00Z' }), { eligible: false, reason: 'off' });
+test('switch is OFF (null) or a UTC switch-on time, and off means nobody is eligible', () => {
+  if (s.SERIES_SEND_FROM !== null) {
+    assert.match(s.SERIES_SEND_FROM, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    assert.ok(!Number.isNaN(Date.parse(s.SERIES_SEND_FROM)));
+    assert.equal(s.seriesEligible({ userId: 'x', createdAt: '2026-01-01T00:00:00Z' }).reason, 'before-switch');
+  }
+  assert.deepEqual(s.seriesEligible({ userId: 'x', createdAt: '2027-01-01T00:00:00Z' }, null), { eligible: false, reason: 'off' });
 });
 
 test('paths follow the owner-approved split', () => {
