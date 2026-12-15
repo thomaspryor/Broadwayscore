@@ -47,7 +47,7 @@
  *   6  --prod-handoff only: LANDED, production still to be checked; start the
  *      printed check-prod-deploy.js loop as its own background Bash.
  *
- *   5  no land run registered for the ref's tip within 15 min (WAIT_FOR_LAND_NO_RUN_MS): usually a commit land.yml
+ *   5  CI skip marker on a tip without a run, or no land run registered for the ref's tip within 15 min (WAIT_FOR_LAND_NO_RUN_MS): usually a commit land.yml
  *      already refused and was pushed again unchanged. Push a new commit.
  *
  * A queue cancellation (Land cancelled before it did any work) is not a refusal:
@@ -66,6 +66,7 @@ const { readLatestLandRun } = require('./land-run-identity');
 const { SITE_PATHS } = require('./should-deploy-gate');
 const { repoDepthArgs } = require('./shallow-fetch-args');
 const { runGitOrThrow } = require('./git-proc-guard');
+const { hasSkipCiMarker } = require('./skip-ci-marker');
 
 const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
 // BRO-6015: past this, a parked run likely means the sweep itself is down.
@@ -507,6 +508,18 @@ async function main(argv) {
 
 const NO_RUN_RE = /^(?:latest run .* older tip|no land run identified)/;
 
+// A hand-dispatched run may already be working on this tip, so diagnose only
+// when no current-tip run is identified. An unreadable commit is not proof.
+function skipCiDiagnosis(tip, verdict, readMessage = (sha) => readGhJson(`repos/${repo}/commits/${sha}`).commit.message) {
+  if (!tip || verdict.verdict !== 'waiting' || !NO_RUN_RE.test(verdict.why)) return null;
+  try {
+    if (hasSkipCiMarker(readMessage(tip))) {
+      return `NO RUN: tip ${tip.slice(0, 9)} has a CI skip marker; remove it from the head commit message or push a marker-free empty commit to the land ref.`;
+    }
+  } catch { /* Keep polling when the commit cannot be read. */ }
+  return null;
+}
+
 /** True when a waiting verdict means "no run for this tip yet" and it has lasted past the limit. */
 function noRunTooLong(why, since, now, limit) {
   return Boolean(since) && NO_RUN_RE.test(why) && now - since > limit;
@@ -521,6 +534,7 @@ async function waitLoop(args, deadline) {
   let lastSha = null;
   let noRunSince = 0;
   let noRunSha = null;
+  const messages = new Map();
   for (;;) {
     let v;
     let run = null;
@@ -577,6 +591,14 @@ async function waitLoop(args, deadline) {
         console.log(`${stamp()} ${refusedMessage(args.ref, v.why, run && run.url, { rebaseConflict: readRefusalCause(run) })}`);
         return 1;
       }
+      const skipCi = skipCiDiagnosis(lastSha, v, (sha) => {
+        if (!messages.has(sha)) messages.set(sha, readGhJson(`repos/${repo}/commits/${sha}`).commit.message);
+        return messages.get(sha);
+      });
+      if (skipCi) {
+        console.error(`${stamp()} ${skipCi}`);
+        return 5;
+      }
       // No run ever registered for this tip: land.yml starts none for a ref pushed unchanged (the commit it already refused).
       if (lastSha !== noRunSha) { noRunSha = lastSha; noRunSince = 0; }
       if (NO_RUN_RE.test(v.why)) {
@@ -609,4 +631,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
+module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, skipCiDiagnosis, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };

@@ -11,6 +11,18 @@ const require = createRequire(import.meta.url);
 const { landVerdict, readLatestRun, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine } = require('./wait-for-land.js');
 const { retroPrompt } = require('./wait-for-land.js');
 const waitForLand = require('./wait-for-land.js');
+
+test('BRO-8237: diagnose skip markers only when no run exists for the current tip', () => {
+  const { skipCiDiagnosis } = waitForLand;
+  const noRun = { verdict: 'waiting', why: 'no land run identified for this ref yet' };
+  for (const marker of ['[skip ci]', '[ci skip]', '[no ci]', '[skip actions]', '[actions skip]', '[SKIP CI]', 'skip-checks: true']) {
+    assert.match(skipCiDiagnosis('abc123', noRun, () => `audit: ledger\n\n${marker}`), /skip marker.*push/i);
+  }
+  assert.equal(skipCiDiagnosis('abc123', noRun, () => 'ordinary commit'), null);
+  assert.equal(skipCiDiagnosis('abc123', { verdict: 'waiting', why: 'run 1 in_progress' }, () => { throw Error('must not read'); }), null);
+  assert.equal(skipCiDiagnosis(null, noRun, () => { throw Error('must not read'); }), null);
+  assert.equal(skipCiDiagnosis('abc123', noRun, () => { throw Error('unavailable'); }), null);
+});
 const { MAX_ATTEMPTS } = require('./land-retry-on-cancel.js');
 
 test('diagnostic first lines are bounded before parsing large messages', () => {
