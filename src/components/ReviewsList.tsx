@@ -530,7 +530,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
               {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{quoteRating}{attribution}
             </ClampedQuote>
           ) : (
-            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile">&mdash; {featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}{shortDate && <span title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}</span>}{attribution}</p>
+            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile"><span aria-hidden="true">&mdash; </span>{featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}{shortDate && <span title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}</span>}{attribution}</p>
           )}
         </div>
       </div>
