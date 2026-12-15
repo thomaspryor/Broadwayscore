@@ -1,16 +1,10 @@
 {
-  "updatedAt": "2026-12-14T17:46:10.480Z",
-  "scanned": 5199,
+  "updatedAt": "2026-12-15T20:16:08.145Z",
+  "scanned": 5220,
   "showsWithViolations": 510,
-  "totalViolations": 690,
-  "newSinceLastRun": 5,
-  "newViolationKeys": [
-    "arcadia-west-end-2026::telegraph--dominic-cavendish.json",
-    "pre-existing-condition-off-broadway-2026::bobs-theater-blog--unknown.json",
-    "twelfth-night-royal-shakespeare-regional-2025::telegraph--dominic-cavendish.json",
-    "the-real-ones-off-west-end-2024::guardian--arifa-akbar.json",
-    "maiden-voyage-off-west-end-2025::guardian--arifa-akbar.json"
-  ],
+  "totalViolations": 689,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -577,7 +571,6 @@
     "bakersfield-mist-west-end-2014::guardian--michael-billington.json",
     "bakersfield-mist-west-end-2014::whatsonstage--michael-coveney.json",
     "the-importance-of-being-earnest-west-end-2014::guardian--michael-billington.json",
-    "daytona-west-end-2014::guardian--unknown.json",
     "daytona-west-end-2014::whatsonstage--unknown.json",
     "the-scottsboro-boys-west-end-2014::guardian--lyn-gardner.json",
     "how-to-hold-your-breath-west-end-2015::guardian--michael-billington.json",
@@ -5436,14 +5429,14 @@
       "showId": "arcadia-west-end-2026",
       "title": "Arcadia",
       "openingDate": "2026-02-04",
-      "message": "telegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Arcadia' (3072 chars, textIssues flag set): https://www.telegraph.co.uk/theatre/what-to-see/stoppards-masterpiece-dazzling-return/\nthe-jewish-chronicle/John Nathan (the-jewish-chronicle--john-nathan.json) SHIPPED but fullText never mentions 'Arcadia' (3008 chars): https://www.thejc.com/life/theatre/arcadia-review-gardens-maths-and-heart-in-stoppards-masterpiece-kmoq3r85\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Arcadia' (3343 chars, textIssues flag set): https://www.thestage.co.uk/reviews/arcadia-review-old-vic-london-tom-stoppard",
+      "message": "telegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Arcadia' (3500 chars, textIssues flag set): https://www.telegraph.co.uk/theatre/what-to-see/stoppards-masterpiece-dazzling-return/\nthe-jewish-chronicle/John Nathan (the-jewish-chronicle--john-nathan.json) SHIPPED but fullText never mentions 'Arcadia' (3008 chars): https://www.thejc.com/life/theatre/arcadia-review-gardens-maths-and-heart-in-stoppards-masterpiece-kmoq3r85\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Arcadia' (3343 chars, textIssues flag set): https://www.thestage.co.uk/reviews/arcadia-review-old-vic-london-tom-stoppard",
       "violations": [
         {
           "filename": "telegraph--dominic-cavendish.json",
           "url": "https://www.telegraph.co.uk/theatre/what-to-see/stoppards-masterpiece-dazzling-return/",
           "outletId": "telegraph",
           "criticName": "Dominic Cavendish",
-          "haystackLength": 3072,
+          "haystackLength": 3500,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
@@ -6835,7 +6828,7 @@
     {
       "showId": "one-day-the-musical-west-end-2026",
       "title": "One Day – The Musical",
-      "openingDate": null,
+      "openingDate": "2026-12-11",
       "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'One Day – The Musical' (3193 chars): https://thestage.co.uk/reviews/one-day-the-musical-review-garrick-theatre-london-david-nicholls-jamie-muscato-david-grieg",
       "violations": [
         {
@@ -7020,7 +7013,7 @@
       "showId": "kimberly-akimbo-off-west-end-2026",
       "title": "Kimberly Akimbo",
       "openingDate": "2026-09-09",
-      "message": "londonatlarge/Unknown (londonatlarge--laladmin.json) SHIPPED but fullText never mentions 'Kimberly Akimbo' (1756 chars): https://www.londonatlarge.com/kimberly-akimbo-hampstead-theatre-review/",
+      "message": "londonatlarge/Unknown (londonatlarge--laladmin.json) SHIPPED but fullText never mentions 'Kimberly Akimbo' (1756 chars): https://www.londonatlarge.com/kimberly-akimbo-hampstead-theatre-review/\n⚠️  timeout-london/Andrzej Lukowski (timeout-london--andrezej-lukowski.json) also too short to assess (0 chars): https://www.timeout.com/london/theatre/kimberly-akimbo-review",
       "violations": [
         {
           "filename": "londonatlarge--laladmin.json",
@@ -7563,7 +7556,7 @@
     {
       "showId": "a-world-elsewhere-off-west-end-2026",
       "title": "A World Elsewhere",
-      "openingDate": "2026-07-25",
+      "openingDate": "2026-07-30",
       "message": "guardian/Miriam Gillinson (guardian--miriam-gillinson.json) SHIPPED but fullText never mentions 'A World Elsewhere' (2252 chars, textIssues flag set): https://www.theguardian.com/stage/2026/jul/31/a-world-elsewhere-review-sam-wanamaker-theatre-globe",
       "violations": [
         {
@@ -7875,7 +7868,7 @@
     {
       "showId": "the-years-west-end-2025",
       "title": "The Years",
-      "openingDate": "2025-02-04",
+      "openingDate": "2025-02-06",
       "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Years' (4342 chars, textIssues flag set): https://www.theguardian.com/stage/article/2024/aug/02/the-years-review-almeida-theatre-london-annie-ernaux-five-stars\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Years' (2787 chars): https://www.thetimes.com/article/b924b786-7679-4a35-9c28-8743f2b7d059",
       "violations": [
         {
@@ -9259,7 +9252,7 @@
     {
       "showId": "mean-girls-west-end-2024",
       "title": "Mean Girls",
-      "openingDate": "2024-06-19",
+      "openingDate": "2024-06-26",
       "message": "guardian/Chris Wiegand (guardian--chris-wiegand.json) SHIPPED but fullText never mentions 'Mean Girls' (3386 chars): https://www.theguardian.com/stage/article/2024/jun/27/mean-girls-review-tina-fey-savoy-theatre-london",
       "violations": [
         {
@@ -11243,7 +11236,7 @@
     {
       "showId": "the-end-of-history-west-end-2019",
       "title": "The End of History…",
-      "openingDate": "2019-06-27",
+      "openingDate": "2019-07-03",
       "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'The End of History…' (3203 chars): https://www.theguardian.com/stage/2019/jul/04/the-end-of-history-review-jack-thorne-john-tiffany-royal-court",
       "violations": [
         {
@@ -11891,7 +11884,7 @@
     {
       "showId": "death-of-england-closing-time-west-end-2024",
       "title": "Death of England: Closing Time",
-      "openingDate": "2024-08-22",
+      "openingDate": "2024-08-28",
       "message": "london-box-office/Stuart King (london-box-office--stuart-king.json) SHIPPED but fullText never mentions 'Death of England: Closing Time' (2626 chars): https://www.londonboxoffice.co.uk/news/post/death-of-england-closing-time-review",
       "violations": [
         {
@@ -11915,7 +11908,7 @@
     {
       "showId": "ballet-shoes-west-end-2024",
       "title": "Ballet Shoes",
-      "openingDate": "2024-11-27",
+      "openingDate": "2024-12-05",
       "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Ballet Shoes' (3759 chars, textIssues flag set): https://www.theguardian.com/stage/2024/dec/08/ballet-shoes-review-national-theatre-london",
       "violations": [
         {
@@ -12660,24 +12653,8 @@
       "showId": "daytona-west-end-2014",
       "title": "Daytona",
       "openingDate": "2014-07-07",
-      "message": "guardian/Unknown (guardian--unknown.json) SHIPPED but fullText never mentions 'Daytona' (471 chars): https://www.theguardian.com/stage/2014/jul/08/daytona-review-maureen-lipman-harry-shearerl\nwhatsonstage/Unknown (whatsonstage--unknown.json) SHIPPED but fullText never mentions 'Daytona' (467 chars): https://www.whatsonstage.com/west-end-theatre/reviews/07-2014/daytona-haymarket-theatre-royal_34988.hml/",
+      "message": "whatsonstage/Unknown (whatsonstage--unknown.json) SHIPPED but fullText never mentions 'Daytona' (467 chars): https://www.whatsonstage.com/west-end-theatre/reviews/07-2014/daytona-haymarket-theatre-royal_34988.hml/",
       "violations": [
-        {
-          "filename": "guardian--unknown.json",
-          "url": "https://www.theguardian.com/stage/2014/jul/08/daytona-review-maureen-lipman-harry-shearerl",
-          "outletId": "guardian",
-          "criticName": "Unknown",
-          "haystackLength": 471,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "whatsonstage--unknown.json",
           "url": "https://www.whatsonstage.com/west-end-theatre/reviews/07-2014/daytona-haymarket-theatre-royal_34988.hml/",
@@ -12771,7 +12748,7 @@
     {
       "showId": "the-elephant-man-west-end-2015",
       "title": "The Elephant Man",
-      "openingDate": "2015-05-26",
+      "openingDate": "2015-06-01",
       "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'The Elephant Man' (3123 chars): https://www.theguardian.com/stage/2015/jun/01/the-elephant-man-review-bradley-cooper-london",
       "violations": [
         {
@@ -15842,9 +15819,9 @@
     }
   ],
   "triage": {
-    "total": 690,
+    "total": 689,
     "counts": {
-      "excerpt": 115,
+      "excerpt": 114,
       "wrong-production": 9,
       "unresolved": 532,
       "truncated": 34
@@ -17257,10 +17234,9 @@
       },
       {
         "outletId": "guardian",
-        "total": 146,
+        "total": 145,
         "counts": {
-          "unresolved": 145,
-          "excerpt": 1
+          "unresolved": 145
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -17586,15 +17562,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "daytona-west-end-2014/guardian--unknown.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {

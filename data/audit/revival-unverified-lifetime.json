@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-14T17:48:14.914Z",
-  "scanned": 5199,
-  "showsWithViolations": 6,
-  "totalViolations": 6,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-15T20:18:53.424Z",
+  "scanned": 5220,
+  "showsWithViolations": 7,
+  "totalViolations": 7,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "book-of-mormon-2011"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -12,6 +14,7 @@
   "actionableOpen": {},
   "actionableKeys": [],
   "violationKeys": [
+    "book-of-mormon-2011",
     "galileo-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
     "annie-regional-2026-drury-lane-oakbrook",
@@ -20,6 +23,18 @@
     "the-christmas-schooner-regional-2026"
   ],
   "hits": [
+    {
+      "showId": "book-of-mormon-2011",
+      "title": "The Book of Mormon",
+      "openingDate": "2011-03-24",
+      "message": "book-of-mormon-2011 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
     {
       "showId": "galileo-2026",
       "title": "Galileo",
@@ -36,11 +51,11 @@
       "showId": "matthew-bournes-cinderella-off-west-end-2026",
       "title": "Matthew Bourne's Cinderella",
       "openingDate": "2026-12-08",
-      "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 8x but isRevival is not true — verify and set isRevival if this is a revival",
+      "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 9x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,
-          "mentionCount": 8
+          "mentionCount": 9
         }
       ]
     },
