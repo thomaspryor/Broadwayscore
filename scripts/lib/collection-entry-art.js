@@ -151,13 +151,15 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
   // A bad image is this candidate's problem; a check that errors (Gemini, Claude
   // down) means the answer is unknown, so the title is retried next run, not in a week.
   let serviceError = null;
+  const why = []; // one note per rejected candidate, so a miss in the job log says why
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return String(u); } };
   const tryImage = async (img, url) => {
-    if (!img || !/^https:\/\//.test(img)) return null;
+    if (!img || !/^https:\/\//.test(img)) { why.push(`${host(url)}: no image`); return null; }
     let buf;
-    try { buf = await download(img); } catch { return null; }
+    try { buf = await download(img); } catch (e) { why.push(`${host(url)}: image ${e.message}`); return null; }
     let ok = false;
     try { ok = await verify(buf, title, year); } catch (e) { serviceError = `image check: ${e.message}`; return null; }
-    if (!ok) return null;
+    if (!ok) { why.push(`${host(url)}: image check said no`); return null; }
     const image = await saveThumb(buf, { title, slug, root }).catch(() => null);
     return image ? { image, imageSource: url } : null;
   };
@@ -166,8 +168,8 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
   for (const r of playbill.slice(0, 3)) {
     const url = r.url || r.link;
     let html = '';
-    try { html = await fetchHtml(fetchPage, url); } catch { continue; }
-    if (!isProductionPageFor(pageTitle(html), title, year)) continue;
+    try { html = await fetchHtml(fetchPage, url); } catch (e) { why.push(`${host(url)}: fetch ${e.message}`); continue; }
+    if (!isProductionPageFor(pageTitle(html), title, year)) { why.push(`${host(url)}: not this production (${pageTitle(html).slice(0, 60)})`); continue; }
     const got = await tryImage(ogImage(html), url);
     if (got) return got;
   }
@@ -179,19 +181,19 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
   for (const r of others.slice(0, 3)) {
     const url = r.url || r.link;
     let html = '';
-    try { html = await fetchHtml(fetchPage, url); } catch { continue; }
-    if (!titleNamesShow(pageTitle(html), title) || !String(html).includes(String(year))) continue;
-    if (!ogImage(html)) continue;
+    try { html = await fetchHtml(fetchPage, url); } catch (e) { why.push(`${host(url)}: fetch ${e.message}`); continue; }
+    if (!titleNamesShow(pageTitle(html), title) || !String(html).includes(String(year))) { why.push(`${host(url)}: title or year missing (${pageTitle(html).slice(0, 60)})`); continue; }
+    if (!ogImage(html)) { why.push(`${host(url)}: no image`); continue; }
     // The same work can play elsewhere (LA Opera's "Hildegard" reached the search
     // for a New York list): the page itself must be about a New York run that year.
     let nyc = false;
     try { nyc = await checkPage(pageText(html), title, year); } catch (e) { serviceError = `page check: ${e.message}`; continue; }
-    if (!nyc) continue;
+    if (!nyc) { why.push(`${host(url)}: not a New York run`); continue; }
     const got = await tryImage(ogImage(html), url);
     if (got) return got;
   }
   if (serviceError) return { error: serviceError };
-  return { reason: playbill.length || others.length ? 'no page matched the title and year with checked art' : 'no search results' };
+  return { reason: playbill.length || others.length ? `no checked art${why.length ? `: ${why.join('; ')}` : ''}` : 'no search results' };
 }
 
 /** The vision check used in production: Gemini must say it is this show's art, with some confidence. */
