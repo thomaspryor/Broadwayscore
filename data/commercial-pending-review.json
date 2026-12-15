@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:26:06.782Z",
+  "generatedAt": "2026-12-15T04:04:25.210Z",
   "shows": {
     "other-desert-cities": {
       "capitalization": 6500000,
@@ -92,7 +92,7 @@
     },
     "the-amish-project": {
       "capitalization": 6000000,
-      "capitalizationSource": "SEC EDGAR (Nov 2, 2026): “The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.” https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
+      "capitalizationSource": "SEC Form D (Nov 2, 2026): \"The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.\" https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -100,7 +100,7 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "The $6 million figure is the production's maximum capitalization; its minimum capitalization is $4.5 million. The official show website identifies Queen Oberon Limited Liability Company as the entity behind The Amish Project. The limited engagement is upcoming, so no running-cost or recoupment result is available.",
+      "notes": "Upcoming limited engagement. The official show's privacy page links The Amish Project to Queen Oberon Limited Liability Company, whose SEC filing reports a $6 million maximum capitalization and $4.5 million minimum capitalization. No verified weekly cost or recoupment data is available.",
       "confidence": "high",
       "sources": [
         {
@@ -110,7 +110,7 @@
         },
         {
           "type": "manual",
-          "url": "https://amishprojectbroadway.com/sms-terms",
+          "url": "https://amishprojectbroadway.com/privacy",
           "date": null
         },
         {
@@ -123,10 +123,172 @@
       "slug": "the-amish-project",
       "openingDate": null,
       "status": "upcoming",
-      "researchedAt": "2026-12-14T23:22:11.227Z",
+      "researchedAt": "2026-12-15T04:04:25.209Z",
       "model": "gpt-5.6-sol",
-      "researchTrigger": "manual",
-      "sourceVerifyAttempts": 1
+      "researchTrigger": "manual"
+    },
+    "celebrity-autobiography": {
+      "capitalization": 3750000,
+      "capitalizationSource": "Apr 2, 2026 — SEC Form D: “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The SEC filing gives a $2.7 million minimum and $3.75 million maximum capitalization; the maximum is reported here. The production closed early after grossing $386,666.25, but no verified source explicitly states its final recoupment or investor-return status.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
+          "date": "2026-04-02"
+        },
+        {
+          "type": "manual",
+          "url": "https://celebrityautobiography.com/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/article/celebrity-autobiography-will-close-on-broadway-earlier-than-expected",
+          "date": "2026-06-15"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/production/celebrity-autobiography-broadway-sam-s-shubert-theatre-2026",
+          "date": null
+        }
+      ],
+      "title": "Celebrity Autobiography",
+      "slug": "celebrity-autobiography",
+      "openingDate": "2026-05-18",
+      "status": "closed",
+      "researchedAt": "2026-12-15T04:00:31.185Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "the-heart": {
+      "capitalization": 14000000,
+      "capitalizationSource": "SEC (Dec 16, 2025): \"Total Offering Amount $14,000,000\"; clarification states, \"Maximum of $16,000,000 at discretion of Managing Member.\" https://www.sec.gov/Archives/edgar/data/2101331/000210133125000001/xslFormDX01/primary_doc.xml. Broadway Journal (Mar 4, 2026) identifies the filing as The Heart and says the capitalization includes Broadway and all developmental steps. https://www.broadwayjournal.com/p/roundabout-will-transplant-the-heart",
+      "weeklyRunningCost": 760000,
+      "costMethodology": "trade-reported",
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The $760,000 figure is the production-estimated published box-office gross required to break even, i.e. a weekly-nut proxy rather than a disclosed net operating budget. The SEC filing permits capitalization to rise from the $14 million base to $16 million; an Aug. 12, 2026 trade report described the transfer budget as about $15 million. Upcoming Broadway engagement, so no recoupment determination is possible.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2101331/000210133125000001/xslFormDX01/primary_doc.xml",
+          "date": "2025-12-16"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/roundabout-will-transplant-the-heart",
+          "date": "2026-03-04"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+          "date": "2026-08-12"
+        }
+      ],
+      "title": "The Heart",
+      "slug": "the-heart",
+      "openingDate": "2027-03-21",
+      "status": "upcoming",
+      "researchedAt": "2026-12-15T04:01:41.000Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "its-a-wonderful-life-a-live-radio-play": {
+      "capitalization": 6000000,
+      "capitalizationSource": "SEC (Nov 18, 2026): \"Total Offering Amount: $6,000,000.\" https://www.sec.gov/Archives/edgar/data/2159888/000215988826000001/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The Form D issuer is Million Dollar Hot Dog Ltd Liability Co. Its named officers Greg Nobile, Sue Wagner, and John Johnson correspond to the production's lead producers and management. The engagement remains open through January 3, 2027; no verified weekly nut or recoupment report was found.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2159888/000215988826000001/primary_doc.xml",
+          "date": "2026-11-18"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/its-a-wonderful-life-a-live-radio-play-548207",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://iatse.net/shows/its-a-wonderful-life/",
+          "date": null
+        }
+      ],
+      "title": "It’s A Wonderful Life: A Live Radio Play",
+      "slug": "its-a-wonderful-life-a-live-radio-play",
+      "openingDate": "2026-11-23",
+      "status": "open",
+      "researchedAt": "2026-12-15T04:02:24.628Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "billy-crystal-860": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verified financial figures found. A $5.9 million Form D for Forever Home Theatrical Co LLC is a strong possible match based on James L. Nederlander, Live Wire Theatrical and the filing's timing/name, but no source explicitly connects that entity to 860, so the figure is not reported.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2146239/000214623926000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-07-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/860-547321",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/article/billy-crystals-new-solo-show-860-sets-dates-at-broadways-imperial",
+          "date": "2026-06-15"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://news.frombroadway.com/post/billy-crystal-860-extends-final-time-february-28",
+          "date": "2026-12-03"
+        }
+      ],
+      "title": "Billy Crystal 860",
+      "slug": "billy-crystal-860",
+      "openingDate": "2026-10-21",
+      "status": "open",
+      "researchedAt": "2026-12-15T04:03:43.905Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2026-12-14T23:37:04.340Z"
