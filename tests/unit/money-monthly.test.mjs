@@ -477,7 +477,7 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   const html = renderHtml(issue);
   assert.match(html, /Where the change came from/);
   assert.match(html, /1 show that opened since then added/);
-  assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>-12\.5% from \$100 a year ago/);
+  assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 a year ago/);
   // No matched prior-year week: no explanation, never a made-up comparison.
   assert.equal(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: { '2026-10-04': weeks['2026-10-04'] } }).why, null);
 });
@@ -563,4 +563,49 @@ test('BRO-9171 review fixes (Gemini): off-Broadway never named, zero attendance 
   assert.doesNotMatch(one, /between 2024 and have/);
   const two = trackSection({ since: 2010, through: 2026, rows: [] });
   assert.match(two, /opened between 2010 and 2026 and have/);
+});
+
+// Owner notes (Dec 15): the reworked sections, each against the real functions.
+test('Dec 15 rework: catch-up issues are titled by their months, with years across a year end', () => {
+  assert.equal(L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }).label, 'November and December');
+  assert.equal(L.resolveWindow({ today: '2026-12-15', since: '2026-12-01' }).label, 'December');
+  assert.equal(L.resolveWindow({ today: '2027-01-20', since: '2026-11-01' }).label, 'November 2026 to January 2027');
+});
+
+test('Dec 15 rework: the latest week compares with the calendar week before and the same week a year ago', () => {
+  const wk = (gross, attendance) => ({ s1: { gross, attendance, seatsOffered: attendance * 2, performances: 8 } });
+  const weeks = { '2025-12-07': wk(900, 9), '2026-11-22': wk(700, 7), '2026-12-06': wk(1000, 10) };
+  const w = L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' });
+  const lw = L.latestWeek(weeks, w);
+  assert.equal(lw.now.key, '2026-12-06');
+  assert.equal(lw.weekBefore, null, 'a two-week gap is not "the week before"');
+  assert.equal(lw.yearBefore.key, '2025-12-07');
+  const lw2 = L.latestWeek({ ...weeks, '2026-11-29': wk(800, 8) }, w);
+  assert.deepEqual([lw2.weekBefore.key, lw2.weekBefore.gross, lw2.now.full], ['2026-11-29', 800, 50]);
+  assert.equal(L.latestWeek(null, w), null);
+});
+
+test('Dec 15 rework: four-way track record keeps musicals and plays, new and revival, apart', () => {
+  const commercial = {}; const shows = [];
+  const add = (prefix, n, won, type, isRevival) => { for (let i = 0; i < n; i++) { const slug = `${prefix}${i}`; commercial[slug] = { designation: i < won ? 'Recouped' : 'Flop' }; shows.push(show({ slug, title: slug, status: 'closed', openingDate: '2015-03-01', type, isRevival })); } };
+  add('nm', 10, 1, 'musical', false); add('mr', 11, 2, 'musical', true); add('np', 12, 3, 'play', false); add('pr', 13, 4, 'play', true);
+  const t = L.trackRecord(commercial, new Map(shows.map((x) => [x.slug, x])));
+  assert.deepEqual(t.rows.map((r) => [r.label, r.recouped, r.total]), [['New musicals', 1, 10], ['Musical revivals', 2, 11], ['New plays', 3, 12], ['Play revivals', 4, 13], ['All shows', 10, 46]]);
+});
+
+test('Dec 15 rework: last season beside this one, At Risk and Closing Watch rows, no null or NaN', () => {
+  const mk = (slug, openingDate, o = {}) => show({ slug, title: slug.toUpperCase(), openingDate, ...o });
+  const shows = [mk('a', '2026-09-01'), mk('b', '2026-10-01'), mk('c', '2026-11-01'), mk('p1', '2025-09-01', { status: 'closed' }), mk('p2', '2026-02-01'), mk('p3', '2026-05-20')];
+  const commercial = { a: { designation: 'TBD' }, b: { designation: 'TBD', recouped: true }, c: { designation: 'TBD' }, p1: { designation: 'Flop' }, p2: { designation: 'Recouped' }, p3: { designation: 'TBD' } };
+  const watch = { atRisk: [{ slug: 'a', avgWeeklyGross: 600000, breakEven: 800000, modelHoldLabel: 'Too early to estimate' }], closing: [{ slug: 'c', avgWeeklyGross: 700000, breakEven: null, breakEvenRatio: null }] };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch });
+  assert.deepEqual([issue.scoreboard.season, issue.scoreboard.total, issue.scoreboard.recouped.length], ['2026-27', 3, 1]);
+  assert.deepEqual([issue.prevScoreboard.season, issue.prevScoreboard.total, issue.prevScoreboard.lost.length, issue.prevScoreboard.recouped.length], ['2025-26', 3, 1, 1]);
+  const html = renderHtml(issue);
+  assert.match(html, /2025-26<br>whole season/);
+  assert.match(html, /Averaging \$600K a week, 75% of its estimated \$800K weekly break-even/);
+  assert.match(html, />Too early to estimate</);
+  assert.match(html, /Averaging \$700K a week</);
+  assert.doesNotMatch(html, /null|NaN|undefined/);
+  assert.doesNotMatch(html, /\(was /);
 });

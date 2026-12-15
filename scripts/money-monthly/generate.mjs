@@ -47,7 +47,7 @@ if (sameData) {
     const dc = require('tsx/cjs/api').require('../../src/lib/data-commercial.ts', import.meta.url);
     watch = { atRisk: dc.getShowsAtRisk(), closing: dc.getClosingWatch() };
   } catch (e) { console.log(`WARN: At Risk / Closing Watch left out: ${e.message}`); }
-}
+} else console.log('WARN: --data is not the repo data/; At Risk and Closing Watch left out of this preview');
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
 const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch });
 const subject = L.buildSubject(issue);

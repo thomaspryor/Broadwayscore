@@ -39,7 +39,10 @@ function resolveWindow({ today, month, since }) {
     // Owner (Dec 15): a catch-up issue is titled by the months it covers ("November and December").
     const months = [];
     for (let [y, m] = since.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= today.slice(0, 7); m === 12 ? (y++, m = 1) : m++) months.push(MONTHS[m - 1]);
-    const label = months.length === 1 ? months[0] : months.length === 2 ? `${months[0]} and ${months[1]}` : `${months[0]} to ${months[months.length - 1]}`;
+    const crossesYear = since.slice(0, 4) !== today.slice(0, 4);
+    const first = crossesYear ? `${months[0]} ${since.slice(0, 4)}` : months[0];
+    const last = crossesYear ? `${months[months.length - 1]} ${today.slice(0, 4)}` : months[months.length - 1];
+    const label = months.length === 1 ? months[0] : months.length === 2 ? `${first} and ${last}` : `${first} to ${last}`;
     return { start: since, end: today, label, monthKey: today.slice(0, 7), catchup: true };
   }
   let y; let m;

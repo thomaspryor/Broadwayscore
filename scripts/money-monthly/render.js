@@ -80,13 +80,13 @@ function scoreboardSection(b, prev) {
   const rows = [];
   if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Recouped this season: ${names(b.recouped)}</div>`);
   if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:6px">Closed without recouping this season: ${names(b.lost)}</div>`);
-  return section('This season vs last season', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.</div>`
+  return section('This season vs last season', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.${prev ? ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.` : ''}</div>`
     + `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
 }
 
 // BRO-9171 (owner, Dec 14): explain the move, not just the total. Gross = tickets x average price,
 // then who was playing: shows in both years, new arrivals, and shows that have since closed.
-const pctTxt = (p) => (Number.isFinite(p) ? `${p > 0 ? '+' : ''}${p.toFixed(1)}%` : 'n/a');
+const pctTxt = (p) => (Number.isFinite(p) ? `${p > 0 ? '+' : p < 0 ? '&minus;' : ''}${Math.abs(p).toFixed(1)}%` : 'n/a');
 const word = (p, up, down) => (p > 0 ? up : down);
 const mUsd = (n) => esc(usd(n));
 const titles = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
@@ -139,9 +139,10 @@ function boxOfficeSection(y, w, lw) {
       [`${mUsd(y.stayed.now)} this year against ${mUsd(y.stayed.then)}.`, y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}.` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}.` : ''].filter(Boolean).join(' ')));
   }
   if (y.arrivals.count) { explained += y.arrivals.gross; rows.push(tr(`${shows_(y.arrivals.count)} that opened since then added`, signedUsd(y.arrivals.gross), y.arrivals.top.length ? `Biggest: ${titles(y.arrivals.top.slice(0, 3))}.` : '')); }
-  if (y.departures.count) { explained -= y.departures.gross; rows.push(tr(`${shows_(y.departures.count)} that have since closed took in this much a year ago`, signedUsd(-y.departures.gross), y.departures.top.length ? `Biggest: ${titles(y.departures.top.slice(0, 3))}.` : '')); }
+  if (y.departures.count) { explained -= y.departures.gross; rows.push(tr(`${shows_(y.departures.count)} that have since closed`, signedUsd(-y.departures.gross), `Their takings in the same weeks a year ago.${y.departures.top.length ? ` Biggest: ${titles(y.departures.top.slice(0, 3))}.` : ''}`)); }
+  // Whatever the rows above leave out, so the rows always add up to the total.
   const rest = change - explained;
-  if (y.apart) rows.push(tr(`${shows_(y.apart)} that played only part of one period (a break or a part run)`, signedUsd(rest), ''));
+  if (Math.round(rest) !== 0) rows.push(tr(y.apart ? `${shows_(y.apart)} that played only part of one period (a break or a part run)` : 'Other changes', signedUsd(rest), ''));
   rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total change</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(change)}</td></tr>`);
   parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">Where the change came from</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   return section('Box office', parts.join(''));
@@ -158,7 +159,7 @@ function closingRow(c) {
   const dates = [c.opened ? `Ran ${esc(fmtDay(c.opened))} to ${esc(fmtDay(c.closed))}` : `Closed ${esc(fmtDay(c.closed))}`];
   if (c.final) return showRow(c, [...dates, ...tilesOf(c)], pillCell(c.designation, T.brand));
   const extra = `<div style="color:${T.textMuted};font-size:13px;margin-top:3px">No recoupment announced${c.site && c.site.likely ? `. Likely outcome: <span style="color:${T.text}">${esc(c.site.likely)}</span>` : ''}.</div>`;
-  return showRow(c, [...dates, ...tilesOf(c)], rangeCell(c.site, 'est. paid back'), extra);
+  return showRow(c, [...dates, ...tilesOf(c)], rangeCell(c.site, 'our est. paid back'), extra);
 }
 
 // A negative recoupment estimate reads as nonsense to a reader ("-3% of capitalization"), so say below zero.
@@ -169,26 +170,32 @@ function figureRow(f) {
   // BRO-9171: a private-source cost reads only as its range, and never next to an exact "was".
   if (f.nut) bits.push(f.nut.range ? `Weekly cost ${esc(costRangeText(f.nut.range))}` : `Weekly cost about ${esc(usd(f.nut.value))}`);
   const extra = f.outlets.length ? `<div style="color:${T.textDim};font-size:12px;margin-top:3px">Source: ${f.outlets.map(esc).join(', ')}</div>` : '';
-  return showRow(f, bits, rangeCell(f.site, 'est. paid back'), extra);
+  return showRow(f, bits, paidBackCell(f.site, null), extra);
 }
 
 function estimateRow(e) {
-  const site = e.site || {};
-  let right;
-  if (site.reported) right = `<td width="104" valign="top" align="right" style="width:104px;text-align:right"><div style="color:${T.text};font-size:18px;font-weight:700;white-space:nowrap">${esc(site.reported.value)}</div><div style="color:${T.textMuted};font-size:11px;line-height:1.3">reported paid back<br>${esc(site.reported.cite)}</div></td>`;
-  else if (site.range) right = rangeCell(site, 'est. paid back so far');
-  else right = `<td width="104" valign="top" align="right" style="width:104px;color:${T.textMuted};font-size:12px;line-height:1.4">${esc(site.hold || 'No estimate yet')}</td>`;
-  return showRow(e, tilesOf(e), right);
+  return showRow(e, tilesOf(e), paidBackCell(e.site, null));
+}
+// "Averaging $647K a week, 76% of its estimated $855K weekly break-even", or only what is known.
+function grossVsBreakEven(x) {
+  const g = Number.isFinite(x.avgWeeklyGross) && x.avgWeeklyGross > 0 ? x.avgWeeklyGross : null;
+  const be = Number.isFinite(x.breakEven) && x.breakEven > 0 ? x.breakEven : null;
+  if (g && be) return `Averaging ${mUsd(g)} a week, ${Math.round((100 * g) / be)}% of its estimated ${mUsd(be)} weekly break-even`;
+  if (g) return `Averaging ${mUsd(g)} a week`;
+  return null;
+}
+// The same right-hand figure as the running-show list, so a show never reads two ways in one email.
+function paidBackCell(site, hold) {
+  if (site && site.reported) return `<td width="104" valign="top" align="right" style="width:104px;text-align:right"><div style="color:${T.text};font-size:18px;font-weight:700;white-space:nowrap">${esc(site.reported.value)}</div><div style="color:${T.textMuted};font-size:11px;line-height:1.3">reported paid back<br>${esc(site.reported.cite)}</div></td>`;
+  if (site && site.range) return rangeCell(site, 'our est. paid back');
+  return `<td width="104" valign="top" align="right" style="width:104px;color:${T.textMuted};font-size:12px;line-height:1.4">${esc((site && site.hold) || hold || 'No estimate yet')}</td>`;
 }
 function atRiskRow(x) {
-  const pctOf = x.breakEven ? Math.round((100 * x.avgWeeklyGross) / x.breakEven) : null;
-  const metaBits = [`Averaging ${mUsd(x.avgWeeklyGross)} a week, ${pctOf}% of its estimated ${mUsd(x.breakEven)} weekly break-even`, x.capitalization ? `Capitalization ${x.capitalizationIsMaximum ? 'up to ' : ''}${mUsd(x.capitalization)}` : null];
-  const right = x.modelHoldLabel ? `<td width="104" valign="top" align="right" style="width:104px;color:${T.textMuted};font-size:12px;line-height:1.4">${esc(x.modelHoldLabel)}</td>` : rangeCell(x.site, 'est. paid back so far');
-  return showRow(x, metaBits, right);
+  return showRow(x, [grossVsBreakEven(x)], paidBackCell(x.site, x.modelHoldLabel));
 }
 function closingWatchRow(x) {
-  const metaBits = [`Averaging ${mUsd(x.avgWeeklyGross)} a week, ${Math.round(100 * x.breakEvenRatio)}% of its estimated ${mUsd(x.breakEven)} weekly break-even`, x.weeksBelowBreakEven ? `${x.weeksBelowBreakEven} week${x.weeksBelowBreakEven === 1 ? '' : 's'} under break-even so far` : null];
-  return showRow(x, metaBits, pillCell('Closing Watch', T.brand));
+  const weeks = Number.isFinite(x.weeksBelowBreakEven) && x.weeksBelowBreakEven > 0 ? `${x.weeksBelowBreakEven} week${x.weeksBelowBreakEven === 1 ? '' : 's'} under break-even so far` : null;
+  return showRow(x, [grossVsBreakEven(x), weeks], paidBackCell(x.site, null));
 }
 
 function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', campaign } = {}) {
@@ -202,10 +209,10 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
   if (s.figures.length) parts.push(section('New filings and reported figures', s.figures.map(figureRow).join('')));
   if (issue.closingWatch && issue.closingWatch.length) {
-    parts.push(section('Closing Watch', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Running shows with no closing date that are taking in less each week than it costs to run them. Past shows in this spot often posted a closing notice.</div>${issue.closingWatch.map(closingWatchRow).join('')}`));
+    parts.push(section('Closing Watch', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Running shows with no closing date that are taking in less each week than their break-even. Past shows in this spot often posted a closing notice. Break-even is what a show must gross in a week to cover its running cost plus the royalties and theater share taken out of the gross, so it is higher than the weekly cost.</div>${issue.closingWatch.map(closingWatchRow).join('')}`));
   }
   if (issue.atRisk && issue.atRisk.length) {
-    parts.push(section('At Risk', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Running shows under break-even that, even on our most hopeful estimate, have paid back less than 30% of their investment.</div>${issue.atRisk.map(atRiskRow).join('')}`));
+    parts.push(section('At Risk', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Running shows grossing under break-even that, even on our most hopeful estimate, have paid back less than 30% of the money raised to open them.</div>${issue.atRisk.map(atRiskRow).join('')}`));
   }
   if (s.estimates.length) {
     parts.push(section('Every running show: how much has been paid back', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Each commercial show still running that has not recouped. The range is our estimate of how much of the money raised to open the show has come back to investors so far: 100% means fully paid back. These are the same ranges as each show page. Where a trade outlet has reported the figure recently, we show that instead.</div>`
@@ -219,7 +226,8 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:${T.surfaceRaised};color:${T.text}">
 <tr><td style="padding:24px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${T.brand}">Broadway Scorecard · Profitability Scorecard</div>
 <div style="font-size:26px;font-weight:700;line-height:1.25;margin-top:8px">${esc(`Profitability update, ${issue.window.label}`)}</div>
-<div style="color:${T.textMuted};font-size:15px;line-height:1.6;margin-top:10px">${esc(intro(issue))}</div></td></tr>
+<div style="color:${T.textMuted};font-size:15px;line-height:1.6;margin-top:10px">${esc(intro(issue))}</div>
+<div style="background:${T.surfaceOverlay};border-radius:10px;padding:12px 14px;margin-top:14px;color:${T.textMuted};font-size:13px;line-height:1.6"><span style="color:${T.text};font-weight:600">How to read this.</span> <span style="color:${T.text}">Capitalization</span> is the money investors put up to open a show. A show has <span style="color:${T.text}">recouped</span> when investors have got all of it back. <span style="color:${T.text}">Paid back</span> percentages are the share of that money returned so far. <span style="color:${T.text}">Break-even</span> is the weekly gross a show needs to cover its costs.</div></td></tr>
 ${parts.join('\n')}
 <tr><td style="padding:0 24px 24px 24px"><a href="${SITE}/biz" style="display:inline-block;background:${T.brand};color:${T.surface};text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px">Open the Profitability Scorecard</a></td></tr>
 <tr><td style="padding:16px 24px 28px 24px;border-top:1px solid ${T.border};color:${T.textDim};font-size:12px;line-height:1.6">You are getting this because you signed up for the Profitability Scorecard. Estimates are ours, built from public filings and trade reports. <a href="${esc(unsubscribeUrl)}" style="color:${T.textMuted}">${unsubscribeUrl.includes('RESEND_UNSUBSCRIBE_URL') ? `${FOOTER_PREFS_LABEL}, or unsubscribe` : 'Unsubscribe'}</a></td></tr>
