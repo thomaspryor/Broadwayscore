@@ -356,7 +356,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
-| `BRIGHTDATA_SERP_ZONE` | 1 cross-repo writers (of 2 workflows using it): `commercial-rss-poll.yml` |
+| `BRIGHTDATA_SERP_ZONE` | 2 cross-repo writers (of 3 workflows using it): `commercial-rss-poll.yml`, `update-show-status.yml` |
 | `BRIGHTDATA_TOKEN` | 79 cross-repo writers (of 109 workflows using it) |
 | `BRIGHTDATA_ZONE` | 73 cross-repo writers (of 101 workflows using it) |
 | `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 23 workflows using it) |
@@ -382,7 +382,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID` | 2 cross-repo writers (of 3 workflows using it): `opening-night-broadcast.yml`, `sync-followers.yml` |
 | `FT_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
-| `GEMINI_API_KEY` | 36 cross-repo writers (of 57 workflows using it) |
+| `GEMINI_API_KEY` | 37 cross-repo writers (of 58 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
 | `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
 | `GITHUB_TOKEN` | 102 cross-repo writers (of 160 workflows using it) |
@@ -411,7 +411,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 40 cross-repo writers (of 63 workflows using it) |
+| `OPENAI_API_KEY` | 41 cross-repo writers (of 64 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 75 cross-repo writers (of 165 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |

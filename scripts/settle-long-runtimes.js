@@ -24,15 +24,16 @@ Usage:
   Without --apply nothing is written (dry run). Needs at least two of ANTHROPIC_API_KEY,
   OPENAI_API_KEY, GEMINI_API_KEY, and a SERP provider for the search.`;
 
-if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
-
 const argv = process.argv.slice(2);
 const arg = (name, dflt) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.split('=').slice(1).join('=') : dflt; };
 const APPLY = argv.includes('--apply');
 const ONLY = arg('show', null);
 const LIMIT = Number(arg('limit', 10)) || 10;
 const MAX_USD = Number(arg('max-usd', 1)) || 1;
-const BUDGET_MIN = Number(arg('time-budget-min', 0)) || 0; // 0 = no wall-clock budget
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+// One show is a search, up to MAX_PAGES page fetches and one vote per page (about 2 minutes at worst):
+// do not start one with less than that left, so the step's timeout stays a backstop.
+const MIN_REMAINING_MS_TO_START = 2 * 60_000;
 // venue-write-guard-ok: show.venue is only read into the model prompt; this script never writes a venue.
 const MAX_PAGES = 4;
 const PAGE_CHARS = 6000;
@@ -65,12 +66,12 @@ async function main() {
 
   let changed = 0;
   const at = new Date().toISOString();
-  const deadline = BUDGET_MIN ? Date.now() + BUDGET_MIN * 60_000 : Infinity;
+  const budget = createRunBudget(parseTimeBudgetMin(argv)); // no --time-budget-min = no wall-clock budget
   const save = () => { if (APPLY) saveShows(data); };
   try {
     for (const { show, cand } of due) {
       if (totalUsd() >= MAX_USD) { console.log(`Spend cap $${MAX_USD} reached; the rest wait for the next run.`); break; }
-      if (Date.now() >= deadline) { console.log(`Time budget ${BUDGET_MIN} min used; the rest wait for the next run.`); break; }
+      if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.log(`Time budget ${budget.minutes} min nearly used; the rest wait for the next run.`); break; }
       console.log(`— ${show.id}: ${cand.kind} ${cand.value}`);
       const queries = [`"${show.title}" running time${show.venue ? ` ${show.venue}` : ''}`, `"${show.title}" run time hours intermission`];
       const urls = [];
@@ -147,6 +148,7 @@ async function main() {
 }
 
 if (require.main === module) {
+  if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
   main().catch((e) => { console.error(e); process.exit(1); });
 }
 module.exports = { main };
