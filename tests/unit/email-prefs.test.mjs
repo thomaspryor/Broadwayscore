@@ -237,12 +237,13 @@ test('unsubscribe from everything also opts out per-person topics (show updates)
   assert.equal(nc.topics.show_updates, false, 'a reader on no list is covered too');
 });
 
-test('siteKeyCheck: 200 ok, 401 mismatch, anything else unreachable', async () => {
+test('siteKeyCheck: 200 ok, 401 mismatch, 503 no-site-key, anything else unreachable', async () => {
   const key = 'k'.repeat(64);
   const seen = [];
   const at = (status) => async (url) => { seen.push(url); return new Response('{}', { status }); };
   assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(200) }), 'ok');
   assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(401) }), 'mismatch');
+  assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(503) }), 'no-site-key');
   assert.equal(await tok.siteKeyCheck(key, { fetchImpl: at(502) }), 'unreachable');
   assert.equal(await tok.siteKeyCheck(key, { fetchImpl: async () => { throw new Error('down'); } }), 'unreachable');
   const u = new URL(seen[0]);

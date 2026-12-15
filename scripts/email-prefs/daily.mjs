@@ -33,12 +33,15 @@ if (!process.env.RESEND_API_KEY || !key) {
 }
 // 0. Links this job (and other jobs) sign must verify on the live site. A key that
 // differs here would quietly break every footer and one-click link these jobs write.
+// A bad key skips the token writes only: pauses still resume on their date, then the
+// job fails so the run goes red.
+let keyProblem = null;
 if (!DRY && !args.includes('--no-site-check')) {
   const site = await siteKeyCheck(key);
-  if (site === 'mismatch') {
-    console.error('email-prefs daily: the live site rejects links signed here (signing key differs from Vercel). Set EMAIL_PREFS_SECRET to the same value in both. Nothing written.');
-    process.exit(1);
-  }
+  if (site === 'mismatch') keyProblem = 'the live site rejects links signed here (signing key differs from Vercel). Set EMAIL_PREFS_SECRET to the same value in both.';
+  if (site === 'no-site-key') keyProblem = 'the live site has no email-prefs signing key (SUPABASE_SERVICE_ROLE_KEY / EMAIL_PREFS_SECRET missing on Vercel), so no link would verify.';
+  if (keyProblem) console.error(`email-prefs daily: ${keyProblem} No tokens written.`);
+  if (site === 'unreachable') console.warn('::warning::email-prefs daily: could not reach the live site to check the signing key (timeout or 5xx); continuing.');
   console.log(`site key check: ${site}`);
 }
 // 600ms between calls: Resend allows 2/s per team, shared with other jobs.
@@ -51,7 +54,7 @@ const contacts = await c.listContacts('/contacts');
 const since = Date.now() - DAYS * 86400000;
 // Resend dates look like "2026-12-02 14:58:59.38+00": make them ISO before parsing.
 const createdMs = (v) => Date.parse(String(v || '').replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
-const targets = contacts.filter((x) => ALL || createdMs(x.created_at) >= since).filter((x) => !done.has(x.id));
+const targets = keyProblem ? [] : contacts.filter((x) => ALL || createdMs(x.created_at) >= since).filter((x) => !done.has(x.id));
 let set = 0;
 for (const x of targets) {
   if (DRY) { set++; continue; }
@@ -83,4 +86,5 @@ for (const p of paused) {
   }
 }
 console.log(`pauses: ${paused.length} paused, ${resumed} ${DRY ? 'would be ' : ''}resumed`);
+if (keyProblem) { console.error(`email-prefs daily: FAILED, ${keyProblem}`); process.exit(1); }
 if (errors) { console.error(`${errors} errors`); process.exit(1); }

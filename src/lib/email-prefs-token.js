@@ -116,6 +116,9 @@ async function siteKeyCheck(key, { origin = SITE, fetchImpl = fetch } = {}) {
   try { res = await fetchImpl(url, { signal: AbortSignal.timeout(15000) }); } catch { return 'unreachable'; }
   if (res.status === 200) return 'ok';
   if (res.status === 401) return 'mismatch';
+  // 503 from this route (check=1 returns before Resend is touched) means the site has
+  // no signing key at all: every link it is sent would fail, same as a mismatch.
+  if (res.status === 503) return 'no-site-key';
   return 'unreachable';
 }
 
