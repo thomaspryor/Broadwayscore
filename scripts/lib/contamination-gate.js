@@ -126,6 +126,9 @@ function isClassAPossiblyLive(index, { showId, outletId, url, criticName }, { no
   const canon = (fn, v, fb) => { try { return fn(v) || fb; } catch { return fb; } };
   const outlet = canon(normalizeOutlet, outletId, outletId);
   const critic = canon(normalizeCritic, criticName, 'unknown');
+  // cannot key the lookup (rebuild resolves an 'unknown' outlet via the critic registry, so
+  // the published row may carry another outlet id): fail closed
+  if (!showId || !outlet || String(outlet).toLowerCase() === 'unknown') return true;
   if (!url && critic === 'unknown') return true;
   if (url && index.byUrl.has(`${showId}|||${outlet}|||${canon(normalizeUrl, url, url)}`)) return true;
   if (critic !== 'unknown') return index.byCritic.has(`${showId}|||${outlet}|||${critic}`);

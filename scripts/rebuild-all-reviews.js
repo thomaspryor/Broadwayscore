@@ -144,6 +144,7 @@ const {
   shouldAutoClearStaleLondonOutletCrossMarket,
   isInOwnWindowByDateOrUrlYear,
   isDateOnlyAutoReason,
+  isWrongProductionHeld,
 } = require('./lib/wrong-production-autoclear');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 const { evaluateRepublishedReview, humanFlagOutranksScriptClear, republishGuardOpen } = require('./lib/run-contamination');
@@ -2300,7 +2301,8 @@ const crossShowFingerprints = new Map();
         }
 
         // BRO-8229: lift our own class-A sibling-run flag once the file is no longer class A.
-        if (shouldReleaseClassALeakFlag(d, { classA: isClassAContaminated(d, showRecord) })) {
+        const caRelease = isClassAContaminated.classify(d, showRecord);
+        if (shouldReleaseClassALeakFlag(d, { classA: caRelease.isClassA, computable: caRelease.thisDiff != null, held: isWrongProductionHeld(d) })) {
           const wasNote = d.wrongProductionNote;
           d.wrongProduction = false;
           d.wrongProductionAutoCleared = `rebuild: no longer a class-A sibling-run review (was: ${wasNote})`;
@@ -2370,7 +2372,7 @@ const crossShowFingerprints = new Map();
           const ca = isClassAContaminated.classify(d, showRecord);
           // isIncludableForRebuild last (costly, and only reached for class-A files): an already
           // excluded file is shown to no one, same rule as the audit's class-A count.
-          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d) })
+          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d), dateUnreliable: shouldWithholdStaleExclusionFlag(d) })
               && isIncludableForRebuild(d, showRecord, fp)) {
             const note = `Class-A sibling-run guard: review ${d.publishDate} is ${Math.round(ca.thisDiff)}d from this production's opening but ${Math.round(ca.sibDiff)}d from ${ca.sibId}'s — that run's review`;
             console.log(`  [CLASS-A-SIBLING-RUN] ${sid}/${f}: ${note}`);

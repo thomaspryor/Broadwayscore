@@ -193,8 +193,11 @@ function buildSiblingIdsMap(shows, parseDate) {
  * @param {object} data review file
  * @param {{classA:boolean, laneHeld?:boolean, humanCleared?:boolean}} ctx
  */
-function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = false } = {}) {
+function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = false, dateUnreliable = false } = {}) {
   if (!data || !classA) return false;
+  // A date that may describe another article (awaiting refetch after a url swap) or
+  // that a model guessed is not evidence enough to exclude a review on its own.
+  if (dateUnreliable || data.dateSource === 'llm-scoring') return false;
   if (data.wrongProduction === true || data.wrongShow === true) return false;
   if (laneHeld || humanCleared) return false;
   if (data.wrongProductionManualClear === true || data.wrongProductionOverride === true
@@ -207,8 +210,13 @@ function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = f
  * openingDate was corrected, the sibling was removed, or the file was given
  * `_auditAllowCrossMarket`). Only touches flags this guard wrote.
  */
-function shouldReleaseClassALeakFlag(data, { classA }) {
-  return !!data && data.wrongProduction === true && data.wrongProductionReason === CLASS_A_FLAG_REASON && !classA;
+function shouldReleaseClassALeakFlag(data, { classA, computable = false, held = false }) {
+  if (!data || data.wrongProduction !== true || data.wrongProductionReason !== CLASS_A_FLAG_REASON) return false;
+  if (held || classA) return false; // a human verdict on the flag outranks this guard
+  // Release on affirmative evidence only: the audit's own allowlist, or a classification
+  // that could actually be computed (both dates and a sibling opening present) and
+  // came back clean. A missing/unparseable date or a vanished sibling is not proof.
+  return data._auditAllowCrossMarket === true || computable === true;
 }
 
 const CLASS_A_FLAG_REASON = 'class-a-sibling-run';

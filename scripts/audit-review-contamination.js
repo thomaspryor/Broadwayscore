@@ -474,7 +474,7 @@ for (const showId of showDirs) {
             // BRO-8229: false = not in reviews.json yet; the next rebuild's class-A
             // sibling-run guard flags it before it is shown. --gate skips these.
             live: isClassAPossiblyLive(wpLiveIndex,
-              { showId, outletId: d.outletId || d.outlet, url: d.url, criticName: d.criticName },
+              { showId, outletId: d.outletId || d.outlet || f.split('--')[0], url: d.url, criticName: d.criticName },
               { normalizeOutlet, normalizeUrl, normalizeCritic }),
           });
         }
@@ -792,11 +792,12 @@ if (GATE) {
   if (pendingClassA > 0) {
     console.log(`\nℹ️  GATE: ${pendingClassA} class-A file(s) not in reviews.json yet — the next rebuild's class-A sibling-run guard flags them before they are shown (BRO-8229). Not counted.`);
   }
-  if (shouldBlockContaminationGate({ crossMarketLeaks, strictHits, floor: GATE_FLOOR })) {
-    console.error(`\n❌ GATE: ${crossMarketLeaks} cross-market leak(s) (class A, zero-tolerance) + ${strictHits} strict hit(s) vs floor ${GATE_FLOOR}. Failing.`);
+  const gateStrictHits = strictHits - pendingClassA; // pending class-A files count in --strict only
+  if (shouldBlockContaminationGate({ crossMarketLeaks, strictHits: gateStrictHits, floor: GATE_FLOOR })) {
+    console.error(`\n❌ GATE: ${crossMarketLeaks} cross-market leak(s) (class A, zero-tolerance) + ${gateStrictHits} strict hit(s) vs floor ${GATE_FLOOR}. Failing.`);
     process.exit(1);
   }
-  console.log(`\n✅ GATE: 0 cross-market leaks, ${strictHits} strict hit(s) ≤ floor ${GATE_FLOOR}. Non-catastrophic — surfaced above, not blocking the trunk. Full --strict triage runs daily in check-corpus-drift.yml (→ digest).`);
+  console.log(`\n✅ GATE: 0 cross-market leaks, ${gateStrictHits} strict hit(s) ≤ floor ${GATE_FLOOR}. Non-catastrophic — surfaced above, not blocking the trunk. Full --strict triage runs daily in check-corpus-drift.yml (→ digest).`);
   process.exit(0);
 }
 

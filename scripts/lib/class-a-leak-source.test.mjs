@@ -106,11 +106,14 @@ test('flag side: a wrongProductionCleared human verdict is respected', () => {
 
 test('release: our own flag lifts once the file is no longer class A; nobody else\'s does', () => {
   const ours = { ...leak, wrongProduction: true, wrongProductionReason: CLASS_A_FLAG_REASON };
-  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: false }), true);
-  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: true }), false);
-  assert.equal(shouldReleaseClassALeakFlag({ ...ours, wrongProductionReason: 'prior-run-republish' }, { classA: false }), false);
+  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: false, computable: true }), true);
+  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: true, computable: true }), false);
+  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: false, computable: false }), false, 'missing evidence is not a release');
+  assert.equal(shouldReleaseClassALeakFlag({ ...ours, _auditAllowCrossMarket: true }, { classA: false }), true, 'audit allowlist releases');
+  assert.equal(shouldReleaseClassALeakFlag(ours, { classA: false, computable: true, held: true }), false, 'human hold wins');
+  assert.equal(shouldReleaseClassALeakFlag({ ...ours, wrongProductionReason: 'prior-run-republish' }, { classA: false, computable: true }), false);
   const src = fs.readFileSync(new URL('../rebuild-all-reviews.js', import.meta.url), 'utf8');
-  assert.match(src, /shouldReleaseClassALeakFlag\(d, \{ classA: isClassAContaminated\(d, showRecord\) \}\)/);
+  assert.match(src, /shouldReleaseClassALeakFlag\(d, \{ classA: caRelease\.isClassA, computable: caRelease\.thisDiff != null, held: isWrongProductionHeld\(d\) \}\)/);
 });
 
 test('sibId map stays aligned with the openings map (unparseable sibling openings skipped in both)', () => {
@@ -134,4 +137,21 @@ test('gate side: an unnamed file whose url moved still counts as live when its o
   const n2 = { ...norm, normalizeCritic: s => (!s || /^unknown$/i.test(s) ? 'unknown' : String(s).toLowerCase()) };
   assert.equal(isClassAPossiblyLive(idx, f, n2), true);
   assert.equal(isClassAPossiblyLive(idx, { ...f, showId: 'arcadia-west-end-2026' }, n2), false);
+});
+
+test('gate side: a file with no outlet fails closed; pending hits are taken off the floor count', () => {
+  const idx = buildWpLiveIndex([], norm);
+  assert.equal(isClassAPossiblyLive(idx, { showId: 'arcadia-1995', outletId: undefined, url: 'https://x/y', criticName: 'A B' }, norm), true);
+  const src = fs.readFileSync(new URL('../audit-review-contamination.js', import.meta.url), 'utf8');
+  assert.match(src, /outletId: d\.outletId \|\| d\.outlet \|\| f\.split\('--'\)\[0\]/);
+  assert.match(src, /const gateStrictHits = strictHits - pendingClassA;/);
+  assert.match(src, /shouldBlockContaminationGate\(\{ crossMarketLeaks, strictHits: gateStrictHits/);
+});
+
+test('flag side: unreliable dates (awaiting refetch, model-guessed) never stamp; unknown outlet fails closed', () => {
+  assert.equal(shouldFlagClassALeak(leak, { classA: true, dateUnreliable: true }), false);
+  assert.equal(shouldFlagClassALeak({ ...leak, dateSource: 'llm-scoring' }, { classA: true }), false);
+  const src = fs.readFileSync(new URL('../rebuild-all-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /dateUnreliable: shouldWithholdStaleExclusionFlag\(d\)/);
+  assert.equal(isClassAPossiblyLive(buildWpLiveIndex([], norm), { showId: 's', outletId: 'unknown', url: 'https://x', criticName: 'A' }, norm), true);
 });
