@@ -104,7 +104,9 @@ function dataFile(name) {
 async function main() {
   const dry = process.argv.includes('--dry-run');
   const limit = Number((process.argv.find((a) => a.startsWith('--limit=')) || '').split('=')[1]) || 20;
-  const maxUsd = Number((process.argv.find((a) => a.startsWith('--max-usd=')) || '').split('=')[1]) || 1;
+  const maxUsdArg = process.argv.find((a) => a.startsWith('--max-usd='));
+  const maxUsd = maxUsdArg ? Number(maxUsdArg.split('=')[1]) : 1;
+  if (!Number.isFinite(maxUsd) || maxUsd < 0) { console.error(`[verify-pending-claims] bad --max-usd: ${maxUsdArg}`); process.exit(2); }
   const pendingPath = dataFile('commercial-pending-review.json');
   if (!fs.existsSync(pendingPath)) { console.log('[verify-pending-claims] no pending file'); return; }
   const pending = JSON.parse(fs.readFileSync(pendingPath, 'utf8'));
