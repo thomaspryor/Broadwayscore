@@ -140,6 +140,8 @@ const EXEMPT_NEVER_CI = {
   'scripts/verify-handback-carry.test.mjs': 'BRO-8497',
   // BRO-7285 RECHECK-AFTER probe: live provider-spend ledger, red until full days after the shadow Bright Data cap stay under the ceiling; never CI.
   'scripts/verify-bd-shadow-cap.test.mjs': 'BRO-7285',
+  // BRO-8330 RECHECK-AFTER probe: live provider-spend ledger, red if the ScrapingBee meter shows >=500 credits/day after the fail-closed fix; never CI.
+  'scripts/verify-sb-off-streak.test.mjs': 'BRO-8330',
   // RECHECK-AFTER acceptance probe (BRO-7324): live ledger, red until 10 pinned split landings
   // record a median Checks wall under 20 min; run by autonomous-acceptance-recheck.js, never CI.
   'scripts/verify-land-checks-goal.test.mjs': 'BRO-7324',
