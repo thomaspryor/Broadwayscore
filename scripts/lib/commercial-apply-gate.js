@@ -273,11 +273,11 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 function noteRecoupmentReported(entry, claim) {
   if (!entry || entry.recouped !== true || typeof entry.notes !== 'string' || !NOTE_DENIES_RECOUPMENT.test(entry.notes)) return entry;
-  const m = String(entry.recoupedDate || '').match(/^(\d{4})(?:-(\d{2}))?/);
+  const m = String(entry.recoupedDate || '').match(/^(\d{4})(?:-(0[1-9]|1[0-2])(?:-\d{2})?)?$/);
   if (!m) return entry;
   const when = m[2] ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : m[1];
   const party = claim && claim.claimVote && claim.claimVote.verdict === PARTY_CONFIRMED;
-  const who = party ? 'one of its producers' : (claim && claim.sourceHost) || 'a trade report';
+  const who = party ? "a producer's own website" : (claim && claim.sourceHost) || 'a trade report';
   const line = `Update: ${who} reported that it recouped its Broadway capitalization (${when}).`;
   if (!entry.notes.includes(line)) entry.notes = `${entry.notes.trim()} ${line}`;
   return entry;

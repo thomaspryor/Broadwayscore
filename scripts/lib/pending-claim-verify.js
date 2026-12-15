@@ -62,10 +62,12 @@ function citedUrlProblem(row) {
 //      Experience" on IBDB for a page saying "In partnership with ... 11:11 Experience · Neil Gooding"), listed by at
 //      least 2 models and present on the page, is in the "Produced by" credits on the show's IBDB page: the whole
 //      name, or its surname (last word, 4+ letters) as a whole word, since IBDB bills partnerships by surname;
-//   4. the show's own Broadway grosses through the recoup month are at least GROSS_TO_CAP times its capitalization.
+//   4. the show's own Broadway grosses (from its first preview) through the recoup month are at least GROSS_TO_CAP
+//      times a capitalization that is not our own estimate.
 // Check 4 is a plausibility filter, not proof: running costs come out of the gross before investors are repaid.
-// Residual risk, accepted on BRO-9171: a forged page that copies a credited producer's name onto a free site, for a
-// show whose grosses already make a recoupment plausible.
+// Residual risks, accepted on BRO-9171: a forged page (or one carrying text that steers the models) that copies a
+// credited producer's name onto a free site, for a show whose grosses already make a recoupment plausible; and
+// anyone who can write the pending file by hand, who could equally write commercial.json.
 // ---------------------------------------------------------------------------------------------------------------
 const GROSS_TO_CAP = 1.5;
 const QUOTE_WINDOW = 400;
@@ -83,7 +85,11 @@ function pagePlainText(html) {
 function ibdbProducerCredits(html) {
   const text = pagePlainText(html);
   const at = text.search(/\bProduced by\b/i);
-  return at < 0 ? '' : text.slice(at, at + 4000);
+  if (at < 0) return '';
+  const rest = text.slice(at + 'Produced by'.length, at + 4000);
+  // Stop at the next credit heading, so creative-team and cast names never count as producers.
+  const end = rest.search(/\b(?:Written by|Book by|Music by|Lyrics by|Directed by|Choreograph(?:y|ed) by|Music Direction by|Based on|Scenic Design by|Opening Night Cast)\b/i);
+  return `Produced by${end < 0 ? rest : rest.slice(0, end)}`;
 }
 
 function buildPartyPrompt({ title, production, url, pageText }) {
@@ -102,6 +108,14 @@ Answer:
 - "quote": the one sentence from the page, copied exactly, that states the recoupment. "" if none.
 - "why": one short sentence.
 {"verdict":"...","partners":["..."],"quote":"...","why":"..."}`;
+}
+
+/** A page may name any address as its own; follow only an https URL on a public host name (never an IP or localhost). */
+function publicHttpsUrl(u) {
+  let h;
+  try { const x = new URL(u); if (x.protocol !== 'https:') return false; h = x.hostname.toLowerCase(); } catch { return false; }
+  if (!h.includes('.') || h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return false;
+  return !/^[\d.]+$/.test(h) && !h.includes(':') && !h.startsWith('[');
 }
 
 /** {verdict, partners, quote} from a model reply, or null when it has no readable verdict. */
@@ -147,26 +161,33 @@ function quoteOnShowPage({ pageText, docTitle, quote, title }) {
 
 // Words that end company names; never a surname, so never enough on their own ("OFFSCRIPT Theatricals" must not
 // match "Crooked Letter Theatricals").
-const COMPANY_WORDS = new Set(['productions', 'production', 'theatricals', 'theatrical', 'entertainment', 'experience', 'group', 'films', 'film', 'live', 'partners', 'company', 'media', 'studios', 'studio', 'creative', 'theatre', 'theater', 'presents', 'ventures', 'capital', 'pictures', 'records', 'arts', 'music', 'llc', 'inc', 'organization', 'collective', 'works', 'stage', 'broadway']);
+const COMPANY_WORDS = new Set(['productions', 'production', 'theatricals', 'theatrical', 'entertainment', 'experience', 'group', 'films', 'film', 'live', 'partners', 'company', 'media', 'studios', 'studio', 'creative', 'theatre', 'theater', 'presents', 'ventures', 'capital', 'pictures', 'records', 'arts', 'music', 'llc', 'inc', 'organization', 'collective', 'works', 'stage', 'broadway', 'holdings', 'associates', 'management', 'international', 'limited', 'enterprises', 'network', 'global', 'foundation', 'trust', 'fund', 'llp', 'corp', 'corporation', 'co', 'partnership']);
 
-/** Whether a partner name is billed in the IBDB credits: the whole name, or its surname (4+ letters) as a word. */
+/**
+ * Whether a partner name is billed in the IBDB credits: the whole name anywhere in them, or its surname (4+ letters,
+ * not a company word) as a partnership billing. IBDB bills partnerships as "deRoy / Trezza" or "Gooding Agrawal", so
+ * the surname counts only as a credit unit of its own or as the first word of a two-word unit; a credited
+ * "Will Smith" never matches a partner "Mark Smith".
+ */
 function creditedName(name, credits) {
   const n = norm(name);
   if (!n) return false;
-  if (credits.includes(` ${n} `)) return true;
+  if (` ${norm(credits)} `.includes(` ${n} `)) return true;
   const last = n.split(' ').pop();
-  return last.length >= 4 && /[a-z]/.test(last) && !COMPANY_WORDS.has(last) && credits.includes(` ${last} `);
+  if (last.length < 4 || !/[a-z]/.test(last) || COMPANY_WORDS.has(last)) return false;
+  const units = String(credits).replace(/^\s*Produced by\b/i, '').split(/\s*(?:,|\/|&|\band\b)\s*/i).map(norm).filter(Boolean);
+  return units.some((u) => { const w = u.split(' '); return u === last || (w.length === 2 && w[0] === last); });
 }
 
 /** The show's Broadway gross summed over the weeks ending on or before the last day of the recoup month. */
-function grossThroughMonth(weeks, key, recoupedDate) {
+function grossThroughMonth(weeks, key, recoupedDate, fromDate = null) {
   const m = String(recoupedDate || '').match(/^(\d{4})(?:-(\d{2}))?/);
   if (!m || !weeks || !key) return 0;
   const end = m[2] ? `${m[1]}-${m[2]}-31` : `${m[1]}-12-31`;
   let total = 0;
   for (const [week, rows] of Object.entries(weeks)) {
     const g = rows && rows[key] && rows[key].gross;
-    if (week <= end && Number.isFinite(g)) total += g;
+    if (week <= end && (!fromDate || week >= fromDate) && Number.isFinite(g)) total += g;
   }
   return total;
 }
@@ -182,8 +203,8 @@ function decidePartyVote({ votes, pageText, docTitle = '', title, ibdbCredits, g
   if (notYes) return { ok: false, reason: `${notYes.model} said ${notYes.verdict.verdict}` };
   const badQuote = answered.find((v) => !quoteOnShowPage({ pageText, docTitle, quote: v.verdict.quote, title }));
   if (badQuote) return { ok: false, reason: `${badQuote.model}'s quote is not on the page next to the title` };
-  const credits = ` ${norm(ibdbCredits)} `;
-  if (credits.trim() === '') return { ok: false, reason: 'no IBDB producer credits to check the publisher against' };
+  const credits = String(ibdbCredits || '');
+  if (!norm(credits.replace(/^\s*Produced by\b/i, ''))) return { ok: false, reason: 'no IBDB producer credits to check the publisher against' };
   const page = ` ${norm(pageText)} `;
   const credited = new Map();
   const asWritten = new Map();
@@ -251,4 +272,4 @@ function decideStamp(row, verdict, party = null, { url: readUrl = null } = {}) {
   };
 }
 
-module.exports = { FIGURE_FIELDS, DETECTED_BY, GROSS_TO_CAP, needsClaimVerification, citedUrl, citedHostTrusted, citedUrlProblem, decideStamp, hostnameOf, pagePlainText, ibdbProducerCredits, buildPartyPrompt, parsePartyReply, quoteNearTitle, quoteOnShowPage, pageDocTitle, creditedName, grossThroughMonth, decidePartyVote };
+module.exports = { FIGURE_FIELDS, DETECTED_BY, GROSS_TO_CAP, needsClaimVerification, citedUrl, citedHostTrusted, citedUrlProblem, decideStamp, hostnameOf, pagePlainText, ibdbProducerCredits, buildPartyPrompt, parsePartyReply, quoteNearTitle, quoteOnShowPage, pageDocTitle, creditedName, grossThroughMonth, decidePartyVote, publicHttpsUrl };

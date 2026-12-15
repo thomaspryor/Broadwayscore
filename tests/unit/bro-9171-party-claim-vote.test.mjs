@@ -155,7 +155,7 @@ test('a note written before the recoupment gets one dated update line; other not
   const { noteRecoupmentReported } = require('../../scripts/lib/commercial-apply-gate.js');
   const e = { recouped: true, recoupedDate: '2026-12', notes: 'Closing February 2027. No weekly running cost or recoupment has been reported.' };
   noteRecoupmentReported(e, { claimVote: { verdict: PARTY_CONFIRMED } });
-  assert.match(e.notes, /Update: one of its producers reported that it recouped its Broadway capitalization \(December 2026\)\.$/);
+  assert.match(e.notes, /Update: a producer's own website reported that it recouped its Broadway capitalization \(December 2026\)\.$/);
   const once = e.notes;
   noteRecoupmentReported(e, { claimVote: { verdict: PARTY_CONFIRMED } });
   assert.equal(e.notes, once);
@@ -163,4 +163,32 @@ test('a note written before the recoupment gets one dated update line; other not
   assert.match(noteRecoupmentReported(t, { sourceHost: 'playbill.com' }).notes, /Update: playbill\.com reported .*June 2025/);
   const fine = { recouped: true, recoupedDate: '2025-06', notes: 'A hit revival.' };
   assert.equal(noteRecoupmentReported(fine, {}).notes, 'A hit revival.');
+});
+
+test('surname billing: a partnership unit matches, a different person with the same surname does not', () => {
+  const credits = ibdbProducerCredits(IBDB('Will Smith , deRoy / Trezza , Gooding Agrawal / An 11:11 Experience'));
+  assert.equal(creditedName('Mark Smith', credits), false);
+  assert.equal(creditedName('Will Smith', credits), true);
+  assert.equal(creditedName('Jamie deRoy', credits), true);
+  assert.equal(creditedName('Neil Gooding', credits), true);
+  assert.equal(creditedName('Ankit Agrawal', credits), false);
+  assert.equal(creditedName('Foo Holdings', ibdbProducerCredits(IBDB('Bar Holdings'))), false);
+});
+
+test('IBDB producer credits stop at the next credit heading', () => {
+  const credits = ibdbProducerCredits(IBDB('Ken Davenport , Seaview Written by Jane Writerperson Directed by Sam Directorson'));
+  assert.equal(creditedName('Jane Writerperson', credits), false);
+  assert.equal(creditedName('Ken Davenport', credits), true);
+});
+
+test('a canonical address is followed only to an https public host', () => {
+  const { publicHttpsUrl } = require('../../scripts/lib/pending-claim-verify.js');
+  assert.equal(publicHttpsUrl('https://offscripttheatricals.com/portfolio/x'), true);
+  for (const u of ['http://example.com/x', 'https://169.254.169.254/latest', 'https://localhost/x', 'https://[::1]/', 'https://intranet/x', 'https://db.internal/x', 'not a url']) assert.equal(publicHttpsUrl(u), false, u);
+});
+
+test('an out-of-range recoup month never writes "undefined" into notes', () => {
+  const { noteRecoupmentReported } = require('../../scripts/lib/commercial-apply-gate.js');
+  const e = { recouped: true, recoupedDate: '2026-13', notes: 'No recoupment has been reported.' };
+  assert.equal(noteRecoupmentReported(e, {}).notes, 'No recoupment has been reported.');
 });

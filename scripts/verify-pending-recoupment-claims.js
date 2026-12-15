@@ -23,16 +23,20 @@ const path = require('path');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const {
   needsClaimVerification, citedUrlProblem, decideStamp, citedUrl, citedHostTrusted, hostnameOf,
-  pagePlainText, pageDocTitle, ibdbProducerCredits, buildPartyPrompt, parsePartyReply, grossThroughMonth, decidePartyVote,
+  pagePlainText, pageDocTitle, ibdbProducerCredits, buildPartyPrompt, parsePartyReply, grossThroughMonth, decidePartyVote, GROSS_TO_CAP, publicHttpsUrl,
 } = require('./lib/pending-claim-verify');
 
 const { TRUSTED_RECOUPMENT_HOSTS } = require('./lib/trusted-recoupment-domains');
 
 const PARTY_ROWS_PER_RUN = 5;
+// A row whose party check failed is not read again for this many days (3 model calls and an IBDB fetch each time),
+// so failing rows never hold the per-run cap away from the rest of the queue.
+const PARTY_RECHECK_DAYS = 7;
 const PARTY_PAGE_CHARS = 12000;
 
-function readJson(name, fallback) {
-  try { return JSON.parse(fs.readFileSync(dataFile(name), 'utf8')); } catch { return fallback; }
+// Fails loudly: a missing or broken grosses/commercial file must stop the party path, never read as zero grosses.
+function readJson(name) {
+  return JSON.parse(fs.readFileSync(dataFile(name), 'utf8'));
 }
 
 async function fetchHtml(fetchPage, url) {
@@ -48,11 +52,14 @@ async function fetchHtml(fetchPage, url) {
  */
 async function fetchCitedPage(fetchPage, url) {
   try { return { html: await fetchHtml(fetchPage, url), url }; } catch (first) {
-    const { verifyFetchedUrl } = require('./lib/scraper');
+    const { verifyFetchedUrl, wasUrlMismatch } = require('./lib/scraper');
+    // Only a page that loaded but named another address is worth a second read; a 404, a block or a timeout is not
+    // (each read runs the paid fetch chain).
+    if (!wasUrlMismatch(url)) throw first;
     let raw = '';
     try { raw = await fetchHtml((u, o) => fetchPage(u, { ...o, skipVerify: true }), url); } catch { throw first; }
     const vr = verifyFetchedUrl(raw, url);
-    const actual = vr && vr.reason === 'url_mismatch' && /^https?:\/\//i.test(vr.actual || '') ? vr.actual : null;
+    const actual = vr && vr.reason === 'url_mismatch' && publicHttpsUrl(vr.actual) ? vr.actual : null;
     if (!actual || actual === url) throw first;
     console.log(`    cited page names ${actual} as its address; reading that page`);
     return { html: await fetchHtml(fetchPage, actual), url: actual };
@@ -64,8 +71,16 @@ async function fetchCitedPage(fetchPage, url) {
  * no capitalization or fewer than two answering models all hold the row.
  */
 async function partyVote({ url, show, slug, html, verdict, fetchPage, voters, weeks, commercial }) {
+  // Everything that can fail without a model call is checked first (no IBDB fetch, no votes on a row that must hold).
   if (!verdict || verdict.recouped !== true) return { ok: false, reason: 'the page does not say the show recouped' };
+  if (verdict.productionMatch !== 'exact' || verdict.confidence !== 'high') return { ok: false, reason: `classifier read: ${verdict.productionMatch || 'unknown'} production, ${verdict.confidence || 'unknown'} confidence` };
   if (!show.ibdbUrl) return { ok: false, reason: 'the show has no IBDB link to check the producers against' };
+  const rec = (commercial.shows || {})[slug] || {};
+  // Our own estimate of the capitalization proves nothing about a recoupment.
+  const capitalization = rec.isEstimate && rec.isEstimate.capitalization === true ? NaN : Number(rec.capitalization);
+  const gross = grossThroughMonth(weeks, slug, verdict.recoupedDate, show.previewsStartDate || show.openingDate || null);
+  if (!(capitalization > 0)) return { ok: false, reason: 'no reported capitalization to compare the grosses with' };
+  if (!(gross / capitalization >= GROSS_TO_CAP)) return { ok: false, reason: `grosses through the recoup month are ${(gross / capitalization).toFixed(2)}x capitalization, under ${GROSS_TO_CAP}x` };
   let ibdbHtml = '';
   try { ibdbHtml = await fetchHtml(fetchPage, show.ibdbUrl); } catch (e) { return { ok: false, reason: `IBDB fetch failed (${e.message})` }; }
   const ibdbCredits = ibdbProducerCredits(ibdbHtml);
@@ -74,12 +89,9 @@ async function partyVote({ url, show, slug, html, verdict, fetchPage, voters, we
   const prompt = buildPartyPrompt({ title: show.title, production: describeProduction(show), url, pageText: pageText.slice(0, PARTY_PAGE_CHARS) });
   const { castVote } = require('./lib/model-vote');
   const votes = await castVote(voters, prompt, parsePartyReply);
-  for (const v of votes) console.log(`    ${v.model}: ${v.verdict ? v.verdict.verdict : `no answer (${v.error || 'unreadable'})`}`);
-  const rec = (commercial.shows || {})[slug] || {};
-  return decidePartyVote({
-    votes, pageText, docTitle: pageDocTitle(html), title: show.title, ibdbCredits,
-    gross: grossThroughMonth(weeks, slug, verdict.recoupedDate), capitalization: Number(rec.capitalization),
-  });
+  for (const v of votes) console.log(`    ${v.model}: ${v.verdict ? `${v.verdict.verdict}, partners: ${v.verdict.partners.join(' | ') || 'none'}` : `no answer (${v.error || 'unreadable'})`}`);
+  console.log(`    IBDB producer credits: ${ibdbCredits.length} chars`);
+  return decidePartyVote({ votes, pageText, docTitle: pageDocTitle(html), title: show.title, ibdbCredits, gross, capitalization });
 }
 
 function dataFile(name) {
@@ -108,7 +120,7 @@ async function main() {
   const archivePath = dataFile('commercial-pending-archive.json');
   let archive = { shows: {} };
   try { archive = JSON.parse(fs.readFileSync(archivePath, 'utf8')); if (!archive.shows) archive.shows = {}; } catch { /* new archive */ }
-  let stamped = 0, held = 0, calls = 0, archivedFigures = 0, partyRows = 0;
+  let stamped = 0, held = 0, calls = 0, archivedFigures = 0, partyRows = 0, partyChecked = 0;
   let party = null; // voters and data, built on the first party-page row
   for (const [key, row] of rows) {
     // Same resolver the apply step uses, so the production verified here is the production written to.
@@ -118,6 +130,8 @@ async function main() {
     if (problem) { console.log(`  hold ${key}: ${problem}`); held++; continue; }
     if (budget.exceeded()) { console.log(`  hold ${key}: run budget used, next run continues`); held++; continue; }
     if (calls >= limit) { console.log(`  hold ${key}: per-run cap (${limit}) reached`); held++; continue; }
+    const lastParty = row.partyCheck && Date.parse(row.partyCheck.at);
+    if (!citedHostTrusted(row) && lastParty && Date.now() - lastParty < PARTY_RECHECK_DAYS * 864e5) { console.log(`  hold ${key}: party check failed ${row.partyCheck.at.slice(0, 10)} (${row.partyCheck.reason}); retried after ${PARTY_RECHECK_DAYS} days`); held++; continue; }
     if (!citedHostTrusted(row) && partyRows >= PARTY_ROWS_PER_RUN) { console.log(`  hold ${key}: party-page cap (${PARTY_ROWS_PER_RUN}) reached, next run continues`); held++; continue; }
     let html = '', url = citedUrl(row);
     try { ({ html, url } = await fetchCitedPage(fetchPage, url)); }
@@ -130,10 +144,21 @@ async function main() {
       partyRows++;
       if (!party) {
         const { buildVoters } = require('./lib/model-vote');
-        party = { ...buildVoters({ maxUsd, claudeMaxTokens: 600 }), weeks: (readJson('grosses-history.json', {}).weeks) || {}, commercial: readJson('commercial.json', { shows: {} }) };
+        try {
+          party = { ...buildVoters({ maxUsd, claudeMaxTokens: 1200 }), weeks: readJson('grosses-history.json').weeks, commercial: readJson('commercial.json') };
+          if (!party.weeks || !party.commercial.shows) throw new Error('no weeks or no shows in the file');
+        } catch (e) {
+          console.log(`::warning::party-page checks cannot run (grosses-history.json / commercial.json: ${e.message}); party rows held`);
+          party = { unavailable: true, totalUsd: () => 0 };
+        }
       }
+      if (party.unavailable) { console.log(`  hold ${key}: party-page checks unavailable this run`); held++; continue; }
       vote = await partyVote({ url, show, slug, html, verdict, fetchPage, voters: party.voters, weeks: party.weeks, commercial: party.commercial });
-      if (!vote.ok) console.log(`    party check: ${vote.reason}`);
+      if (!vote.ok) {
+        console.log(`    party check: ${vote.reason}`);
+        row.partyCheck = { at: new Date().toISOString(), reason: vote.reason };
+        partyChecked++;
+      }
     }
     const d = decideStamp(row, verdict, vote, { url });
     if (!d.ok) { console.log(`  hold ${key}: ${d.reason}`); held++; continue; }
@@ -143,11 +168,12 @@ async function main() {
       archive.shows[`${key}__held-figures-${d.stamp.claimVerifiedAt.slice(0, 10)}`] = { ...d.stamp.heldFigures, archivedAt: d.stamp.claimVerifiedAt, archiveReason: 'figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)' };
       archivedFigures++;
     }
+    delete row.partyCheck;
     for (const f of d.removeFields) delete row[f];
     Object.assign(row, d.stamp);
     stamped++;
   }
-  if (!dry && stamped) {
+  if (!dry && (stamped || partyChecked)) {
     if (archivedFigures) fs.writeFileSync(archivePath, JSON.stringify(archive, null, 2) + '\n');
     fs.writeFileSync(pendingPath, JSON.stringify(pending, null, 2) + '\n');
   }
