@@ -90,7 +90,7 @@ async function cmdWos() {
   // Transfers whose first run (Chichester, Hampstead, the National...) the row does not declare:
   // its reviews fall outside the run window until priorRuns names it. Reported on every pass.
   const transfers = lib.findPriorRunCandidates(rd('data/shows.json').shows, roundups, { from: `${from}-09-01`, to: `${to + 1}-08-31` });
-  for (const c of transfers) console.log(`::warning::possible undeclared first run: ${c.showId} (${c.rowVenue}, ${c.rowOpening}) has a round-up ${c.roundupDate} naming ${c.venuesNamed.join(' / ')}: ${c.link}. Declare it in priorRuns (new-fix-plan.js) or it loses that run's reviews.`);
+  for (const c of transfers) console.log(`::warning::possible undeclared first run: ${c.showId} (${c.rowVenue}, ${c.rowOpening}) has a round-up ${c.roundupDate} naming ${c.venuesNamed.join(' / ')}: ${c.link}. Declare it in priorRuns (new-fix-plan.js) or it loses that run's reviews. Set its openingDate to the earliest first-run press review, not the round-up date: round-ups post days after press night (BRO-9311).`);
   const markers = [lib.sourceMarker('wos', from, to)];
   if (roundupsFetched) markers.push(lib.sourceMarker('wos-roundup', from, to));
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify([...hits, ...extra, ...(arg('shows') ? [] : markers)], null, 1));

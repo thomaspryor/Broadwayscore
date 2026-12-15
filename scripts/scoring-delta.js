@@ -77,7 +77,7 @@ const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 // runner, so a stale flag on one of those shows' files must stay untouched
 // here too (ship-check adversarial finding, BRO-3338: without this gate the
 // replay could clear a flag rebuild would never even evaluate).
-const { isLongRunningProduction } = require('./lib/long-runner-registry');
+const { isLongRunningProduction, preOpeningPassScope } = require('./lib/long-runner-registry');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { diffUrlDate, describeUrlDate } = require('./lib/url-date-replay');
@@ -1126,9 +1126,14 @@ function decideInclusion(review, show, guards, filePath) {
   // could clear a stale flag on one of those shows' files that rebuild would
   // never even evaluate (the flag can only exist there from before the show
   // was reclassified, e.g. a retroactive long-runner correction).
-  const inPreOpeningGuardLoop = !!show?.earliestDate && !isLongRunningProduction(show);
+  // BRO-9311: rebuild now runs the first three auto-clears (priorRun/tourLeg,
+  // dateless-revival, collected-before-previews) for long runners too, and
+  // skips only what follows them; the replay gates the same way.
+  const passScope = preOpeningPassScope(!!show?.earliestDate, isLongRunningProduction(show));
+  const inAutoClearLoop = passScope.autoClears;
+  const inPreOpeningGuardLoop = passScope.guards;
 
-  if (inPreOpeningGuardLoop) {
+  if (inAutoClearLoop) {
     // PriorRun/TourLeg auto-clear — mirrors rebuild-all-reviews.js:1418's exact
     // call shape. Cheapest of the BRO-3338 additions: both predicates take
     // (data, show) with no ctx object, reading only show.priorRuns/show.tourLegs
@@ -1165,6 +1170,9 @@ function decideInclusion(review, show, guards, filePath) {
       });
     }
 
+  }
+
+  if (inPreOpeningGuardLoop) {
     // Stale dated guard auto-clear — mirrors rebuild-all-reviews.js's block:
     // isDatedGuardNote (both 'Pre-opening guard:' and 'Date guard:' notes), no
     // manual/human override, evaluateDateGuard on the CURRENT run only

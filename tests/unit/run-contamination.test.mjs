@@ -103,6 +103,18 @@ test('priorRuns data-edit may only flip inheritReviews', () => {
   assert.match(priorRunsValueProblem([{ ...old[0], inheritReviews: 'no' }], old), /boolean/);
 });
 
+test('priorRuns data-edit may move an openingDate earlier, with a new source (BRO-9311)', () => {
+  const old = [{ venue: 'Hampstead Theatre', openingDate: '2012-05-23', closingDate: '2012-06-25', source: 'round-up 2012-05-24' }];
+  const moved = { ...old[0], openingDate: '2012-05-22', source: 'round-up 2012-05-24; moved to the Guardian review date' };
+  assert.equal(priorRunsValueProblem([moved], old), null);
+  assert.equal(priorRunsValueProblem([{ ...moved, inheritReviews: true }], old), null);
+  assert.match(priorRunsValueProblem([{ ...moved, source: old[0].source }], old), /source must change/);
+  assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-05-24' }], old), /only move earlier/);
+  assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-05-01' }], old), /at most 14 days/);
+  assert.match(priorRunsValueProblem([{ ...moved, closingDate: '2012-07-01' }], old), /other than openingDate/);
+  assert.match(priorRunsValueProblem([{ ...moved, openingDate: '2012-5-22' }], old), /YYYY-MM-DD/);
+});
+
 const dg = require('../../scripts/lib/date-guard.js');
 
 test('textDateline reads a full printed date only', () => {

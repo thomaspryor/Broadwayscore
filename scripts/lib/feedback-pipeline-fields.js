@@ -322,8 +322,30 @@ function priorRunsValueProblem(newValue, oldValue, show) {
     }
     if (n.inheritReviews !== undefined && typeof n.inheritReviews !== 'boolean') return `priorRuns[${i}].inheritReviews: must be a boolean`;
     const strip = (r) => { const { inheritReviews, ...rest } = r; return JSON.stringify(rest); };
-    if (strip(n) !== strip(o)) return `priorRuns[${i}]: only inheritReviews may change`;
+    if (strip(n) !== strip(o)) {
+      const early = earlierOpeningProblem(n, o);
+      if (early) return `priorRuns[${i}]: only inheritReviews may change, or openingDate may move earlier (${early})`;
+    }
   }
+  return null;
+}
+
+// BRO-9311: a declared run's openingDate may move EARLIER by up to
+// PRIOR_RUN_OPEN_SHIFT_MAX_DAYS when its own press reviews predate it (a date
+// estimated from a round-up landed 1-3 days after press night, so those reviews
+// stayed flagged). Only openingDate, source and inheritReviews may differ, and
+// source must change so the plan records why. Returns a reason or null.
+const PRIOR_RUN_OPEN_SHIFT_MAX_DAYS = 14;
+function earlierOpeningProblem(n, o) {
+  const { openingDate: nOpen, source: nSrc, inheritReviews: _ni, ...nRest } = n;
+  const { openingDate: oOpen, source: oSrc, inheritReviews: _oi, ...oRest } = o;
+  if (JSON.stringify(nRest) !== JSON.stringify(oRest)) return 'fields other than openingDate and source changed';
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  if (!iso.test(String(nOpen || '')) || !iso.test(String(oOpen || ''))) return 'openingDate must be YYYY-MM-DD';
+  const shift = (Date.parse(oOpen) - Date.parse(nOpen)) / 86400000;
+  if (!(shift > 0)) return 'it may only move earlier';
+  if (shift > PRIOR_RUN_OPEN_SHIFT_MAX_DAYS) return `at most ${PRIOR_RUN_OPEN_SHIFT_MAX_DAYS} days`;
+  if (typeof nSrc !== 'string' || !nSrc.trim() || nSrc === oSrc) return 'source must change to say why';
   return null;
 }
 

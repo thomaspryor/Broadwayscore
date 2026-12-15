@@ -111,7 +111,7 @@ const { mergeManualEntries, loadManualEntryBaseline } = require('./lib/manual-en
 const { isStaleScoreInput, markRescoreNeeded, queueRescoreForCvPartialWindow } = require('./lib/rescore-flagging');
 const { isLondonMarket, isUkOutletUrl, isBroadwayCategory } = require('./lib/venue-classification');
 const { isValidBroadwayCopy, shouldClearStaleObTransfer } = require('./lib/ob-transfer-guard');
-const { isLongRunningProduction } = require('./lib/long-runner-registry');
+const { isLongRunningProduction, preOpeningPassScope } = require('./lib/long-runner-registry');
 const { isBlockedReviewRecord } = require('./lib/domain-filters');
 const { explainOutletDomainMismatch, classifyOutletHostMismatch } = require('./lib/outlet-domain-validation');
 const { cascadeClearDuplicateRefs } = require('./lib/cascade-clear-duplicate-refs');
@@ -2031,9 +2031,13 @@ const crossShowFingerprints = new Map();
   for (const sid of showDirs) {
     const showEarliest = showDateMap[sid];
     if (!showEarliest) continue;
-    // Long-run WE shows (opened before 2015) — skip pre-opening guard.
+    // Long-run WE shows (opened before 2015) — skip the pre-opening GUARDS.
     // A 2004 Stage review of Phantom is perfectly valid for a show running since 1986.
-    if (showLongRunWE.has(sid)) continue;
+    // The auto-clears below still run for them (BRO-9311): flag-wrong-production-by-date.js
+    // has no long-runner skip, so it flags these shows' first-run reviews, and skipping the
+    // whole loop here meant a priorRuns window declared later never released them
+    // (every West End show that opened before 2015 is a "long runner" by that rule).
+    const longRunSkipsGuards = !preOpeningPassScope(true, showLongRunWE.has(sid)).guards;
     const showRecord = showById[sid];
     const sDir = path.join(reviewTextsDir, sid);
     for (const f of fs.readdirSync(sDir).filter(x => x.endsWith('.json'))) {
@@ -2150,6 +2154,9 @@ const crossShowFingerprints = new Map();
           if (safeWriteReview(fp, d, { force: true })?.wrote !== false) priorRunAutoCleared++;
           // Fall through — don't skip, file may still need other guards
         }
+
+        // Long-runners stop here: the auto-clears above apply, the guards below do not.
+        if (longRunSkipsGuards) continue;
 
         // Stale dated pre-opening guard auto-clear: the dated guard below
         // short-circuits on d.wrongProduction, so a flag set when the review had
