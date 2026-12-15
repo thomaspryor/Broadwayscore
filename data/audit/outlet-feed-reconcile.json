@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T12:06:03.878Z",
+  "generatedAt": "2026-12-15T13:31:52.603Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -143,16 +143,21 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1137,
-  "matchedGaps": 3,
+  "itemsScanned": 1153,
+  "matchedGaps": 6,
   "possibleGaps": 6,
   "gaps": [
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "level": "matched",
+      "outletId": "plays-to-see",
+      "url": "https://playstosee.com/reviews/one-day-the-musical-2/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=one-day-the-musical-2",
+      "headline": "One Day The Musical",
+      "publishDate": "2026-12-13"
+    },
     {
       "showId": "one-day-the-musical-west-end-2026",
       "title": "One Day – The Musical",
@@ -160,6 +165,15 @@
       "outletId": "theatre-weekly",
       "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
       "headline": "Review: One Day at Garrick Theatre",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "level": "matched",
+      "outletId": "theupcoming",
+      "url": "https://www.theupcoming.co.uk/2026/12/11/one-day-the-musical-at-garrick-theatre-theatre-review/",
+      "headline": "One Day – The Musical at Garrick Theatre | Theatre review",
       "publishDate": "2026-12-11"
     },
     {
@@ -178,6 +192,15 @@
       "outletId": "the-spy-in-the-stalls",
       "url": "https://thespyinthestalls.com/2026/12/the-rise-and-fall-of-little-voice/",
       "headline": "THE RISE AND FALL OF LITTLE VOICE★★★★Dorfman Theatre",
+      "publishDate": "2026-12-15"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "level": "matched",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/wild-rose-new-york-theatre-works/",
+      "headline": "Wild Rose – New York Theatre Workshop ★★★",
       "publishDate": "2026-12-15"
     },
     {
