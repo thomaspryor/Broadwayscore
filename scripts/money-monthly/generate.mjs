@@ -40,8 +40,16 @@ if (!sameData) console.log(`WARN: --data=${dataDir} is not the repo data/; site 
 const { buildMobileProfitability } = sameData ? require('tsx/cjs/api').require('../lib/mobile-show-commercial.ts', import.meta.url) : { buildMobileProfitability: () => null };
 const profitOf = (show) => { try { return buildMobileProfitability(show); } catch (e) { console.log(`WARN: no site profitability for ${show && show.slug}: ${e.message}`); return null; } };
 
+// Owner (Dec 15): At Risk and Closing Watch, exactly as /biz lists them (same data/ rule as above).
+let watch = null;
+if (sameData) {
+  try {
+    const dc = require('tsx/cjs/api').require('../../src/lib/data-commercial.ts', import.meta.url);
+    watch = { atRisk: dc.getShowsAtRisk(), closing: dc.getClosingWatch() };
+  } catch (e) { console.log(`WARN: At Risk / Closing Watch left out: ${e.message}`); }
+}
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
-const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf });
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
 if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email copy');

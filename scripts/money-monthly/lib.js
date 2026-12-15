@@ -36,7 +36,11 @@ function resolveWindow({ today, month, since }) {
   const t = new Date(`${today}T12:00:00Z`);
   if (since) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(since)) throw new Error(`bad --since: ${since}`);
-    return { start: since, end: today, label: `since ${fmtDay(since)}`, monthKey: today.slice(0, 7), catchup: true };
+    // Owner (Dec 15): a catch-up issue is titled by the months it covers ("November and December").
+    const months = [];
+    for (let [y, m] = since.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= today.slice(0, 7); m === 12 ? (y++, m = 1) : m++) months.push(MONTHS[m - 1]);
+    const label = months.length === 1 ? months[0] : months.length === 2 ? `${months[0]} and ${months[1]}` : `${months[0]} to ${months[months.length - 1]}`;
+    return { start: since, end: today, label, monthKey: today.slice(0, 7), catchup: true };
   }
   let y; let m;
   if (month) {
@@ -79,7 +83,9 @@ const monthBefore = (ym) => { const [y, m] = ym.split('-').map(Number); return m
 function isRecoupmentNews(e, w) {
   if (!e || !e.recouped || !/^\d{4}-\d{2}$/.test(e.recoupedDate || '')) return false;
   const d = e.recoupedDate;
-  if (d >= w.start.slice(0, 7) && d <= w.end.slice(0, 7)) return !e.firstAdded || (String(e.firstAdded).slice(0, 10) >= w.start && String(e.firstAdded).slice(0, 10) <= w.end);
+  // A recoupment dated inside the window is news. firstAdded is when the show's record was made, often
+  // months before it recouped (Buena Vista Social Club: added Oct 2026, recouped Dec 2026), so it is not a test here.
+  if (d >= w.start.slice(0, 7) && d <= w.end.slice(0, 7)) return !e.firstAdded || String(e.firstAdded).slice(0, 10) <= w.end;
   const fa = e.firstAdded ? String(e.firstAdded).slice(0, 10) : null;
   return !w.catchup && !!fa && fa >= w.start && fa <= w.end && d === monthBefore(w.start.slice(0, 7));
 }
@@ -118,7 +124,7 @@ function hasCitedCapitalization(e) {
 }
 const capOf = (e) => (hasCitedCapitalization(e) ? { value: e.capitalization, upTo: e.capitalizationBasis === 'maximum' } : null);
 // Outlet named at the start of a citation: "Broadway Journal (Nov 23, 2026): ..." -> "Broadway Journal".
-const outletOf = (src) => { const m = /^\s*([^(:;]{2,40}?)\s*[(:]/.exec(String(src || '')); return m ? m[1].trim() : null; };
+const outletOf = (src) => { if (/^\s*https?:\/\//i.test(String(src || ''))) return null; const m = /^\s*([^(:;]{2,40}?)\s*[(:]/.exec(String(src || '')); return m ? m[1].trim() : null; };
 
 function bulkDays(commercial) {
   const counts = {};
@@ -275,7 +281,7 @@ function boxOfficeWhy(weeks, w, showOf) {
     arrivals: { count: arrived.length, gross: sum(arrived, a), top: named(arrived, a) },
     departures: { count: departed.length, gross: sum(departed, b), top: named(departed, b) },
     apart,
-    stayed: { count: both.length, pct: bothThen ? pct(sum(both, a), bothThen) : null, up: movers.filter((m) => m.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2), down: movers.filter((m) => m.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2) },
+    stayed: { count: both.length, now: sum(both, a), then: bothThen, pct: bothThen ? pct(sum(both, a), bothThen) : null, up: movers.filter((m) => m.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2), down: movers.filter((m) => m.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2) },
   };
 }
 
@@ -321,6 +327,10 @@ function siteView(profitOf, show) {
     weekly: tile('Weekly Cost'),
     label: p.ds && p.ds.l ? p.ds.l : null,
     likely: likely ? likely.replace(/^Likely: /, '').replace(/ · .*$/, '') : null,
+    // BRO-9399: a fresh trade-reported payback the page shows instead of our estimate.
+    reported: p.rp ? { value: p.rp.v, cite: p.rp.c, running: !!p.rp.running } : null,
+    // Why the page shows no estimate ("Too early to estimate"), when it says.
+    hold: ((p.nt || []).find((t) => /^Recoupment estimate: /.test(t)) || '').replace(/^Recoupment estimate: /, '') || null,
   };
 }
 // What the shared email poster tile needs (email-components posterImg): the show's id, title and images.
@@ -341,7 +351,7 @@ function thumbOf(show) {
 const TRACK_SINCE_YEAR = 2010;
 const TRACK_MIN_SHOWS = 10;
 function trackRecord(commercial, bySlug, sinceYear = TRACK_SINCE_YEAR) {
-  const rows = { all: [0, 0], musical: [0, 0], play: [0, 0], original: [0, 0], revival: [0, 0] };
+  const rows = { all: [0, 0], newMusical: [0, 0], musicalRevival: [0, 0], newPlay: [0, 0], playRevival: [0, 0] };
   let lastYear = 0;
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
@@ -353,19 +363,45 @@ function trackRecord(commercial, bySlug, sinceYear = TRACK_SINCE_YEAR) {
     if (!won && !lost) continue;
     lastYear = Math.max(lastYear, y);
     const revival = !!show.isRevival || show.type === 'revival' || (Array.isArray(show.tags) && show.tags.includes('revival')); // same rule as src/lib/engine.ts
-    const keys = ['all', revival ? 'revival' : 'original'];
-    if (show.type === 'musical' || show.type === 'play') keys.push(show.type);
+    const keys = ['all'];
+    // Owner (Dec 15): new musicals vs musical revivals, new plays vs play revivals.
+    if (show.type === 'musical') keys.push(revival ? 'musicalRevival' : 'newMusical');
+    else if (show.type === 'play') keys.push(revival ? 'playRevival' : 'newPlay');
     for (const k of keys) { rows[k][1]++; if (won) rows[k][0]++; }
   }
   if (rows.all[1] < 20) return null;
-  const LABELS = { musical: 'Musicals', play: 'Plays', original: 'New productions', revival: 'Revivals', all: 'All shows' };
-  const out = ['musical', 'play', 'original', 'revival', 'all']
+  const LABELS = { newMusical: 'New musicals', musicalRevival: 'Musical revivals', newPlay: 'New plays', playRevival: 'Play revivals', all: 'All shows' };
+  const out = ['newMusical', 'musicalRevival', 'newPlay', 'playRevival', 'all']
     .filter((k) => rows[k][1] >= TRACK_MIN_SHOWS)
     .map((k) => ({ key: k, label: LABELS[k], recouped: rows[k][0], total: rows[k][1], pct: Math.round((100 * rows[k][0]) / rows[k][1]) }));
   return { since: sinceYear, through: lastYear, rows: out };
 }
 
-function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null }) {
+// Owner (Dec 15): week-over-week and year-over-year for the newest week in the window. Market totals,
+// tickets, average ticket and fullness, each against the week before and the same week a year earlier.
+function weekStats(weeks, key) {
+  if (!key || !weeks[key]) return null;
+  const o = sumPeriod(weeks, [key]);
+  if (!o.gross) return null;
+  return { key, gross: o.gross, tickets: o.attendance || null, price: o.attendance ? o.pricedGross / o.attendance : null, full: o.seats ? Math.round((100 * o.fillAttendance) / o.seats) : null, shows: o.showWeeks };
+}
+function latestWeek(weeks, w) {
+  if (!weeks) return null;
+  const keys = Object.keys(weeks).sort();
+  const inWin = keys.filter((k) => k >= w.start && k <= w.end && weekTotal(weeks, k));
+  if (!inWin.length) return null;
+  const key = inWin[inWin.length - 1];
+  const idx = keys.indexOf(key);
+  const prevKey = idx > 0 ? keys[idx - 1] : null;
+  // The week before must be the calendar week before (7 days), not an older gap in the history.
+  const weekBefore = prevKey && Date.parse(`${key}T00:00:00Z`) - Date.parse(`${prevKey}T00:00:00Z`) === 7 * 864e5 ? prevKey : null;
+  const yearKey = priorYearWeekKey(keys, key, { maxDays: 4 });
+  const now = weekStats(weeks, key);
+  if (!now) return null;
+  return { now, weekBefore: weekStats(weeks, weekBefore), yearBefore: weekStats(weeks, yearKey) };
+}
+
+function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
   const inWin = (d) => !!d && d >= w.start && d <= w.end;
@@ -381,8 +417,11 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
     if (!e || !show) continue;
-    if (isRecoupmentNews(e, w) && !bulk.has(String(e.firstAdded || '').slice(0, 10))) {
-      recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+    // The bulk-backfill rule is about when a record was made, so it only guards the late-learned
+    // (month before) path; a recoupment dated inside the window is news whenever its record was made.
+    const recoupInWindow = /^\d{4}-\d{2}$/.test(e.recoupedDate || '') && e.recoupedDate >= w.start.slice(0, 7) && e.recoupedDate <= w.end.slice(0, 7);
+    if (isRecoupmentNews(e, w) && (recoupInWindow || !bulk.has(String(e.firstAdded || '').slice(0, 10)))) {
+      recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, cap: capOf(e), opened: show.openingDate || null, source: /^https?:\/\//.test(e.recoupedSource || '') ? e.recoupedSource : null, sourceOutlet: outletOf(e.recoupedSource), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
     // Closings: a final label, or (BRO-9015) a commercial run that ended with no recoupment
     // announced. A recouped:true run still labeled TBD is a data gap, not a loss story: skipped.
@@ -454,7 +493,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // One row per show for newly reported figures: capitalization, running cost, and the estimate move they caused.
   const figuresBySlug = new Map();
   const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug)), thumb: thumbOf(bySlug.get(slug)), poster: posterRef(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
-  for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, was: c.was, wasUpTo: c.wasUpTo }; if (c.outlet) f.outlets.push(c.outlet); }
+  // Owner (Dec 15): only the figure we know now, never what it "was".
+  for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, revised: c.was != null }; if (c.outlet) f.outlets.push(c.outlet); }
   for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was, range: c.range || null }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
   for (let i = moves.length - 1; i >= 0; i--) {
     const f = figuresBySlug.get(moves[i].slug);
@@ -468,32 +508,47 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // Track record table (replaces the old one-line headline stat, BRO-9171).
   const track = trackRecord(commercial, bySlug);
 
-  // Season payback scoreboard: Broadway shows that opened this season, by where they stand.
+  // Season payback scoreboard: Broadway shows that opened this season, by where they stand, beside
+  // the season before (owner, Dec 15: "Could we also add the previous season too?").
   const season = seasonOf(w.end);
-  const board = { season: season.label, recouped: [], lost: [], running: 0, closedPending: 0, total: 0 };
-  const estimates = [];
+  const prevStartY = Number(season.start.slice(0, 4)) - 1;
+  const prevSeason = { start: `${prevStartY}-06-01`, end: `${prevStartY + 1}-05-31`, label: `${prevStartY}-${String(prevStartY + 1).slice(2)}` };
+  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0 });
+  const board = newBoard(season.label, false);
+  const prevBoard = newBoard(prevSeason.label, true);
+  const running = [];
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
     if (!e || !show || !isBroadway(show) || e.nonprofitOrg) continue;
-    if (show.openingDate && show.openingDate >= season.start && show.openingDate <= w.end) {
-      board.total++;
-      if (isRecoupedDesignation(e.designation)) board.recouped.push({ title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
-      else if (isLossDesignation(e.designation)) board.lost.push({ title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
-      else if (show.status === 'open' || show.status === 'previews') board.running++;
-      else if (show.status === 'closed') board.closedPending++;
+    const b = show.openingDate && show.openingDate >= season.start && show.openingDate <= w.end ? board
+      : show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= prevSeason.end ? prevBoard : null;
+    if (b) {
+      b.total++;
+      const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
+      if (isRecoupedDesignation(e.designation) || e.recouped === true) b.recouped.push(item);
+      else if (isLossDesignation(e.designation)) b.lost.push(item);
+      else if (show.status === 'open' || show.status === 'previews') b.running++;
+      else if (show.status === 'closed') b.closedPending++;
     }
-    // Running-show estimates: only medium or high data quality, not already recouped.
-    if (show.status === 'open' && !e.recouped && !isFinalDesignation(e.designation) && CONFIDENT_QUALITY.has(e.modelDataQuality)) {
+    // Owner (Dec 15): every running commercial show, not a top five. Each reads the way its page does:
+    // our range, a fresh reported figure, or the page's reason for showing no estimate.
+    if ((show.status === 'open' || show.status === 'previews') && e.recouped !== true && !isFinalDesignation(e.designation)) {
+      const site = siteView(profitOf, show);
       const pct = midOf(e.modelRecoupmentPct);
-      if (pct != null) estimates.push({ slug, title: show.title, pct: Math.round(pct), quality: e.modelDataQuality, cap: capOf(e), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+      running.push({ slug, title: show.title, pct: pct == null ? null : Math.round(pct), cap: capOf(e), site, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
   }
-  // A show with new figures this issue is not listed again under running estimates.
-  // Only against figures the email actually shows, so a show is never dropped from both lists.
-  const shownFigures = new Set(figures.slice(0, MAX_ITEMS).map((f) => f.slug));
-  for (let i = estimates.length - 1; i >= 0; i--) if (shownFigures.has(estimates[i].slug)) estimates.splice(i, 1);
-  estimates.sort((a, b) => b.pct - a.pct);
+  // Highest share paid back first (the site's bar), then reported figures, then shows with no estimate yet.
+  const rank = (x) => (x.site && x.site.reported ? 1 : x.site && x.site.range ? 0 : 2);
+  running.sort((a, b) => rank(a) - rank(b) || ((b.site && b.site.bar) || 0) - ((a.site && a.site.bar) || 0) || a.title.localeCompare(b.title));
+  const estimates = running;
   const scoreboard = board.total >= 3 ? board : null;
+  const prevScoreboard = scoreboard && prevBoard.total >= 3 ? prevBoard : null;
+  // At Risk and Closing Watch, as /biz lists them (getShowsAtRisk / getClosingWatch, passed in by generate.mjs).
+  const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
+  const atRisk = watch && Array.isArray(watch.atRisk) ? watch.atRisk.map(watchRow).filter(Boolean) : [];
+  const closingWatch = watch && Array.isArray(watch.closing) ? watch.closing.map(watchRow).filter(Boolean) : [];
+  const latest = latestWeek(grossesWeeks, w);
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, lastWeek: box.lastWeek } : null;
   const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; }) : null;
 
@@ -501,12 +556,12 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const sections = {
     recoupments: recoupments.slice(0, MAX_ITEMS),
     closings: closings.slice(0, MAX_ITEMS),
-    estimates: estimates.slice(0, MAX_ITEMS),
+    estimates,
     figures: figures.slice(0, MAX_ITEMS),
     moves: moves.slice(0, MAX_ITEMS),
   };
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
-  return { window: w, sections, totals, boxOffice: box, yoy, why, scoreboard, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
+  return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, atRisk, closingWatch, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
 // Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
@@ -537,4 +592,4 @@ function buildSubject(issue) {
 }
 const SUBJECT_MAX = 90;
 
-module.exports = { SUBJECT_MAX, boxOfficeWhy, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
