@@ -565,7 +565,7 @@ function renderDigestLine(rows, nowMs = Date.now()) {
   if (ob && ob.count > 0) {
     bits.push(`${fmt(ob.count)} older ones are waiting for your yes or no${ob.file ? ` (${ob.file} in your claude-outputs folder)` : ''}`);
   } else if (Number.isFinite(last.needsDecision)) {
-    bits.push(`${fmt(last.needsDecision)} older ones ${last.needsDecision === 1 ? 'has' : 'have'} run out of automatic options and will need your decision`);
+    bits.push(`${fmt(last.needsDecision)} older ones ${last.needsDecision === 1 ? 'has' : 'have'} run out of automatic options and are no longer retried (closed nightly once the evidence rule is met)`);
   }
   let line = `Review texts: ${bits.join('; ')}.`;
   if (last.status === 'failed' && !(last.alerts || []).some((a) => a.key === 'run_failed')) line += ' The nightly run stopped with an error.';

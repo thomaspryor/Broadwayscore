@@ -31,7 +31,7 @@ const PERMANENT_SKIPS = new RegExp(`^(?:disabled|disabled_recent|no_url|no_adapt
  *   excluded           wrongShow/wrongProduction record (counted apart since BRO-7942)
  *   adapter_off        only a subscriber adapter switched off for the nightly is left
  *   recheck_recent     recent show, every route permanently spent (Plan A: never terminal; re-planned nightly)
- *   given_up_historic  historic show, every route permanently spent (owner terminal batch material)
+ *   given_up_historic  historic show, every route permanently spent (closed nightly by the standing write-off once A/B/C evidence holds, BRO-9365)
  * Everything else is open: `actionable` (a strategy tonight), `waiting` (cooldown/backoff/
  * gate), `unrouted` (no strategy and no skip at all: an unknown class, never hidden).
  * @param {{strategy?:string|null, gapClass?:string, recency?:string|null, skipped?:Array<{strategy:string, reason:string}>}} row

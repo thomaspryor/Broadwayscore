@@ -19,7 +19,7 @@
  *   4b. recover-pending-subscriber-browser.js (BRO-8580): drains paywalled _pending stubs through
  *      the logged-in browser, under the same lock and time budget; skipped in --dry-run, fail-soft
  *   4c. gap-close-corroborated.js --apply (BRO-8691): closes texts independent copies already matched
- *   4d. gap-terminal --apply-standing: closes group C under the owner's standing answer (BRO-8949; GAP_TERMINAL_STANDING=0 off)
+ *   4d. gap-terminal --apply-standing: closes groups A, B and C under the owner's standing answers (BRO-8949, BRO-9365; GAP_TERMINAL_STANDING=0 off)
  *   5. driver --dry-run --json: open-gap counts for the digest line
  *   6. one summary row (gap-recovery-nightly.buildNightlyRow) and publish both
  *      ledgers to origin/main by plumbing (gap-recovery-publish), never by
@@ -299,7 +299,7 @@ function main() {
     log(`corroborated-complete closer: exit ${cc.status === null ? 'killed' : cc.status}; ${out.join(' | ').slice(0, 500)}${cc.status ? ` ${String(cc.stderr || '').slice(-300)}` : ''}`);
   }
   let standing = null;
-  // BRO-8949: close what the owner's standing answer covers (group C, tonight's evidence) before the plan counts.
+  // BRO-8949: close what the owner's standing answer covers (groups A, B, C; tonight's evidence) before the plan counts.
   if (!DRY && process.env.GAP_TERMINAL_STANDING !== '0') {
     const gt = spawnSync(process.execPath, [path.join(__dirname, 'gap-terminal.js'), '--apply-standing'], { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 30 * 60000, killSignal: 'SIGTERM' });
     const tail = String(gt.stdout || '').trim().split('\n').filter((l) => /^(owner group|auto-terminal|standing|written|  \[checkpoint\])/.test(l)).join(' | ');

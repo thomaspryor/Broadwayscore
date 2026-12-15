@@ -37,12 +37,30 @@ const OWNER_REASONS = Object.freeze(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE',
 const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
 // BRO-8949: the owner's standing answer for group C (2026-12-03, BRO-8739: "find better sources AND close reviews
 // that can't be found"). The nightly applies it (gap-terminal.js --apply-standing) to reviews that are still group C
-// under tonight's evidence, so closures stop waiting on a per-batch reply (terminal stayed 0 for every night through
+// under tonight's evidence (groups A and B too since BRO-9365), so closures stop waiting on a per-batch reply (terminal stayed 0 for every night through
 // 12-07). BRO-9365: on 2026-12-14 the owner answered "A" (write off older-show reviews where every method
 // failed), so the paywalled (A) and dead-link (B) groups are standing too; no owner batch is left to ask.
 // Reversible: gap-terminal.js --clear.
 // Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
 const STANDING_MAX_PER_RUN = 300;
+/** BRO-9365: the owner groups an owner batch still asks about (standing groups are never re-asked). Pure. */
+function ownerBatchGroups(groupNames) { return groupNames.filter((g) => !STANDING_APPROVAL.groups.includes(g)); }
+/**
+ * BRO-9365: which standing groups one run may write. The cap is per group, so a spike in one group (a rule or DNS
+ * shift) is refused on its own and never blocks the others. Pure.
+ * @param {Record<string, any[]>} ownerGroups group -> qualifying items
+ * @param {number} cap
+ * @returns {{apply: string[], refused: Array<{group:string, count:number}>}}
+ */
+function standingPlan(ownerGroups, cap) {
+  const apply = []; const refused = [];
+  for (const g of STANDING_APPROVAL.groups) {
+    const n = (ownerGroups[g] || []).length;
+    if (!n) continue;
+    if (n > cap) refused.push({ group: g, count: n }); else apply.push(g);
+  }
+  return { apply, refused };
+}
 /** May the standing approval (re)write this review's record? Never after a recorded withdrawal (--clear). Pure. */
 function standingMayWrite(review) { return !(review && review.textUnrecoverableClearReason); }
 
@@ -262,4 +280,4 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   return { auto, owner, open };
 }
 
-module.exports = { STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, ownerBatchGroups, standingPlan, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };

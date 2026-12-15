@@ -95,7 +95,7 @@ test('renderDigestLine: one aggregated plain-English line with change vs the nig
   const r1 = { ts: new Date(NOW - 30 * H).toISOString(), status: 'ran', openRecent: 1800, recovered: 5, needsDecision: 0, alerts: [] };
   const r2 = { ts: new Date(NOW - 6 * H).toISOString(), status: 'ran', openRecent: 1782, recovered: 18, needsDecision: 3, alerts: [] };
   const line = N.renderDigestLine([r1, r2], NOW);
-  assert.equal(line, 'Review texts: 1,782 reviews of recent shows still lack their full text (18 fewer than the night before); 18 recovered last night; 3 older ones have run out of automatic options and will need your decision.');
+  assert.equal(line, 'Review texts: 1,782 reviews of recent shows still lack their full text (18 fewer than the night before); 18 recovered last night; 3 older ones have run out of automatic options and are no longer retried (closed nightly once the evidence rule is met).');
   assert.doesNotMatch(line, /BRO-|\.json|thestage|REFETCH/);
 });
 

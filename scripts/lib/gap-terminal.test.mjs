@@ -207,8 +207,15 @@ test('BRO-8949/BRO-9365: the standing approval covers groups A, B and C, and its
     assert.equal(GT.validateTerminal(r, { recency: 'historic' }).valid, true, reason);
     assert.equal(GT.validateTerminal(r, { recency: 'recent' }).valid, false, `${reason}: recent shows are never closed`);
   }
-  const fs = require('fs');
-  assert.match(fs.readFileSync(require.resolve('../gap-terminal.js'), 'utf8'), /STANDING_APPROVAL\.groups\.includes\(g\)\) continue/, 'owner batch never re-asks a standing group');
+  assert.deepEqual(GT.ownerBatchGroups(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE', 'SOME_FUTURE_GROUP']), ['SOME_FUTURE_GROUP'], 'owner batch never re-asks a standing group');
+});
+
+test('BRO-9365: the standing cap is per group, so one spike never blocks the others', () => {
+  const items = (n) => Array.from({ length: n }, (_, i) => ({ row: { reviewKey: `s/${i}.json` } }));
+  assert.deepEqual(GT.standingPlan({ PAYWALL_NO_ACCESS: items(2), URL_DEAD_NO_ARCHIVE: items(301), NOT_FINDABLE: items(5) }, 300),
+    { apply: ['PAYWALL_NO_ACCESS', 'NOT_FINDABLE'], refused: [{ group: 'URL_DEAD_NO_ARCHIVE', count: 301 }] });
+  assert.deepEqual(GT.standingPlan({}, 300), { apply: [], refused: [] });
+  assert.deepEqual(GT.standingPlan({ NOT_FINDABLE: items(300) }, 300), { apply: ['NOT_FINDABLE'], refused: [] }, 'at the cap is allowed');
   const review = { outletId: 'alive', url: null };
   review.textUnrecoverable = GT.buildTerminalRecord({ review, reason: 'NOT_FINDABLE', evidence: ['SERP: no_candidates'], decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy });
   assert.equal(GT.validateTerminal(review, { recency: 'historic' }).valid, true);
