@@ -87,6 +87,8 @@ export interface MobileProfitability {
   rc?: { h: string; s?: string; u?: string };
   /** Estimated recoupment bar (analyst or model): headline value, bar 0-100, notes. */
   eb?: { v: string; w: number; n?: string; r?: string; mt?: string };
+  /** BRO-9399: a trade-reported "paid back" figure that replaces the estimate: value ("0%", "55–60%"), cite. */
+  rp?: { v: string; c: string; running: boolean };
   /** Plain estimate lines (credit, caveats, hold label). */
   nt?: string[];
   /** Latest week's gross vs estimated break-even. */
@@ -218,6 +220,8 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
     lines.push({ t: `${commercial.likelyOutcome} · ${LIKELY_OUTCOME_BASIS[commercial.likelyOutcomeBasis ?? 'model']}` });
   }
   if (reportedReturnLine) lines.push({ t: reportedReturnLine });
+  const rr = reportedReturnLine ? commercial.reportedReturn : null;
+  if (rr) out.rp = { v: rr.lo === rr.hi ? `${rr.lo}%` : `${rr.lo}–${rr.hi}%`, c: rr.asOf ? `${rr.outlet}, ${rr.asOf}` : rr.outlet, running: !!rr.running };
   if (estimatedReturnRange) {
     lines.push({ t: `Est. ${formatReturnRange(estimatedReturnRange)} returned` });
     lines.push({ t: `Our model${commercial.modelDataQuality === 'low' ? ' · running cost assumed' : ''}`, m: 1 });

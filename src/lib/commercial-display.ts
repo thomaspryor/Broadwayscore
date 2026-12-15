@@ -319,13 +319,19 @@ export function getModelHoldLabel(
 /**
  * BRO-5313: "Investors got back about 55-60% (Broadway Journal, Oct 2026)" for a
  * closed show with a final designation, only when the loader found a trade-stated
- * figure (reportedReturn). Null otherwise; never built from the model or an inference.
+ * figure (reportedReturn). BRO-9399: also a running show's recent report ("No money paid
+ * back to investors yet (Broadway Journal, Nov 2026)"). Null otherwise; never built from
+ * the model or an inference.
  */
 export function getReportedReturnLine(
   commercial: Pick<ShowCommercial, 'reportedReturn' | 'designation' | 'recouped'> & Pick<RecoupmentSignals, 'status' | 'productionType'>
 ): string | null {
-  if (!isFinalClosedOutcome(commercial) || commercial.recouped === true || hasNoInvestorsToRepay(commercial)) return null;
-  return reportedReturnLabel(commercial.reportedReturn ?? null);
+  if (commercial.recouped === true || hasNoInvestorsToRepay(commercial)) return null;
+  const rr = commercial.reportedReturn ?? null;
+  // BRO-9399: a running show's fresh report (the loader only sets it while fresh) leads too.
+  if (rr?.running) return isRunning({ status: commercial.status }) ? reportedReturnLabel(rr) : null;
+  if (!isFinalClosedOutcome(commercial)) return null;
+  return reportedReturnLabel(rr);
 }
 
 /** What the /biz % Recouped cell says, decided once for the cell, its sort and the coverage audit (BRO-5502). */
