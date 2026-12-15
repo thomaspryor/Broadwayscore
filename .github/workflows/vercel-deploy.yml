@@ -681,6 +681,10 @@ jobs:
           # same commit. Absent/unusable manifest => no meta => the gate builds.
           SR_META=$(node scripts/lib/show-refresh/manifest.js --meta-arg || true)
           if [ -n "$SR_META" ]; then META_ARGS+=(--meta "$SR_META"); echo "Show-refresh meta: $SR_META"; else echo "::notice::no usable show-refresh manifest; deployment not stamped"; fi
+          # BRO-9373: commit time of the core data this build used, so the freshness gate can
+          # order two builds of the same code commit (an older-data build must not replace a newer one).
+          CD_TIME=$(git -C /tmp/core-data-checkout log -1 --format=%ct 2>/dev/null || true)
+          if [ -n "$CD_TIME" ]; then META_ARGS+=(--meta "coreDataTime=$CD_TIME"); else echo "::notice::core-data commit time unknown; deployment not stamped with coreDataTime"; fi
           # --archive=split-tgz: Vercel's split-tarball format (Jan 2025 changelog)
           # uploads up to 30% faster than single --archive=tgz for prebuilt
           # deployments with many files (.vercel/output has ~15k files).
@@ -777,7 +781,7 @@ jobs:
           # production is an Instant Rollback, which turns off domain auto-assignment for every
           # later deploy. Fails open; a failed dispatch warns.
           heal=0
-          HEAL_OUT=$(DEPLOY_SHA=$(git rev-parse HEAD) node scripts/deploy-freshness-gate.js --heal) || heal=$?
+          HEAL_OUT=$(DEPLOY_SHA=$(git rev-parse HEAD) DEPLOY_URL="$URL" node scripts/deploy-freshness-gate.js --heal) || heal=$?
           echo "$HEAL_OUT"
           if [ "$heal" -eq 11 ]; then
             if gh workflow run vercel-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f source=urgent; then
