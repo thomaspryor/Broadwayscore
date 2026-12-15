@@ -95,6 +95,7 @@ concurrency:
   # shows.json write race is already closed by --only-hash plus push-core-data's
   # rebase+retry, as described below. Same title dispatched twice still
   # serializes, which is the only case that ever needed it.
+  # shows-json-writer-exempt: per-title lane on purpose (a shared group silently cancels queued real requests, see above); the shows.json race is closed by push-core-data rebase+retry (BRO-9400)
   group: add-requested-show-${{ inputs.dry_run == true && 'dry-run-' || '' }}${{ inputs.title }}
   cancel-in-progress: false
 
