@@ -142,3 +142,19 @@ test('name accents come back from the cast list', () => {
   assert.equal(T.restoreNameAccents('raul is a word here', names), 'raul is a word here');
   assert.equal(T.restoreNameAccents('Joy Woods', names), 'Joy Woods');
 });
+
+test('a newly opened show with a couple dozen written reviews gets an audience list (Wild Rose, 2026-12-15)', () => {
+  assert.equal(T.audienceEligible(38), true);
+  assert.equal(T.audienceEligible(25), true);
+  assert.equal(T.audienceEligible(24), false);
+  assert.ok(T.minSupport('audience', 25) >= 5);
+});
+
+test('two lines about the same named person are one point (Wild Rose, 2026-12-15)', () => {
+  const corpus = 'I thought Rose-Lynn was selfish. the cast sang well';
+  const res = { loved: [{ phrase: 'Cast performances', support: 9, who: [0] }, { phrase: 'Cast singing', support: 8, who: [0] }],
+    gripes: [{ phrase: 'Unlikable Rose-Lynn', support: 6, who: [0] }, { phrase: 'Rose-Lynn characterization', support: 6, who: [0] }], split: [], dropped: [] };
+  const out = T.applyCleanup(res, { lines: [] }, [{ text: corpus }]);
+  assert.deepEqual(out.gripes.map(r => r.phrase), ['Unlikable Rose-Lynn']);
+  assert.equal(out.loved.length, 2);
+});

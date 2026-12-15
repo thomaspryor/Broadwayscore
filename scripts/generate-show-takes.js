@@ -31,7 +31,6 @@ const REVIEW_TEXTS = [path.join(ROOT, 'data', 'review-texts'), '/tmp/review-text
   .find(d => fs.existsSync(d));
 const OUT = fs.existsSync(path.join(CI_CHECKOUT, '.git')) ? path.join(CI_CHECKOUT, 'show-takes.json') : path.join(ROOT, 'data', 'show-takes.json');
 const CRITIC_MIN_REVIEWS = 8;
-const AUDIENCE_MIN_REVIEWS = 40;
 const AUDIENCE_GROWTH = 0.15;
 const AUDIENCE_MAX_AGE_DAYS = 28;
 
@@ -170,7 +169,7 @@ async function main() {
 
     const { items: aud, total: audTotal } = textDir ? audienceItems(show.id, textDir) : { items: [], total: 0 };
     const b = buzz[show.id];
-    if (aud.length >= AUDIENCE_MIN_REVIEWS && b && b.combinedScore != null && (opts.force || T.isDue('audience', entry.audience, { count: audTotal }, now))) {
+    if (T.audienceEligible(aud.length) && b && b.combinedScore != null && (opts.force || T.isDue('audience', entry.audience, { count: audTotal }, now))) {
       const good = b.combinedScore >= 70;
       console.log(`audience ${show.id}: ${aud.length} reviews`);
       if (!opts.dryRun) {

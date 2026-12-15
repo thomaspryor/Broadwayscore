@@ -226,6 +226,15 @@ function cleanupRows(res) {
   return rows;
 }
 
+/** Two lines about the same named person or thing: they share a word the reviews capitalize mid-sentence. */
+function sameNamedPoint(a, b, corpus = '') {
+  const names = p => new Set(p.split(/\s+/).map(w => w.replace(/['’]s$/, '').replace(/[^\p{L}'’-]/gu, ''))
+    .filter(w => /^\p{Lu}/u.test(w) && new RegExp(`[a-z,] ${w.replace(/[^\p{L}'’-]/gu, '')}\\b`, 'u').test(corpus)));
+  const x = names(a);
+  for (const w of names(b)) if (x.has(w)) return true;
+  return false;
+}
+
 /** Apply the cleanup answer. A rewrite that breaks the phrase rules keeps the original line. */
 function applyCleanup(res, answer, items) {
   const corpus = items.map(it => (it && (it.text || it.body)) || '').join(' ');
@@ -243,7 +252,13 @@ function applyCleanup(res, answer, items) {
     const vague = vagueProblem(phrase, row.side, corpus);
     if (vague) { out.dropped.push({ side: row.side, phrase, support: row.who.length, why: `cleanup: ${vague}` }); continue; }
     if (row.side === 'split') out.split.push({ ...src, topic: phrase });
-    else out[row.side].push({ ...src, phrase });
+    else {
+      // Same point twice ("Unlikable Rose-Lynn", "Rose-Lynn characterization"): the lists
+      // arrive most-supported first, so keep the earlier one.
+      const twin = out[row.side].find(r => sameNamedPoint(r.phrase, phrase, corpus));
+      if (twin) { out.dropped.push({ side: row.side, phrase, support: row.who.length, why: `cleanup: same point as "${twin.phrase}"` }); continue; }
+      out[row.side].push({ ...src, phrase });
+    }
   }
   return out;
 }
@@ -253,6 +268,14 @@ function isRealSplit(a, b, min) {
   const lo = Math.min(a, b);
   return a >= min && b >= min && lo * 3 >= (a + b);
 }
+
+/**
+ * Written audience reviews a show needs before it gets an audience list. Was 40; Wild Rose
+ * (2026-12-15) had 38 a day after opening and showed nothing. At 25 the support bar
+ * (5 reviews) is still 1 in 5, so a point is never one person's gripe.
+ */
+const AUDIENCE_MIN_REVIEWS = 25;
+const audienceEligible = n => n >= AUDIENCE_MIN_REVIEWS;
 
 /** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. */
 const RULES_VERSION = 5;
@@ -272,4 +295,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint };
