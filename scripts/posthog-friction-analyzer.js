@@ -33,7 +33,7 @@ const { MIN_RAGE_USERS, summarizeRageClicks, isBackedRageClickIssue } = require(
 const { createLinearIssue } = require('./lib/linear-issue-create');
 const { findPriorAnswers, fetchAnsweredCards } = require('./lib/owner-decision-recall');
 const { CLAUDE_SONNET } = require('./lib/models');
-const { missingShowRoute, addRequestInputs } = require('./lib/missing-show-route');
+const { missingShowRoute, addRequestInputs, atMissingShowCap } = require('./lib/missing-show-route');
 const {
   authCheck, tracked,
   getRageClickDetails, getGateFunnel, getBtcFunnel,
@@ -466,10 +466,12 @@ async function main() {
 
   // Missing-show cards from zero-results searches (separate cap so they don't
   // crowd out friction issues). Deduped by the same fhash mechanism.
-  const MISSING_SHOW_CAP = 3;
-  let missingCreated = 0;
+  // BRO-9400: automatic adds have their own cap (missing-show-route.js), so New York finds retried every week cannot
+  // use up the card slots West End finds need.
+  const counts = { card: 0, dispatch: 0 };
   for (const show of missingShows) {
-    if (missingCreated >= MISSING_SHOW_CAP) {
+    const route = missingShowRoute(show);
+    if (atMissingShowCap(route, counts)) {
       skipped.push(`[cap] missing show: ${show.canonical_title}`);
       continue;
     }
@@ -490,20 +492,21 @@ async function main() {
     console.log(`  Hash: ${hash}`);
     // BRO-9400: a New York production goes straight to the automatic add (add-requested-show.yml checks it against
     // its Playbill page and adds it); the card is only the fallback when that cannot be started.
-    if (missingShowRoute(show) === 'dispatch') {
+    if (route === 'dispatch') {
       if (DRY_RUN) {
         console.log(`  [dry-run] Would dispatch add-requested-show.yml for "${show.canonical_title}"`);
-        missingCreated++;
+        counts.dispatch++;
         continue;
       }
       const { dispatchWorkflow } = require('./lib/gh-api-client');
       const d = await dispatchWorkflow({ workflow: 'add-requested-show.yml', inputs: addRequestInputs(show), token: process.env.GITHUB_TOKEN, caller: 'posthog-friction-analyzer' });
       if (d.ok) {
         console.log(`  Dispatched add-requested-show.yml for "${show.canonical_title}" (no card)`);
-        missingCreated++;
+        counts.dispatch++;
         continue;
       }
       console.warn(`  ::warning::add-requested-show dispatch failed (${d.error}); filing the card instead`);
+      if (atMissingShowCap('card', counts)) { skipped.push(`[cap] missing show: ${show.canonical_title}`); continue; }
     }
     if (!DRY_RUN) {
       const url = await createMissingShowIssue(show, hash);
@@ -512,7 +515,7 @@ async function main() {
     } else {
       created.push({ title: `Missing show: ${show.canonical_title}`, url: '(dry-run)', hash });
     }
-    missingCreated++;
+    counts.card++;
   }
 
   console.log(`\n=== Summary ===`);

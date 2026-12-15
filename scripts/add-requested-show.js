@@ -41,7 +41,13 @@ const { buildAddShowActionFromPlaybill } = require('./lib/playbill-add-show-plan
 // applied directly. The action already passed applyAddShow's trial (title match, dates, type, duplicate, retired id),
 // and its row cites the Playbill page it came from. A daily cap keeps a burst of requests from flooding the catalog.
 const AUTO_ADD_SOURCE = 'manual-user-request:auto-playbill'; // starts with manual-user-request: still provisional
+// A soft cap: it counts rows already in shows.json, so per-title runs that start together can each pass it
+// (the workflow lane is per title). The catalog guards (duplicates, validate-data) still apply to each add.
 const DAILY_AUTO_ADD_CAP = 5;
+// Exit 4: no source confirms the show (no Playbill page, a page that is not this show, or the wrong market).
+// An expected answer for a search-scan find; exit 1 stays for crashes and fetch failures.
+const EXIT_NOT_CONFIRMED = 4;
+const MARKETS = ['off-broadway', 'broadway'];
 function autoAddsOn(shows, day) {
   return (shows || []).filter((s) => s && s.discoverySource === AUTO_ADD_SOURCE && String(s.discoveredAt || '').slice(0, 10) === day).length;
 }
@@ -72,13 +78,17 @@ ready add-show action for a data/pending-fixes plan (BRO-5678), then exits 3:
   --apply              BRO-9400: add the Playbill-built row to shows.json at once (no person), up to
                        ${DAILY_AUTO_ADD_CAP} a day; the plan file is still written, and exit 3 stays the fallback
                        when the add is refused or the cap is reached. Writes the id to $ADDED_SHOW_ID_FILE when set.
-Exit codes: 0 added, 1 nothing found, 3 add-show plan emitted (apply it, see the printed command).
+  --market=<broadway|off-broadway>  only that market's Playbill page counts (the roundup path, which adds
+                       regional shows, is skipped); a page for another market is refused with exit 4.
+Exit codes: 0 added, 1 failed (fetch, crash), 3 add-show plan emitted (apply it, see the printed command),
+4 no source confirms the show.
 `;
 
 function parseArgs(argv) {
-  const out = { title: null, venueHint: null, dryRun: argv.includes('--dry-run'), planOut: null, apply: argv.includes('--apply') && !argv.includes('--dry-run') };
+  const out = { title: null, venueHint: null, market: null, dryRun: argv.includes('--dry-run'), planOut: null, apply: argv.includes('--apply') && !argv.includes('--dry-run') };
   for (const a of argv) {
     if (a.startsWith('--title=')) out.title = a.slice('--title='.length);
+    else if (a.startsWith('--market=')) out.market = a.slice('--market='.length) || null;
     else if (a.startsWith('--plan-out=')) out.planOut = a.slice('--plan-out='.length);
     else if (a.startsWith('--venue_hint=') || a.startsWith('--venue-hint=')) out.venueHint = a.slice(a.indexOf('=') + 1);
   }
@@ -197,7 +207,7 @@ function loadShows() {
  * Deps are injectable for tests; the defaults are the real resolver
  * (validate-show-venue.js findPlaybillUrl) and fetchPage().
  */
-async function playbillFallback({ title, venueHint, shows, planOut, apply = false, today = new Date().toISOString().slice(0, 10), log = console.log, deps = {} }) {
+async function playbillFallback({ title, venueHint, market = null, shows, planOut, apply = false, today = new Date().toISOString().slice(0, 10), log = console.log, deps = {} }) {
   const findUrl = deps.findPlaybillUrl || require('./validate-show-venue').findPlaybillUrl;
   const fetchPlaybill = deps.fetchPage || fetchPage;
   const writeFile = deps.writeFile || ((f, body) => fs.writeFileSync(f, body));
@@ -208,13 +218,13 @@ async function playbillFallback({ title, venueHint, shows, planOut, apply = fals
   let found = null;
   // Market word steers the SERP query; Off-Broadway first (the common case for an older run
   // missing from the catalog), then Broadway. serp-cache dedupes any repeated query string.
-  for (const category of ['off-broadway', 'broadway']) {
+  for (const category of market ? [market] : MARKETS) {
     const r = await findUrl({ id: 'requested-show', title, category, venue: venueHint || '' }, log);
     if (r && r.url) { found = r.url; break; }
   }
   if (!found) {
     log(`No Playbill /production/ page found for "${title}" either — nothing to add. (Never stub shows.json from memory, CLAUDE.md §3.)`);
-    return 1;
+    return EXIT_NOT_CONFIRMED;
   }
   log(`Found Playbill page: ${found}`);
   let page;
@@ -233,9 +243,13 @@ async function playbillFallback({ title, venueHint, shows, planOut, apply = fals
       return 0;
     }
     log(`Playbill page could not be turned into an add-show plan: ${built.reason}`);
-    return 1;
+    return EXIT_NOT_CONFIRMED;
   }
   const { action } = built;
+  if (market && action.show.category !== market) {
+    log(`Playbill page is a ${action.show.category} production, not the ${market} show readers searched for; nothing added.`);
+    return EXIT_NOT_CONFIRMED;
+  }
   const file = planOut || path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), `requested-show-${action.show.id}.actions.json`);
   const body = JSON.stringify([action], null, 2) + '\n';
   writeFile(file, body);
@@ -271,7 +285,11 @@ async function main() {
     console.log(USAGE);
     process.exit(0);
   }
-  const { title, venueHint, dryRun, planOut, apply } = parseArgs(process.argv.slice(2));
+  const { title, venueHint, market, dryRun, planOut, apply } = parseArgs(process.argv.slice(2));
+  if (market && !MARKETS.includes(market)) {
+    console.error(`--market must be one of ${MARKETS.join(', ')}`);
+    process.exit(1);
+  }
   if (!title) {
     console.error('--title is required');
     console.error(USAGE);
@@ -291,8 +309,11 @@ async function main() {
       console.log('--dry-run: Playbill fallback skipped.');
       process.exit(1);
     }
-    process.exit(await playbillFallback({ title, venueHint, shows, planOut, apply }));
+    process.exit(await playbillFallback({ title, venueHint, market, shows, planOut, apply }));
   };
+  // A market-scoped request (the weekly search scan) wants that market's production: the roundup path below
+  // promotes regional feeder-venue shows only, so a same-title regional show would be the wrong production.
+  if (market) return refuse(`--market=${market}: skipping the regional roundup path.`);
 
   console.log(`Looking for a review roundup for "${title}"${venueHint ? ` (venue hint: "${venueHint}")` : ''} across ${ROUNDUP_SOURCES.length} source(s)...`);
   const found = await findRoundupUrl(title, venueHint, console.log);
@@ -402,4 +423,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { playbillFallback, parseArgs, autoAddsOn, AUTO_ADD_SOURCE, DAILY_AUTO_ADD_CAP };
+module.exports = { playbillFallback, parseArgs, autoAddsOn, AUTO_ADD_SOURCE, DAILY_AUTO_ADD_CAP, EXIT_NOT_CONFIRMED };

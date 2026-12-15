@@ -31,6 +31,13 @@ on:
         required: false
         type: string
         default: 'feedback'
+      market:
+        # BRO-9400: 'broadway' or 'off-broadway' when the weekly scan knows which market readers searched. Only that
+        # market's Playbill page counts, and the regional roundup path is skipped (it would add the wrong production).
+        description: 'Optional market the readers searched (broadway or off-broadway)'
+        required: false
+        type: string
+        default: ''
       dry_run:
         # Smoke-test lane. This workflow is dispatched only by
         # process-feedback.yml on a real user request, so between shipping
@@ -136,6 +143,7 @@ jobs:
           # Same reason as the two above: never interpolated into the shell.
           DRY_RUN: ${{ inputs.dry_run }}
           ORIGIN: ${{ inputs.origin }}
+          MARKET: ${{ inputs.market }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: |
           PLAN_FILE="${RUNNER_TEMP:-/tmp}/requested-show.actions.json"
@@ -149,7 +157,7 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --dry-run
           else
-            node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --plan-out="$PLAN_FILE" --apply
+            node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --market="$MARKET" --plan-out="$PLAN_FILE" --apply
           fi
           rc=$?
           set -e
@@ -157,17 +165,28 @@ jobs:
             if node scripts/validate-data.js; then
               echo "added_show_id=$(head -1 "$ADDED_SHOW_ID_FILE")" >> "$GITHUB_OUTPUT"
             else
-              echo "::warning::validate-data refused the automatic add; shows.json restored, the plan goes to a card"
               cp "$SHOWS_BACKUP" data/shows.json
-              node scripts/validate-data.js || true
-              rc=3
+              if node scripts/validate-data.js; then
+                echo "::warning::validate-data refused the automatic add; shows.json restored, the plan goes to a card"
+                rc=3
+              else
+                # The data was already failing before the add: not this show's fault, and a card would not help.
+                echo "::error::validate-data fails without the add too; shows.json restored, nothing added"
+                rc=1
+              fi
             fi
           fi
           # BRO-9062: exit 3 = a ready add-show plan, not a failure. File it as a Linear card and go green.
           # Exit 1 (refusal) and anything else stay red; so does a card that could not be filed.
-          if [ "$rc" -eq 1 ] && [ "$ORIGIN" = "friction" ]; then
-            echo "No source could confirm this search-scan find; nothing added (the weekly scan retries it)."
-            rc=0
+          # Exit 4 = no source confirms the show. Expected for a search-scan find (green; the weekly scan retries it while
+          # readers still search for it); a reader's request stays red like any refusal. Exit 1 (crash, fetch) stays red.
+          if [ "$rc" -eq 4 ]; then
+            if [ "$ORIGIN" = "friction" ]; then
+              echo "No source could confirm this search-scan find; nothing added (the weekly scan retries it)."
+              rc=0
+            else
+              rc=1
+            fi
           fi
           if [ "$rc" -eq 3 ] && [ "$DRY_RUN" != "true" ]; then
             node scripts/file-add-show-plan-card.js "$PLAN_FILE" --title="$SHOW_TITLE" && rc=0 || rc=3

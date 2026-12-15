@@ -13,10 +13,18 @@ function missingShowRoute(show) {
   return AUTO_ADD_MARKETS.has(market) ? 'dispatch' : 'card';
 }
 
-// Dispatch inputs for add-requested-show.yml. origin=friction makes a refusal a green, expected answer there:
-// the next weekly scan finds the same search again while readers still search for it.
+// Dispatch inputs for add-requested-show.yml. origin=friction makes "no source confirms it" a green, expected answer
+// there: the next weekly scan finds the same search again while readers still search for it. market keeps the add to
+// the production readers searched for (a same-title show in another market is refused).
 function addRequestInputs(show) {
-  return { title: String(show.canonical_title).trim(), venue_hint: '', origin: 'friction' };
+  return { title: String(show.canonical_title).trim(), venue_hint: '', origin: 'friction', market: String(show.market).toLowerCase().trim() };
 }
 
-module.exports = { missingShowRoute, addRequestInputs, AUTO_ADD_MARKETS };
+// Separate caps per run: automatic adds are retried every week (a dispatch files no card, so nothing remembers the
+// search), and must not use up the card slots West End and unknown-market finds need.
+const MISSING_SHOW_CAPS = { card: 3, dispatch: 5 };
+function atMissingShowCap(route, counts) {
+  return route === 'dispatch' ? counts.dispatch >= MISSING_SHOW_CAPS.dispatch : counts.card >= MISSING_SHOW_CAPS.card;
+}
+
+module.exports = { missingShowRoute, addRequestInputs, atMissingShowCap, MISSING_SHOW_CAPS, AUTO_ADD_MARKETS };

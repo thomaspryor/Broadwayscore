@@ -104,7 +104,7 @@ test('helpers', () => {
   assert.equal(statusFor({ firstPreview: '2026-12-01', openingDate: '2026-12-20' }, '2026-12-09'), 'previews');
 });
 
-test('playbillFallback emits the plan action (exit 3), says already-live (exit 0), or gives up (exit 1)', async () => {
+test('playbillFallback emits the plan action (exit 3), says already-live (exit 0), or finds nothing (exit 4), or fails (exit 1)', async () => {
   const logs = [];
   const written = {};
   const summary = [];
@@ -126,7 +126,7 @@ test('playbillFallback emits the plan action (exit 3), says already-live (exit 0
   assert.equal(await playbillFallback({ title: 'Primary Trust', shows: existing, planOut: '/tmp/y.json', today: '2026-12-09', log: () => {}, deps }), 0);
 
   const none = { ...deps, findPlaybillUrl: async () => ({ url: null }) };
-  assert.equal(await playbillFallback({ title: 'Nope', shows: [], planOut: '/tmp/z.json', log: () => {}, deps: none }), 1);
+  assert.equal(await playbillFallback({ title: 'Nope', shows: [], planOut: '/tmp/z.json', log: () => {}, deps: none }), 4);
   const notHtml = { ...deps, fetchPage: async () => ({ format: 'markdown', content: 'x' }) };
   assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/w.json', log: () => {}, deps: notHtml }), 1);
   // A failed or empty download gives up cleanly (exit 1) and writes no plan.
@@ -171,7 +171,7 @@ test('playbillFallback: a same-title different production is not reported as liv
   };
   const other = [{ id: 'primary-trust', slug: 'primary-trust-off-broadway-2023', title: 'Primary Trust', venue: 'Somewhere', category: 'regional', market: 'broadway', status: 'closed', type: 'play' }];
   const logs = [];
-  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: other, planOut: '/tmp/q.json', today: '2026-12-09', log: (m) => logs.push(m), deps }), 1);
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: other, planOut: '/tmp/q.json', today: '2026-12-09', log: (m) => logs.push(m), deps }), 4);
   assert.ok(!logs.some((l) => /Already live/.test(l)));
 });
 
@@ -207,4 +207,25 @@ test('BRO-9400: --apply adds the Playbill row itself, keeps the plan, and falls 
   // Without --apply nothing is added (the old plan-only behaviour).
   const noApply = { ...base, applyAdd: () => { throw new Error('must not apply without --apply'); } };
   assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/a5.json', today: '2026-12-09', log: () => {}, deps: noApply }), 3);
+});
+
+test('BRO-9400: --market searches only that market and refuses a page for another one (exit 4)', async () => {
+  const { parseArgs, EXIT_NOT_CONFIRMED } = require('../../scripts/add-requested-show.js');
+  assert.equal(EXIT_NOT_CONFIRMED, 4);
+  assert.equal(parseArgs(['--title=X', '--market=broadway']).market, 'broadway');
+  assert.equal(parseArgs(['--title=X']).market, null);
+  const asked = [];
+  const deps = { isRetired: () => false,
+    findPlaybillUrl: async (q) => { asked.push(q.category); return { url: PLAY_URL }; },
+    fetchPage: async () => ({ format: 'html', content: PLAY }),
+    writeFile: () => {}, appendSummary: () => {},
+    applyAdd: () => { throw new Error('a wrong-market page must never be added'); },
+  };
+  const logs = [];
+  // PLAY is an Off-Broadway production: a Broadway search must not take it.
+  assert.equal(await playbillFallback({ title: 'Primary Trust', market: 'broadway', shows: [], planOut: '/tmp/m1.json', apply: true, today: '2026-12-09', log: (m) => logs.push(m), deps }), 4);
+  assert.deepEqual(asked, ['broadway']);
+  assert.ok(logs.some((l) => /not the broadway show/.test(l)));
+  // The matching market goes through as before (plan only here: no apply).
+  assert.equal(await playbillFallback({ title: 'Primary Trust', market: 'off-broadway', shows: [], planOut: '/tmp/m2.json', today: '2026-12-09', log: () => {}, deps }), 3);
 });
