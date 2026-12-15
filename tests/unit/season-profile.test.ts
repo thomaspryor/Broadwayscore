@@ -144,7 +144,7 @@ test('capitalization sums are stated for every season with what was disclosed (o
   const cmp = compareSeason(buildSeasonProfiles(shows), '2025-2026', '2026-09-01')!;
   const sum = cmp.rows.find((r) => r.label === 'Disclosed capitalization (sum)')!;
   assert.deepEqual([sum.current, sum.currentDetail, sum.last, sum.lastDetail, sum.avg, sum.avgDetail, sum.avgSeasons],
-    [30e6, '6 of 10 disclosed', 40e6, '10 of 10 disclosed', 40e6, '10 of 10 disclosed', 1]);
+    [30e6, '6 of 10 disclosed', 40e6, '10 of 10 disclosed', 40e6, 'about 10 of 10 disclosed a season', 1]);
 });
 
 test('recoupment average leaves out seasons still playing out', () => {
@@ -435,7 +435,7 @@ test('every column carries its counts: last season as "n of d", the average per 
   ];
   const cmp = compareSeason(buildSeasonProfiles(shows), '2026-2027', '2026-10-20')!;
   const m = cmp.rows.find((r) => r.label === 'Musicals')!;
-  assert.deepEqual([m.currentDetail, m.lastDetail, m.avgDetail], ['2 of 4', '4 of 10', '5.3 of 13.3']);
+  assert.deepEqual([m.currentDetail, m.lastDetail, m.avgDetail], ['2 of 4', '4 of 10', 'about 5 of 13 a season']);
 });
 
 test('showGroup puts each show in the same group mix() counts it in', () => {

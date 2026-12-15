@@ -211,6 +211,9 @@ export default function BizDashboard() {
             ))}
           </dl>
 
+          <p className="text-sm text-gray-400 mt-5 -mb-3" data-testid="biz-verdict-caption">
+            Every show gets a verdict on how its investors did. Tap one to see what it means.
+          </p>
           <DesignationChips />
 
           <div className="mt-5 space-y-1">
@@ -350,7 +353,7 @@ export default function BizDashboard() {
               Recent Recoupments
             </h2>
             <p className="text-gray-400 text-sm mb-4">
-              Shows reported to have recouped in the last 2 years.
+              Shows reported to have recouped in the last 2 years, newest first. Weeks to recoup counts from opening night.
             </p>
             <RecoupmentTable shows={recentRecoupments} />
           </section>

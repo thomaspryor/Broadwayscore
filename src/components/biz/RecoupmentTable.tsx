@@ -133,7 +133,7 @@ export default function RecoupmentTable({ shows }: RecoupmentTableProps) {
                 aria-sort={sortColumn === 'weeks' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
                 title={WEEKS_TOOLTIP}
               >
-                Weeks
+                Weeks to recoup
                 <SortIcon active={sortColumn === 'weeks'} direction={sortDirection} />
               </th>
               <th
@@ -169,6 +169,9 @@ export default function RecoupmentTable({ shows }: RecoupmentTableProps) {
                   >
                     <RowLinkArrow label={show.title} />
                   </Link>
+                  <span className="block text-xs text-fg-muted sm:hidden" data-testid="recoup-reported-mobile">
+                    Recouped {show.recoupDateIsEstimate ? '~' : ''}{formatDate(show.recoupDate)}
+                  </span>
                 </td>
                 <td className="py-3 px-4 text-gray-400 hidden sm:table-cell">
                   {show.season}
@@ -177,7 +180,7 @@ export default function RecoupmentTable({ shows }: RecoupmentTableProps) {
                   {show.weeksToRecoup === null && show.reportedAfterClosing ? (
                     <span className="text-gray-400" title="The recoupment was reported after the Broadway run closed, and the report month is the only date known, so weeks from opening cannot be measured">Reported after closing</span>
                   ) : show.weeksToRecoup === null ? (
-                    <span className="text-fg-muted" title="Only the year of recoupment was reported">—</span>
+                    <span className="text-fg-muted text-xs">Not known</span>
                   ) : show.weeksIsEstimate ? (
                     <span title={show.weeksEstimateNote ?? undefined}>
                       <span className="text-emerald-400/60 font-semibold">~{show.weeksToRecoup}</span>{' '}
