@@ -30,7 +30,7 @@ const NOT_TRADE = /\b(reddit|deep research|gpt|grosses analysis|inferred|estimat
 const RETURN_VERB = /\b(?:return(?:ed|ing)?|recoup(?:ed|ing)?|paid back|earned back|got back|get back)\b/i;
 const PCT = /(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:%|percent)/gi;
 // Plain-words equivalents of "0% returned": the outlet says nothing came back.
-const NOTHING_RETURNED = /\b(?:lost (?:their|its|the) entire investments?|total loss to (?:its )?investors|(?:has|had|have)(?:n't| not) returned any money|no money (?:was |has been )?returned)\b/i;
+const NOTHING_RETURNED = /\b(?:lost (?:their|its|the) entire investments?|lost (?:their|its|the) \$\d[\d.,]*\s*(?:million|m)?\s*investment|total loss to (?:its )?investors|(?:has|had|have)(?:n't| not) returned any money|(?:has|had|have)(?:n't| not) (?:yet )?been (?:repaid|paid back) any|no money (?:was |has been )?returned)\b/i;
 const sentencesOf = (text) => String(text).split(/(?<=[a-z0-9)%][.!?]["']?)\s+(?=[A-Z"'])/);
 
 // Every outlet named in the text, with where it first appears.
@@ -102,7 +102,41 @@ function monthYear(iso) {
  * repay (hasNoInvestorsToRepay: a nonprofit with enhancement money counts),
  * has not recouped, and a named trade outlet states the figure.
  */
-function reportedReturn(comm, show) {
+// BRO-9399: a running show prints a reported figure only while it is this fresh. Past it a
+// distribution may have happened since, and the estimate takes over again.
+const RUNNING_REPORT_MAX_AGE_DAYS = 183;
+const RUNNING = new Set(['open', 'previews']);
+
+/**
+ * BRO-9399: a running show's trade-reported "paid back so far" (Operation Mincemeat:
+ * Broadway Journal, Nov 2026, nothing repaid). Same rules as a closed show's figure: a named
+ * trade outlet states it in the source, and it sits inside the stored range. Plus: the report
+ * is dated (estimatedRecoupmentDate) and at most RUNNING_REPORT_MAX_AGE_DAYS old at `now`.
+ */
+/** @returns {null | { lo: number, hi: number, outlet: string, asOf: string | null, running: true }} */
+function runningReportedReturn(comm, show, now = new Date()) {
+  if (!comm || !show || !RUNNING.has(show.status)) return null;
+  if (comm.recouped === true || hasNoInvestorsToRepay(comm)) return null;
+  if (comm.designation && comm.designation !== 'TBD') return null;
+  const stored = comm.estimatedRecoupmentPct;
+  if (!Array.isArray(stored) || stored.length !== 2 || !stored.every(Number.isFinite)) return null;
+  const at = /^(\d{4})-(\d{2})-(\d{2})$/.exec(comm.estimatedRecoupmentDate || '');
+  if (!at) return null;
+  const ageDays = (now.getTime() - Date.UTC(+at[1], +at[2] - 1, +at[3])) / 864e5;
+  if (!(ageDays >= -1 && ageDays <= RUNNING_REPORT_MAX_AGE_DAYS)) return null;
+  const stated = statedReturn(String(comm.estimatedRecoupmentSource || ''));
+  if (!stated) return null;
+  const [lo, hi] = stated.range.map((v) => Math.round(v));
+  if (hi >= 100 || lo < Math.min(...stored) - 0.5 || hi > Math.max(...stored) + 0.5) return null;
+  return { lo, hi, outlet: stated.outlet, asOf: monthYear(comm.estimatedRecoupmentDate), running: true };
+}
+
+/**
+ * @returns {null | { lo: number, hi: number, outlet: string, asOf: string | null, running?: boolean }}
+ * A running show: runningReportedReturn. Otherwise as described above.
+ */
+function reportedReturn(comm, show, now = new Date()) {
+  if (show && RUNNING.has(show.status)) return runningReportedReturn(comm, show, now);
   if (!comm || !show || show.status !== 'closed') return null;
   if (comm.recouped === true || hasNoInvestorsToRepay(comm)) return null;
   if (!comm.designation || comm.designation === 'TBD') return null;
@@ -126,9 +160,14 @@ function reportedReturn(comm, show) {
 /** Reader wording: "Investors got back about 55-60% (Broadway Journal, Oct 2026)". */
 function reportedReturnLabel(rr) {
   if (!rr) return null;
+  if (rr.running) {
+    const cite = rr.asOf ? `${rr.outlet}, ${rr.asOf}` : rr.outlet;
+    if (rr.hi === 0) return `No money paid back to investors yet (${cite})`;
+    return `About ${rr.lo === rr.hi ? rr.lo : `${rr.lo}-${rr.hi}`}% paid back to investors so far (${cite})`;
+  }
   const figure = rr.hi === 0 ? 'none of their money' : `about ${rr.lo === rr.hi ? rr.lo : `${rr.lo}-${rr.hi}`}%`;
   const cite = rr.asOf ? `${rr.outlet}, ${rr.asOf}` : rr.outlet;
   return `Investors got back ${figure} (${cite})`;
 }
 
-module.exports = { reportedReturn, reportedReturnLabel, statedReturn };
+module.exports = { reportedReturn, runningReportedReturn, reportedReturnLabel, statedReturn, RUNNING_REPORT_MAX_AGE_DAYS };

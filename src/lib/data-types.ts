@@ -573,7 +573,8 @@ export interface ShowCommercial {
   /** The model central is below 0 (lost money running so far): shown as 0% with "losing money so far". */
   modelBelowCosts?: boolean;
   /** BRO-5313: a closed show's trade-reported % returned to investors (scripts/lib/reported-return.js); null/absent unless a named outlet states the figure. */
-  reportedReturn?: { lo: number; hi: number; outlet: string; asOf: string | null } | null;
+  /** running: a running show's fresh trade report (BRO-9399); otherwise a closed show's final figure. */
+  reportedReturn?: { lo: number; hi: number; outlet: string; asOf: string | null; running?: boolean } | null;
   /** Server-only: the range the display guard hid, for the At Risk rule. Pages get publicHeldRange's central figure only. */
   modelHeldRange?: [number, number, number] | null;
   /** u/Boring_Waltz_9545's newest "Estimated percentage recouped" [low, high] (scripts/lib/waltz-recoup-estimates.js, BRO-5502). */
