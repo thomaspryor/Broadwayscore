@@ -1,7 +1,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { fetchImageDataUri } from '../../src/lib/og-image';
+import { fetchImageDataUri, localImageToDataUri } from '../../src/lib/og-image';
+
+test('best-of thumbnail conversion preserves transparency and rotates before the square crop', async t => {
+  const { mkdtempSync, writeFileSync, rmSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(), 'best-of-og-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const options = { width: 160, height: 160, fit: 'cover' as const };
+  const alphaPath = join(root, 'alpha.webp');
+  writeFileSync(alphaPath, await sharp({ create: { width: 80, height: 40, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 0.3 } } }).webp().toBuffer());
+  const alphaUri = await localImageToDataUri(alphaPath, options, 80);
+  assert.match(alphaUri!, /^data:image\/png;base64,/);
+  assert.equal((await sharp(Buffer.from(alphaUri!.split(',')[1], 'base64')).metadata()).hasAlpha, true);
+
+  const red = await sharp({ create: { width: 40, height: 40, channels: 3, background: 'red' } }).png().toBuffer();
+  const orientedPath = join(root, 'oriented.jpg');
+  writeFileSync(orientedPath, await sharp({ create: { width: 80, height: 40, channels: 3, background: 'blue' } }).composite([{ input: red, left: 0, top: 0 }]).jpeg().withMetadata({ orientation: 6 }).toBuffer());
+  const uri = await localImageToDataUri(orientedPath, options, 80);
+  assert.match(uri!, /^data:image\/jpeg;base64,/);
+  const { data, info } = await sharp(Buffer.from(uri!.split(',')[1], 'base64')).raw().toBuffer({ resolveWithObject: true });
+  const pixel = (x: number, y: number) => data.subarray((y * info.width + x) * info.channels, (y * info.width + x) * info.channels + 3);
+  assert.ok(pixel(80, 20)[0] > pixel(80, 20)[2], 'red half is at the top after rotation');
+  assert.ok(pixel(80, 140)[2] > pixel(80, 140)[0], 'blue half is at the bottom after rotation');
+
+  const component = readFileSync('src/components/best-of/bestOfOgImage.tsx', 'utf8');
+  assert.match(component, /localImageToDataUri\(file,\s*\{\s*width:\s*160,\s*height:\s*160,\s*fit:\s*'cover'\s*\}/);
+});
 
 test('optimizer WebP pass-through is converted to a Satori-compatible JPEG', async t => {
   const webp = await sharp({ create: { width: 40, height: 20, channels: 3, background: 'red' } }).webp().toBuffer();
