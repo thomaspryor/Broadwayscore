@@ -57,6 +57,7 @@ const GATED = [
   'london-venue-source-coverage.test.mjs',
   'market-routing-parity.test.mjs',
   'mezzanine-override-collision-auditor.test.mjs',
+  'nyt-roundup-discovery.test.mjs',
   'off-broadway-opera-exclusion.test.mjs',
   'opening-night-lane-flaggers.test.mjs',
   'opening-night-lane-write-guards.test.mjs',
