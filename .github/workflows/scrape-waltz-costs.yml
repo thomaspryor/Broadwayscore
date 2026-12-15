@@ -2,7 +2,13 @@ name: Scrape Waltz Weekly Costs
 
 on:
   schedule:
-    - cron: '0 14 * * 1'  # Monday 2 PM UTC (weekly-grosses lands Tue/Wed, so this sees the prior week's)
+    # His weekly post goes up Tuesday about 18:00-22:00 UTC, sometimes early
+    # Wednesday UTC (20 posts Jul-Dec 2026). A Monday-only run read each post
+    # six days late (owner, 2026-12-15). Free to run: archive fetch, no paid
+    # calls, writes only when a figure changed. Monday stays as a backstop.
+    - cron: '30 23 * * 2'  # Tuesday night UTC, after the usual post
+    - cron: '30 13 * * 3,4'  # Wednesday/Thursday: late posts, archive lag, GitHub delays
+    - cron: '0 14 * * 1'  # Monday backstop
   workflow_dispatch:
     inputs:
       dry_run:
@@ -42,6 +48,7 @@ jobs:
         run: |
           # --record-history stores his dated weekly costs as costHistory
           # anchors for the live musical model (BRO-5604, was shadow BRO-4989).
+          # blanket-sweep-audit-ok: data/audit/waltz-model-fit.json single-writer weekly fit snapshot, rewritten whole each run; a vetoed API fallback only delays it to the next rebase retry
           ARGS="--record-history"
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
