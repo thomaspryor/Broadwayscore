@@ -420,5 +420,19 @@
       }
     ],
     "queuedAt": "2026-12-15T20:46:40.855Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8244",
+    "title": "Watchdog parked #linear:BRO-8244 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Root cause: \"Cron stale + consecutive days: Replay Push Rescue\" keeps coming back (3 cards in 30 days)\" was claimed for redispatch at 2026-12-15T20:29:36.576Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8244), then re-arm with node scripts/linear-next.js --id BRO-8244 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T20:44:47.292Z"
   }
 ]
