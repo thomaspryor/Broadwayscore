@@ -17,14 +17,35 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const WF = path.join(ROOT, '.github/workflows');
 const read = (f) => fs.readFileSync(path.join(WF, f), 'utf8');
 
-// First-pass crons: workflow file -> its own schedule interval in hours.
-const FIRST_PASS_CRONS = {
-  'outlet-listing-poller-window.yml': 3,
-};
+// First-pass discovery crons (workflow files).
+const FIRST_PASS_CRONS = ['outlet-listing-poller-window.yml'];
+
+// BRO-8190: the interval is read from the workflow's own fastest cron, never written here. BRO-8125 added an hourly
+// tick to the window poller, GitHub dropped nearly all of it (12-15: 2 scheduled runs of 32 ticks), and the 2h
+// band kept reads ~2.5h apart, so the 1h-redispatched sweep found TheaterMania's Fantasma (posted 16:24 UTC,
+// sweep 17:14) and Imitation of Life (15:34, sweep 16:28) first. This table said 3h and so never noticed.
+function scheduleIntervalHours(yaml) {
+  const crons = [...yaml.matchAll(/^\s*-\s*cron:\s*['"]([^'"]+)['"]/gm)].map((m) => m[1].trim().split(/\s+/));
+  const hours = crons.map(([min, hr]) => {
+    if (!/^\d+$/.test(min)) return 1; // sub-hourly minute field
+    if (hr === '*') return 1;
+    const step = /^\*\/(\d+)$/.exec(hr);
+    if (step) return Number(step[1]);
+    return 24;
+  });
+  return hours.length ? Math.min(...hours) : Infinity;
+}
+
+test('scheduleIntervalHours reads the fastest cron', () => {
+  assert.equal(scheduleIntervalHours("    - cron: '17 */3 * * *'\n    - cron: '47 * * * *'\n"), 1);
+  assert.equal(scheduleIntervalHours("    - cron: '17 */3 * * *'\n"), 3);
+  assert.equal(scheduleIntervalHours("    - cron: '0 11 * * *'\n"), 24);
+});
 
 const entries = rd.parseCriticalCronEntries(read('check-cron-health.yml'));
 
-for (const [wf, intervalH] of Object.entries(FIRST_PASS_CRONS)) {
+for (const wf of FIRST_PASS_CRONS) {
+  const intervalH = scheduleIntervalHours(read(wf));
   test(`${wf} is a CRITICAL_CRONS entry opted into cron-redispatch within its ${intervalH}h interval`, () => {
     const e = entries.find((x) => x.workflow === wf);
     assert.ok(e, `${wf} missing from check-cron-health.yml CRITICAL_CRONS`);
@@ -49,12 +70,26 @@ test('The Good Thief night: the 03:30 sweep re-dispatches the window poller (las
   assert.deepEqual(dispatch.map((d) => d.workflow), [wf]);
 });
 
+test('BRO-8190 Imitation of Life: a 16:15 sweep re-dispatches the window poller (last run 15:09, TheaterMania posted 15:34)', () => {
+  // Real 2026-12-10 runs: 12:51, 15:09, 17:19. The audit sweep filed the TheaterMania review at 16:28.
+  const wf = 'outlet-listing-poller-window.yml';
+  const e = entries.find((x) => x.workflow === wf);
+  const { dispatch } = rd.decideRedispatches({
+    entries: [e],
+    lastRuns: { [wf]: { lastCreatedAt: '2026-12-10T15:09:42Z' } },
+    workflowYaml: { [wf]: read(wf) },
+    states: { [wf]: 'active' },
+    now: Date.parse('2026-12-10T16:15:00Z'),
+  });
+  assert.deepEqual(dispatch.map((d) => d.workflow), [wf]);
+});
+
 test('a run inside the band is left alone (no extra spend)', () => {
   const wf = 'outlet-listing-poller-window.yml';
   const e = entries.find((x) => x.workflow === wf);
   const { dispatch } = rd.decideRedispatches({
     entries: [e],
-    lastRuns: { [wf]: { lastCreatedAt: '2026-11-18T02:00:00Z' } },
+    lastRuns: { [wf]: { lastCreatedAt: '2026-11-18T03:00:00Z' } },
     workflowYaml: { [wf]: read(wf) },
     now: Date.parse('2026-11-18T03:30:00Z'),
   });

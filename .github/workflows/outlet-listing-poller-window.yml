@@ -39,7 +39,12 @@ on:
         default: ''
         type: string
       redispatched:
-        # redispatch-after-hours: 2  (BRO-7402: GitHub fired this 3h cron about every 6-10h (2026-11-17/18: 03:54,
+        # redispatch-after-hours: 1  (BRO-8190: the hourly :47 tick below is almost always dropped by GitHub (2026-12-15:
+        #   2 scheduled runs of 32 ticks), so at the old 2h band reads came ~2-2.5h apart and the 1h-redispatched sweep
+        #   found TheaterMania's Fantasma and Imitation of Life reviews first (Imitation: posted 15:34 UTC between the
+        #   15:09 and 17:19 runs, sweep 16:28). 1h matches the sweep. A re-dispatched run is a full run: ~20 runs/day,
+        #   ~10 paid fetches each (~$0.015 worst case per run; Actions minutes free on this public repo).
+        #   Earlier, at 2h: BRO-7402: GitHub fired this 3h cron about every 6-10h (2026-11-17/18: 03:54,
         #   16:00, 00:57, 11:42). The Good Thief's Front Row Center review went up at 01:26 UTC and sat unread until
         #   the hourly audit-aggregator-gap sweep (re-dispatched at 1h) found it at 10:27, so it counted as a
         #   first-pass miss. With a 2h band the next read usually comes within about 2.5h of the last run (sweeps
