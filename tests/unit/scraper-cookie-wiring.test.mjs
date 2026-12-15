@@ -32,7 +32,8 @@ import { MockAgent, setGlobalDispatcher, getGlobalDispatcher } from 'undici';
 // BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
 globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 // BRO-9417: CI runs this file directly (`node <file>`, no --test), so node's runner never sets NODE_TEST_CONTEXT, which sb-switch.js requires before honouring the flag above. Set it here (test process only) so direct exec and `node --test` behave the same.
-process.env.NODE_TEST_CONTEXT = process.env.NODE_TEST_CONTEXT || 'child-v8';
+const _hadTestCtx = !!process.env.NODE_TEST_CONTEXT;
+if (!_hadTestCtx) process.env.NODE_TEST_CONTEXT = 'child-v8';
 
 // BRO-2664: CI runs this file directly (`node <file>`, no --test), so
 // provider-telemetry's NODE_TEST_CONTEXT guard does not apply and every
@@ -74,6 +75,8 @@ const require = createRequire(import.meta.url);
 const https = require('https');
 const scraper = require('../../scripts/lib/scraper');
 const cookieLoader = require('../../scripts/lib/cookie-loader');
+// Setting it permanently makes node's runner emit v8-serialized (binary) output under direct exec; keep it only while the tests run.
+if (!_hadTestCtx) delete process.env.NODE_TEST_CONTEXT;
 
 const origGet = https.get;
 const origRequest = https.request;
@@ -212,10 +215,12 @@ function clearBundleEnv() {
 
 describe('scraper cookie wiring', () => {
   beforeEach(() => {
+    if (!_hadTestCtx) process.env.NODE_TEST_CONTEXT = 'child-v8';
     installStubs();
   });
 
   afterEach(() => {
+    if (!_hadTestCtx) delete process.env.NODE_TEST_CONTEXT;
     restoreStubs();
     clearBundleEnv();
   });
