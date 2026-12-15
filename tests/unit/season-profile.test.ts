@@ -478,6 +478,14 @@ test('capital by outcome: closed-unrecouped and running shows, same per-show fig
   assert.deepEqual(p.capitalByOutcome, { closedUnrecouped: 10e6, closedUnrecoupedShows: 1, running: 4e6, runningShows: 1 });
 });
 
+test('returned capital share: a running show\'s fresh reported figure replaces the model (BRO-9399)', () => {
+  const rr = { lo: 0, hi: 0, running: true };
+  assert.deepEqual(returnedCapitalShare(com({ recouped: false, reportedReturn: rr, modelReturnedExCreditPct: [10, 30, 50] }), 'open'), { low: 0, mid: 0, high: 0 });
+  assert.deepEqual(returnedCapitalShare(com({ recouped: false, reportedReturn: { lo: 20, hi: 30, running: true }, modelReturnedExCreditPct: [10, 30, 50] }), 'previews'), { low: 0.2, mid: 0.25, high: 0.3 });
+  // A closed show's final report is not a running one: the closed path decides.
+  assert.deepEqual(returnedCapitalShare(com({ recouped: false, reportedReturn: rr, modelReturnedExCreditPct: [10, 30, 50] }), 'closed'), { low: 0.1, mid: 0.3, high: 0.5 });
+});
+
 test('returned capital share: recouped, closed estimate, model and unopened cases (BRO-6335)', () => {
   const cited = [{ url: 'https://example.com/a' }];
   // Recouped: reported multiple only with a cited source, else 100%.

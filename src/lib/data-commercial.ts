@@ -64,7 +64,7 @@ import {
   publicHeldRange,
 } from './commercial-display';
 import { continuationIds } from '../../scripts/lib/cap-comparables';
-import { reportedReturn } from '../../scripts/lib/reported-return';
+import { reportedReturn, reportedReturnLabel } from '../../scripts/lib/reported-return';
 import type { TopicShowInput } from './investment-topics';
 import { buildSeasonProfiles, buildRecoupFindings, compareSeason, hasKnownOutcome, isOwnEstimate, trackedRecord, type SeasonProfile, type SeasonComparison, type RecoupFindings } from './season-profile';
 import fs from 'fs';
@@ -697,6 +697,8 @@ export function getShowsApproachingRecoupment(): ApproachingRecoupmentShow[] {
 
   for (const [slug, data] of Object.entries(commercial.shows)) {
     if (data.designation !== 'TBD' || data.recouped === true) continue;
+    // A fresh trade report of what has been paid back replaces the estimate (BRO-9399).
+    if (data.reportedReturn?.running) continue;
 
     const show = rawShows.find(s => s.slug === slug);
     if (!show || show.status !== 'open') continue;
@@ -761,7 +763,8 @@ export function getShowsAtRisk(): AtRiskShow[] {
       avgWeeklyGross: avgGross as number,
       breakEven: breakEven as number,
       modelRecoupmentPct: range as [number, number, number],
-      modelHoldLabel: getModelHoldLabel({ ...data, status: show.status }),
+      // The card prints this instead of the %: a fresh trade report wins over the model (BRO-9399).
+      modelHoldLabel: (data.reportedReturn?.running ? reportedReturnLabel(data.reportedReturn) : null) ?? getModelHoldLabel({ ...data, status: show.status }),
       trend: getRecoupmentTrend(slug),
       closingDate: isFutureDate(show.closingDate) ? show.closingDate ?? null : null,
       closingExtensions: show.closingExtensions ?? null,

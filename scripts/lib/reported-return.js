@@ -30,7 +30,7 @@ const NOT_TRADE = /\b(reddit|deep research|gpt|grosses analysis|inferred|estimat
 const RETURN_VERB = /\b(?:return(?:ed|ing)?|recoup(?:ed|ing)?|paid back|earned back|got back|get back)\b/i;
 const PCT = /(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:%|percent)/gi;
 // Plain-words equivalents of "0% returned": the outlet says nothing came back.
-const NOTHING_RETURNED = /\b(?:lost (?:their|its|the) entire investments?|lost (?:their|its|the) \$\d[\d.,]*\s*(?:million|m)?\s*investment|total loss to (?:its )?investors|(?:has|had|have)(?:n't| not) returned any money|(?:has|had|have)(?:n't| not) (?:yet )?been (?:repaid|paid back) any|no money (?:was |has been )?returned)\b/i;
+const NOTHING_RETURNED = /\b(?:lost (?:their|its|the) entire investments?|lost (?:their|its|the) \$\d[\d.,]*\s*(?:million|m)?\s*investment(?![^.;]{0,80}\b(?:got|get|getting|returned|recouped|paid) back)|total loss to (?:its )?investors|(?:has|had|have)(?:n't| not) returned any money|(?:has|had|have)(?:n't| not) (?:yet )?been (?:repaid|paid back) any(?!\s+(?:more|less|further|other|part)\b)(?!\s+of\s+(?:the\s+)?\d)|no money (?:was |has been )?returned)\b/i;
 const sentencesOf = (text) => String(text).split(/(?<=[a-z0-9)%][.!?]["']?)\s+(?=[A-Z"'])/);
 
 // Every outlet named in the text, with where it first appears.
@@ -110,8 +110,9 @@ const RUNNING = new Set(['open', 'previews']);
 /**
  * BRO-9399: a running show's trade-reported "paid back so far" (Operation Mincemeat:
  * Broadway Journal, Nov 2026, nothing repaid). Same rules as a closed show's figure: a named
- * trade outlet states it in the source, and it sits inside the stored range. Plus: the report
- * is dated (estimatedRecoupmentDate) and at most RUNNING_REPORT_MAX_AGE_DAYS old at `now`.
+ * trade outlet states it in the source, and it sits inside the stored range. Plus: the source opens
+ * with its outlet and date ("Broadway Journal (Nov 23, 2026): ...") and that date is at most
+ * RUNNING_REPORT_MAX_AGE_DAYS old at `now`.
  */
 /** @returns {null | { lo: number, hi: number, outlet: string, asOf: string | null, running: true }} */
 function runningReportedReturn(comm, show, now = new Date()) {
@@ -120,15 +121,19 @@ function runningReportedReturn(comm, show, now = new Date()) {
   if (comm.designation && comm.designation !== 'TBD') return null;
   const stored = comm.estimatedRecoupmentPct;
   if (!Array.isArray(stored) || stored.length !== 2 || !stored.every(Number.isFinite)) return null;
-  const at = /^(\d{4})-(\d{2})-(\d{2})$/.exec(comm.estimatedRecoupmentDate || '');
-  if (!at) return null;
-  const ageDays = (now.getTime() - Date.UTC(+at[1], +at[2] - 1, +at[3])) / 864e5;
+  // Dated by the source's own "Outlet (Mon DD, YYYY):" lead, never by estimatedRecoupmentDate (a refresh
+  // rewrites that to the day it ran, which would make an old statement look new).
+  const text = String(comm.estimatedRecoupmentSource || '');
+  const lead = /^\s*[^(:]{2,40}?\s*\(\s*([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}),? (\d{4})\)/.exec(text);
+  const mi = lead ? MONTHS.indexOf(lead[1]) : -1;
+  if (mi < 0) return null;
+  const ageDays = (now.getTime() - Date.UTC(+lead[3], mi, +lead[2])) / 864e5;
   if (!(ageDays >= -1 && ageDays <= RUNNING_REPORT_MAX_AGE_DAYS)) return null;
-  const stated = statedReturn(String(comm.estimatedRecoupmentSource || ''));
-  if (!stated) return null;
+  const stated = statedReturn(text);
+  if (!stated || !stated.led) return null;
   const [lo, hi] = stated.range.map((v) => Math.round(v));
   if (hi >= 100 || lo < Math.min(...stored) - 0.5 || hi > Math.max(...stored) + 0.5) return null;
-  return { lo, hi, outlet: stated.outlet, asOf: monthYear(comm.estimatedRecoupmentDate), running: true };
+  return { lo, hi, outlet: stated.outlet, asOf: `${lead[1]} ${lead[3]}`, running: true };
 }
 
 /**

@@ -158,8 +158,9 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   const lossCaveat = lossBasisCaveat(commercial);
   const lossCanChange = lossCanChangeNote(commercial);
   const displayMode = getRecoupmentDisplayMode({ ...commercial, status: showStatus });
-  const holdLabel = displayMode === 'none' ? getModelHoldLabel({ ...commercial, status: showStatus }) : null;
   const reportedReturnLine = getReportedReturnLine({ ...commercial, status: showStatus });
+  // A reported figure replaces the estimate, so no "Recoupment estimate: ..." hold line beside it (BRO-9399).
+  const holdLabel = displayMode === 'none' && !reportedReturnLine ? getModelHoldLabel({ ...commercial, status: showStatus }) : null;
   const estimatedReturnRange = !reportedReturnLine ? getEstimatedReturnRange(commercial, showStatus) : null;
   const estimateRange = displayMode === 'analyst' && !reportedReturnLine ? getDisplayableEstimateRange({ ...commercial, status: showStatus }) : null;
   const analystRange = estimateRange?.range ?? null;

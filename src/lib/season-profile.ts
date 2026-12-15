@@ -52,6 +52,8 @@ export interface SeasonShowInput {
     modelReturnedExCreditPct?: number[] | null;
     modelRecoupmentPctV2?: number[] | null;
     modelRecoupmentPct?: number[] | null;
+    /** A fresh trade-reported share paid back (reported-return.js); on a running show it replaces the model (BRO-9399). */
+    reportedReturn?: { lo: number; hi: number; running?: boolean } | null;
   } | null;
 }
 
@@ -226,7 +228,8 @@ function triple(v: unknown): [number, number, number] | null {
  *  - recouped: the reported multiple when the record cites a source, else 1.
  *  - closed, not recouped: our own estimate of the share returned (a range
  *    counts as low-high), else the model's [low, mid, high]; clamped to 0-100%.
- *  - running, not recouped: the model's [low, mid, high], clamped.
+ *  - running, not recouped: a fresh trade-reported share paid back when there
+ *    is one (BRO-9399), else the model's [low, mid, high], clamped.
  * Not-yet-open shows have no share (nothing has played to return).
  */
 export function returnedCapitalShare(
@@ -243,6 +246,10 @@ export function returnedCapitalShare(
   if (status === 'closed') {
     const own = ownReturnedRangePct(c);
     if (own) pct = [own[0], (own[0] + own[1]) / 2, own[1]];
+  }
+  const rr = c.reportedReturn;
+  if ((status === 'open' || status === 'previews') && rr?.running && Number.isFinite(rr.lo) && Number.isFinite(rr.hi)) {
+    pct = [rr.lo, (rr.lo + rr.hi) / 2, rr.hi];
   }
   if (!pct && (status === 'closed' || status === 'open' || status === 'previews')) {
     pct = triple(c.modelReturnedExCreditPct) ?? triple(c.modelRecoupmentPctV2) ?? triple(c.modelRecoupmentPct);
