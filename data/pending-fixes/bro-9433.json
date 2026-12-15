@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9433",
   "planId": "8e89aa33-2f2e-4f7a-bc6a-4523478a36e6",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T22:37:14.969Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: galileo-2026.closingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T22:48:58.412Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for galileo-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
