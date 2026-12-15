@@ -160,6 +160,29 @@ test('star rows are empty stars that open the rating with that many set', () => 
   assert.ok(!/star-(full|half)\.png/.test(row) && !row.includes('★'), 'no filled stars on a rating ask');
 });
 
+test('a reader with rated shows hears which seen shows lack stars, never a smaller total', () => {
+  const e = t.welcomeEducate({ ...base, seen: [show('d1')], rated: [show('a', { stars: 4 }), show('b', { stars: 3 })], seenCount: 82 });
+  assert.ok(!/You've marked 1 show as seen/.test(e.text), 'no total that contradicts the Scorecard count');
+  assert.match(e.text, /1 show you've seen has no stars yet\. Tap the stars to rate it:/);
+  assert.match(t.welcomeEducate({ ...base, seen: [show('d1'), show('d2')], seenCount: 9 }).text, /2 shows you've seen have no stars yet/);
+  // Marks outside the diary next to rated shows: never called "in your diary".
+  const mixed = t.welcomeEducate({ ...base, seen: [show('d1'), show('d2'), show('d3')], rated: [show('a', { stars: 4 }), show('b', { stars: 3 })], seenCount: 2, seenAddable: 3 });
+  assert.ok(!/in your diary have no stars/.test(mixed.text));
+  assert.match(mixed.text, /3 shows you've seen have no stars yet/);
+  assert.match(mixed.text, /Rate 1 of the 3 shows you marked as seen and your Scorecard opens\./);
+});
+
+test('marked-seen shows that the Scorecard does not count yet are explained next to "Log 3 shows"', () => {
+  const three = (n) => Array.from({ length: n }, (_, i) => show(`d${i}`));
+  assert.match(t.welcomeEducate({ ...base, seen: three(3), seenCount: 0, seenAddable: 3 }).text, /Rate the 3 shows you marked as seen and your Scorecard opens\./);
+  assert.match(t.welcomeEducate({ ...base, seen: three(5), seenCount: 0, seenAddable: 5 }).text, /Rate 3 of the 5 shows you marked as seen and your Scorecard opens\./);
+  assert.match(t.welcomeEducate({ ...base, seen: three(1), seenCount: 0, seenAddable: 1 }).text, /The show you marked as seen counts once you rate it\./);
+  assert.match(t.welcomeEducate({ ...base, seen: three(2), seenCount: 0, seenAddable: 2 }).text, /The 2 shows you marked as seen count once you rate them\./);
+  // Never more shows than the email lists (unknown ids are dropped, and the F fallback lists none).
+  assert.match(t.welcomeEducate({ ...base, seen: three(1), seenCount: 2, seenAddable: 3 }).text, /Rate the show you marked as seen and your Scorecard opens\./);
+  assert.ok(!/marked as seen/.test(t.welcomeEducate({ ...base, seen: [], seenCount: 0, seenAddable: 3 }).text));
+});
+
 test('save buttons use the one-tap save link', () => {
   const { html } = t.welcomeEducate({ ...base, viewed: [show('outsiders')] });
   assert.ok(html.includes('/show/outsiders?save=1'));

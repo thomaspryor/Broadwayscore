@@ -255,7 +255,14 @@ function diaryBlock(d) {
     "Mark a show as seen, give it stars and the date, and it goes in your diary with its poster. Every show you've seen, in one place.")];
   if (d.seen && d.seen.length) {
     const n = d.seen.length;
-    rows.push(p(`You've marked ${plural(n, 'show', 'shows')} as seen. Tap the stars to rate ${n === 1 ? 'it' : n <= 3 ? 'them' : 'the first 3'}:`, { size: 14 }));
+    const rateWhich = n === 1 ? 'it' : n <= 3 ? 'them' : 'the first 3';
+    // Only a total when it is the whole story: a reader who has rated shows (or has more
+    // diary rows) must not read "You've marked 1 show" under "82 shows logged". "No stars
+    // yet" is true whether a show is an unrated diary row or a seen mark outside the diary.
+    const onlyThese = !(d.rated && d.rated.length) && (d.seenCount || 0) === 0;
+    rows.push(p(onlyThese
+      ? `You've marked ${plural(n, 'show', 'shows')} as seen. Tap the stars to rate ${rateWhich}:`
+      : `${n === 1 ? '1 show you\'ve seen has' : `${n} shows you've seen have`} no stars yet. Tap the stars to rate ${rateWhich}:`, { size: 14 }));
     rows.push(card(d.seen.slice(0, 3).map(s => `${showRow(s, [esc(s.venue || '')])}${starRow(s.slug)}`)));
   } else if (d.rated && d.rated.length) {
     // Their diary already has shows in it: point at theirs, no example.
@@ -290,6 +297,18 @@ function scorecardBlock(d) {
   }
   const rows = [feature('Your Scorecard', 'See how your taste stacks up against the critics',
     `Log ${MIN_ENTRIES_FOR_STATS} shows and your Scorecard opens: hours in a seat, the theaters you've been to and more. Rate ${MIN_RATED_WITH_SCORE} that critics reviewed and it shows how often you agree with them.`)];
+  // Shows marked seen without stars are not diary rows yet, so the Scorecard does not
+  // count them. Say so next to "Log 3 shows", or "You've marked 3 shows" reads as done.
+  // Never more than the shows listed (ids missing from the catalog are dropped from d.seen).
+  const addable = Math.min(d.seenAddable || 0, (d.seen || []).length);
+  if (addable) {
+    const need = MIN_ENTRIES_FOR_STATS - (d.seenCount || 0);
+    const marked = addable === 1 ? 'the show you marked as seen' : `the ${addable} shows you marked as seen`;
+    rows.push(p(addable >= need
+      ? `Rate ${need === addable ? marked : `${need} of ${marked}`} and your Scorecard opens.`
+      : addable === 1 ? 'The show you marked as seen counts once you rate it.'
+        : `The ${addable} shows you marked as seen count once you rate them.`, { size: 14 }));
+  }
   if (ratedN) {
     rows.push(p(`Here ${ratedN === 1 ? 'is' : 'are'} ${someOf(ratedN, 3, 'first rating', 'ratings')} next to the critics:`, { size: 14 }));
     rows.push(card(d.rated.slice(0, 3).map(r => showRow(r, youVsCriticsLines(r)))));
