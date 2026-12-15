@@ -2200,6 +2200,33 @@
     "queuedAt": "2026-12-15T18:57:59.619Z"
   },
   {
+    "conditionKey": "land-preexisting:tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026#1418682f04",
+    "title": "Test red on main: WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure]",
+    "description": "tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9415-claude-tips-review. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49621671140",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49621671140"
+      }
+    ],
+    "queuedAt": "2026-12-15T19:35:35.818Z"
+  },
+  {
     "conditionKey": "land:land/bro-9400-missing-shows",
     "title": "Landing blocked: unit-tests-node red on land/bro-9400-missing-shows",
     "description": "land.yml did not land land/bro-9400-missing-shows: the unit-tests-node gate went red at 1dd8711eb6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49625326165",
