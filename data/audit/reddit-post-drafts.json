@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-15T16:39:25.792Z"
+    "lastRun": "2026-12-15T17:42:52.801Z"
   },
   "drafts": {
     "some-woman-west-end-2026": {
@@ -4254,7 +4254,7 @@
       "url": "https://broadwayscorecard.com/show/wild-rose-off-broadway",
       "notability": 9,
       "createdAt": "2026-12-15T00:31:46.517Z",
-      "status": "ready",
+      "status": "posted",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
       "title": "Reviews are in for Wild Rose. 62/100 from 12 critics, and the praise keeps going to Madeline Brewer",
@@ -4275,7 +4275,11 @@
       "reminderAt": "2026-12-15T16:40:59.672Z",
       "emailedScore": 62,
       "emailedReviewCount": 12,
-      "updateCount": 5
+      "updateCount": 5,
+      "postedAt": "2026-12-15T16:39:59.000Z",
+      "postedUrl": "https://www.reddit.com/r/offbroadwayNYC/comments/1ylkr5x/wild_rose_reviews_are_in/",
+      "postedSubreddit": "offbroadwayNYC",
+      "postedScore": 1
     },
     "one-day-the-musical-west-end-2026": {
       "showId": "one-day-the-musical-west-end-2026",
