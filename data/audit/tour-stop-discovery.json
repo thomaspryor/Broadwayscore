@@ -22518,6 +22518,90 @@
       "attempts": 1,
       "candidates": 0,
       "ingested": 0
+    },
+    "beetlejuice-tour-2026|2026-12-15|York": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 0
+    },
+    "buena-vista-social-club-tour-2026|2026-12-15|Fayetteville": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 2,
+      "ingested": 0
+    },
+    "death-becomes-her-tour-2026|2026-12-15|Fort Lauderdale": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 2,
+      "ingested": 0
+    },
+    "hells-kitchen-tour-2025|2026-12-15|Providence": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 1,
+      "ingested": 0
+    },
+    "maybe-happy-ending-tour-2026|2026-12-15|Appleton": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 1,
+      "ingested": 0
+    },
+    "mrs-doubtfire-tour-2025|2026-12-15|Atlanta": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
+    },
+    "the-great-gatsby-tour-2026|2026-12-15|Knoxville": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 1,
+      "ingested": 0
+    },
+    "waitress-tour-2026|2026-12-15|Easton": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 3,
+      "ingested": 0
+    },
+    "operation-mincemeat-tour-2026|2026-12-15|Philadelphia": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 0,
+      "ingested": 0
+    },
+    "the-sound-of-music-tour-2025|2026-12-15|Syracuse": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 3,
+      "ingested": 0
+    },
+    "mamma-mia-tour-2026|2026-12-15|Lincoln": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 0,
+      "ingested": 0
+    },
+    "dr-seuss-how-the-grinch-stole-christmas-tour-2026|2026-12-15|New Orleans": {
+      "at": "2026-12-15",
+      "done": true,
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 0
     }
   },
   "refused": {
@@ -22745,62 +22829,10 @@
     "https://aroundthetownchicago.com/theatre-reviews/the-unauthorized-hallmark-ish-parody-musical": "2026-12-10"
   },
   "lastRun": {
-    "at": "2026-12-14T10:06:48.277Z",
-    "searched": 40,
-    "ingested": 3,
+    "at": "2026-12-15T16:06:34.436Z",
+    "searched": 12,
+    "ingested": 0,
     "outOfWindow": 0,
-    "stops": [
-      {
-        "key": "the-notebook-tour-2025|2026-12-08|Boston",
-        "why": "recent",
-        "searched": true,
-        "query": "\"The Notebook\" review Boston",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://www.bostonglobe.com/2026/12/10/arts/the-notebook-musical",
-            "outletId": "boston-globe",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 1,
-        "complete": false
-      },
-      {
-        "key": "the-sound-of-music-tour-2025|2026-12-08|Buffalo",
-        "why": "recent",
-        "searched": true,
-        "query": "\"The Sound of Music\" review Buffalo",
-        "candidates": 2,
-        "ingested": [
-          {
-            "url": "https://www.broadwayworld.com/buffalo/article/Review-THE-SOUND-OF-MUSIC-at-Sheas-Buffalo-Theatre-20261209",
-            "outletId": "broadwayworld",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "the-unauthorized-hallmark-ish-parody-musical-tour-2026|2026-12-02|Greensboro",
-        "why": "recent",
-        "searched": true,
-        "query": "\"The Unauthorized Hallmark(ish) Parody Musical\" review Greensboro",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6899-the-unauthorized-hallmark-ish-parody-musical-turns-hallmark-s-playbook-into-a-punchline.html",
-            "outletId": "buzznews",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      }
-    ]
+    "stops": []
   }
 }
