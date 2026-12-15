@@ -2198,5 +2198,36 @@
       }
     ],
     "queuedAt": "2026-12-15T18:57:59.619Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9400-missing-shows",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9400-missing-shows",
+    "description": "land.yml did not land land/bro-9400-missing-shows: the unit-tests-node gate went red at 1dd8711eb6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49625326165",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9400-missing-shows"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "1dd8711eb6449aabf796efe12362fda0e70d3878"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49625326165"
+      }
+    ],
+    "queuedAt": "2026-12-15T19:30:42.799Z"
   }
 ]
