@@ -18,7 +18,7 @@ function estimateSinceRecoupment(entry, show, weekly, now) {
   const result = { grossSinceRecoupment: 0, weeksObserved: 0, missingWeeks: 0, usesEstimatedCost: false, investorMultiple: null, possibleWindfall: null };
   if (start == null || start > Number(now)) return result;
   const category = rm.classifyShow(show);
-  const fallbackCost = rm.estimateWeeklyNut(show, entry, { eraAdjust: false });
+  const fallbackCost = rm.estimateWeeklyNut(show, entry, { eraAdjust: false, costPrior: true } /* BRO-9398: same guess as the live model (plain plays only) */);
   const variableRate = rm.getBaseVariableRate(category) - (rm.AUTHOR_ROYALTY_PRE[show.type] || rm.AUTHOR_ROYALTY_PRE.musical);
   const starDeal = rm.KNOWN_STAR_DEALS[show.slug] || null;
   let profit = 0;

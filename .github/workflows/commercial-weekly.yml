@@ -866,7 +866,7 @@ jobs:
           for mode in "" "--timing"; do
             # HEAD is main with the old calibration; the working tree has the refit.
             if ! node scripts/backtest-recoupment-ground-truth.js --base=HEAD --strict $mode > "$RUNNER_TEMP/bt.txt" 2>&1; then ok=false; fi
-            grep -v '^::' "$RUNNER_TEMP/bt.txt" | tail -25
+            grep -v '^::' "$RUNNER_TEMP/bt.txt" | tail -25 || true
             # A skipped base compares nothing: never commit on it.
             if grep -q 'backtest skipped' "$RUNNER_TEMP/bt.txt"; then ok=false; fi
           done

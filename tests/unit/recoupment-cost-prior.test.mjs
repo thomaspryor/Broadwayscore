@@ -25,9 +25,11 @@ describe('cost prior', () => {
     assert.strictEqual(rm.PLAY_LIVE_OPTS.costPrior, true);
     assert.ok(!rm.MUSICAL_LIVE_OPTS.costPrior);
   });
-  it('never lowers a small-budget play (American Buffalo 2022 read recouped when it did)', () => {
-    const nut = cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: 2000000, calibration: calib });
-    assert.strictEqual(nut, 400000);
+  it('leaves a normal-budget play on its default (only spectacle budgets move)', () => {
+    // A lower guess made American Buffalo 2022 read recouped; a higher one moved Network 2018 off.
+    for (const cap of [2e6, 6e6, 11e6]) assert.strictEqual(cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: cap, calibration: calib }), null, String(cap));
+    const big = cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: 13e6, calibration: calib });
+    assert.ok(big >= 400000 * Math.pow(2, 0.373) - 1, String(big));
   });
   it('leaves musicals, unsourced budgets and reported costs alone', () => {
     assert.strictEqual(cp.costPriorNut({ category: 'musical', defaultNut: 750000, capitalization: 30e6, calibration: calib }), null);
@@ -40,9 +42,9 @@ describe('cost prior', () => {
     for (const [c, s] of cases) assert.strictEqual(rm.estimateWeeklyNut(s, c, { costPrior: true }), rm.estimateWeeklyNut(s, c, {}));
   });
   it('deflates an older budget to today before comparing it', () => {
-    const now = cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: 12e6, eraFactor: 1, calibration: calib });
-    const old = cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: 12e6, eraFactor: 0.6, calibration: calib });
-    assert.ok(old > now);
+    const now = cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: 15e6, eraFactor: 1, calibration: calib });
+    const old = cp.costPriorNut({ category: 'play', defaultNut: 400000, capitalization: 15e6, eraFactor: 0.6, calibration: calib });
+    assert.ok(now > 400000 && old > now, `${old} vs ${now}`);
   });
 });
 

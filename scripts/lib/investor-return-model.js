@@ -128,7 +128,7 @@ function calculateInvestorReturn(show, commercial, grossesAllTime, grossesWeekly
   const authorRate = rm.AUTHOR_ROYALTY_PRE[show.type] || rm.AUTHOR_ROYALTY_PRE.musical;
   const slug = show.slug || show.id;
   const starDeal = rm.KNOWN_STAR_DEALS[slug] || null;
-  const fallbackCost = rm.estimateWeeklyNut(show, commercial, { eraAdjust: false });
+  const fallbackCost = rm.estimateWeeklyNut(show, commercial, { eraAdjust: false, costPrior: true } /* BRO-9398: same guess as the live model (plain plays only) */);
 
   const weeks = buildDatedSchedule(show, grossesAllTime, grossesWeekly, now, warnings);
   if (!weeks.length) return { error: 'No gross data available', warnings: ['No grosses data'] };

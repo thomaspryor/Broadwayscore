@@ -35,6 +35,8 @@ const DATA = path.join(__dirname, '..', 'data');
 const dataFile = (f) => (fs.existsSync(path.join(DATA, f)) ? path.join(DATA, f) : path.join(os.homedir(), 'broadway-scorecard-data', f));
 const load = (f) => JSON.parse(fs.readFileSync(dataFile(f), 'utf8'));
 const MAX_WORSE = 1.10;
+const { REPORTED_COST_METHODOLOGIES } = require('./lib/waltz-cost-gap-fill');
+const FIT_COST_METHODOLOGIES = new Set([...REPORTED_COST_METHODOLOGIES, 'industry-estimate']);
 
 /** Rows for the cost prior fit, by group. Exported for tests. */
 function costPriorRows(shows, commercial) {
@@ -45,7 +47,9 @@ function costPriorRows(shows, commercial) {
   }
   const out = { musical: [], play: [] };
   for (const [key, c] of Object.entries(commercial)) {
-    if (!(c.weeklyRunningCost > 0) || !cp.hasSourcedCap(c)) continue;
+    // Reported or industry figures only: an AI-research cost (deep-research)
+    // or a Reddit estimate is a guess, and a guess must not steer other shows.
+    if (!(c.weeklyRunningCost > 0) || !FIT_COST_METHODOLOGIES.has(c.costMethodology) || !cp.hasSourcedCap(c)) continue;
     const show = by[key] || by[c.slug] || by[key.replace(/-\d{4}$/, '')];
     if (!show || show.type === 'special') continue;
     // All plays, star plays included: how cost scales with budget is a
@@ -72,7 +76,9 @@ function looMaeOf(constants, rows) {
  * model's own gross-multiple anchor at the end of the announcement window.
  */
 function grossMultipleRows(shows, commercial, lookup) {
-  const { timingTruth, modelAt, hideRecoupment } = require('./lib/recoupment-timing');
+  const { timingTruth, modelAt, hideRecoupment, historyCoverage } = require('./lib/recoupment-timing');
+  const { MIN_COVERAGE } = require('./lib/recoupment-timing-report');
+  const guard = require('./lib/model-display-guard');
   const libs = require('./lib/recoupment-timing-report').libsFrom(path.join(__dirname, 'lib'));
   const by = {};
   for (const s of shows) { if (s.slug) by[s.slug] = s; if (s.id) by[s.id] = s; }
@@ -87,6 +93,11 @@ function grossMultipleRows(shows, commercial, lookup) {
     if (!cp0) continue;
     const group = cp.groupOf(rm.classifyShow(show));
     if (!group) continue;
+    // The timing backtest's own eligibility: no grosses from an earlier
+    // production under the same key, and at least 75% of played weeks on file.
+    const cov = historyCoverage(lookup.getWeeklyData(show.slug || show.id, show.id), show, cp0.to);
+    const played = guard.playedWeeks(show, new Date(cp0.to));
+    if (cov.before > 0 || !(played > 0) || cov.own / played < MIN_COVERAGE) continue;
     const { result } = modelAt(libs, show, hideRecoupment(raw), lookup, cp0.to);
     const g = result && result.grossMultipleAnchor;
     if (!g || !(g.multiple > 0) || !(g.weeks > 0)) continue;

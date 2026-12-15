@@ -20,6 +20,11 @@ const CALIBRATION_PATH = path.join(__dirname, '..', '..', 'data', 'recoupment-ca
 const MAX_RATIO = 2.5;
 const MIN_RATIO = 1;
 const UNSOURCED_CAP_BASES = ['comparables', 'maximum'];
+// Only a budget at least twice the typical play's (in today's dollars) is a
+// spectacle signal. Below that the budget says little about the weekly cost:
+// raising Network 2018 ($7.8M, a Bryan Cranston run the star rule misses)
+// moved its reading at recoupment from 83% to 77% on the timing backtest.
+const SPECTACLE_CAP_MULTIPLE = 2;
 
 let cached;
 function loadCalibration(file = CALIBRATION_PATH) {
@@ -38,8 +43,9 @@ function groupOf(category) {
 
 /** True when the capitalization is a sourced figure the prior may use. */
 function hasSourcedCap(commercial) {
-  return commercial && commercial.capitalization > 0 &&
-    !UNSOURCED_CAP_BASES.includes(commercial.capitalizationBasis);
+  if (!commercial || !(commercial.capitalization > 0) || UNSOURCED_CAP_BASES.includes(commercial.capitalizationBasis)) return false;
+  // A Form D offering ceiling with no basis tag still reads as one from its source wording.
+  return !require('./public-source-text').isMaximumCapitalization(commercial);
 }
 
 /**
@@ -54,7 +60,9 @@ function costPriorNut({ category, defaultNut, capitalization, eraFactor = 1, cal
   const g = groupOf(category);
   const c = calibration && calibration.costPrior && calibration.costPrior[g];
   if (!g || !c || !(capitalization > 0) || !(defaultNut > 0) || !(eraFactor > 0) || !(c.capRef > 0)) return null;
-  const ratio = Math.pow(capitalization / eraFactor / c.capRef, c.k);
+  const capRatio = capitalization / eraFactor / c.capRef;
+  if (capRatio < SPECTACLE_CAP_MULTIPLE) return null;
+  const ratio = Math.pow(capRatio, c.k);
   if (!Number.isFinite(ratio)) return null;
   return defaultNut * Math.min(Math.max(ratio, MIN_RATIO), MAX_RATIO);
 }
@@ -84,4 +92,4 @@ function fitGroup(group, rows) {
   return { k: r3(k), capRef: Math.round(Math.exp(ref) / 1000) * 1000, n: rows.length, looMae: r3(mean(loo)), defaultMae: r3(mean(ys.map(Math.abs))) };
 }
 
-module.exports = { CALIBRATION_PATH, MAX_RATIO, MIN_RATIO, loadCalibration, costPriorNut, hasSourcedCap, groupOf, fitGroup };
+module.exports = { CALIBRATION_PATH, MAX_RATIO, MIN_RATIO, SPECTACLE_CAP_MULTIPLE, loadCalibration, costPriorNut, hasSourcedCap, groupOf, fitGroup };
