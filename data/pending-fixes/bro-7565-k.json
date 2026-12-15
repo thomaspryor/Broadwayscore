@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7565-k",
   "planId": "ece3c927-fac1-445d-85bd-cce02c501398",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T16:35:59.588Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,14 @@
         "description": "rosa-regional-2026/north-bay-stage-and-screen--unknown.json: publishDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T16:47:38.054Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rosa-regional-2026/north-bay-stage-and-screen--unknown.json publishDate: \"2026-11-10\" -> \"2026-11-09\""
+    }
+  ],
+  "executedIn": "ci"
 }
