@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T20:28:43.058Z",
+  "generatedAt": "2026-12-15T22:39:58.191Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -125,6 +125,10 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -139,11 +143,15 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "onin",
+      "error": "Timeout fetching https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1164,
+  "itemsScanned": 1162,
   "matchedGaps": 4,
-  "possibleGaps": 6,
+  "possibleGaps": 7,
   "gaps": [
     {
       "showId": "one-day-the-musical-west-end-2026",
@@ -189,6 +197,15 @@
       "url": "https://fairypoweredproductions.com/its-a-wonderful-life-review/",
       "headline": "It’s A Wonderful Life Review",
       "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-wonderful-life-regional-2026",
+      "title": "A Wonderful Life",
+      "level": "possible",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/its-a-wonderful-life-a-live-radio-play-broadhurst-theatre/",
+      "headline": "It’s A Wonderful Life: A Live Radio Play – Broadhurst Theatre ★★★",
+      "publishDate": "2026-12-15"
     },
     {
       "showId": "a-wonderful-life-regional-2026",
