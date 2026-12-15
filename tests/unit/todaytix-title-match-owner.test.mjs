@@ -43,6 +43,8 @@ test('a closed run is not reopened by a listing its return engagement also holds
 test('a closed run that alone holds a live listing can still be reopened', () => {
   assert.equal(liveRowHoldingListing([dn2026], dn2026, '46365'), null);
   assert.equal(liveRowHoldingListing([dn2026, { ...dn2027, status: 'closed' }], dn2026, '46365'), null);
+  // A different show on the same number is TodayTix recycling an id, not a newer run: no block.
+  assert.equal(liveRowHoldingListing([dn2026, { ...dn2027, id: 'other-show-2027', title: 'Some Other Show' }], dn2026, '46365'), null);
 });
 
 const { findTodayTixDateBleed } = require('../../scripts/lib/show-duplicate-detection.js');

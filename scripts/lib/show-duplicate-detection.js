@@ -477,7 +477,12 @@ function titleMatchBelongsToOtherRow(shows, show, ttId) {
 function liveRowHoldingListing(shows, closedRow, ttId) {
   if (!Array.isArray(shows) || !closedRow || ttId == null || String(ttId).trim() === '') return null;
   const key = `todaytix:${String(ttId).trim()}`;
-  return shows.find((s) => s && s.id && s.id !== closedRow.id && s.status !== 'closed' && ticketIdentityKeys(s).has(key)) || null;
+  // Same title only (the reopen path's normalization): a different-title row on the id is
+  // TodayTix recycling a number, which the caller already handles; it must not block a reopen.
+  const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const title = norm(closedRow.title);
+  const sameTitle = (t) => !!title && !!t && (t === title || t.includes(title) || title.includes(t));
+  return shows.find((s) => s && s.id && s.id !== closedRow.id && s.status !== 'closed' && sameTitle(norm(s.title)) && ticketIdentityKeys(s).has(key)) || null;
 }
 
 // Audit for the damage titleMatchBelongsToOtherRow prevents: two same-title rows
