@@ -24,14 +24,15 @@ const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const {
   needsClaimVerification, citedUrlProblem, decideStamp, citedUrl, citedHostTrusted, hostnameOf,
   pagePlainText, pageDocTitle, ibdbProducerCredits, buildPartyPrompt, parsePartyReply, grossThroughMonth, decidePartyVote, GROSS_TO_CAP, publicHttpsUrl,
-  partyVoteSplit, buildPartySecondRoundPrompt, partyRecheckDays,
+  runPartyRounds, partyRecheckDays,
 } = require('./lib/pending-claim-verify');
 
 const { TRUSTED_RECOUPMENT_HOSTS } = require('./lib/trusted-recoupment-domains');
 
 const PARTY_ROWS_PER_RUN = 5;
-// A row whose party check failed is not read again for this many days (3 model calls and an IBDB fetch each time),
-// so failing rows never hold the per-run cap away from the rest of the queue.
+// A row whose party check failed waits partyRecheckDays(row.partyCheck) before it is read again (model calls and an
+// IBDB fetch each time), so failing rows never hold the per-run cap away from the rest of the queue.
+const SECOND_ROUND_DROPOUT_RETRY_DAYS = 2;
 const PARTY_PAGE_CHARS = 12000;
 
 // Fails loudly: a missing or broken grosses/commercial file must stop the party path, never read as zero grosses.
@@ -89,24 +90,15 @@ async function partyVote({ url, show, slug, html, verdict, fetchPage, voters, we
   const pageText = pagePlainText(html);
   const prompt = buildPartyPrompt({ title: show.title, production: describeProduction(show), url, pageText: pageText.slice(0, PARTY_PAGE_CHARS) });
   const { castVote } = require('./lib/model-vote');
-  const logVotes = (vs, label) => { for (const v of vs) console.log(`    ${label}${v.model}: ${v.verdict ? `${v.verdict.verdict}, partners: ${v.verdict.partners.join(' | ') || 'none'}` : `no answer (${v.error || 'unreadable'})`}`); };
-  let votes = await castVote(voters, prompt, parsePartyReply);
-  logVotes(votes, '');
-  let round = 1;
+  const logVotes = (vs, round) => { for (const v of vs) console.log(`    ${round === 2 ? 'round 2 ' : ''}${v.model}: ${v.verdict ? `${v.verdict.verdict}, partners: ${v.verdict.partners.join(' | ') || 'none'}` : `no answer (${v.error || 'unreadable'})`}`); };
   // BRO-9378: a split goes to a second round where each model sees the others' answers and reasons (the review
   // pipeline's pattern). Without it a split held the claim for good: the weekly recheck asked the same question.
-  if (partyVoteSplit(votes)) {
-    const first = votes;
-    votes = await castVote(voters, buildPartySecondRoundPrompt(prompt, first), parsePartyReply);
-    logVotes(votes, 'round 2 ');
-    round = 2;
-    // Every first-round answerer must answer again, or a dissenter that errors would leave a "unanimous" yes behind.
-    const missing = first.filter((v) => v && v.verdict && !votes.some((w) => w && w.model === v.model && w.verdict));
-    if (missing.length) return { ok: false, retryable: true, round, reason: `second round: ${missing.map((m) => m.model).join(', ')} did not answer` };
-  }
+  const { votes, round, missing, settled } = await runPartyRounds({ castVote, voters, prompt, parse: parsePartyReply, log: logVotes });
+  // A dissenter that drops out of round 2 must not leave a "unanimous" yes behind; try again in 2 days, not every run.
+  if (missing.length) return { ok: false, round, retryDays: SECOND_ROUND_DROPOUT_RETRY_DAYS, reason: `second round: ${missing.join(', ')} did not answer` };
   console.log(`    IBDB producer credits: ${ibdbCredits.length} chars`);
   const month = String(verdict.recoupedDate || '').slice(0, 7);
-  return { ...decidePartyVote({ votes, pageText, docTitle: pageDocTitle(html), title: show.title, ibdbCredits, gross, capitalization, recoupedDate: month }), round };
+  return { ...decidePartyVote({ votes, pageText, docTitle: pageDocTitle(html), title: show.title, ibdbCredits, gross, capitalization, recoupedDate: month }), round: settled ? 2 : 1 };
 }
 
 function dataFile(name) {
@@ -175,7 +167,7 @@ async function main() {
       if (!vote.ok) {
         console.log(`    party check: ${vote.reason}`);
         // A service failure (classifier, IBDB, too few model answers) is retried next run; only a real answer waits.
-        if (!vote.retryable) { row.partyCheck = { at: new Date().toISOString(), reason: vote.reason, round: vote.round || 1 }; partyChecked++; }
+        if (!vote.retryable) { row.partyCheck = { at: new Date().toISOString(), reason: vote.reason, round: vote.round || 1, ...(vote.retryDays ? { retryDays: vote.retryDays } : {}) }; partyChecked++; }
       }
     }
     const d = decideStamp(row, verdict, vote, { url });
