@@ -1034,7 +1034,7 @@ export const MODEL_METHOD_LABELS: Record<string, string> = {
   'ai-estimated': 'AI-estimated',
 };
 
-export const ESTIMATE_SOURCES_NOTE = "~ and Est. mark estimates. For musicals, the % recouped estimate comes from an r/Broadway analyst who publishes one weekly; for plays, it is our model.";
+export const ESTIMATE_SOURCES_NOTE = "~ and Est. mark estimates: musicals use an r/Broadway analyst's weekly figure, plays use our model.";
 
 /**
  * Credit text for an analyst estimate in a /biz table cell. Generic on purpose

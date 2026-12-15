@@ -353,7 +353,7 @@ export default function BizDashboard() {
               Recent Recoupments
             </h2>
             <p className="text-gray-400 text-sm mb-4">
-              Shows reported to have recouped in the last 2 years, newest first. Weeks to recoup counts from opening night.
+              Shows reported to have recouped in the last 2 years. Weeks to recoup counts from opening night.
             </p>
             <RecoupmentTable shows={recentRecoupments} />
           </section>

@@ -12,6 +12,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  hasEstimatedCapital,
   buildRecoupFindings,
   buildSeasonProfiles,
   hasKnownOutcome,
@@ -144,7 +145,7 @@ test('capitalization sums are stated for every season with what was disclosed (o
   const cmp = compareSeason(buildSeasonProfiles(shows), '2025-2026', '2026-09-01')!;
   const sum = cmp.rows.find((r) => r.label === 'Disclosed capitalization (sum)')!;
   assert.deepEqual([sum.current, sum.currentDetail, sum.last, sum.lastDetail, sum.avg, sum.avgDetail, sum.avgSeasons],
-    [30e6, '6 of 10 disclosed', 40e6, '10 of 10 disclosed', 40e6, 'about 10 of 10 disclosed a season', 1]);
+    [30e6, '6 of 10 disclosed', 40e6, '10 of 10 disclosed', 40e6, '10 of 10 disclosed a season', 1]);
 });
 
 test('recoupment average leaves out seasons still playing out', () => {
@@ -629,4 +630,21 @@ test('a Squeaker counts as recouped, a Wait & See as not recouped (BRO-6499)', (
   assert.equal(p.capitalByOutcome.closedUnrecoupedShows, 1);
   const share = returnedCapitalShare(com({ designation: 'Wait & See', recouped: false, analystRecoupPct: [60, 60] }), 'closed');
   assert.ok(share && share.mid === 0.6);
+});
+
+// BRO-9404: a season whose only commercial show has no capital figure sums to $0.
+// It must read "—", never "$0K" with "all disclosed".
+test('hasEstimatedCapital is false when the estimated total is $0', () => {
+  const p = { productions: 1, tracked: 1, commercial: 1, estimatedCapital: { total: 0 } } as unknown as Parameters<typeof hasEstimatedCapital>[0];
+  assert.equal(hasEstimatedCapital(p), false);
+  const q = { productions: 1, tracked: 1, commercial: 1, estimatedCapital: { total: 5e6 } } as unknown as Parameters<typeof hasEstimatedCapital>[0];
+  assert.equal(hasEstimatedCapital(q), true);
+});
+
+// BRO-9404: Who Recoups bars are drawn on a 0-100% scale. Scaling to the top
+// bar made a 23% rate look 80% full.
+test('Who Recoups bars use the true 0-100% scale', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/components/biz/WhoRecoupsCard.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\/\s*max[A-Z]?\w*\)\s*\*\s*100/, 'a bar width divides by a maximum');
 });

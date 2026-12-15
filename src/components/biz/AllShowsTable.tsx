@@ -361,7 +361,7 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                       >
                         <span className="text-fg-muted">Now: </span>
                         <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
-                        <span className="block text-fg-muted" aria-hidden="true">{Math.round(show.healthTier.ratio * 100)}% of break-even{show.weeklyCostIsEstimate ? ' (est.)' : ''}</span>
+                        <span className="block text-fg-muted" aria-hidden="true">4-week avg: {Math.round(show.healthTier.ratio * 100)}% of break-even{show.weeklyCostIsEstimate ? ' (est.)' : ''}</span>
                         <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
                       </div>
                     )}

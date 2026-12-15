@@ -623,9 +623,11 @@ function avgCountDetail(ps: SeasonProfile[], num: (p: SeasonProfile) => number, 
   if (!ps.length) return null;
   const per = (f: (p: SeasonProfile) => number) => {
     const v = ps.reduce((a, p) => a + f(p), 0) / ps.length;
-    return String(Math.round(v));
+    return Math.round(v);
   };
-  return ps.reduce((a, p) => a + den(p), 0) > 0 ? `about ${per(num)} of ${per(den)} a season` : null;
+  const exact = (f: (p: SeasonProfile) => number) => ps.reduce((a, p) => a + f(p), 0) % ps.length === 0;
+  const about = exact(num) && exact(den) ? '' : 'about ';
+  return ps.reduce((a, p) => a + den(p), 0) > 0 ? `${about}${per(num)} of ${per(den)} a season` : null;
 }
 
 function disclosedDetail(agg: MoneyAggregate): string | null {

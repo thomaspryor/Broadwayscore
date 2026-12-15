@@ -98,7 +98,7 @@ export default function SeasonHistoryTable({ profiles, averageProfiles, currentS
                   <td className="py-2.5 px-3 text-center text-gray-300 whitespace-nowrap">
                     {(tracked || current) && p.outcomeKnown > 0 ? `${p.recouped} of ${p.outcomeKnown}` : '—'}
                     {(tracked || current) && p.commercial > p.outcomeKnown && (
-                      <span className="block text-xs text-fg-muted">+{p.commercial - p.outcomeKnown} outcome unconfirmed</span>
+                      <span className="block text-xs text-fg-muted">+{p.commercial - p.outcomeKnown} not counted</span>
                     )}
                   </td>
                   {showCapital && (
@@ -181,7 +181,7 @@ export default function SeasonHistoryTable({ profiles, averageProfiles, currentS
         </table>
       </div>
       <ul className="px-4 pt-3 text-xs text-gray-400 space-y-1 list-disc pl-8" data-testid="season-history-key">
-        <li><span className="text-gray-300">Recouped</span>: shows that paid back their investors, out of shows still running or with a confirmed outcome. Shows not yet open, or closed with no confirmed outcome, are left out (the +number under each count).</li>
+        <li><span className="text-gray-300">Recouped</span>: shows that paid back their investors, out of shows that are running or have a confirmed outcome. Shows not yet in previews, and closed shows with no confirmed outcome, are not counted (the +number under each count).</li>
         {showCapital && <li><span className="text-gray-300">Disclosed capital</span>: budgets made public. <span className="text-gray-300">Est. total capital</span> fills the gaps with our estimates.</li>}
         {showCapital && <li><span className="text-gray-300">Est. money back so far</span>: our estimate of how much of that capital has come back to investors, with a likely range.</li>}
         <li>&ldquo;—&rdquo; means we track too few of that season&apos;s shows to say.</li>
