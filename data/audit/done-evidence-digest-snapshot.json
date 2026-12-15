@@ -1,31 +1,16 @@
 {
-  "generatedAt": "2026-12-14T17:37:51.090Z",
-  "bannerText": "91/119 Done(14d) verified on main · 7 FAILED · 0 vacuous · 11 stuck-but-done · 9 mis-armed, needs re-arming (BRO-9275, BRO-9242, BRO-9239, +6 more) — PARTIAL RUN: 1 GitHub lookup failed, so these numbers understate the board",
+  "generatedAt": "2026-12-15T20:05:24.778Z",
+  "bannerText": "130/159 Done(14d) verified on main · 6 FAILED · 0 vacuous · 14 stuck-but-done · 7 mis-armed, needs re-arming (BRO-8391, BRO-8011, BRO-7940, +4 more)",
   "items": [
-    {
-      "title": "FAILED BRO-9216 — Root cause: \"DECISION NEEDED: Expo free plan is struggling, move back to Starter?\" keeps coming back (5 cards in 30 days)",
-      "detail": "FAIL: last case 3d ago, needs 21",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9216/root-cause-decision-needed-expo-free-plan-is-struggling-move-back-to"
-    },
-    {
-      "title": "FAILED BRO-9123 — Slow-market last-year FAIL rows left after BRO-8524: drunk-christmas-carol-nyc (1 cited not live) and lear-off-west-end-2026 (1 cited not live)",
-      "detail": "FAIL matthew-bournes-cinderella-off-west-end-2026: 21 live, 1 cited not live; info: 3 census candidate(s), 0 exclusi | gap audit generated 2026-12-14T15:41:13.127Z STALE the-lost-…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9123/slow-market-last-year-fail-rows-left-after-bro-8524-drunk-christmas"
-    },
-    {
-      "title": "FAILED BRO-9063 — Opening-night audit 2026-12-09",
-      "detail": "FAIL matthew-bournes-cinderella-off-west-end-2026: 21 live, 1 cited not live; info: 3 census candidate(s), 0 exclusi | gap audit generated 2026-12-14T15:41:13.127Z PASS imitation-…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9063/opening-night-audit-2026-12-09"
-    },
     {
       "title": "FAILED BRO-8712 — Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/growth-brief-commits.test.mjs",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8712/check-the-first-scheduled-monday-growth-brief-run-bro-8688-follow-up"
     },
     {
-      "title": "FAILED BRO-6503 — West End history: seasons 2011-12 and 2010-11 (reference list first, outlet-by-outlet supply)",
-      "detail": "FAIL recovery sources: never run here: wos-roundup (required: this season uses a lowered displayable floor) | West End historical season 2011-2012: 53 promoted show(s) · broken-gl…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6503/west-end-history-seasons-2011-12-and-2010-11-reference-list-first"
+      "title": "FAILED BRO-7277 — Root cause: \"Data quality: stale announced shows\" keeps coming back (4 cards in 30 days)",
+      "detail": "FAIL: last case 0d ago, needs 21",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7277/root-cause-data-quality-stale-announced-shows-keeps-coming-back-4"
     },
     {
       "title": "FAILED BRO-3877 — Stage 2b: harden is_dispatch_command against grep/probe-cmux-launch false positives",
@@ -38,10 +23,25 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-2640/p2-unify-wrapper-prefix-regex-timeoutenvnohupnicecommand-into-one"
     },
     {
-      "title": "STUCK BRO-9311 — West End history 2010-14: read WhatsOnStage review round-ups for missing reviews",
+      "title": "FAILED BRO-9227 — Land Dependabot PR #1227: chore(deps): Bump the all-updates group across 1 directory with 7 updates",
+      "detail": "[check-alert-condition-absent] FAIL: \"dependabot-pr:1227\" still firing — open, last fired 2026-12-15T07:58:22.042Z (12.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9227/land-dependabot-pr-1227-choredeps-bump-the-all-updates-group-across-1"
+    },
+    {
+      "title": "FAILED BRO-9216 — Root cause: \"DECISION NEEDED: Expo free plan is struggling, move back to Starter?\" keeps coming back (5 cards in 30 days)",
+      "detail": "FAIL: last case 4d ago, needs 21",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9216/root-cause-decision-needed-expo-free-plan-is-struggling-move-back-to"
+    },
+    {
+      "title": "STUCK BRO-9142 — Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9311/west-end-history-2010-14-read-whatsonstage-review-round-ups-for"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9142/default-critic-diversity-1-outlet-credit-blank-bylines-to-one-of"
+    },
+    {
+      "title": "STUCK BRO-9012 — One-time SEO and conversion audit against the open-source marketing skill checklists",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9012/one-time-seo-and-conversion-audit-against-the-open-source-marketing"
     }
   ],
-  "moreCount": 10
+  "moreCount": 12
 }
