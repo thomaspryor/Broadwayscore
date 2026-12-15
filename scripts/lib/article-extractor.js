@@ -36,6 +36,9 @@ function stripHtml(s) {
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<noscript[\s\S]*?<\/noscript>/g, '')
     .replace(/<aside[\s\S]*?<\/aside>/g, '')
+    // Quote-aware <img> strip first (BRO-9307): Jetpack puts markup in data-image-description, and the generic
+    // <[^>]+> below stops at that inner '>' and leaks srcset/data-* text into stored bodies (283 files, 2026-12-15).
+    .replace(/<img\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi, ' ')
     .replace(/<figure[^>]*>[\s\S]*?<\/figure>/g, ' ')
     .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
@@ -63,6 +66,7 @@ function stripHtmlKeepParagraphs(s) {
   // pre-Stage-5 single-line stripHtml.
   if (!require('./page-furniture').pageFurnitureEnabled()) return stripHtml(s);
   const marked = String(s || '')
+    .replace(/<img\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi, ' ')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>\s*<br\s*\/?>/gi, '\u0000');
