@@ -20,7 +20,6 @@ function rate(n: number, d: number): number | null {
 export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings }) {
   const { range, buckets, under60, atLeast80 } = findings;
   if (!range) return null;
-  const maxRate = Math.max(...buckets.map((b) => rate(b.recouped, b.total) ?? 0), 0.01);
   const lowRate = rate(under60.recouped, under60.total);
   const highRate = rate(atLeast80.recouped, atLeast80.total);
 
@@ -34,7 +33,7 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
           <tr className="text-left text-gray-400 border-b border-white/10">
             <th className="py-2 px-4 font-medium">Show type</th>
             <th className="py-2 px-4 font-medium text-center whitespace-nowrap">Recouped</th>
-            <th className="py-2 px-4 font-medium w-2/5"><span className="sr-only">Rate</span></th>
+            <th className="py-2 px-4 font-medium w-2/5"><span className="sr-only">Share recouped, out of 100%</span></th>
           </tr>
         </thead>
         <tbody>
@@ -49,7 +48,7 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
                 </td>
                 <td className="py-2.5 px-4">
                   <div className="h-2 rounded-full bg-white/5">
-                    <div className="h-2 rounded-full bg-brand" style={{ width: `${((r ?? 0) / maxRate) * 100}%` }} />
+                    <div className="h-2 rounded-full bg-brand" style={{ width: `${(r ?? 0) * 100}%` }} />
                   </div>
                 </td>
               </tr>

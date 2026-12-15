@@ -456,7 +456,8 @@ export function hasFullCapitalCoverage(p: SeasonProfile): boolean {
 
 /** Tracked well enough that the estimated capital total (disclosed + estimates) can be stated. */
 export function hasEstimatedCapital(p: SeasonProfile): boolean {
-  return hasTrackedCoverage(p) && p.commercial > 0;
+  // A season whose only commercial show has no figure sums to $0: say nothing rather than "$0K".
+  return hasTrackedCoverage(p) && p.commercial > 0 && p.estimatedCapital.total > 0;
 }
 
 /** Share of opened commercial shows (with a capital figure) that have a returned estimate before the dollars back are stated. */
@@ -617,12 +618,13 @@ function pctDetail(n: number, d: number): string | null {
   return d > 0 ? `${n} of ${d}` : null;
 }
 
-/** "15.4 of 36.2": a pooled share's counts as per-season averages. */
+/** "15 of 36": a pooled share's counts as per-season averages, rounded to whole shows. */
 function avgCountDetail(ps: SeasonProfile[], num: (p: SeasonProfile) => number, den: (p: SeasonProfile) => number): string | null {
   if (!ps.length) return null;
   const per = (f: (p: SeasonProfile) => number) => {
     const v = ps.reduce((a, p) => a + f(p), 0) / ps.length;
-    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+    // A share that is real but under half a show a season reads "<1", never "0".
+    return v > 0 && v < 0.5 ? '<1' : String(Math.round(v));
   };
   return ps.reduce((a, p) => a + den(p), 0) > 0 ? `${per(num)} of ${per(den)}` : null;
 }

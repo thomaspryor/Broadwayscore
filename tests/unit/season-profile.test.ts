@@ -12,6 +12,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  hasEstimatedCapital,
   buildRecoupFindings,
   buildSeasonProfiles,
   hasKnownOutcome,
@@ -435,7 +436,7 @@ test('every column carries its counts: last season as "n of d", the average per 
   ];
   const cmp = compareSeason(buildSeasonProfiles(shows), '2026-2027', '2026-10-20')!;
   const m = cmp.rows.find((r) => r.label === 'Musicals')!;
-  assert.deepEqual([m.currentDetail, m.lastDetail, m.avgDetail], ['2 of 4', '4 of 10', '5.3 of 13.3']);
+  assert.deepEqual([m.currentDetail, m.lastDetail, m.avgDetail], ['2 of 4', '4 of 10', '5 of 13']);
 });
 
 test('showGroup puts each show in the same group mix() counts it in', () => {
@@ -629,4 +630,34 @@ test('a Squeaker counts as recouped, a Wait & See as not recouped (BRO-6499)', (
   assert.equal(p.capitalByOutcome.closedUnrecoupedShows, 1);
   const share = returnedCapitalShare(com({ designation: 'Wait & See', recouped: false, analystRecoupPct: [60, 60] }), 'closed');
   assert.ok(share && share.mid === 0.6);
+});
+
+// BRO-9404: a season whose only commercial show has no capital figure sums to $0.
+// It must read "—", never "$0K" with "all disclosed".
+test('hasEstimatedCapital is false when the estimated total is $0', () => {
+  const p = { productions: 1, tracked: 1, commercial: 1, estimatedCapital: { total: 0 } } as unknown as Parameters<typeof hasEstimatedCapital>[0];
+  assert.equal(hasEstimatedCapital(p), false);
+  const q = { productions: 1, tracked: 1, commercial: 1, estimatedCapital: { total: 5e6 } } as unknown as Parameters<typeof hasEstimatedCapital>[0];
+  assert.equal(hasEstimatedCapital(q), true);
+});
+
+// BRO-9404: Who Recoups bars are drawn on a 0-100% scale. Scaling to the top
+// bar made a 23% rate look 80% full.
+test('Who Recoups bars use the true 0-100% scale', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/components/biz/WhoRecoupsCard.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\/\s*max[A-Z]?\w*\)\s*\*\s*100/, 'a bar width divides by a maximum');
+});
+
+// BRO-9404: a real but small per-season average reads "<1", never "0 of 13" beside a non-zero share.
+test('a per-season average under one show reads "<1", not "0"', () => {
+  const shows = [
+    ...season(2026, 4, { musicals: 2 }),
+    ...season(2025, 10, { musicals: 1 }),
+    ...season(2024, 10, { musicals: 0 }),
+    ...season(2023, 20, { musicals: 0 }),
+  ];
+  const cmp = compareSeason(buildSeasonProfiles(shows), '2026-2027', '2026-10-20')!;
+  const m = cmp.rows.find((r) => r.label === 'Musicals')!;
+  assert.equal(m.avgDetail, '<1 of 13');
 });

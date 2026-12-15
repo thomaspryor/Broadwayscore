@@ -34,7 +34,7 @@ const DETAIL = { current: 'currentDetail', last: 'lastDetail', avg: 'avgDetail' 
 
 function perSeason(n: number, seasons: number): string {
   const v = n / seasons;
-  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+  return v > 0 && v < 0.5 ? '<1' : String(Math.round(v));
 }
 
 /** Segment shares (% of the bar) below which the label drops to the acronym, and below which it is left off. */
