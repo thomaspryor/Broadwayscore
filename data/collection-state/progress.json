@@ -40,7 +40,8 @@
     "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
     "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
     "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
-    "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json"
+    "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+    "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json"
   ],
   "failed": [
     "wild-rose-off-broadway-2026/talkinbroadway--unknown.json",
@@ -80,7 +81,8 @@
       "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
       "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
       "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
-      "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json"
+      "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+      "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -113,7 +115,7 @@
     ]
   },
   "startTime": "2026-12-15T19:26:32.127Z",
-  "lastProcessed": "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+  "lastProcessed": "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json",
   "log": [
     {
       "t": "2026-12-15T19:45:05.071Z",
@@ -148,6 +150,17 @@
       "event": "bb-session",
       "session": "7fa0744d",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-15T21:14:20.651Z",
+      "event": "bb-session",
+      "session": "e0d682d0",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
+    },
+    {
+      "t": "2026-12-15T21:14:20.769Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
     }
   ]
 }

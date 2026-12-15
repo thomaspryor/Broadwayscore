@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-15T21:09:12.677Z",
-  "processed": 41,
+  "updatedAt": "2026-12-15T21:14:40.028Z",
+  "processed": 42,
   "failed": 5,
-  "successRate": "89.1%",
+  "successRate": "89.4%",
   "tierBreakdown": {
-    "playwright": 29,
+    "playwright": 30,
     "amp": 0,
     "browserbase": 5,
     "directCookies": 0,
@@ -49,6 +49,17 @@
       "event": "bb-session",
       "session": "7fa0744d",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-15T21:14:20.651Z",
+      "event": "bb-session",
+      "session": "e0d682d0",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
+    },
+    {
+      "t": "2026-12-15T21:14:20.769Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
     }
   ]
 }
