@@ -160,3 +160,18 @@ test('an out-of-range numeric entity in a wake does not throw', () => {
   const r = ownerRecord(wake('Yes &#99999999; ship it'));
   assert.match(ownerWakeText(r, r.message.content), /Yes &#99999999; ship it/);
 });
+
+// BRO-9402: the owner tapped "Yes, put it live" on this exact card and was asked again.
+test('BRO-9402: real go-live card questions read as their label', () => {
+  for (const q of ['Put the moved critics loved/gripes block live?', 'Confirm once more: put the moved critics block live?', 'Does the new footer look good on your phone?', 'Ship these two layout tweaks?']) {
+    const r = ownerRecord(wake(pickBody('Yes, put it live', q)));
+    assert.equal(ownerWakeText(r, r.message.content), 'Yes, put it live', q);
+  }
+});
+
+test('BRO-9402: non-visual cards keep their question, so a tap is not a visual yes', () => {
+  for (const q of ['Put the migration live?', 'Land the backfill tonight?', 'Continue the data backfill tonight?', 'Spend $400 on the ad test?']) {
+    const r = ownerRecord(wake(pickBody('Yes', q)));
+    assert.notEqual(ownerWakeText(r, r.message.content), 'Yes', q);
+  }
+});

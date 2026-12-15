@@ -361,3 +361,14 @@ test('Mac master pre-push-visual-gate.sh matches the repo copy (minus self-skip)
   const expected = readFileSync(HOOK, 'utf8').replace(/# Self-skip if user-level master exists[^\n]*\nif \[ -f "\$HOME\/\.claude\/hooks\/\$\(basename "\$0"\)" \]; then\n  exit 0\nfi\n/, '');
   assert.ok(readFileSync(master, 'utf8') === expected, `~/.claude/hooks/pre-push-visual-gate.sh has drifted from the repo copy (the Mac runs the master, so repo-only gate changes never apply there). Re-sync from an up-to-date main checkout: sed '/^# Self-skip if user-level master exists/,/^fi$/d' .claude/hooks/pre-push-visual-gate.sh > ~/.claude/hooks/pre-push-visual-gate.sh`);
 });
+
+// BRO-9402: in a project thread the live screenshot goes out with post_message, never SendUserFile.
+test('screenshotSentSince accepts a project-thread post with an attached image', () => {
+  const ev = (isError) => [
+    { kind: 'assistant_tool_use', name: 'mcp__hearthbot__post_message', id: 't1', ts: '2026-12-15T10:05:00Z', input: { text: 'Live now', attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/live-390.png' }] } },
+    { kind: 'tool_result', tool_use_id: 't1', isError, ts: '2026-12-15T10:05:01Z' },
+  ];
+  const mtime = () => Date.parse('2026-12-15T10:04:00Z');
+  assert.equal(screenshotSentSince(ev(false), '2026-12-15T10:00:00Z', { mtime }), '/mnt/project-files/x/live-390.png');
+  assert.equal(screenshotSentSince(ev(true), '2026-12-15T10:00:00Z', { mtime }), null);
+});

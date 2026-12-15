@@ -214,3 +214,27 @@ test('C: captureEvent() from the repo PostHog wrapper is non-rendering, a look-a
   assert.equal(cls(withCap, without).design, false);
   assert.equal(cls(withCap.replace('@/lib/posthog-events', '@/lib/other'), without).design, true);
 });
+
+// ---------- BRO-9402: thread screenshots ----------
+const post = (min, input, id = `p${min}`) => ({ kind: 'assistant_tool_use', name: 'mcp__hearthbot__post_message', input, id, ts: T(min) });
+const result = (id, isError = false) => ({ kind: 'tool_result', tool_use_id: id, content: '', isError, ts: T(9) });
+
+test('BRO-9402: a project-thread post with attached screenshots is the shot, so the tap before the verdict counts', () => {
+  const events = [edit(5), post(8, { text: 'Live on the left, new on the right.', attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] }), result('p8'), yes(10, 'Yes, put it live')];
+  const shot = findShotAfterUiEdit(events, UI_MTIME);
+  assert.deepEqual(shot, [{ index: 1, ts: T(8) }]);
+  assert.equal(queryApprovalOf(events, HASH, { after: VERDICT_AFTER, shot }).approved, true);
+});
+
+test('BRO-9402: an image link in the text and an Artifact frame also count', () => {
+  for (const input of [{ text: 'See [phone](/mnt/project-files/a/b.png)' }, { text: 'here', attached_outputs: [{ kind: 'frame', ref: 'https://claude.ai/artifact/x' }] }]) {
+    assert.ok(findShotAfterUiEdit([edit(5), post(8, input), result('p8')], UI_MTIME), JSON.stringify(input));
+  }
+});
+
+test('BRO-9402: a refused post (hook blocked it) or a text-only post is not a shot', () => {
+  const img = { attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] };
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, img), result('p8', true)], UI_MTIME), null);
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'no pictures' }), result('p8')], UI_MTIME), null);
+  assert.equal(findShotAfterUiEdit([edit(5), { ...post(8, img), name: 'mcp__hearthbot__request_decision' }, result('p8')], UI_MTIME), null);
+});

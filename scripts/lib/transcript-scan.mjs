@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir, homedir } from 'node:os';
 import { isMainModule } from './is-main-module.mjs';
 import { classifyOwnerReply, classifyOwnerReplyTier } from './owner-reply-classifier.mjs';
+import { shownVisuals } from './thread-visual-show-gate.mjs';
 
 // This file lives at <root>/scripts/lib/, so the checkout root is two levels
 // up. Derived from THIS file rather than cwd on purpose: the gate hooks invoke
@@ -204,7 +205,12 @@ function attrOf(attrs, name) {
 // A tapped option counts as its label only when the card asked about the look of a change or putting it live; any other
 // card keeps the whole sentence (question included), which no rule reads as a plain yes, so a tap meant for something
 // else cannot clear the visual gate.
-const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? right|screenshots?|put (?:it |this |them )?live|go live|ship (?:it|this)|looks? good|design|layout|page)\b/i;
+// BRO-9402: "Put the moved critics loved/gripes block live?" missed the old "put (it )?live" wording, so the owner's tap
+// read as unclear and he was asked twice. "put ... live" may now have a few words between; bare "land"/"ship" stay out
+// (a "Land the backfill?" card must not clear the visual gate).
+const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|put\b[^?.!]{0,60}?\blive|go(?:es)? live|ship (?:it|this|these|them)|design|layout|page)\b/i;
+// A card about something other than how a change looks keeps its question even if it says "put ... live".
+const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|\$\d)/i;
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
@@ -224,7 +230,7 @@ export function ownerWakeText(r, text) {
     // A tapped decision-card option arrives as: Chose "<label>" on the decision card asking "<question>". The label is
     // the owner's answer (the platform verifies the tap came from the owner's own client), so it is what gets judged.
     const pick = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/.exec(body);
-    parts.push(pick && VISUAL_CARD_QUESTION_RE.test(pick[2]) ? pick[1] : body);
+    parts.push(pick && VISUAL_CARD_QUESTION_RE.test(pick[2]) && !NON_VISUAL_CARD_RE.test(pick[2]) ? pick[1] : body);
   }
   const out = parts.filter(Boolean).join('\n');
   return out || null;
@@ -433,15 +439,37 @@ const SHOT_EXT_RE = /\.(?:png|jpe?g|webp)$/i;
  * yes that follows it approves this diff even when it came before visual-qa wrote its verdict (BRO-8705: asked twice).
  * @returns {{index:number, ts:string}[]|null} every such shot, oldest first (the yes pairs with the last one before it)
  */
+// BRO-9402: in a Claude project thread the owner sees screenshots through the thread's post_message/edit_message
+// (attached image files, image links or an Artifact frame), never SendUserFile, so no thread shot was ever found and a
+// yes given before /visual-qa wrote its verdict read as "older than the verdict". Shared with visual-small-fix.mjs.
+const THREAD_SHOW_TOOLS = new Set(['mcp__hearthbot__post_message', 'mcp__hearthbot__edit_message']);
+/** Did this tool call put an image (or, in a thread, an Artifact) in front of the owner? Input only; see failedToolUseIds. */
+export function showsOwnerImage(e) {
+  if (!e || e.kind !== 'assistant_tool_use') return false;
+  if (e.name === 'SendUserFile') {
+    const files = Array.isArray(e.input?.files) ? e.input.files : [];
+    return files.some((f) => typeof f === 'string' && SHOT_EXT_RE.test(f));
+  }
+  if (THREAD_SHOW_TOOLS.has(e.name)) {
+    try { const v = shownVisuals(e.input || {}); return v.files.length > 0 || v.frame; } catch { return false; }
+  }
+  return false;
+}
+/** Ids of tool calls whose result was an error (a hook refused the send, the tool failed): nothing was shown. */
+export function failedToolUseIds(events) {
+  const out = new Set();
+  for (const e of events) if (e.kind === 'tool_result' && e.isError) out.add(e.tool_use_id);
+  return out;
+}
 export function findShotAfterUiEdit(events, uiMtimeMs) {
   if (!Number.isFinite(uiMtimeMs)) return null;
+  const failed = failedToolUseIds(events);
   const out = [];
   for (let i = 0; i < events.length; i++) {
     const e = events[i];
-    if (e.kind !== 'assistant_tool_use' || e.name !== 'SendUserFile') continue;
+    if (!showsOwnerImage(e) || failed.has(e.id)) continue;
     const t = Date.parse(e.ts || '');
-    const files = Array.isArray(e.input?.files) ? e.input.files : [];
-    if (t > uiMtimeMs && files.some((f) => typeof f === 'string' && SHOT_EXT_RE.test(f))) out.push({ index: i, ts: e.ts });
+    if (t > uiMtimeMs) out.push({ index: i, ts: e.ts });
   }
   return out.length ? out : null;
 }
