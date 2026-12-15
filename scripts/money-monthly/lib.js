@@ -306,6 +306,17 @@ function investorReturn(e) {
   if (mid == null || !Number.isFinite(mid)) return null;
   return { cents: Math.max(0, Math.round(mid * 100)), quality: e.modelDataQuality };
 }
+// Had a recouped show recouped by `asOf` (YYYY-MM-DD)? recoupedDate may be a day, a month or a year.
+// A month counts only once it is over (or nearly: asOf on the 28th or later), so the column never
+// claims a recoupment before the day it names. With no date, a show that had closed by then had
+// recouped by then; a running one is not counted.
+function recoupedAsOf(date, asOf, closedBy) {
+  const d = String(date || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d <= asOf;
+  if (/^\d{4}-\d{2}$/.test(d)) return d < asOf.slice(0, 7) || (d === asOf.slice(0, 7) && Number(asOf.slice(8)) >= 28);
+  if (/^\d{4}$/.test(d)) return d < asOf.slice(0, 4);
+  return !!closedBy;
+}
 // Broadway season runs June 1 to May 31. The season containing `end`.
 function seasonOf(end) {
   const [y, m] = end.split('-').map(Number);
@@ -520,7 +531,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const prevBoard = newBoard(prevSeason.label, true);
   // Owner (Dec 15): last season at this same point in the year too, so the partial count has a like-for-like
   // comparison. Shows that had opened by this date a year ago, placed where they stood on that date.
-  const sameDay = `${Number(w.end.slice(0, 4)) - 1}${w.end.slice(4)}`;
+  // The same calendar day a year earlier; Feb 29 becomes Feb 28.
+  const sameDay = `${Number(w.end.slice(0, 4)) - 1}${w.end.slice(4) === '-02-29' ? '-02-28' : w.end.slice(4)}`;
   const sameBoard = { ...newBoard(prevSeason.label, false), asOf: sameDay };
   const running = [];
   for (const [slug, e] of Object.entries(commercial)) {
@@ -541,8 +553,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     if (show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= sameDay) {
       sameBoard.total++;
       const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
-      const recoupedBy = /^\d{4}-\d{2}$/.test(e.recoupedDate || '') && e.recoupedDate <= sameDay.slice(0, 7);
       const closedBy = !!show.closingDate && show.closingDate <= sameDay;
+      const recoupedBy = (isRecoupedDesignation(e.designation) || e.recouped === true) && recoupedAsOf(e.recoupedDate, sameDay, closedBy);
       if (recoupedBy) sameBoard.recouped.push(item);
       else if (closedBy && isLossDesignation(e.designation)) sameBoard.lost.push(item);
       else if (closedBy) sameBoard.closedPending++;
@@ -611,4 +623,4 @@ function buildSubject(issue) {
 }
 const SUBJECT_MAX = 90;
 
-module.exports = { SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

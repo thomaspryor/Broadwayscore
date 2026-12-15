@@ -486,7 +486,23 @@ test('owner Dec 15: last season at this point, tour stops left out, no-estimate 
   assert.match(html, /by December 15/);
   assert.match(html, /No estimate yet for one more show: <a [^>]*>Blank Show<\/a>\./);
   assert.match(html, /Capitalization <b[^>]*>\$9\.0M<\/b>/);
-  assert.doesNotMatch(html, />Blank Show<\/a><div/); // no full row for it
+  assert.equal((html.match(/>Blank Show<\/a>/g) || []).length, 1); // only in the names line, no row of its own
+});
+
+test('recoupedAsOf: day, month, year and missing dates; Feb 29 window', () => {
+  assert.equal(L.recoupedAsOf('2025-12-10', '2025-12-15'), true);
+  assert.equal(L.recoupedAsOf('2025-12-20', '2025-12-15'), false);
+  assert.equal(L.recoupedAsOf('2025-12', '2025-12-15'), false); // the month is not over
+  assert.equal(L.recoupedAsOf('2025-12', '2025-12-31'), true);
+  assert.equal(L.recoupedAsOf('2025-11', '2025-12-15'), true);
+  assert.equal(L.recoupedAsOf('2026', '2025-12-15'), false);
+  assert.equal(L.recoupedAsOf(undefined, '2025-12-15', true), true);
+  assert.equal(L.recoupedAsOf(undefined, '2025-12-15', false), false);
+  const W = { start: '2028-02-01', end: '2028-02-29', label: 'February', monthKey: '2028-02', catchup: false };
+  const mk = (slug, openingDate) => show({ slug, title: slug, openingDate });
+  const commercial = { a: { designation: 'TBD' }, b: { designation: 'TBD' }, c: { designation: 'TBD' }, d: { designation: 'TBD' }, e: { designation: 'TBD' }, f: { designation: 'TBD' } };
+  const issue = L.buildIssue({ commercial, shows: [mk('a', '2027-07-01'), mk('b', '2027-08-01'), mk('c', '2027-09-01'), mk('d', '2026-07-01'), mk('e', '2026-08-01'), mk('f', '2026-09-01')], snapshot: null, window: W });
+  assert.equal(issue.sameScoreboard.asOf, '2027-02-28');
 });
 
 test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out only)', async () => {

@@ -177,7 +177,8 @@ function figureRow(f) {
 }
 
 // Owner (Dec 15, "this is long"): shows with no figure yet go on one line of names, not a row each.
-const hasFigure = (e) => !!(e.site && (e.site.range || e.site.reported));
+// A show whose page gives a reason ("Too early to estimate") keeps its own row with that reason.
+const hasFigure = (e) => !!(e.site && (e.site.range || e.site.reported || e.site.hold));
 function noEstimateLine(rows) {
   if (!rows.length) return '';
   const names = rows.map((e) => `<a href="${esc(e.url)}" style="color:${T.text};text-decoration:none">${esc(e.title)}</a>`).join(', ');
