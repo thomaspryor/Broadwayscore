@@ -857,6 +857,7 @@ jobs:
         id: refit
         continue-on-error: true
         run: |
+          set -o pipefail
           node scripts/refit-recoupment-calibration.js --write | tee "$RUNNER_TEMP/refit.txt"
           if git diff --quiet -- data/recoupment-calibration.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0

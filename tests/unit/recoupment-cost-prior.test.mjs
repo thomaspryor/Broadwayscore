@@ -63,16 +63,38 @@ describe('refit guards', () => {
     assert.strictEqual(d.accept, false);
     assert.match(d.reason, /52-week multiple/);
   });
-  it('accepts a small curve refit that fits the rows better', () => {
+  it('accepts a small curve refit that predicts new rows as well', () => {
     const cur = { a: -0.514, b: 0.526 };
-    const rows = [10, 30, 52, 80, 120].map((w) => ({ weeks: w, multiple: Math.exp(-0.47 + 0.526 * Math.log(w)) }));
-    const fit = refit.fitCurve([...rows, ...rows, ...rows]);
+    const noise = [0.05, -0.04, 0.03, -0.05, 0.02, -0.03];
+    const rows = [];
+    [10, 30, 52, 80, 120].forEach((w, i) => noise.forEach((e, j) => rows.push({ weeks: w + j, multiple: Math.exp(-0.47 + 0.526 * Math.log(w + j) + e * (i % 2 ? 1 : -1)) })));
+    const fit = refit.fitCurve(rows);
     const d = refit.decideCurve('musical', fit, cur, rows);
     assert.strictEqual(d.accept, true, d.reason);
   });
-  it('the model reads the calibrated curve, falling back to the fitted constants', () => {
+  it('refuses a curve that fits its own rows but not new ones', () => {
+    // Two clusters with a wild slope between them: in-sample fine, out-of-sample poor.
+    const rows = [...Array.from({ length: 6 }, (_, i) => ({ weeks: 20 + i, multiple: Math.exp(-0.47 + 0.526 * Math.log(20) + (i % 2 ? 0.5 : -0.5)) })),
+      ...Array.from({ length: 6 }, (_, i) => ({ weeks: 60 + i, multiple: Math.exp(-0.43 + 0.526 * Math.log(60) + (i % 2 ? 0.5 : -0.5)) }))];
+    const fit = refit.fitCurve(rows);
+    assert.ok(fit.looSd > fit.sd);
+    const d = refit.decideCurve('musical', fit, { a: -0.47, b: 0.526 }, rows);
+    assert.strictEqual(d.accept, false, d.reason);
+  });
+  it('caps total drift from the Dec 2026 fit across many small weekly steps', () => {
+    const origin = rm.GROSS_MULTIPLE_FALLBACK.musical;
+    const current = { a: origin.a + Math.log(1.25), b: origin.b };
+    const fit = { a: current.a + Math.log(1.1), b: origin.b, sd: 0.1, looSd: 0.1 };
+    const d = refit.decideCurve('musical', fit, current, [{ weeks: 52, multiple: 5 }]);
+    assert.strictEqual(d.accept, false);
+    assert.match(d.reason, /Dec 2026/);
+  });
+  it('the model reads a calibrated curve and falls back on a missing or malformed one', () => {
+    const fb = rm.GROSS_MULTIPLE_FALLBACK.musical;
+    assert.deepStrictEqual(rm.curveOf({ a: -0.4, b: 0.5, n: 40 }, fb), { a: -0.4, b: 0.5 });
+    assert.deepStrictEqual(rm.curveOf(undefined, fb), fb);
+    assert.deepStrictEqual(rm.curveOf({ a: 'x', b: 0.5 }, fb), fb);
     const file = cp.loadCalibration() || {};
-    const want = file.grossMultiple?.musical || { a: -0.514, b: 0.526 };
-    assert.strictEqual(rm.GROSS_MULTIPLE.musical.a, want.a);
+    assert.deepStrictEqual(rm.GROSS_MULTIPLE.musical, rm.curveOf(file.grossMultiple?.musical, fb));
   });
 });

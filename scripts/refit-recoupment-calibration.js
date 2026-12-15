@@ -95,32 +95,42 @@ function grossMultipleRows(shows, commercial, lookup) {
   return out;
 }
 
-function fitCurve(rows) {
-  if (rows.length < 12) return null;
+function olsCurve(rows) {
   const xs = rows.map((r) => Math.log(r.weeks)); const ys = rows.map((r) => Math.log(r.multiple));
   const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
   const mx = mean(xs); const my = mean(ys);
   const b = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
-  const a = my - b * mx;
+  return { a: my - b * mx, b };
+}
+function fitCurve(rows) {
+  if (rows.length < 12) return null;
+  const { a, b } = olsCurve(rows);
+  // Out of sample: each row scored by the curve fit without it. An in-sample
+  // sd can never lose to another curve on the same rows, so it guards nothing.
+  const loo = rows.map((r, i) => { const c = olsCurve(rows.filter((_, j) => j !== i)); return Math.log(r.multiple) - (c.a + c.b * Math.log(r.weeks)); });
   const r3 = (v) => Math.round(v * 1000) / 1000;
-  return { a: r3(a), b: r3(b), n: rows.length, sd: r3(curveSd({ a, b }, rows)) };
+  return { a: r3(a), b: r3(b), n: rows.length, sd: r3(curveSd({ a, b }, rows)), looSd: r3(Math.sqrt(loo.reduce((s, v) => s + v * v, 0) / loo.length)) };
 }
 function curveSd(c, rows) {
   const res = rows.map((r) => Math.log(r.multiple) - (c.a + c.b * Math.log(r.weeks)));
   return Math.sqrt(res.reduce((s, v) => s + v * v, 0) / res.length);
 }
-// A refit may move the curve's value at a year of play by at most 15%: a
-// bigger jump means a data problem, not new evidence.
+const at52 = (c) => c.a + c.b * Math.log(52);
+// A refit may move the curve's value at a year of play by at most 15% from
+// the curve on file, and at most 30% from the Dec 2026 fit (the model's
+// fallback constants), so weekly steps cannot compound into a runaway.
 const MAX_CURVE_SHIFT = 0.15;
-function decideCurve(group, fit, current, rows) {
+const MAX_TOTAL_SHIFT = 0.30;
+function decideCurve(group, fit, current, rows, origin = rm.GROSS_MULTIPLE_FALLBACK?.[group]) {
   if (!fit) return { group, accept: false, reason: `too few recoupments (${rows.length})` };
   if (!current) return { group, accept: true, reason: `first fit, sd ${fit.sd}` };
-  const shift = Math.abs(fit.a + fit.b * Math.log(52) - (current.a + current.b * Math.log(52)));
+  const shift = Math.abs(at52(fit) - at52(current));
   if (shift > Math.log(1 + MAX_CURVE_SHIFT)) return { group, accept: false, reason: `moves the 52-week multiple by ${Math.round(100 * (Math.exp(shift) - 1))}% (limit ${100 * MAX_CURVE_SHIFT}%)` };
+  if (origin && Math.abs(at52(fit) - at52(origin)) > Math.log(1 + MAX_TOTAL_SHIFT)) return { group, accept: false, reason: `would move the 52-week multiple over ${100 * MAX_TOTAL_SHIFT}% from the Dec 2026 fit` };
   if (shift < Math.log(1.01)) return { group, accept: false, reason: `under 1% change at 52 weeks` };
   const onFile = curveSd(current, rows);
-  if (fit.sd > onFile + 1e-9) return { group, accept: false, reason: `sd ${fit.sd} is not better than the curve on file (${onFile.toFixed(3)})` };
-  return { group, accept: true, reason: `sd ${fit.sd} vs ${onFile.toFixed(3)} on file, 52-week multiple ${Math.exp(fit.a + fit.b * Math.log(52)).toFixed(2)}x` };
+  if (fit.looSd > onFile * 1.05) return { group, accept: false, reason: `out-of-sample sd ${fit.looSd} is over 5% worse than the curve on file (${onFile.toFixed(3)})` };
+  return { group, accept: true, reason: `out-of-sample sd ${fit.looSd} vs ${onFile.toFixed(3)} on file, 52-week multiple ${Math.exp(at52(fit)).toFixed(2)}x` };
 }
 
 /** Decide, per group, whether the new fit replaces the one on file. */
@@ -171,4 +181,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { costPriorRows, decide, looMaeOf, grossMultipleRows, fitCurve, decideCurve, curveSd, MAX_CURVE_SHIFT };
+module.exports = { costPriorRows, decide, looMaeOf, grossMultipleRows, fitCurve, decideCurve, curveSd, MAX_CURVE_SHIFT, MAX_TOTAL_SHIFT };

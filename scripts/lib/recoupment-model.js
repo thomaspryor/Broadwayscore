@@ -654,9 +654,10 @@ function getPreviewGrossMultiplier(previewWeek) {
 // the figures here are the fallback when that file is missing.
 const GROSS_MULTIPLE_CALIBRATED = (costPrior.loadCalibration() || {}).grossMultiple || {};
 const curveOf = (fit, fallback) => (fit && Number.isFinite(fit.a) && Number.isFinite(fit.b) ? { a: fit.a, b: fit.b } : fallback);
+const GROSS_MULTIPLE_FALLBACK = Object.freeze({ musical: { a: -0.514, b: 0.526 }, play: { a: -0.189, b: 0.496 } });
 const GROSS_MULTIPLE = {
-  musical: curveOf(GROSS_MULTIPLE_CALIBRATED.musical, { a: -0.514, b: 0.526 }),
-  play: curveOf(GROSS_MULTIPLE_CALIBRATED.play, { a: -0.189, b: 0.496 }),
+  musical: curveOf(GROSS_MULTIPLE_CALIBRATED.musical, GROSS_MULTIPLE_FALLBACK.musical),
+  play: curveOf(GROSS_MULTIPLE_CALIBRATED.play, GROSS_MULTIPLE_FALLBACK.play),
   weight: 0.6,
   rampFrom: 4,
   rampTo: 12,
@@ -1742,6 +1743,8 @@ module.exports = {
   MUSICAL_LIVE_OPTS,
   PLAY_LIVE_OPTS,
   GROSS_MULTIPLE,
+  GROSS_MULTIPLE_FALLBACK,
+  curveOf,
   grossMultipleWeight,
   anchorToGrossMultiple,
   ALL_LIVE_OPTS,
