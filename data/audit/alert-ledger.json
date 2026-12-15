@@ -61109,16 +61109,16 @@
       "title": "Test red on main: WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure]",
       "firstSeen": "2026-12-15T19:35:35.815Z",
       "incidentOpenedAt": "2026-12-15T19:35:35.815Z",
-      "lastSeen": "2026-12-15T20:38:05.537Z",
+      "lastSeen": "2026-12-15T20:44:47.709Z",
       "lastNotifiedAt": "2026-12-15T19:35:35.815Z",
       "lastSurfacedAt": "2026-12-15T19:35:35.815Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/bro-9400-missing-shows": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9400-missing-shows",
       "firstSeen": "2026-12-15T19:30:42.798Z",
@@ -61129,7 +61129,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-15T20:44:47.613Z"
     },
     "health-check:Workflow repeat-failure: Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper)": {
       "status": "open",
