@@ -54,7 +54,7 @@ const { eitherBasis, basisLine, rangeError, category, summarize, worseGroups, tr
 const { nearMissLosers, unsourcedCrossings, nearMissLine, noOutcomeOnFile } = require('./lib/near-miss-losers');
 const { displaysModel, playedWeeks, MIN_PLAYED_WEEKS } = require('./lib/model-display-guard');
 
-const KNOWN_OPTS = ['previewsFromWeekly', 'playedWeeksOnly', 'eraAdjust', 'taxCreditCitedOnly', 'datedCosts', 'ownRunOnly', 'costSplit', 'stepSmall', 'stepLate', 'costGrowth', 'reserveLag', 'creditBasis', 'varBand', 'varOverage', 'varBandMusicals', 'varOverageMusicals', 'varBandMusicalsRamp', 'varBandMusicalsCited', 'noReserve', 'reserveIfStated', 'costSourcedOnly', 'svogCredit', 'costBasis', 'sourcedStarDeals', 'impliedCost', 'eraIndex', 'capMaxHaircut', 'capComparables', 'varBandMusicalsWaltz', 'varBandMusicalsReported', 'capScaledMusicals', 'grossMultiple'];
+const KNOWN_OPTS = ['previewsFromWeekly', 'playedWeeksOnly', 'eraAdjust', 'taxCreditCitedOnly', 'datedCosts', 'ownRunOnly', 'costSplit', 'stepSmall', 'stepLate', 'costGrowth', 'reserveLag', 'creditBasis', 'varBand', 'varOverage', 'varBandMusicals', 'varOverageMusicals', 'varBandMusicalsRamp', 'varBandMusicalsCited', 'noReserve', 'reserveIfStated', 'costSourcedOnly', 'svogCredit', 'costBasis', 'sourcedStarDeals', 'impliedCost', 'eraIndex', 'capMaxHaircut', 'capComparables', 'varBandMusicalsWaltz', 'varBandMusicalsReported', 'capScaledMusicals', 'grossMultiple', 'costPrior'];
 const args = process.argv.slice(2);
 const USAGE = `Usage: node scripts/backtest-recoupment-ground-truth.js (--opt=${KNOWN_OPTS.join('|')}[=false] [--opt=...] | --base=<git ref> | --timing [--lag=<weeks>] [--crossing]) [--truth=reported|all] [--as-of-report] [--displayed] [--displayable-only] [--markdown] [--json] [--strict]`;
 if (require('./lib/cli-help').hasHelpFlag(args)) { console.log(USAGE); process.exit(0); }
@@ -81,6 +81,8 @@ function loadBaseModelRun(ref) {
   const extract = (p) => execFileSync('bash', ['-c', 'set -o pipefail; git archive "$1" -- "$2" | tar -x -C "$3"', '_', ref, p, dir], { cwd: REPO, stdio: ['ignore', 'ignore', 'pipe'] });
   extract('scripts/lib');
   try { extract('data/broadway-cost-index.json'); } catch { /* base predates the index */ }
+  // BRO-9398: the base's own fitted constants, so a scheduled refit is scored against the calibration it replaces.
+  try { extract('data/recoupment-calibration.json'); } catch { /* base predates the calibration file */ }
   const lib = path.join(dir, 'scripts', 'lib');
   if (!fs.existsSync(path.join(lib, 'model-drift.js'))) return { skip: `base ${ref} predates model-drift.js` };
   // A base model without asOf would score "now" against a new side scored as of the report.

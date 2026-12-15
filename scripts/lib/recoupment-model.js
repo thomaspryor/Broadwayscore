@@ -27,6 +27,7 @@ const { sourcedGrossParticipation, weeklyParticipationCost, starDealUnknown } = 
 const { isConvertedToCommercial } = require('./commercial-conversion');
 const { haircutCapitalization } = require('./cap-max-haircut');
 const { modelInputBasis } = require('./model-input-basis');
+const costPrior = require('./cost-prior');
 const { OWN_INFERENCE, truthClassOf } = require('./recoupment-ground-truth');
 const { isRealUrl } = require('./commercial-citation-guards');
 
@@ -648,9 +649,14 @@ function getPreviewGrossMultiplier(previewWeek) {
  * backtest-recoupment-ground-truth.js --timing (MAE 13.1 -> 6.6, no group
  * worse) and the default reported-truth run (unchanged, 0 new false recouped).
  */
+// The curve's a and b are refit weekly from new reported recoupments
+// (scripts/refit-recoupment-calibration.js, data/recoupment-calibration.json);
+// the figures here are the fallback when that file is missing.
+const GROSS_MULTIPLE_CALIBRATED = (costPrior.loadCalibration() || {}).grossMultiple || {};
+const curveOf = (fit, fallback) => (fit && Number.isFinite(fit.a) && Number.isFinite(fit.b) ? { a: fit.a, b: fit.b } : fallback);
 const GROSS_MULTIPLE = {
-  musical: { a: -0.514, b: 0.526 },
-  play: { a: -0.189, b: 0.496 },
+  musical: curveOf(GROSS_MULTIPLE_CALIBRATED.musical, { a: -0.514, b: 0.526 }),
+  play: curveOf(GROSS_MULTIPLE_CALIBRATED.play, { a: -0.189, b: 0.496 }),
   weight: 0.6,
   rampFrom: 4,
   rampTo: 12,
@@ -784,7 +790,7 @@ const MUSICAL_LIVE_OPTS = Object.freeze({ datedCosts: true, varBandMusicalsCited
 // recouped. Live outputs move for about half the plays with a cap, mostly up
 // 5-20 points (every pre-2025 estimated nut is lower).
 // eraIndex stays off for musicals: alone it moved their timing MAE 13.7 -> 15.8.
-const PLAY_LIVE_OPTS = Object.freeze({ impliedCost: true, eraIndex: true, costSplit: true });
+const PLAY_LIVE_OPTS = Object.freeze({ impliedCost: true, eraIndex: true, costSplit: true, costPrior: true });
 // Every category (BRO-6217, launch audit M02/M03/M05):
 //   previewsFromWeekly  real pre-opening weekly rows are the previews (live
 //                       for musicals since BRO-5598); plays and specials
@@ -861,7 +867,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
     if (implied.nut) {
       const res = calculateRecoupment(show, withNut(commercial, implied.nut), grossesAllTime, grossesWeekly, { ...opts, impliedCost: false });
       if (!res.error) {
-        res.warnings.unshift(`Weekly cost $${Math.round(implied.nut / 1000)}K implied by the reported recoupment (${implied.date}), in place of $${Math.round((commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals })) / 1000)}K`);
+        res.warnings.unshift(`Weekly cost $${Math.round(implied.nut / 1000)}K implied by the reported recoupment (${implied.date}), in place of $${Math.round((commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals, costPrior: !!opts.costPrior })) / 1000)}K`);
         res.impliedNut = implied.nut;
         // A fitted cost is not a reported one: keep the record's quality.
         res.weeklyFixedCostSource = 'implied';
@@ -907,7 +913,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   // nut), and costSplit is skipped so the share is not taken off twice.
   const basisNut = typedBasisNut(opts, commercial, category, weeklyUncut);
   const nutScale = opts.nutScale > 0 ? opts.nutScale : 1; // analysis hook (BRO-9398): scales every week's cost
-  const weeklyNut = nutScale * (basisNut ? basisNut.nut : commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals }));
+  const weeklyNut = nutScale * (basisNut ? basisNut.nut : commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals, costPrior: !!opts.costPrior }));
   // opts.costSourcedOnly (shadow, BRO-5073): a weekly cost with no cited
   // source counts as 'unsourced', and only a cited cost lifts quality (a
   // methodology label with no cost behind it does not).
@@ -1049,7 +1055,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   // A record with no cost figure at all keeps the live nut (flat era
   // deflator): a category estimate is never carried back by the index.
   const datedCosts = opts.datedCosts && datedCostsApply(show, commercial, warnings);
-  const nutByWeek = datedCosts ? datedWeeklyNuts(show, commercial, category, weeklySchedule, weeklyUncut)?.map((n) => n * nutScale) ?? null : null;
+  const nutByWeek = datedCosts ? datedWeeklyNuts(show, commercial, category, weeklySchedule, weeklyUncut, { costPrior: !!opts.costPrior })?.map((n) => n * nutScale) ?? null : null;
   if (datedCosts && !nutByWeek) {
     return { error: 'No dated cost for the run', warnings: ['No dated cost for the run'] };
   }
@@ -1197,6 +1203,8 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
     // Convenience
     recoupmentPctLow: results.pessimistic.recoupmentPct,
     recoupmentPctCentral: results.central.recoupmentPct,
+    // The gross multiple behind the blend (BRO-9398): the scheduled refit reads it at each reported recoupment.
+    grossMultipleAnchor: anchored ? { multiple: anchored.multiple, weeks: anchored.weeks, weight: anchored.weight } : null,
     recoupmentPctHigh: results.optimistic.recoupmentPct,
     modelRecouped: results.central.recouped,
 
@@ -1233,7 +1241,7 @@ function impliedCostFor(show, commercial, grossesAllTime, grossesWeekly, opts) {
   const { impliedRecoupNut, hideRecoupment } = require('./implied-recoup-cost');
   const hidden = hideRecoupment(commercial);
   return impliedRecoupNut(show, commercial, {
-    currentNut: commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals }),
+    currentNut: commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraIndex: !!opts.eraIndex, capScaledMusicals: !!opts.capScaledMusicals, costPrior: !!opts.costPrior }),
     category: classifyShow(show),
     citedCost: isCitedReportedWeeklyCost(commercial),
     weeklyDates: Object.keys(grossesWeekly || {}),
@@ -1252,7 +1260,7 @@ function impliedCostFor(show, commercial, grossesAllTime, grossesWeekly, opts) {
  * the first preview (or opening). Null when there is no date to anchor to or
  * no cost figure at all.
  */
-function datedWeeklyNuts(show, commercial, category, schedule, weekly) {
+function datedWeeklyNuts(show, commercial, category, schedule, weekly, nutOpts = {}) {
   // Lazy: cost-for-week requires this module.
   const { costForWeek } = require('./cost-for-week');
   const WEEK_MS = 7 * 86400000;
@@ -1261,7 +1269,7 @@ function datedWeeklyNuts(show, commercial, category, schedule, weekly) {
   if (first >= 0) t0 = Date.parse(schedule[first].date) - first * WEEK_MS;
   else t0 = Date.parse(show.previewsStartDate || show.openingDate || '');
   if (!Number.isFinite(t0)) return null;
-  const fallbackCost = estimateWeeklyNut(show, commercial, { eraAdjust: false });
+  const fallbackCost = estimateWeeklyNut(show, commercial, { eraAdjust: false, costPrior: !!nutOpts.costPrior });
   const nuts = [];
   for (let i = 0; i < schedule.length; i++) {
     const date = schedule[i].date || new Date(t0 + i * WEEK_MS).toISOString().slice(0, 10);
@@ -1281,11 +1289,11 @@ function datedCostsApply(show, commercial, warnings) {
 }
 
 /** Mean dated weekly cost over the played weeks of [open, close), COVID dark excluded. */
-function averageDatedNut(show, commercial, category, openDate, closeDate) {
+function averageDatedNut(show, commercial, category, openDate, closeDate, nutOpts = {}) {
   const { costForWeek } = require('./cost-for-week');
   if (!openDate || !(closeDate > openDate)) return null;
   const WEEK_MS = 7 * 86400000;
-  const fallbackCost = estimateWeeklyNut(show, commercial, { eraAdjust: false });
+  const fallbackCost = estimateWeeklyNut(show, commercial, { eraAdjust: false, costPrior: !!nutOpts.costPrior });
   let sum = 0;
   let n = 0;
   for (let t = openDate.getTime(); t < closeDate.getTime(); t += WEEK_MS) {
@@ -1456,6 +1464,21 @@ function estimateWeeklyNut(show, commercial, opts = {}) {
     show.openingDate < '2020-01-01' && commercial.capitalization > 0 &&
     !commercial.weeklyRunningCost && !commercial.costHistory?.length &&
     !['comparables', 'maximum'].includes(commercial.capitalizationBasis);
+  // Cost prior (BRO-9398): a sourced capitalization scales the default
+  // (lib/cost-prior.js, fitted on shows with reported costs). It carries the
+  // scale the type default misses: spectacles and star plays (Stranger
+  // Things, Harry Potter) cost two or three times a plain play's default.
+  // Plain plays only, and only upward (MIN_RATIO 1): on the recoupment
+  // backtest a lower guess for a small play made American Buffalo 2022 read
+  // recouped, a higher one for star plays (playStar) made The Piano Lesson
+  // read 82% the month it recouped (stars are paid from the gross, not the
+  // budget), and musicals (already split by musicalSpectacle) got worse.
+  // Scale-free, so the lifetime path (eraAdjust:false) takes the same ratio.
+  if (opts.costPrior && category === 'play' && !isSoloShow(show) && show.type !== 'special' &&
+      !commercial.weeklyRunningCost && !commercial.costHistory?.length && costPrior.hasSourcedCap(commercial)) {
+    const prior = costPrior.costPriorNut({ category, defaultNut: nut, capitalization: commercial.capitalization, eraFactor: eraDeflator(show.openingDate, { eraIndex: true }), calibration: costPrior.loadCalibration() });
+    if (prior) return Math.round(prior);
+  }
   return Math.round(capScaled ? Math.min(nut, commercial.capitalization / 16) : nut);
 }
 
@@ -1563,7 +1586,7 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
   const lifetimeDeals = opts.sourcedStarDeals ? sourcedGrossParticipation(commercial) : null;
   if (lifetimeDeals && lifetimeDeals.entries.length) warnings.push('Star deal: sourced grossParticipation not charged on the lifetime tier');
   const basisNut = typedBasisNut(opts, commercial, category); // BRO-5093, live since BRO-6217
-  const weeklyNut = basisNut ? basisNut.nut : commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraAdjust: false });
+  const weeklyNut = basisNut ? basisNut.nut : commercial.weeklyRunningCost || estimateWeeklyNut(show, commercial, { eraAdjust: false, costPrior: !!opts.costPrior });
   const split = opts.costSplit && !(basisNut && !basisNut.rejected) ? splitCosts(commercial, category, weeklyNut, getBaseVariableRate(category), THEATER_DEAL.pctOfGross) : null; // shadow, BRO-5073
   const baseVarRate = split ? split.varRate : getBaseVariableRate(category);
   const runNut = split ? split.fixedNut : weeklyNut;
@@ -1634,7 +1657,7 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
   // Shadow only (BRO-4989 checker #3): the run's average of each week's
   // dated cost (costForWeek) replaces the flat 2%/year deflator.
   if (opts.datedCosts && datedCostsApply(show, commercial, warnings)) {
-    const avg = averageDatedNut(show, commercial, category, openDate, closeDate);
+    const avg = averageDatedNut(show, commercial, category, openDate, closeDate, { costPrior: !!opts.costPrior });
     if (avg == null) return { error: 'No dated cost for the run', warnings: ['No dated cost for the run'] };
     avgWeeklyNut = avg * 0.88;
   }
