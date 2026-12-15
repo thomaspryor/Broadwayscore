@@ -124,6 +124,8 @@ function lateDatedOpenings({ shows, sentShows, issues, reviews, lookbackDays, no
   for (const s of shows || []) {
     if (!s || !s.openingDate || s.type === 'opera') continue;
     if (s.status !== 'open') continue;
+    // Intentionally NOT isBroadwayCategory: a show with no category is never broadcast (the workflow's finder lists
+    // explicit categories), so a null category must not become a Broadway draft here.
     const market = s.category === 'west-end' ? 'west-end' : s.category === 'broadway' ? 'broadway' : null;
     if (!market) continue;
     const opened = dayStartUtc(s.openingDate);
