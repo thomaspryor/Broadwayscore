@@ -13,6 +13,9 @@ on:
     # Sundays 07:23 UTC: after the 04:00 rebuild, clear of the Wed-Sat
     # review-texts cleanup sweeps.
     - cron: '23 7 * * 0'
+    # BRO-9323: daily url-place drain only (01:23 UTC, before the 02:15 health
+    # check; schedules can fire hours late, the 48h pending grace absorbs it).
+    - cron: '23 1 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -64,11 +67,13 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
           LIMIT: ${{ inputs.limit || '25' }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           set -o pipefail
           case "$LIMIT" in ''|*[!0-9]*) echo "limit must be digits"; exit 1;; esac
           EXTRA=()
           [ "$DRY_RUN" = "true" ] && EXTRA+=(--dry-run)
+          if [ "$SCHEDULE" != '23 1 * * *' ]; then
           node scripts/reverify-stale-cv-promoted.js --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-stale.log
           node scripts/reverify-nulled-cv-promoted.js --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-nulled.log
           # BRO-6745: CV-promoted "not a review" labels on the last year's shows.
@@ -76,10 +81,11 @@ jobs:
           # fetch (a cookie banner, a teaser) stayed on real reviews for months.
           SINCE=$(date -u -d '365 days ago' +%F)
           node scripts/reverify-stale-cv-promoted.js --cv-promoted-nonreview --opened-since=$SINCE --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-nonreview.log
+          fi
           # BRO-8449: included reviews whose url names another place (tour or regional) with no fresh verdict.
           # Small population, so a fixed limit of 100 covers it; held rows stay listed by the daily audit.
           node scripts/reverify-stale-cv-promoted.js --url-place --limit=100 "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-urlplace.log
-          CLEARED=$(cat /tmp/reverify-stale.log /tmp/reverify-nulled.log /tmp/reverify-nonreview.log /tmp/reverify-urlplace.log | grep -c '>>> CLEARED' || true)
+          CLEARED=$(cat /tmp/reverify-stale.log /tmp/reverify-nulled.log /tmp/reverify-nonreview.log /tmp/reverify-urlplace.log 2>/dev/null | grep -c '>>> CLEARED' || true)
           echo "cleared=$CLEARED" >> "$GITHUB_OUTPUT"
 
       - name: Push to private repo
@@ -114,5 +120,5 @@ jobs:
         if: failure()
         uses: ./.github/actions/notify-failure
         with:
-          title: 'Weekly CV-promoted re-verify failed'
+          title: 'CV-promoted re-verify (weekly or daily url-place) failed'
           severity: 'warning'

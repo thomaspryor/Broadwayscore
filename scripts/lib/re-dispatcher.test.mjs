@@ -199,6 +199,18 @@ test('the two reverify scripts are on a weekly schedule with --limit (BRO-4282 A
   assert.match(yaml, /LIMIT: \$\{\{ inputs\.limit \|\| '\d+' \}\}/, 'scheduled runs need a numeric default limit');
 });
 
+test('BRO-9323: the daily 01:23 cron runs only the url-place drain, the weekly sweeps stay off it', () => {
+  const yaml = fs.readFileSync(path.join(ROOT, '.github/workflows/reverify-cv-promoted-weekly.yml'), 'utf8');
+  assert.match(yaml, /cron:\s*'23 1 \* \* \*'/);
+  assert.match(yaml, /SCHEDULE: \$\{\{ github\.event\.schedule \}\}/);
+  const guarded = yaml.split("if [ \"$SCHEDULE\" != '23 1 * * *' ]; then")[1].split('\n          fi\n')[0];
+  assert.match(guarded, /reverify-stale-cv-promoted\.js --limit/);
+  assert.match(guarded, /reverify-nulled-cv-promoted\.js/);
+  assert.match(guarded, /--cv-promoted-nonreview/);
+  assert.doesNotMatch(guarded, /--url-place/, 'the url-place drain must run on the daily schedule too');
+  assert.match(yaml.split('\n          fi\n')[1], /--url-place --limit=100/);
+});
+
 test('BRO-6351: owner-facing frequent crons are opted in at 0.75h and a redispatch never sends the roundup', () => {
   const dir = path.join(ROOT, '.github/workflows');
   const byWf = Object.fromEntries(parseCriticalCronEntries(fs.readFileSync(path.join(dir, 'check-cron-health.yml'), 'utf8')).map((e) => [e.workflow, e]));
