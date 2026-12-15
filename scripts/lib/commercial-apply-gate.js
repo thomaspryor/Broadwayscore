@@ -237,11 +237,57 @@ function carryHumanReviewHold(prev, next) {
 // beetlejuice-2025), is never auto-applied. A claim whose show cannot be
 // resolved is refused too (manual review): the check cannot run without it,
 // and every auto-apply source (Friday scan, RSS poll) scans shows.json shows.
+// BRO-9171: a production party's own page (a producer's portfolio saying the
+// show recouped) is not trade press, so its host is never in
+// TRUSTED_RECOUPMENT_HOSTS. scripts/verify-pending-recoupment-claims.js may
+// still stamp such a row after a model vote: every voter must say the page is
+// the production's own party, quote it near the show's title, and agree on a
+// name that IBDB credits for this production (decidePartyVote in
+// pending-claim-verify.js). The stamp is only honoured as a whole: the
+// verifier's own detectedBy, a party-confirmed vote from 2+ models, a named
+// party, and a vote URL on the same host as sourceHost. A hand-written row
+// that copies part of it stays held.
+const PARTY_CONFIRMED = 'party-confirmed';
+
+function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return null; }
+}
+
+function isTrustedClaimSource(entry) {
+  if (!entry || !entry.sourceHost) return false;
+  if (TRUSTED_RECOUPMENT_HOSTS.has(entry.sourceHost)) return true;
+  const vote = entry.claimVote;
+  if (entry.detectedBy !== 'pending-claim-verifier' || !vote || typeof vote !== 'object') return false;
+  if (vote.verdict !== PARTY_CONFIRMED) return false;
+  if (!Array.isArray(vote.models) || vote.models.length < 2) return false;
+  if (typeof vote.party !== 'string' || !vote.party.trim()) return false;
+  const host = hostOf(vote.url);
+  return !!host && host === entry.sourceHost.replace(/^www\./, '');
+}
+
+// A verified claim leaves the record's own notes in place (the claim path never publishes research prose), so a
+// note written before the recoupment ("No weekly running cost or recoupment has been reported.") would sit next to
+// recouped=true on the public page (BRO-9171, Paranormal Activity dry run). Add one dated line saying what changed.
+const NOTE_DENIES_RECOUPMENT = /\b(?:no|not|never|nor|yet to)\b[^.;]{0,80}\brecoup/i;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function noteRecoupmentReported(entry, claim) {
+  if (!entry || entry.recouped !== true || typeof entry.notes !== 'string' || !NOTE_DENIES_RECOUPMENT.test(entry.notes)) return entry;
+  const m = String(entry.recoupedDate || '').match(/^(\d{4})(?:-(\d{2}))?/);
+  if (!m) return entry;
+  const when = m[2] ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : m[1];
+  const party = claim && claim.claimVote && claim.claimVote.verdict === PARTY_CONFIRMED;
+  const who = party ? 'one of its producers' : (claim && claim.sourceHost) || 'a trade report';
+  const line = `Update: ${who} reported that it recouped its Broadway capitalization (${when}).`;
+  if (!entry.notes.includes(line)) entry.notes = `${entry.notes.trim()} ${line}`;
+  return entry;
+}
+
 function isAutoApplyableClaim(entry, autoApplyClaimsFrom, show) {
   if (!Array.isArray(autoApplyClaimsFrom) || autoApplyClaimsFrom.length === 0) return false;
   if (!autoApplyClaimsFrom.includes(entry.detectedBy)) return false;
   if (entry.confidence !== 'high') return false;
-  if (!entry.sourceHost || !TRUSTED_RECOUPMENT_HOSTS.has(entry.sourceHost)) return false;
+  if (!isTrustedClaimSource(entry)) return false;
   // A recoupment claim with no parseable date can't be applied without producing
   // invalid data (recouped=true + missing/garbage recoupedDate). Require a clean
   // YYYY/YYYY-MM date; otherwise route to manual review.
@@ -564,6 +610,9 @@ module.exports = {
   addsNothingToReviewedRecord,
   isReviewHold,
   isAutoApplyableClaim,
+  isTrustedClaimSource,
+  PARTY_CONFIRMED,
+  noteRecoupmentReported,
   recoupClaimDesignationAction,
   buildCommercialEntry,
   stampDesignationBasis,
