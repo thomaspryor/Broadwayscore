@@ -47,7 +47,7 @@ const path = require('path');
 const glob = require('glob');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { shouldResolveStarBandAlert } = require('./lib/star-band-alert-decision.js');
+const { shouldResolveStarBandAlert, buildStarBandAlert } = require('./lib/star-band-alert-decision.js');
 const { starBandVerdict, scoringRegression, DEFAULT_TOL } = require('./lib/star-band-regression');
 const { scoringStamp } = require('./lib/scoring-recency');
 const { shouldUseAnchoredMode } = require('./lib/star-reliability');
@@ -195,12 +195,6 @@ if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ byKind, byMarket, bySh
   const { routeAlert } = require('./lib/owner-alert-router');
   // false-truncation is report-only (staged drain), so it is neither flagged nor part of this alert's count (BRO-6121).
   const actionable = findings.filter(f => f.kind !== 'false-truncation');
-  await routeAlert({
-    conditionKey: 'star-band:regressions',
-    title: `Star-band detector: ${actionable.length} review(s) ${APPLY ? 'flagged for anchored re-score' : 'found'}`,
-    description: `${JSON.stringify(Object.fromEntries(Object.entries(byKind).filter(([k]) => k !== 'false-truncation')))} across the whole corpus, by market ${JSON.stringify(byMarket)}. ${APPLY ? 'Each was flagged needsRescore and the normal drain repairs it, no action needed.' : 'Dry run, nothing flagged.'}\n` + actionable.slice(0, 10).map(f => `- [${f.kind}] ${f.file} ${f.detail}`).join('\n'),
-    severity: 'warning',
-    disposition: 'digest',
-    cooldownHours: 24,
-  });
+  await routeAlert(buildStarBandAlert({ actionable, byKind, byMarket, apply: APPLY }));
+
 })().catch(e => { console.error(`::warning::alert routing failed: ${e.message}`); });
