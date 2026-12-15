@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:40:01.685Z",
+  "generatedAt": "2026-12-15T18:28:13.093Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2733,7 +2733,7 @@
       "readinessSummary": {
         "failures": 1,
         "warnings": 0,
-        "unknowns": 2,
+        "unknowns": 1,
         "total": 4
       },
       "preflight": false
@@ -2758,7 +2758,7 @@
       "readinessSummary": {
         "failures": 1,
         "warnings": 0,
-        "unknowns": 2,
+        "unknowns": 1,
         "total": 4
       },
       "preflight": false
@@ -2797,7 +2797,7 @@
       "readinessSummary": {
         "failures": 2,
         "warnings": 2,
-        "unknowns": 4,
+        "unknowns": 3,
         "total": 7
       },
       "preflight": false
@@ -2836,7 +2836,7 @@
       "readinessSummary": {
         "failures": 2,
         "warnings": 2,
-        "unknowns": 4,
+        "unknowns": 3,
         "total": 7
       },
       "preflight": false
@@ -2861,7 +2861,7 @@
       "readinessSummary": {
         "failures": 1,
         "warnings": 0,
-        "unknowns": 2,
+        "unknowns": 1,
         "total": 4
       },
       "preflight": false
@@ -2900,7 +2900,7 @@
       "readinessSummary": {
         "failures": 2,
         "warnings": 2,
-        "unknowns": 4,
+        "unknowns": 3,
         "total": 7
       },
       "preflight": false
@@ -2939,7 +2939,7 @@
       "readinessSummary": {
         "failures": 2,
         "warnings": 2,
-        "unknowns": 4,
+        "unknowns": 3,
         "total": 7
       },
       "preflight": false
@@ -2951,8 +2951,8 @@
       "detail": "No orchestrator runs found"
     },
     "scrapingBee": {
-      "pass": null,
-      "detail": "SCRAPINGBEE_API_KEY not set — check in CI"
+      "pass": true,
+      "detail": "ScrapingBee intentionally off (SCRAPINGBEE_DISABLED=1)"
     },
     "brightData": {
       "pass": null,
