@@ -73,6 +73,8 @@ jobs:
             "commercial-pending-daily.yml|54|Commercial Pending Review"
             # BRO-4373: the dead-Mac detector. If IT silently stops, the next Mac outage is invisible again.
             "check-morning-digest-sent.yml|36|Check Morning Digest Sent"
+            # BRO-9308: the daily inbox reviewer; the owner wants its note every day, and the schedule is often dropped (re-dispatched after 26h).
+            "inbox-review.yml|36|Daily Inbox Review"
             # BRO-6764: the morning digest itself now sends from this Action (3 daily cron lines, all green when the gate skips).
             "morning-digest-action.yml|36|Morning Digest (Action)"
             # Sunday 06:00 UTC weekly offsite backup. CRITICAL, not digest-only: this is

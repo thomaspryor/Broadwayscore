@@ -41,6 +41,14 @@ on:
         required: false
         type: string
         default: '26'
+      redispatched:
+        # redispatch-after-hours: 26
+        # This repo's schedules are mostly dropped (the 13:10 cron never fired on Dec 15), so
+        # cron-redispatch.yml starts this when no run is on record for 26h. A redispatch is a live run.
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (runs live)'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: inbox-review
@@ -51,7 +59,7 @@ permissions:
 
 jobs:
   review:
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run') || vars.INBOX_REVIEW_ENABLED != 'false' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' && inputs.redispatched != 'true') || vars.INBOX_REVIEW_ENABLED != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -65,7 +73,7 @@ jobs:
 
       - name: Review the inbox
         env:
-          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
+          MODE: ${{ (inputs.redispatched == 'true' || github.event_name != 'workflow_dispatch') && 'live' || inputs.mode }}
           PUBKEY_B64: ${{ inputs.pubkey_b64 }}
           HOURS: ${{ inputs.hours || '26' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
