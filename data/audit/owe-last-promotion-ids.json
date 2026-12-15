@@ -1,6 +1,32 @@
 {
-  "generatedAt": "2026-12-14T05:45:59.971Z",
-  "promoted": [],
+  "generatedAt": "2026-12-15T12:07:17.917Z",
+  "promoted": [
+    {
+      "id": "heartwood-off-west-end-2027",
+      "source": "venue-page:southwark-playhouse",
+      "sourceUrl": "https://southwarkplayhouse.co.uk/"
+    },
+    {
+      "id": "mtfestuk-off-west-end-2026",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+    },
+    {
+      "id": "carmilla-off-west-end-2026",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+    },
+    {
+      "id": "who-the-f-are-you-off-west-end-2026",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+    },
+    {
+      "id": "mother-off-west-end-2026",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+    }
+  ],
   "rejected": [
     {
       "title": "Desire Under the Elms",
@@ -131,12 +157,12 @@
       "reason": "already in shows.json as uncle-vanya-off-west-end-2027 (same house, title words contained, overlapping run (\"Uncle Vanya\" vs \"Uncle Vanya Supporters' Night\"))"
     },
     {
-      "title": "Orlando",
+      "title": "Orlando: A Pornobiography",
       "venue": "New Diorama Theatre",
       "source": "venue-page:new-diorama-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as orlando-off-west-end-2026 (subtitle-variant-of: \"Orlando: A Pornobiography\")"
+      "reason": "already in shows.json as orlando-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Operation Mincemeat",
@@ -371,23 +397,7 @@
       "reason": "already in shows.json as the-radium-girls-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Feeling Afraid",
-      "venue": "The Other Palace",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": null,
-      "kind": "skip-retired",
-      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
-    },
-    {
-      "title": "A Homo Alone 2 Yikes We Did It Again",
-      "venue": "The Other Palace",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
-    },
-    {
-      "title": "Garry Starr Classic Penguins",
+      "title": "Garry Starr: Classic Penguins",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -395,7 +405,23 @@
       "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
     },
     {
-      "title": "An Evening With",
+      "title": "A Homo Alone 2: Yikes, We Did It Again!",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
+    },
+    {
+      "title": "Feeling Afraid As If Something Terrible is Going to Happen",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Main Theatre\"))"
+    },
+    {
+      "title": "An Evening With...",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -411,7 +437,7 @@
       "reason": "already in shows.json as first-notes-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "An Ode To The Casting Director",
+      "title": "An Ode to The Casting Director",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -419,15 +445,15 @@
       "reason": "already in shows.json as an-ode-to-the-casting-director-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "How To Get Sht Done",
+      "title": "The Little Frog Who Couldn't Jump Too Good",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as how-to-get-sht-done-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as the-little-frog-who-couldnt-jump-too-good-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Taken The Unofficial Musical",
+      "title": "Taken - The Unofficial Musical",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -435,12 +461,12 @@
       "reason": "already in shows.json as taken-the-unofficial-musical-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "In Pieces 2",
+      "title": "In Pieces",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as in-pieces-off-west-end-2027 (london-pool-title-variant-of: \"In Pieces\" (venue \"The Other Palace\" vs \"The Other Palace Main Auditorium\"))"
+      "reason": "already in shows.json as in-pieces-off-west-end-2027 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace Main Auditorium\"))"
     },
     {
       "title": "Chickadee",
@@ -451,12 +477,12 @@
       "reason": "already in shows.json as chickadee-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Clean Breaks Big Night Out 3",
+      "title": "Clean Break's Big Night Out",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as clean-breaks-big-night-out-3-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as clean-breaks-big-night-out-3-off-west-end-2026 (typo-distance=2-of: \"Clean Breaks Big Night Out 3\")"
     },
     {
       "title": "Ballad Lines",
@@ -475,36 +501,36 @@
       "reason": "already in shows.json as cranford-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "King Lear 2",
+      "title": "Infamous Anne",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as king-lear-2-off-west-end-2026 (jaccard=1.00)"
+      "reason": "already in shows.json as infamous-anne-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Richard Ii",
+      "title": "King Lear",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as king-lear-2-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Mortal Wounds at St Mary Magdalene Church",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mortal-wounds-off-west-end-2026 (same house, title words contained, undated catalog row (\"Mortal Wounds\" vs \"Mortal Wounds at St Mary Magdalene Church\"))"
+    },
+    {
+      "title": "Richard II",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as richard-ii-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "The Vortex",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as the-vortex-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Mortal Wounds",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as mortal-wounds-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Sapling",
@@ -515,12 +541,20 @@
       "reason": "already in shows.json as sapling-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Infamous Anne",
+      "title": "Solace of Pilgrims at St Mary Magdalene Church",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-03-14))"
+    },
+    {
+      "title": "The Vortex",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as infamous-anne-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as the-vortex-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "A Dickens of a Christmas",
@@ -985,14 +1019,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as jajas-african-hair-braiding-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Liza Pulman and Joe Stilgoe: Hooray for Holly",
-      "venue": "Lyric Hammersmith",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Not Now Bernard",
