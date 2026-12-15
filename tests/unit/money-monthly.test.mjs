@@ -116,13 +116,14 @@ test('catch-up window: a backfilled older recoupment does not ride in on firstAd
   assert.equal(L.isRecoupmentNews({ recouped: true, recoupedDate: '2026-08', firstAdded: '2026-09-02' }, w), true); // middle month
 });
 
-test('owner Dec 15: recouped rows are compact (no pill, capitalization + weekly cost + source on one line)', () => {
+test('owner Dec 15: recouped rows are compact (keep the RECOUPED tag; capitalization + weekly cost + source on one line)', () => {
   const commercial = { a: { recouped: true, recoupedDate: '2026-09', firstAdded: '2026-09-03', designation: 'Easy Winner', capitalization: 6.5e6, capitalizationSource: 'https://example.com/cap', recoupedSource: 'https://example.com/a' } };
   const shows = [{ slug: 'a', title: 'A Show', market: 'broadway', status: 'open', openingDate: '2026-07-01' }];
   const html = renderHtml(L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) }));
   assert.match(html, /Recouped Sep 2026, 2 months after opening/);
-  const recoupedPart = html.slice(html.indexOf('A Show'), html.indexOf('A Show') + 3000);
-  assert.doesNotMatch(recoupedPart, />Recouped</, 'no pill repeating the section heading');
+  // Owner (Dec 15, later): keep the unmissable green RECOUPED tag on each recouped row.
+  const recoupedPart = html.slice(html.indexOf('A Show'), html.indexOf('A Show') + 4000);
+  assert.match(recoupedPart, />Recouped</);
   assert.match(html, /<div><span style="white-space:nowrap">Capitalization <b[^>]*>\$6\.5M<\/b><\/span>&nbsp;· <span style="white-space:nowrap"><a [^>]*>Source<\/a><\/span><\/div>/);
   assert.doesNotMatch(html, /Broadway Scorecard · Profitability Scorecard/);
 });

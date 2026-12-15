@@ -229,7 +229,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const parts = [];
   if (s.recoupments.length) {
     parts.push(section(s.recoupments.length === 1 ? 'Recouped' : `Recouped: ${s.recoupments.length} shows`, `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">These shows have paid back everything their investors put in. From here, investors share in the profits.</div>`
-      + s.recoupments.map((r) => showRow(r, [`Recouped ${esc(monthShort(r.date))}${r.opened ? `, ${monthsBetween(r.opened, r.date)} after opening` : ''}`, ...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], '')).join('')));
+      + s.recoupments.map((r) => showRow(r, [`Recouped ${esc(monthShort(r.date))}${r.opened ? `, ${monthsBetween(r.opened, r.date)} after opening` : ''}`, ...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open))).join('')));
   }
   if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
