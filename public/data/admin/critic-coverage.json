@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T06:28:18.686Z",
+  "generatedAt": "2026-12-15T06:46:10.715Z",
   "current": {
-    "totalCritics": 186,
+    "totalCritics": 187,
     "totalGaps": 82,
     "gapsByBucket": {
       "A": 0,
@@ -15,29 +15,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-10-12",
-      "timestamp": "2026-10-12T19:14:29.665Z",
-      "totalCritics": 141,
-      "totalGaps": 105,
-      "gapsByBucket": {
-        "A": 3,
-        "B": 5,
-        "C": 96,
-        "D": 1,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 105
-      },
-      "perCritic": {
-        "Elysa Gardner": 85,
-        "Sara Holdren": 8,
-        "Helen Shaw": 5,
-        "Jackson McHenry": 4,
-        "Laura Collins Hughes": 3
-      }
-    },
     {
       "date": "2026-10-19",
       "timestamp": "2026-10-19T16:34:56.472Z",
@@ -291,6 +268,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-15",
+      "timestamp": "2026-12-15T06:28:11.143Z",
+      "totalCritics": 187,
+      "totalGaps": 82,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 79,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 82
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Sara Holdren": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -299,70 +298,70 @@
       "outlet": "new-york-sun",
       "tier": 2,
       "missingCount": 72,
-      "lastDate": "2026-12-09"
+      "lastDate": "2026-12-13"
     },
     {
       "name": "Helen Shaw",
       "outlet": "nytimes",
       "tier": 1,
       "missingCount": 4,
-      "lastDate": "2026-12-10"
+      "lastDate": "2026-12-14"
     },
     {
       "name": "Jackson McHenry",
       "outlet": "vulture",
       "tier": 1,
       "missingCount": 4,
-      "lastDate": "2026-11-18"
+      "lastDate": "2026-12-14"
     },
     {
       "name": "Sara Holdren",
       "outlet": "vulture",
       "tier": 1,
       "missingCount": 2,
-      "lastDate": "2026-12-11"
+      "lastDate": "2026-12-14"
     },
     {
       "name": "David Barbour",
       "outlet": "lighting-and-sound-america",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-09"
+      "lastDate": "2026-12-14"
     },
     {
       "name": "Jonathan Mandell",
       "outlet": "nyt-theater",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-10"
-    },
-    {
-      "name": "Chris Jones",
-      "outlet": "chicagotribune",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-06"
+      "lastDate": "2026-12-13"
     },
     {
       "name": "Charles Isherwood",
       "outlet": "wsj",
       "tier": 1,
       "missingCount": 0,
-      "lastDate": "2026-12-07"
+      "lastDate": "2026-12-14"
     },
     {
-      "name": "Jesse Green",
-      "outlet": "nytimes",
-      "tier": 1,
+      "name": "Chris Jones",
+      "outlet": "chicagotribune",
+      "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-10-27"
+      "lastDate": "2026-12-11"
+    },
+    {
+      "name": "Joe Dziemianowicz",
+      "outlet": "nydailynews",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-01"
     },
     {
       "name": "Matt Windman",
       "outlet": "amny",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-06"
+      "lastDate": "2026-12-14"
     }
   ]
 }
