@@ -22,6 +22,7 @@ export default function SeasonComparisonTable({ comparison }: { comparison: Seas
 
   return (
     <div className="card rounded-xl overflow-hidden" data-testid="season-comparison">
+      <p className="px-4 pt-3 pb-2 text-xs text-fg-muted sm:hidden" data-testid="season-so-far-swipe">Swipe the table sideways for the prior seasons average →</p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs sm:text-sm">
           <thead>
