@@ -133,3 +133,15 @@ test('held-out queue never re-asks a flag this settler placed', () => {
   const src = fs.readFileSync(require.resolve('../../scripts/lib/held-out-queue.js'), 'utf8');
   assert.match(src, /unnamed-show-settlement'\)\.liveSettlement/);
 });
+
+test('held-out queueCandidate returns null for a flag this settler placed (real function)', async () => {
+  const { queueCandidate } = require('../../scripts/lib/held-out-queue.js');
+  const d = base();
+  const r = await S.settleRecord(d, { show, filePath: '/tmp/x/a.json', explain: explainExclusion, voterCount: 2, prompt: () => 'p',
+    castVote: async () => [{ model: 'openai', verdict: 'other_production' }, { model: 'gemini', verdict: 'other_production' }], now: NOW });
+  const always = () => ({ strong: true });
+  const opts = { today: new Date(NOW), explain: () => 'wrongProduction', ownShowEvidence: always, minSignals: 0 };
+  assert.equal(queueCandidate(r.next, show, '/tmp/x/a.json', opts), null);
+  const unsettled = { ...r.next }; delete unsettled[S.STAMP];
+  assert.notEqual(queueCandidate(unsettled, show, '/tmp/x/a.json', opts), null, 'without the stamp the same record would be re-asked');
+});
