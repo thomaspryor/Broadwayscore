@@ -46,3 +46,21 @@ test('an undated show whose previews have not started stays out (the allowance n
   const undated = { ...springAwakening, id: 'undated', openingDate: null, previewsStartDate: '2026-12-16' };
   assert.equal(ow.selectWindowShows([undated], now).length, 0);
 });
+
+test('windowRunMode: first run of a 3h slot is full, later hourly re-dispatches are free (BRO-8190 cost bound)', () => {
+  assert.equal(ow.windowRunMode({ schedule: '47 * * * *' }), 'free', 'the hourly tick');
+  assert.equal(ow.windowRunMode({ schedule: '17 */3 * * *' }), 'full', 'the 3h tick');
+  assert.equal(ow.windowRunMode({ redispatched: true, otherRunsInSlot: 0 }), 'full', 'first run of the slot');
+  assert.equal(ow.windowRunMode({ redispatched: true, otherRunsInSlot: 2 }), 'free', 'slot already had a run');
+  assert.equal(ow.windowRunMode({ redispatched: true, otherRunsInSlot: null }), 'full', 'lookup failed: never skip the paid pass');
+  assert.equal(ow.windowRunMode({}), 'full', 'hand dispatch keeps its inputs');
+  assert.equal(ow.fullRunSlotStart(Date.parse('2026-12-10T16:15:00Z')), '2026-12-10T15:00:00.000Z');
+});
+
+test('the window workflow derives the poll mode from windowRunMode and gates collects on it', async () => {
+  const fs = await import('node:fs');
+  const y = fs.readFileSync(new URL('../../.github/workflows/outlet-listing-poller-window.yml', import.meta.url), 'utf8');
+  assert.match(y, /ow\.windowRunMode\(/);
+  assert.match(y, /echo "mode=\$\{MODE\}" >> "\$GITHUB_OUTPUT"/);
+  assert.match(y, /steps\.poll\.outputs\.mode != 'free' \|\| steps\.poll\.outputs\.new_stubs != '0'/);
+});

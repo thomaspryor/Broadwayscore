@@ -93,6 +93,8 @@ function windowAnchor(s) {
 // carried openingDate 2026-12-17 on 2026-12-14 while its press night was 12-13, so every window run that day
 // left it out of the match pool although they read TheaterMania's review (posted 15:00 UTC); a hand ingest
 // filed it at 16:19. The daily run already matches every previewing show, so this adds no new kind of match.
+// Known limit: titleOnlyAtOpening (outlet-listing-helpers.js) still refuses a title-only page dated >1 day before the
+// stored openingDate; widening it would let preview features confirm as reviews. Credit or venue matches work.
 const EARLY_PRESS_NIGHT_DAYS = 4;
 
 /** Shows whose openingDate is 0..N UTC days ago, N = windowDaysFor(category) unless maxDaysPast is
@@ -266,6 +268,23 @@ function windowRunOutlets({ windowShows, lateShows = [], allShows, allReviews, o
 }
 
 /** Paid-fetch budget shared by every paid call in a run. attempt() is true while budget remains. */
+// BRO-8190: the window workflow is a full run every 3h plus a free hourly tick, and GitHub drops most of both ticks,
+// so cron-redispatch replaces them hourly. A replacement is the tick it stands in for: the first run of a 3h UTC slot
+// is full (paid fetches, collect dispatch), any later re-dispatch in that slot is free (--max-paid 0, collects only
+// when it filed a stub). Without this every hourly replacement was a full paid run with up to 3 aggressive collects.
+const FULL_RUN_SLOT_HOURS = 3;
+/** 'free' or 'full' for a window run. otherRunsInSlot: runs of this workflow created earlier in the current 3h UTC
+ *  slot (null when the lookup failed: full, never miss the paid pass). Hand-dispatched runs keep their inputs (full). */
+function windowRunMode({ schedule = '', redispatched = false, otherRunsInSlot = null } = {}) {
+  if (/^\d+ \* \* \* \*$/.test(String(schedule || '').trim()) && !redispatched) return 'free';
+  if (redispatched && Number.isFinite(otherRunsInSlot) && otherRunsInSlot > 0) return 'free';
+  return 'full';
+}
+function fullRunSlotStart(now = Date.now()) {
+  const h = FULL_RUN_SLOT_HOURS * 60 * 60 * 1000;
+  return new Date(Math.floor(now / h) * h).toISOString();
+}
+
 function createPaidBudget(max = DEFAULT_MAX_PAID) {
   const b = { max, used: 0, refused: 0 };
   b.attempt = () => {
@@ -342,5 +361,5 @@ module.exports = {
   yieldClosedToRunningRelated,
   needsCollection, showsNeedingCollection, activeCollectShowIds,
   WINDOW_DAYS_PAST, WINDOW_DAYS_BY_CATEGORY, windowDaysFor, WINDOW_CATEGORIES, WINDOW_STRATEGIES, DEFAULT_MAX_PAID, WORST_CASE_USD_PER_PAID_CALL,
-  selectWindowShows, selectLateWindowShows, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, EARLY_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
+  selectWindowShows, selectLateWindowShows, windowRunMode, fullRunSlotStart, FULL_RUN_SLOT_HOURS, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, EARLY_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
 };

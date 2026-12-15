@@ -31,15 +31,19 @@ function scheduleIntervalHours(yaml) {
     if (hr === '*') return 1;
     const step = /^\*\/(\d+)$/.exec(hr);
     if (step) return Number(step[1]);
-    return 24;
+    if (/^\d+$/.test(hr)) return 24;
+    throw new Error(`unparsed cron hour field "${hr}": extend scheduleIntervalHours`);
   });
-  return hours.length ? Math.min(...hours) : Infinity;
+  if (!hours.length) throw new Error('no cron schedule found');
+  return Math.min(...hours);
 }
 
 test('scheduleIntervalHours reads the fastest cron', () => {
   assert.equal(scheduleIntervalHours("    - cron: '17 */3 * * *'\n    - cron: '47 * * * *'\n"), 1);
   assert.equal(scheduleIntervalHours("    - cron: '17 */3 * * *'\n"), 3);
   assert.equal(scheduleIntervalHours("    - cron: '0 11 * * *'\n"), 24);
+  assert.throws(() => scheduleIntervalHours("    - cron: '0 0,12 * * *'\n"), /unparsed/);
+  assert.throws(() => scheduleIntervalHours('no schedule here'), /no cron/);
 });
 
 const entries = rd.parseCriticalCronEntries(read('check-cron-health.yml'));

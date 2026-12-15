@@ -42,8 +42,9 @@ on:
         # redispatch-after-hours: 1  (BRO-8190: the hourly :47 tick below is almost always dropped by GitHub (2026-12-15:
         #   2 scheduled runs of 32 ticks), so at the old 2h band reads came ~2-2.5h apart and the 1h-redispatched sweep
         #   found TheaterMania's Fantasma and Imitation of Life reviews first (Imitation: posted 15:34 UTC between the
-        #   15:09 and 17:19 runs, sweep 16:28). 1h matches the sweep. A re-dispatched run is a full run: ~20 runs/day,
-        #   ~10 paid fetches each (~$0.015 worst case per run; Actions minutes free on this public repo).
+        #   15:09 and 17:19 runs, sweep 16:28). 1h matches the sweep. Only the first run of each 3h UTC slot is full
+        #   (max_paid 8 + reserved feeds, collect dispatch); later re-dispatches in the slot are free like the hourly
+        #   tick (windowRunMode in scripts/lib/outlet-opening-window.js), so paid spend stays ~8 full runs/day.
         #   Earlier, at 2h: BRO-7402: GitHub fired this 3h cron about every 6-10h (2026-11-17/18: 03:54,
         #   16:00, 00:57, 11:42). The Good Thief's Front Row Center review went up at 01:26 UTC and sat unread until
         #   the hourly audit-aggregator-gap sweep (re-dispatched at 1h) found it at 10:27, so it counted as a
@@ -118,7 +119,7 @@ jobs:
           SCRAPER_USE_SCRAPINGDOG: '1'
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
-          GITHUB_OUTPUT: ${{ env.GITHUB_OUTPUT }}
+          GH_TOKEN: ${{ github.token }}
           OPENING_WINDOW_DISABLED: ${{ vars.OPENING_WINDOW_DISABLED }}
           INPUT_MAX_PAID: ${{ github.event.inputs.max_paid }}
           INPUT_OUTLETS: ${{ github.event.inputs.outlets }}
@@ -140,7 +141,22 @@ jobs:
           # BRO-7574: every in-window outlet, not a fixed list. 1 Minute Critic's HOLE! review (2026-12-11 17:18 UTC)
           # sat between the 16:57 and 21:40 full runs while this tick read only nytimes,timeout-london; the sweep
           # found it at 20:28. At --max-paid 0 the run is free (window mode never uses SERP; paid fetches are refused).
-          if [ "${EVENT_SCHEDULE}" = "47 * * * *" ] && [ "${REDISPATCHED}" != "true" ]; then
+          # BRO-8190: an hourly re-dispatch stands in for the dropped tick. Only the first run of each 3h UTC slot is
+          # full; later re-dispatches in the slot are free like the hourly tick (windowRunMode). A failed lookup = full.
+          OTHER_RUNS=""
+          if [ "${REDISPATCHED}" = "true" ]; then
+            SLOT_START=$(node -e "console.log(require('./scripts/lib/outlet-opening-window').fullRunSlotStart())")
+            OTHER_RUNS=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/outlet-listing-poller-window.yml/runs?created=%3E%3D${SLOT_START}&per_page=20" \
+              --jq "[.workflow_runs[] | select(.id < ${GITHUB_RUN_ID})] | length" 2>/dev/null || echo "")
+            case "$OTHER_RUNS" in ''|*[!0-9]*) OTHER_RUNS="";; esac
+          fi
+          MODE=$(EVENT_SCHEDULE="$EVENT_SCHEDULE" REDISPATCHED="$REDISPATCHED" OTHER_RUNS="$OTHER_RUNS" node -e "
+            const ow = require('./scripts/lib/outlet-opening-window');
+            const n = process.env.OTHER_RUNS === '' ? null : Number(process.env.OTHER_RUNS);
+            console.log(ow.windowRunMode({ schedule: process.env.EVENT_SCHEDULE, redispatched: process.env.REDISPATCHED === 'true', otherRunsInSlot: n }));")
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "Run mode: ${MODE} (schedule='${EVENT_SCHEDULE}', redispatched=${REDISPATCHED:-false}, earlier runs this slot=${OTHER_RUNS:-n/a})"
+          if [ "${MODE}" = "free" ]; then
             ARGS="--opening-window --max-paid 0"
           fi
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
@@ -155,7 +171,8 @@ jobs:
 
       - name: Collect and score in-window shows that have uncollected stubs
         # BRO-8125: the hourly free-feed tick collects only when it created a stub (new_stubs > 0), so it adds no hourly aggressive collects.
-        if: success() && (github.event.schedule != '47 * * * *' || steps.poll.outputs.new_stubs != '0') && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
+        # BRO-8190: same for a free re-dispatch (steps.poll.outputs.mode, see windowRunMode).
+        if: success() && (steps.poll.outputs.mode != 'free' || steps.poll.outputs.new_stubs != '0') && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
