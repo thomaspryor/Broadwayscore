@@ -60066,7 +60066,7 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T02:12:41.763Z",
+      "lastSeen": "2026-12-15T02:13:07.609Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
@@ -60453,13 +60453,13 @@
       "title": "Test red on main: gitleaks-code-paths scanner-missing",
       "firstSeen": "2026-12-14T23:48:13.487Z",
       "incidentOpenedAt": "2026-12-14T23:48:13.487Z",
-      "lastSeen": "2026-12-15T01:05:00.866Z",
+      "lastSeen": "2026-12-15T02:13:07.633Z",
       "lastNotifiedAt": "2026-12-14T23:48:13.487Z",
       "lastSurfacedAt": "2026-12-14T23:48:13.487Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-9171-money-email": {
       "status": "open",
@@ -60529,7 +60529,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9347-email-link-redact": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-tsx red on land/bro-9347-email-link-redact",
       "firstSeen": "2026-12-15T00:01:06.142Z",
@@ -60539,7 +60539,8 @@
       "lastSurfacedAt": "2026-12-15T00:01:06.142Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-15T02:13:07.491Z"
     },
     "live-data-test:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms)": {
       "status": "open",
@@ -60572,11 +60573,11 @@
       "status": "open",
       "disposition": "digest",
       "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
-      "firstSeen": "2026-12-15T01:05:00.794Z",
-      "incidentOpenedAt": "2026-12-15T01:05:00.794Z",
-      "lastSeen": "2026-12-15T02:12:41.737Z",
-      "lastNotifiedAt": "2026-12-15T01:05:00.794Z",
-      "lastSurfacedAt": "2026-12-15T01:05:00.794Z",
+      "firstSeen": "2026-12-15T01:26:17.150Z",
+      "incidentOpenedAt": "2026-12-15T01:26:17.150Z",
+      "lastSeen": "2026-12-15T02:13:07.586Z",
+      "lastNotifiedAt": "2026-12-15T01:26:17.150Z",
+      "lastSurfacedAt": "2026-12-15T01:26:17.150Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
