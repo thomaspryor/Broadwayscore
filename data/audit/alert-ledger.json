@@ -60923,7 +60923,7 @@
       "resolvedAt": "2026-12-15T17:37:08.318Z"
     },
     "test-yml:red:Unit Tests:eafc9921": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) — \"on-screen copy in src/app, src/components, src/config and src/lib follows the voice rules\"",
       "firstSeen": "2026-12-15T17:59:59.521Z",
@@ -60938,7 +60938,9 @@
       "absentRunIds": [
         "49619250523",
         "49623613730"
-      ]
+      ],
+      "resolvedAt": "2026-12-15T19:56:13.293Z",
+      "resolveReason": "job-green"
     },
     "opening-night-fulltext-mentions-show:one-day-the-musical-west-end-2026": {
       "status": "open",
@@ -61009,7 +61011,7 @@
       "linearIdentifier": null
     },
     "test-yml:red:Unit Tests:70ca373e": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) — \"foo returns the contracted value\"",
       "firstSeen": "2026-12-15T19:06:55.711Z",
@@ -61026,7 +61028,9 @@
         "runId": "49619250523",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49619250523"
       },
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-15T19:56:13.354Z",
+      "resolveReason": "job-green"
     },
     "land:land/bro-9415-claude-tips-review": {
       "status": "resolved",
