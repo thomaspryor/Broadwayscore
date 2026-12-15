@@ -359,8 +359,8 @@ const ShowListCard = memo(function ShowListCard({
             {isCompact ? (
               // Compact audience badge
               <div
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-bold text-xl sm:text-2xl"
-                style={{ backgroundColor: audienceGrade.color, color: audienceGrade.textColor }}
+                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-bold text-xl sm:text-2xl${audienceGrade.grade === 'A+' ? ' audience-top-grade' : ''}`}
+                style={audienceGrade.grade === 'A+' ? undefined : { backgroundColor: audienceGrade.color, color: audienceGrade.textColor }}
                 title={audienceGrade.tooltip}
               >
                 {audienceGrade.grade}
