@@ -1430,6 +1430,7 @@ for (const s of showsData.shows) {
 }
 // BRO-8229: allowCrossMarket/allowEarlyDate must never un-flag a strict class-A leak.
 const isClassAContaminated = require('./lib/cross-market-contamination').makeClassAVeto(showsData.shows, parseDate);
+const { shouldFlagClassALeak, CLASS_A_FLAG_REASON } = require('./lib/cross-market-contamination');
 
 // priorRuns as every pre-window guard call in this file must see them
 // (BRO-5333): an inheritReviews:false run that has its own sibling entry no
@@ -2021,6 +2022,7 @@ const crossShowFingerprints = new Map();
   let republishedEarlierYearFlagged = 0;
   let otherProductionUrlFlagged = 0;
   let wrongCityHubFlagged = 0;
+  let classASiblingRunFlagged = 0;
   let wrongCityHubReleased = 0;
   let flagOutranksClearHealed = 0;
   let datelessRevivalAutoCleared = 0;
@@ -2346,6 +2348,29 @@ const crossShowFingerprints = new Map();
             continue;
           }
         }
+        // BRO-8229 (flag side): a strict class-A leak (dated next to a same-title sibling
+        // run's opening, >180d from this one's) is that sibling's review. No date guard
+        // sees it when this show's own window is open-ended or wrong, so it stayed live
+        // until a human moved it while the zero-tolerance audit gate sat red (5 of 9
+        // incidents, Nov-Dec 2026). Runs before the refetch/reroute/allowEarlyDate skips
+        // below on purpose: none of them approves showing another run's review.
+        {
+          const ca = isClassAContaminated.classify(d, showRecord);
+          // isIncludableForRebuild last (costly, and only reached for class-A files): an already
+          // excluded file is shown to no one, same rule as the audit's class-A count.
+          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d) })
+              && isIncludableForRebuild(d, showRecord, fp)) {
+            const note = `Class-A sibling-run guard: review ${d.publishDate} is ${Math.round(ca.thisDiff)}d from this production's opening but ${Math.round(ca.sibDiff)}d from ${ca.sibId}'s — that run's review`;
+            console.log(`  [CLASS-A-SIBLING-RUN] ${sid}/${f}: ${note}`);
+            d.wrongProduction = true;
+            invalidateWrongProductionAutoClear(d);
+            d.wrongProductionReason = CLASS_A_FLAG_REASON;
+            d.wrongProductionNote = note;
+            if (ca.sibId) d.wrongProductionSiblingId = ca.sibId;
+            if (safeWriteReview(fp, d)?.wrote !== false) classASiblingRunFlagged++;
+            continue;
+          }
+        }
         if (shouldWithholdStaleExclusionFlag(d)) {
           // The withhold exists because publishDate may describe the OLD article.
           // The url's own signals do not read publishDate, and a url-swapped file
@@ -2511,6 +2536,9 @@ const crossShowFingerprints = new Map();
   }
   if (flagOutranksClearHealed > 0) {
     console.log(`Flag-outranks-clear: retracted a script clear on ${flagOutranksClearHealed} reviews a later plan flagged\n`);
+  }
+  if (classASiblingRunFlagged > 0) {
+    console.log(`Class-A sibling-run guard: flagged ${classASiblingRunFlagged} (review dated with a same-title sibling run, BRO-8229)\n`);
   }
   if (wrongCityHubFlagged > 0 || wrongCityHubReleased > 0) {
     console.log(`Wrong-city hub guard: flagged ${wrongCityHubFlagged}, released ${wrongCityHubReleased} (BWW hub outside the show's region)\n`);

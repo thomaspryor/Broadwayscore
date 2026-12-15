@@ -123,17 +123,91 @@ function classAApplies(show) {
  */
 function makeClassAVeto(shows, parseDate) {
   let siblings = null;
-  return function isClassAContaminated(data, show) {
-    if (!data || !show || data._auditAllowCrossMarket || !data.publishDate || !classAApplies(show)) return false;
-    if (!siblings) siblings = buildSiblingOpeningsMap(shows, parseDate);
+  let siblingIds = null;
+  // Full verdict, with the sibling id the review clusters with (BRO-8229 flag
+  // path names it in wrongProductionNote). Same inputs, same opt-outs as the
+  // boolean veto below, so the flagger and the clear-veto can never disagree.
+  function classify(data, show) {
+    const none = { isClassA: false, sibId: null, thisDiff: null, sibDiff: null };
+    if (!data || !show || data._auditAllowCrossMarket || !data.publishDate || !classAApplies(show)) return none;
+    if (!siblings) {
+      siblings = buildSiblingOpeningsMap(shows, parseDate);
+      siblingIds = buildSiblingIdsMap(shows, parseDate);
+    }
     const openings = siblings.get(show.id);
-    if (!openings || !openings.length) return false;
-    return classifyClassAContamination(parseDate(data.publishDate), parseDate(show.openingDate), openings).isClassA;
-  };
+    if (!openings || !openings.length) return none;
+    const v = classifyClassAContamination(parseDate(data.publishDate), parseDate(show.openingDate), openings);
+    const ids = siblingIds.get(show.id) || [];
+    return { isClassA: v.isClassA, sibId: v.sibIndex >= 0 ? (ids[v.sibIndex] || null) : null, thisDiff: v.thisDiff, sibDiff: v.sibDiff };
+  }
+  function isClassAContaminated(data, show) {
+    return classify(data, show).isClassA;
+  }
+  isClassAContaminated.classify = classify;
+  return isClassAContaminated;
 }
+
+/**
+ * Map<showId, siblingId[]> aligned index-for-index with buildSiblingOpeningsMap
+ * (same grouping, same skip of siblings with no parseable opening), so a
+ * classifyClassAContamination sibIndex maps back to a show id.
+ */
+function buildSiblingIdsMap(shows, parseDate) {
+  const byTitle = new Map();
+  for (const s of shows) {
+    if (!s || !s.id) continue;
+    const t = normalizeShowTitle(s.title);
+    if (!t) continue;
+    if (!byTitle.has(t)) byTitle.set(t, []);
+    byTitle.get(t).push(s);
+  }
+  const out = new Map();
+  for (const s of shows) {
+    if (!s || !s.id) continue;
+    const t = normalizeShowTitle(s.title);
+    const group = (t && byTitle.get(t)) || [];
+    const ids = [];
+    for (const sib of group) {
+      if (sib.id === s.id) continue;
+      if (Number.isFinite(toEpoch(parseDate(sib.openingDate)))) ids.push(sib.id);
+    }
+    out.set(s.id, ids);
+  }
+  return out;
+}
+
+/**
+ * BRO-8229 (flag side). Should the rebuild stamp wrongProduction on this file
+ * because it is a strict class-A leak (dated next to a same-title sibling run,
+ * far from its own)? The clear side was closed by the veto above; this closes
+ * the other half: a NEW or newly-dated file that no date guard catches (the
+ * show's own window is open-ended or wrong, e.g. a 2023 regional run whose
+ * closingDate was copied from the 2026 run) used to stay live until a human
+ * moved it, and the zero-tolerance audit gate stayed red the whole time.
+ *
+ * allowCrossMarket / allowEarlyDate are deliberately NOT exemptions (same
+ * reasoning as the veto: a reroute/early-date rescue never approved showing a
+ * sibling run's review). Human verdicts and opening-night lane holds are.
+ * `_auditAllowCrossMarket` is handled inside classify().
+ *
+ * @param {object} data review file
+ * @param {{classA:boolean, laneHeld?:boolean, humanCleared?:boolean}} ctx
+ */
+function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = false } = {}) {
+  if (!data || !classA) return false;
+  if (data.wrongProduction === true || data.wrongShow === true) return false;
+  if (laneHeld || humanCleared) return false;
+  if (data.wrongProductionManualClear === true || data.wrongProductionOverride === true) return false;
+  return true;
+}
+
+const CLASS_A_FLAG_REASON = 'class-a-sibling-run';
 
 module.exports = {
   makeClassAVeto,
+  shouldFlagClassALeak,
+  CLASS_A_FLAG_REASON,
+  buildSiblingIdsMap,
   classAApplies,
   classifyClassAContamination,
   normalizeShowTitle,

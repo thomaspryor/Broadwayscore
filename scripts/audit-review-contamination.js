@@ -106,7 +106,7 @@ const {
   normalizeShowTitle: normalizeTitle,
 } = require('./lib/cross-market-contamination');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
-const { countStrictHits, shouldBlockContaminationGate, isAlreadyExcludedFromScoring, isClassGExempt } = require('./lib/contamination-gate');
+const { countStrictHits, shouldBlockContaminationGate, isAlreadyExcludedFromScoring, isClassGExempt, isClassAPossiblyLive, countLiveCrossMarketLeaks } = require('./lib/contamination-gate');
 const { buildLiveScoredIndex, isGenuineDoubleCount } = require('./lib/c2-live-scored-check');
 const { buildWpLiveIndex, isLiveScored } = require('./lib/wp-live-scored-check');
 const { olderProductionLiveReason } = require('./lib/older-production-live-guard');
@@ -170,7 +170,7 @@ if (shouldRunClass('C2')) {
 // reviews.json is unreadable the index stays null and B falls back to the old
 // static-field behaviour (warned, never silently suppressed).
 let wpLiveIndex = null;
-if (shouldRunClass('B')) {
+if (shouldRunClass('B') || shouldRunClass('A')) { // A: BRO-8229 liveness for the --gate count
   try {
     const reviewsData = require(REVIEWS_JSON_PATH);
     const reviews = reviewsData && reviewsData.reviews ? Object.values(reviewsData.reviews) : null;
@@ -471,6 +471,11 @@ for (const showId of showDirs) {
           hits.A_cross_market.push({
             showId, file: f, thisMarket: show.market, sibId: best.id, sibMarket: best.market,
             pubDate: d.publishDate, thisDiff: Math.round(v.thisDiff), sibDiff: Math.round(v.sibDiff),
+            // BRO-8229: false = not in reviews.json yet; the next rebuild's class-A
+            // sibling-run guard flags it before it is shown. --gate skips these.
+            live: isClassAPossiblyLive(wpLiveIndex,
+              { showId, outletId: d.outletId || d.outlet, url: d.url, criticName: d.criticName },
+              { normalizeOutlet, normalizeUrl, normalizeCritic }),
           });
         }
       }
@@ -782,7 +787,11 @@ if (GATE) {
     process.exit(1);
   }
 
-  const crossMarketLeaks = hits.A_cross_market.length;
+  const crossMarketLeaks = countLiveCrossMarketLeaks(hits.A_cross_market);
+  const pendingClassA = hits.A_cross_market.length - crossMarketLeaks;
+  if (pendingClassA > 0) {
+    console.log(`\nℹ️  GATE: ${pendingClassA} class-A file(s) not in reviews.json yet — the next rebuild's class-A sibling-run guard flags them before they are shown (BRO-8229). Not counted.`);
+  }
   if (shouldBlockContaminationGate({ crossMarketLeaks, strictHits, floor: GATE_FLOOR })) {
     console.error(`\n❌ GATE: ${crossMarketLeaks} cross-market leak(s) (class A, zero-tolerance) + ${strictHits} strict hit(s) vs floor ${GATE_FLOOR}. Failing.`);
     process.exit(1);
