@@ -1,13 +1,12 @@
 {
-  "processed": [
-    "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json"
+  "processed": [],
+  "failed": [
+    "wild-rose-off-broadway-2026/talkinbroadway--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
@@ -17,7 +16,19 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-15T21:17:01.742Z",
-  "lastProcessed": "saigon-off-broadway-2026/lighting-and-sound-america--unknown.json",
-  "log": []
+  "startTime": "2026-12-15T21:16:20.118Z",
+  "lastProcessed": "wild-rose-off-broadway-2026/talkinbroadway--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-15T21:17:34.956Z",
+      "event": "bb-session",
+      "session": "ee8f1110",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
+    },
+    {
+      "t": "2026-12-15T21:17:35.471Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ]
 }
