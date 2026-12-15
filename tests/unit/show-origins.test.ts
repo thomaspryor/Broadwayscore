@@ -144,3 +144,21 @@ test('one-off concerts and different shows that share a title', () => {
   );
   assert.deepEqual(f.showList.map((s) => s.slug), ['run']);
 });
+
+// BRO-9404 (Tom): a show still running has neither recouped nor failed, so it
+// stays out of the recoup rates until it recoups or closes.
+test('recoup rates leave out shows still running that have not recouped', () => {
+  const shows = [
+    show({ id: 'won', openingDate: '2015-10-01', commercial: { designation: 'Windfall', recouped: true } }),
+    show({ id: 'lost', openingDate: '2015-10-02' }),
+    show({ id: 'running', openingDate: '2015-10-03', status: 'open' }),
+    show({ id: 'runwon', openingDate: '2015-10-04', status: 'open', commercial: { designation: 'Easy Winner', recouped: true } }),
+  ];
+  const origins = { won: rec(), lost: rec(), running: rec(), runwon: rec() };
+  const f = buildOriginFindings(shows, origins, '2026-10-20');
+  const direct = f.routeRecoup.find((r) => r.id === 'direct')!.all;
+  assert.deepEqual([direct.recouped, direct.total], [2, 3]);
+  const invented = f.sourceRecoup.find((r) => r.id === 'invented')!.all;
+  assert.deepEqual([invented.recouped, invented.total], [2, 3]);
+  assert.equal(f.newProductions, 4); // the mix still counts the running show
+});
