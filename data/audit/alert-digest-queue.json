@@ -1618,5 +1618,24 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-15T08:40:29.968Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Commercial Weekly Orchestrator",
+    "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
+    "description": "Commercial Weekly Orchestrator: Latest run failed (last success 148h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49501912155",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49501912155)"
+      }
+    ],
+    "queuedAt": "2026-12-15T08:55:41.460Z"
   }
 ]

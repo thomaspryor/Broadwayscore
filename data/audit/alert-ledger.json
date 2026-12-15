@@ -21002,10 +21002,10 @@
       "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
       "firstSeen": "2026-10-18T15:12:15.173Z",
       "incidentOpenedAt": "2026-12-14T03:02:23.827Z",
-      "lastSeen": "2026-12-14T03:02:23.827Z",
-      "lastNotifiedAt": "2026-12-14T03:02:23.827Z",
-      "lastSurfacedAt": "2026-12-14T03:02:23.827Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-15T08:55:41.459Z",
+      "lastNotifiedAt": "2026-12-15T08:55:41.459Z",
+      "lastSurfacedAt": "2026-12-15T08:55:41.459Z",
+      "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null
     },
@@ -58297,7 +58297,7 @@
       "resolveReason": "audit-tour-pages: no longer reported"
     },
     "cron-health-failed:Rebuild Reviews": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Rebuild Reviews",
       "firstSeen": "2026-12-10T02:05:29.270Z",
@@ -58307,7 +58307,9 @@
       "lastSurfacedAt": "2026-12-11T05:12:04.356Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-15T08:55:41.493Z",
+      "resolveReason": "latest run no longer failing"
     },
     "arm-yield:workflow:poll-loureviews": {
       "status": "resolved",
