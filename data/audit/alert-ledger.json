@@ -60066,13 +60066,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-14T15:07:15.818Z",
       "incidentOpenedAt": "2026-12-14T15:07:15.818Z",
-      "lastSeen": "2026-12-15T02:56:31.760Z",
+      "lastSeen": "2026-12-15T03:04:27.912Z",
       "lastNotifiedAt": "2026-12-14T15:07:15.818Z",
       "lastSurfacedAt": "2026-12-14T15:07:15.818Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 29
+      "silentRefires": 30
     },
     "land:land/bro-9300-og-local-read": {
       "status": "resolved",
@@ -60462,7 +60462,7 @@
       "silentRefires": 4
     },
     "land:land/bro-9171-money-email": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: merged-tree-tests red on land/bro-9171-money-email",
       "firstSeen": "2026-12-14T23:30:50.377Z",
@@ -60473,7 +60473,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-15T03:04:27.744Z"
     },
     "land:land/bro-9353-deploy-freshness": {
       "status": "resolved",
@@ -60578,13 +60579,13 @@
       "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
       "firstSeen": "2026-12-15T01:05:00.794Z",
       "incidentOpenedAt": "2026-12-15T01:05:00.794Z",
-      "lastSeen": "2026-12-15T02:56:31.723Z",
+      "lastSeen": "2026-12-15T03:04:27.878Z",
       "lastNotifiedAt": "2026-12-15T01:05:00.794Z",
       "lastSurfacedAt": "2026-12-15T01:05:00.794Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-lane-arm-refused:wild-rose-off-broadway-2026:2026-12-14": {
       "status": "open",
@@ -60605,12 +60606,13 @@
       "title": "Test red on main: every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]",
       "firstSeen": "2026-12-15T02:56:31.790Z",
       "incidentOpenedAt": "2026-12-15T02:56:31.790Z",
-      "lastSeen": "2026-12-15T02:56:31.790Z",
+      "lastSeen": "2026-12-15T03:04:27.942Z",
       "lastNotifiedAt": "2026-12-15T02:56:31.790Z",
       "lastSurfacedAt": "2026-12-15T02:56:31.790Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     }
   }
 }
