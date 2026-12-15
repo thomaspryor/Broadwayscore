@@ -239,5 +239,47 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-15T22:14:03.700Z"
+  },
+  {
+    "conditionKey": "corpus-drift:orphan-production-clusters",
+    "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+    "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 508; clusters: 378; clusters >=3: 25 (96 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  jacobmarleyschristmascarol|broadway count=3 baseline=none hosts=jacob-marleys-christmas-carol-regional-2025",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T22:56:15.433Z"
+  },
+  {
+    "conditionKey": "corpus-drift:critic-outlets",
+    "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff) (still open — BRO-4515)",
+    "description": "Still firing after 80 notifications since it was filed. Tracked at BRO-4515.\n\ncheck-corpus-drift.js audit \"critic-outlets\" (node scripts/audit-critic-outlets.js --strict) has been drifting. Latest output:\n\n  Chris Omaweng at london-theatre (1% share) for romeo-and-juliet-west-end-2026\n  Mark Fisher at the-scotsman (3% share) for escaped-alone-tron-regional-2024\n  Mark Fisher at the-scotsman (3% share) for stand-and-deliver-the-lee-jeans-sit-in-tron-regional-2026\n  Adrienne Onofri at broadwayworld (4% share) for avenue-q-2003\n  Adrienne Onofri at broadwayworld (4% share) for big-river-2003\n  Angela Allyn at third-coast-review (1% share) for the-notebooks-of-leonardo-da-vinci-regional-2022\n  Lyndsey Winship at dance-magazine (6% share) for company-2021\n  Bridget Galton at islington-gazette (7% share) for lear-off-west-end-2026\n  Bridget Galton at islington-gazette (7% share) for paddington-the-musical-west-end-2025\n  Bridget Galton at islington-gazette (7% share) for when-we-have-sufficiently-tortured-each-other-west-end-2019\n  Lucinda Everett at guardian (10% share) for a-mirrored-monet-off-west-end-2026\n  Lucinda Everett at guardian (10% share) for stage-kiss-off-west-end-2026\n  Kyle A. Thomas at talkinbroadway (6% share) for the-unseen-regional-2025\n  Allison Considine at off-off-online (2% share) for the-smuggler-off-broadway-2023\n  John Groves at bestoftheatre (3% share) for what-the-animals-say-off-west-end-2026\n  John Cutler at bestoftheatre (3% share) for an-oak-tree-off-west-end-2026\n  Dan English at thereviewshub (9% share) for beautiful-little-fool-off-west-end-2026\n  Dan English at thereviewshub (9% share) for consumed-off-west-end-2026\n  Dan English at thereviewshub (9% share) for paranormal-activity-west-end-2025\n  Dan English at thereviewshub (9% share) for the-gathered-leaves-off-west-end-2025\n  Dan English at thereviewshub (9% share) for the-rat-trap-off-west-end-2026\n  Dan English at thereviewshub (9% share) for welcome-to-pemfort-off-west-end-2026\n  Kate Wyver at timeout-london (2% share) for expendable-west-end-2024\n  Kenji Fujishima at frombroadway (1% share) for aftermath-art-new-york-off-broadway-2026\n  George Grella at financialtimes (7% share) for aida-off-broadway-2024\n  Jacob Davis at chicago-critic (9% share) for airline-highway-2015\n  Margret Echeverria at nytg (5% share) for amy-and-the-orphans-off-broadway-2018\n  Anita W. Harris at long-beach-post (8% share) for the-laugh-track-regional-2026\n  Francisco Salazar at newsbreak (6% share) for tosca-off-broadway-2026\n  Rachel Agyekum at london-theatre (7% share) for the-legends-of-them-west-end-2024\n  Mark Meszoros at san-diego-union-tribune (7% share) for some-like-it-hot-tour-2024\n  Tim Leininger at onstage-blog (6% share) for king-kong-2018\n  Julie Carpenter at sunday-express (4% share) for the-book-of-mormon-west-end-2024\n  Mert Dilek at thestage (8% share) for les-miserables-west-end-2021\n  Peter Filichia at theatermania (4% share) for wicked-2003\n  Seth Wilson at talkinbroadway (8% share) for things-with-friends-regional-2025\n  Brian Scott at theater-life (9% share) for snow-in-midsummer-off-broadway-2022\n\nInvestigate the attribution, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-critic-outlets.js --update-baseline",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-4515",
+    "fields": [],
+    "queuedAt": "2026-12-15T22:56:15.825Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-15.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T22:56:15.919Z"
   }
 ]
