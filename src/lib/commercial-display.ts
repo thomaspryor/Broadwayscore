@@ -28,6 +28,7 @@ import {
 import { hasNoInvestorsToRepay, isLossDesignation, likelyOutcomeDesignation, ownReturnedEstimatePct, RECOUPED_DESIGNATIONS } from '../../scripts/lib/commercial-designations';
 import { publicSourceText, isEstimatedCapitalization, isMaximumCapitalization, saysRecoupmentUnannounced } from '../../scripts/lib/public-source-text';
 import { conversionOf } from '../../scripts/lib/commercial-conversion';
+import { rangeOf, costRangeText } from '../../scripts/lib/cost-range';
 import { capitalizationRangeText } from './cap-range';
 import { recoupReportedAfterClosing } from '../../scripts/lib/recoup-reported-after-closing';
 
@@ -478,7 +479,10 @@ export function toPublicShowCommercial(commercial: ShowCommercial): ShowCommerci
     capitalizationSource: publicSourceText(commercial.capitalizationSource),
     ...(commercial.capitalizationBasis ? { capitalizationBasis: commercial.capitalizationBasis } : {}),
     weeklyRunningCost: commercial.weeklyRunningCost,
-    weeklyRunningCostSource: publicSourceText(commercial.weeklyRunningCostSource),
+    // A private-source range carries no source text to the browser (the label names it generically).
+    weeklyRunningCostSource: rangeOf(commercial) ? null : publicSourceText(commercial.weeklyRunningCostSource),
+    // BRO-9171: only the public bounds of a private-source cost (no figure exists to pass).
+    ...(rangeOf(commercial) ? { weeklyRunningCostRange: rangeOf(commercial) } : {}),
     ...(commercial.weeklyRunningCostBasis ? { weeklyRunningCostBasis: commercial.weeklyRunningCostBasis } : {}),
     costMethodology: commercial.costMethodology,
     isEstimate: commercial.isEstimate,
@@ -592,6 +596,17 @@ function isEstimatedCostBasis(
   return !publicSourceText(commercial.weeklyRunningCostSource);
 }
 
+/**
+ * BRO-9171: the weekly cost as the site prints it when it comes from a private
+ * industry source: its stored range ("$700K–$770K"); such a record has no
+ * figure. Null for every other record (print it the usual way).
+ */
+export function weeklyCostRangeText(
+  commercial: Pick<ShowCommercial, 'weeklyRunningCostRange'>
+): string | null {
+  return costRangeText(rangeOf(commercial));
+}
+
 /** True when the weekly running cost should carry the "~" estimate marker. */
 export function isEstimatedRunningCost(
   commercial: Pick<ShowCommercial, 'costMethodology' | 'isEstimate' | 'weeklyRunningCostSource'>
@@ -606,8 +621,9 @@ export function isEstimatedRunningCost(
  * publishable source text.
  */
 export function getWeeklyCostSourceLabel(
-  commercial: Pick<ShowCommercial, 'costMethodology' | 'weeklyRunningCostSource'>
+  commercial: Pick<ShowCommercial, 'costMethodology' | 'weeklyRunningCostSource'> & Partial<Pick<ShowCommercial, 'weeklyRunningCostRange'>>
 ): string {
+  if (rangeOf(commercial)) return 'Industry source (shown as a range)';
   if (isEstimatedCostBasis(commercial)) return 'Estimate';
   return publicSourceText(commercial.weeklyRunningCostSource) as string;
 }

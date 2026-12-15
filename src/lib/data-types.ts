@@ -525,6 +525,8 @@ export interface ShowCommercial {
   estimatedRecoupmentSource?: string | null;
   estimatedRecoupmentDate?: string | null;
   weeklyRunningCostSource?: string | null;
+  /** BRO-9171: a cost from a private industry source, stored only as its ±5% range (multiples of $10K) with weeklyRunningCost null; shown, never computed with (scripts/lib/cost-range.js). */
+  weeklyRunningCostRange?: { low: number; high: number } | null;
   /** What the cited weekly cost is: fixed running costs, a breakeven gross, or an all-in operating expense (BRO-5093). */
   weeklyRunningCostBasis?: 'running' | 'breakeven' | 'all-in';
   /** Where the displayed break-even comes from, one sentence (BRO-7254, scripts/lib/break-even-provenance.js; derived by the write guard). Server-side only. */
@@ -753,6 +755,8 @@ export interface CommercialShowRow {
   healthTier?: import('@/lib/commercial-metrics').HealthTierResult | null;
   /** isEstimatedRunningCost(): prints "~". */
   weeklyCostIsEstimate: boolean;
+  /** BRO-9171: "$700K–$770K" when the cost may only be shown as a range, else null. */
+  weeklyCostRangeText: string | null;
   /** weeklyRunningCostBasis: breakeven and all-in figures get a caption (BRO-5109). */
   weeklyCostBasis: 'running' | 'breakeven' | 'all-in' | null;
   /** getNonprofitProducer(): nonprofit company behind the production, else null. */

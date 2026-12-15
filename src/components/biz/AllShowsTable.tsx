@@ -416,11 +416,11 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     )}
                   </td>
                   <td className="py-3 px-4 hidden lg:table-cell">
-                    {show.weeklyCost == null ? (
+                    {show.weeklyCost == null && !show.weeklyCostRangeText ? (
                       <span className="text-fg-muted">—</span>
                     ) : (
                       <>
-                        {`${show.weeklyCostIsEstimate ? '~' : ''}${formatCurrency(show.weeklyCost)}`}
+                        {show.weeklyCostRangeText ?? `${show.weeklyCostIsEstimate ? '~' : ''}${formatCurrency(show.weeklyCost as number)}`}
                         {show.weeklyCostBasis && show.weeklyCostBasis !== 'running' && (
                           <span className="block text-[10px] text-fg-muted">{weeklyCostLabel(show.weeklyCostBasis)}</span>
                         )}

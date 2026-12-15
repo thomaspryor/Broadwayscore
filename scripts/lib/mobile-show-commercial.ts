@@ -38,6 +38,7 @@ import {
   sourceTextSegments,
   sourceTextLink,
   isEstimatedRunningCost,
+  weeklyCostRangeText,
   isEstimatedCapitalization,
   isMaximumCapitalization,
   getWeeklyCostSourceLabel,
@@ -164,7 +165,8 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   const attribution = displayMode === 'announced' ? getRecoupmentAttribution(commercial, closingDate) : null;
   const attributionLink = attribution?.sourceText ? sourceTextLink(attribution.sourceText, attribution.sourceUrl) : null;
   const capSourceText = publicSourceText(commercial.capitalizationSource);
-  const weeklyCostSourceText = commercial.weeklyRunningCost ? getWeeklyCostSourceLabel(commercial) : null;
+  const weeklyCostRange = weeklyCostRangeText(commercial);
+  const weeklyCostSourceText = commercial.weeklyRunningCost || weeklyCostRange ? getWeeklyCostSourceLabel(commercial) : null;
   const notesText = publicNotesText(commercial);
   const hasDetails = !!(notesText || capSourceText || weeklyCostSourceText);
   const showTrend = !!trend && trend !== 'unknown' && running && commercial.designation === 'TBD' && !commercial.recouped;
@@ -249,7 +251,9 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
       : formatCapitalization(commercial.capitalization, isEstimatedCapitalization(commercial), isMaximumCapitalization(commercial)),
     l: 'Capitalization',
   });
-  if (commercial.weeklyRunningCost) {
+  if (weeklyCostRange) {
+    tiles.push({ v: weeklyCostRange, l: weeklyCostLabel(commercial.weeklyRunningCostBasis) });
+  } else if (commercial.weeklyRunningCost) {
     const v = formatCurrency(commercial.weeklyRunningCost);
     tiles.push({ v: isEstimatedRunningCost(commercial) ? `~${v}` : v, l: weeklyCostLabel(commercial.weeklyRunningCostBasis) });
   }

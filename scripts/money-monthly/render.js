@@ -5,6 +5,7 @@
 const { TOKENS, esc, sitePill, posterImg } = require('../lib/email-components');
 const { applyUtm } = require('../lib/email-utm');
 const { usd, fmtDay } = require('./lib');
+const { costRangeText } = require('../lib/cost-range');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 
 const SITE = 'https://broadwayscorecard.com';
@@ -120,7 +121,8 @@ const estimateText = (n) => (n < 0 ? 'below zero' : `${n}% of capitalization`);
 function figureRow(f) {
   const bits = [];
   if (f.cap) bits.push(`Capitalization ${capText(f.cap)}${f.cap.was != null ? ` (was ${capText({ value: f.cap.was, upTo: f.cap.wasUpTo })})` : ''}`);
-  if (f.nut) bits.push(`Weekly cost about ${esc(usd(f.nut.value))}${f.nut.was != null ? ` (was ${esc(usd(f.nut.was))})` : ''}`);
+  // BRO-9171: a private-source cost reads only as its range, and never next to an exact "was".
+  if (f.nut) bits.push(f.nut.range ? `Weekly cost ${esc(costRangeText(f.nut.range))}` : `Weekly cost about ${esc(usd(f.nut.value))}${f.nut.was != null ? ` (was ${esc(usd(f.nut.was))})` : ''}`);
   const extra = f.outlets.length ? `<div style="color:${T.textDim};font-size:12px;margin-top:3px">Source: ${f.outlets.map(esc).join(', ')}</div>` : '';
   return showRow(f, bits, rangeCell(f.site, 'est. paid back'), extra);
 }
@@ -164,4 +166,4 @@ ${parts.join('\n')}
   return applyUtm(html, { source: 'money-list', medium: 'email', campaign: campaign || `money-monthly-${issue.window.monthKey}`, listLink: true });
 }
 
-module.exports = { seasonTiles, trackSection, renderHtml };
+module.exports = { seasonTiles, trackSection, renderHtml, figureRow };
