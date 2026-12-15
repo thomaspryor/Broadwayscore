@@ -16,7 +16,7 @@ const page = { id: 13520, slug: 'flying-monkeys', title: 'Flying Monkeys', venue
 test('a staged show keeps its listing description as the About text', () => {
   const e = buildShowEntry({ page, detail, dates: { openingDate: '2026-12-08' }, discoveredAt: '2026-12-11' });
   assert.equal(e.synopsis, DESC);
-  assert.equal(e.synopsisSource, 'listing');
+  assert.equal(e.synopsisSource, undefined, 'add-show stamps it');
 });
 
 test('listingSynopsis refuses an empty, epigraph-only or chrome description', () => {
@@ -73,13 +73,15 @@ test('applySynopsisFills leaves a row another writer filled meanwhile', () => {
   assert.equal(shows[1].synopsis, 'Written by someone else.');
 });
 
-test('add-show keeps an automated synopsis stamp and stamps anything else manual', () => {
+test('add-show stamps a calling script\'s source, refuses a plan-supplied one, and defaults to manual', () => {
   const base = { title: 'T', slug: 'x', venue: 'Redtwist Theatre, Chicago, IL', status: 'open', type: 'play', category: 'regional', market: 'regional', openingDate: '2026-12-08' };
   const shows = [];
-  const r1 = applyAddShow(shows, { type: 'add-show', show: { ...base, id: 't-regional-2026', slug: 't-regional-2026', synopsis: DESC, synopsisSource: 'listing' } });
+  const r1 = applyAddShow(shows, { type: 'add-show', show: { ...base, id: 't-regional-2026', slug: 't-regional-2026', synopsis: DESC } }, { synopsisSource: 'listing' });
   assert.ok(r1.ok, r1.reason || r1.error);
   assert.equal(shows.find((s) => s.id === 't-regional-2026').synopsisSource, 'listing');
-  const r2 = applyAddShow(shows, { type: 'add-show', show: { ...base, title: 'U', id: 'u-regional-2026', slug: 'u-regional-2026', synopsis: DESC, synopsisSource: 'made-up' } });
+  const r2 = applyAddShow(shows, { type: 'add-show', show: { ...base, title: 'U', id: 'u-regional-2026', slug: 'u-regional-2026', synopsis: DESC } }, { synopsisSource: 'made-up' });
   assert.ok(r2.ok, r2.reason || r2.error);
   assert.equal(shows.find((s) => s.id === 'u-regional-2026').synopsisSource, 'manual');
+  const r3 = applyAddShow(shows, { type: 'add-show', show: { ...base, title: 'V', id: 'v-regional-2026', slug: 'v-regional-2026', synopsis: DESC, synopsisSource: 'listing' } });
+  assert.equal(r3.ok, false);
 });

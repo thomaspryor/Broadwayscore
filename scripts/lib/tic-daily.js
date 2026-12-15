@@ -198,7 +198,7 @@ async function runDaily({ listing, shows, seen, today, io, max = 15, log = () =>
       if (!df.ok) { next[row.id] = stamp; continue; }
       const show = stage.buildShowEntry({ page, detail, dates, discoveredAt: today, city, knownWriters });
       stage.dedupeId(show, page, new Set(shows.map((x) => x.id)));
-      const applied = applyAddShow(shows, { type: 'add-show', show, distinctFrom: [prior.id] });
+      const applied = applyAddShow(shows, { type: 'add-show', show, distinctFrom: [prior.id] }, { synopsisSource: 'listing' });
       if (!applied.ok) { log(`id ${row.id}: remount add-show refused (${applied.error || applied.reason})`); next[row.id] = stamp; continue; }
       // The earlier season is over: its closing date was overwritten with this season's "Thru". The clamp is
       // applied by saveAddedShows only once the new row is on disk, so a refused save never closes a show without its successor.
@@ -237,7 +237,7 @@ async function runDaily({ listing, shows, seen, today, io, max = 15, log = () =>
       next[row.id] = { reason: res.reason, retry: res.retry, on: today, rv: RULES_VERSION, ...(res.annual ? { annual: true, listed: row.backfill ? 0 : row.reviewCount } : {}) };
       continue;
     }
-    const applied = applyAddShow(shows, { type: 'add-show', show: res.show });
+    const applied = applyAddShow(shows, { type: 'add-show', show: res.show }, { synopsisSource: 'listing' });
     if (!applied.ok) {
       next[row.id] = { reason: `add-show:${applied.error || applied.reason || 'refused'}`, retry: false, on: today, rv: RULES_VERSION };
       log(`id ${row.id}: add-show refused (${next[row.id].reason})`);

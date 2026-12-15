@@ -243,7 +243,8 @@ function buildShowEntry({ page, detail, dates, discoveredAt, city = getCity('chi
   // BRO-9410: the listing's own description is the show page's About section. Staging
   // dropped it, so 1,270 regional pages with reviews had no description.
   const synopsis = listingSynopsis(entry, detail);
-  if (synopsis) require('./synopsis-source').setSynopsis(entry, synopsis, 'listing');
+  // Unstamped here: add-show owns the stamp (tic-daily passes synopsisSource 'listing').
+  if (synopsis) Object.assign(entry, { synopsis });
   // BRO-7668: keep the theatre's own website the listing printed, when it is the
   // venue's site, so the show page has a "Visit Official Site" button from day one
   // instead of a missing_tickets gap no ticket enricher could fill.

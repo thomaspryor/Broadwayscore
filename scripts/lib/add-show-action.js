@@ -40,8 +40,6 @@ const ALLOWED = new Set([
   'titleNormalizedFrom', 'titleNormalizedAt', 'akaTitles',
   // BRO-7668: the theatre's own site from the listing (tic-stage.js), the show page's buy button.
   'officialUrl',
-  // BRO-9410: provenance for a synopsis an automated pickup supplied (tic-stage.js 'listing').
-  'synopsisSource',
 ]);
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const STATUSES = ['upcoming', 'announced', 'previews', 'open', 'closed'];
@@ -122,7 +120,7 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
   return null;
 }
 
-function applyAddShow(shows, action, { isRetired, root } = {}) {
+function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   const show = action && action.show;
   if (!show || typeof show !== 'object') return { ok: false, reason: 'add-show: missing show object' };
   // A Broadway production announced before its theater is booked has no venue yet
@@ -192,9 +190,10 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
 
   const added = { ...show, venue: venueTbd ? null : sanitizeVenueForWrite(show.venue), discoverySource: show.discoverySource || 'manual-user-request' };
   // Approved additions carry manual provenance, just like approved synopsis edits.
-  // An automated pickup that already stamped its source keeps it (BRO-9410: a
-  // TIC listing description is 'discovery', not a hand edit).
-  if (added.synopsis) setSynopsis(added, added.synopsis, SYNOPSIS_SOURCES.includes(show.synopsisSource) ? show.synopsisSource : 'manual');
+  // A plan never supplies its own stamp (synopsisSource is not ALLOWED). Only a
+  // calling script names the source of text it fetched itself (BRO-9410: tic-daily
+  // passes 'listing' for a theatreinchicago listing description).
+  if (added.synopsis) setSynopsis(added, added.synopsis, SYNOPSIS_SOURCES.includes(synopsisSource) ? synopsisSource : 'manual');
   // Persist the declared distinction on the row: the prebuild gate (and the
   // shows.json write guard) read show.distinctFrom, not the action (BRO-6578).
   if (Array.isArray(action.distinctFrom) && action.distinctFrom.length) {
