@@ -7,6 +7,7 @@
  * the monthly research cap (money-research-budget.js) bounds the spend.
  */
 const { isCommercialScope } = require('./commercial-scope');
+const { isRangeOnlyCost } = require('./cost-range');
 
 const GAP_RECHECK_DAYS = 14;
 const GAP_STATUSES = new Set(['open', 'previews', 'upcoming', 'announced']);
@@ -32,7 +33,8 @@ function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = G
     if ((pending || {})[s.slug]) continue;
     const missing = [];
     if (!e || !Number.isFinite(e.capitalization)) missing.push('capitalization');
-    if (!e || !Number.isFinite(e.weeklyRunningCost)) missing.push('weeklyRunningCost');
+    // A private-source cost range (BRO-9171) is a known cost: no research for it.
+    if (!e || (!Number.isFinite(e.weeklyRunningCost) && !isRangeOnlyCost(e))) missing.push('weeklyRunningCost');
     if (!missing.length) continue;
     const times = [e && e.lastResearchedAt, (tries || {})[s.slug]].map(t => (t ? Date.parse(t) : NaN)).filter(Number.isFinite);
     const last = times.length ? Math.max(...times) : NaN;

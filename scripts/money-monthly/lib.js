@@ -4,6 +4,7 @@
 
 const { isLossDesignation, isRecoupedDesignation } = require('../lib/commercial-designations');
 const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
+const { rangeOf } = require('../lib/cost-range');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
 
 // A firstAdded day with more than this many entries is a bulk backfill, not news.
@@ -138,6 +139,8 @@ function snapshotOf(commercial) {
       cap: Number.isFinite(e.capitalization) ? e.capitalization : null,
       capUpTo: e.capitalizationBasis === 'maximum',
       nut: Number.isFinite(e.weeklyRunningCost) ? e.weeklyRunningCost : null,
+      // BRO-9171: a private-source cost is stored only as public bounds; no figure to snapshot.
+      nutRange: rangeOf(e),
       method: e.costMethodology || null,
       designation: e.designation || null,
     };
@@ -389,7 +392,15 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     }
     // A newly reported weekly running cost (dated citation in the window).
     const costPub = REPORTED_COST_METHODS.has(e.costMethodology) ? capitalizationPublishedDate(e.weeklyRunningCostSource, w.end) : null;
-    if (costPub && inWin(costPub) && Number.isFinite(e.weeklyRunningCost) && !e.nonprofitOrg && (show.status !== 'closed' || inWin(show.closingDate))) {
+    const range = rangeOf(e);
+    const costLive = !e.nonprofitOrg && (show.status !== 'closed' || inWin(show.closingDate));
+    if (costPub && inWin(costPub) && range && costLive) {
+      // BRO-9171: a private-source cost: its range only, no outlet, no "was".
+      const prevRange = snapshot && snapshot[slug] ? snapshot[slug].nutRange : null;
+      if (!prevRange || prevRange.low !== range.low || prevRange.high !== range.high) {
+        costs.push({ slug, title: show.title, nut: null, range, was: null, outlet: null });
+      }
+    } else if (costPub && inWin(costPub) && Number.isFinite(e.weeklyRunningCost) && costLive) {
       const was = snapshot && snapshot[slug] && Number.isFinite(snapshot[slug].nut) ? snapshot[slug].nut : null;
       if (was == null || Math.abs(e.weeklyRunningCost - was) / was >= COST_MOVE_MIN_SHARE) {
         costs.push({ slug, title: show.title, nut: e.weeklyRunningCost, was, outlet: outletOf(e.weeklyRunningCostSource) });
@@ -425,7 +436,9 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       // Why it moved. Same capitalization and running cost with a different cost label is a data
       // relabel, not news (The Great Gatsby, Nov 2026: $900K relabeled as a Reddit estimate moved the
       // estimate 56% -> 4% on steady grosses). Those are held back.
-      const nutChanged = Number.isFinite(e.weeklyRunningCost) && prev.nut != null && e.weeklyRunningCost !== prev.nut;
+      const nowRange = rangeOf(e);
+      const nutChanged = (Number.isFinite(e.weeklyRunningCost) && prev.nut != null && e.weeklyRunningCost !== prev.nut)
+        || (nowRange != null && JSON.stringify(nowRange) !== JSON.stringify(prev.nutRange || null));
       const capChanged = Number.isFinite(e.capitalization) && prev.cap != null && e.capitalization !== prev.cap;
       const relabel = !nutChanged && !capChanged && (e.costMethodology || null) !== (prev.method || null);
       const move = { slug, title: show.title, from: Math.round(prev.pct), to: Math.round(now), delta, reason: capChanged ? 'capitalization' : nutChanged ? 'running cost' : 'box office', url: link(slug) };
@@ -442,12 +455,12 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const figuresBySlug = new Map();
   const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug)), thumb: thumbOf(bySlug.get(slug)), poster: posterRef(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
   for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, was: c.was, wasUpTo: c.wasUpTo }; if (c.outlet) f.outlets.push(c.outlet); }
-  for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
+  for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was, range: c.range || null }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
   for (let i = moves.length - 1; i >= 0; i--) {
     const f = figuresBySlug.get(moves[i].slug);
     if (f) { f.move = moves[i]; moves.splice(i, 1); }
   }
-  const figures = [...figuresBySlug.values()].sort((a, b) => ((b.cap && b.cap.value) || 0) - ((a.cap && a.cap.value) || 0) || ((b.nut && b.nut.value) || 0) - ((a.nut && a.nut.value) || 0));
+  const figures = [...figuresBySlug.values()].sort((a, b) => ((b.cap && b.cap.value) || 0) - ((a.cap && a.cap.value) || 0) || ((b.nut && (b.nut.value || (b.nut.range && b.nut.range.low))) || 0) - ((a.nut && (a.nut.value || (a.nut.range && a.nut.range.low))) || 0));
   recoupments.sort((a, b) => a.title.localeCompare(b.title));
   closings.sort((a, b) => (b.final - a.final) || a.closed.localeCompare(b.closed));
   const box = boxOffice(grossesWeeks, w, (slug) => (isBroadway(bySlug.get(slug)) ? bySlug.get(slug).title : null));

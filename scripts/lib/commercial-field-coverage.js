@@ -6,6 +6,7 @@
  * last touched more than 30 days ago is a gap.
  */
 const { isCommercialScope } = require('./commercial-scope');
+const { isRangeOnlyCost } = require('./cost-range');
 
 const DAY = 86400000;
 const GAP_DAYS = 30;
@@ -25,7 +26,7 @@ function fieldState(entry, show) {
   const closed = show.status === 'closed';
   const f = {
     capitalization: { filled: has(entry.capitalization), sourced: text(entry.capitalizationSource) && est.capitalization !== true },
-    weeklyRunningCost: { filled: has(entry.weeklyRunningCost), sourced: text(entry.weeklyRunningCostSource) && est.weeklyRunningCost !== true },
+    weeklyRunningCost: { filled: has(entry.weeklyRunningCost) || isRangeOnlyCost(entry), sourced: text(entry.weeklyRunningCostSource) && est.weeklyRunningCost !== true },
     designation: { filled: text(entry.designation) && entry.designation !== 'TBD', sourced: true },
   };
   if (closed) f.recoupment = { filled: entry.recouped === true || entry.recouped === false, sourced: entry.recouped === true ? text(entry.recoupedSource) : true };

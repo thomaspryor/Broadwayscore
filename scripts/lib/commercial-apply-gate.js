@@ -5,6 +5,7 @@ const { TRUSTED_RECOUPMENT_HOSTS } = require('./trusted-recoupment-domains');
 const { VALID_DESIGNATIONS, canonicalDesignation, DESIGNATION_BASES, VALID_DESIGNATION_BASES, isLossDesignation, isUnrecoupedDesignation, lossDesignationFor, returnedEstimatePct, REPORTED_WIN_DESIGNATIONS } = require('./commercial-designations');
 const { isReportedWeeklyCost, costSourceBasis, analystCostPatch } = require('./waltz-cost-gap-fill');
 const { refuseClearedField } = require('./cleared-field-guard');
+const { isRangeOnlyCost } = require('./cost-range');
 const { checkRecoupmentProduction } = require('./recoupment-production-guard');
 const { addedPlaceholderSources } = require('./commercial-sources');
 const { capitalizationBasisFromText, retagCapitalizationBasis } = require('./public-source-text');
@@ -68,6 +69,7 @@ function figuresGapFill(row, existing) {
     // "Missing" means what the gap research targets mean (missingFigureTargets): not a finite number, so a sentinel
     // string such as "unknown" is filled too instead of being researched again and again.
     if (!has(row[f]) || Number.isFinite(existing[f])) continue;
+    if (f === 'weeklyRunningCost' && isRangeOnlyCost(existing)) continue; // a private-source range is a known cost (BRO-9171)
     out[f] = row[f];
     if (has(row[src])) out[src] = row[src];
     // The row's own estimate flag and cost method travel with the figure, so an estimate is never published as reported.
@@ -540,6 +542,18 @@ function buildCommercialEntry(entry, existing, opts = {}) {
     && entry.costMethodology !== 'reddit-standard';
   if (existing && ((isReportedWeeklyCost(existing) && !reportedEvidence) || isRedditCost(entry))) {
     for (const field of ['weeklyRunningCost', 'weeklyRunningCostSource', 'weeklyRunningCostBasis', 'costMethodology']) {
+      if (Object.hasOwn(existing, field)) result[field] = existing[field];
+      else delete result[field];
+    }
+    result.isEstimate = { ...result.isEstimate };
+    if (existing.isEstimate?.weeklyRunningCost !== undefined) result.isEstimate.weeklyRunningCost = existing.isEstimate.weeklyRunningCost;
+    else delete result.isEstimate.weeklyRunningCost;
+    setFigureVerifiedVia(result, 'weeklyRunningCost', existing.figureVerifiedVia?.weeklyRunningCost);
+  }
+  // BRO-9171: a private-source cost range is the owner's own figure; research never replaces it
+  // (and a figure next to the range would publish what the range hides).
+  if (existing && isRangeOnlyCost(existing)) {
+    for (const field of ['weeklyRunningCost', 'weeklyRunningCostRange', 'weeklyRunningCostSource', 'weeklyRunningCostBasis', 'costMethodology']) {
       if (Object.hasOwn(existing, field)) result[field] = existing[field];
       else delete result[field];
     }

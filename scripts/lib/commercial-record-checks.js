@@ -362,11 +362,18 @@ function commercialRecordErrors(showId, show, ctx = {}) {
   // guard; a stored quality must match the cost fields (never 'reported' on an estimate).
   // Lazy require: break-even-provenance reaches this file through waltz-cost-gap-fill.
   out.push(...require('./break-even-provenance').breakEvenProvenanceErrors(showId, show));
+  // weeklyRunningCostRange (BRO-9171): a private-source cost lives only as public bounds; a
+  // figure next to it would be published by every path that reads weeklyRunningCost.
+  if (show.weeklyRunningCostRange != null) {
+    const problem = require('./cost-range').costRangeProblem(show.weeklyRunningCostRange);
+    if (problem) out.push(`commercial.json: "${showId}" weeklyRunningCostRange ${problem}`);
+    if (show.weeklyRunningCost != null) out.push(`commercial.json: "${showId}" has weeklyRunningCostRange and a weeklyRunningCost figure; a private-source cost keeps only the range (set weeklyRunningCost to null)`);
+  }
   // weeklyRunningCostBasis (BRO-5093): a known value, on a cited cost.
   if (show.weeklyRunningCostBasis != null) {
     if (!COST_BASES.includes(show.weeklyRunningCostBasis)) {
       out.push(`commercial.json: "${showId}" has invalid weeklyRunningCostBasis "${show.weeklyRunningCostBasis}". Valid values: ${COST_BASES.join(', ')}`);
-    } else if (!show.weeklyRunningCost || !show.weeklyRunningCostSource) {
+    } else if (!(show.weeklyRunningCost || require('./cost-range').isRangeOnlyCost(show)) || !show.weeklyRunningCostSource) {
       out.push(`commercial.json: "${showId}" has weeklyRunningCostBasis but no cited weeklyRunningCost (the basis is read from the source quote)`);
     }
   }

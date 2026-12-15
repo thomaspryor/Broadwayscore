@@ -15,6 +15,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { isMaximumCapitalization } = require('./lib/public-source-text');
+const { rangeOf } = require('./lib/cost-range');
 const { modelInputBasis } = require('./lib/model-input-basis');
 const inputBasis = (data, input) => (modelInputBasis(data, null).find((b) => b.input === input) || {}).basis;
 
@@ -92,6 +93,9 @@ for (const [slug, data] of Object.entries(commercial.shows)) {
     // A Form D maximum or "up to" figure, not an exact capitalization (BRO-5660).
     isCapitalizationMaximum: isMaximumCapitalization(data),
     weeklyRunningCost: data.weeklyRunningCost,
+    // BRO-9171: a private-source cost has no figure, only these public bounds (null otherwise).
+    weeklyRunningCostLow: rangeOf(data)?.low ?? null,
+    weeklyRunningCostHigh: rangeOf(data)?.high ?? null,
     isRunningCostEstimate: inputBasis(data, 'weeklyRunningCost') === 'estimate' || data.isEstimate?.weeklyRunningCost || false,
     runningCostBasisNote: inputBasis(data, 'weeklyRunningCost') || null,
     recouped: data.recouped,
@@ -144,6 +148,8 @@ const csvHeaders = [
   'Cap. Is Maximum',
   'Cap. Basis',
   'Weekly Running Cost',
+  'Weekly Running Cost Low',
+  'Weekly Running Cost High',
   'Running Cost Est.',
   'Running Cost Basis',
   'Recouped',
@@ -169,6 +175,8 @@ for (const show of exportData.shows) {
     show.isCapitalizationMaximum ? 'Yes' : '',
     show.capitalizationBasisNote || '',
     show.weeklyRunningCost || '',
+    show.weeklyRunningCostLow || '',
+    show.weeklyRunningCostHigh || '',
     show.isRunningCostEstimate ? 'Yes' : '',
     show.runningCostBasisNote || '',
     show.recouped === true ? 'Yes' : show.recouped === false ? 'No' : '',
