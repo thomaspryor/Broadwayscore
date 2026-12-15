@@ -25,6 +25,8 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 // workflow for each exemption. Retained gaps and evidence are documented in
 // scripts/orphaned-audit-writes-triage.md. Do not exempt an unstaged durable write.
 const EXEMPT = {
+  "scripts/discover-collection-lists.js|data/audit/url-mismatch-suspects.json":
+    "read-only: movedTo reads the scraper's mismatch audit to follow a moved roundup page (BRO-9357); the script writes only collections.json and collection-discovery-state.json",
   "scripts/recurrence-detector.js|data/audit/opening-grades.json":
     "read-only: first-pass miss input (BRO-7375); grade-openings.js is the single writer, staged by opening-night-checklist.yml",
   "scripts/recurrence-detector.js|data/audit/landings.jsonl":

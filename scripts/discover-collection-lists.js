@@ -429,7 +429,8 @@ function isListCandidate(url, text, year) {
 /** Do two or more of our New York shows of that year carry this title? Then matchShowId left it unmatched on purpose. */
 function ambiguousTitle(title, shows, year) {
   const want = new Set(titleVariants(title));
-  return shows.filter(s => (s.category === 'broadway' || s.category === 'off-broadway')
+  const nyc = new Set(['broadway', 'off-broadway']);
+  return shows.filter(s => nyc.has(s.category)
     && (s.openingDate || s.previewsStartDate) // undated shows are ignored, as in matchShowId
     && (s.openingDate || s.previewsStartDate) <= `${year}-12-31`
     && (s.closingDate || '9999') >= `${year}-01-01`
