@@ -31,7 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const integrity = require('./lib/grosses-integrity');
 const { isBroadwayCategory } = require('./lib/venue-classification');
-const { closedRunsMissingAllTime } = require('./lib/alltime-attribution');
+const { closedRunsMissingAllTime, allTimeBelowOwnRows } = require('./lib/alltime-attribution');
 
 // The League grosses cover Broadway only. Off-Broadway, West End, regional and
 // tour shows never have rows, so they must not count as "missing" ones.
@@ -304,6 +304,13 @@ function checkAllTimeConsistency() {
   for (const m of closedRunsMissingAllTime(grosses.shows, showsData.shows, history)) {
     addIssue('closed-run-missing-alltime', 'medium', m.slug,
       `Closed run has ${m.weeks} complete weekly rows ($${m.gross.toLocaleString()}) but no allTime gross`);
+  }
+  // BRO-9396: a total below the sum of the run's own weekly rows is stale or a
+  // partial subtotal (Two Strangers showed $16.7M of a $33.1M run). The weekly
+  // grosses run raises these; a hit means that step did not run on this data.
+  for (const m of allTimeBelowOwnRows(grosses.shows, showsData.shows, history)) {
+    addIssue('alltime-below-own-weekly-rows', 'high', m.slug,
+      `allTime gross ($${m.stored.toLocaleString()}) is below its own weekly rows ($${m.ownRows.toLocaleString()}, ${m.status})`);
   }
   for (const [slug, data] of Object.entries(grosses.shows)) {
     const at = data.allTime;

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { applyAllTimeAttribution, closedRunsMissingAllTime } = require('../../scripts/lib/alltime-attribution.js');
+const { applyAllTimeAttribution, closedRunsMissingAllTime, allTimeBelowOwnRows, fillClearedFromHistory } = require('../../scripts/lib/alltime-attribution.js');
 
 const NOW = new Date('2026-10-01T00:00:00Z');
 const show = (slug, previews, closing) => ({
@@ -75,9 +75,10 @@ test('a run that could predate the history (first rows at the history start) is 
 test('an existing entry (real BWW row) is left alone by the no-entry path', () => {
   const s = show('revival-2022', '2022-03-13', '2022-06-05');
   const history = hist('revival-2022', '2022-03-13', '2022-06-05');
-  const g = { 'revival-2022': { allTime: { gross: 99, performances: 9, attendance: 9 } } };
+  // Stored above the rows' sum (BRO-9396 raises a total below them, a stale row).
+  const g = { 'revival-2022': { allTime: { gross: 9e9, performances: 9, attendance: 9 } } };
   applyAllTimeAttribution(g, [s], { now: NOW, history });
-  assert.equal(g['revival-2022'].allTime.gross, 99);
+  assert.equal(g['revival-2022'].allTime.gross, 9e9);
 });
 
 test('the audit applies the same history-start guard as the fill (no permanent false flag)', () => {
@@ -85,3 +86,40 @@ test('the audit applies the same history-start guard as the fill (no permanent f
   const history = hist('early-2001', '2001-12-09', '2002-03-03');
   assert.deepEqual(closedRunsMissingAllTime({}, [s], history, { now: NOW }), []);
 });
+
+// BRO-9396: Two Strangers kept BroadwayWorld's $16.7M (a Jan to Jul subtotal) while its weekly rows summed to $33.1M.
+test('a stored total below the run\'s own complete weekly rows is replaced by them', () => {
+  const s = show('two-strangers', '2025-11-02', '2026-09-27');
+  const history = hist('two-strangers', '2025-11-02', '2026-09-27');
+  const g = { 'two-strangers': { allTime: { gross: 16_000_000, performances: 224, attendance: 179_000 } } };
+  assert.equal(allTimeBelowOwnRows(g, [s], history, { now: NOW }).length, 1);
+  const fills = fillClearedFromHistory(g, [s], history, [], { now: NOW });
+  assert.equal(fills[0].status, 'raised-complete');
+  assert.equal(g['two-strangers'].allTime.gross, 48_000_000);
+  assert.equal(g['two-strangers'].allTime.performances, 384);
+  assert.equal(g['two-strangers'].allTimeSource, 'history');
+  assert.deepEqual(allTimeBelowOwnRows(g, [s], history, { now: NOW }), []);
+  // Idempotent: a second pass changes nothing.
+  assert.equal(fillClearedFromHistory(g, [s], history, [], { now: NOW }).length, 1);
+  assert.equal(g['two-strangers'].allTime.gross, 48_000_000);
+});
+
+test('with a missing week the rows are only a floor: raised, not marked as a history total', () => {
+  const s = show('long-run', '2025-11-02', null);
+  const history = hist('long-run', '2025-11-02', '2026-09-27', ['2026-03-01']);
+  const g = { 'long-run': { allTime: { gross: 10_000_000, performances: 900, attendance: 1_000_000 } } };
+  fillClearedFromHistory(g, [s], history, [], { now: NOW });
+  assert.equal(g['long-run'].allTime.gross, 47_000_000);
+  assert.equal(g['long-run'].allTime.performances, 900, 'a larger stored count is kept');
+  assert.equal(g['long-run'].allTimeSource, undefined);
+});
+
+test('a stored total at or above the weekly rows is left alone (a total over several runs, or pre-history weeks)', () => {
+  const s = show('revival-2022', '2022-03-13', '2022-06-05');
+  const history = hist('revival-2022', '2022-03-13', '2022-06-05');
+  const g = { 'revival-2022': { allTime: { gross: 20_000_000, performances: 150, attendance: 120_000 } } };
+  fillClearedFromHistory(g, [s], history, [], { now: NOW });
+  assert.equal(g['revival-2022'].allTime.gross, 20_000_000);
+  assert.deepEqual(allTimeBelowOwnRows(g, [s], history, { now: NOW }), []);
+});
+

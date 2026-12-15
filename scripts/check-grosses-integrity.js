@@ -28,10 +28,11 @@
 const fs = require('fs');
 const path = require('path');
 const { checkGrossesIntegrity } = require('./lib/grosses-integrity');
+const { allTimeBelowOwnRows } = require('./lib/alltime-attribution');
 
 const ALERT_RULES = new Set([
   'week-key-not-sunday', 'week-missing', 'week-overdue', 'total-mismatch', 'total-matches-prev-week', 'show-dropout', 'gross-outside-run',
-  'gross-unplaced', 'duplicate-gross', 'zero-perf-gross', 'negative-value', 'wow-jump',
+  'gross-unplaced', 'duplicate-gross', 'zero-perf-gross', 'negative-value', 'wow-jump', 'alltime-below-weekly-rows',
 ]);
 const CONDITION_PREFIX = 'grosses-integrity:';
 const RULE_HINTS = {
@@ -45,6 +46,7 @@ const RULE_HINTS = {
   'duplicate-gross': 'The same show grossed the same amount to the dollar in two weeks: one week was copied. Re-scrape the later week from Playbill with --week.',
   'zero-perf-gross': 'performances 0 with a gross: the backfill dropped Playbill\'s Previews column. grosses-history-repair.js derivePreviewPerformances() fills provable ones; re-scrape the week otherwise.',
   'negative-value': 'A gross, capacity, ATP or attendance below zero cannot come from the League figures: a parse error. Re-scrape the week from Playbill with --week.',
+  'alltime-below-weekly-rows': 'A production\'s all-time gross in grosses.json is below the sum of its own weekly rows (BRO-9396: a stale BroadwayWorld total, or a one-year subtotal). scrape-grosses.ts raises these every run through alltime-attribution.js fillClearedFromHistory(); a row that stays means that step did not run or skipped the show (misfit run dates). Re-run weekly-grosses.yml with force=true and check the run\'s "All-time from weekly rows" line.',
   'wow-jump': 'Gross moved more than 2.5x between two full weeks. Check the row against Playbill for both weeks; a mismatch means a row was matched to the wrong show.',
 };
 
@@ -143,6 +145,16 @@ async function main() {
     missingSince: args.all ? '0000-01-01' : undefined,
     now: new Date(),
   });
+  // BRO-9396: an all-time total can never be below its own weekly rows. Needs grosses.json, so it runs here
+  // rather than in the history-only rules; filed against the newest week so it stays in scope.
+  let grosses = null;
+  try { grosses = loadJson('data/grosses.json'); } catch { /* not present locally: skip this rule */ }
+  if (grosses && keys.length) {
+    for (const m of allTimeBelowOwnRows(grosses.shows || {}, shows, history)) {
+      findings.push({ rule: 'alltime-below-weekly-rows', week: keys[keys.length - 1], slug: m.slug,
+        detail: `all-time gross $${Math.round(m.stored).toLocaleString('en-US')} is below its own weekly rows $${Math.round(m.ownRows).toLocaleString('en-US')} (${m.status})` });
+    }
+  }
   const byRule = groupByRule(findings);
   const alertCount = findings.filter((f) => ALERT_RULES.has(f.rule) && (!args.rule || f.rule === args.rule)).length;
 
