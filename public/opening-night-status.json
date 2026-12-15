@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T21:01:50.877Z",
+  "generatedAt": "2026-12-15T21:47:00.099Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -495,25 +495,23 @@
       "status": "open",
       "slug": "a-view-from-the-bridge-off-broadway",
       "thumbnail": "/images/shows/a-view-from-the-bridge-off-broadway-2026/thumbnail.jpg",
-      "siteScore": 85.69,
+      "siteScore": 86.41,
       "liveScore": 86,
-      "scoreDrift": 0.3100000000000023,
+      "scoreDrift": -0.4099999999999966,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 18,
-      "t1": 2,
+      "total": 19,
+      "t1": 3,
       "t2": 10,
       "t3": 6,
-      "positive": 18,
+      "positive": 19,
       "mixed": 0,
       "negative": 0,
       "readiness": {
-        "ready": false,
-        "reasons": [
-          "T1:2/3"
-        ],
-        "highConfidence": 17,
+        "ready": true,
+        "reasons": [],
+        "highConfidence": 18,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -523,7 +521,7 @@
       },
       "broadcast": {
         "state": "waiting",
-        "detail": "Not yet broadcast-ready"
+        "detail": "Ready — awaiting send"
       },
       "missingT1": [
         {
@@ -998,6 +996,18 @@
           "t2": 10,
           "t3": 6,
           "p": 18,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-15T21:47:00.099Z",
+          "rc": 19,
+          "s": 86.41,
+          "t1": 3,
+          "t2": 10,
+          "t3": 6,
+          "p": 19,
           "m": 0,
           "n": 0,
           "bc": "waiting"
