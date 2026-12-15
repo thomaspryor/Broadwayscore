@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9311-prior-run-open",
   "planId": "26a9e68a-76bc-4771-8bf8-d4c04eebafa8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T03:14:36.531Z",
   "submitter": {
     "name": null,
@@ -206,5 +206,49 @@
         "description": "shows.json: love-story-west-end-2010.priorRuns openingDate 2010-06-09 -> 2010-06-08 (earliest first-run review)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T04:16:44.465Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for the-judas-kiss-west-end-2013"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for ghosts-west-end-2013"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for mrs-henderson-presents-west-end-2016"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for crazy-for-you-west-end-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for sweeney-todd-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for abigails-party-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for chariots-of-fire-west-end-2012"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for love-story-west-end-2010"
+    }
+  ],
+  "executedIn": "ci"
 }
