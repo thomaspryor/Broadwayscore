@@ -9,7 +9,7 @@ const MASKS = '\u{1F3AD}';
 // Lower this as the remaining uses are replaced. Never raise it.
 const BASELINE = 0;
 // Files outside src/ that readers see: the public status page, its generator, and the reply posted on a reader's review submission.
-const CLEAN_FILES = ['src/app/my-shows/MyShowsClient.tsx', 'public/status.html', 'scripts/generate-status-page.js', 'scripts/lib/submission-sweep.js'];
+const CLEAN_FILES = ['src/app/my-shows/MyShowsClient.tsx', 'public/status.html', 'scripts/generate-status-page.js', 'scripts/lib/submission-sweep.js', '.github/workflows/process-review-submission.yml', '.github/workflows/update-show-status.yml'];
 // Escaped spellings: HTML entities (decimal with leading zeros, hex), JS \u{...} and surrogate pairs, CSS \1f3ad.
 const ESCAPED = /&#0*127917;|&#x0*1f3ad;|\\u\{0*1f3ad\}|\\ud83c\\udfad|\\0*1f3ad(?![0-9a-f])/gi;
 const countMasks = (text) => text.split(MASKS).length - 1 + (text.match(ESCAPED) || []).length;

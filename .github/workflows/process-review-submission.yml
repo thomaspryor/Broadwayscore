@@ -602,7 +602,7 @@ jobs:
             const body = '## ✅ Review Successfully Added!\n\n' +
               'The review has been scraped and added to our database. ' +
               'It will appear on the site within a few minutes after the next deployment.\n\n' +
-              'Thank you for your contribution to Broadway Scorecard! 🎭\n\n' +
+              'Thank you for your contribution to Broadway Scorecard!\n\n' +
               '---\n' +
               '*Added by automated system • ' + now + '*';
             await github.rest.issues.createComment({
@@ -635,7 +635,7 @@ jobs:
             const issueNumber = parseInt(process.env.ISSUE_NUMBER);
             const body = '## ✅ Review received\n\n' +
               'The review has been added to our database and will appear on the site once it has been scored (usually within the hour).\n\n' +
-              'Thank you for your contribution to Broadway Scorecard! 🎭\n\n' +
+              'Thank you for your contribution to Broadway Scorecard!\n\n' +
               '---\n*Automated check • ' + new Date().toISOString() + '*';
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo, issue_number: issueNumber, body,

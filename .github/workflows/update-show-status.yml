@@ -1178,8 +1178,8 @@ jobs:
             `;
 
             const title = shows.length === 1
-              ? `🎭 New Show: ${shows[0].title}`
-              : `🎭 ${shows.length} New Shows Discovered`;
+              ? `New Show: ${shows[0].title}`
+              : `${shows.length} New Shows Discovered`;
 
             // Issue creation disabled — pipeline auto-handles new shows
             // (gather-reviews, image fetch, IBDB enrichment all trigger automatically)
