@@ -1,7 +1,7 @@
 {
   "system": "coverage",
-  "status": "warn",
-  "lastChecked": "2026-12-14T17:28:17.021Z",
+  "status": "pass",
+  "lastChecked": "2026-12-15T19:54:06.265Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Coverage: SERP census recall",
       "status": "pass",
-      "message": "a plain Google search found 18%, reviews already collected found 85%, our targeted searches found 10% — across 5 recent opening(s); 39 review pages any of our searches could find; 3 search method(s) steady vs recent weeks (7d ago)"
+      "message": "a plain Google search found 14%, reviews already collected found 82%, our targeted searches found 18% — across 5 recent opening(s); 55 review pages any of our searches could find; 3 search method(s) steady vs recent weeks (11h ago)"
     },
     {
       "name": "Coverage: adversarial probe",
-      "status": "warn",
-      "message": "The naive search found 1 review URL(s) this pipeline hasn't discovered yet and auto-ingest did not settle: pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026"
+      "status": "pass",
+      "message": "Every discovered review URL was live or named-excluded (10h ago)"
     }
   ]
 }

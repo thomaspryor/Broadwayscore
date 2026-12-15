@@ -1,15 +1,20 @@
 {
   "system": "workflow repeat-failure",
   "status": "error",
-  "lastChecked": "2026-12-14T17:28:17.027Z",
+  "lastChecked": "2026-12-15T19:54:06.269Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)",
+      "name": "Workflow repeat-failure: Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper)",
       "status": "error",
-      "message": "Secret Scan (gitleaks) / scan / Scan working tree (code paths) failed 5 times in the last 24h — likely broken, not transient."
+      "message": "Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) failed 4 times in the last 24h — likely broken, not transient."
+    },
+    {
+      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
+      "status": "error",
+      "message": "Test Suite / Test Summary / Check results failed 4 times in the last 24h — likely broken, not transient."
     }
   ]
 }
