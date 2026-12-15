@@ -11,6 +11,7 @@ import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { StandingRoomTable } from '@/components/SortableLotteryRushTables';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { formatTicketPrice } from '@/lib/formatting';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export const metadata: Metadata = {
   title: { absolute: 'West End Standing Room Tickets: Sold-Out London Show Seats' },
@@ -84,9 +85,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-fg-muted">
-            <div className="text-3xl">🎭</div>
-          </div>
+          <PosterPlaceholder />
         )}
         <div className="absolute bottom-1.5 right-1.5 sm:hidden">
           <ScoreBadge score={score} size="sm" showCrown />

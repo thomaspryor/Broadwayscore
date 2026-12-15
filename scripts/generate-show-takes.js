@@ -76,6 +76,8 @@ function audienceItems(showId, dir) {
   return { items, total };
 }
 
+const showNames = show => [...(show.cast || []), ...(show.creativeTeam || [])].map(p => p && p.name).filter(Boolean);
+
 const usage = { calls: 0, inTok: 0, outTok: 0 };
 
 async function callModel(model, prompt, effort = 'low') {
@@ -94,7 +96,7 @@ async function callModel(model, prompt, effort = 'low') {
   return JSON.parse(j.output.filter(o => o.type === 'message').flatMap(o => o.content).map(c => c.text).join(''));
 }
 
-async function generate(kind, { title, good, items }) {
+async function generate(kind, { title, good, items, names = [] }) {
   const min = T.minSupport(kind, items.length);
   const prompt = T.buildPrompt({ kind, title, good, items, min });
   let answer;
@@ -108,6 +110,9 @@ async function generate(kind, { title, good, items }) {
       console.warn(`  cleanup skipped: ${e.message.slice(0, 160)}`); // the rule-checked lines still stand
     }
   }
+  const fix = p => T.restoreNameAccents(p, names);
+  res = { ...res, loved: res.loved.map(r => ({ ...r, phrase: fix(r.phrase) })), gripes: res.gripes.map(r => ({ ...r, phrase: fix(r.phrase) })),
+    split: res.split.map(t => ({ ...t, topic: fix(t.topic) })) };
   return { ...T.capLists(res, good), min };
 }
 
@@ -143,7 +148,7 @@ async function main() {
       console.log(`critic   ${show.id}: ${crit.length} reviews`);
       if (!opts.dryRun) {
         try {
-          const res = await generate('critic', { title: show.title, good, items: crit });
+          const res = await generate('critic', { title: show.title, good, items: crit, names: showNames(show) });
           const outlets = a => a.map(i => crit[i].outlet);
           entry.critic = {
             loved: res.loved.map(x => ({ phrase: x.phrase, outlets: outlets(x.who) })),
@@ -164,7 +169,7 @@ async function main() {
       console.log(`audience ${show.id}: ${aud.length} reviews`);
       if (!opts.dryRun) {
         try {
-          const res = await generate('audience', { title: show.title, good, items: aud });
+          const res = await generate('audience', { title: show.title, good, items: aud, names: showNames(show) });
           entry.audience = {
             loved: res.loved.map(x => ({ phrase: x.phrase, count: x.support })),
             gripes: res.gripes.map(x => ({ phrase: x.phrase, count: x.support })),

@@ -33,4 +33,12 @@ function reportVenueNameTypos(shows, report = console.warn, theaterMetadata = re
   return count;
 }
 
-module.exports = { reportVenueNameTypos };
+/**
+ * Venues stored all lowercase ("royal court", BRO-9347) print that way on the
+ * show page. Names styled lowercase on purpose start with "@" (@sohoplace).
+ */
+function lowercaseVenues(shows) {
+  return shows.filter(s => typeof s.venue === 'string' && /\p{L}/u.test(s.venue) && !s.venue.trim().startsWith('@') && s.venue === s.venue.toLowerCase());
+}
+
+module.exports = { reportVenueNameTypos, lowercaseVenues };

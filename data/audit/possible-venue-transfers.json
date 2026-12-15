@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-15",
   "params": {
     "minReviews": 3,
     "gapDays": 180
   },
   "summary": {
-    "totalCandidates": 336,
-    "likelyTransfersNeedingPriorRuns": 96,
-    "crossMarketTransfers": 33
+    "totalCandidates": 338,
+    "likelyTransfersNeedingPriorRuns": 95,
+    "crossMarketTransfers": 34
   },
   "candidates": [
     {
@@ -1091,7 +1091,7 @@
           "market": null
         },
         {
-          "file": "nytimes--unknown",
+          "file": "nytimes--elisabeth-vincentelli",
           "date": "2024-10-24",
           "tier": 1,
           "outlet": "The New York Times",
@@ -6387,7 +6387,7 @@
     {
       "showId": "the-other-place-off-broadway-2026",
       "title": "The Other Place",
-      "openingDate": "2026-01-30",
+      "openingDate": "2026-02-11",
       "currentVenue": "The Griffin Theater at The Shed",
       "hasPriorRuns": false,
       "discardedCount": 16,
@@ -9586,7 +9586,7 @@
     {
       "showId": "heathers-the-musical-off-broadway-2025",
       "title": "Heathers The Musical",
-      "openingDate": "2025-06-30",
+      "openingDate": "2025-07-10",
       "currentVenue": "New World Stages",
       "hasPriorRuns": false,
       "discardedCount": 10,
@@ -10505,6 +10505,110 @@
       ]
     },
     {
+      "showId": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
+      "openingDate": "2026-12-06",
+      "currentVenue": "Bloomsbury Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 12,
+      "majorOutletCount": 7,
+      "routedToSibling": 0,
+      "dateRange": "2011-08-07 .. 2025-09-10",
+      "spanDays": 5148,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 96,
+      "discarded": [
+        {
+          "file": "whatsonstage--michael-coveney",
+          "date": "2011-08-07",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "broadwayworld--unknown",
+          "date": "2011-11-28",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        },
+        {
+          "file": "independent--ben-walsh",
+          "date": "2011-11-28",
+          "tier": 1,
+          "outlet": "The Independent",
+          "market": "uk"
+        },
+        {
+          "file": "thestage--ben-dowell",
+          "date": "2012-11-26",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "british-theatre--howard-loxton",
+          "date": "2014-11-12",
+          "tier": 2,
+          "outlet": "British Theatre Guide",
+          "market": "uk"
+        },
+        {
+          "file": "hampstead-highgate-express--bridget-galton",
+          "date": "2016-11-24",
+          "tier": 3,
+          "outlet": "Hampstead & Highgate Express",
+          "market": "uk"
+        },
+        {
+          "file": "quays-life--carmel-thomason",
+          "date": "2017-10-01",
+          "tier": 3,
+          "outlet": "Quays Life",
+          "market": "uk"
+        },
+        {
+          "file": "londontheatre1--laura-jane-foley",
+          "date": "2017-10-29",
+          "tier": 2,
+          "outlet": "LondonTheatre1",
+          "market": "uk"
+        },
+        {
+          "file": "manchester-evening-news--stuart-greer",
+          "date": "2018-12-02",
+          "tier": 3,
+          "outlet": "Manchester Evening News",
+          "market": "uk"
+        },
+        {
+          "file": "daily-echo--lorelei-reddin",
+          "date": "2019-12-17",
+          "tier": 3,
+          "outlet": "Daily Echo",
+          "market": "uk"
+        },
+        {
+          "file": "susanelkin--susan-elkin",
+          "date": "2020-12-14",
+          "tier": 3,
+          "outlet": "Susanelkin",
+          "market": "uk"
+        },
+        {
+          "file": "timeout-london--unknown",
+          "date": "2025-09-10",
+          "tier": 1,
+          "outlet": "Time Out London",
+          "market": "uk"
+        }
+      ]
+    },
+    {
       "showId": "amazing-grace-2015",
       "title": "Amazing Grace",
       "openingDate": "2015-07-16",
@@ -11267,89 +11371,6 @@
       ]
     },
     {
-      "showId": "peter-pan-off-west-end-2026",
-      "title": "Peter Pan",
-      "openingDate": "2026-11-23",
-      "currentVenue": "Polka Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 9,
-      "majorOutletCount": 9,
-      "routedToSibling": 0,
-      "dateRange": "2019-07-27 .. 2025-10-29",
-      "spanDays": 2286,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "wide-span-review",
-      "weight": 90,
-      "discarded": [
-        {
-          "file": "london-box-office--isabella-james",
-          "date": "2019-07-27",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        },
-        {
-          "file": "i-paper--anya-ryan",
-          "date": "2023-12-14",
-          "tier": 1,
-          "outlet": "The i",
-          "market": "uk"
-        },
-        {
-          "file": "i-paper--unknown",
-          "date": "2023-12-14",
-          "tier": 1,
-          "outlet": "The i",
-          "market": "uk"
-        },
-        {
-          "file": "standard--bruce-dessau",
-          "date": "2023-12-14",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "standard--unknown",
-          "date": "2023-12-14",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "telegraph--marianka-swain",
-          "date": "2023-12-14",
-          "tier": 1,
-          "outlet": "The Telegraph",
-          "market": "uk"
-        },
-        {
-          "file": "thestage--paul-vale",
-          "date": "2023-12-14",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "whatsonstage--tom-millward",
-          "date": "2023-12-14",
-          "tier": 2,
-          "outlet": "WhatsOnStage",
-          "market": "uk"
-        },
-        {
-          "file": "london-box-office--stuart-king",
-          "date": "2025-10-29",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        }
-      ]
-    },
-    {
       "showId": "the-duchess-of-malfi-west-end-2024",
       "title": "The Duchess (of Malfi)",
       "openingDate": "2024-10-16",
@@ -11781,7 +11802,7 @@
     {
       "showId": "end-of-the-rainbow-off-west-end-2026",
       "title": "End of the Rainbow",
-      "openingDate": "2026-05-15",
+      "openingDate": "2026-05-21",
       "currentVenue": "Soho Theatre Walthamstow",
       "hasPriorRuns": false,
       "discardedCount": 9,
@@ -12030,7 +12051,7 @@
     {
       "showId": "a-christmas-carol-off-broadway-2026",
       "title": "A Christmas Carol",
-      "openingDate": "2026-11-20",
+      "openingDate": "2026-12-03",
       "currentVenue": "Perelman Performing Arts Center (PAC NYC)",
       "hasPriorRuns": false,
       "discardedCount": 10,
@@ -12771,6 +12792,82 @@
           "tier": 3,
           "outlet": "Front Row Center",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "peter-pan-off-west-end-2026",
+      "title": "Peter Pan",
+      "openingDate": "2026-11-23",
+      "currentVenue": "Polka Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 8,
+      "majorOutletCount": 8,
+      "routedToSibling": 0,
+      "dateRange": "2019-07-27 .. 2025-10-29",
+      "spanDays": 2286,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 72,
+      "discarded": [
+        {
+          "file": "london-box-office--isabella-james",
+          "date": "2019-07-27",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "i-paper--anya-ryan",
+          "date": "2023-12-14",
+          "tier": 1,
+          "outlet": "The i",
+          "market": "uk"
+        },
+        {
+          "file": "i-paper--unknown",
+          "date": "2023-12-14",
+          "tier": 1,
+          "outlet": "The i",
+          "market": "uk"
+        },
+        {
+          "file": "standard--bruce-dessau",
+          "date": "2023-12-14",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "standard--unknown",
+          "date": "2023-12-14",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--marianka-swain",
+          "date": "2023-12-14",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--tom-millward",
+          "date": "2023-12-14",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "london-box-office--stuart-king",
+          "date": "2025-10-29",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
         }
       ]
     },
@@ -13573,6 +13670,131 @@
           "tier": 2,
           "outlet": "London Theatre",
           "market": "uk"
+        }
+      ]
+    },
+    {
+      "showId": "a-beautiful-noise-the-neil-diamond-musical-tour-2026",
+      "title": "A Beautiful Noise, The Neil Diamond Musical",
+      "openingDate": "2026-10-30",
+      "currentVenue": "North American Tour",
+      "hasPriorRuns": false,
+      "discardedCount": 15,
+      "majorOutletCount": 3,
+      "routedToSibling": 0,
+      "dateRange": "2022-12-04 .. 2026-05-02",
+      "spanDays": 1245,
+      "showMarket": "us",
+      "earlierMarket": "us",
+      "marketMatch": true,
+      "siblingEntryCovers": "a-beautiful-noise-the-neil-diamond-musical-tour-2024",
+      "classification": "routed-elsewhere",
+      "weight": 60,
+      "discarded": [
+        {
+          "file": "deadline--greg-evans",
+          "date": "2022-12-04",
+          "tier": 1,
+          "outlet": "Deadline",
+          "market": null
+        },
+        {
+          "file": "broadwayworld--jay-pateakos",
+          "date": "2024-09-25",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        },
+        {
+          "file": "motif--john-fuzek",
+          "date": "2024-09-25",
+          "tier": 3,
+          "outlet": "Motif",
+          "market": null
+        },
+        {
+          "file": "chicago-sun-times--catey-sullivan",
+          "date": "2024-11-14",
+          "tier": 2,
+          "outlet": "Chicago Sun-Times",
+          "market": "us"
+        },
+        {
+          "file": "south-florida-sun-sentinel--stafford-hagwood",
+          "date": "2025-01-23",
+          "tier": 3,
+          "outlet": "South Florida Sun Sentinel",
+          "market": null
+        },
+        {
+          "file": "buffalorising--anthony-higgins",
+          "date": "2025-04-15",
+          "tier": 3,
+          "outlet": "Buffalo Rising",
+          "market": null
+        },
+        {
+          "file": "columbus-underground--richard-sanford",
+          "date": "2025-04-24",
+          "tier": 3,
+          "outlet": "Columbus Underground",
+          "market": null
+        },
+        {
+          "file": "minneapolis-star-tribune--rohan-preston",
+          "date": "2025-10-01",
+          "tier": 3,
+          "outlet": "Minneapolis Star Tribune",
+          "market": null
+        },
+        {
+          "file": "gephardt-daily--nancy-van-valkenburg",
+          "date": "2026-01-23",
+          "tier": 3,
+          "outlet": "Gephardt Daily",
+          "market": null
+        },
+        {
+          "file": "tulsa-people--allyssa-reeder",
+          "date": "2026-02-20",
+          "tier": 3,
+          "outlet": "Tulsa People",
+          "market": null
+        },
+        {
+          "file": "the-journal-record--beth-brinkman",
+          "date": "2026-03-05",
+          "tier": 3,
+          "outlet": "The Journal Record",
+          "market": null
+        },
+        {
+          "file": "palm-beach-daily-news--mary-damiano",
+          "date": "2026-04-09",
+          "tier": 3,
+          "outlet": "Palm Beach Daily News",
+          "market": null
+        },
+        {
+          "file": "sarasota-magazine--kay-kipling",
+          "date": "2026-04-15",
+          "tier": 3,
+          "outlet": "sarasota-magazine",
+          "market": null
+        },
+        {
+          "file": "ludwig-van-toronto--paula-citron",
+          "date": "2026-05-01",
+          "tier": 3,
+          "outlet": "Ludwig Van Toronto",
+          "market": null
+        },
+        {
+          "file": "thesuburban--alexandra-cohen",
+          "date": "2026-05-02",
+          "tier": 3,
+          "outlet": "Thesuburban",
+          "market": null
         }
       ]
     },
@@ -14509,117 +14731,6 @@
       ]
     },
     {
-      "showId": "a-beautiful-noise-the-neil-diamond-musical-tour-2026",
-      "title": "A Beautiful Noise, The Neil Diamond Musical",
-      "openingDate": "2026-10-30",
-      "currentVenue": "North American Tour",
-      "hasPriorRuns": false,
-      "discardedCount": 13,
-      "majorOutletCount": 3,
-      "routedToSibling": 0,
-      "dateRange": "2022-12-04 .. 2026-05-02",
-      "spanDays": 1245,
-      "showMarket": "us",
-      "earlierMarket": "us",
-      "marketMatch": true,
-      "siblingEntryCovers": "a-beautiful-noise-the-neil-diamond-musical-tour-2024",
-      "classification": "routed-elsewhere",
-      "weight": 52,
-      "discarded": [
-        {
-          "file": "deadline--greg-evans",
-          "date": "2022-12-04",
-          "tier": 1,
-          "outlet": "Deadline",
-          "market": null
-        },
-        {
-          "file": "broadwayworld--jay-pateakos",
-          "date": "2024-09-25",
-          "tier": 2,
-          "outlet": "BroadwayWorld",
-          "market": null
-        },
-        {
-          "file": "chicago-sun-times--catey-sullivan",
-          "date": "2024-11-14",
-          "tier": 2,
-          "outlet": "Chicago Sun-Times",
-          "market": "us"
-        },
-        {
-          "file": "south-florida-sun-sentinel--stafford-hagwood",
-          "date": "2025-01-23",
-          "tier": 3,
-          "outlet": "South Florida Sun Sentinel",
-          "market": null
-        },
-        {
-          "file": "buffalorising--anthony-higgins",
-          "date": "2025-04-15",
-          "tier": 3,
-          "outlet": "Buffalo Rising",
-          "market": null
-        },
-        {
-          "file": "minneapolis-star-tribune--rohan-preston",
-          "date": "2025-10-01",
-          "tier": 3,
-          "outlet": "Minneapolis Star Tribune",
-          "market": null
-        },
-        {
-          "file": "gephardt-daily--nancy-van-valkenburg",
-          "date": "2026-01-23",
-          "tier": 3,
-          "outlet": "Gephardt Daily",
-          "market": null
-        },
-        {
-          "file": "tulsa-people--allyssa-reeder",
-          "date": "2026-02-20",
-          "tier": 3,
-          "outlet": "Tulsa People",
-          "market": null
-        },
-        {
-          "file": "the-journal-record--beth-brinkman",
-          "date": "2026-03-05",
-          "tier": 3,
-          "outlet": "The Journal Record",
-          "market": null
-        },
-        {
-          "file": "palm-beach-daily-news--mary-damiano",
-          "date": "2026-04-09",
-          "tier": 3,
-          "outlet": "Palm Beach Daily News",
-          "market": null
-        },
-        {
-          "file": "sarasota-magazine--kay-kipling",
-          "date": "2026-04-15",
-          "tier": 3,
-          "outlet": "sarasota-magazine",
-          "market": null
-        },
-        {
-          "file": "ludwig-van-toronto--paula-citron",
-          "date": "2026-05-01",
-          "tier": 3,
-          "outlet": "Ludwig Van Toronto",
-          "market": null
-        },
-        {
-          "file": "thesuburban--alexandra-cohen",
-          "date": "2026-05-02",
-          "tier": 3,
-          "outlet": "Thesuburban",
-          "market": null
-        }
-      ]
-    },
-    {
       "showId": "titanique-2026",
       "title": "Titanique",
       "openingDate": "2026-04-12",
@@ -14711,7 +14822,7 @@
           "date": "2014-12-13",
           "tier": 3,
           "outlet": "San Jose Mercury News",
-          "market": null
+          "market": "us"
         },
         {
           "file": "daily-mail--veronica-lee",
@@ -18142,7 +18253,7 @@
       "showMarket": "uk",
       "earlierMarket": "uk",
       "marketMatch": true,
-      "siblingEntryCovers": "alice-in-wonderland-west-end-2025",
+      "siblingEntryCovers": "alice-in-wonderland-off-west-end-2025",
       "classification": "routed-elsewhere",
       "weight": 30,
       "discarded": [
@@ -18640,7 +18751,7 @@
     {
       "showId": "death-of-england-closing-time-west-end-2024",
       "title": "Death of England: Closing Time",
-      "openingDate": "2024-08-22",
+      "openingDate": "2024-08-28",
       "currentVenue": "Soho Place",
       "hasPriorRuns": false,
       "discardedCount": 5,
@@ -19271,61 +19382,6 @@
       ]
     },
     {
-      "showId": "the-comedy-about-spies-west-end-2026",
-      "title": "The Comedy About Spies",
-      "openingDate": "2026-08-06",
-      "currentVenue": "Adelphi Theatre",
-      "hasPriorRuns": true,
-      "discardedCount": 5,
-      "majorOutletCount": 4,
-      "routedToSibling": 4,
-      "dateRange": "2025-05-13 .. 2025-05-14",
-      "spanDays": 1,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": "the-comedy-about-spies-west-end-2025",
-      "classification": "routed-elsewhere",
-      "weight": 25,
-      "discarded": [
-        {
-          "file": "london-box-office--stuart-king",
-          "date": "2025-05-13",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        },
-        {
-          "file": "sunday-times--clive-davis",
-          "date": "2025-05-13",
-          "tier": 1,
-          "outlet": "The Sunday Times",
-          "market": "uk"
-        },
-        {
-          "file": "buy-tickets-from-the-producers-here--unknown",
-          "date": "2025-05-14",
-          "tier": 3,
-          "outlet": "Buy tickets from the producers here.",
-          "market": null
-        },
-        {
-          "file": "i-paper--fiona-mountford",
-          "date": "2025-05-14",
-          "tier": 1,
-          "outlet": "The i",
-          "market": "uk"
-        },
-        {
-          "file": "londontheatre1--chris-omaweng",
-          "date": "2025-05-14",
-          "tier": 2,
-          "outlet": "LondonTheatre1",
-          "market": "uk"
-        }
-      ]
-    },
-    {
       "showId": "fish-off-broadway-2026",
       "title": "Fish",
       "openingDate": "2026-10-11",
@@ -19597,6 +19653,61 @@
           "tier": 1,
           "outlet": "Vulture",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "anthropology-regional-2026",
+      "title": "anthropology",
+      "openingDate": "2026-05-22",
+      "currentVenue": "City Lights Theater Company, San Jose, CA",
+      "hasPriorRuns": false,
+      "discardedCount": 5,
+      "majorOutletCount": 4,
+      "routedToSibling": 0,
+      "dateRange": "2023-09-19 .. 2023-09-20",
+      "spanDays": 1,
+      "showMarket": "us",
+      "earlierMarket": "uk",
+      "marketMatch": false,
+      "siblingEntryCovers": null,
+      "classification": "cross-market-transfer",
+      "weight": 25,
+      "discarded": [
+        {
+          "file": "all-that-dazzles-uk--sam-waite",
+          "date": "2023-09-19",
+          "tier": 3,
+          "outlet": "All That Dazzles (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--marianka-swain",
+          "date": "2023-09-19",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "thestage--tim-bano",
+          "date": "2023-09-19",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--theo-bosanquet",
+          "date": "2023-09-19",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "artsdesk--demetrios-matheou",
+          "date": "2023-09-20",
+          "tier": 2,
+          "outlet": "The Arts Desk",
+          "market": "uk"
         }
       ]
     },
@@ -20049,82 +20160,6 @@
       ]
     },
     {
-      "showId": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026",
-      "title": "Mrs. Stern Wanders the Prussian State Library",
-      "openingDate": "2026-09-12",
-      "currentVenue": "59E59 Theaters Theater A",
-      "hasPriorRuns": false,
-      "discardedCount": 8,
-      "majorOutletCount": 2,
-      "routedToSibling": 0,
-      "dateRange": "2024-10-25 .. 2024-12-26",
-      "spanDays": 62,
-      "showMarket": "us",
-      "earlierMarket": null,
-      "marketMatch": null,
-      "siblingEntryCovers": null,
-      "classification": "likely-transfer",
-      "weight": 24,
-      "discarded": [
-        {
-          "file": "theater-pizzazz--carol-rocamora",
-          "date": "2024-10-25",
-          "tier": 3,
-          "outlet": "Theater Pizzazz",
-          "market": null
-        },
-        {
-          "file": "theater-scene--darryl-reilly",
-          "date": "2024-10-25",
-          "tier": 2,
-          "outlet": "Theaterscene.org",
-          "market": null
-        },
-        {
-          "file": "pages-on-stages--mason-pilevsky",
-          "date": "2024-10-26",
-          "tier": 3,
-          "outlet": "Pages on Stages",
-          "market": null
-        },
-        {
-          "file": "off-off-online--deirdre-donovan",
-          "date": "2024-11-01",
-          "tier": 3,
-          "outlet": "Off Off Online",
-          "market": null
-        },
-        {
-          "file": "new-york-sun--ar-hoffman",
-          "date": "2024-11-04",
-          "tier": 2,
-          "outlet": "New York Sun",
-          "market": null
-        },
-        {
-          "file": "front-row-center--sarah-downs",
-          "date": "2024-11-06",
-          "tier": 3,
-          "outlet": "Front Row Center",
-          "market": null
-        },
-        {
-          "file": "adriandimanlig--adrian-dimanlig",
-          "date": "2024-11-08",
-          "tier": 3,
-          "outlet": "Adriandimanlig",
-          "market": null
-        },
-        {
-          "file": "this-week-in-new-york--mark-rifkin",
-          "date": "2024-12-26",
-          "tier": 4,
-          "outlet": "This Week in New York",
-          "market": null
-        }
-      ]
-    },
-    {
       "showId": "war-paint-2017",
       "title": "War Paint",
       "openingDate": "2017-04-06",
@@ -20516,7 +20551,7 @@
       "showMarket": "uk",
       "earlierMarket": "uk",
       "marketMatch": true,
-      "siblingEntryCovers": "marie-and-rosetta-west-end-2025",
+      "siblingEntryCovers": "marie-and-rosetta-off-west-end-2025",
       "classification": "routed-elsewhere",
       "weight": 20,
       "discarded": [
@@ -20890,6 +20925,54 @@
           "tier": 1,
           "outlet": "The Hollywood Reporter",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "the-comedy-about-spies-west-end-2026",
+      "title": "The Comedy About Spies",
+      "openingDate": "2026-08-06",
+      "currentVenue": "Adelphi Theatre",
+      "hasPriorRuns": true,
+      "discardedCount": 4,
+      "majorOutletCount": 4,
+      "routedToSibling": 4,
+      "dateRange": "2025-05-13 .. 2025-05-14",
+      "spanDays": 1,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": "the-comedy-about-spies-west-end-2025",
+      "classification": "routed-elsewhere",
+      "weight": 20,
+      "discarded": [
+        {
+          "file": "london-box-office--stuart-king",
+          "date": "2025-05-13",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "sunday-times--clive-davis",
+          "date": "2025-05-13",
+          "tier": 1,
+          "outlet": "The Sunday Times",
+          "market": "uk"
+        },
+        {
+          "file": "i-paper--fiona-mountford",
+          "date": "2025-05-14",
+          "tier": 1,
+          "outlet": "The i",
+          "market": "uk"
+        },
+        {
+          "file": "londontheatre1--chris-omaweng",
+          "date": "2025-05-14",
+          "tier": 2,
+          "outlet": "LondonTheatre1",
+          "market": "uk"
         }
       ]
     },
@@ -21500,7 +21583,7 @@
     {
       "showId": "all-new-people-west-end-2012",
       "title": "All New People",
-      "openingDate": "2012-02-24",
+      "openingDate": "2012-02-28",
       "currentVenue": "Duke of York's Theatre",
       "hasPriorRuns": false,
       "discardedCount": 4,
@@ -23582,6 +23665,54 @@
       ]
     },
     {
+      "showId": "the-wiz-tour-2026",
+      "title": "The Wiz",
+      "openingDate": "2026-09-26",
+      "currentVenue": "North American Tour",
+      "hasPriorRuns": false,
+      "discardedCount": 4,
+      "majorOutletCount": 2,
+      "routedToSibling": 0,
+      "dateRange": "2024-04-17 .. 2026-03-26",
+      "spanDays": 708,
+      "showMarket": "us",
+      "earlierMarket": null,
+      "marketMatch": null,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 12,
+      "discarded": [
+        {
+          "file": "nysr--unknown",
+          "date": "2024-04-17",
+          "tier": 2,
+          "outlet": "New York Stage Review",
+          "market": null
+        },
+        {
+          "file": "nyt-theater--jonathan-mandell",
+          "date": "2024-04-17",
+          "tier": 2,
+          "outlet": "New York Theater",
+          "market": null
+        },
+        {
+          "file": "around-the-town-chicago--julia-w-rath",
+          "date": "2026-03-26",
+          "tier": 4,
+          "outlet": "Around the Town Chicago",
+          "market": null
+        },
+        {
+          "file": "around-the-town-chicago--unknown",
+          "date": "2026-03-26",
+          "tier": 4,
+          "outlet": "Around the Town Chicago",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "mamma-mia-tour-2026",
       "title": "Mamma Mia!",
       "openingDate": "2026-03-05",
@@ -24820,6 +24951,47 @@
       ]
     },
     {
+      "showId": "evita-2026",
+      "title": "Evita",
+      "openingDate": "2027-03-25",
+      "currentVenue": "Winter Garden Theatre",
+      "hasPriorRuns": true,
+      "discardedCount": 3,
+      "majorOutletCount": 2,
+      "routedToSibling": 0,
+      "dateRange": "2017-08-03 .. 2025-07-02",
+      "spanDays": 2890,
+      "showMarket": "us",
+      "earlierMarket": "uk",
+      "marketMatch": false,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 9,
+      "discarded": [
+        {
+          "file": "thestage--sam-marlowe",
+          "date": "2017-08-03",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "edge-media-network--robert-nesti",
+          "date": "2023-06-08",
+          "tier": 3,
+          "outlet": "Edge Media Network",
+          "market": null
+        },
+        {
+          "file": "whatsonstage--sarah-crompton",
+          "date": "2025-07-02",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        }
+      ]
+    },
+    {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
       "title": "A Christmas Carol the Musical",
       "openingDate": "2026-11-29",
@@ -24902,50 +25074,9 @@
       ]
     },
     {
-      "showId": "the-wiz-tour-2026",
-      "title": "The Wiz",
-      "openingDate": "2026-09-26",
-      "currentVenue": "North American Tour",
-      "hasPriorRuns": false,
-      "discardedCount": 3,
-      "majorOutletCount": 2,
-      "routedToSibling": 0,
-      "dateRange": "2024-04-17 .. 2026-03-26",
-      "spanDays": 708,
-      "showMarket": "us",
-      "earlierMarket": null,
-      "marketMatch": null,
-      "siblingEntryCovers": "the-wiz-2024",
-      "classification": "routed-elsewhere",
-      "weight": 9,
-      "discarded": [
-        {
-          "file": "nysr--unknown",
-          "date": "2024-04-17",
-          "tier": 2,
-          "outlet": "New York Stage Review",
-          "market": null
-        },
-        {
-          "file": "nyt-theater--jonathan-mandell",
-          "date": "2024-04-17",
-          "tier": 2,
-          "outlet": "New York Theater",
-          "market": null
-        },
-        {
-          "file": "around-the-town-chicago--julia-w-rath",
-          "date": "2026-03-26",
-          "tier": 4,
-          "outlet": "Around the Town Chicago",
-          "market": null
-        }
-      ]
-    },
-    {
       "showId": "death-of-england-closing-time-west-end-2023",
       "title": "Death of England: Closing Time",
-      "openingDate": "2023-09-20",
+      "openingDate": "2023-10-09",
       "currentVenue": "Dorfman Theatre",
       "hasPriorRuns": false,
       "discardedCount": 3,
@@ -25248,8 +25379,8 @@
       "dateRange": "2024-05-16 .. 2024-05-17",
       "spanDays": 1,
       "showMarket": "us",
-      "earlierMarket": null,
-      "marketMatch": null,
+      "earlierMarket": "us",
+      "marketMatch": true,
       "siblingEntryCovers": null,
       "classification": "likely-transfer",
       "weight": 6,
@@ -25259,7 +25390,7 @@
           "date": "2024-05-16",
           "tier": 3,
           "outlet": "San Francisco Chronicle",
-          "market": null
+          "market": "us"
         },
         {
           "file": "sfist--jay-barmann",
@@ -25679,8 +25810,8 @@
       "dateRange": "2017-09-15 .. 2017-09-19",
       "spanDays": 4,
       "showMarket": "us",
-      "earlierMarket": null,
-      "marketMatch": null,
+      "earlierMarket": "us",
+      "marketMatch": true,
       "siblingEntryCovers": null,
       "classification": "likely-transfer",
       "weight": 4,
@@ -25690,7 +25821,7 @@
           "date": "2017-09-15",
           "tier": 3,
           "outlet": "The Mercury News",
-          "market": null
+          "market": "us"
         },
         {
           "file": "berkeleyside--emily-s-mendel",

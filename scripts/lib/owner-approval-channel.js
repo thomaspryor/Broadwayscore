@@ -149,7 +149,8 @@ function buildAwaitingOwnerRows(issues, { now = new Date(), secret = process.env
 // zero-row trains the eye to skip it, which is the exact failure mode BRO-282
 // exists to fix.
 function buildAwaitingOwnerSection(issues, { now = new Date(), secret } = {}) {
-  const items = buildAwaitingOwnerRows(issues, { now, ...(secret ? { secret } : {}) });
+  // BRO-9349: an explicit secret (even "") wins; only an omitted one falls back to APPROVAL_HMAC_SECRET.
+  const items = buildAwaitingOwnerRows(issues, { now, ...(secret !== undefined ? { secret } : {}) });
   if (!items.length) return null;
   const staleCount = items.filter((i) => i.stale).length;
   return {

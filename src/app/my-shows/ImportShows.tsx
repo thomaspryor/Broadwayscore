@@ -29,6 +29,7 @@ import {
 import { IMPORT_SOURCES, importSourceNames } from '@/lib/import-sources';
 import { getMarketLabel } from '@/lib/market-utils';
 import { marketLabel as diaryMarketLabel } from '@/lib/diary-show-types';
+import TicketGlyph from '@/components/TicketGlyph';
 
 // Our search-shows.json shape (also covers diary-search.json grouped entries)
 interface SearchShow {
@@ -759,7 +760,7 @@ export default function ImportShows({
               {offers('show-score') && (
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">🎭</span>
+                  <span className="text-lg"><TicketGlyph /></span>
                   <span className="text-sm font-bold text-white">Show Score</span>
                 </div>
                 <p className="text-xs text-fg-muted mb-2">

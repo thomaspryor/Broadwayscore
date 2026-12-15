@@ -75,7 +75,7 @@ function EntryCard({ entry, show, onOpenPhoto, uploads }: {
           </div>
         )}
         <Link href={href} tabIndex={-1} aria-hidden="true" className="flex-shrink-0 w-10 h-14 rounded-lg overflow-hidden bg-surface-overlay">
-          <Poster url={show?.posterUrl} iconClass="text-lg" />
+          <Poster url={show?.posterUrl} />
         </Link>
         <div className="flex-1 min-w-0">
           <h3 className="font-bold text-white text-base leading-snug truncate">

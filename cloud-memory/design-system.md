@@ -81,6 +81,7 @@ Import: `import { ComponentName } from '@/components/show-cards'`
 | `AudienceGradeTile` | Compact square audience letter-grade tile (`small` = 40px); A+ uses `audience-top-grade`. Used on Best of year pages |
 | `ShowListCard` | Primary card for show listings (image + score + metadata) |
 | `MiniShowCard` | Compact card for shelves and grids |
+| `PosterPlaceholder` | The ONLY missing-poster tile: says "Image coming soon" (no icon, no emoji; owner, BRO-9175). Fills its box; put it in every `<ShowImage fallback=>` and every no-poster else branch. Text scales with the box by CSS container query (`.poster-placeholder` in globals.css, 12px floor to 15px) and hides in boxes under 56px (40/48px list thumbs), leaving a plain tile. `className` sets the background (e.g. `bg-surface-overlay`); `title` prints the show name under it for cards with no printed name (the name wins in boxes under 96px tall). Guard: `tests/unit/poster-placeholder.test.mjs` |
 | `AddShowCard` | Diary/watchlist add action with shared card styling, icon and label in grid or list layout; opens, reveals and focuses the header search |
 | `ScrollRow` (`@/components/ScrollRow`, not in show-cards) | Wrap every horizontal poster shelf in it: adds desktop prev/next arrows because `scrollbar-hide` leaves mouse users no cue. Never hand-roll a bare `overflow-x-auto scrollbar-hide` card row. |
 | `StatusBadge` | Open/Closed/Previews pill |
@@ -222,6 +223,7 @@ Use these classes directly in `className`. Don't recreate their styling.
 | Custom card borders | `.card` or `.card-interactive` class |
 | Hardcoded hex in `style={{}}` | Tailwind classes from this guide |
 | Custom red/yellow/green | Domain tokens (score-skip, score-tepid, status-open) |
+| Theater masks emoji (🎭, `&#127917;`), owner ban | `TicketGlyph` from `@/components/TicketGlyph` (em-sized ticket outline; poster/empty-state fallback). Guard: `tests/unit/no-theater-emoji.test.mjs` (baseline 0, counts escaped spellings too; BRO-9175/9347) |
 
 ## Enforcement
 

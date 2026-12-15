@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T22:13:24.354Z",
+  "generatedAt": "2026-12-14T23:30:07.621Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -42,6 +42,11 @@
       "id": "spring-awakening-off-broadway-2026",
       "title": "Spring Awakening",
       "openingDate": "2026-12-13"
+    },
+    {
+      "id": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14"
     },
     {
       "id": "hole-off-broadway-2026",
@@ -131,10 +136,6 @@
   ],
   "skipped": [
     {
-      "showId": "wild-rose-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -150,8 +151,24 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -164,10 +181,18 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1162,
-  "matchedGaps": 17,
+  "itemsScanned": 1078,
+  "matchedGaps": 19,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -219,28 +244,10 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
-      "outletId": "londontheatre1",
-      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-the-pantomime-watford-palace-theatre/",
-      "headline": "A Christmas Carol: The Pantomime | Watford Palace Theatre",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
       "outletId": "reviewsgate",
       "url": "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
       "headline": "A Christmas Carol by Charles Dickens, adapted by Geoffrey Simon Brown, The Brockley Jack Studio Theatre, 410 Brockley Road, London SE4 | until 30 December 2026. ⭐️⭐️⭐️⭐️⭐️  Review by William Russell",
       "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "the-100-word-review",
-      "url": "https://www.the100wordreview.com/a-christmas-carol-at-perelman-performing-arts-center",
-      "headline": null,
-      "publishDate": "2026-12-06"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -288,6 +295,15 @@
       "publishDate": "2026-12-14"
     },
     {
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "level": "matched",
+      "outletId": "nyt-theater",
+      "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+      "headline": "A View from the Bridge Review at La MaMa",
+      "publishDate": "2026-12-13"
+    },
+    {
       "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
       "title": "Miss Bennet: Christmas at Pemberley",
       "level": "matched",
@@ -306,15 +322,6 @@
       "publishDate": "2026-12-14"
     },
     {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
-      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
-      "publishDate": "2026-12-10"
-    },
-    {
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
       "title": "The Rise and Fall of Little Voice",
       "level": "matched",
@@ -322,6 +329,42 @@
       "url": "https://www.theupcoming.co.uk/2026/12/11/the-rise-and-fall-of-little-voice-at-the-national-theatre-theatre-review/",
       "headline": "The Rise and Fall of Little Voice at the National Theatre | Theatre review",
       "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "level": "matched",
+      "outletId": "one-minute-critic",
+      "url": "https://1minutecritic.com/wild-rose-off-broadway-review-madeline-brewer/",
+      "headline": "Madeline Brewer chases three chords and the truth in ‘Wild Rose’",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "level": "matched",
+      "outletId": "exeunt-magazine",
+      "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
+      "headline": "Review: Wild Rose at New York Theatre Workshop",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "level": "matched",
+      "outletId": "nysr",
+      "url": "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
+      "headline": "Wild Rose: Country Jukebox Musical Will Make You Kick Up Your Heels",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "level": "matched",
+      "outletId": "nysr",
+      "url": "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
+      "headline": "Wild Rose: She Dreams a Dream",
+      "publishDate": "2026-12-14"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",

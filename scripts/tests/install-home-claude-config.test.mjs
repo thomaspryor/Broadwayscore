@@ -558,3 +558,43 @@ test('mergeThreadHooks drops a stale thread hook from a mixed group and keeps it
   const r = mergeThreadHooks(JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [stale, { type: 'command', command: 'keep' }] }] } }), {});
   assert.deepEqual(r.settings.hooks.PreToolUse, [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'keep' }] }]);
 });
+
+// BRO-9352: the 127KB .github/workflows/CLAUDE.md auto-loaded on every workflow read and refilled
+// a worker's context after each compaction. claudeMdExcludes must reach multi-repo sessions too,
+// beside the owner's own patterns, and uninstall must take back only ours.
+test('claudeMdExcludes reaches multi-repo sessions beside the owner\'s own (BRO-9352)', () => {
+  const real = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude', 'settings.json'), 'utf8'));
+  assert.ok(Array.isArray(real.claudeMdExcludes) && real.claudeMdExcludes.length, 'the repo lists oversized CLAUDE.md files');
+  const { target } = makeTarget('excludes-multi');
+  fs.mkdirSync(path.join(target, '.claude'));
+  const file = path.join(target, '.claude', 'settings.json');
+  fs.writeFileSync(file, JSON.stringify({ claudeMdExcludes: ['/owner/own/CLAUDE.md'] }));
+  const go = (...a) => run(['--target', target, ...a]);
+  assert.equal(go('--adopt-hookless-settings').status, 0);
+  assert.equal(go().status, 0);
+  const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const pat of real.claudeMdExcludes) assert.ok(s.claudeMdExcludes.includes(pat), `repo pattern ${pat} installed`);
+  assert.ok(s.claudeMdExcludes.includes('/owner/own/CLAUDE.md'), 'owner pattern kept');
+  assert.equal(go('--check').status, 0, 'no drift after a re-run');
+  assert.equal(go('--uninstall').status, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { claudeMdExcludes: ['/owner/own/CLAUDE.md'] });
+});
+
+// Project threads read only $HOME/.claude/settings.json (BRO-9168), so the excludes go there too.
+test('claudeMdExcludes reaches project-thread user settings and uninstalls cleanly (BRO-9352)', { skip: process.platform !== 'linux' }, () => {
+  const real = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude', 'settings.json'), 'utf8'));
+  const orig = { autoMode: { allow: ['$defaults'] }, claudeMdExcludes: ['/owner/thread/CLAUDE.md'] };
+  const { p, go } = threadFixture('thread-excludes', orig);
+  assert.equal(go().status, 0);
+  const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+  for (const pat of real.claudeMdExcludes) assert.ok(s.claudeMdExcludes.includes(pat), `repo pattern ${pat} in thread settings`);
+  assert.ok(s.claudeMdExcludes.includes('/owner/thread/CLAUDE.md'), 'owner pattern kept');
+  assert.equal(go(['--check']).status, 0);
+  assert.equal(go(['--uninstall']).status, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(p, 'utf8')), orig);
+});
+
+test('mergeThreadHooks leaves a malformed claudeMdExcludes alone', () => {
+  const r = mergeThreadHooks(JSON.stringify({ claudeMdExcludes: 'x' }), {}, false, ['**/a/CLAUDE.md']);
+  assert.deepEqual(r.settings, { claudeMdExcludes: 'x' });
+});

@@ -23,6 +23,7 @@ import HoverRateStars from '@/components/user/HoverRateStars';
 import { sortTicketLinks } from '@/lib/ticket-utils';
 import { buildAffiliateUrl, trackTicketClick } from '@/lib/affiliate-utils';
 import type { ShowCardShow, ScoreModeParam } from './types';
+import PosterPlaceholder from './PosterPlaceholder';
 
 export interface ShowListCardProps {
   show: ShowCardShow;
@@ -488,12 +489,7 @@ const ShowListCard = memo(function ShowListCard({
         // (BRO-7469 review). The wrapper's size or self-stretch decides it.
         className={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${isCompact ? '' : ' will-change-transform'}`}
         fallback={
-          <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-            <div className="text-2xl mb-0.5">🎭</div>
-            {(show.status === 'previews' || show.status === 'upcoming') && (
-              <div className="text-xs text-fg-muted text-center font-medium leading-tight">Images<br/>soon</div>
-            )}
-          </div>
+          <PosterPlaceholder className="absolute inset-0" />
         }
       />
     </div>

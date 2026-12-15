@@ -38,3 +38,10 @@ test('nothing to show when there are no loved points', () => {
   assert.equal(buildAudienceView({ loved: [], gripes: [], good: true, minSupport: 5 }), null);
   assert.equal(buildCriticView(undefined, tier), null);
 });
+
+test('views put the most-mentioned point first, even if stored out of order (Galileo, 2026-12-14)', () => {
+  const a = buildAudienceView({ loved: [{ phrase: 'Raúl Esparza', count: 19 }, { phrase: 'Science versus religion', count: 36 }], gripes: [], good: true, minSupport: 5 })!;
+  assert.deepEqual(a.sections[0].rows.map(r => r.phrase), ['Science versus religion', 'Raúl Esparza']);
+  const c = buildCriticView({ loved: [{ phrase: 'One', outlets: ['Vulture'] }, { phrase: 'Three', outlets: ['Vulture', 'Variety', 'Deadline'] }], gripes: [], good: true, minSupport: 1 }, () => 1)!;
+  assert.deepEqual(c.sections[0].rows.map(r => r.phrase), ['Three', 'One']);
+});

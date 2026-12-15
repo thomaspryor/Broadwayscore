@@ -1,23 +1,13 @@
 {
-  "generatedAt": "2026-12-14T22:16:59.181Z",
-  "total": 304,
-  "armedCount": 292,
-  "refusedCount": 12,
+  "generatedAt": "2026-12-14T23:06:53.588Z",
+  "total": 305,
+  "armedCount": 296,
+  "refusedCount": 9,
   "byKind": {
-    "no-command": 1,
     "no-section": 1,
-    "shape": 10
+    "shape": 8
   },
   "refused": [
-    {
-      "id": "BRO-9351",
-      "name": "Deploy should-deploy gate held an urgent deploy 25 min (run 49395080919)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9351/deploy-should-deploy-gate-held-an-urgent-deploy-25-min-run-49395080919",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-14T22:10:49.989Z"
-    },
     {
       "id": "BRO-9344",
       "name": "Email design audit: make every email's badges, posters, buttons match the site",
@@ -35,24 +25,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: git log origin/main --oneline -50 | grep -q \"POSTER\")",
       "kind": "shape",
       "createdAt": "2026-12-14T19:31:46.457Z"
-    },
-    {
-      "id": "BRO-9320",
-      "name": "Spring Awakening (Studio Seaview 2026): wrong poster art + get opening reviews live",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9320/spring-awakening-studio-seaview-2026-wrong-poster-art-get-opening",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const r=require('./data/reviews.json');const a=(r.reviews||r).filter(x=>x.showId==='spring-awakening-off-broadw)",
-      "kind": "shape",
-      "createdAt": "2026-12-14T15:54:43.809Z"
-    },
-    {
-      "id": "BRO-9312",
-      "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9312/new-reviews-keep-arriving-without-a-publish-date-460-undated-on-2026",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const r=require('./data/reviews.json');const a=Array.isArray(r)?r:(r.reviews||\\[\\]);const s=require('./data/sho)",
-      "kind": "shape",
-      "createdAt": "2026-12-14T14:13:53.790Z"
     },
     {
       "id": "BRO-9243",
@@ -134,6 +106,33 @@
   },
   "missingCheckPaths": [
     {
+      "id": "BRO-9353",
+      "name": "Stale deploy runs promote older code over newer production",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9353/stale-deploy-runs-promote-older-code-over-newer-production",
+      "cmd": "node --test scripts/lib/stale-deploy-check.test.mjs",
+      "missingPaths": [
+        "scripts/lib/stale-deploy-check.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9352",
+      "name": "Cloud sessions thrash on compaction: 207K prefix vs 276K threshold",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9352/cloud-sessions-thrash-on-compaction-207k-prefix-vs-276k-threshold",
+      "cmd": "node --test scripts/lib/compaction-threshold.test.mjs",
+      "missingPaths": [
+        "scripts/lib/compaction-threshold.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9351",
+      "name": "Deploy should-deploy gate held an urgent deploy 25 min (run 49395080919)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9351/deploy-should-deploy-gate-held-an-urgent-deploy-25-min-run-49395080919",
+      "cmd": "node --test tests/unit/should-deploy-gate-timing.test.mjs",
+      "missingPaths": [
+        "tests/unit/should-deploy-gate-timing.test.mjs"
+      ]
+    },
+    {
       "id": "BRO-9347",
       "name": "Audit everything project threads landed unchecked since Dec 10",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9347/audit-everything-project-threads-landed-unchecked-since-dec-10",
@@ -143,30 +142,12 @@
       ]
     },
     {
-      "id": "BRO-9346",
-      "name": "Give project threads the same quality checks as terminal sessions",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9346/give-project-threads-the-same-quality-checks-as-terminal-sessions",
-      "cmd": "node --test scripts/thread-quality-checks.test.mjs",
-      "missingPaths": [
-        "scripts/thread-quality-checks.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-9343",
       "name": "Star ratings from outlet metadata get a flat score instead of an in-band score (BRO-9320)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9343/star-ratings-from-outlet-metadata-get-a-flat-score-instead-of-an-in",
       "cmd": "node --test scripts/lib/star-band-score.test.mjs",
       "missingPaths": [
         "scripts/lib/star-band-score.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9342",
-      "name": "Same-title sibling shows: Bourne Cinderella reviews ingested live onto Lyric Hammersmith Cinderella panto",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9342/same-title-sibling-shows-bourne-cinderella-reviews-ingested-live-onto",
-      "cmd": "node --test scripts/lib/same-title-sibling-guard.test.mjs",
-      "missingPaths": [
-        "scripts/lib/same-title-sibling-guard.test.mjs"
       ]
     },
     {

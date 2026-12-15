@@ -226,6 +226,8 @@ function acceptedHash(filePath) {
   try { return require('crypto').createHash('sha256').update(String(readJson(filePath).fullText || '')).digest('hex'); } catch { return null; }
 }
 
+const { bumpStrategyOutcome } = require('./lib/gap-recovery-nightly');
+
 function bump(o, k, n = 1) { o[k] = (o[k] || 0) + n; }
 
 function printPlan(cands) {
@@ -712,9 +714,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
     const stamp = L.evidenceStamp({ show: c.show, strategy, outcome: extra.outcome, reason: extra.reason, priorState: st });
     // BRO-7944: url last so an `extra.url: undefined` (strategy gave none) cannot blank the candidate's url.
     L.appendRows([{ reviewKey: c.reviewKey, gapClass: c.gapClass, strategy, runId: RUN_ID, bytesBefore: c.bytesBefore, tier: c.contentTier, ...extra, ...stamp, url: extra.url || c.url }], ledgerPath);
-    const b = (stats.byStrategy[strategy] = stats.byStrategy[strategy] || { attempted: 0, accepted: 0, outcomes: {} });
-    b.attempted++;
-    bump(b.outcomes, `${extra.outcome}:${String(extra.reason || '').split(':')[0]}`);
+    bumpStrategyOutcome(stats.byStrategy, strategy, extra); // BRO-9244: + ARCHIVE unavailableReasons
   };
 
   const CADENCE = require('./lib/gap-recovery-batch').checkpointCadence(); // BRO-7944: env-tunable, capped at 10 accepts / 10 min

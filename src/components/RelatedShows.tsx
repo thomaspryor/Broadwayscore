@@ -9,6 +9,7 @@ import { ScoreBadge } from '@/components/show-cards';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import ScrollRow from '@/components/ScrollRow';
 import { scoreGateArg } from '@/config/scoring';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export default function RelatedShows({ shows, title = 'You Might Also Like' }: { shows: ShowCardShow[]; title?: string }) {
   if (shows.length === 0) return null;
@@ -36,9 +37,7 @@ export default function RelatedShows({ shows, title = 'You Might Also Like' }: {
                 sizes="(min-width: 640px) 128px, 112px"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 fallback={
-                  <div className="w-full h-full flex items-center justify-center text-fg-muted" aria-hidden="true">
-                    <div className="text-2xl">🎭</div>
-                  </div>
+                  <PosterPlaceholder />
                 }
               />
               <div className="absolute bottom-1.5 right-1.5">

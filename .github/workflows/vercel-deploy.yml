@@ -38,9 +38,11 @@ on:
         default: ''
 
 # BRO-7766: rebuild-fast.yml finds its pre-warm run by this title.
+# BRO-9351: urgent sources (should-deploy-gate.js URGENT_SOURCES; a test pins the list) carry '(urgent)' so a routine run's
+# supersede step (deploy-coalesce.js) can see and spare them. Keep the 'pre-warm' and 'lane press-night' substrings.
 # BRO-8908: lane dispatches carry their source in the title so the lane can count its own in-flight builds across
 # shows (scripts/lib/opening-night-lane/deploy-port.js ghInFlightCounter). Every title consumer matches 'pre-warm'.
-run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || (inputs.source == 'lane-press-night' && 'Deploy to Vercel (lane press-night)') || 'Deploy to Vercel' }}
+run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || (inputs.source == 'lane-press-night' && 'Deploy to Vercel (lane press-night)') || (contains(fromJSON('["urgent","rebuild-fast","opening-night","opening-night-reveal","lane-press-night","press-night-watchdog"]'), inputs.source) && 'Deploy to Vercel (urgent)' || (github.event.workflow_run.name == 'Rebuild Reviews (Fast)' && 'Deploy to Vercel (urgent)')) || 'Deploy to Vercel' }}
 
 permissions:
   contents: write
@@ -78,6 +80,16 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     timeout-minutes: 3
+    # BRO-9351: 2026-12-14 ~28 stacked dispatches (mostly source=land) each queued two jobs for a runner; an urgent run waited
+    # ~25 min per job. Only CLEARLY routine triggers share a group (cron ticks and dispatches with source '' / land / deferred, which
+    # the gate judges routine anyway): one gate runs, one waits, the newest pending replaces older ones. Every other trigger keeps a
+    # unique per-run group, so it is never evicted: urgent and reveal-capable sources, workflow_run (a fast rebuild is an urgent
+    # candidate), and pre-warm runs. Eviction is safe for routine runs: a deploy builds main HEAD, so the newer run carries what
+    # the evicted one carried. Kill switch: repo var DEPLOY_GATE_COLLAPSE_DISABLED=true (every run gets its own group again).
+    concurrency:
+      # concurrency-queue-ok: gate-only job (~1 min); only routine triggers share the group and the newest pending routine run ships whatever an evicted one carried
+      group: ${{ (vars.DEPLOY_GATE_COLLAPSE_DISABLED != 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.wait_for_run == '' && contains(fromJSON('["","land","deferred"]'), inputs.source)))) && 'deploy-gate-routine' || format('deploy-gate-run-{0}', github.run_id) }}
+      cancel-in-progress: false
     outputs:
       proceed: ${{ steps.check.outputs.proceed || steps.prewarm-gate.outputs.proceed }}
       reason: ${{ steps.check.outputs.reason }}
@@ -190,7 +202,7 @@ jobs:
       # "vercel-production-deploy" group cancelled 5+ queued deploys on Beaches
       # and Rocky Horror opening nights. Vercel itself queues deploys server-side
       # (latest wins), so letting multiple runs proceed in parallel is safe.
-      # See memory/feedback_gha_concurrency_queue_limit.md. With the cron change
+      # See cloud-memory/feedback_gha_concurrency_queue_limit.md. With the cron change
       # (2026-05-16, see on: schedule above), simultaneous deploys are now rare —
       # most cron ticks self-skip in the should-deploy preflight.
       # (task #922 audit, 2026-08-03)

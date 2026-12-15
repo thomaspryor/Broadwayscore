@@ -73,6 +73,11 @@ export function transcriptEvents(records) {
 }
 
 /** null when the message may go out, else the reason it may not. */
+// /mnt/project-files is a network mount: a file written there gets its final mtime about a second AFTER the write
+// returns (seen live: side-by-side written, ledger row at 22:22:38.5, file mtime 22:22:39.7), so a comparison made right
+// after the image would never count. A few seconds of slack covers that; a real edit to the image comes far later.
+export const MOUNT_SKEW_MS = 10000;
+
 export function verdict({ toolInput, records, ledger, mtime = (f) => { try { return statSync(f).mtimeMs; } catch { return 0; } } }) {
   const { files, frame } = shownVisuals(toolInput);
   if (!files.length && !frame) return null;
@@ -84,7 +89,7 @@ export function verdict({ toolInput, records, ledger, mtime = (f) => { try { ret
   const covering = []; const uncovered = [];
   for (const f of files) {
     const since = mtime(f);
-    const hit = ledger.filter((r) => ms(r.at) >= since && ((isPhone(r) && (r.new === f || r.out === f)) || (r.kind === 'waiver' && (r.for || []).includes(f))));
+    const hit = ledger.filter((r) => ms(r.at) + MOUNT_SKEW_MS >= since && ((isPhone(r) && (r.new === f || r.out === f)) || (r.kind === 'waiver' && (r.for || []).includes(f))));
     if (hit.length) covering.push(...hit); else uncovered.push(f.split('/').pop());
   }
   if (frame) {

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-13"
+    "lastUpdated": "2026-12-14"
   },
   "collections": {
     "best-of-2026": {
@@ -15,7 +15,8 @@
         "activeFrom": "2026-11-20",
         "activeUntil": "2027-01-31",
         "roundupUrls": [
-          "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261207"
+          "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212",
+          "https://forum.broadwayworld.com/thread/2026--The-Best--Worst-Lists"
         ],
         "searchQueries": [
           "best theater of 2026 critic",
@@ -33,7 +34,10 @@
           "TheaterMania best theater of 2026",
           "New York Theatre Guide best theater of 2026",
           "Time magazine best theater of 2026",
-          "New York Theater Jonathan Mandell best theater of 2026"
+          "New York Theater Jonathan Mandell best theater of 2026",
+          "Time Out New York best of the city 2026 theater",
+          "AP best theater of 2026 Mark Kennedy",
+          "best Off-Broadway shows of 2026 critic"
         ]
       },
       "lists": [
@@ -522,6 +526,32 @@
             {
               "title": "GOOD TIME CHARLIE",
               "showId": "good-time-charlie-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "to-adam-feldman",
+          "outlet": "Time Out New York",
+          "outletShort": "TO",
+          "critic": "Adam Feldman",
+          "url": "https://www.timeout.com/newyork/things-to-do/best-of-the-city-the-20-best-things-time-out-new-york-editors-saw-ate-and-visited-in-2026",
+          "publishedDate": null,
+          "ranked": false,
+          "rankingNote": "Three category picks (best new play, best new musical, best revival), not a top 10.",
+          "source": "original",
+          "addedAt": "2026-12-14",
+          "entries": [
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "Slam Frank",
+              "showId": "slam-frank-off-broadway-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
             }
           ]
         }

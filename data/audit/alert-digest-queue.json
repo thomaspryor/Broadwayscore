@@ -928,20 +928,6 @@
     "queuedAt": "2026-12-14T21:06:06.079Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-14.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T21:06:07.081Z"
-  },
-  {
     "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
     "title": "Data audit failing: Audit outlet-registry gaps",
     "description": "The \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
@@ -1012,5 +998,314 @@
       }
     ],
     "queuedAt": "2026-12-14T22:07:09.377Z"
+  },
+  {
+    "conditionKey": "land-preexisting:lint-workflows::gitleaks-code-paths scanner-missing",
+    "title": "Test red on main: gitleaks-code-paths scanner-missing",
+    "description": "lint-workflows::gitleaks-code-paths scanner-missing fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9352-claude-md-excludes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49412061436",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "test",
+        "value": "lint-workflows::gitleaks-code-paths scanner-missing"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49412061436"
+      }
+    ],
+    "queuedAt": "2026-12-14T23:48:13.488Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-14.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-14T23:29:06.920Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9171-money-email",
+    "title": "Landing blocked: merged-tree-tests red on land/bro-9171-money-email",
+    "description": "land.yml did not land land/bro-9171-money-email: the merged-tree-tests gate went red at ba745e4f5d. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9171-money-email @ ba745e4f5d (origin/land/bro-9171-money-email) → origin/main @ fe9f7be04c [land] train: + land/bro-9346-mtime @ 2a6e1c15b0 (1 commit(s)) [land] attempt 1/3: rebased onto fe9f7be04c, 6 file(s) changed (train: land/bro-9171-money-email + land/bro-9346-mtime) — running checks [land] train: ONE merged-tree re-check for 2 branch(es) (+18 test file(s) changed on main si Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49410360753",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9171-money-email"
+      },
+      {
+        "name": "gate",
+        "value": "merged-tree-tests"
+      },
+      {
+        "name": "tip",
+        "value": "ba745e4f5d41ae89e2883e33c1be790de522cdb7"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49410360753"
+      }
+    ],
+    "queuedAt": "2026-12-14T23:30:50.378Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9353-deploy-freshness",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9353-deploy-freshness",
+    "description": "land.yml did not land land/bro-9353-deploy-freshness: the scripts-lib-tests gate went red at d6f62ea657. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49414435919",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9353-deploy-freshness"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "d6f62ea657082f457565a080064c7824da86d9e9"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49414435919"
+      }
+    ],
+    "queuedAt": "2026-12-14T23:34:46.022Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152",
+    "title": "Test red on main: regression guard: current mobile-shows.json + reviews.json stay within threshold [testCodeFailure]",
+    "description": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-9349-mxnuojj4. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49411717714",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49411717714"
+      }
+    ],
+    "queuedAt": "2026-12-14T23:48:08.213Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9347-email-link-redact",
+    "title": "Landing blocked: unit-tests-tsx red on land/bro-9347-email-link-redact",
+    "description": "land.yml did not land land/bro-9347-email-link-redact: the unit-tests-tsx gate went red at 3e7197a2d6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49417265650",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9347-email-link-redact"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "tip",
+        "value": "3e7197a2d6eaa21aa58ee0ba0eb8b56201aa5ee3"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49417265650"
+      }
+    ],
+    "queuedAt": "2026-12-15T00:01:06.143Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-15.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T00:16:21.538Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
+    "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs) — already tracked at BRO-9348",
+    "description": "This condition already has an open tracker (BRO-9348); not filing a duplicate. It will go quiet in the digest from here.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"every BWW hub in the review corpus has a HUB_REGIONS row or is topical\" in scripts/lib/bww-hub-city-corpus.test.mjs is red against the live corpus.\n\nBWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): delaware, ireland\n+ actual - expected\n\n+ [\n+   'delaware',\n+   'ireland'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9348",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:47.341Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-sibling-title-misroute.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-sibling-title-misroute.js --check-stale exited 1; prune with: node scripts/audit-sibling-title-misroute.js --prune-stale\n⚠️  sibling-title-misroute: 1 stale baseline entry (no live violation behind them):\n- reroute:little-shop-of-horrors-off-broadway-2019:theatermania--zachary-stewart.json:little-shop-of-horrors-regional-2022\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-sibling-title-misroute.js --prune-stale\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:47.365Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog",
+    "title": "Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog\" in tests/unit/critic-spelling-duplicates-live-data.test.mjs is red against the live corpus.\n\nnew same-show/same-outlet critic-name near-duplicate(s) found — this is the Markoski/Markosky double-count shape (BRO-4156). Either merge the duplicate files (keep the richer/real-URL record, dedupe criticName to the outlet's own byline spelling), or if this is a genuine two-different-critics collision, add it to KNOWN_BACKLOG/allow-list with a note why.\n+ actual - expected\n\n+ [\n+   [\n+     'the-lion-in-winter-west-end-2011',\n+     'guardian',\n+     'Michael Biliington',\n+     'Michael Billington'\n+   ]\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/critic-spelling-duplicates-live-data.test.mjs::live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:47.385Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant",
+    "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs) — escalated after 23 notifications",
+    "description": "Filed BRO-9034 for owner triage after 23 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no NEW critic page split by a byline spelling variant\" in tests/unit/critic-spelling-duplicates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'review: Slobhan Murphy (1) -> Siobhan Murphy (25) [typo, 1-review straggler but no shared outlet]'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9034",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:52.208Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages",
+    "title": "Live-data test failing: other productions' reviews and junk rows stay out of older pages (tests/unit/revival-promo-older-broadway.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"other productions' reviews and junk rows stay out of older pages\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nENOENT: no such file or directory, open '<root>/data/review-texts/august-osage-county-national-theatre-west-end-2008/independent--michaelcoveney.json'",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:52.233Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers",
+    "title": "Live-data test failing: BRO-5839 rehomes exactly five National Theatre reviews through the real writers (tests/unit/revival-promo-older-broadway.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-5839 rehomes exactly five National Theatre reviews through the real writers\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nENOENT: no such file or directory, open '<root>/data/review-texts/august-osage-county-2007/express-uk--markshenton.json'",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:52.254Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms)",
+    "title": "Live-data test failing: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) (scripts/closing-watch-breakeven.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms)\" in scripts/closing-watch-breakeven.test.mjs is red against the live corpus.\n\nin-window share 68.35% fell below the 69.23% baseline",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms)",
+    "fields": [],
+    "queuedAt": "2026-12-15T00:30:52.273Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9357-list-finder",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9357-list-finder",
+    "description": "land.yml did not land land/bro-9357-list-finder: the unit-tests-node gate went red at 4c44d2fae9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49429102952",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9357-list-finder"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "4c44d2fae994fabba653d50f9a916b9b2371c437"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49429102952"
+      }
+    ],
+    "queuedAt": "2026-12-15T00:41:50.426Z"
   }
 ]

@@ -16,6 +16,7 @@ import { getCriticBio } from '@/config/critic-bios';
 import type { PublicCriticProfile } from '@/lib/critic-server-types';
 import CriticClaimPanel from '@/components/critics/CriticClaimPanel';
 import { FlagProblemModal } from '@/components/critics/CriticRequestModals';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 type SortMode = 'recent' | 'highest' | 'lowest';
 type MarketFilter = 'all' | 'broadway' | 'west-end' | 'off-west-end' | 'off-broadway';
@@ -60,9 +61,7 @@ function ReviewCard({ review, showYear, loading = 'lazy', consensus, onFlag }: {
             loading={loading}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
-          </div>
+          <PosterPlaceholder />
         )}
       </Link>
 

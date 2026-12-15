@@ -72,6 +72,20 @@ const SPEND_RECORD_KEY = '_installedSpend';
 // permissions.allow rules (BRO-7526): without them a multi-repo session prompts for every
 // allowed MCP tool, because only a one-repo session reads the repo's .claude/settings.json.
 const ALLOW_RECORD_KEY = '_installedAllow';
+// claudeMdExcludes (BRO-9352): nested CLAUDE.md files too big to auto-load (the 127KB workflow
+// reference). Merged like allow rules: repo patterns plus the owner's own, ours recorded.
+const EXCLUDES_KEY = 'claudeMdExcludes';
+const EXCLUDES_RECORD_KEY = '_installedClaudeMdExcludes';
+const stringsOf = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+
+/** Repo patterns first, then the owner's own (what they had that we did not record). */
+function mergeExcludes(repoList, existing, preserve) {
+  const recorded = new Set(preserve ? stringsOf(existing && existing[EXCLUDES_RECORD_KEY]) : []);
+  const had = new Set(preserve ? stringsOf(existing && existing[EXCLUDES_KEY]) : []);
+  const ownerList = [...had].filter((x) => !recorded.has(x) && !repoList.includes(x));
+  const ours = repoList.filter((x) => recorded.has(x) || !had.has(x));
+  return { list: [...repoList, ...ownerList], ours };
+}
 
 const allowOf = (settings) => {
   const a = settings && settings.permissions && settings.permissions.allow;
@@ -130,14 +144,13 @@ const THREAD_HOOKS = [
   'worktree-enforce.sh', 'pre-push-visual-gate.sh', 'pre-push-review-gate.sh', 'pre-push-land-preflight.sh',
   'pr-write-guard.sh', 'block-resend-broadcasts.sh', 'bulk-dispatch-loop-guard.sh', 'github-main-guard.sh',
   'infra-plan-review-gate.sh', 'infra-post-write-audit.sh',
+  // BRO-9346 (owner, Dec 14: "same checks as my sessions"): these three are safety guards too.
+  'land-cancel-guard.sh', 'check-skill-redaction.sh', 'enterworktree-guard.sh',
 ];
 const THREAD_OFF = {
   'block-prompting-remote-tools.sh': 'owner 2026-12-11: threads schedule their own check-ins with send_later',
-  'check-skill-redaction.sh': 'not in the owner list',
   'pre-merge-review-gate.sh': 'not in the owner list (threads never merge PRs)',
-  'land-cancel-guard.sh': 'not in the owner list',
   'allow-linear-writes.sh': 'a permission auto-allow, not a guard',
-  'enterworktree-guard.sh': 'not in the owner list',
 };
 const THREAD_EVENTS = ['PreToolUse', 'PostToolUse'];
 const THREAD_GATE = '[ "$CLAUDE_CODE_ENTRYPOINT" = remote_projects ] || exit 0; ';
@@ -173,7 +186,9 @@ function threadSettingsPath(target) {
 }
 
 // The merged user settings, or { skip: reason } when the file is not safe to touch.
-function mergeThreadHooks(text, threadHooks, remove = false) {
+// repoExcludes (BRO-9352): project threads read only this file, so the repo's claudeMdExcludes go
+// here too, merged and recorded the same way as in /home/user.
+function mergeThreadHooks(text, threadHooks, remove = false, repoExcludes = []) {
   let cur = {};
   if (text !== null) {
     try { cur = JSON.parse(text); } catch { return { skip: 'is not valid JSON; left alone' }; }
@@ -194,6 +209,12 @@ function mergeThreadHooks(text, threadHooks, remove = false) {
   if (!remove) for (const [event, groups] of Object.entries(threadHooks)) hooks[event] = [...(hooks[event] || []), ...groups];
   const next = { ...cur };
   if (Object.keys(hooks).length) next.hooks = hooks; else delete next.hooks;
+  if (cur[EXCLUDES_KEY] !== undefined && !Array.isArray(cur[EXCLUDES_KEY])) return { settings: next }; // not ours to fix
+  const ex = mergeExcludes(remove ? [] : repoExcludes, cur, true);
+  delete next[EXCLUDES_KEY];
+  delete next[EXCLUDES_RECORD_KEY];
+  if (ex.list.length) next[EXCLUDES_KEY] = ex.list;
+  if (ex.ours.length) next[EXCLUDES_RECORD_KEY] = ex.ours;
   return { settings: next };
 }
 
@@ -212,7 +233,7 @@ function syncThreadHooks(target, { check = false, remove = false } = {}) {
     if (!repoSettings) return [`WARN: cannot read .claude/settings.json; ${p} not updated`];
     const threadHooks = buildThreadHooks(repoSettings, target);
     const text = readText(p);
-    const r = mergeThreadHooks(text, threadHooks, remove);
+    const r = mergeThreadHooks(text, threadHooks, remove, stringsOf(repoSettings[EXCLUDES_KEY]));
     // A file we must not touch is a warning, never drift: re-installing cannot fix it, and the
     // session-start repair would otherwise blame /home/user on every start.
     if (r.skip) { console.error(`[home-claude-config] WARN: ${p} ${r.skip}; thread hooks not installed`); return []; }
@@ -277,6 +298,14 @@ function plan(target, adoptHookless = false) {
   if (badShape) merged.permissions = existing.permissions;
   else if (Object.keys(perms).length) merged.permissions = perms;
   if (ours.length) merged[ALLOW_RECORD_KEY] = ours;
+  const malformedExcludes = preserve && existing[EXCLUDES_KEY] !== undefined && !Array.isArray(existing[EXCLUDES_KEY]);
+  const ex = mergeExcludes(stringsOf(repoSettings[EXCLUDES_KEY]), existing, preserve);
+  const keepOwnerExcludes = malformedExcludes ? existing[EXCLUDES_KEY] : undefined;
+  delete merged[EXCLUDES_KEY];
+  delete merged[EXCLUDES_RECORD_KEY];
+  if (malformedExcludes) merged[EXCLUDES_KEY] = keepOwnerExcludes; // not ours to fix
+  else if (ex.list.length) merged[EXCLUDES_KEY] = ex.list;
+  if (!malformedExcludes && ex.ours.length) merged[EXCLUDES_RECORD_KEY] = ex.ours;
   return { settingsPath, settings: merged, wired, links, mayAdopt, repoSpend };
 }
 
@@ -350,6 +379,12 @@ function uninstall(p) {
     // Take back only the allow rules we recorded; the owner's own stay.
     const ours = new Set(Array.isArray(existing[ALLOW_RECORD_KEY]) ? existing[ALLOW_RECORD_KEY] : []);
     delete remaining[ALLOW_RECORD_KEY];
+    const oursEx = new Set(stringsOf(existing[EXCLUDES_RECORD_KEY]));
+    delete remaining[EXCLUDES_RECORD_KEY];
+    if (Array.isArray(remaining[EXCLUDES_KEY])) {
+      const leftEx = remaining[EXCLUDES_KEY].filter((x) => !oursEx.has(x));
+      if (leftEx.length) remaining[EXCLUDES_KEY] = leftEx; else delete remaining[EXCLUDES_KEY];
+    }
     if (remaining.permissions && Array.isArray(remaining.permissions.allow)) {
       const left = remaining.permissions.allow.filter((x) => !ours.has(x));
       const perms = { ...remaining.permissions };

@@ -69,6 +69,11 @@ export function mentionWord(count: number, top: number): string {
 
 function slots(good: boolean) { return good ? { loved: 4, gripes: 3 } : { loved: 3, gripes: 4 }; }
 
+/** Most-mentioned first, so a cap never hides a bigger point behind a smaller one (stable on ties). */
+function byWeight<T>(list: T[], weight: (x: T) => number): T[] {
+  return list.map((x, i) => ({ x, i })).sort((a, b) => weight(b.x) - weight(a.x) || a.i - b.i).map(o => o.x);
+}
+
 export function buildCriticView(raw: RawShowTake['critic'], tierOf: (name: string) => number): TakeView | null {
   if (!raw || !raw.loved.length) return null;
   const s = slots(raw.good);
@@ -81,10 +86,11 @@ export function buildCriticView(raw: RawShowTake['critic'], tierOf: (name: strin
     else if (raw.good) ng--;
     else nl--;
   }
-  const loved = raw.loved.slice(0, nl);
+  const loved = byWeight(raw.loved, p => p.outlets.length).slice(0, nl);
+  const gripes = byWeight(raw.gripes, p => p.outlets.length).slice(0, ng);
   const sections: TakeSection[] = [
     { kind: 'loved', label: 'What critics loved', rows: loved.map(p => ({ mark: '+', phrase: p.phrase, note: outletTag(p.outlets, tierOf) })) },
-    { kind: 'gripes', label: 'Common gripes', rows: raw.gripes.slice(0, ng).map(p => ({ mark: '−', phrase: p.phrase, note: outletTag(p.outlets, tierOf) })),
+    { kind: 'gripes', label: 'Common gripes', rows: gripes.map(p => ({ mark: '−', phrase: p.phrase, note: outletTag(p.outlets, tierOf) })),
       empty: `No complaint came up in more than ${raw.minSupport - 1} ${raw.minSupport - 1 === 1 ? 'review' : 'reviews'}` },
   ];
   if (split.length) sections.push({ kind: 'split', label: 'Where critics split', rows: split.map(t => ({ mark: '±', phrase: t.topic, pro: outletTag(t.praised, tierOf), con: outletTag(t.panned, tierOf) })) });
@@ -94,8 +100,8 @@ export function buildCriticView(raw: RawShowTake['critic'], tierOf: (name: strin
 export function buildAudienceView(raw: RawShowTake['audience']): TakeView | null {
   if (!raw || !raw.loved.length) return null;
   const s = slots(raw.good);
-  const loved = raw.loved.slice(0, s.loved);
-  const gripes = raw.gripes.slice(0, s.gripes);
+  const loved = byWeight(raw.loved, p => p.count).slice(0, s.loved);
+  const gripes = byWeight(raw.gripes, p => p.count).slice(0, s.gripes);
   const top = Math.max(1, ...[...loved, ...gripes].map(p => p.count));
   const sections: TakeSection[] = [
     { kind: 'loved', label: 'What audiences loved', rows: loved.map(p => ({ mark: '+', phrase: p.phrase, note: mentionWord(p.count, top) })) },

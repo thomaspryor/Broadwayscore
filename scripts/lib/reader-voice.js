@@ -31,13 +31,24 @@ const HONORIFICS = new Set(['mr', 'mrs', 'ms', 'miss', 'mx', 'dr', 'prof', 'sir'
  * "Terrence Mosley" -> "Terrence"; "Dr. Jane Roe" -> "Jane"; "anonymous" -> null;
  * an email address or a lone initial -> null.
  */
+const NAME_SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'phd', 'md', 'esq', 'dds', 'rn', 'mba']);
+
 function firstName(name) {
   const raw = String(name == null ? '' : name).trim();
   if (!raw || /@/.test(raw) || /^anonymous$/i.test(raw)) return null;
-  const words = raw.split(/[\s,]+/).filter(Boolean);
+  // "Mosley, Ann" is surname first: greet the part after the comma (BRO-9347, "Hi Mosley").
+  // Only "Surname, First": one word before the comma, and the tail is not a suffix ("Ann Lee, PhD", "Smith, Jr.").
+  const comma = /^([^,\s]+),\s*([^,]+)$/.exec(raw);
+  const tailFirst = comma ? comma[2].trim().split(/\s+/)[0].toLowerCase().replace(/\./g, '') : '';
+  const surnameFirst = comma && !NAME_SUFFIXES.has(tailFirst);
+  const words = (surnameFirst ? comma[2] : raw.replace(/,.*$/, '')).split(/[\s,]+/).filter(Boolean);
   while (words.length > 1 && HONORIFICS.has(words[0].toLowerCase().replace(/\.$/, ''))) words.shift();
-  const w = (words[0] || '').replace(/[^\p{L}\p{M}'-]/gu, '');
+  const original = words[0] || '';
+  const w = original.replace(/[^\p{L}\p{M}'-]/gu, '');
   if (w.replace(/[^\p{L}]/gu, '').length < 2) return null;
+  // Initials stay as written: "J.K." or "DJ" -> "JK" / "DJ", never "Jk" (BRO-9347).
+  // Two or three capitals with dots, or with no vowel, are initials; "AL" or "ED" is a name.
+  if (/^\p{Lu}{2,3}$/u.test(w) && (/\./.test(original) || !/[AEIOU]/.test(w))) return w;
   // "TERRENCE" or "terrence" -> "Terrence"; leave mixed case (McKenzie) alone.
   return w === w.toUpperCase() || w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w;
 }

@@ -19,6 +19,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import ShareButton from '@/components/biz/ShareButton';
 import { generateBreadcrumbSchema, generateItemListSchema } from '@/lib/seo';
 import { selectYearBestLists, audienceWithoutReddit, bestOfCutoffIso, BEST_OF_RULES } from '../../../scripts/lib/year-top-ten';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 const YEAR = 2026;
@@ -155,7 +156,7 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
               {entry.thumbnail ? (
                 <img src={getOptimizedImageUrl(entry.thumbnail, 'thumbnail')} alt={`${entry.title} ${entry.type || 'show'}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" width={80} height={80} loading="eager" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center"><span className="text-2xl font-bold text-fg-muted" aria-hidden="true">{entry.title.charAt(0)}</span></div>
+                <PosterPlaceholder />
               )}
             </div>
             <div className="flex-1 min-w-0">

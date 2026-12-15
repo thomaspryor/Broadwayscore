@@ -1668,3 +1668,18 @@ test('BRO-8124: killing a floor mid-baseline leaves no merge-test-gate-baseline 
     fsm.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+// BRO-9244: a live-world probe (top-level scripts/verify-*, not OPT_IN) fails by
+// design until its data exists; the local floor must not run it (CI never does).
+test('selectTestFiles skips live-world verify-* probes on both routes, keeps OPT_IN and normal tests', () => {
+  const dir = makeScratchRepo();
+  const s = path.join(dir, 'scripts');
+  fs.mkdirSync(s, { recursive: true });
+  const body = "import { test } from 'node:test';\ntest('x', () => {});\n";
+  for (const f of ['verify-foo.test.mjs', 'verify-bar.test.mjs', 'verify-bar.js', 'verify-feedback-requests-live.test.mjs', 'plain.test.mjs']) fs.writeFileSync(path.join(s, f), f.endsWith('.js') ? '' : body);
+  const selected = selectTestFiles(dir, ['scripts/verify-foo.test.mjs', 'scripts/verify-bar.js', 'scripts/verify-feedback-requests-live.test.mjs', 'scripts/plain.test.mjs'], { onlyListed: true });
+  assert.ok(!selected.includes(path.join('scripts', 'verify-foo.test.mjs')), 'changed probe not selected');
+  assert.ok(!selected.includes(path.join('scripts', 'verify-bar.test.mjs')), 'probe reached via its sibling source not selected');
+  assert.ok(selected.includes(path.join('scripts', 'verify-feedback-requests-live.test.mjs')), 'OPT_IN verify test still selected');
+  assert.ok(selected.includes(path.join('scripts', 'plain.test.mjs')), 'normal changed test still selected');
+});

@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9310-lll-strays",
   "planId": "4594648a-1d7d-499f-895a-935de582d3ac",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-14T20:22:13.329Z",
   "submitter": {
     "name": null,
@@ -176,5 +176,99 @@
         "description": "love-love-love-west-end-2012/times-uk--libby-purves.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-14T23:11:05.332Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-love-love-west-end-2012/guardian--lyn-gardner.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-love-love-west-end-2012/the-scotsman--joyce-mcmillan.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-love-love-west-end-2012/timeout-london--andrzej-lukowski.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-love-love-west-end-2012/timeout-london--matt-trueman.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongShow: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-love-love-west-end-2012/times-uk--libby-purves.json wrongShow: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }

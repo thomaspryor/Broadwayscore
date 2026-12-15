@@ -33,11 +33,13 @@ import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews } from '@/l
 import ShowImage from '@/components/ShowImage';
 import TicketLink from '@/components/TicketLink';
 import { sortTicketLinks } from '@/lib/ticket-utils';
-import { stripInlineMarkdown } from '@/lib/formatting';
+import { toPlainProse } from '@/lib/formatting';
 import { formatShowDate } from '@/lib/date-utils';
 import { formatClosingLabel } from '@/lib/closing-label';
 import Breadcrumb from '@/components/Breadcrumb';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export function generateStaticParams() {
   return getAllGuideSlugs().map((slug) => ({ slug }));
@@ -250,7 +252,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
           {shows.length > 0 && (
             <div className="text-gray-300 leading-relaxed text-base sm:text-lg space-y-3">
               {intro.split('\n\n').filter(Boolean).map((para, i) => (
-                <p key={i}>{stripInlineMarkdown(para)}</p>
+                <p key={i}>{toPlainProse(para)}</p>
               ))}
             </div>
           )}
@@ -347,9 +349,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                         className="w-full h-full object-cover"
                         loading="lazy"
                         fallback={
-                          <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                            <span className="text-3xl text-fg-muted">🎭</span>
-                          </div>
+                          <PosterPlaceholder className="bg-surface-overlay" />
                         }
                       />
                     </Link>
@@ -529,7 +529,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
         ) : (
           /* Empty State */
           <div className="card p-6 sm:p-8 text-center">
-            <div className="text-3xl sm:text-4xl mb-4">🎭</div>
+            <div className="text-3xl sm:text-4xl mb-4"><TicketGlyph /></div>
             <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Right Now</h2>
             <p className="text-gray-400 text-sm sm:text-base mb-6">
               There are no shows matching this guide at the moment. This page updates automatically. Check back soon!

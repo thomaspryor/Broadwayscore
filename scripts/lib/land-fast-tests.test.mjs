@@ -328,3 +328,23 @@ test('BRO-8562 review: --extra-tests drops non-test, absolute and parent paths',
   const out = JSON.parse(r.stdout || '{}');
   assert.ok(!(out.files || []).some((f) => /package\.json|\.\.|etc\/a|scripts\/lib$/.test(f.file || f)), r.stdout.slice(0, 300));
 });
+
+// BRO-9244: with the tree's unit-test-collection.js present, colocatedTests applies the same live-probe
+// skip land-branch.js injects, so a top-level verify-* probe (not OPT_IN) is never a fast-tests pick.
+test('colocatedTests skips live-world verify-* probes when the tree ships isLiveWorldProbe', () => {
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'lft-live-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'scripts/lib'), { recursive: true });
+    for (const f of ['autonomous-checks.js', 'unit-test-collection.js']) fs.copyFileSync(path.join(ROOT, 'scripts/lib', f), path.join(dir, 'scripts/lib', f));
+    for (const f of ['scripts/lib/w.js', 'scripts/lib/w.test.mjs', 'scripts/verify-x.test.mjs']) fs.writeFileSync(path.join(dir, f), '');
+    const got = F.colocatedTests(dir, ['scripts/lib/w.js', 'scripts/verify-x.test.mjs']).map((c) => c.file).sort();
+    assert.deepEqual(got, ['scripts/lib/w.test.mjs']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+test('selectForTree never re-picks a live-world verify-* probe from the refused-run extra list (BRO-9244)', () => {
+  const r = F.selectForTree(ROOT, 'HEAD~1', 'HEAD', { profile: 'ci', useGraph: false, extra: ['scripts/verify-archive-busy-share.test.mjs', 'scripts/lib/land-fast-tests.test.mjs'] });
+  const files = r.files.map((f) => f.file);
+  assert.ok(!files.includes('scripts/verify-archive-busy-share.test.mjs'));
+  assert.ok(files.includes('scripts/lib/land-fast-tests.test.mjs'), 'an ordinary extra test is still re-run');
+});

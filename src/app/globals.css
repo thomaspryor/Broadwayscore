@@ -664,6 +664,48 @@
   }
 }
 
+/* PosterPlaceholder (src/components/show-cards/PosterPlaceholder.tsx): the
+   "Image coming soon" tile for a show with no poster. The box is a size
+   container, so the words scale with it (cqmin = the shorter side) from the 12px
+   text floor up to 15px on the hero poster, and vanish in boxes under 56px, too small to
+   hold them, leaving a plain tile. Tailwind 3.4 here has no container-query
+   plugin, hence plain CSS. Wrapped in :where() so utilities passed in
+   className (absolute, inset-0, backgrounds) always win. */
+:where(.poster-placeholder) {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  overflow: hidden;
+  text-align: center;
+}
+:where(.poster-placeholder-text, .poster-placeholder-title) {
+  font-size: clamp(12px, calc(2px + 10cqmin), 15px);
+  line-height: 1.2;
+}
+:where(.poster-placeholder-text) {
+  /* Narrow enough that the words always break as "Image / coming soon". */
+  max-width: 7.5em;
+  text-wrap: balance;
+}
+/* The container is the content box (box minus 4px padding a side), so this
+   hides the words in boxes under 56px: 12px text cannot fit "coming" there. */
+@container (width < 48px) or (height < 48px) {
+  .poster-placeholder-text,
+  .poster-placeholder-title {
+    display: none;
+  }
+}
+/* With a title there are two blocks to fit: drop the words before the name. */
+@container (height < 96px) {
+  .poster-placeholder-text:has(~ .poster-placeholder-title) {
+    display: none;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

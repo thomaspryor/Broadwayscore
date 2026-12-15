@@ -31,7 +31,7 @@ import { parseShowListArg, describeShowFilter } from './lib/parse-show-list-arg.
 import reviewNormalization from './lib/review-normalization.js';
 const { normalizeOutlet } = reviewNormalization;
 import stripMd from './lib/strip-inline-markdown.js';
-const { stripInlineMarkdown } = stripMd;
+const { toPlainProse } = stripMd;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -127,6 +127,7 @@ Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHOR
 - Use present tense
 - Not mention specific critic names or outlets
 - Get straight to the point - no unnecessary words
+- Never use em dashes (—); use commas, parentheses or separate sentences
 
 Reviews:
 ${reviewSummaries}
@@ -455,7 +456,7 @@ Write only the concise consensus (max 280 chars), nothing else.`;
       // Layer 5b: Output validation — length check (> 280 chars = too long)
       // Titles come back as *Title* markdown; readers that don't strip (email,
       // iOS app JSON) render the asterisks literally. Store plain text.
-      consensus = stripInlineMarkdown(consensus);
+      consensus = toPlainProse(consensus);
       let finalText = consensus;
       if (consensus.length > 280) {
         console.warn(`  ⚠️  Generated ${consensus.length} chars (max 280) — truncating at sentence boundary`);

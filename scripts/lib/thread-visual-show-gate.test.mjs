@@ -85,3 +85,12 @@ test('the CLI blocks in a thread and is silent elsewhere', () => {
     writeFileSync(join(d, 'l.jsonl'), '');
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+test('the side-by-side itself counts when the network mount stamps it a second after the ledger row', () => {
+  const out = '/mnt/project-files/x/compare.png';
+  const shown = { text: 'here', attached_outputs: [{ kind: 'file', ref: out }] };
+  const lateMtime = () => T0 + 1200; // live case: row 22:22:38.5, file mtime 22:22:39.7
+  assert.equal(verdict({ toolInput: shown, records: [review(2)], ledger: [compare(0)], mtime: lateMtime }), null);
+  // An edit well after the comparison still needs a new one.
+  assert.match(verdict({ toolInput: shown, records: [review(5)], ledger: [compare(0)], mtime: () => T0 + 60000 }), /side by side/);
+});

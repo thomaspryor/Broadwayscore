@@ -70,3 +70,14 @@ test('validation can supply its CI error reporter and reports every affected sho
   assert.ok(errors[1].includes('second'));
   assert.deepEqual(shows, original);
 });
+
+test('all-lowercase venues are flagged; @-styled names are not (BRO-9347)', async () => {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const { lowercaseVenues } = req('../../scripts/lib/venue-typo-guard.js');
+  const ids = lowercaseVenues([
+    { id: 'a', venue: 'royal court' }, { id: 'b', venue: 'Royal Court' },
+    { id: 'c', venue: '@sohoplace' }, { id: 'd', venue: null }, { id: 'e', venue: '59E59 Theaters' },
+  ]).map(s => s.id);
+  assert.deepEqual(ids, ['a']);
+});

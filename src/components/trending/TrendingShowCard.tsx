@@ -4,6 +4,7 @@ import { getOptimizedImageUrl } from '@/lib/images';
 import type { ComputedShow } from '@/lib/engine';
 import type { RawSocialPulse } from '@/lib/data-social-pulse';
 import { shouldShowSentiment } from '@/lib/social-pulse-display';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /**
  * <TrendingShowCard> — single row on the /trending leaderboard.
@@ -104,9 +105,7 @@ export default function TrendingShowCard({ rank, pulse, show }: TrendingShowCard
               decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               fallback={
-                <div className="w-full h-full flex items-center justify-center text-fg-muted" aria-hidden="true">
-                  <span className="text-xl">🎭</span>
-                </div>
+                <PosterPlaceholder />
               }
             />
           </div>

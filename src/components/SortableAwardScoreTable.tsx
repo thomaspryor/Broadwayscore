@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
 import { getOptimizedImageUrl } from '@/lib/images';
 import type { SlimAwardScore } from '@/lib/award-notable-win';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 type SortDirection = 'asc' | 'desc';
 type SortColumn = 'show' | 'score';
@@ -201,7 +202,7 @@ export function SortableAwardScoreTable({ data, initialRenderLimit }: SortableAw
                             height={56}
                             loading="lazy"
                             fallback={
-                              <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg">🎭</div>
+                              <PosterPlaceholder />
                             }
                           />
                         </div>

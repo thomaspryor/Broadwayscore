@@ -22,3 +22,15 @@ test('voiceProblems flags the old draft and passes a good one', () => {
   assert.ok(voiceProblems('Hi Pat,\n\nOur team looked at it.').length);
   assert.ok(voiceProblems('Hi Pat,\n\nFixed — thanks.').includes('em dash'));
 });
+
+// BRO-9347: drafts greeted "Hi Jk", "Hi Dj" and "Hi Mosley".
+test('initials keep their capitals; surname-first names greet the first name', () => {
+  assert.equal(greeting('JK Rowling'), 'Hi JK,');
+  assert.equal(greeting('D.J. Smith'), 'Hi DJ,');
+  assert.equal(greeting('Mosley, Ann'), 'Hi Ann,');
+  assert.equal(greeting('AL GREEN'), 'Hi Al,');
+  assert.equal(greeting('Smith, J.'), 'Hi there,');
+  assert.equal(greeting('Ann Lee, PhD'), 'Hi Ann,');
+  assert.equal(greeting('John Smith, Jr.'), 'Hi John,');
+  assert.equal(greeting('LY Nguyen'), 'Hi LY,');
+});

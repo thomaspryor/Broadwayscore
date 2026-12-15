@@ -5,6 +5,7 @@ import { getTonySeasonWindowFor, type TonyCategory, type SerializedTonyShow } fr
 import { getNomineesByCategory } from '@/lib/data-tony-nominees';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { SHOW_LEVEL_CATEGORIES, PERSON_LEVEL_CATEGORIES } from '@/components/tony-noms/CategorySection';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 // This route is the 2026 ceremony, permanently. Reading getTonySeasonWindow() here
 // meant that when the 2026-27 season opened, the page titled itself "2026 Tony Award
@@ -83,7 +84,7 @@ function WinnerRow({
           />
         </Link>
       ) : (
-        <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center flex-shrink-0 text-sm" aria-hidden="true">🎭</div>
+        <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-surface" /></div>
       )}
 
       <div className="flex-1 min-w-0">

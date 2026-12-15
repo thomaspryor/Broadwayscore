@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useShowSearch } from '@/hooks/useShowSearch';
 import { searchPillMarket } from '../../scripts/lib/market-badge';
 import ShowImage from '@/components/ShowImage';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 interface SearchShow {
   id: string;
@@ -71,9 +72,9 @@ function ShowInput({
                 className="w-full text-left px-3 py-2 hover:bg-white/5 transition-colors flex items-center gap-2.5"
               >
                 {show.images?.thumbnail ? (
-                  <ShowImage sources={[show.images.thumbnail]} alt="" sizes="36px" className="w-9 h-9 rounded object-cover flex-shrink-0" fallback={<div className="w-9 h-9 rounded bg-white/10 flex-shrink-0" />} />
+                  <ShowImage sources={[show.images.thumbnail]} alt="" sizes="36px" className="w-9 h-9 rounded object-cover flex-shrink-0" fallback={<div className="w-9 h-9 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>} />
                 ) : (
-                  <div className="w-9 h-9 rounded bg-white/10 flex-shrink-0" />
+                  <div className="w-9 h-9 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-white truncate">{show.title}</div>

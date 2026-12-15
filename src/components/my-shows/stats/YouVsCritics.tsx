@@ -24,7 +24,7 @@ function PickRow({ pick, onClick }: { pick: ContrarianPick; onClick: () => void 
       className={`${pressableClass} group w-full flex items-center gap-3 py-2 rounded-lg hover:bg-white/[0.03]`}
     >
       <span className="flex-shrink-0 w-11 aspect-square rounded-lg overflow-hidden bg-surface-overlay">
-        <Poster url={pick.poster} iconClass="text-base" />
+        <Poster url={pick.poster} />
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold text-white truncate group-hover:text-brand transition-colors">{pick.title}</span>

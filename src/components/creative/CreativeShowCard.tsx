@@ -4,6 +4,7 @@ import { getOptimizedImageUrl } from '@/lib/images';
 import { getScoreClass } from '@/lib/critic-page-utils';
 import { TrophyIcon } from '@/components/icons';
 import { showFormatTitle } from '@/lib/show-format';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
@@ -50,9 +51,7 @@ export function CreativeShowCard({
             loading={loading}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
-          </div>
+          <PosterPlaceholder />
         )}
       </div>
 

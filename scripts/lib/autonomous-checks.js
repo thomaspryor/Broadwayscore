@@ -185,7 +185,7 @@ function hasSrcChange(files) {
 const INERT_RE = /^(tests|docs|memory)\/|\.test\.m?js$/;
 
 function decideChecks(changedFiles, existsFn, opts = {}) {
-  const { tier = 1, buildCheck = true, tsxManifest = new Set() } = opts;
+  const { tier = 1, buildCheck = true, tsxManifest = new Set(), skipTestFile = () => false } = opts;
   const files = (changedFiles || []).map(String);
   const checks = [];
   const seen = new Set();
@@ -208,7 +208,11 @@ function decideChecks(changedFiles, existsFn, opts = {}) {
   // dies on it with ERR_UNKNOWN_FILE_EXTENSION, so the manifest decides.
   const testFiles = new Set();
   const tsxTestFiles = new Set();
-  const addMjs = f => (tsxManifest.has(f) ? tsxTestFiles : testFiles).add(f);
+  // BRO-9244: opts.skipTestFile drops test files the caller says no runner
+  // collects (land-branch.js passes unit-test-collection's isLiveWorldProbe:
+  // top-level scripts/verify-* probes that fail by design until their data
+  // exists). Injected so this runner stays dependency-free.
+  const addMjs = f => { if (skipTestFile(f)) return; (tsxManifest.has(f) ? tsxTestFiles : testFiles).add(f); };
   // Every caller builds changedFiles from `git diff --name-only`, which also
   // lists paths the branch DELETED. A deleted test or script must not become
   // a check: `node --test`/`node --check` on a missing path exits 1, which
@@ -629,7 +633,7 @@ function runSafeChecks(o) {
   const results = [];
 
   const tsxManifest = o.tsxManifest || readTsxRunTests(cwd);
-  const checks = decideChecks(changedFiles, existsFn, { tier, buildCheck, tsxManifest });
+  const checks = decideChecks(changedFiles, existsFn, { tier, buildCheck, tsxManifest, skipTestFile: o.skipTestFile });
   if (checkableDone) {
     const plainArgv = cardCheckArgv(checkableDone, isSafeCheckCommand);
     // BRO-8548: a command only the sandboxed generic form admits (the validator refuses it with {sandboxed:false}) must

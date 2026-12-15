@@ -26,6 +26,8 @@ import { GoldListNav } from '@/components/gold-list/GoldListNav';
 import Breadcrumb from '@/components/Breadcrumb';
 import { formatClosingLabel } from '@/lib/closing-label';
 import { getShowById } from '@/lib/data-core';
+import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 
@@ -186,9 +188,7 @@ export default async function GoldListSeasonPage(props: { params: Promise<{ list
                       loading={index < 4 ? 'eager' : 'lazy'}
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-2xl">🎭</span>
-                    </div>
+                    <PosterPlaceholder />
                   )}
                 </div>
 
@@ -241,7 +241,7 @@ export default async function GoldListSeasonPage(props: { params: Promise<{ list
           </div>
         ) : (
           <div className="card p-6 sm:p-8 text-center">
-            <div className="text-3xl sm:text-4xl mb-4">🎭</div>
+            <div className="text-3xl sm:text-4xl mb-4"><TicketGlyph /></div>
             <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Qualify</h2>
             <p className="text-gray-400 text-sm sm:text-base">
               {listType === 'hot-ticket-gold'

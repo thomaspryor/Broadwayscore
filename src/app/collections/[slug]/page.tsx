@@ -10,6 +10,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { BASE_URL, generateBreadcrumbSchema } from '@/lib/seo';
 import { formatShowDate } from '@/lib/date-utils';
 import { getOutletLogoUrl, getOutletConfig } from '@/config/outlet-logos';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const OWN_BEST_OF_YEARS = [2026];
 
@@ -177,7 +178,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                                   ]}
                                   alt=""
                                   className="w-full h-full object-cover"
-                                  fallback={<div className="w-full h-full bg-surface-overlay" />}
+                                  fallback={<PosterPlaceholder className="bg-surface-overlay" />}
                                 />
                               )}
                             </div>

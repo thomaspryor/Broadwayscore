@@ -294,7 +294,10 @@ function selectForTree(root, base, tip, { profile = 'ci', extra = [], useGraph =
   // and a scoped CI gate must not grow files its full gauntlet never runs.
   const colocated = profile === 'local' ? colocatedTests(root, changed) : [];
   const graph = useGraph && changed.length <= MAX_CHANGED_FOR_TARGETING ? importGraphFor(root, changed) : null;
-  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, graph, extra: extra.filter((f) => { try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
+  // BRO-9244: a live-world verify-* probe named by a refused run is never re-picked (no runner collects it).
+  let liveProbe = () => false;
+  try { liveProbe = require(path.join(root, 'scripts/lib/unit-test-collection.js')).isLiveWorldProbe || liveProbe; } catch { /* older tree */ }
+  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, graph, extra: extra.filter((f) => { if (liveProbe(f)) return false; try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
 }
 
 /** BRO-8562: the reverse import graph of this tree's code (tracked files under scripts/ tests/ src/ .claude/), built once per root. */
@@ -322,7 +325,10 @@ function importGraphFor(root, changed) {
 function colocatedTests(root, changed) {
   try {
     const AC = require(path.join(root, 'scripts/lib/autonomous-checks.js'));
-    const checks = AC.decideChecks(changed, (f) => fs.existsSync(path.join(root, f)), { tier: 1, tsxManifest: AC.readTsxRunTests(root) });
+    // BRO-9244: same live-probe skip land-branch.js injects (top-level verify-* probes, not OPT_IN).
+    let skipTestFile;
+    try { skipTestFile = require(path.join(root, 'scripts/lib/unit-test-collection.js')).isLiveWorldProbe; } catch { /* older tree */ }
+    const checks = AC.decideChecks(changed, (f) => fs.existsSync(path.join(root, f)), { tier: 1, tsxManifest: AC.readTsxRunTests(root), skipTestFile });
     const out = [];
     for (const c of checks) {
       if (c.name !== 'colocated-tests' && c.name !== 'colocated-tests-tsx') continue;

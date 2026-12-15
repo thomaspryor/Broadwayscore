@@ -90,6 +90,7 @@ import { isShowIndexable } from '@/lib/seo-indexability';
 import { ShowPageWatchlistButton, ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import { getCreditSentences, getCreativePrincipals } from '@/lib/show-credits';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export const revalidate = 86400;
 
@@ -659,9 +660,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                   sizes="(min-width: 1024px) 160px, (min-width: 640px) 144px, 112px"
                   className="w-full h-full object-cover"
                   fallback={
-                    <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                      <span className="text-4xl text-fg-muted">🎭</span>
-                    </div>
+                    <PosterPlaceholder className="bg-surface-overlay" />
                   }
                 />
                 </div>

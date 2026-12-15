@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-14T22:13:10.248Z",
+  "generatedAt": "2026-12-14T23:29:54.847Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 403,
-  "clean": 402,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.22 vs local 84.8 (Δ0.42)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 15,
-      "deployedCount": 15,
-      "firstDefectAt": "2026-12-14T22:13:06.648Z"
-    }
-  ],
+  "clean": 403,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

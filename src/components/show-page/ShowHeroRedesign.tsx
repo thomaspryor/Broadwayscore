@@ -102,6 +102,7 @@ import { scoreGateArg } from '@/config/scoring';
 import { shouldShowReviewsSyncing } from '../../../scripts/lib/show-page-provisional-state';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { useLiveHeroProps, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 // Opens on tap only, so its chunk (editor + photo fields) stays out of the
 // show page's first-load JS (BRO-7486: /show/[slug] sat 9kB over the 330kB cap).
@@ -648,9 +649,7 @@ function Inner({
                 sizes="144px"
                 className="w-full h-full object-cover"
                 fallback={
-                  <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                    <span className="text-4xl text-fg-muted">🎭</span>
-                  </div>
+                  <PosterPlaceholder className="bg-surface-overlay" />
                 }
               />
             </div>
