@@ -28,7 +28,9 @@ const DAY_MS = 86400000;
  */
 function shortTitleAkaGaps(shows, { now = Date.now(), days = 30 } = {}) {
   if (!Number.isFinite(days) || days < 0) throw new Error(`days must be a non-negative number, got ${days}`);
-  const list = Array.isArray(shows) ? shows : [];
+  // shows.json is { _meta, shows: [...] }; accept it or the bare array. Anything else is an error, never a clean [].
+  const list = Array.isArray(shows) ? shows : (shows && Array.isArray(shows.shows) ? shows.shows : null);
+  if (!list) throw new Error('shows must be an array or shows.json\'s { shows: [...] }');
   const rows = [];
   const errors = [];
   for (const show of list) {

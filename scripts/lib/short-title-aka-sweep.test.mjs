@@ -84,3 +84,9 @@ test('the generated edit keeps aliases the show already has', () => {
 test('a non-numeric window is refused, not widened to every future show', () => {
   assert.throws(() => shortTitleAkaGaps([bailey], { now, days: NaN }), /days must be/);
 });
+
+test("shows.json's { shows } wrapper is read; a non-list is refused, never an empty clean result", () => {
+  assert.equal(shortTitleAkaGaps({ _meta: {}, shows: [bailey] }, { now }).rows.length, 1);
+  assert.throws(() => shortTitleAkaGaps({}, { now }), /shows must be/);
+  assert.throws(() => shortTitleAkaGaps(null, { now }), /shows must be/);
+});
