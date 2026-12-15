@@ -1390,6 +1390,10 @@
         {
           "at": "2026-12-11T12:48:15.552Z",
           "outcome": "existing_file"
+        },
+        {
+          "at": "2026-12-15T06:58:57.393Z",
+          "outcome": "existing_file"
         }
       ]
     },
@@ -1646,8 +1650,16 @@
         {
           "at": "2026-12-14T01:17:27.359Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-15T06:59:04.744Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-15T06:59:04.744Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for traitorz-the-unauthorized-musical-parody-off-broadway-2026 found no review (2026-12-13, 2026-12-14, 2026-12-15)"
+      }
     },
     "monument-west-end-2026::times-uk": {
       "showId": "monument-west-end-2026",
@@ -1674,5 +1686,5 @@
       ]
     }
   },
-  "lastSyncAt": "2026-12-14T01:17:22.563Z"
+  "lastSyncAt": "2026-12-15T06:58:56.216Z"
 }
