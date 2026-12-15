@@ -1,183 +1,160 @@
 {
-  "generatedAt": "2026-12-08T00:49:59.399Z",
+  "generatedAt": "2026-12-15T09:00:19.206Z",
   "naivePages": 2,
   "settlingHours": 24,
   "totals": {
     "shows": 5,
     "excluded": [],
-    "undatedCandidates": 7,
-    "truthUrls": 39,
-    "scopedUrls": 4,
-    "naiveUrls": 7,
-    "onDiskUrls": 33,
-    "newFromNaive": 5,
+    "undatedCandidates": 6,
+    "truthUrls": 55,
+    "scopedUrls": 10,
+    "naiveUrls": 8,
+    "onDiskUrls": 45,
+    "newFromNaive": 6,
     "perArm": {
       "naive-p0": {
-        "found": 2,
+        "found": 3,
         "queries": 5,
         "failed": 0,
-        "recall": 0.051
+        "recall": 0.055
       },
       "naive-p1": {
         "found": 5,
         "queries": 5,
         "failed": 0,
-        "recall": 0.128
+        "recall": 0.091
       },
       "onDisk": {
-        "found": 33,
+        "found": 45,
         "queries": 5,
         "failed": 0,
-        "recall": 0.846
+        "recall": 0.818
       },
       "scoped-q0": {
-        "found": 1,
+        "found": 3,
         "queries": 5,
         "failed": 0,
-        "recall": 0.026
+        "recall": 0.055
       },
       "scoped-q1": {
-        "found": 4,
-        "queries": 4,
+        "found": 8,
+        "queries": 5,
         "failed": 0,
-        "recall": 0.103
+        "recall": 0.145
       },
       "scoped-q2": {
         "found": 0,
-        "queries": 1,
+        "queries": 3,
         "failed": 0,
         "recall": 0
       }
     },
     "perFamily": {
       "naive": {
-        "found": 7,
+        "found": 8,
         "arms": 2,
         "failed": 0,
-        "recall": 0.179
+        "recall": 0.145
       },
       "onDisk": {
-        "found": 33,
+        "found": 45,
         "arms": 1,
         "failed": 0,
-        "recall": 0.846
+        "recall": 0.818
       },
       "scoped": {
-        "found": 4,
+        "found": 10,
         "arms": 3,
         "failed": 0,
-        "recall": 0.103
+        "recall": 0.182
       }
     },
     "byCategory": {
       "off-broadway": {
-        "shows": 1,
-        "truthUrls": 1,
-        "families": {
-          "naive": {
-            "found": 1,
-            "arms": 2,
-            "failed": 0,
-            "recall": 1
-          },
-          "onDisk": {
-            "found": 0,
-            "arms": 1,
-            "failed": 0,
-            "recall": 0
-          },
-          "scoped": {
-            "found": 0,
-            "arms": 1,
-            "failed": 0,
-            "recall": 0
-          }
-        }
-      },
-      "off-west-end": {
         "shows": 2,
-        "truthUrls": 36,
+        "truthUrls": 41,
         "families": {
           "naive": {
-            "found": 5,
+            "found": 4,
             "arms": 2,
             "failed": 0,
-            "recall": 0.139
+            "recall": 0.098
           },
           "onDisk": {
-            "found": 33,
+            "found": 36,
             "arms": 1,
             "failed": 0,
-            "recall": 0.917
+            "recall": 0.878
           },
           "scoped": {
-            "found": 3,
+            "found": 9,
             "arms": 3,
             "failed": 0,
-            "recall": 0.083
+            "recall": 0.22
           }
         }
       },
       "regional": {
-        "shows": 2,
-        "truthUrls": 2,
+        "shows": 3,
+        "truthUrls": 14,
         "families": {
           "naive": {
-            "found": 1,
+            "found": 4,
             "arms": 2,
             "failed": 0,
-            "recall": 0.5
+            "recall": 0.286
           },
           "onDisk": {
-            "found": 0,
+            "found": 9,
             "arms": 1,
             "failed": 0,
-            "recall": 0
+            "recall": 0.643
           },
           "scoped": {
             "found": 1,
-            "arms": 2,
+            "arms": 3,
             "failed": 0,
-            "recall": 0.5
+            "recall": 0.071
           }
         }
       }
     },
-    "scopedRecall": 0.103,
-    "naiveRecall": 0.179
+    "scopedRecall": 0.182,
+    "naiveRecall": 0.145
   },
   "shows": [
     {
-      "showId": "big-fish-regional-2026",
-      "title": "Big Fish",
+      "showId": "charles-dickens-a-christmas-carol-regional-2026",
+      "title": "Charles Dickens’ “A Christmas Carol”",
       "market": "regional",
-      "openingDate": "2026-12-06",
+      "openingDate": "2026-12-13",
       "sampleState": "measured",
       "sampleReason": "opened 1d ago",
       "geo": "us",
-      "naiveQuery": "Big Fish Broadwater Theatre, Hollywood, CA review",
+      "naiveQuery": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
       "counts": {
-        "truth": 1,
+        "truth": 2,
         "scoped": 0,
         "naive": 1,
-        "onDisk": 0
+        "onDisk": 1
       },
       "recall": {
         "scoped": 0,
-        "naive": 1,
-        "onDisk": 0,
-        "censusPlusDisk": 0
+        "naive": 0.5,
+        "onDisk": 0.5,
+        "censusPlusDisk": 0.5
       },
       "newFromNaive": [
-        "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+        "https://medium.com/@erin.m.underwood_72534/charles-dickens-a-christmas-carol-in-boston-a-theatrical-review-cfbd9bbf0c8a"
       ],
       "missedByCensus": [
-        "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+        "https://medium.com/@erin.m.underwood_72534/charles-dickens-a-christmas-carol-in-boston-a-theatrical-review-cfbd9bbf0c8a",
+        "https://www.broadwayworld.com/new-zealand/article/Review-A-CHRISTMAS-CAROL-BY-CHARLES-DICKENS-at-The-Civic-Auckland-20261206"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Big Fish\" Broadway review 2026",
+          "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
           "page": 0,
           "geo": null,
           "raw": 0,
@@ -188,7 +165,7 @@
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Big Fish\" review broadwater",
+          "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
           "page": 0,
           "geo": null,
           "raw": 0,
@@ -199,20 +176,20 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+          "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
           "page": 0,
           "geo": "us",
-          "raw": 6,
+          "raw": 4,
           "accepted": 1,
           "urls": [
-            "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+            "https://medium.com/@erin.m.underwood_72534/charles-dickens-a-christmas-carol-in-boston-a-theatrical-review-cfbd9bbf0c8a"
           ],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+          "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
           "page": 1,
           "geo": "us",
           "raw": 3,
@@ -226,227 +203,60 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
+          "raw": 1,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/new-zealand/article/Review-A-CHRISTMAS-CAROL-BY-CHARLES-DICKENS-at-The-Civic-Auckland-20261206"
+          ],
           "ok": true,
           "error": null
         }
       ]
     },
     {
-      "showId": "henchmen-regional-2026",
-      "title": "Henchmen",
-      "market": "regional",
-      "openingDate": "2026-12-06",
-      "sampleState": "measured",
-      "sampleReason": "opened 1d ago",
-      "geo": "us",
-      "naiveQuery": "Henchmen Bramble Arts Loft, Chicago, IL review",
-      "counts": {
-        "truth": 1,
-        "scoped": 1,
-        "naive": 0,
-        "onDisk": 0
-      },
-      "recall": {
-        "scoped": 1,
-        "naive": 0,
-        "onDisk": 0,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Henchmen\" Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 1,
-          "urls": [
-            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Henchmen\" review bramble",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 1,
-          "urls": [
-            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
-          "page": 0,
-          "geo": "us",
-          "raw": 5,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
-          "page": 1,
-          "geo": "us",
-          "raw": 5,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
-      "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
       "market": "off-broadway",
-      "openingDate": "2026-12-06",
+      "openingDate": "2026-12-13",
       "sampleState": "measured",
       "sampleReason": "opened 1d ago",
       "geo": "us",
-      "naiveQuery": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+      "naiveQuery": "Spring Awakening Studio Seaview review",
       "counts": {
-        "truth": 1,
-        "scoped": 0,
-        "naive": 1,
-        "onDisk": 0
+        "truth": 18,
+        "scoped": 4,
+        "naive": 2,
+        "onDisk": 15
       },
       "recall": {
-        "scoped": 0,
-        "naive": 1,
-        "onDisk": 0,
-        "censusPlusDisk": 0
+        "scoped": 0.222,
+        "naive": 0.111,
+        "onDisk": 0.833,
+        "censusPlusDisk": 0.944
       },
       "newFromNaive": [
-        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+        "https://www.timeout.com/newyork/theater/spring-awakening-2"
       ],
       "missedByCensus": [
-        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+        "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
+        "https://www.timeout.com/newyork/theater/spring-awakening-2",
+        "https://www.amny.com/news/review-spring-awakening-revival-a-fresh-forest/",
+        "https://cititour.com/NYC_Broadway/Spring-Awakening/1421",
+        "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review/",
+        "https://www.theguardian.com/stage/2026/dec/14/spring-awakening-review",
+        "https://nysun.com/article/spring-awakening-without-the-spring-or-the-awakening",
+        "https://nystagereview.com/2026/12/14/spring-awakening-sounds-like-teen-spirit/",
+        "https://nystagereview.com/2026/12/14/spring-awakening-anybody-want-a-mocktail/",
+        "https://www.newyorktheatreguide.com/reviews/spring-awakening-off-broadway-review",
+        "https://www.newyorktheatreguide.com/reviews/spring-awakening-0",
+        "https://www.the100wordreview.com/spring-awakening-at-studio-seaview",
+        "https://www.theatrely.com/post/an-astonishing-new-spring-awakening-for-today",
+        "https://www.vogue.com/article/spring-awakening-studio-seaview"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
-          "page": 0,
-          "geo": "us",
-          "raw": 4,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
-          "page": 1,
-          "geo": "us",
-          "raw": 4,
-          "accepted": 1,
-          "urls": [
-            "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "market": "off-west-end",
-      "openingDate": "2026-12-06",
-      "sampleState": "measured",
-      "sampleReason": "opened 1d ago",
-      "geo": "gb",
-      "naiveQuery": "Stick Man Bloomsbury Theatre review",
-      "counts": {
-        "truth": 23,
-        "scoped": 3,
-        "naive": 5,
-        "onDisk": 20
-      },
-      "recall": {
-        "scoped": 0.13,
-        "naive": 0.217,
-        "onDisk": 0.87,
-        "censusPlusDisk": 0.87
-      },
-      "newFromNaive": [
-        "https://www.wandermum.co.uk/stick-man-theatre-review/",
-        "https://mumsclub.co.uk/stick-man-theatre-review/",
-        "https://minitravellers.co.uk/stick-man-live-on-stage"
-      ],
-      "missedByCensus": [
-        "https://www.timeout.com/london/theatre/stick-man-review",
-        "https://www.wandermum.co.uk/stick-man-theatre-review/",
-        "https://mumsclub.co.uk/stick-man-theatre-review/",
-        "https://minitravellers.co.uk/stick-man-live-on-stage",
-        "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/",
-        "https://www.bestoftheatre.co.uk/blog/post/wills-mercado-sam-makepeace-beach-stick-man-london-sheffield",
-        "https://www.britishtheatreguide.info/reviews/stick-man-leicester-squar-10895",
-        "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-theatre-on-2026-12-03-10-30",
-        "https://www.dailyecho.co.uk/news/18105881.review-stick-man-berry-theatre/",
-        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
-        "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
-        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/stick-man-leicester-square-theatre-london-4-5-6269029.html",
-        "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
-        "https://www.manchestereveningnews.co.uk/whats-on/family-kids-news/review-stick-man-lowry-theatre-15493678",
-        "https://quayslife.com/reviews/stick-man/",
-        "https://www.thestar.co.uk/whats-on/julia-donaldson-stick-man-the-montgomery-theatre-sheffield-review-9490145",
-        "https://susanelkin.co.uk/articles/stick-man-susan-elkin-reviews/",
-        "https://www.thestage.co.uk/reviews/stick-man-review-at-leicester-square-theatre-london",
-        "https://www.timeout.com/london/theatre/stick-man-2",
-        "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Stick Man\" West End review 2026",
+          "query": "\"Spring Awakening\" Off-Broadway review 2026",
           "page": 0,
           "geo": null,
           "raw": 0,
@@ -457,22 +267,23 @@
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Stick Man\" review bloomsbury",
+          "query": "\"Spring Awakening\" review seaview",
           "page": 0,
           "geo": null,
           "raw": 4,
-          "accepted": 3,
+          "accepted": 4,
           "urls": [
-            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
-            "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
-            "https://theatreandtonic.co.uk/blog/interview-stick-man-wills-mercado"
+            "https://exeuntnyc.com/reviews/review-spring-awakening-at-studio-seaview/",
+            "https://www.vulture.com/article/review-spring-awakening-revived-theater-studio-seaview.html",
+            "https://www.theguardian.com/stage/dec/spring-awakening-review",
+            "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review"
           ],
           "ok": true,
           "error": null
         },
         {
           "arm": "scoped-q2",
-          "query": "\"Stick Man\" Donaldson review",
+          "query": "\"Spring Awakening\" Sheik review",
           "page": 0,
           "geo": null,
           "raw": 0,
@@ -483,29 +294,25 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Stick Man Bloomsbury Theatre review",
+          "query": "Spring Awakening Studio Seaview review",
           "page": 0,
-          "geo": "gb",
-          "raw": 6,
-          "accepted": 1,
-          "urls": [
-            "https://www.timeout.com/london/theatre/stick-man-review"
-          ],
+          "geo": "us",
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "Stick Man Bloomsbury Theatre review",
+          "query": "Spring Awakening Studio Seaview review",
           "page": 1,
-          "geo": "gb",
-          "raw": 4,
-          "accepted": 4,
+          "geo": "us",
+          "raw": 5,
+          "accepted": 2,
           "urls": [
-            "https://www.wandermum.co.uk/stick-man-theatre-review/",
-            "https://mumsclub.co.uk/stick-man-theatre-review/",
-            "https://minitravellers.co.uk/stick-man-live-on-stage",
-            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre"
+            "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
+            "https://www.timeout.com/newyork/theater/spring-awakening-2"
           ],
           "ok": true,
           "error": null
@@ -515,29 +322,24 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 20,
-          "accepted": 20,
+          "raw": 15,
+          "accepted": 15,
           "urls": [
-            "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/",
-            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
-            "https://www.bestoftheatre.co.uk/blog/post/wills-mercado-sam-makepeace-beach-stick-man-london-sheffield",
-            "https://www.britishtheatreguide.info/reviews/stick-man-leicester-squar-10895",
-            "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-theatre-on-2026-12-03-10-30",
-            "https://www.dailyecho.co.uk/news/18105881.review-stick-man-berry-theatre/",
-            "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
-            "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
-            "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/stick-man-leicester-square-theatre-london-4-5-6269029.html",
-            "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
-            "https://www.manchestereveningnews.co.uk/whats-on/family-kids-news/review-stick-man-lowry-theatre-15493678",
-            "https://quayslife.com/reviews/stick-man/",
-            "https://www.thestar.co.uk/whats-on/julia-donaldson-stick-man-the-montgomery-theatre-sheffield-review-9490145",
-            "https://susanelkin.co.uk/articles/stick-man-susan-elkin-reviews/",
-            "https://theatreandtonic.co.uk/blog/interview-stick-man-wills-mercado",
-            "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
-            "https://www.thestage.co.uk/reviews/stick-man-review-at-leicester-square-theatre-london",
-            "https://www.timeout.com/london/theatre/stick-man-review",
-            "https://www.timeout.com/london/theatre/stick-man-2",
-            "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/"
+            "https://www.amny.com/news/review-spring-awakening-revival-a-fresh-forest/",
+            "https://cititour.com/NYC_Broadway/Spring-Awakening/1421",
+            "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review/",
+            "https://exeuntnyc.com/reviews/review-spring-awakening-at-studio-seaview/",
+            "https://www.theguardian.com/stage/2026/dec/14/spring-awakening-review",
+            "https://nysun.com/article/spring-awakening-without-the-spring-or-the-awakening",
+            "https://nystagereview.com/2026/12/14/spring-awakening-sounds-like-teen-spirit/",
+            "https://nystagereview.com/2026/12/14/spring-awakening-anybody-want-a-mocktail/",
+            "https://www.newyorktheatreguide.com/reviews/spring-awakening-off-broadway-review",
+            "https://www.newyorktheatreguide.com/reviews/spring-awakening-0",
+            "https://www.the100wordreview.com/spring-awakening-at-studio-seaview",
+            "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
+            "https://www.theatrely.com/post/an-astonishing-new-spring-awakening-for-today",
+            "https://www.vogue.com/article/spring-awakening-studio-seaview",
+            "https://www.vulture.com/article/review-spring-awakening-revived-theater-studio-seaview.html"
           ],
           "ok": true,
           "error": null
@@ -545,19 +347,278 @@
       ]
     },
     {
-      "showId": "pinocchio-globe-off-west-end-2026",
-      "title": "Pinocchio - Globe",
-      "market": "off-west-end",
-      "openingDate": "2026-12-06",
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "market": "off-broadway",
+      "openingDate": "2026-12-13",
       "sampleState": "measured",
       "sampleReason": "opened 1d ago",
-      "geo": "gb",
-      "naiveQuery": "Pinocchio - Globe Globe Theatre review",
+      "geo": "us",
+      "naiveQuery": "A View from the Bridge La MaMa Experimental Theatre Club review",
       "counts": {
-        "truth": 13,
+        "truth": 23,
+        "scoped": 5,
+        "naive": 2,
+        "onDisk": 21
+      },
+      "recall": {
+        "scoped": 0.217,
+        "naive": 0.087,
+        "onDisk": 0.913,
+        "censusPlusDisk": 0.957
+      },
+      "newFromNaive": [
+        "https://www.sydneychic.com.au/post/theatre-review-a-view-from-the-bridge"
+      ],
+      "missedByCensus": [
+        "https://www.sydneychic.com.au/post/theatre-review-a-view-from-the-bridge",
+        "https://acsntn.substack.com/p/theater-a-view-from-the-bridge-at",
+        "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
+        "https://chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre/",
+        "https://cititour.com/NYC_Broadway/A-View-from-the-Bridge/1420",
+        "https://culturesauce.com/a-view-from-the-bridge-sam-rockwell-off-broadway-review/",
+        "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
+        "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
+        "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
+        "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
+        "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
+        "https://www.the100wordreview.com/a-view-from-the-bridge-at-la-mama",
+        "https://www.theatermirror.net/gamm-theatres-a-view-from-the-bridge-is-mostly-sunny-partly-cloudy/",
+        "https://theaterpizzazz.com/arthur-millers-a-view-from-the-bridge-gets-yet-another-worthy-revival/",
+        "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
+        "https://www.theatermania.com/news/review-in-ia-view-from-the-bridge-i-sam-rockwell-plays-arthur-millers-tragic-longshoreman_1862012/",
+        "https://www.thewrap.com/creative-content/theater/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino/",
+        "https://t2conline.com/a-view-from-the-bridge-the-devastating-tragedy-of-a-man-who-cannot-face-himself/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 4,
+          "accepted": 3,
+          "urls": [
+            "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
+            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"A View from the Bridge\" review mama",
+          "page": 0,
+          "geo": null,
+          "raw": 3,
+          "accepted": 3,
+          "urls": [
+            "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
+            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q2",
+          "query": "\"A View from the Bridge\" Miller review",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+          "page": 0,
+          "geo": "us",
+          "raw": 3,
+          "accepted": 1,
+          "urls": [
+            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+          "page": 1,
+          "geo": "us",
+          "raw": 3,
+          "accepted": 1,
+          "urls": [
+            "https://www.sydneychic.com.au/post/theatre-review-a-view-from-the-bridge"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 21,
+          "accepted": 21,
+          "urls": [
+            "https://acsntn.substack.com/p/theater-a-view-from-the-bridge-at",
+            "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
+            "https://chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre/",
+            "https://cititour.com/NYC_Broadway/A-View-from-the-Bridge/1420",
+            "https://culturesauce.com/a-view-from-the-bridge-sam-rockwell-off-broadway-review/",
+            "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
+            "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
+            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
+            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
+            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+            "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
+            "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+            "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
+            "https://www.the100wordreview.com/a-view-from-the-bridge-at-la-mama",
+            "https://www.theatermirror.net/gamm-theatres-a-view-from-the-bridge-is-mostly-sunny-partly-cloudy/",
+            "https://theaterpizzazz.com/arthur-millers-a-view-from-the-bridge-gets-yet-another-worthy-revival/",
+            "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
+            "https://www.theatermania.com/news/review-in-ia-view-from-the-bridge-i-sam-rockwell-plays-arthur-millers-tragic-longshoreman_1862012/",
+            "https://www.thewrap.com/creative-content/theater/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino/",
+            "https://t2conline.com/a-view-from-the-bridge-the-devastating-tragedy-of-a-man-who-cannot-face-himself/",
+            "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "a-midsummer-nights-dream-harman-regional-2026",
+      "title": "A Midsummer Night's Dream",
+      "market": "regional",
+      "openingDate": "2026-12-12",
+      "sampleState": "measured",
+      "sampleReason": "opened 2d ago",
+      "geo": "us",
+      "naiveQuery": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+      "counts": {
+        "truth": 6,
+        "scoped": 1,
+        "naive": 3,
+        "onDisk": 2
+      },
+      "recall": {
+        "scoped": 0.167,
+        "naive": 0.5,
+        "onDisk": 0.333,
+        "censusPlusDisk": 0.5
+      },
+      "newFromNaive": [
+        "https://artsfuse.org/172161/theater-review-a-midsummer-nights-dream-a-heartfelt-spell/",
+        "https://aroundthetownchicago.com/theatre-reviews/a-midsummer-nights-dream-review-by-carol-moore/",
+        "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at"
+      ],
+      "missedByCensus": [
+        "https://artsfuse.org/172161/theater-review-a-midsummer-nights-dream-a-heartfelt-spell/",
+        "https://aroundthetownchicago.com/theatre-reviews/a-midsummer-nights-dream-review-by-carol-moore/",
+        "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at",
+        "https://www.broadwayworld.com/washington-dc/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Shakespeare-Theatre-Company-20261212",
+        "https://www.thegeorgetowndish.com/articles/midsummer-nights-dream"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"A Midsummer Night's Dream\" review harman",
+          "page": 0,
+          "geo": null,
+          "raw": 4,
+          "accepted": 1,
+          "urls": [
+            "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q2",
+          "query": "\"A Midsummer Night's Dream\" Shakespeare review",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+          "page": 0,
+          "geo": "us",
+          "raw": 4,
+          "accepted": 1,
+          "urls": [
+            "https://artsfuse.org/172161/theater-review-a-midsummer-nights-dream-a-heartfelt-spell/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+          "page": 1,
+          "geo": "us",
+          "raw": 3,
+          "accepted": 2,
+          "urls": [
+            "https://aroundthetownchicago.com/theatre-reviews/a-midsummer-nights-dream-review-by-carol-moore/",
+            "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 2,
+          "accepted": 2,
+          "urls": [
+            "https://www.broadwayworld.com/washington-dc/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Shakespeare-Theatre-Company-20261212",
+            "https://www.thegeorgetowndish.com/articles/midsummer-nights-dream"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "rent-san-regional-2026",
+      "title": "Rent",
+      "market": "regional",
+      "openingDate": "2026-12-11",
+      "sampleState": "measured",
+      "sampleReason": "opened 3d ago",
+      "geo": "us",
+      "naiveQuery": "Rent San Francisco Playhouse, San Francisco, CA review",
+      "counts": {
+        "truth": 6,
         "scoped": 0,
         "naive": 0,
-        "onDisk": 13
+        "onDisk": 6
       },
       "recall": {
         "scoped": 0,
@@ -567,24 +628,17 @@
       },
       "newFromNaive": [],
       "missedByCensus": [
-        "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
-        "https://www.allthatdazzles.co.uk/post/review-pinocchio-watermill-theatre",
-        "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Shakespeares-Globe-20261207",
-        "https://www.jackstage.co.uk/post/pinocchio-review-shakespeare-s-globe-theatre-london",
-        "https://www.londonboxoffice.co.uk/news/post/pinocchio-shakespeares-globe-review",
-        "https://londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
-        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
-        "https://readaboutstuff.com/2026/12/06/review-pinocchio-shakespeares-globe-london/",
-        "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
-        "https://theatreandtonic.co.uk/blog/pinocchio-at-shakespeares-globe-london-review",
-        "https://www.thereviewshub.com/26-pinocchio-shakespeares-globe-london-2/",
-        "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
-        "https://www.theupcoming.co.uk/2026/12/06/pinocchio-at-shakespeares-globe-theatre-review-2/"
+        "https://wildcat.arizona.edu/118692/arts/review-rent-struggles-at-times-but-power-of-love-pulls-through/",
+        "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
+        "https://www.nytimes.com/2026/12/10/theater/theater-venues-rent-space-revenue-la-mama.html",
+        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
+        "https://www.timeout.com/london/theatre/rent-5-review",
+        "https://www.vulture.com/article/best-new-movies-to-rent-on-demand-november-2026.html"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Pinocchio - Globe\" West End review 2026",
+          "query": "\"Rent\" Broadway review 2026",
           "page": 0,
           "geo": null,
           "raw": 0,
@@ -595,10 +649,10 @@
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Pinocchio - Globe\" review globe",
+          "query": "\"Rent\" review francisco",
           "page": 0,
           "geo": null,
-          "raw": 4,
+          "raw": 2,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -606,9 +660,9 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Pinocchio - Globe Globe Theatre review",
+          "query": "Rent San Francisco Playhouse, San Francisco, CA review",
           "page": 0,
-          "geo": "gb",
+          "geo": "us",
           "raw": 5,
           "accepted": 0,
           "urls": [],
@@ -617,10 +671,10 @@
         },
         {
           "arm": "naive-p1",
-          "query": "Pinocchio - Globe Globe Theatre review",
+          "query": "Rent San Francisco Playhouse, San Francisco, CA review",
           "page": 1,
-          "geo": "gb",
-          "raw": 3,
+          "geo": "us",
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -631,22 +685,15 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 13,
-          "accepted": 13,
+          "raw": 6,
+          "accepted": 6,
           "urls": [
-            "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
-            "https://www.allthatdazzles.co.uk/post/review-pinocchio-watermill-theatre",
-            "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Shakespeares-Globe-20261207",
-            "https://www.jackstage.co.uk/post/pinocchio-review-shakespeare-s-globe-theatre-london",
-            "https://www.londonboxoffice.co.uk/news/post/pinocchio-shakespeares-globe-review",
-            "https://londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
-            "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
-            "https://readaboutstuff.com/2026/12/06/review-pinocchio-shakespeares-globe-london/",
-            "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
-            "https://theatreandtonic.co.uk/blog/pinocchio-at-shakespeares-globe-london-review",
-            "https://www.thereviewshub.com/26-pinocchio-shakespeares-globe-london-2/",
-            "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
-            "https://www.theupcoming.co.uk/2026/12/06/pinocchio-at-shakespeares-globe-theatre-review-2/"
+            "https://wildcat.arizona.edu/118692/arts/review-rent-struggles-at-times-but-power-of-love-pulls-through/",
+            "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
+            "https://www.nytimes.com/2026/12/10/theater/theater-venues-rent-space-revenue-la-mama.html",
+            "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
+            "https://www.timeout.com/london/theatre/rent-5-review",
+            "https://www.vulture.com/article/best-new-movies-to-rent-on-demand-november-2026.html"
           ],
           "ok": true,
           "error": null
@@ -658,42 +705,42 @@
   "onDiskUnavailable": false,
   "trend": {
     "entry": {
-      "date": "2026-12-08",
-      "generatedAt": "2026-12-08T00:49:59.399Z",
+      "date": "2026-12-15",
+      "generatedAt": "2026-12-15T09:00:19.206Z",
       "naivePages": 2,
       "shows": 5,
       "informativeShows": 5,
       "excluded": {
-        "settling": 3
+        "settling": 1
       },
-      "truthUrls": 39,
-      "onDiskUrls": 33,
-      "newFromNaive": 5,
+      "truthUrls": 55,
+      "onDiskUrls": 45,
+      "newFromNaive": 6,
       "families": {
-        "naive": 0.179,
-        "onDisk": 0.846,
-        "scoped": 0.103
+        "naive": 0.145,
+        "onDisk": 0.818,
+        "scoped": 0.182
       },
       "arms": {
-        "naive-p0": 0.051,
-        "naive-p1": 0.128,
-        "onDisk": 0.846,
-        "scoped-q0": 0.026,
-        "scoped-q1": 0.103,
+        "naive-p0": 0.055,
+        "naive-p1": 0.091,
+        "onDisk": 0.818,
+        "scoped-q0": 0.055,
+        "scoped-q1": 0.145,
         "scoped-q2": 0
       },
-      "combinedRecall": 0.872,
+      "combinedRecall": 0.891,
       "familyYield": {
-        "naive": 1.4,
-        "onDisk": 6.6,
-        "scoped": 0.8
+        "naive": 1.6,
+        "onDisk": 9,
+        "scoped": 2
       },
       "armYield": {
-        "naive-p0": 0.4,
+        "naive-p0": 0.6,
         "naive-p1": 1,
-        "onDisk": 6.6,
-        "scoped-q0": 0.2,
-        "scoped-q1": 0.8,
+        "onDisk": 9,
+        "scoped-q0": 0.6,
+        "scoped-q1": 1.6,
         "scoped-q2": 0
       },
       "armsFailed": {
@@ -707,39 +754,30 @@
       "unavailableArms": [],
       "byCategory": {
         "off-broadway": {
-          "shows": 1,
-          "truthUrls": 1,
-          "families": {
-            "naive": 1,
-            "onDisk": 0,
-            "scoped": 0
-          }
-        },
-        "off-west-end": {
           "shows": 2,
-          "truthUrls": 36,
+          "truthUrls": 41,
           "families": {
-            "naive": 0.139,
-            "onDisk": 0.917,
-            "scoped": 0.083
+            "naive": 0.098,
+            "onDisk": 0.878,
+            "scoped": 0.22
           }
         },
         "regional": {
-          "shows": 2,
-          "truthUrls": 2,
+          "shows": 3,
+          "truthUrls": 14,
           "families": {
-            "naive": 0.5,
-            "onDisk": 0,
-            "scoped": 0.5
+            "naive": 0.286,
+            "onDisk": 0.643,
+            "scoped": 0.071
           }
         }
       },
       "sampleIds": [
-        "big-fish-regional-2026",
-        "henchmen-regional-2026",
-        "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
-        "stick-man-off-west-end-2026",
-        "pinocchio-globe-off-west-end-2026"
+        "charles-dickens-a-christmas-carol-regional-2026",
+        "spring-awakening-off-broadway-2026",
+        "a-view-from-the-bridge-off-broadway-2026",
+        "a-midsummer-nights-dream-harman-regional-2026",
+        "rent-san-regional-2026"
       ]
     },
     "judgement": {
@@ -748,42 +786,42 @@
       "regressions": [],
       "dips": [],
       "latest": {
-        "date": "2026-12-08",
-        "generatedAt": "2026-12-08T00:49:59.399Z",
+        "date": "2026-12-15",
+        "generatedAt": "2026-12-15T09:00:19.206Z",
         "naivePages": 2,
         "shows": 5,
         "informativeShows": 5,
         "excluded": {
-          "settling": 3
+          "settling": 1
         },
-        "truthUrls": 39,
-        "onDiskUrls": 33,
-        "newFromNaive": 5,
+        "truthUrls": 55,
+        "onDiskUrls": 45,
+        "newFromNaive": 6,
         "families": {
-          "naive": 0.179,
-          "onDisk": 0.846,
-          "scoped": 0.103
+          "naive": 0.145,
+          "onDisk": 0.818,
+          "scoped": 0.182
         },
         "arms": {
-          "naive-p0": 0.051,
-          "naive-p1": 0.128,
-          "onDisk": 0.846,
-          "scoped-q0": 0.026,
-          "scoped-q1": 0.103,
+          "naive-p0": 0.055,
+          "naive-p1": 0.091,
+          "onDisk": 0.818,
+          "scoped-q0": 0.055,
+          "scoped-q1": 0.145,
           "scoped-q2": 0
         },
-        "combinedRecall": 0.872,
+        "combinedRecall": 0.891,
         "familyYield": {
-          "naive": 1.4,
-          "onDisk": 6.6,
-          "scoped": 0.8
+          "naive": 1.6,
+          "onDisk": 9,
+          "scoped": 2
         },
         "armYield": {
-          "naive-p0": 0.4,
+          "naive-p0": 0.6,
           "naive-p1": 1,
-          "onDisk": 6.6,
-          "scoped-q0": 0.2,
-          "scoped-q1": 0.8,
+          "onDisk": 9,
+          "scoped-q0": 0.6,
+          "scoped-q1": 1.6,
           "scoped-q2": 0
         },
         "armsFailed": {
@@ -797,39 +835,30 @@
         "unavailableArms": [],
         "byCategory": {
           "off-broadway": {
-            "shows": 1,
-            "truthUrls": 1,
-            "families": {
-              "naive": 1,
-              "onDisk": 0,
-              "scoped": 0
-            }
-          },
-          "off-west-end": {
             "shows": 2,
-            "truthUrls": 36,
+            "truthUrls": 41,
             "families": {
-              "naive": 0.139,
-              "onDisk": 0.917,
-              "scoped": 0.083
+              "naive": 0.098,
+              "onDisk": 0.878,
+              "scoped": 0.22
             }
           },
           "regional": {
-            "shows": 2,
-            "truthUrls": 2,
+            "shows": 3,
+            "truthUrls": 14,
             "families": {
-              "naive": 0.5,
-              "onDisk": 0,
-              "scoped": 0.5
+              "naive": 0.286,
+              "onDisk": 0.643,
+              "scoped": 0.071
             }
           }
         },
         "sampleIds": [
-          "big-fish-regional-2026",
-          "henchmen-regional-2026",
-          "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
-          "stick-man-off-west-end-2026",
-          "pinocchio-globe-off-west-end-2026"
+          "charles-dickens-a-christmas-carol-regional-2026",
+          "spring-awakening-off-broadway-2026",
+          "a-view-from-the-bridge-off-broadway-2026",
+          "a-midsummer-nights-dream-harman-regional-2026",
+          "rent-san-regional-2026"
         ]
       },
       "comparedArms": 3,

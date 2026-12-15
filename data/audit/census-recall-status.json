@@ -1,48 +1,48 @@
 {
-  "generatedAt": "2026-12-08T00:49:59.399Z",
+  "generatedAt": "2026-12-15T09:00:19.206Z",
   "verdict": "ok",
   "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
   "regressions": [],
   "dips": [],
   "comparedArms": 3,
-  "trendEntries": 17,
+  "trendEntries": 18,
   "latest": {
-    "date": "2026-12-08",
-    "generatedAt": "2026-12-08T00:49:59.399Z",
+    "date": "2026-12-15",
+    "generatedAt": "2026-12-15T09:00:19.206Z",
     "naivePages": 2,
     "shows": 5,
     "informativeShows": 5,
     "excluded": {
-      "settling": 3
+      "settling": 1
     },
-    "truthUrls": 39,
-    "onDiskUrls": 33,
-    "newFromNaive": 5,
+    "truthUrls": 55,
+    "onDiskUrls": 45,
+    "newFromNaive": 6,
     "families": {
-      "naive": 0.179,
-      "onDisk": 0.846,
-      "scoped": 0.103
+      "naive": 0.145,
+      "onDisk": 0.818,
+      "scoped": 0.182
     },
     "arms": {
-      "naive-p0": 0.051,
-      "naive-p1": 0.128,
-      "onDisk": 0.846,
-      "scoped-q0": 0.026,
-      "scoped-q1": 0.103,
+      "naive-p0": 0.055,
+      "naive-p1": 0.091,
+      "onDisk": 0.818,
+      "scoped-q0": 0.055,
+      "scoped-q1": 0.145,
       "scoped-q2": 0
     },
-    "combinedRecall": 0.872,
+    "combinedRecall": 0.891,
     "familyYield": {
-      "naive": 1.4,
-      "onDisk": 6.6,
-      "scoped": 0.8
+      "naive": 1.6,
+      "onDisk": 9,
+      "scoped": 2
     },
     "armYield": {
-      "naive-p0": 0.4,
+      "naive-p0": 0.6,
       "naive-p1": 1,
-      "onDisk": 6.6,
-      "scoped-q0": 0.2,
-      "scoped-q1": 0.8,
+      "onDisk": 9,
+      "scoped-q0": 0.6,
+      "scoped-q1": 1.6,
       "scoped-q2": 0
     },
     "armsFailed": {
@@ -56,39 +56,30 @@
     "unavailableArms": [],
     "byCategory": {
       "off-broadway": {
-        "shows": 1,
-        "truthUrls": 1,
-        "families": {
-          "naive": 1,
-          "onDisk": 0,
-          "scoped": 0
-        }
-      },
-      "off-west-end": {
         "shows": 2,
-        "truthUrls": 36,
+        "truthUrls": 41,
         "families": {
-          "naive": 0.139,
-          "onDisk": 0.917,
-          "scoped": 0.083
+          "naive": 0.098,
+          "onDisk": 0.878,
+          "scoped": 0.22
         }
       },
       "regional": {
-        "shows": 2,
-        "truthUrls": 2,
+        "shows": 3,
+        "truthUrls": 14,
         "families": {
-          "naive": 0.5,
-          "onDisk": 0,
-          "scoped": 0.5
+          "naive": 0.286,
+          "onDisk": 0.643,
+          "scoped": 0.071
         }
       }
     },
     "sampleIds": [
-      "big-fish-regional-2026",
-      "henchmen-regional-2026",
-      "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
-      "stick-man-off-west-end-2026",
-      "pinocchio-globe-off-west-end-2026"
+      "charles-dickens-a-christmas-carol-regional-2026",
+      "spring-awakening-off-broadway-2026",
+      "a-view-from-the-bridge-off-broadway-2026",
+      "a-midsummer-nights-dream-harman-regional-2026",
+      "rent-san-regional-2026"
     ]
   }
 }
