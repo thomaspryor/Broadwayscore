@@ -61,7 +61,7 @@ test('the monthly email prints the range with no outlet and no "was", and the sn
   assert.equal(f.nut.value, null);
   assert.deepEqual(f.outlets, []);
   const html = renderHtml(issue);
-  assert.match(html, /Weekly cost \$510K–\$570K/);
+  assert.match(html, /Weekly cost <b[^>]*>\$510K–\$570K<\/b>/);
   assert.doesNotMatch(html, /\(was \$/);
   assert.doesNotMatch(html, /Industry source/);
   const snap = L.snapshotOf({ pa: PRIVATE }).pa;

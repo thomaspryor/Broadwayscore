@@ -54,7 +54,9 @@ function rangeCell(site, caption) {
 }
 const pillCell = (label, color) => `<td width="104" valign="top" align="right" style="width:104px;text-align:right">${sitePill(label, { color, bg: T.surfaceOverlay })}</td>`;
 const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:3px">${meta(metaBits)}</div>${extra}</td>${right}</tr></table></td></tr></table>`;
-const tilesOf = (x) => [x.site && x.site.cap ? `Capitalization ${esc(x.site.cap)}` : (x.cap ? `Capitalization ${capText(x.cap)}` : null), x.site && x.site.weekly ? `Weekly cost ${esc(x.site.weekly)}` : null];
+// Owner (Dec 15): the capitalization and weekly cost figures are bold so they stand out in a row.
+const num = (html) => `<b style="color:${T.text};font-weight:700">${html}</b>`;
+const tilesOf = (x) => [x.site && x.site.cap ? `Capitalization ${num(esc(x.site.cap))}` : (x.cap ? `Capitalization ${num(capText(x.cap))}` : null), x.site && x.site.weekly ? `Weekly cost ${num(esc(x.site.weekly))}` : null];
 
 // Stat tiles, like the site's tile row.
 // Owner (Dec 15): the label sits above the number. Optional third item: a line under the number
@@ -72,15 +74,16 @@ function seasonTiles(b) {
   return [[b.total, 'Opened'], [b.recouped.length, 'Recouped'], [b.lost.length, 'Closed, not recouped'], [b.closedPending, 'Closed, result not in yet'], [b.running, 'Still running']];
 }
 const cell = (v, opts = {}) => `<td align="${opts.left ? 'left' : 'right'}" style="padding:${opts.left ? '7px 0' : '7px 0 7px 8px'};border-bottom:1px solid ${T.borderSubtle};color:${opts.muted ? T.textMuted : T.text};font-size:${opts.small ? 12 : 14}px;${opts.bold ? 'font-weight:700;' : ''}white-space:${opts.left ? 'normal' : 'nowrap'}">${v}</td>`;
-function scoreboardSection(b, prev) {
+function scoreboardSection(b, prev, same) {
   const names = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
-  const a = seasonTiles(b); const p = prev ? seasonTiles(prev) : null;
-  const head = `<tr>${cell('', { left: true })}${cell(`${esc(b.season)}<br>so far`, { muted: true, small: true })}${p ? cell(`${esc(prev.season)}<br>whole season`, { muted: true, small: true }) : ''}</tr>`;
-  const body = a.map(([v, l], i) => `<tr>${cell(esc(l), { left: true, muted: true })}${cell(v, { bold: true })}${p ? cell(p[i][0], { bold: true }) : ''}</tr>`).join('');
+  const a = seasonTiles(b); const p = prev ? seasonTiles(prev) : null; const q = same ? seasonTiles(same) : null;
+  const sameLabel = same ? `${esc(same.season)}<br>by ${esc(dayNoYear(same.asOf))}` : '';
+  const head = `<tr>${cell('', { left: true })}${cell(`${esc(b.season)}<br>so far`, { muted: true, small: true })}${q ? cell(sameLabel, { muted: true, small: true }) : ''}${p ? cell(`${esc(prev.season)}<br>whole season`, { muted: true, small: true }) : ''}</tr>`;
+  const body = a.map(([v, l], i) => `<tr>${cell(esc(l), { left: true, muted: true })}${cell(v, { bold: true })}${q ? cell(q[i][0], { bold: true }) : ''}${p ? cell(p[i][0], { bold: true, muted: true }) : ''}</tr>`).join('');
   const rows = [];
   if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Recouped this season: ${names(b.recouped)}</div>`);
   if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:6px">Closed without recouping this season: ${names(b.lost)}</div>`);
-  return section(prev ? 'This season vs last season' : 'This season so far', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.${prev ? ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.` : ''}</div>`
+  return section(prev ? 'This season vs last season' : 'This season so far', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.${prev ? ` ${same ? ` The middle column is last season at this same point in the year, for a like-for-like comparison. The last column is how last season ended up.` : ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.`}` : ''}</div>`
     + `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
 }
 
@@ -166,13 +169,20 @@ function closingRow(c) {
 const estimateText = (n) => (n < 0 ? 'below zero' : `${n}% of capitalization`);
 function figureRow(f) {
   const bits = [];
-  if (f.cap) bits.push(`Capitalization ${capText(f.cap)}`);
+  if (f.cap) bits.push(`Capitalization ${num(capText(f.cap))}`);
   // BRO-9171: a private-source cost reads only as its range, and never next to an exact "was".
-  if (f.nut) bits.push(f.nut.range ? `Weekly cost ${esc(costRangeText(f.nut.range))}` : `Weekly cost about ${esc(usd(f.nut.value))}`);
+  if (f.nut) bits.push(f.nut.range ? `Weekly cost ${num(esc(costRangeText(f.nut.range)))}` : `Weekly cost about ${num(esc(usd(f.nut.value)))}`);
   const extra = f.outlets.length ? `<div style="color:${T.textDim};font-size:12px;margin-top:3px">Source: ${f.outlets.map(esc).join(', ')}</div>` : '';
   return showRow(f, bits, paidBackCell(f.site, null), extra);
 }
 
+// Owner (Dec 15, "this is long"): shows with no figure yet go on one line of names, not a row each.
+const hasFigure = (e) => !!(e.site && (e.site.range || e.site.reported));
+function noEstimateLine(rows) {
+  if (!rows.length) return '';
+  const names = rows.map((e) => `<a href="${esc(e.url)}" style="color:${T.text};text-decoration:none">${esc(e.title)}</a>`).join(', ');
+  return `<div style="color:${T.textMuted};font-size:13px;line-height:1.6;padding:10px 0">No estimate yet for ${rows.length === 1 ? 'one more show' : `${rows.length} more shows`}: ${names}.</div>`;
+}
 function estimateRow(e) {
   return showRow(e, tilesOf(e), paidBackCell(e.site, null));
 }
@@ -205,7 +215,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
     parts.push(section(s.recoupments.length === 1 ? 'Recouped' : `Recouped: ${s.recoupments.length} shows`, `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">These shows have paid back everything their investors put in. From here, investors share in the profits.</div>`
       + s.recoupments.map((r) => showRow(r, [`Recouped ${esc(monthName(r.date))}${r.opened ? `, ${monthsBetween(r.opened, r.date)} after opening` : ''}`, ...tilesOf(r), r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null], pillCell('Recouped', T.open))).join('')));
   }
-  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard));
+  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
   if (s.figures.length) parts.push(section('New filings and reported figures', s.figures.map(figureRow).join('')));
   if (issue.closingWatch && issue.closingWatch.length) {
@@ -216,7 +226,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   }
   if (s.estimates.length) {
     parts.push(section('Every running show: how much has been paid back', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Each commercial show still running that has not recouped. The range is our estimate of how much of the money raised to open the show has come back to investors so far: 100% means fully paid back. These are the same ranges as each show page. Where a trade outlet has reported the figure recently, we show that instead.</div>`
-      + s.estimates.map(estimateRow).join('')));
+      + s.estimates.filter(hasFigure).map(estimateRow).join('') + noEstimateLine(s.estimates.filter((e) => !hasFigure(e)))));
   }
   if (issue.why) parts.push(boxOfficeSection(issue.why, issue.window, issue.latest));
   else if (issue.yoy) parts.push(section('Box office', `<div style="color:${T.text};font-size:15px;line-height:1.6">${yoyLine(issue.yoy, issue.window)}</div>`));

@@ -301,7 +301,7 @@ test('TBD closing: listed as no recoupment announced; a recouped show still labe
   assert.doesNotMatch(subject, /final label/);
   const html = renderHtml(issue);
   assert.match(html, /No recoupment announced/);
-  assert.match(html, /Capitalization up to \$8M/);
+  assert.match(html, /Capitalization <b[^>]*>up to \$8M<\/b>/);
   assert.match(html, /Ran Nov 20, 2025 to Nov 29, 2026|Ran November 20, 2025 to November 29, 2026/);
   assert.doesNotMatch(html, /Last week on file grossed/); // no final-week grosses
 });
@@ -321,8 +321,8 @@ test('new figures: a revised capitalization and a reported running cost share on
   assert.equal(issue.sections.moves.length, 0); // folded into the row, not listed twice
   const fhtml = renderHtml(issue);
   // Owner (Dec 15): only the figure we know now, never what it was.
-  assert.match(fhtml, /Capitalization \$12M</);
-  assert.match(fhtml, /Weekly cost about \$700K</);
+  assert.match(fhtml, /Capitalization <b[^>]*>\$12M<\/b></);
+  assert.match(fhtml, /Weekly cost about <b[^>]*>\$700K<\/b></);
   assert.doesNotMatch(fhtml, /\(was /);
   assert.match(fhtml, /Source: Broadway Journal/);
   assert.doesNotMatch(fhtml, /-3%|of capitalization/); // the model's point estimate is never printed
@@ -443,7 +443,7 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
   assert.deepEqual(issue.sections.estimates.map((e) => e.slug), ['runHi', 'runLow']);
   const html = renderHtml(issue);
   assert.match(html, /~30–50%/); // the site's range, not the model's 35%
-  assert.match(html, /Weekly cost ~\$600K/);
+  assert.match(html, /Weekly cost <b[^>]*>~\$600K<\/b>/);
   assert.doesNotMatch(html, /35%|cents on the dollar/);
   // Every show row uses the shared 2:3 poster tile (BRO-9344): an image with the title as alt, or the empty tile.
   const runRow = html.slice(html.indexOf('>runHi</a>') - 900, html.indexOf('>runHi</a>'));
@@ -451,6 +451,42 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
   assert.match(runRow, /<img src="[^"]+" alt="runHi" width="48"|data-no-image="[^"]*"[^>]*width="48"/);
   assert.doesNotMatch(html, /object-fit/);
   assert.doesNotMatch(html, /—/);
+});
+
+test('owner Dec 15: last season at this point, tour stops left out, no-estimate shows on one line', () => {
+  const W = { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false };
+  const commercial = {
+    nowRun: { designation: 'TBD', capitalization: 9e6 },
+    nowTwo: { designation: 'TBD', capitalization: 4e6 },
+    lastEarly: { designation: 'Recouped', recouped: true, recoupedDate: '2025-11', capitalization: 5e6 },
+    lastLate: { designation: 'Recouped', recouped: true, recoupedDate: '2026-03', capitalization: 5e6 },
+    lastAfter: { designation: 'Flop', capitalization: 5e6 },
+    tour: { designation: 'Tour Stop' },
+    blank: { designation: 'TBD' },
+  };
+  const shows = [
+    show({ slug: 'nowRun', title: 'Now Run', openingDate: '2026-10-01' }),
+    show({ slug: 'nowTwo', title: 'Now Two', openingDate: '2026-10-02' }),
+    show({ slug: 'lastEarly', title: 'Last Early', openingDate: '2025-09-01', status: 'closed', closingDate: '2026-05-01' }),
+    show({ slug: 'lastLate', title: 'Last Late', openingDate: '2025-10-01', status: 'closed', closingDate: '2026-05-01' }),
+    show({ slug: 'lastAfter', title: 'Last After', openingDate: '2026-02-01', status: 'closed', closingDate: '2026-04-01' }),
+    show({ slug: 'tour', title: 'Tour', openingDate: '2026-11-01' }),
+    show({ slug: 'blank', title: 'Blank Show', openingDate: '2026-11-15' }),
+  ];
+  const site = { nowRun: { eb: { v: '~10–30%', w: 20 }, st: [{ v: '$9.0M', l: 'Capitalization' }] }, nowTwo: { eb: { v: '~0–20%', w: 10 } } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: W, profitOf: (s) => site[s.slug] || null });
+  assert.equal(issue.scoreboard.total, 3); // the tour stop is not counted
+  assert.equal(issue.sameScoreboard.asOf, '2025-12-15');
+  assert.equal(issue.sameScoreboard.total, 2); // lastAfter opened after Dec 15, 2025
+  assert.equal(issue.sameScoreboard.recouped.length, 1); // lastLate recouped after that date
+  assert.equal(issue.sameScoreboard.running, 1);
+  assert.equal(issue.prevScoreboard.total, 3);
+  assert.ok(!issue.sections.estimates.some((e) => e.slug === 'tour'));
+  const html = renderHtml(issue);
+  assert.match(html, /by December 15/);
+  assert.match(html, /No estimate yet for one more show: <a [^>]*>Blank Show<\/a>\./);
+  assert.match(html, /Capitalization <b[^>]*>\$9\.0M<\/b>/);
+  assert.doesNotMatch(html, />Blank Show<\/a><div/); // no full row for it
 });
 
 test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out only)', async () => {

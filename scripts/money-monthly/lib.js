@@ -2,7 +2,7 @@
 // BRO-6773: pure logic for the monthly Profitability Scorecard email.
 // Preview-only: nothing here sends or creates a broadcast (CLAUDE.md §17).
 
-const { isLossDesignation, isRecoupedDesignation } = require('../lib/commercial-designations');
+const { isLossDesignation, isRecoupedDesignation, hasNoInvestorsToRepay } = require('../lib/commercial-designations');
 const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
 const { rangeOf } = require('../lib/cost-range');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
@@ -518,10 +518,16 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0 });
   const board = newBoard(season.label, false);
   const prevBoard = newBoard(prevSeason.label, true);
+  // Owner (Dec 15): last season at this same point in the year too, so the partial count has a like-for-like
+  // comparison. Shows that had opened by this date a year ago, placed where they stood on that date.
+  const sameDay = `${Number(w.end.slice(0, 4)) - 1}${w.end.slice(4)}`;
+  const sameBoard = { ...newBoard(prevSeason.label, false), asOf: sameDay };
   const running = [];
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
-    if (!e || !show || !isBroadway(show) || e.nonprofitOrg) continue;
+    // A tour stop or a nonprofit has no investors of its own to repay: the site leaves it out of the
+    // season counts and the % recouped column (isExcludedFromSeasonStats), so the email does too.
+    if (!e || !show || !isBroadway(show) || e.nonprofitOrg || hasNoInvestorsToRepay(e)) continue;
     const b = show.openingDate && show.openingDate >= season.start && show.openingDate <= w.end ? board
       : show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= prevSeason.end ? prevBoard : null;
     if (b) {
@@ -531,6 +537,16 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       else if (isLossDesignation(e.designation)) b.lost.push(item);
       else if (show.status === 'open' || show.status === 'previews') b.running++;
       else if (show.status === 'closed') b.closedPending++;
+    }
+    if (show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= sameDay) {
+      sameBoard.total++;
+      const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
+      const recoupedBy = /^\d{4}-\d{2}$/.test(e.recoupedDate || '') && e.recoupedDate <= sameDay.slice(0, 7);
+      const closedBy = !!show.closingDate && show.closingDate <= sameDay;
+      if (recoupedBy) sameBoard.recouped.push(item);
+      else if (closedBy && isLossDesignation(e.designation)) sameBoard.lost.push(item);
+      else if (closedBy) sameBoard.closedPending++;
+      else sameBoard.running++;
     }
     // Owner (Dec 15): every running commercial show, not a top five. Each reads the way its page does:
     // our range, a fresh reported figure, or the page's reason for showing no estimate.
@@ -546,6 +562,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const estimates = running;
   const scoreboard = board.total >= 3 ? board : null;
   const prevScoreboard = scoreboard && prevBoard.total >= 3 ? prevBoard : null;
+  const sameScoreboard = prevScoreboard && sameBoard.total >= 1 ? sameBoard : null;
   // At Risk and Closing Watch, as /biz lists them (getShowsAtRisk / getClosingWatch, passed in by generate.mjs).
   const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
   const atRisk = watch && Array.isArray(watch.atRisk) ? watch.atRisk.map(watchRow).filter(Boolean) : [];
@@ -563,7 +580,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     moves,
   };
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
-  return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, atRisk, closingWatch, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
+  return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
 // Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
