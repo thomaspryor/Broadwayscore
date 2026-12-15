@@ -969,7 +969,8 @@ async function checkNeverRunWorkflowCoverage(files) {
           },
         });
       }
-    } catch {
+    } catch (err) {
+      console.warn(`[Workflow coverage] retention-horizon lookup failed (${err.message}); flagging every zero-run workflow`);
       retentionHorizon = null;
     }
     const detectorArgs = {
