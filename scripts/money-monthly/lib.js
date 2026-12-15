@@ -429,7 +429,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const undatedCapitalization = [];
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
-    if (!e || !show) continue;
+    // A tour stop or a nonprofit has no investors of its own to repay, so nothing here is news for it.
+    if (!e || !show || hasNoInvestorsToRepay(e)) continue;
     // The bulk-backfill rule is about when a record was made, so it only guards the late-learned
     // (month before) path; a recoupment dated inside the window is news whenever its record was made.
     const recoupInWindow = /^\d{4}-\d{2}$/.test(e.recoupedDate || '') && e.recoupedDate >= w.start.slice(0, 7) && e.recoupedDate <= w.end.slice(0, 7);

@@ -482,6 +482,8 @@ test('owner Dec 15: last season at this point, tour stops left out, no-estimate 
   assert.equal(issue.sameScoreboard.running, 1);
   assert.equal(issue.prevScoreboard.total, 3);
   assert.ok(!issue.sections.estimates.some((e) => e.slug === 'tour'));
+  const tourClosed = L.buildIssue({ commercial: { tour: { designation: 'Tour Stop' } }, shows: [show({ slug: 'tour', title: 'Tour', openingDate: '2026-11-01', status: 'closed', closingDate: '2026-12-05' })], snapshot: null, window: W });
+  assert.equal(tourClosed.sections.closings.length, 0); // a tour stop's closing is not investor news
   const html = renderHtml(issue);
   assert.match(html, /by December 15/);
   assert.match(html, /No estimate yet for one more show: <a [^>]*>Blank Show<\/a>\./);

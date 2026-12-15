@@ -179,10 +179,11 @@ function figureRow(f) {
 // Owner (Dec 15, "this is long"): shows with no figure yet go on one line of names, not a row each.
 // A show whose page gives a reason ("Too early to estimate") keeps its own row with that reason.
 const hasFigure = (e) => !!(e.site && (e.site.range || e.site.reported || e.site.hold));
-function noEstimateLine(rows) {
+function noEstimateLine(rows, anyAbove = true) {
   if (!rows.length) return '';
+  const more = anyAbove ? ' more' : '';
   const names = rows.map((e) => `<a href="${esc(e.url)}" style="color:${T.text};text-decoration:none">${esc(e.title)}</a>`).join(', ');
-  return `<div style="color:${T.textMuted};font-size:13px;line-height:1.6;padding:10px 0">No estimate yet for ${rows.length === 1 ? 'one more show' : `${rows.length} more shows`}: ${names}.</div>`;
+  return `<div style="color:${T.textMuted};font-size:13px;line-height:1.6;padding:10px 0">No estimate yet for ${rows.length === 1 ? `one${more} show` : `${rows.length}${more} shows`}: ${names}.</div>`;
 }
 function estimateRow(e) {
   return showRow(e, tilesOf(e), paidBackCell(e.site, null));
@@ -227,7 +228,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   }
   if (s.estimates.length) {
     parts.push(section('Every running show: how much has been paid back', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:4px">Each commercial show still running that has not recouped. The range is our estimate of how much of the money raised to open the show has come back to investors so far: 100% means fully paid back. These are the same ranges as each show page. Where a trade outlet has reported the figure recently, we show that instead.</div>`
-      + s.estimates.filter(hasFigure).map(estimateRow).join('') + noEstimateLine(s.estimates.filter((e) => !hasFigure(e)))));
+      + s.estimates.filter(hasFigure).map(estimateRow).join('') + noEstimateLine(s.estimates.filter((e) => !hasFigure(e)), s.estimates.some(hasFigure))));
   }
   if (issue.why) parts.push(boxOfficeSection(issue.why, issue.window, issue.latest));
   else if (issue.yoy) parts.push(section('Box office', `<div style="color:${T.text};font-size:15px;line-height:1.6">${yoyLine(issue.yoy, issue.window)}</div>`));
