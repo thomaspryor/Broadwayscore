@@ -1,17 +1,14 @@
 {
-  "processed": [
-    "wild-rose-off-broadway-2026/off-off-online--stanford-friedman.json",
-    "wild-rose-off-broadway-2026/the-recs--unknown.json"
-  ],
+  "processed": [],
   "failed": [
-    "wild-rose-off-broadway-2026/talkinbroadway--unknown.json"
+    "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
+    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
+    "one-day-the-musical-west-end-2026/mickeyjotheatre--mickey-jo-boucher.json",
+    "one-day-the-musical-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json"
   ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "wild-rose-off-broadway-2026/off-off-online--stanford-friedman.json",
-      "wild-rose-off-broadway-2026/the-recs--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
@@ -23,19 +20,7 @@
     ],
     "archive": []
   },
-  "startTime": "2026-12-15T14:20:01.286Z",
-  "lastProcessed": "wild-rose-off-broadway-2026/the-recs--unknown.json",
-  "log": [
-    {
-      "t": "2026-12-15T14:21:19.251Z",
-      "event": "bb-session",
-      "session": "32b93c26",
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
-    },
-    {
-      "t": "2026-12-15T14:21:19.716Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    }
-  ]
+  "startTime": "2026-12-15T14:21:11.807Z",
+  "lastProcessed": "one-day-the-musical-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json",
+  "log": []
 }
