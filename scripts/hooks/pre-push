@@ -89,7 +89,8 @@ for spec in ${PUSH_SPECS[@]+"${PUSH_SPECS[@]}"}; do
       echo "=== PRE-PUSH BLOCKED: non-fast-forward push to ${remote_ref#refs/heads/} ==="
       echo ""
       echo "  Local $local_oid does not build on remote's current tip $remote_oid"
-      echo "  (that tip is not in this clone yet: fetch, then merge or rebase onto it)."
+      echo "  (that tip is not in this clone yet). Fix: git fetch origin && git merge"
+      echo "  origin/${remote_ref#refs/heads/} (never rebase a shared branch), then retry."
       echo ""
       exit 1
     fi

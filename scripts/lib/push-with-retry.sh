@@ -1081,7 +1081,8 @@ assert_no_orphan_commit() {
     echo "::warning::push-with-retry: origin/$PULL_BRANCH and HEAD share no merge-base before the orphan check; refreshing origin/$PULL_BRANCH and re-checking (BRO-8968)"
     if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ]; then
       # unbounded-fetch-ok: complete (non-shallow) checkout only; negotiation against local haves keeps it cheap.
-      git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 || true
+      git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 \
+        || { sleep 3; git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1; } || true
     fi
     _orc=0
     _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
@@ -1095,8 +1096,8 @@ assert_no_orphan_commit() {
       ;;
     *)
       # Detector error/timeout is not evidence of an orphan (this function's
-      # documented fail-open contract); guard-no-orphan-commit.yml re-checks
-      # every push to main server-side.
+      # documented fail-open contract). Weaker than refusing: the only backstop
+      # is guard-no-orphan-commit.yml, which detects AFTER the push lands.
       echo "::warning::push-with-retry: orphan-commit detector could not run (exit $_orc); continuing (fail-open, BRO-8968)"
       ;;
   esac
