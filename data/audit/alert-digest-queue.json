@@ -186,6 +186,33 @@
     "queuedAt": "2026-12-15T21:29:41.001Z"
   },
   {
+    "conditionKey": "feedback-outcomes:2026-12-15T22:19:38.338589+00:00",
+    "title": "Feedback: 1 submission(s), all handled automatically",
+    "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nGalileo  — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Galileo just announced closing on January 10th. \"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1248",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49661801359",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-15T22:22:54.789Z"
+  },
+  {
     "conditionKey": "watchdog-park:linear:BRO-8227",
     "title": "Watchdog parked #linear:BRO-8227 — redispatch never produced a launch",
     "description": "Watchdog: card \"Root cause: \"Production show pages disagree with deployed critic data\" keeps coming back (4 cards in 30 days)\" was claimed for redispatch at 2026-12-15T21:57:21.981Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8227), then re-arm with node scripts/linear-next.js --id BRO-8227 --force once fixed.",
