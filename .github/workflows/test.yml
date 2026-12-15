@@ -273,6 +273,8 @@ on:
       - 'scripts/evaluate-brightdata-serp.js' # BRO-8330 SB switch class guard, tested by scripts/lib/sb-switch.test.mjs
       # scripts/backtest-recoupment-ground-truth.js runs in unit-tests (advisory model backtest, BRO-4989)
       - 'scripts/backtest-recoupment-ground-truth.js'
+      # scripts/refit-recoupment-calibration.js is required by tests/unit/recoupment-cost-prior.test.mjs (BRO-9398)
+      - 'scripts/refit-recoupment-calibration.js'
       # scripts/backtest-cap-comparables.js is run by tests/unit/cap-comparables.test.mjs (BRO-5849)
       - 'scripts/backtest-cap-comparables.js'
       # scripts/print-review-text.js is required by tests/unit/print-review-text.test.mjs (BRO-4889)
