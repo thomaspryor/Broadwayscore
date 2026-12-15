@@ -266,6 +266,9 @@ function checkDecisionFacts(email, facts = {}, { nowMs = Date.now(), countFreshH
 // ── The model panel ─────────────────────────────────────────────────────────
 
 const MAX_BODY = 7000;
+// A long body is cut for the models; say so, or the cut reads as a broken report (Dec 15 dry run).
+const CUT_NOTE = '\n[Shortened here for length by the reviewer. The email itself goes on; a cut-off ending is not a problem in the report.]';
+const clip = (text) => (text.length > MAX_BODY ? text.slice(0, MAX_BODY) + CUT_NOTE : text);
 
 /**
  * What may leave for the model vendors: email text with contact details and other people's
@@ -314,7 +317,7 @@ const EXPECTED = [
 /** The prompt one model answers for one email. guidelines: the owner's written rules (text). PURE. */
 function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNote = '' } = {}) {
   const rules = RULE_KEYS.map((k) => `- ${k}: ${RULES[k].text}`).join('\n');
-  const body = scrubForModels(email.body).slice(0, MAX_BODY);
+  const body = clip(scrubForModels(email.body));
   return [
     'You review one automated email sent to Tom, the owner of Broadway Scorecard (a theater review aggregator he runs alone).',
     'Tom is not technical and reads email on his phone. Read this email the way he would and list only problems he would object to.',
@@ -602,7 +605,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     '',
     `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
     `Subject: ${scrubForModels(email.subject)}`,
-    scrubForModels(email.body).slice(0, MAX_BODY),
+    clip(scrubForModels(email.body)),
     '',
     `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
     'A report with nothing wrong gets {"issues":[]}. At most 4 issues, most important first.',

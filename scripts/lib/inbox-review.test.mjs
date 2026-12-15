@@ -344,3 +344,10 @@ test('the note only says a fix started when a card was filed', () => {
   const html = R.reportNote({ checked: { reports: 1 }, problems: [{ title: 'C', status: 'failed' }] }).html;
   assert.match(html, /could not start a fix today/);
 });
+
+test('a long report is marked as shortened, never silently cut mid-sentence', () => {
+  const body = 'Line of figures 12 34.\n'.repeat(600);
+  const p = R.buildIssuePrompt({ subject: 'Big report', body, at: 0 });
+  assert.match(p, /Shortened here for length by the reviewer/);
+  assert.doesNotMatch(R.buildIssuePrompt({ subject: 'Small', body: 'ok', at: 0 }), /Shortened here/);
+});
