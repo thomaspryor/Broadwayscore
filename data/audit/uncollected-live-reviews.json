@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-15T04:12:32.678Z",
+  "generatedAt": "2026-12-15T05:27:33.914Z",
   "maxAgeHours": 12,
   "showsAffected": 0,
   "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 18,
-  "agedStubShows": 17,
+  "agedStubFiles": 20,
+  "agedStubShows": 19,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -215,6 +215,30 @@
           "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html",
           "outlet": "The New York Times",
           "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "crazy-for-you-west-end-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "thestage--mark-shenton.json",
+          "url": "https://www.thestage.co.uk/reviews/crazy-for-you-review-at-open-air-theatre-regents-park-london",
+          "outlet": "The Stage",
+          "ageHours": 1117.8424669444444
+        }
+      ]
+    },
+    {
+      "showId": "collaborators-west-end-2012",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--unknown.json",
+          "url": "https://www.nytimes.com/2012/02/12/theater/richard-ii-madness-of-king-george-and-collaborators-in-london.html",
+          "outlet": "The New York Times",
+          "ageHours": 1117.8969544444444
         }
       ]
     }

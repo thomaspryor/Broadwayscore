@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T04:13:19.009Z",
+  "generatedAt": "2026-12-15T05:28:24.655Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -17,6 +17,11 @@
       "id": "the-rise-and-fall-of-little-voice-west-end-2026",
       "title": "The Rise and Fall of Little Voice",
       "openingDate": "2026-12-10"
+    },
+    {
+      "id": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "openingDate": "2026-12-11"
     },
     {
       "id": "a-view-from-the-bridge-off-broadway-2026",
@@ -105,27 +110,11 @@
     },
     {
       "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "london-theatre-reviews",
       "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
-    },
-    {
-      "outletId": "the-recs",
-      "error": "HTTP 403 for https://therecs.co.uk/feed/"
-    },
-    {
-      "outletId": "stageandcinema",
-      "error": "HTTP 403 for https://www.stageandcinema.com/feed/"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "west-end-best-friend",
-      "error": "read ECONNRESET"
     },
     {
       "outletId": "seeing-dance",
@@ -136,8 +125,8 @@
       "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "plays-to-see",
-      "error": "HTTP 403 for https://playstosee.com/feed/"
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
     },
     {
       "outletId": "south-london",
@@ -148,32 +137,12 @@
       "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
-      "outletId": "fairypoweredproductions",
-      "error": "HTTP 403 for https://fairypoweredproductions.com/feed/"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
       "outletId": "exeunt-magazine",
       "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
     },
     {
       "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     },
     {
       "outletId": "times-square-chronicles",
@@ -186,24 +155,20 @@
     {
       "outletId": "theatre-weekly",
       "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "the-spy-in-the-stalls",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 811,
+  "itemsScanned": 931,
   "matchedGaps": 3,
-  "possibleGaps": 1,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
       "level": "matched",
-      "outletId": "nyt-theater",
-      "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-      "headline": "A View from the Bridge Review at La MaMa",
-      "publishDate": "2026-12-13"
+      "outletId": "lighting-and-sound-america",
+      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
+      "headline": "Theatre in Review: A View from the Bridge (La MaMa)",
+      "publishDate": "2026-12-14"
     },
     {
       "showId": "monument-west-end-2026",
@@ -231,6 +196,15 @@
       "url": "https://ayoungishperspective.co.uk/2026/12/13/review-a-christmas-carol-continues/",
       "headline": "REVIEW: A Christmas Carol Continues",
       "publishDate": "2026-12-13"
+    },
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "level": "possible",
+      "outletId": "totaltheater1",
+      "url": "https://totaltheater1.wordpress.com/2026/12/14/joanna-castle-miller-offers-three-plays-in-bad-faith/",
+      "headline": "Joanna Castle Miller Offers Three Plays in Bad Faith",
+      "publishDate": "2026-12-14"
     }
   ]
 }

@@ -1,49 +1,13 @@
 {
-  "generatedAt": "2026-12-15T04:13:07.826Z",
+  "generatedAt": "2026-12-15T05:28:09.811Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 382,
-  "clean": 380,
-  "defective": 2,
-  "byType": {
-    "score-drift": 1,
-    "unreachable": 1
-  },
-  "shows": [
-    {
-      "showId": "diana-the-untold-and-untrue-story-off-broadway-2026",
-      "title": "Diana: The Untold and Untrue Story",
-      "openingDate": "2026-12-02",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-15T03:02:42.845Z"
-    },
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 58.87 vs local 60.59 (Δ1.72)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 13,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-12-15T04:13:02.721Z"
-    }
-  ],
+  "clean": 382,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
