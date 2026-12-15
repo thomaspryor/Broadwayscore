@@ -103,12 +103,13 @@ function conditionKeyFor(rule, list) {
   return `${CONDITION_PREFIX}${rule}:${newest}`;
 }
 
-async function routeFindings(byRule) {
+async function routeFindings(byRule, unchecked = new Set()) {
   const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router');
   const open = Object.entries(loadLedger().conditions || {})
     .filter(([k, c]) => k.startsWith(CONDITION_PREFIX) && c && c.status === 'open')
     .map(([k]) => k);
   for (const rule of ALERT_RULES) {
+    if (unchecked.has(rule)) continue; // not checked this run: neither resolve nor file
     const list = byRule.get(rule) || [];
     const weeks = new Set(list.map((f) => f.week));
     for (const key of open) {
@@ -138,6 +139,7 @@ async function main() {
   const shows = loadJson('data/shows.json').shows || [];
   const keys = Object.keys(history.weeks || {}).sort();
   const scope = args.all ? keys : keys.slice(-args.weeks);
+  const unchecked = new Set();
   const findings = checkGrossesIntegrity(history, shows, {
     weeks: scope,
     // Full history in --all: KNOWN_GAPS (grosses-integrity.js) covers the
@@ -146,12 +148,15 @@ async function main() {
     now: new Date(),
   });
   // BRO-9396: an all-time total can never be below its own weekly rows. Needs grosses.json, so it runs here
-  // rather than in the history-only rules; filed against the newest week so it stays in scope.
-  let grosses = null;
-  try { grosses = loadJson('data/grosses.json'); } catch { /* not present locally: skip this rule */ }
+  // rather than in the history-only rules.
+  // Absent (a checkout without core data) skips the rule and leaves its card alone; unreadable JSON throws.
+  const grossesPath = path.join(__dirname, '..', 'data/grosses.json');
+  const grosses = fs.existsSync(grossesPath) ? loadJson('data/grosses.json') : null;
+  if (!grosses) unchecked.add('alltime-below-weekly-rows');
   if (grosses && keys.length) {
     for (const m of allTimeBelowOwnRows(grosses.shows || {}, shows, history)) {
-      findings.push({ rule: 'alltime-below-weekly-rows', week: keys[keys.length - 1], slug: m.slug,
+      // A fixed week label keeps one condition (and one card) while any row stays low, instead of a new card each week.
+      findings.push({ rule: 'alltime-below-weekly-rows', week: 'all-time', slug: m.slug,
         detail: `all-time gross $${Math.round(m.stored).toLocaleString('en-US')} is below its own weekly rows $${Math.round(m.ownRows).toLocaleString('en-US')} (${m.status})` });
     }
   }
@@ -171,7 +176,7 @@ async function main() {
   }
   writeStepSummary(scope, byRule);
 
-  if (args.alert && !args.all) await routeFindings(byRule);
+  if (args.alert && !args.all) await routeFindings(byRule, unchecked);
   if (args.strict && alertCount) process.exit(1);
 }
 

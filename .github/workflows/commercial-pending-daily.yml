@@ -154,7 +154,8 @@ jobs:
         # live data; a fact still not on the site 48h after its source date files or refreshes one worker card
         # through routeAlert (scripts/lib/audit-alert.js), resolved when it clears. Once a day (not on every
         # deep-research completion) so the card is refreshed at most daily.
-        if: ${{ !cancelled() && inputs.dry_run != true && github.event_name != 'workflow_run' }}
+        # Plain success gate, like the commit below: an alert must never fire without its ledger being committed.
+        if: inputs.dry_run != true && github.event_name != 'workflow_run'
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -167,7 +168,7 @@ jobs:
       - name: Closing-date claims audit (advisory)
         # BRO-9377: sourced later closing dates not on the site, and allowlisted ambiguous rows unverified 90+ days.
         # Advisory first (CLAUDE.md rule 19): exits 0 without --strict.
-        if: ${{ !cancelled() && inputs.dry_run != true && github.event_name != 'workflow_run' }}
+        if: inputs.dry_run != true && github.event_name != 'workflow_run'
         timeout-minutes: 3
         run: node scripts/audit-closing-date-claims.js
         # lint-allow-swallow: advisory audit, writes nothing; the next daily run repeats it

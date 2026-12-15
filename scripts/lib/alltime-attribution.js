@@ -379,10 +379,13 @@ function mayPredateHistory(history, own) {
 /**
  * BRO-9396: a production's all-time total can never be below the sum of its
  * own weekly League rows. When it is, the stored row is stale or a subtotal.
- * A complete run takes its own-run totals (marked 'history' so later runs keep
- * it current); a run with holes or that predates the history only lifts each
- * figure to its rows' sum, a floor (the holes and pre-history weeks stay
- * unknown). A misfit run (more shows than it could play) is not trusted.
+ * A complete run takes its own-run totals; a run with holes or that predates
+ * the history only lifts each figure to its rows' sum, a floor (the holes and
+ * pre-history weeks stay unknown). A misfit run (more shows than it could
+ * play) is not trusted. The result is NOT marked allTimeSource 'history': that
+ * refresh path blanks a total whose rows later show a hole, and this check
+ * runs every week anyway, so a running show keeps rising with its rows and
+ * scrape-alltime's max-merge never lowers it back to the stale row.
  * Mutates entry; returns what changed or null.
  */
 function raiseStaleAllTime(entry, own, history) {
@@ -391,10 +394,12 @@ function raiseStaleAllTime(entry, own, history) {
   const before = at.gross;
   if (own.status === 'complete' && !mayPredateHistory(history, own)) {
     entry.allTime = { gross: own.gross, performances: own.performances, attendance: own.attendance };
-    entry.allTimeSource = 'history';
+    delete entry.allTimeFloor;
   } else {
     const up = (k) => (own[k] != null && (at[k] == null || own[k] > at[k]) ? own[k] : at[k]);
     entry.allTime = { gross: own.gross, performances: up('performances'), attendance: up('attendance') };
+    // A lower bound: weeks missing from the rows (or before the history) are not in it. Readers can say "at least".
+    entry.allTimeFloor = true;
   }
   return { status: `raised-${own.status}`, weeks: own.weeks, gaps: own.gaps, since: own.since, gross: own.gross, before };
 }

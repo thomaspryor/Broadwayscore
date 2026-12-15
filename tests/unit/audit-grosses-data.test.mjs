@@ -97,11 +97,25 @@ test('a stored total below the run\'s own complete weekly rows is replaced by th
   assert.equal(fills[0].status, 'raised-complete');
   assert.equal(g['two-strangers'].allTime.gross, 48_000_000);
   assert.equal(g['two-strangers'].allTime.performances, 384);
-  assert.equal(g['two-strangers'].allTimeSource, 'history');
+  assert.equal(g['two-strangers'].allTimeSource, undefined, 'not on the history refresh path, which blanks a total once a hole appears');
   assert.deepEqual(allTimeBelowOwnRows(g, [s], history, { now: NOW }), []);
   // Idempotent: a second pass changes nothing.
-  assert.equal(fillClearedFromHistory(g, [s], history, [], { now: NOW }).length, 1);
+  assert.equal(fillClearedFromHistory(g, [s], history, [], { now: NOW }).length, 0);
   assert.equal(g['two-strangers'].allTime.gross, 48_000_000);
+});
+
+test('a raised total survives a later hole in the weekly rows, and a stale BWW row cannot lower it', () => {
+  const s = show('two-strangers', '2025-11-02', '2026-09-27');
+  const full = hist('two-strangers', '2025-11-02', '2026-09-27');
+  const g = { 'two-strangers': { allTime: { gross: 16_000_000, performances: 224, attendance: 179_000 } } };
+  fillClearedFromHistory(g, [s], full, [], { now: NOW });
+  const holed = hist('two-strangers', '2025-11-02', '2026-09-27', ['2026-03-01']);
+  fillClearedFromHistory(g, [s], holed, [], { now: NOW });
+  assert.equal(g['two-strangers'].allTime.gross, 48_000_000, 'kept, not blanked');
+  // scrape-alltime writes the stale row back, then attribution raises it again from the rows (a floor now).
+  g['two-strangers'].allTime = { gross: 16_000_000, performances: 224, attendance: 179_000 };
+  applyAllTimeAttribution(g, [s], { now: NOW, history: holed });
+  assert.equal(g['two-strangers'].allTime.gross, 47_000_000);
 });
 
 test('with a missing week the rows are only a floor: raised, not marked as a history total', () => {
@@ -112,6 +126,7 @@ test('with a missing week the rows are only a floor: raised, not marked as a his
   assert.equal(g['long-run'].allTime.gross, 47_000_000);
   assert.equal(g['long-run'].allTime.performances, 900, 'a larger stored count is kept');
   assert.equal(g['long-run'].allTimeSource, undefined);
+  assert.equal(g['long-run'].allTimeFloor, true);
 });
 
 test('a stored total at or above the weekly rows is left alone (a total over several runs, or pre-history weeks)', () => {

@@ -46,6 +46,11 @@ async function main() {
   for (const a of alerts) console.log(`ALERT ${a.slug} ${a.fields.join(',')} ${a.onSite ? 'took' : 'still not live after'} ${a.hours}h`);
   if (process.argv.includes('--alert')) {
     if (!ledgerExists) { console.log('alert: no money-news ledger yet, no decision'); return; }
+    // A ledger that does not parse, or no commercial.json to compare against, would close a real card or file a
+    // false one: make no decision instead.
+    const parses = (p) => { try { JSON.parse(fs.readFileSync(p, 'utf8')); return true; } catch { return false; } };
+    if (!parses(ledgerPath)) { console.log('alert: money-news ledger does not parse, no decision'); process.exitCode = 1; return; }
+    if (!parses(dataPath('commercial.json'))) { console.log('alert: commercial.json missing or unreadable, no decision'); process.exitCode = 1; return; }
     const { buildAuditAlert, routeAuditDecisions } = require('./lib/audit-alert');
     const rows = speedAlertRows(alerts);
     await routeAuditDecisions(buildAuditAlert({
@@ -54,7 +59,7 @@ async function main() {
       title: (n) => `Money news: ${n} fact${n === 1 ? '' : 's'} not on the site after 48 hours`,
       intro: 'The hourly money-news watch logged these facts (data/money-news-ledger.json) and they are still not in commercial.json 48 hours after the article date.',
       hint: 'For each row, check its pending row in data/commercial-pending-review.json: why the verified pass did not apply it (held, failed page check, wrong production). Fix the cause, not the one row. Done when `node scripts/money-speed-report.js --no-write` prints no "still not live" ALERT within 14 days.',
-      resolveReason: 'money-speed-over-48h: every recent money fact is on the site',
+      resolveReason: 'money-speed-over-48h: no fact from the last 14 days is still off the site (older ones age out of this alert)',
     }), 'money-speed-report');
   }
 }
