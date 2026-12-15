@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-15T13:31:31.129Z",
+  "generatedAt": "2026-12-15T14:43:16.420Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 388,
-  "clean": 388,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 386,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.93 vs local 84.85 (Δ0.08)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 27,
+      "deployedCount": 27,
+      "firstDefectAt": "2026-12-15T14:43:08.253Z"
+    },
+    {
+      "showId": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.44 vs local 79.59 (Δ0.85)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-15T14:43:08.253Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
