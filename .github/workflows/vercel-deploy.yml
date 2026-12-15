@@ -770,6 +770,22 @@ jobs:
             echo "superseded=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # BRO-9353 race closure: a newer run can go live during this run's upload, after the
+          # check above, and this run then replaces it. Now that this run is live, if a READY
+          # production deployment holds newer code, start an urgent deploy of main's tip. A fresh
+          # deployment, never a promote of the old one: promoting a deployment that already served
+          # production is an Instant Rollback, which turns off domain auto-assignment for every
+          # later deploy. Fails open; a failed dispatch warns.
+          heal=0
+          HEAL_OUT=$(DEPLOY_SHA=$(git rev-parse HEAD) node scripts/deploy-freshness-gate.js --heal) || heal=$?
+          echo "$HEAL_OUT"
+          if [ "$heal" -eq 11 ]; then
+            if gh workflow run vercel-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f source=urgent; then
+              echo "::notice::a newer deployment went live during this run's upload; started an urgent deploy of main's tip (BRO-9353)"
+            else
+              echo "::warning::newer code was replaced by this run and the urgent redeploy dispatch failed; production is behind until the next deploy (BRO-9353)"
+            fi
+          fi
           echo "Deployed to production: $URL"
           echo "deployed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
