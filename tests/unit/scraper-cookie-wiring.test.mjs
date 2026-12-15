@@ -285,28 +285,44 @@ describe('scraper cookie wiring', () => {
   });
 
   describe('fetchWithScrapingBee', () => {
-    // BRO-9399 made ScrapingBee permanently off (scripts/lib/sb-switch.js), so the old
-    // "cookies param on the SB URL" tests can never run: the opt-in flag is ignored outside
-    // node's test runner, and this file runs by direct exec in CI. What matters now is that
-    // cookies are never sent anywhere through SB.
-    test('makes no request and returns null even when cookies are present', async () => {
+    // BRO-9399: SB is permanently off unless this file's test opt-in (line ~33) is honoured, and
+    // sb-switch only honours it under node's test runner (NODE_TEST_CONTEXT). CI runs this file by
+    // direct exec (no --test wrapper), so there SB is off and cookies must never reach it; under
+    // `node --test` SB is on for the legacy URL-shape assertions. Both modes are checked.
+    const sbOff = () => require('../../scripts/lib/sb-switch').isScrapingBeeOff();
+
+    test('appends cookies param to SB URL when cookies present (and never calls SB when off)', async () => {
       setBundleEnv({
         wsj: [{ name: 'sess', value: 'abc123', domain: '.wsj.com', path: '/' }],
       });
 
       const res = await scraper.fetchWithScrapingBee('https://www.wsj.com/articles/proof-review');
 
-      assert.equal(res, null);
-      assert.equal(scrapeGets().length, 0, 'no SB request may be made');
+      if (sbOff()) {
+        assert.equal(res, null);
+        assert.equal(scrapeGets().length, 0, 'SB is off: no request may be made');
+        return;
+      }
+      assert.equal(scrapeGets().length, 1);
+      const sbUrl = scrapeGets()[0].url;
+      assert.ok(/[?&]cookies=/.test(sbUrl), `SB URL should include cookies param (got: ${sbUrl})`);
+      const match = sbUrl.match(/[?&]cookies=([^&]+)/);
+      assert.ok(match, 'cookies param should have a value');
+      const decoded = decodeURIComponent(match[1]);
+      assert.ok(/sess=abc123/.test(decoded), `decoded cookies param should include sess=abc123 (got: ${decoded})`);
     });
 
-    test('makes no request when no cookies for domain', async () => {
+    test('no cookies param when no cookies for domain (and never calls SB when off)', async () => {
       clearBundleEnv();
 
-      const res = await scraper.fetchWithScrapingBee('https://example.com/any');
+      await scraper.fetchWithScrapingBee('https://example.com/any');
 
-      assert.equal(res, null);
-      assert.equal(scrapeGets().length, 0);
+      if (sbOff()) {
+        assert.equal(scrapeGets().length, 0, 'SB is off: no request may be made');
+        return;
+      }
+      assert.equal(scrapeGets().length, 1);
+      assert.equal(/[?&]cookies=/.test(scrapeGets()[0].url), false, 'SB URL should not include cookies param');
     });
   });
 
