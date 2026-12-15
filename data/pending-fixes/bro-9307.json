@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9307",
   "planId": "87bec1a6-f6ee-41e5-9a00-5f41c741a926",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-15T18:41:06.929Z",
   "submitter": {
     "name": null,
@@ -105,5 +105,74 @@
         "description": "BRO-9307: stored body is the WordPress pingback list, not the review; ingest only merges into an existing file, so delete then re-ingest with the fixed extractor"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-15T18:56:24.955Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted all-the-fine-boys-off-broadway-2017/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted farinelli-and-the-king-2017/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted heisenberg-2016/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted king-kong-2018/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted man-from-nebraska-off-broadway-2017/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted noises-off-2016/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted oslo-2017/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted sunday-in-the-park-with-george-2017/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-crucible-2016/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-front-page-2016/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted this-aint-no-disco-off-broadway-2018/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted war-paint-2017/frontmezzjunkies--steven-ross.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-prom-2018/frontmezzjunkies--steven-ross.json"
+    }
+  ],
+  "executedIn": "ci"
 }
