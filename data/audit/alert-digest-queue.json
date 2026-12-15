@@ -391,6 +391,37 @@
     "queuedAt": "2026-12-15T20:23:34.228Z"
   },
   {
+    "conditionKey": "land:land/bro-9409-we-opening-drafts-v2",
+    "title": "Landing blocked: merged-tree-tests red on land/bro-9409-we-opening-drafts-v2",
+    "description": "land.yml did not land land/bro-9409-we-opening-drafts-v2: the merged-tree-tests gate went red at 68dc2f2e61. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9409-we-opening-drafts-v2 @ 68dc2f2e61 (origin/land/bro-9409-we-opening-drafts-v2) → origin/main @ 78bc39e93b [land] train: + land/bro-9427-middot @ c7e4ade1b6 (2 commit(s)) [land] attempt 1/3: rebased onto 78bc39e93b, 21 file(s) changed (train: land/bro-9409-we-opening-drafts-v2 + land/bro-9427-middot) — running checks [land] train: ONE merged-tree re-check for 2 branch(es) (+14 t Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49635419276",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9409-we-opening-drafts-v2"
+      },
+      {
+        "name": "gate",
+        "value": "merged-tree-tests"
+      },
+      {
+        "name": "tip",
+        "value": "68dc2f2e61a266078071c5bf6bcb0fa7e66e661a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49635419276"
+      }
+    ],
+    "queuedAt": "2026-12-15T21:13:54.795Z"
+  },
+  {
     "conditionKey": "land:land/bro-9307-strip-img",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9307-strip-img",
     "description": "land.yml did not land land/bro-9307-strip-img: the scripts-lib-tests gate went red at dabb657e7b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49637045543",
