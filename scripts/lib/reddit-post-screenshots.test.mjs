@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { clipRect, cleanCut, MAX_ASPECT, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
+const { clipRect, cleanCut, padToAspect, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
 
 test('a short card is padded and kept whole', () => {
   const c = clipRect({ x: 16, y: 100, width: 398, height: 300 }, 430);
@@ -130,4 +130,54 @@ test('a shot css applies to that shot only, and is removed even when the shot fa
   const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: bad.chromium, log: () => {} });
   assert.deepEqual(out.map(o => o.name), ['scorecard.png', 'audience.png']);
   assert.ok(![...bad.styles.values()].includes(reviews.css), 'review css left on the page after a failure');
+});
+
+// Owner 2026-12-15: every image in a post is the same 4:5 shape (the Reddit
+// gallery crops the others to the first one's shape).
+test('padToAspect brings a short image to exactly 4:5, centered', () => {
+  assert.deepEqual(padToAspect(1000, 1250), { top: 0, bottom: 0 });
+  assert.deepEqual(padToAspect(1000, 1300), { top: 0, bottom: 0 }, 'never shrinks');
+  const p = padToAspect(1146, 900);
+  assert.equal(900 + p.top + p.bottom, Math.round(1146 * MAX_ASPECT));
+  assert.ok(Math.abs(p.top - p.bottom) <= 1);
+});
+
+test('every image comes out padded to the same shape', () => {
+  const src = fs.readFileSync(new URL('./reddit-post-screenshots.js', import.meta.url), 'utf8');
+  assert.match(src, /await page\.screenshot\([^\n]*\n\s*\/\/[^\n]*\n\s*await padFileToAspect\(file\)/, 'padFileToAspect runs right after each screenshot');
+});
+
+test('narrower than the old 430px shots (owner 2026-12-15)', () => {
+  assert.ok(VIEWPORT.width < 430);
+});
+
+// Owner 2026-12-15: AI-written text never goes in a Reddit image. Each hidden
+// selector must still match the site's markup, or a rename brings it back.
+test('AI summaries are hidden in every shot, and the selectors still match the site', () => {
+  const read = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  const hero = read('src/components/show-page/ShowHeroRedesign.tsx');
+  const consensus = read('src/components/CriticConsensusCard.tsx');
+  const takes = read('src/components/show-page/TakeLists.tsx');
+  const pills = read('src/components/show-page/HeroPillRow.tsx');
+  const all = HIDE_ALWAYS.join(',');
+  assert.match(all, /hero-critics-take/);
+  assert.match(hero, /data-testid="hero-critics-take"/);
+  assert.match(all, /aria-label="Critics\\?' Take"/);
+  assert.match(consensus, /aria-label="Critics' Take"/);
+  assert.match(all, /\[data-testid\^="take-"\]/);
+  assert.match(takes, /data-testid=\{`take-\$\{view\.kind\}`\}/);
+  // The Audience Grade row stays visible in the header shot.
+  assert.match(hero, /data-testid="hero-audience-row"/);
+  assert.doesNotMatch(all, /hero-audience-row/);
+  for (const id of ['hero-action-cluster', 'hero-list-caption', 'your-rating']) assert.match(hero, new RegExp(`data-testid="${id}"`));
+  // The pills across the top stay on one line.
+  assert.match(pills, /data-testid="hero-pill-row"/);
+  assert.match(SHOTS.find(s => s.name === 'scorecard.png').css, /hero-pill-row"\] \{ flex-wrap: nowrap/);
+});
+
+test('the AI-text hide rules are live during every screenshot', async () => {
+  const fb = fakeBrowser();
+  await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  assert.equal(fb.shots.length, 3);
+  for (const s of fb.shots) assert.ok(s.live.some(c => c.includes('hero-critics-take')), `${s.path} taken with Critics' Take visible`);
 });

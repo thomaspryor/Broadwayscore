@@ -5,9 +5,17 @@
  * they don't have to take them by hand. Their own desktop screenshots came out
  * wide, and the Reddit app crops a wide gallery image on both sides (the show
  * title and poster were cut off). These are taken at an iPhone-width viewport
- * and clipped to at most 4:5 (portrait), which the app shows uncropped.
+ * and every image comes out exactly 4:5 (portrait): the Reddit app crops a
+ * gallery to its first image's shape, so mixed shapes got cut oddly (owner
+ * 2026-12-15). A short card is centered on the page background; a tall one
+ * ends at a clean gap.
  *
- *   scorecard.png  the top card: title, score, verdict, breakdown
+ * Owner rules (2026-12-15): no AI-written text in a Reddit image (Critics'
+ * Take, Audience Take lists), the header shows the Audience Grade when the
+ * show has one, the pills across the top stay on one line, and the shots are
+ * narrower than the first 430px ones.
+ *
+ *   scorecard.png  the top card: title, critic score, breakdown, audience grade
  *   reviews.png    the Critic Scorecard bar plus a compact list of reviews
  *                  (quotes and bylines hidden: score, outlet, date per row)
  *   audience.png   the Audience Scorecard: grade plus every audience source
@@ -23,16 +31,35 @@
 const fs = require('fs');
 const path = require('path');
 
-const VIEWPORT = { width: 430, height: 932 }; // iPhone Pro Max CSS pixels
-const SCALE = 3; // 1290px-wide PNGs, the iPhone's own screenshot width
-const MAX_ASPECT = 1.25; // height / width; Reddit's feed shows up to 4:5 uncropped
+const VIEWPORT = { width: 390, height: 844 }; // standard iPhone CSS pixels (owner: narrower than 430)
+const SCALE = 3; // 1170px-wide PNGs, the iPhone's own screenshot width
+const MAX_ASPECT = 1.25; // height / width; Reddit's feed shows up to 4:5 uncropped, and every image is made exactly this
+
+// Hidden in every shot. AI-written summaries never go on Reddit (owner
+// 2026-12-15): the hero's Critics' Take, the standalone consensus card, and
+// the Audience Take lists (with the divider above them). The hero's buttons,
+// rating and list caption sit below the Audience Grade; without them the card
+// ends at the grade instead of being cut through a button.
+const HIDE_ALWAYS = [
+  '[data-testid="hero-critics-take"]',
+  '[role="complementary"][aria-label="Critics\' Take"]',
+  '[data-testid^="take-"]',
+  'div.h-px:has(+ [data-testid^="take-"])',
+  '[data-testid="hero-action-cluster"]',
+  '[data-testid="hero-list-caption"]',
+  '[data-testid="your-rating"]',
+  '[data-testid="hero-status-pill"]',
+];
 const PAD = 12; // breathing room around the card, CSS px
 
 // css: injected for that shot only, removed before the next one.
 // optional: the card is often absent (previews, too few audience reviews), so
 // a miss is skipped at once instead of waiting out the visibility timeout.
 const SHOTS = [
-  { name: 'scorecard.png', selector: '[data-testid="show-hero-redesign"], [data-testid="show-header-card"]', label: 'Score card' },
+  { name: 'scorecard.png', selector: '[data-testid="show-hero-redesign"], [data-testid="show-header-card"]', label: 'Score card',
+    // The pills (MUSICAL, WEST END...) stay on one line: no wrap, and the row
+    // shrinks to fit if the pills are wider than the column (fitPillRow).
+    css: '[data-testid="hero-pill-row"] { flex-wrap: nowrap !important; white-space: nowrap !important; }' },
   {
     // :has(article): before press night the section is a "Reviews coming" placeholder.
     name: 'reviews.png', selector: '#critic-reviews:has(article)', label: 'Critic reviews',
@@ -121,6 +148,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
     await page.goto(url, { waitUntil: 'load', timeout: 45_000 });
     // Cookie/consent banners and sticky bars would sit on top of the card.
     await page.addStyleTag({ content: '[role="dialog"], [data-testid*="cookie" i], [data-testid*="consent" i], [aria-label$="To See"], [aria-label$="To See list"], [aria-label^="Remove from To See"], [aria-label^="Your rating"] { display: none !important; }' });
+    await page.addStyleTag({ content: `${HIDE_ALWAYS.join(', ')} { display: none !important; }` });
     await page.waitForTimeout(800);
     const out = [];
     for (const shot of SHOTS) {
@@ -136,6 +164,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
         await el.scrollIntoViewIfNeeded();
         await page.waitForTimeout(400);
         await page.evaluate(tidyForScreenshot);
+        if (shot.name === 'scorecard.png') await page.evaluate(fitPillRow);
         // Page coordinates, so the clip works however far down the card sits.
         const { box, blocks } = await el.evaluate(n => {
           const abs = r => ({ top: r.top + scrollY, bottom: r.bottom + scrollY });
@@ -151,6 +180,8 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
         });
         const file = path.join(outDir, shot.name);
         await page.screenshot({ path: file, clip: clipRect(box, VIEWPORT.width, { blocks }), fullPage: true });
+        // Same shape for every image, or the Reddit gallery crops the rest.
+        await padFileToAspect(file).catch(e => log(`  screenshot ${shot.name} kept unpadded (${e.message.split('\n')[0]})`));
         out.push({ file, name: shot.name, label: shot.label });
       } catch (e) {
         log(`  screenshot ${shot.name} skipped (${e.message.split('\n')[0]})`);
@@ -167,4 +198,42 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
   }
 }
 
-module.exports = { clipRect, cleanCut, captureShowImages, SHOTS, VIEWPORT, SCALE, MAX_ASPECT };
+// Runs in the page: shrink the hero's pill row until it fits on one line.
+/* istanbul ignore next */
+function fitPillRow() {
+  const row = document.querySelector('[data-testid="hero-pill-row"]');
+  if (!row) return 1;
+  row.style.removeProperty('zoom');
+  const need = row.scrollWidth, have = row.clientWidth;
+  if (need <= have || !have) return 1;
+  const z = Math.max(0.6, Math.floor((have / need) * 100) / 100);
+  row.style.setProperty('zoom', String(z), 'important');
+  return z;
+}
+
+/**
+ * How much page background to add above and below an image so it comes out
+ * exactly maxAspect tall. Centered; the odd pixel goes below.
+ */
+function padToAspect(width, height, maxAspect = MAX_ASPECT) {
+  const target = Math.round(width * maxAspect);
+  if (height >= target) return { top: 0, bottom: 0 };
+  const extra = target - height;
+  const top = Math.floor(extra / 2);
+  return { top, bottom: extra - top };
+}
+
+// Pads a PNG in place to exactly MAX_ASPECT, filling with its own top-left
+// pixel (the page background inside the clip's padding).
+async function padFileToAspect(file, sharpLib = null) {
+  const sharp = sharpLib || require('sharp');
+  const img = sharp(file);
+  const { width, height } = await img.metadata();
+  const { top, bottom } = padToAspect(width, height);
+  if (!top && !bottom) return;
+  const { data } = await sharp(file).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+  const buf = await sharp(file).extend({ top, bottom, left: 0, right: 0, background: { r: data[0], g: data[1], b: data[2], alpha: 1 } }).png().toBuffer();
+  fs.writeFileSync(file, buf);
+}
+
+module.exports = { clipRect, cleanCut, padToAspect, padFileToAspect, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
