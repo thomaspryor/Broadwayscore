@@ -175,9 +175,23 @@ async function main() {
   // --verified-only: entries moved to the archive this run ({reason, archivedReason, prefix}). Rows only a person can
   // settle stay pending instead (noteBlocked).
   const rejectedIds = new Map();
+  // BRO-9400 (owner 2026-12-15: nothing waits for a person): a row no rule could apply for STALE_BLOCK_DAYS leaves the
+  // queue for the archive (the record stands, the row is kept there with why). Before, it waited for a person forever.
+  const STALE_BLOCK_DAYS = 7;
   const noteBlocked = (showId, reason) => {
     if (!VERIFIED_ONLY || DRY_RUN || !pending.shows[showId]) return;
-    if (pending.shows[showId].autoApplyBlocked !== reason) { pending.shows[showId].autoApplyBlocked = reason; pending.shows[showId].autoApplyBlockedAt = new Date().toISOString(); pendingDirty = true; }
+    const since = Date.parse(pending.shows[showId].autoApplyBlockedAt || '');
+    if (pending.shows[showId].autoApplyBlocked && Number.isFinite(since) && Date.now() - since >= STALE_BLOCK_DAYS * 864e5) {
+      rejectedIds.set(showId, { reason: `no rule could apply it in ${STALE_BLOCK_DAYS} days (${reason}); the record stands`, archivedReason: 'unsettled', prefix: 'unsettled' });
+      return;
+    }
+    // The clock starts at the first block and is not restarted when the reason changes (a row whose reason
+    // alternates would otherwise never age out).
+    if (pending.shows[showId].autoApplyBlocked !== reason) {
+      pending.shows[showId].autoApplyBlocked = reason;
+      pendingDirty = true;
+    }
+    if (!Number.isFinite(since)) { pending.shows[showId].autoApplyBlockedAt = new Date().toISOString(); pendingDirty = true; }
   };
 
   // Scope lookup — pending keys can be show IDs while entries carry slugs.
@@ -202,9 +216,16 @@ async function main() {
   // 12 minutes and leave the rest pending for the next run (scripts/audit-run-budget-coverage.js).
   const verifyBudget = createRunBudget(12);
   const verifyEntry = createSourceVerifier({}, verifyBudget);
+  // BRO-9400: backfill research rows (BRO-4990) used to wait for a person to release them by name. The verified pass
+  // now releases a few each run through the same checks a named release runs (figures only when a page states them,
+  // no recoupment claim, the record's label stands). A cap keeps it from flooding /biz in one run.
+  const AUTO_RELEASE_PER_RUN = 5;
+  let autoReleased = 0;
+  const claimStubs = new Map(); // showId -> recoupment claim kept pending after an automatic release applied its figures
   for (const showId of showIds) {
     const entry = pending.shows[showId];
     if (!entry) continue;
+    let releasing = Boolean(RELEASE_HELD);
 
     // Scope guard — Off-Broadway / West End entries must never land in
     // commercial.json (Broadway-only feature). An explicitly named manual
@@ -226,10 +247,16 @@ async function main() {
     }
 
     if (gate.requiresHumanReview(entry) && !RELEASE_HELD) {
-      console.log(`  👀 "${showId}" — backfill research, needs human review (release with --release-held=${showId})`);
-      noteBlocked(showId, 'backfill research row: needs a person to release it');
-      skipped++;
-      continue;
+      if (VERIFIED_ONLY && autoReleased < AUTO_RELEASE_PER_RUN) {
+        releasing = true; // counted toward the cap only when it applies, so refused or retried rows do not starve the rest
+        console.log(`  🔓 "${showId}" — backfill research row: released through the verified pass (BRO-9400)`);
+      } else {
+        console.log(`  👀 "${showId}" — backfill research row; the verified pass releases up to ${AUTO_RELEASE_PER_RUN} a run`);
+        if (VERIFIED_ONLY) { skipped++; continue; } // waits for the next verified run, not a person
+        noteBlocked(showId, 'backfill research row: released by the verified pass');
+        skipped++;
+        continue;
+      }
     }
     if (RELEASE_HELD && !gate.requiresHumanReview(entry)) {
       console.log(`  ⏭️  "${showId}" — not a held row; --release-held only releases held rows`);
@@ -238,12 +265,12 @@ async function main() {
     }
     // What gets applied: a released held row loses any "recouped" claim. `entry` stays the stored pending row
     // (its verify-attempt counter is written back below).
-    let row = RELEASE_HELD ? gate.withoutRecoupmentClaim(entry) : entry;
+    let row = releasing ? gate.withoutRecoupmentClaim(entry) : entry;
     // BRO-9377: an RSS recoupment row written before the poller stamped the
     // article month has no date and would be held for a person forever. Dated
     // by its detection month (New York time) only while that detection is at
     // most 14 days old; older rows stay held.
-    if (!RELEASE_HELD) row = gate.withRssClaimMonth(row);
+    if (!releasing) row = gate.withRssClaimMonth(row);
 
     // A row that read our own site is settled only by the verified pass (gate.needsPageCheck, BRO-9171).
     // --release-held checks pages too (unless --no-source-verify), so a held row that also read our site can still
@@ -263,7 +290,7 @@ async function main() {
 
     // Verified-only mode drops the confidence filter, but only the figures get checked against a page, so a low or
     // self-referenced row publishes its figures alone (gate.figuresOnlyInVerifiedPass).
-    if ((VERIFIED_ONLY && gate.figuresOnlyInVerifiedPass(row, MIN_CONFIDENCE)) || (RELEASE_HELD && gate.needsPageCheck(row))) {
+    if ((VERIFIED_ONLY && gate.figuresOnlyInVerifiedPass(row, MIN_CONFIDENCE)) || (releasing && gate.needsPageCheck(row))) {
       if (row.capitalization == null && row.weeklyRunningCost == null) {
         const reason = `research confidence ${entry.confidence || 'unknown'} and no capitalization or weekly cost a page could confirm`;
         console.log(`  🚫 "${showId}" — ${reason}; moving to the rejected log`);
@@ -294,7 +321,7 @@ async function main() {
     // BRO-4623: stale pending keys such as "860" survive a show rename. A
     // bulk apply must not recreate the orphan after its approved cleanup.
     // Keep the row pending until it resolves, or an operator names it.
-    if (!resolved && !SINGLE_SHOW && !RELEASE_HELD) {
+    if (!resolved && !SINGLE_SHOW && !RELEASE_HELD) { // an automatic release of an unresolved key would write an orphan
       console.log(`  Skipping "${showId}": no show resolves in shows.json; left pending for manual review`);
       noteBlocked(showId, 'no show in shows.json matches this entry');
       skipped++;
@@ -340,7 +367,32 @@ async function main() {
     // clobbered the next Saturday when deep-research returns a 'low'-conf
     // contradicting result.
     const existing = commercial.shows[commercialKey];
-    const releaseRefusal = RELEASE_HELD ? gate.heldReleaseRefusal(existing, row) : null;
+    // BRO-9400: an automatic release publishes figures only, and only the ones the record lacks: the verifier checks
+    // figures against a page, never a label, so a backfill row's designation stays out (a named --release-held
+    // keeps its checks below). A truth review that has not released the row keeps it pending (noteBlocked ages it out).
+    const autoRelease = releasing && !RELEASE_HELD;
+    const autoReleaseGapFillOnly = autoRelease;
+    if (autoRelease) {
+      const verdict = row.truthReview && row.truthReview.verdict;
+      if (verdict && verdict !== 'released' && row.ownerApproved !== true) {
+        console.log(`  ⏳ "${showId}" — not released yet: truth review verdict is "${verdict}"`);
+        noteBlocked(showId, `backfill row: truth review verdict is "${verdict}"`);
+        skipped++;
+        continue;
+      }
+      const figures = gate.figuresGapFill(row, existing || {});
+      if (!figures) {
+        console.log(`  📦 "${showId}" — backfill row adds no figure the record lacks; archived, the record stands`);
+        if (!DRY_RUN) rejectedIds.set(showId, { reason: 'backfill row released automatically: no figure the record lacks', archivedReason: 'no-new-figures', prefix: 'superseded' });
+        skipped++;
+        continue;
+      }
+      // A recoupment claim on the row goes back to pending for the reconciler (trusted-outlet search) once the
+      // figures apply, instead of being dropped with the row.
+      if (gate.hasRecoupedClaim(entry)) claimStubs.set(showId, gate.recoupmentClaimStub(entry));
+      row = figures;
+    }
+    const releaseRefusal = releasing && !autoRelease ? gate.heldReleaseRefusal(existing, row) : null;
     if (releaseRefusal) {
       console.log(`  🔒 "${showId}" — not released: ${releaseRefusal}; left pending for review`);
       skipped++;
@@ -349,9 +401,19 @@ async function main() {
     // Every apply onto an existing record overlays it (BRO-5639): a research row
     // never carries costHistory, analyst*, estimatedRecoupment*, model* fields,
     // and a from-scratch rebuild would drop them.
-    const mergeExisting = Boolean(RELEASE_HELD || (existing && !SINGLE_SHOW));
+    const mergeExisting = Boolean(releasing || (existing && !SINGLE_SHOW));
     // --show onto an existing record keeps its research-replaces-record meaning.
-    if (existing && existing.humanReviewedDesignation === true && !SINGLE_SHOW) {
+    // BRO-9400: a verified recoupment claim goes on (it resets a contradicted loss label below); any other row adds
+    // only the figures the reviewed record lacks, or is archived. Nothing here waits for a person.
+    const reviewedGapFill = existing && existing.humanReviewedDesignation === true && VERIFIED_ONLY && !isClaimAutoApply
+      && gate.figuresGapFill(row, existing);
+    if (existing && existing.humanReviewedDesignation === true && isClaimAutoApply) {
+      // A verified claim onto a reviewed record brings its recoupment only: the reviewed label and figures stand
+      // (a contradicted loss label is reset to TBD by buildCommercialEntry).
+      row = { ...row };
+      for (const k of ['designation', 'capitalization', 'capitalizationSource', 'weeklyRunningCost', 'costMethodology']) delete row[k];
+    }
+    if (existing && existing.humanReviewedDesignation === true && !SINGLE_SHOW && !isClaimAutoApply && !reviewedGapFill) {
       console.log(`  🔒 "${showId}" — humanReviewedDesignation:true, skipping auto-apply`);
       // BRO-8137: a row with no figures has nothing to decide; archive it instead of holding it for a person.
       if (gate.carriesNoFigures(row)) {
@@ -359,21 +421,14 @@ async function main() {
       } else if (gate.addsNothingToReviewedRecord(row, existing)) {
         // BRO-8946: only "did not recoup", no figures, and the reviewed record does not claim recouped.
         if (VERIFIED_ONLY && !DRY_RUN) rejectedIds.set(showId, { reason: 'the record carries a human-reviewed designation and this research row only says "did not recoup", with no figures and no conflict with the record', archivedReason: 'duplicate', prefix: 'superseded' });
-      } else {
-        noteBlocked(showId, 'the record carries a human-reviewed designation: a person must decide');
+      } else if (VERIFIED_ONLY && !DRY_RUN) {
+        rejectedIds.set(showId, { reason: 'the record carries a human-reviewed designation and this research row adds no figure the record lacks; the reviewed record stands', archivedReason: 'record-already-designated', prefix: 'superseded' });
       }
       skipped++;
       continue;
     }
-    // A verified recoupment contradicts a loss designation. An inferred
-    // classify-stale-closures Fizzle is reset to TBD by buildCommercialEntry;
-    // any other Fizzle/Flop stays for a human (BRO-4623 item 5).
-    if (isClaimAutoApply && gate.recoupClaimDesignationAction(existing) === 'block') {
-      console.log(`  🔒 "${showId}" — recoupment claim contradicts "${existing.designation}" (not a label inferred from silence), requires manual review`);
-      noteBlocked(showId, 'the claim contradicts the record designation: a person must decide');
-      skipped++;
-      continue;
-    }
+    // A verified recoupment contradicts a loss designation: buildCommercialEntry resets it to TBD (BRO-4623 item 5;
+    // BRO-9400: every loss label, a human-reviewed one included, gives way to a verified recoupment).
     if (isClaimAutoApply && gate.recoupClaimDesignationAction(existing) === 'reset') {
       console.log(`  ↺ "${showId}" — inferred "${existing.designation}" (no recoupment announced) contradicted by recoupment; resetting designation to TBD`);
     }
@@ -386,17 +441,18 @@ async function main() {
     // Without this exception the Friday pipeline is a no-op for the very
     // shows it's designed to catch. Ship-check P0 finding.
     // A labelled record still takes a figure it lacks (gate.figuresGapFill); the label and everything else stay.
-    const gapFill = existing && existing.designation && existing.designation !== 'TBD' && !SINGLE_SHOW && !isClaimAutoApply
-      && existing.humanReviewedDesignation !== true && VERIFIED_ONLY ? gate.figuresGapFill(row, existing) : null;
+    const gapFillOnly = (existing && existing.designation && existing.designation !== 'TBD') || reviewedGapFill || autoReleaseGapFillOnly;
+    const gapFill = existing && gapFillOnly && !SINGLE_SHOW && !isClaimAutoApply
+      && (existing.humanReviewedDesignation !== true || reviewedGapFill) && VERIFIED_ONLY ? gate.figuresGapFill(row, existing) : null;
     // A gap-fill row that is held or fails validation because of the row itself can never apply: archive it like any
     // row onto a labelled record, instead of re-checking its pages every run. When the record alone is the problem,
-    // the row stays pending for a person (the defect is the record's, and archiving would lose the found figure).
+    // the row stays pending (the defect is the record's); after STALE_BLOCK_DAYS it moves to the archive with its figure.
     // Recorded on a dry run too (the archive write below is skipped then), so a dry run reports it.
     const archiveGapFill = (why) => {
       rejectedIds.set(showId, { reason: `the record already carries the designation "${existing.designation}" and the missing figure could not be added (${why})`, archivedReason: 'record-already-designated', prefix: 'superseded' });
     };
     if (gapFill) {
-      console.log(`  "${showId}" already has designation "${existing.designation}" — adding only the missing ${Object.keys(gapFill).filter((k) => k === 'capitalization' || k === 'weeklyRunningCost').join(' and ')}`);
+      console.log(`  "${showId}" record "${existing.designation}"${existing.humanReviewedDesignation === true ? ' (reviewed)' : ''} — adding only the missing ${Object.keys(gapFill).filter((k) => k === 'capitalization' || k === 'weeklyRunningCost').join(' and ')}`);
       row = gapFill;
     } else if (existing && existing.designation && existing.designation !== 'TBD' && !SINGLE_SHOW && !isClaimAutoApply) {
       console.log(`  "${showId}" already has designation "${existing.designation}" — skipping`);
@@ -506,7 +562,7 @@ async function main() {
       continue;
     }
     if (changed.length) console.log(`  ✂️  "${showId}" — cleared for the public page: ${changed.join(', ')}`);
-    if (RELEASE_HELD) {
+    if (releasing) {
       // A release fills gaps on the record; it never replaces the record's
       // own public text with research prose (or with nothing, when the
       // research notes were all stripped).
@@ -555,6 +611,7 @@ async function main() {
       console.log(`  ✅ Applied "${showId}" → commercial.shows["${commercialKey}"] (${commercialEntry.designation || 'TBD'})`);
     }
     appliedIds.add(showId);
+    if (releasing && !RELEASE_HELD) autoReleased++;
     applied++;
   }
 
@@ -612,6 +669,8 @@ async function main() {
     // run (appliedIds). The old key-existence check deleted review-hold and
     // skipped entries whose keys happened to exist in commercial.json.
     for (const showId of appliedIds) {
+      // Deliberately without the backfill hold (BRO-9400): only the claim remains, for the reconciler's trusted-outlet search.
+      if (claimStubs.has(showId)) { pending.shows[showId] = { ...claimStubs.get(showId) }; continue; }
       delete pending.shows[showId];
     }
     if (Object.keys(pending.shows).length > 0) {

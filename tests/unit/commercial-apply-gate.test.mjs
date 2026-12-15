@@ -398,8 +398,8 @@ describe('commercial-apply-gate', () => {
 
     it('an inferred stale-closure Fizzle is reset, a human-locked one blocks, a non-loss one is kept', () => {
       assert.equal(gate.recoupClaimDesignationAction(PURPOSE_EXISTING), 'reset');
-      assert.equal(gate.recoupClaimDesignationAction({ ...PURPOSE_EXISTING, humanReviewedDesignation: true }), 'block');
-      assert.equal(gate.recoupClaimDesignationAction({ designation: 'Fizzle', recouped: false }), 'block', 'a Fizzle nobody inferred is a human call');
+      assert.equal(gate.recoupClaimDesignationAction({ ...PURPOSE_EXISTING, humanReviewedDesignation: true }), 'reset');
+      assert.equal(gate.recoupClaimDesignationAction({ designation: 'Fizzle', recouped: false }), 'reset', 'BRO-9400: a verified recoupment resets it; no person decides');
       assert.equal(gate.recoupClaimDesignationAction({ designation: 'TBD' }), 'keep');
       assert.equal(gate.recoupClaimDesignationAction(undefined), 'keep');
     });
@@ -423,9 +423,9 @@ describe('commercial-apply-gate', () => {
         designationBasis: 'no-recoupment-announced', needsLossEvidence: true,
       };
       assert.equal(gate.recoupClaimDesignationAction(silence), 'reset');
-      assert.equal(gate.recoupClaimDesignationAction({ ...silence, designationBasis: 'reported-loss' }), 'block', 'a reported loss is a human call');
-      assert.equal(gate.recoupClaimDesignationAction({ ...silence, designationBasis: 'notes-stated' }), 'block');
-      assert.equal(gate.recoupClaimDesignationAction({ ...silence, humanReviewedDesignation: true }), 'block', 'a lock still wins');
+      assert.equal(gate.recoupClaimDesignationAction({ ...silence, designationBasis: 'reported-loss' }), 'reset', 'BRO-9400: a verified recoupment resets it; no person decides');
+      assert.equal(gate.recoupClaimDesignationAction({ ...silence, designationBasis: 'notes-stated' }), 'reset');
+      assert.equal(gate.recoupClaimDesignationAction({ ...silence, humanReviewedDesignation: true }), 'reset', 'BRO-9400: a verified recoupment resets it; no person decides');
       const result = gate.buildCommercialEntry(claim, silence, { isClaimAutoApply: true });
       assert.equal(result.designation, 'TBD');
       assert.equal(result.recouped, true);
@@ -504,7 +504,7 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.equal(f({ confidence: 'medium' }, 'high'), true);
     assert.equal(f({ confidence: 'low', recouped: true, _recoupedClaim: true }, 'all'), false, 'claims go to the claim verifier');
     const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
-    assert.match(src, /if \(\(VERIFIED_ONLY && gate\.figuresOnlyInVerifiedPass\(row, MIN_CONFIDENCE\)\) \|\| \(RELEASE_HELD && gate\.needsPageCheck\(row\)\)\)/);
+    assert.match(src, /if \(\(VERIFIED_ONLY && gate\.figuresOnlyInVerifiedPass\(row, MIN_CONFIDENCE\)\) \|\| \(releasing && gate\.needsPageCheck\(row\)\)\)/);
     assert.match(src, /if \(!VERIFIED_ONLY && !\(RELEASE_HELD && !NO_SOURCE_VERIFY\) && gate\.needsPageCheck\(row\)\)/, 'a held row that read our site can still be released with a page check');
     assert.match(src, /'notes', '_recoupedClaim'\]\) delete row\[f\]/);
     assert.match(fs.readFileSync(path.resolve('scripts/batch-commercial-research.js'), 'utf8'), /needsPageCheck\(entry\)/);
@@ -531,7 +531,7 @@ describe('backfill hold helpers (BRO-4990)', () => {
     assert.equal(built.notes, undefined);
     // Wiring: only the verified pass fills gaps, never a human-reviewed label, and the page check judges the gap-fill row.
     const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
-    assert.match(src, /existing\.humanReviewedDesignation !== true && VERIFIED_ONLY \? gate\.figuresGapFill\(row, existing\) : null/);
+    assert.match(src, /\(existing\.humanReviewedDesignation !== true \|\| reviewedGapFill\) && VERIFIED_ONLY \? gate\.figuresGapFill\(row, existing\) : null/);
     assert.match(src, /verifiedOutcome\(gapFill \? \{ \.\.\.row, sourceVerifyAttempts: entry\.sourceVerifyAttempts \} : entry, figureEvidence\)/);
   });
 
@@ -566,6 +566,52 @@ describe('backfill hold helpers (BRO-4990)', () => {
       assert.doesNotMatch(out, /Would archive "held"/);
       assert.match(out, /would apply 0, skip 1/);
     } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
+  });
+
+  it('BRO-9400 CLI: the verified pass releases backfill rows without losing figures or writing orphans', () => {
+    const dir = fs.mkdtempSync(path.resolve('tests/.bro9400-'));
+    try {
+      const warn = 'PLAUSIBILITY WARNING: weekly cost looks high'; // holds the row before any page is read (no network)
+      const cap = { capitalization: 3800000, capitalizationSource: 'https://news.example/cap', confidence: 'medium', sources: ['https://news.example/cap'] };
+      fs.writeFileSync(path.join(dir, 'pending.json'), JSON.stringify({ shows: {
+        labelled: { ...cap, designation: 'Flop', requiresHumanReview: true, backfill: 'BRO-4990' },
+        reviewing: { ...cap, requiresHumanReview: true, backfill: 'BRO-4990', truthReview: { verdict: 'pending' } },
+        reviewedtbd: { ...cap },
+        orphan: { ...cap, requiresHumanReview: true, backfill: 'BRO-4990' },
+      } }));
+      fs.writeFileSync(path.join(dir, 'commercial.json'), JSON.stringify({ shows: {
+        labelled: { designation: 'Windfall', recouped: true, capitalization: null, notes: warn },
+        reviewing: { designation: 'Windfall', recouped: true, capitalization: null, notes: warn },
+        reviewedtbd: { designation: 'TBD', humanReviewedDesignation: true, capitalization: null, notes: warn },
+      } }));
+      const mk = (slug) => ({ id: `${slug}-2020`, slug, title: slug, category: 'broadway', status: 'closed' });
+      fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: ['labelled', 'reviewing', 'reviewedtbd'].map(mk) }));
+      const out = execFileSync(process.execPath, ['scripts/apply-commercial-pending.js', '--dry-run', '--all', '--verified-only',
+        `--pending-file=${dir}/pending.json`, `--commercial-file=${dir}/commercial.json`, `--shows-file=${dir}/shows.json`], { encoding: 'utf8' });
+      // A labelled record refuses the release but still takes the figure it lacks.
+      assert.match(out, /"labelled" record "Windfall" — adding only the missing capitalization/);
+      assert.doesNotMatch(out, /"labelled" — not released/);
+      // A truth review that has not released the row keeps it pending (aged out by the stale timer), not archived.
+      assert.match(out, /"reviewing" — not released yet: truth review verdict is "pending"/);
+      // A reviewed TBD record takes missing figures; its label stands.
+      assert.match(out, /"reviewedtbd" record "TBD" \(reviewed\) — adding only the missing capitalization/);
+      // An automatic release never writes a key no show resolves.
+      assert.match(out, /Skipping "orphan": no show resolves in shows\.json/);
+      assert.doesNotMatch(out, /Would apply "orphan"/);
+    } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
+  });
+
+  it('BRO-9400: a verified claim onto a reviewed record brings only its recoupment; auto-release counts applied rows', () => {
+    const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
+    assert.match(src, /for \(const k of \['designation', 'capitalization', 'capitalizationSource', 'weeklyRunningCost', 'costMethodology'\]\) delete row\[k\]/);
+    assert.match(src, /appliedIds\.add\(showId\);\s*if \(releasing && !RELEASE_HELD\) autoReleased\+\+;/);
+    assert.match(src, /if \(!resolved && !SINGLE_SHOW && !RELEASE_HELD\)/);
+    // An automatic release publishes figures only, and keeps a recoupment claim pending for the reconciler.
+    assert.match(src, /const figures = gate\.figuresGapFill\(row, existing \|\| \{\}\);/);
+    assert.match(src, /if \(claimStubs\.has\(showId\)\) \{ pending\.shows\[showId\] = \{ \.\.\.claimStubs\.get\(showId\) \}; continue; \}/);
+    const stub = gate.recoupmentClaimStub({ title: 'X', recouped: true, recoupedDate: '2025-01', recoupedSource: 'https://v.example/a', designation: 'Flop', capitalization: 5e6, requiresHumanReview: true, backfill: 'BRO-4990' });
+    assert.deepEqual(stub, { title: 'X', recouped: true, recoupedDate: '2025-01', recoupedSource: 'https://v.example/a', claimFromBackfill: 'BRO-4990' });
+    assert.equal(gate.requiresHumanReview(stub), false, 'the reconciler can pick it up');
   });
 
   it('BRO-9171: a gap-fill row is archived only when the row, not the record, is what fails', () => {
@@ -643,8 +689,8 @@ describe('designationBasis on every loss label (BRO-5020 policy B)', () => {
   it('recoupment news resets a silence-basis Did Not Recoup and leaves a reported or locked one to a person', () => {
     const silence = { designation: 'Did Not Recoup', recouped: false, designationBasis: 'no-recoupment-announced' };
     assert.equal(gate.recoupClaimDesignationAction(silence), 'reset');
-    assert.equal(gate.recoupClaimDesignationAction({ ...silence, designationBasis: 'reported-loss' }), 'block');
-    assert.equal(gate.recoupClaimDesignationAction({ ...silence, humanReviewedDesignation: true }), 'block');
+    assert.equal(gate.recoupClaimDesignationAction({ ...silence, designationBasis: 'reported-loss' }), 'reset');
+    assert.equal(gate.recoupClaimDesignationAction({ ...silence, humanReviewedDesignation: true }), 'reset');
   });
   it('the public-record sanitizer drops the basis when it un-labels a running show', () => {
     const { entry } = checks.sanitizeForPublicRecord({ designation: 'Fizzle', designationBasis: 'no-recoupment-announced' }, { status: 'open' });
@@ -740,7 +786,11 @@ describe('held-row release (BRO-5041)', () => {
   });
   it('BRO-5639: apply-commercial-pending passes mergeExisting for every existing record', () => {
     const src = fs.readFileSync(path.resolve('scripts/apply-commercial-pending.js'), 'utf8');
-    assert.match(src, /const mergeExisting = Boolean\(RELEASE_HELD \|\| \(existing && !SINGLE_SHOW\)\)/);
+    assert.match(src, /const mergeExisting = Boolean\(releasing \|\| \(existing && !SINGLE_SHOW\)\)/);
+    // BRO-9400: the verified pass releases backfill rows itself (capped), and a reviewed label never holds a row for a person.
+    assert.match(src, /if \(VERIFIED_ONLY && autoReleased < AUTO_RELEASE_PER_RUN\) \{/);
+    assert.doesNotMatch(src, /a person must decide/);
+    assert.match(src, /archivedReason: 'unsettled'/);
   });
   it('CLI: --release-held applies only eligible held rows; plain --show and --all leave held rows pending', () => {
     const dir = fs.mkdtempSync(path.resolve('tests/.bro5041-'));
@@ -767,7 +817,7 @@ describe('held-row release (BRO-5041)', () => {
       assert.match(out, /"claimed" — left pending for review: [^\n]*loss-designations require recouped=false/);
       assert.match(out, /would apply 2, skip 3/);
       const single = execFileSync(process.execPath, [...base, '--show=fresh'], { encoding: 'utf8' });
-      assert.match(single, /needs human review \(release with --release-held=fresh\)/);
+      assert.match(single, /backfill research row; the verified pass releases up to \d+ a run/);
       const all = execFileSync(process.execPath, [...base, '--all'], { encoding: 'utf8' });
       assert.match(all, /would apply 1, skip 4/);
     } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
