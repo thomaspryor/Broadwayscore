@@ -141,6 +141,8 @@ test('v2CostBasis: floor quotes read Estimate, old sources keep Reported with es
   assert.deepEqual(v2CostBasis({ ...base, sourceText: null }), { estimated: true, halfWidth: DEFAULT_COST_HALF_WIDTH, floorQuote: false, aged: false });
   assert.equal(costSourceDate('Gordon Cox interview with producer (June 4, 2024): more than $900,000'), '2024-06-04');
   assert.equal(costSourceDate('Variety: no date'), null);
+  // A private-range record has no outlet; its date trails the description (BRO-9171).
+  assert.equal(costSourceDate('Industry source: weekly operating budget (December 2026)'), '2026-12-01');
   assert.equal(costSourceDate('Reddit r/Broadway (2026-06-30): ~$700K'), '2026-06-30', 'ISO dates age too');
   // Harry Potter: exceeding is a floor too.
   assert.equal(v2CostBasis({ ...base, sourceText: 'Broadway Journal (Dec 16, 2025): weekly operating expenses exceeding $1 million' }).estimated, true);
