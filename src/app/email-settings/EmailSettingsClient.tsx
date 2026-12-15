@@ -4,6 +4,7 @@
  * Email settings (BRO-9315). Opened from every email footer (signed link) or
  * from the account menu (signed in). Each tap saves straight to Resend.
  */
+import { safeReplaceState } from '@/lib/safe-replace-state';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -87,7 +88,7 @@ export default function EmailSettingsClient() {
     const url = new URL(window.location.href);
     url.searchParams.delete('e');
     url.searchParams.delete('t');
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    safeReplaceState(`${url.pathname}${url.search}${url.hash}`, window.history.state, { immediate: true });
   }, [qe, qt]);
   const hasLink = Boolean(e && t && t !== 'none');
   const { user, loading: authLoading } = useAuth();

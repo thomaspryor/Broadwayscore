@@ -1,5 +1,6 @@
 'use client';
 
+import { safeReplaceState } from '@/lib/safe-replace-state';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -18,7 +19,7 @@ export default function UnsubscribeClient() {
     const url = new URL(window.location.href);
     if (!url.searchParams.has('email')) return;
     url.searchParams.delete('email');
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    safeReplaceState(`${url.pathname}${url.search}${url.hash}`, window.history.state, { immediate: true });
   }, [email]);
   const market = searchParams.get('market') === 'west-end' ? 'west-end' : 'broadway';
 
