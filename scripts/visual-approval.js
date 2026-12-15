@@ -35,6 +35,10 @@ async function request(argv) {
   // BRO-9330: threads ask on a decision card; --escalate is the deliberate 24-hour escalation (owner rule 2026-12-11).
   const thread = require('./lib/project-thread.js');
   if (thread.isProjectThread() && !argv.includes('--escalate')) { console.error(`Refused: ${thread.THREAD_ASK} To escalate on purpose, re-run with --escalate.`); return 1; }
+  if (argv.includes('--escalate')) {
+    const reminder = thread.escalationReminder(issueId);
+    if (reminder) console.error(`[visual-approval] ${reminder}`);
+  }
   const whatBad = va.whatProblem(what);
   if (whatBad) { console.error(`Refused: --what ${whatBad} The owner reads it as the question "Does the change to <what> look right?".`); return 1; }
   const cwd = process.cwd();
