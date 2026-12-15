@@ -870,8 +870,12 @@ function itemReadsAsReview(item, show) {
 }
 
 // Both markets known and different (broadway | west-end | regional | tour); an unknown market stays a rival.
+// They must also share no credited name (writer, director, cast): a transfer or tour of the same production
+// carries the same credits, so one page confirms both and only the sibling rule keeps them apart.
 function differentMarkets(a, b) {
-  return !!(a && b && a.market && b.market && a.market !== b.market);
+  if (!(a && b && a.market && b.market && a.market !== b.market)) return false;
+  const names = new Set(creditNames(a));
+  return !creditNames(b).some((n) => names.has(n));
 }
 
 /**
@@ -887,6 +891,13 @@ function differentMarkets(a, b) {
  *   leads with the title (titleLedHeadline) counts as a review (TSC, Gay City News).
  * @returns {Array<{show: object, form: string}>}
  */
+// BRO-9420: a title-only feed match is a guess; a page-confirmed show in another market (credits proved on the page)
+// outranks it. Without this the London "It's a Wonderful Life" kept a stub (and a false multi-show flag) beside Broadway's.
+function dropShowsOutrankedByConfirmed(matched, confirmed) {
+  const ids = new Set(confirmed.map((s) => s.id));
+  return matched.filter((s) => ids.has(s.id) || !confirmed.some((c) => differentMarkets(c, s)));
+}
+
 function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], reviewOnlyFeed = false, titleLedReviews = false, nowMs = Date.now() } = {}) {
   const headline = String((item && item.headline) || '');
   let slug = '';
@@ -1636,6 +1647,7 @@ module.exports = {
   headlineNamesOtherHouse,
   slugNamesOtherHouse, // BRO-9179
   findPageConfirmCandidates,
+  dropShowsOutrankedByConfirmed,
   titleLedHeadline,
   itemReadsAsReview,
   headlineLooksLikeNews,

@@ -71,6 +71,7 @@ const {
   preferNamedMarket,
   preferNamedVenue,
   findPageConfirmCandidates,
+  dropShowsOutrankedByConfirmed,
   itemReadsAsReview,
   headlineLooksLikeNews,
   pageConfirmsShow,
@@ -1675,6 +1676,8 @@ async function main() {
           console.log(`  Page-confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`);
           matchedShows.push(show);
         }
+        // BRO-9420: a title-only match in another market yields to the page-confirmed show.
+        if (confirmed.length) matchedShows.splice(0, matchedShows.length, ...dropShowsOutrankedByConfirmed(matchedShows, confirmed));
       }
 
       if (matchedShows.length === 0) continue;
