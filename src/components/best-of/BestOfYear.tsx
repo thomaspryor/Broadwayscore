@@ -125,6 +125,13 @@ function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' |
           <div className="flex flex-col items-center gap-1">
             <span className={labelClass}>Audience</span>
             <AudienceGradeTile score={entry.audienceScore} size={mode === 'audiences' ? 'md' : 'xs'} />
+            {mode === 'audiences' && entry.audienceScore != null && (
+              // The exact score on a tab over the tile's bottom edge: every top 5 is often A+,
+              // so the number is what explains the order (Tom, Dec 15, BRO-9406).
+              <span className="-mt-3 relative z-10 px-2 rounded-full bg-surface-raised border border-white/20 text-xs font-bold text-white tabular-nums leading-5">
+                {entry.audienceScore.toFixed(1)}
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -133,10 +140,9 @@ function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' |
 }
 
 function rankedBy(entry: Ranked, mode: 'critics' | 'audiences' | 'overall') {
-  // Critics cards show no text: the badge already shows the number. Audience tiles show only a
-  // letter grade, so the number explains the order. Overall badges are hidden on phones.
-  if (mode === 'critics') return null;
-  if (mode === 'audiences') return `Audience score ${Math.round(entry.audienceScore as number)}`;
+  // Critics cards show no text: the badge already shows the number. Audience cards carry their
+  // number on a tab under the grade tile (ScoreColumn). Overall badges are hidden on phones.
+  if (mode !== 'overall') return null;
   return `Critics\u00a0${Math.round(entry.criticScore as number)} · Audience\u00a0${Math.round(entry.audienceScore as number)}`;
 }
 
@@ -165,9 +171,8 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
                 {entry.type && <FormatPill type={entry.type} />}
                 {entry.isRevival !== undefined && <ProductionPill isRevival={entry.isRevival} />}
               </div>
-              {(entry.openingDate || mode !== 'critics') && (
+              {(entry.openingDate || mode === 'overall') && (
                 <p className={`text-xs text-gray-400 mt-1.5 ${mode === 'overall' ? '' : 'truncate'}`}>
-                  {mode === 'audiences' && <>{rankedBy(entry, mode)}{entry.openingDate && ' · '}</>}
                   {mode === 'overall' && <span className="sm:hidden">{rankedBy(entry, mode)}</span>}
                   {entry.openingDate && <span className={`text-fg-muted ${mode === 'overall' ? 'hidden sm:inline' : ''}`}>Opened {formatGoldListDate(entry.openingDate)}</span>}
                 </p>
