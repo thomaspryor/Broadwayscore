@@ -87,9 +87,17 @@ test('SHOTS: scorecard, compact review list, audience card (optional)', () => {
   // (clamped to the site's 3 lines); only its "more" toggle and the
   // fallback summary text (dimmer gray-400 paragraph) are hidden.
   assert.doesNotMatch(reviews.css, /data-testid="review-body"\]/, 'pull quotes must show');
-  assert.doesNotMatch(reviews.css, /\[data-testid="review-quote"\](?!\.text-gray-400)[^{]*\{[^}]*display:\s*none/, 'real quotes are never hidden');
+  // No display:none selector may target a real quote (gray-300) itself.
+  const hiddenSelectors = [...reviews.css.matchAll(/([^{}]+)\{[^}]*display:\s*none/g)]
+    .flatMap(m => { const out = []; let depth = 0, cur = '';
+      for (const ch of m[1]) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && !depth) { out.push(cur.trim()); cur = ''; } else cur += ch; }
+      return [...out, cur.trim()]; });
+  for (const sel of hiddenSelectors) {
+    assert.doesNotMatch(sel, /\[data-testid="review-(quote|body)"\](\.text-gray-300)?$/, `real quotes are never hidden: ${sel}`);
+  }
   assert.match(reviews.css, /\[data-testid="review-quote-toggle"\]/, 'the "more" toggle is hidden');
   assert.match(reviews.css, /\[data-testid="review-quote"\]\.text-gray-400/, 'summary fallback text is hidden');
+  assert.match(reviews.css, /#critic-reviews:has\(article \[data-testid="review-quote"\]\.text-gray-300\) article:has\(\[data-testid="review-quote"\]\.text-gray-400\)/, 'summary-only rows drop out when quoted rows exist');
   assert.equal(SHOTS.find(s => s.name === 'audience.png').optional, true);
   // Placeholders ("Audience data will be added", "Reviews coming after press night") never match.
   assert.match(SHOTS.find(s => s.name === 'audience.png').selector, /audience-scorecard-heading/);
