@@ -73,6 +73,26 @@ for spec in ${PUSH_SPECS[@]+"${PUSH_SPECS[@]}"}; do
   # what server-side branch protection allows. See card #208.
   case "$remote_ref" in
   refs/heads/main | refs/heads/master)
+    # BRO-8968: remote tip not in our object store → certainly non-fast-forward
+    # (a descendant's ancestors are always present in a non-shallow clone, and a
+    # blob:none partial clone still holds every commit). Reject NOW, before the
+    # direct-push guard's `git diff remote..local` and landing-verify run: in a
+    # CI partial clone those lazy-fetch the unknown tip from the promisor remote
+    # and burned 50-97s per attempt, so push-with-retry.sh hit its wall-clock
+    # deadline after 2-3 attempts (3 red collect-review-texts runs in one week).
+    # GIT_NO_LAZY_FETCH=1 keeps this probe itself from lazy-fetching. Shallow
+    # repos keep the old path (the tip may sit past the shallow boundary).
+    if [ "$remote_oid" != "0000000000000000000000000000000000000000" ] \
+       && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ] \
+       && ! GIT_NO_LAZY_FETCH=1 git cat-file -e "${remote_oid}^{commit}" 2>/dev/null; then
+      echo ""
+      echo "=== PRE-PUSH BLOCKED: non-fast-forward push to ${remote_ref#refs/heads/} ==="
+      echo ""
+      echo "  Local $local_oid does not build on remote's current tip $remote_oid"
+      echo "  (that tip is not in this clone yet: fetch, then merge or rebase onto it)."
+      echo ""
+      exit 1
+    fi
     # BRO-3425 / BRO-3873 step 5: sessions do not push to main. They land
     # via scripts/merge-worktree-to-main.sh → land/<branch> → land.yml
     # (delta-vs-base gates, serialized fast-forward). Bots keep their direct
