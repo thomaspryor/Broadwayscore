@@ -1,45 +1,5 @@
 [
   {
-    "startedAt": "2026-12-13T20:49:57.487Z",
-    "completedAt": "2026-12-13T20:50:02.314Z",
-    "totalReviews": 47,
-    "processed": 1,
-    "skipped": 46,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 5766,
-      "output": 312,
-      "cacheRead": 3807,
-      "cacheWrite": 0,
-      "total": 14703
-    },
-    "costUsd": 0.010344299999999999,
-    "runId": "49161728592",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-12T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-13T20:55:00.322Z",
-    "completedAt": "2026-12-13T20:55:00.416Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "49161728592",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-12T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-13T21:00:21.472Z",
     "completedAt": "2026-12-13T21:00:21.547Z",
     "totalReviews": 0,
@@ -335443,6 +335403,62 @@
     },
     "costUsd": 0,
     "runId": "49484981158",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-15T07:53:08.850Z",
+    "completedAt": "2026-12-15T07:57:05.811Z",
+    "totalReviews": 90082,
+    "processed": 366,
+    "skipped": 89482,
+    "errors": 3,
+    "tokensUsed": {
+      "input": 2134290,
+      "output": 132046,
+      "cacheRead": 1474065,
+      "cacheWrite": 33895,
+      "total": 5614804
+    },
+    "costUsd": 2.0524450750000005,
+    "runId": "49491369245",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "water-for-elephants-tour-2025",
+        "outletId": "the-collegian",
+        "error": "input_validation_failed:nav_chrome_majority"
+      },
+      {
+        "showId": "affluenza-off-west-end-2026",
+        "outletId": "broadway-baby",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-15T07:57:21.218Z",
+    "completedAt": "2026-12-15T07:59:36.555Z",
+    "totalReviews": 106,
+    "processed": 106,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 284869,
+      "output": 24403,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 309272
+    },
+    "costUsd": 0.26774765,
+    "runId": "49491369245",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-14T00:00:00.000Z"
