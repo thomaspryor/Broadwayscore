@@ -151,7 +151,7 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
       <div className="space-y-3">
         {entries.map(entry => (
           <Link key={entry.id} href={`/show/${entry.slug}`} className="card p-3 sm:p-4 flex items-center gap-3 sm:gap-4 hover:bg-surface-raised/80 transition-colors group">
-            <RankBadge rank={entry.rank} />
+            <RankBadge rank={entry.rank} plain />
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-surface-overlay flex-shrink-0">
               {entry.thumbnail ? (
                 <img src={getOptimizedImageUrl(entry.thumbnail, 'thumbnail')} alt={`${entry.title} ${entry.type || 'show'}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" width={80} height={80} loading="eager" />

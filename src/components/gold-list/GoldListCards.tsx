@@ -6,7 +6,11 @@ export function formatGoldListDate(dateStr: string): string {
   return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
-export function RankBadge({ rank }: { rank: number }) {
+/** plain: a bare rank number with no circle, so 4 and 5 don't read as a lesser tier (Best of lists, BRO-9406). */
+export function RankBadge({ rank, plain = false }: { rank: number; plain?: boolean }) {
+  if (plain) {
+    return <div className="w-6 flex-shrink-0 text-center font-bold text-2xl text-white tabular-nums">{rank}</div>;
+  }
   const isTop3 = rank <= 3;
   return (
     <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${
