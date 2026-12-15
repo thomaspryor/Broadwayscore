@@ -36,6 +36,8 @@ const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 // Playwright setup and the push.
 const RUN_BUDGET_MIN = parseTimeBudgetMin(process.argv.slice(2)) || 15;
 const MIN_REMAINING_MS_TO_START = 4 * 60 * 1000;
+// One art lookup is two searches, up to six page reads, an LLM check and image checks.
+const MIN_REMAINING_MS_FOR_ART = 6 * 60 * 1000;
 
 const ROOT = path.resolve(__dirname, '..');
 const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
@@ -424,6 +426,16 @@ function isListCandidate(url, text, year) {
   return /\bbest\b|top[ -]?10|top ten/.test(hay);
 }
 
+/** Do two or more of our New York shows of that year carry this title? Then matchShowId left it unmatched on purpose. */
+function ambiguousTitle(title, shows, year) {
+  const want = new Set(titleVariants(title));
+  return shows.filter(s => (s.category === 'broadway' || s.category === 'off-broadway')
+    && (s.openingDate || s.previewsStartDate) // undated shows are ignored, as in matchShowId
+    && (s.openingDate || s.previewsStartDate) <= `${year}-12-31`
+    && (s.closingDate || '9999') >= `${year}-01-01`
+    && titleVariants(s.title).some(v => want.has(v))).length > 1;
+}
+
 /**
  * Unmatched entries that still need art, one per title, skipping titles tried
  * within retryDays. tried maps normalized title -> YYYY-MM-DD of the last miss.
@@ -552,12 +564,17 @@ async function main() {
     // links its entries, and rows still unmatched get poster art.
     const linked = rematchEntries(merged.lists, matchShowId, shows, merged.year);
     if (linked) { console.log(`[${slug}] linked ${linked} entr${linked === 1 ? 'y' : 'ies'} to show pages`); entriesChanged = true; }
-    if (!argv.includes('--no-art') && !arg('page-file')) {
+    // --no-search skips art too: art lookups are paid searches. Only with an image
+    // check configured; without one every lookup would be a wasted miss.
+    if (!argv.includes('--no-art') && !argv.includes('--no-search') && !arg('page-file') && process.env.GEMINI_API_KEY) {
       const artKey = `${slug}:art`;
       const tried = { ...(state[artKey] || {}) };
-      const due = artDue(merged.lists, tried, today, ART_RETRY_DAYS).slice(0, Math.max(0, MAX_ART_PER_RUN - artTries));
+      const due = artDue(merged.lists, tried, today, ART_RETRY_DAYS)
+        // Two of our shows share this title (two Othellos): the critic's one is unknown, so no art.
+        .filter(e => !ambiguousTitle(e.title, shows, merged.year))
+        .slice(0, Math.max(0, MAX_ART_PER_RUN - artTries));
       for (const e of due) {
-        if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) break;
+        if (!budget.canStartItem(MIN_REMAINING_MS_FOR_ART)) break;
         artTries++;
         try {
           const { serpQuery } = require('./lib/url-discovery');
@@ -565,19 +582,25 @@ async function main() {
           // A dry run does the real lookup but saves into a scratch folder and changes nothing.
           const root = dryRun ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'collection-art-')) : ROOT;
           const got = await findEntryArt({ title: e.title, year: merged.year, slug, root, serpQuery, fetchPage, verify: geminiVerify, checkPage: isNycRunPage });
-          if (dryRun) { console.log(`[${slug}] [dry-run] art for ${e.title}: ${got.image ? `found at ${got.imageSource}` : got.reason}`); continue; }
+          if (dryRun) { console.log(`[${slug}] [dry-run] art for ${e.title}: ${got.image ? `found at ${got.imageSource}` : got.reason || got.error}`); continue; }
           if (got.image) {
             for (const l of merged.lists) for (const x of l.entries || []) if (!x.showId && !x.image && normalizeTitle(x.title) === normalizeTitle(e.title)) { x.image = got.image; x.imageSource = got.imageSource; }
             delete tried[normalizeTitle(e.title)];
             entriesChanged = true;
             console.log(`[${slug}] art for ${e.title}: ${got.image}`);
+            // Save the entry with its image now, so a run cut short never commits a picture nothing points to.
+            state[artKey] = tried;
+            data.collections[slug] = merged;
+            data._meta.lastUpdated = today;
+            fs.writeFileSync(COLLECTIONS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+          } else if (got.error) {
+            console.warn(`[${slug}] art for ${e.title} not tried: ${got.error}`); // a service was down: retry next run
           } else {
             tried[normalizeTitle(e.title)] = today;
             console.log(`[${slug}] no art for ${e.title}: ${got.reason}`);
           }
         } catch (err) {
-          tried[normalizeTitle(e.title)] = today;
-          console.warn(`[${slug}] art for ${e.title} failed: ${err.message}`);
+          console.warn(`[${slug}] art for ${e.title} failed: ${err.message}`); // not remembered: retry next run
         }
         changed = true;
       }
@@ -603,4 +626,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

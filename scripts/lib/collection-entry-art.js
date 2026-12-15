@@ -74,17 +74,28 @@ function artFileName(title) {
 
 function download(url, redirects = 3) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 20000 }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
-        res.resume();
-        resolve(download(new URL(res.headers.location, url).toString(), redirects - 1));
-        return;
-      }
-      if (res.statusCode !== 200) { res.resume(); reject(new Error(`image HTTP ${res.statusCode}`)); return; }
-      const chunks = [];
-      res.on('data', c => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-    }).on('error', reject).on('timeout', function onTimeout() { this.destroy(new Error('image timeout')); });
+    let req;
+    try {
+      req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 20000 }, res => {
+        res.on('error', reject);
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
+          res.resume();
+          let next;
+          try { next = new URL(res.headers.location, url).toString(); } catch (e) { reject(e); return; }
+          if (!/^https:\/\//.test(next)) { reject(new Error('redirect off https')); return; }
+          download(next, redirects - 1).then(resolve, reject);
+          return;
+        }
+        if (res.statusCode !== 200) { res.resume(); reject(new Error(`image HTTP ${res.statusCode}`)); return; }
+        const type = String(res.headers['content-type'] || '');
+        if (type && !/^image\//i.test(type)) { res.resume(); reject(new Error(`not an image: ${type}`)); return; }
+        const chunks = [];
+        let size = 0;
+        res.on('data', c => { size += c.length; if (size > 10 * 1024 * 1024) { res.destroy(new Error('image over 10 MB')); return; } chunks.push(c); });
+        res.on('end', () => resolve(Buffer.concat(chunks)));
+      });
+    } catch (e) { reject(e); return; }
+    req.on('error', reject).on('timeout', () => req.destroy(new Error('image timeout')));
   });
 }
 
@@ -124,30 +135,45 @@ async function saveThumb(buf, { title, slug, root }) {
 const hostOf = r => { try { return new URL(r.url || r.link).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
 /**
- * Find and save art for one unmatched entry. Returns { image, imageSource } or
- * { reason }. First the production's Playbill page (title format checked, its
- * poster trusted). Failing that, the producer's or venue's own page: its title
- * must name the show, its text the year, and a vision check must say the image is
- * this show's art (verify: async (buf, title, year) => boolean), and checkPage
- * (async (text, title, year) => boolean) must say the page is about a New York
- * run in that year. I/O: two
- * searches, at most 3 + 3 page fetches, the images.
+ * Find and save art for one unmatched entry. Returns { image, imageSource },
+ * { reason } for a checked miss, or { error } when a service was down (search
+ * gave no answer, no image check configured): the caller retries an error next
+ * run instead of waiting a week. Every image, Playbill's too, must pass the
+ * vision check (verify: async (buf, title, year) => boolean), since a page can
+ * carry a generic site image. Playbill: the page title must be this show's New
+ * York production that year. Any other page: its title must name the show, its
+ * text the year, and checkPage (async (text, title, year) => boolean) must say it
+ * is about a New York run that year. One bad candidate never stops the rest.
+ * I/O: two searches, at most 3 + 3 page fetches, the images.
  */
 async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, verify, checkPage }) {
-  const playbill = (await serpQuery(`"${title}" ${year} Playbill production`, { nbResults: 10, log: () => {} }) || [])
-    .filter(r => /(^|\.)playbill\.com$/.test(hostOf(r)));
+  if (!verify || !checkPage) return { error: 'no page or image check available' };
+  // A bad image is this candidate's problem; a check that errors (Gemini, Claude
+  // down) means the answer is unknown, so the title is retried next run, not in a week.
+  let serviceError = null;
+  const tryImage = async (img, url) => {
+    if (!img || !/^https:\/\//.test(img)) return null;
+    let buf;
+    try { buf = await download(img); } catch { return null; }
+    let ok = false;
+    try { ok = await verify(buf, title, year); } catch (e) { serviceError = `image check: ${e.message}`; return null; }
+    if (!ok) return null;
+    const image = await saveThumb(buf, { title, slug, root }).catch(() => null);
+    return image ? { image, imageSource: url } : null;
+  };
+  const playbillRaw = await serpQuery(`"${title}" ${year} Playbill production`, { nbResults: 10, log: () => {} });
+  const playbill = (playbillRaw || []).filter(r => /(^|\.)playbill\.com$/.test(hostOf(r)));
   for (const r of playbill.slice(0, 3)) {
     const url = r.url || r.link;
     let html = '';
     try { html = await fetchHtml(fetchPage, url); } catch { continue; }
     if (!isProductionPageFor(pageTitle(html), title, year)) continue;
-    const img = ogImage(html);
-    if (!img || !/^https:\/\//.test(img)) continue;
-    const image = await saveThumb(await download(img), { title, slug, root });
-    if (image) return { image, imageSource: url };
+    const got = await tryImage(ogImage(html), url);
+    if (got) return got;
   }
-  if (!verify || !checkPage) return { reason: 'no Playbill production page, and no page or image check available' };
-  const others = (await serpQuery(`"${title}" ${year} theater`, { nbResults: 10, log: () => {} }) || [])
+  const othersRaw = await serpQuery(`"${title}" ${year} theater`, { nbResults: 10, log: () => {} });
+  if (playbillRaw == null && othersRaw == null) return { error: 'search gave no answer' };
+  const others = (othersRaw || [])
     .filter(r => { const h = hostOf(r); return h && !NOT_A_SHOW_PAGE.test(h) && !/(^|\.)playbill\.com$/.test(h); })
     .filter(r => titleNamesShow(r.title || '', title));
   for (const r of others.slice(0, 3)) {
@@ -155,23 +181,21 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
     let html = '';
     try { html = await fetchHtml(fetchPage, url); } catch { continue; }
     if (!titleNamesShow(pageTitle(html), title) || !String(html).includes(String(year))) continue;
-    const img = ogImage(html);
-    if (!img || !/^https:\/\//.test(img)) continue;
+    if (!ogImage(html)) continue;
     // The same work can play elsewhere (LA Opera's "Hildegard" reached the search
     // for a New York list): the page itself must be about a New York run that year.
-    if (!(await checkPage(pageText(html), title, year))) continue;
-    let buf;
-    try { buf = await download(img); } catch { continue; }
-    if (!(await verify(buf, title, year))) continue;
-    const image = await saveThumb(buf, { title, slug, root });
-    if (image) return { image, imageSource: url };
+    let nyc = false;
+    try { nyc = await checkPage(pageText(html), title, year); } catch (e) { serviceError = `page check: ${e.message}`; continue; }
+    if (!nyc) continue;
+    const got = await tryImage(ogImage(html), url);
+    if (got) return got;
   }
+  if (serviceError) return { error: serviceError };
   return { reason: playbill.length || others.length ? 'no page matched the title and year with checked art' : 'no search results' };
 }
 
 /** The vision check used in production: Gemini must say it is this show's art, with some confidence. */
 async function geminiVerify(buf, title, year) {
-  if (!process.env.GEMINI_API_KEY) return false;
   const { verifyImage } = require('./verify-image');
   const r = await verifyImage(buf, title, { year: String(year), market: 'off-broadway' });
   return !!(r && r.match && !r.skipped && r.confidence !== 'low');

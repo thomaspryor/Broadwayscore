@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { rematchEntries, isProductionPageFor, titleNamesShow, findEntryArt, pageTitle, ogImage } = require('./collection-entry-art.js');
-const { matchShowId, artDue } = require('../discover-collection-lists.js');
+const { matchShowId, artDue, ambiguousTitle } = require('../discover-collection-lists.js');
 const { tallyCollection } = require('./collection-tally.js');
 
 const SHOWS = [
@@ -75,7 +75,30 @@ test('a non-Playbill page needs the New York check and the image check before it
   assert.ok(got.reason, 'no art taken from another city');
   assert.equal(imageChecked, false, 'never downloads art for a rejected page');
   const none = await findEntryArt({ title: 'Hildegard', year: 2026, slug: 's', root, serpQuery, fetchPage: fakeFetch({}) });
-  assert.match(none.reason, /no page or image check/);
+  assert.match(none.error, /no page or image check/, 'no checks configured is an error, retried next run');
+});
+
+test('search down is an error (retried), not a week-long miss; a bad candidate does not stop the next', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'art-'));
+  const checks = { verify: async () => true, checkPage: async () => true };
+  const down = await findEntryArt({ title: 'Guac', year: 2026, slug: 's', root, serpQuery: async () => null, fetchPage: fakeFetch({}), ...checks });
+  assert.ok(down.error && !down.reason);
+  const pages = {
+    'https://playbill.com/production/a': '<title>Guac (Off-Broadway, Ars Nova, 2026)</title><meta property="og:image" content="https://127.0.0.1:1/broken.jpg">',
+  };
+  const serpQuery = async q => (/Playbill/.test(q)
+    ? [{ url: 'https://playbill.com/production/a' }, { url: 'https://playbill.com/production/missing' }]
+    : [{ url: 'https://arsnova.org/guac', title: 'Guac | Ars Nova' }]);
+  let checkedPage = false;
+  const got = await findEntryArt({ title: 'Guac', year: 2026, slug: 's', root, serpQuery, fetchPage: fakeFetch(pages), verify: async () => true, checkPage: async () => { checkedPage = true; return true; } });
+  assert.ok(got.reason, 'a checked miss');
+  assert.equal(checkedPage, false, 'the venue page 404s; the failed Playbill image download did not throw out early');
+});
+
+test('a title two of our shows share gets no art', () => {
+  assert.equal(ambiguousTitle('Othello', SHOWS, 2026), true);
+  assert.equal(ambiguousTitle('Derangements', SHOWS, 2026), false);
+  assert.equal(ambiguousTitle('The Family Dog', SHOWS, 2026), false);
 });
 
 test('page helpers read title and og:image', () => {
