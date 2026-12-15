@@ -502,6 +502,20 @@ jobs:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/audit-coverage-holes.js --recent-days=14 --alert --counts=data/audit/coverage-holes.json
 
+      # BRO-9372: shows opening within 30 days whose short title ("Bill Bailey" for "Bill Bailey: Vaudevillean")
+      # the review matchers would not admit. The readiness check only caught it the day before opening.
+      # Advisory (CLAUDE.md rule 19): --alert files one worker card (scripts/lib/audit-alert.js) to add akaTitles
+      # through a fix plan and clears it when clean; a show it cannot check exits 3 and routes nothing.
+      - name: Short titles missing akaTitles (opening within 30 days)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: node scripts/audit-short-title-aka.js --days=30 --alert
+
       # BRO-9161: same-URL pairs where the site shows the outlet--unknown file while a named critic's file is
       # the loser. Advisory first (CLAUDE.md rule 19): exits 1 only when the fixable count rises above the
       # committed baseline (data/audit/duplicate-unknown-keeper-baseline.json); continue-on-error keeps the job green.
