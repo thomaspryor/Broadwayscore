@@ -646,3 +646,17 @@ test('ambiguous works share one standing alert per parent and schedule (BRO-8522
   resolveStaleTourCandidateConditions(keys, ledger, { resolveCondition: key => resolved.push(key), removeDigestLines() {} }, rows);
   assert.equal(resolved.length, 4);
 });
+
+test('BRO-9400: a limited run that grows into a tour routes again, and its old card closes with the right reason', () => {
+  const { applyTourCreationResults, shouldRouteTourCandidate, resolveStaleTourCandidateConditions } = require('../../scripts/lib/tour-roundup-candidate');
+  const row = { parentId: 'x-2020', source: 'tourstoyou', segmentStart: '2026-12-15', notifiedAt: '2026-12-15T12:00:00Z' };
+  applyTourCreationResults([row], [{ candidate: 'x-2020:2026-12-15', outcome: 'skip-too-few-stops', skip: 'dates: only 3 engagements: a regional co-production or a limited run, not a national tour' }]);
+  assert.equal(shouldRouteTourCandidate(row), false);
+  const resolved = [];
+  const ledger = { conditions: { 'tour-candidate:x-2020:2026-12-15': { status: 'open', title: 'Tour candidate: X' } } };
+  resolveStaleTourCandidateConditions([], ledger, { resolveCondition: (k, o) => resolved.push([k, o.reason]), removeDigestLines: () => {} }, [row]);
+  assert.match(resolved[0][1], /^Not a national tour: dates: only 3 engagements/);
+  applyTourCreationResults([row], [{ candidate: 'x-2020:2026-12-15', outcome: 'suggest', skip: 'no launch date confirmed' }]);
+  assert.equal(shouldRouteTourCandidate(row), true);
+  assert.equal(row.notifiedAt, undefined, 'the grown tour can file a fresh card');
+});

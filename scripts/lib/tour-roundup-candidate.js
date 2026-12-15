@@ -320,8 +320,10 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
     const rejected = candidates.find(c => c.createOutcome === 'skip-duplicate-schedule'
       && (candidateKey(c) === id || candidateBaseKey(c) === id));
     const ambiguous = candidates.find(c => hasAmbiguousTourWork(c) && candidateKey(c) === id);
+    const limited = candidates.find(c => isLimitedRunVerdict(c) && (candidateKey(c) === id || candidateBaseKey(c) === id));
     const reason = ambiguous ? 'Tour candidate moved to a standing ambiguous-production investigation' : rejected
       ? `Tour candidate rejected: ${rejected.createReason || 'schedule duplicates another tour'}`
+      : limited ? `Not a national tour: ${limited.createReason || 'too few stops'} (re-checked daily)`
       : 'Tour candidate is settled: a tour entry now exists, or a page override in data/tour-page-classes.json decided it';
     const keys = [key, `digest-needs-you:${cond.title}`];
     router.resolveCondition(key, { reason });
@@ -413,7 +415,8 @@ function applyTourCreationResults(rows, results) {
     const outcome = result.outcome || 'suggest';
     const reason = result.skip || '';
     if (c.createOutcome === outcome && c.createReason === reason) continue;
-    if (c.createOutcome === 'skip-duplicate-schedule' && outcome !== c.createOutcome) {
+    // A rejection that is lifted (a corrected duplicate schedule, a limited run that grew) may route again.
+    if ((c.createOutcome === 'skip-duplicate-schedule' || isLimitedRunVerdict(c)) && outcome !== c.createOutcome) {
       delete c.notifiedAt;
     }
     c.createOutcome = outcome;

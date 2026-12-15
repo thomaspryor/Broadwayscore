@@ -60,6 +60,7 @@ const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
 const CANDIDATES = path.join(ROOT, 'data', 'audit', 'tour-roundup-candidates.json');
 const AUDIT_PATH = path.join(ROOT, 'data', 'audit', 'tour-autocreate.json');
+const STANDALONE_WRITES_PER_RUN = 2;
 
 const USAGE = `create-tour-entries.js — create national-tour entries from roundup candidates (BRO-4262)
   --write   write shows.json and mark candidates created (default: report only)
@@ -163,6 +164,13 @@ async function main() {
     if (parentId && !parent) { console.log(`  stays a suggestion: parent ${parentId} is not in shows.json`); record({ skip: `parent ${parentId} not found` }); continue; }
     // Standalone tours are new ground: their own switch (tour-automation-mode.js).
     if (standalone && standaloneMode === 'off') { console.log('  stays a suggestion: TOUR_STANDALONE_AUTOCREATE=off'); record({ skip: 'standalone tours are off' }); continue; }
+    // BRO-9400: standalone tours are written without a person looking first, so a few a run at most; the rest are
+    // decided on the next daily run (a backlog drains in days, a bad batch stays small).
+    if (standalone && write && standaloneMode === 'write' && results.filter(r => r.standalone && writable(r)).length >= STANDALONE_WRITES_PER_RUN) {
+      console.log(`  waits for the next run: ${STANDALONE_WRITES_PER_RUN} standalone tours already written this run`);
+      record({ skip: 'standalone write cap reached this run' });
+      continue;
+    }
     // Two companies of one show on the road: which is "the" tour is the
     // owner's call (route-tour-candidates.js asks).
     if (c.ambiguous) {
