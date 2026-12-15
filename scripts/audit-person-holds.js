@@ -3,7 +3,7 @@
 /**
  * audit-person-holds.js (BRO-9400, owner rule 2026-12-15): nothing in the data and site pipelines waits for a person.
  * Disputes are settled by a model vote or by automation (scripts/lib/model-vote.js), never by a hold that asks a
- * person to look. This lists every place in scripts/ that hands work to a person through one of the machine routes:
+ * person to look. This lists every place in scripts/ (.js/.ts/.sh, not tests) that hands work to a person through one of the machine routes:
  *   human-review-flag   requiresHumanReview set to true (a row held until someone releases it)
  *   manual-review-label the needs-manual-review GitHub label
  *   owner-decision      routeAlert({ decision: true }) (an owner decision in the digest / Call Sheet)
@@ -33,7 +33,7 @@ const SKIP_DIR = new Set(['node_modules', 'tests', '__tests__', 'fixtures']);
 function listScripts(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) { if (!SKIP_DIR.has(e.name)) listScripts(path.join(dir, e.name), out); continue; }
-    if (/\.(c|m)?js$/.test(e.name) && !/\.test\.(c|m)?js$/.test(e.name) && e.name !== 'audit-person-holds.js') out.push(path.join(dir, e.name));
+    if (/\.((c|m)?[jt]s|sh)$/.test(e.name) && !/\.(test|spec)\.(c|m)?[jt]s$/.test(e.name) && e.name !== 'audit-person-holds.js') out.push(path.join(dir, e.name));
   }
   return out;
 }
@@ -44,7 +44,7 @@ function sitesIn(text) {
   const lines = String(text).split('\n');
   lines.forEach((line, i) => {
     const t = line.trim();
-    if (!t || t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
+    if (!t || t.startsWith('//') || t.startsWith('*') || t.startsWith('/*') || t.startsWith('#')) return;
     if (ANNOTATION.test(line) || (i > 0 && ANNOTATION.test(lines[i - 1]) && lines[i - 1].trim().startsWith('//'))) return;
     for (const r of RULES) if (r.re.test(line)) out.push({ kind: r.kind, line: i + 1 });
   });
@@ -65,7 +65,9 @@ function collect(root = ROOT) {
 }
 
 function loadBaseline(file = BASELINE) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')).sites || {}; } catch { return {}; }
+  // A missing baseline means every site is new (loud). A corrupt one throws: never pass or fail on a parse error.
+  if (!fs.existsSync(file)) return {};
+  return JSON.parse(fs.readFileSync(file, 'utf8')).sites || {};
 }
 
 /** Keys with more sites than the baseline allows, as "kind|file (+n)". */
@@ -75,7 +77,7 @@ function freshSites(counts, baseline) {
 
 function main() {
   const argv = process.argv.slice(2);
-  if (argv.includes('--help') || argv.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 19).join('\n')); return; }
+  if (argv.includes('--help') || argv.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 18).join('\n')); return; }
   const counts = collect();
   if (argv.includes('--write-baseline')) {
     const sorted = Object.fromEntries(Object.keys(counts).sort().map((k) => [k, counts[k]]));
@@ -84,13 +86,13 @@ function main() {
     return;
   }
   const fresh = freshSites(counts, loadBaseline());
+  if (fresh.length) process.exitCode = 1;
   if (argv.includes('--json')) { console.log(JSON.stringify({ counts, fresh }, null, 2)); return; }
   const byKind = {};
   for (const [k, n] of Object.entries(counts)) byKind[k.split('|')[0]] = (byKind[k.split('|')[0]] || 0) + n;
   console.log(`Person-hold sites in scripts/: ${Object.entries(byKind).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
   if (fresh.length) {
     console.log(`NEW person-holds (owner rule: settle by model vote, or mark a real owner call with // person-hold-ok: <why>):\n  ${fresh.join('\n  ')}`);
-    process.exitCode = 1;
   }
 }
 
