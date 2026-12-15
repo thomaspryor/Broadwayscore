@@ -746,7 +746,7 @@ function Inner({
       ) : (
         // Label, verdict, badge and breakdown bar share one shaded panel so the
         // "Critic Score" label reads as the badge's (owner pick 2026-12-15, BRO-9401).
-        <div className="!mt-5 rounded-lg bg-surface-overlay px-3.5 py-3" data-testid="hero-critic-panel">
+        <div className="!mt-4 rounded-lg bg-surface-overlay px-3.5 py-3" data-testid="hero-critic-panel">
         {/* Label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
         <a href="#critic-reviews" className="flex items-center gap-3 hover:opacity-90 transition-opacity" data-testid="hero-critic-row">
           <div className="flex-1 min-w-0">

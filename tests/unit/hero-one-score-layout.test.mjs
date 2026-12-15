@@ -75,5 +75,7 @@ test('critic panel holds the critic row and the breakdown bar; audience row is a
   assert.ok(row > 0 && bar > row && take > bar, `row=${row} bar=${bar} take=${take}`);
   // the panel closes between the bar and Critics' Take
   assert.ok(rest.slice(bar, take).includes('</div>'), 'panel does not close before Critics\' Take');
-  assert.match(openTag('hero-audience-row'), /bg-surface-overlay/);
+  const note = rest.indexOf('data-testid="hero-review-age-note"');
+  assert.ok(note > row && note < bar, 'review-age note sits inside the panel, before the bar');
+  assert.match(openTag('hero-audience-row'), /rounded-lg bg-surface-overlay px-3\.5 py-3/);
 });
