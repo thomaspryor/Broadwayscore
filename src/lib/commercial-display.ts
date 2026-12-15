@@ -28,6 +28,8 @@ import {
 import { hasNoInvestorsToRepay, isLossDesignation, likelyOutcomeDesignation, ownReturnedEstimatePct, RECOUPED_DESIGNATIONS } from '../../scripts/lib/commercial-designations';
 import { publicSourceText, isEstimatedCapitalization, isMaximumCapitalization, saysRecoupmentUnannounced } from '../../scripts/lib/public-source-text';
 import { conversionOf } from '../../scripts/lib/commercial-conversion';
+import { isRangeOnlyCost, costRangeText } from '../../scripts/lib/cost-range';
+import { formatCurrency } from './formatting';
 import { capitalizationRangeText } from './cap-range';
 import { recoupReportedAfterClosing } from '../../scripts/lib/recoup-reported-after-closing';
 
@@ -479,6 +481,7 @@ export function toPublicShowCommercial(commercial: ShowCommercial): ShowCommerci
     ...(commercial.capitalizationBasis ? { capitalizationBasis: commercial.capitalizationBasis } : {}),
     weeklyRunningCost: commercial.weeklyRunningCost,
     weeklyRunningCostSource: publicSourceText(commercial.weeklyRunningCostSource),
+    ...(commercial.weeklyRunningCostRangeOnly ? { weeklyRunningCostRangeOnly: true } : {}),
     ...(commercial.weeklyRunningCostBasis ? { weeklyRunningCostBasis: commercial.weeklyRunningCostBasis } : {}),
     costMethodology: commercial.costMethodology,
     isEstimate: commercial.isEstimate,
@@ -592,6 +595,30 @@ function isEstimatedCostBasis(
   return !publicSourceText(commercial.weeklyRunningCostSource);
 }
 
+/**
+ * BRO-9171: the weekly cost as the site may print it when it comes from a
+ * private industry source: a ±5% range ("$700K–$770K"), never the figure.
+ * Null for every other record (print it the usual way).
+ */
+export function weeklyCostRangeText(
+  commercial: Pick<ShowCommercial, 'weeklyRunningCost' | 'weeklyRunningCostRangeOnly'>
+): string | null {
+  return isRangeOnlyCost(commercial) ? costRangeText(commercial.weeklyRunningCost as number) : null;
+}
+
+/**
+ * BRO-9171: an estimated break-even as printed. When it is the private-source
+ * cost itself (no model figure above it), it reads as that cost's range;
+ * otherwise "~$540K".
+ */
+export function breakEvenText(
+  commercial: Pick<ShowCommercial, 'weeklyRunningCost' | 'weeklyRunningCostRangeOnly'>,
+  breakEven: number
+): string {
+  if (isRangeOnlyCost(commercial) && breakEven === commercial.weeklyRunningCost) return costRangeText(breakEven) as string;
+  return `~${formatCurrency(breakEven)}`;
+}
+
 /** True when the weekly running cost should carry the "~" estimate marker. */
 export function isEstimatedRunningCost(
   commercial: Pick<ShowCommercial, 'costMethodology' | 'isEstimate' | 'weeklyRunningCostSource'>
@@ -606,8 +633,9 @@ export function isEstimatedRunningCost(
  * publishable source text.
  */
 export function getWeeklyCostSourceLabel(
-  commercial: Pick<ShowCommercial, 'costMethodology' | 'weeklyRunningCostSource'>
+  commercial: Pick<ShowCommercial, 'costMethodology' | 'weeklyRunningCostSource'> & Partial<Pick<ShowCommercial, 'weeklyRunningCost' | 'weeklyRunningCostRangeOnly'>>
 ): string {
+  if (isRangeOnlyCost(commercial)) return 'Industry source (shown as a range)';
   if (isEstimatedCostBasis(commercial)) return 'Estimate';
   return publicSourceText(commercial.weeklyRunningCostSource) as string;
 }

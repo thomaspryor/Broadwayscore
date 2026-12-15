@@ -23,6 +23,8 @@ interface AtRiskCardProps {
   avgWeeklyGross: number;
   /** getBreakEven(): model break-even above the quality floor, else weekly running cost. */
   breakEven: number;
+  /** breakEvenText() (BRO-9171). */
+  breakEvenText: string;
   /** Model [pessimistic, central, optimistic]. */
   modelRecoupmentPct: [number, number, number];
   /** Set when the display guard hid the model: printed instead of the %. */
@@ -51,6 +53,7 @@ export default function AtRiskCard({
   capitalizationIsMaximum,
   avgWeeklyGross,
   breakEven,
+  breakEvenText,
   modelRecoupmentPct,
   modelHoldLabel,
   trend,
@@ -94,7 +97,7 @@ export default function AtRiskCard({
       </div>
       <div className="flex justify-between text-sm mt-1">
         <span className="text-fg-muted">Est. break-even</span>
-        <span className="text-white">~{formatCurrency(breakEven)}</span>
+        <span className="text-white">{breakEvenText}</span>
       </div>
       <div className="flex justify-between text-sm mt-1">
         <span className="text-fg-muted">Gap</span>

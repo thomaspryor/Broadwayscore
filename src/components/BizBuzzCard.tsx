@@ -19,6 +19,8 @@ import {
   sourceTextSegments,
   sourceTextLink,
   isEstimatedRunningCost,
+  weeklyCostRangeText,
+  breakEvenText,
   isEstimatedCapitalization,
   isMaximumCapitalization,
   getWeeklyCostSourceLabel,
@@ -403,7 +405,7 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
           {commercial.weeklyRunningCost && (
             <div className="flex-1 min-w-[calc(50%-0.25rem)] sm:min-w-0 bg-surface-overlay rounded-lg sm:rounded-xl p-2.5 sm:p-4 text-center border border-white/5">
               <div className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-                {formatWithEstimate(formatCurrency(commercial.weeklyRunningCost), isEstimatedRunningCost(commercial))}
+                {weeklyCostRangeText(commercial) ?? formatWithEstimate(formatCurrency(commercial.weeklyRunningCost), isEstimatedRunningCost(commercial))}
               </div>
               <div className="text-[10px] sm:text-xs text-fg-muted uppercase tracking-wide mt-0.5 sm:mt-1 font-medium">
                 {weeklyCostLabel(commercial.weeklyRunningCostBasis)}
@@ -541,7 +543,7 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
                 <span className={`font-semibold ${breakevenComparison.above ? 'text-emerald-400' : 'text-red-400'}`}>
                   {formatCurrency(breakevenComparison.gross)}
                 </span>{' '}
-                gross · <span className="text-gray-400">~{formatCurrency(breakevenComparison.breakeven)}</span> est. break-even
+                gross · <span className="text-gray-400">{breakEvenText(commercial, breakevenComparison.breakeven)}</span> est. break-even
               </span>
             </div>
             <div className="relative w-full bg-white/5 rounded-full h-1.5" aria-hidden="true">

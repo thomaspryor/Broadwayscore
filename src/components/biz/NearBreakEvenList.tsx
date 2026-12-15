@@ -44,7 +44,7 @@ export default function NearBreakEvenList({ shows }: { shows: NearBreakEvenShow[
             </span>
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span className="text-fg-muted whitespace-nowrap">
-                {formatCurrency(show.avgWeeklyGross)} vs ~{formatCurrency(show.breakEven)}
+                {formatCurrency(show.avgWeeklyGross)} vs {show.breakEvenText}
               </span>
               <span className="text-score-tepid">
                 ~{(show.seasonCleared || (show.isNew && show.breakEvenRatio < 1) ? Math.floor : Math.round)(show.breakEvenRatio * 100)}% of break-even

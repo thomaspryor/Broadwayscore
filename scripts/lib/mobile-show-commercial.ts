@@ -38,6 +38,8 @@ import {
   sourceTextSegments,
   sourceTextLink,
   isEstimatedRunningCost,
+  weeklyCostRangeText,
+  breakEvenText,
   isEstimatedCapitalization,
   isMaximumCapitalization,
   getWeeklyCostSourceLabel,
@@ -251,7 +253,7 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   });
   if (commercial.weeklyRunningCost) {
     const v = formatCurrency(commercial.weeklyRunningCost);
-    tiles.push({ v: isEstimatedRunningCost(commercial) ? `~${v}` : v, l: weeklyCostLabel(commercial.weeklyRunningCostBasis) });
+    tiles.push({ v: weeklyCostRangeText(commercial) ?? (isEstimatedRunningCost(commercial) ? `~${v}` : v), l: weeklyCostLabel(commercial.weeklyRunningCostBasis) });
   }
   if (commercial.recouped && commercial.recoupedWeeks) {
     tiles.push({ v: formatWeeksToRecoup(commercial.recoupedWeeks), l: 'To Recoup', tn: 'green' });
@@ -318,7 +320,7 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   if (breakevenComparison) {
     out.be = {
       g: formatCurrency(breakevenComparison.gross),
-      b: `~${formatCurrency(breakevenComparison.breakeven)}`,
+      b: breakEvenText(commercial, breakevenComparison.breakeven),
       ab: breakevenComparison.above ? 1 : 0,
       w: Math.min(100, Math.round((breakevenComparison.gross / breakevenComparison.breakeven) * 100)),
     };

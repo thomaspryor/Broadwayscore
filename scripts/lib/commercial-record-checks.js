@@ -362,6 +362,10 @@ function commercialRecordErrors(showId, show, ctx = {}) {
   // guard; a stored quality must match the cost fields (never 'reported' on an estimate).
   // Lazy require: break-even-provenance reaches this file through waltz-cost-gap-fill.
   out.push(...require('./break-even-provenance').breakEvenProvenanceErrors(showId, show));
+  // weeklyRunningCostRangeOnly (BRO-9171): a boolean, on a record with a cost to show as a range.
+  if (show.weeklyRunningCostRangeOnly != null && (typeof show.weeklyRunningCostRangeOnly !== 'boolean' || (show.weeklyRunningCostRangeOnly && !(show.weeklyRunningCost > 0)))) {
+    out.push(`commercial.json: "${showId}" has weeklyRunningCostRangeOnly but no weeklyRunningCost to show as a range (must be true/false next to a positive cost)`);
+  }
   // weeklyRunningCostBasis (BRO-5093): a known value, on a cited cost.
   if (show.weeklyRunningCostBasis != null) {
     if (!COST_BASES.includes(show.weeklyRunningCostBasis)) {

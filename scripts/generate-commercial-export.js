@@ -15,6 +15,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { isMaximumCapitalization } = require('./lib/public-source-text');
+const { isRangeOnlyCost, costRange } = require('./lib/cost-range');
 const { modelInputBasis } = require('./lib/model-input-basis');
 const inputBasis = (data, input) => (modelInputBasis(data, null).find((b) => b.input === input) || {}).basis;
 
@@ -91,7 +92,9 @@ for (const [slug, data] of Object.entries(commercial.shows)) {
     capitalizationBasisNote: inputBasis(data, 'capitalization') || null,
     // A Form D maximum or "up to" figure, not an exact capitalization (BRO-5660).
     isCapitalizationMaximum: isMaximumCapitalization(data),
-    weeklyRunningCost: data.weeklyRunningCost,
+    // BRO-9171: a private-source cost is published only as its ±5% range, never the figure.
+    weeklyRunningCost: isRangeOnlyCost(data) ? null : data.weeklyRunningCost,
+    weeklyRunningCostRange: isRangeOnlyCost(data) ? costRange(data.weeklyRunningCost) : null,
     isRunningCostEstimate: inputBasis(data, 'weeklyRunningCost') === 'estimate' || data.isEstimate?.weeklyRunningCost || false,
     runningCostBasisNote: inputBasis(data, 'weeklyRunningCost') || null,
     recouped: data.recouped,
@@ -168,7 +171,7 @@ for (const show of exportData.shows) {
     show.isCapitalizationEstimate ? 'Yes' : '',
     show.isCapitalizationMaximum ? 'Yes' : '',
     show.capitalizationBasisNote || '',
-    show.weeklyRunningCost || '',
+    show.weeklyRunningCostRange ? `${show.weeklyRunningCostRange.low}-${show.weeklyRunningCostRange.high}` : (show.weeklyRunningCost || ''),
     show.isRunningCostEstimate ? 'Yes' : '',
     show.runningCostBasisNote || '',
     show.recouped === true ? 'Yes' : show.recouped === false ? 'No' : '',

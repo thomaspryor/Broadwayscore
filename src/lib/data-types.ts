@@ -525,6 +525,8 @@ export interface ShowCommercial {
   estimatedRecoupmentSource?: string | null;
   estimatedRecoupmentDate?: string | null;
   weeklyRunningCostSource?: string | null;
+  /** BRO-9171: a cost from a private industry source; shown only as a ±5% range, never the figure (scripts/lib/cost-range.js). */
+  weeklyRunningCostRangeOnly?: boolean;
   /** What the cited weekly cost is: fixed running costs, a breakeven gross, or an all-in operating expense (BRO-5093). */
   weeklyRunningCostBasis?: 'running' | 'breakeven' | 'all-in';
   /** Where the displayed break-even comes from, one sentence (BRO-7254, scripts/lib/break-even-provenance.js; derived by the write guard). Server-side only. */
@@ -647,6 +649,8 @@ export interface AtRiskShow {
   avgWeeklyGross: number;
   /** getBreakEven(): model break-even above the quality floor, else weekly running cost. */
   breakEven: number;
+  /** breakEvenText(): "~$540K", or a range for a private-source cost (BRO-9171). */
+  breakEvenText: string;
   /** Model [pessimistic, central, optimistic]; optimistic < 30. */
   modelRecoupmentPct: [number, number, number];
   /** getModelHoldLabel(): set when the guard hid the model; the card prints it instead of the %. */
@@ -667,6 +671,8 @@ export interface NearBreakEvenShow {
   title: string;
   avgWeeklyGross: number;
   breakEven: number;
+  /** breakEvenText() (BRO-9171). */
+  breakEvenText: string;
   breakEvenRatio: number;
   /** Under break-even on raw grosses, but cleared by the season adjustment. */
   seasonCleared: boolean;
@@ -684,6 +690,8 @@ export interface ClosingWatchShow {
   avgWeeklyGross: number;
   /** getBreakEven(), as the At Risk list uses. */
   breakEven: number;
+  /** breakEvenText() (BRO-9171). */
+  breakEvenText: string;
   /** avgWeeklyGross / breakEven, under 1. */
   breakEvenRatio: number;
   /** Consecutive latest weeks under break-even. */
@@ -753,6 +761,8 @@ export interface CommercialShowRow {
   healthTier?: import('@/lib/commercial-metrics').HealthTierResult | null;
   /** isEstimatedRunningCost(): prints "~". */
   weeklyCostIsEstimate: boolean;
+  /** BRO-9171: "$700K–$770K" when the cost may only be shown as a range, else null. */
+  weeklyCostRangeText: string | null;
   /** weeklyRunningCostBasis: breakeven and all-in figures get a caption (BRO-5109). */
   weeklyCostBasis: 'running' | 'breakeven' | 'all-in' | null;
   /** getNonprofitProducer(): nonprofit company behind the production, else null. */

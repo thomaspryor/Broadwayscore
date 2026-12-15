@@ -23,6 +23,7 @@ export default function ClosingWatchCard({
   season,
   avgWeeklyGross,
   breakEven,
+  breakEvenText,
   breakEvenRatio,
   weeksBelowBreakEven,
   trend,
@@ -76,7 +77,7 @@ export default function ClosingWatchCard({
       </div>
       <div className="flex justify-between text-sm mt-1">
         <span className="text-fg-muted">Est. break-even</span>
-        <span className="text-white">~{formatCurrency(breakEven)}</span>
+        <span className="text-white">{breakEvenText}</span>
       </div>
       <div className="flex justify-between text-sm mt-1">
         <span className="text-fg-muted">Running at</span>

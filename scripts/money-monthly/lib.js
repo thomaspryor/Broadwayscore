@@ -4,6 +4,7 @@
 
 const { isLossDesignation, isRecoupedDesignation } = require('../lib/commercial-designations');
 const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
+const { isRangeOnlyCost } = require('../lib/cost-range');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
 
 // A firstAdded day with more than this many entries is a bulk backfill, not news.
@@ -392,7 +393,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     if (costPub && inWin(costPub) && Number.isFinite(e.weeklyRunningCost) && !e.nonprofitOrg && (show.status !== 'closed' || inWin(show.closingDate))) {
       const was = snapshot && snapshot[slug] && Number.isFinite(snapshot[slug].nut) ? snapshot[slug].nut : null;
       if (was == null || Math.abs(e.weeklyRunningCost - was) / was >= COST_MOVE_MIN_SHARE) {
-        costs.push({ slug, title: show.title, nut: e.weeklyRunningCost, was, outlet: outletOf(e.weeklyRunningCostSource) });
+        costs.push({ slug, title: show.title, nut: e.weeklyRunningCost, was, outlet: isRangeOnlyCost(e) ? null : outletOf(e.weeklyRunningCostSource), rangeOnly: isRangeOnlyCost(e) });
       }
     }
     // BRO-6871: a capitalization figure is news only when its source was published inside the
@@ -442,7 +443,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const figuresBySlug = new Map();
   const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug)), thumb: thumbOf(bySlug.get(slug)), poster: posterRef(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
   for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, was: c.was, wasUpTo: c.wasUpTo }; if (c.outlet) f.outlets.push(c.outlet); }
-  for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
+  for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was, rangeOnly: !!c.rangeOnly }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
   for (let i = moves.length - 1; i >= 0; i--) {
     const f = figuresBySlug.get(moves[i].slug);
     if (f) { f.move = moves[i]; moves.splice(i, 1); }
