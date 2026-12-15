@@ -23,7 +23,7 @@ const monthName = (ym) => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return
 
 function intro(issue) {
   const w = issue.window;
-  if (issue.quiet) return `Nothing crossed our bar ${w.catchup ? w.label : `in ${w.label}`}: no new recoupments, closings, filings or reported costs, and no box office weeks on file.`;
+  if (issue.quiet) return `Nothing crossed our bar in ${w.label}: no new recoupments, closings, filings or reported costs, and no box office weeks on file.`;
   return `Here is what moved in Broadway's money data in ${w.label}${w.catchup ? ` (${dayNoYear(w.start)} to ${dayNoYear(w.end)})` : ''}.`;
 }
 
@@ -80,7 +80,7 @@ function scoreboardSection(b, prev) {
   const rows = [];
   if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Recouped this season: ${names(b.recouped)}</div>`);
   if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:6px">Closed without recouping this season: ${names(b.lost)}</div>`);
-  return section('This season vs last season', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.${prev ? ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.` : ''}</div>`
+  return section(prev ? 'This season vs last season' : 'This season so far', `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:8px">Commercial Broadway shows by the season they opened in (seasons start June 1), and where each one stands now.${prev ? ` This season still has until May 31 to go, so its column is a partial count beside last season's full one.` : ''}</div>`
     + `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
 }
 
@@ -110,7 +110,7 @@ function latestWeekBlock(lw) {
     ['Tickets sold', n.tickets, wb && wb.tickets, yb && yb.tickets, tix],
     ['Average ticket', n.price, wb && wb.price, yb && yb.price, price],
   ];
-  const body = rows.map(([l, now, w1, y1, fmt]) => `<tr>${cell(l, { left: true, muted: true })}${cell(fmt(now), { bold: true })}${cell(vsTxt(now, w1, fmt), { small: true })}${cell(vsTxt(now, y1, fmt), { small: true })}</tr>`).join('');
+  const body = rows.map(([l, now, w1, y1, fmt]) => `<tr>${cell(l, { left: true, muted: true })}${cell(Number.isFinite(now) ? fmt(now) : 'n/a', { bold: true })}${cell(vsTxt(now, w1, fmt), { small: true })}${cell(vsTxt(now, y1, fmt), { small: true })}</tr>`).join('');
   const full = n.full != null ? `<tr>${cell('Seats filled', { left: true, muted: true })}${cell(pctF(n.full), { bold: true })}${cell(wb && wb.full != null ? `${wb.full}%<div style="color:${T.textDim};font-size:11px">week before</div>` : 'n/a', { small: true })}${cell(yb && yb.full != null ? `${yb.full}%<div style="color:${T.textDim};font-size:11px">a year ago</div>` : 'n/a', { small: true })}</tr>` : '';
   const head = `<tr>${cell('', { left: true })}${cell('This week', { muted: true, small: true })}${cell('vs week<br>before', { muted: true, small: true })}${cell('vs same week<br>a year ago', { muted: true, small: true })}</tr>`;
   return `<div style="color:${T.text};font-size:15px;font-weight:600;margin:4px 0 6px">Latest week: ending ${esc(dayNoYear(n.key))}</div><div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">All ${n.shows} Broadway shows that played that week, added together.</div><table width="100%" cellpadding="0" cellspacing="0">${head}${body}${full}</table>`;

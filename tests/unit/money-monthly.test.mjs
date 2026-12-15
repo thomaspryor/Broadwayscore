@@ -116,15 +116,16 @@ test('catch-up window: a backfilled older recoupment does not ride in on firstAd
   assert.equal(L.isRecoupmentNews({ recouped: true, recoupedDate: '2026-08', firstAdded: '2026-09-02' }, w), true); // middle month
 });
 
-test('subject counts every item even when the list is capped at 5', () => {
+test('subject counts every item, and every one is listed (owner, Dec 15: all of them, no top five)', () => {
   const commercial = {}; const shows = [];
   for (let i = 0; i < 7; i++) {
     commercial[`s${i}`] = { recouped: true, recoupedDate: '2026-09', firstAdded: `2026-09-0${i + 1}`, designation: 'Easy Winner' };
     shows.push({ slug: `s${i}`, title: `Show ${i}`, market: 'broadway', status: 'open' });
   }
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) });
-  assert.equal(issue.sections.recoupments.length, 5);
+  assert.equal(issue.sections.recoupments.length, 7);
   assert.match(L.buildSubject(issue), /7 recoupments/);
+  assert.match(renderHtml(issue), /Recouped: 7 shows/);
 });
 
 test('with a baseline, a brand-new production whose source is dated in the window counts as new', () => {

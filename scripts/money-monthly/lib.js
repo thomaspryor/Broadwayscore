@@ -21,7 +21,6 @@ const MAX_UNEXPLAINED_MOVES = 5;
 // A box office week is called a record only when it beats this many comparable prior-year weeks.
 const RECORD_MIN_YEARS = 10;
 const RECORD_WINDOW_DAYS = 7;
-const MAX_ITEMS = 5;
 const SITE = 'https://broadwayscorecard.com';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -557,11 +556,11 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
 
   const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
   const sections = {
-    recoupments: recoupments.slice(0, MAX_ITEMS),
-    closings: closings.slice(0, MAX_ITEMS),
+    recoupments,
+    closings,
     estimates,
-    figures: figures.slice(0, MAX_ITEMS),
-    moves: moves.slice(0, MAX_ITEMS),
+    figures,
+    moves,
   };
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
   return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, atRisk, closingWatch, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };

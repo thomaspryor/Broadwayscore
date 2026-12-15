@@ -46,7 +46,7 @@ if (sameData) {
   try {
     const dc = require('tsx/cjs/api').require('../../src/lib/data-commercial.ts', import.meta.url);
     watch = { atRisk: dc.getShowsAtRisk(), closing: dc.getClosingWatch() };
-  } catch (e) { console.log(`WARN: At Risk / Closing Watch left out: ${e.message}`); }
+  } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}At Risk / Closing Watch left out: ${e.message}`); }
 } else console.log('WARN: --data is not the repo data/; At Risk and Closing Watch left out of this preview');
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
 const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch });
@@ -57,7 +57,7 @@ if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email c
 fs.mkdirSync(outDir, { recursive: true });
 const slug = `money-monthly-${window.monthKey}`;
 fs.writeFileSync(path.join(outDir, `${slug}.html`), html);
-fs.writeFileSync(path.join(outDir, `${slug}.meta.json`), JSON.stringify({ subject, window, quiet: issue.quiet, hasBaseline: issue.hasBaseline, baselineSha: arg('baseline-sha') || null, baselineAsOf: arg('baseline-as-of') || null, boxOffice: !!issue.boxOffice, counts: Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])) }, null, 2));
+fs.writeFileSync(path.join(outDir, `${slug}.meta.json`), JSON.stringify({ subject, window, quiet: issue.quiet, hasBaseline: issue.hasBaseline, baselineSha: arg('baseline-sha') || null, baselineAsOf: arg('baseline-as-of') || null, boxOffice: !!issue.boxOffice, counts: { ...Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])), atRisk: issue.atRisk.length, closingWatch: issue.closingWatch.length }, watchLoaded: !!watch }, null, 2));
 console.log(`subject: ${subject}`);
 console.log(`file: ${path.join(outDir, `${slug}.html`)}`);
 console.log(`counts: ${JSON.stringify(Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])))} boxOffice=${!!issue.boxOffice} baseline=${issue.hasBaseline}`);
