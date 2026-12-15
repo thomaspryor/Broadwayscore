@@ -413,12 +413,12 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
 | `OPENAI_API_KEY` | 40 cross-repo writers (of 63 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
-| `OWNER_EMAIL` | 76 cross-repo writers (of 166 workflows using it) |
+| `OWNER_EMAIL` | 75 cross-repo writers (of 165 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
 | `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 8 workflows using it): `data-health-check.yml` |
 | `REDDIT_CLIENT_ID` | 4 cross-repo writers (of 5 workflows using it) |
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
-| `RESEND_API_KEY` | 79 cross-repo writers (of 171 workflows using it) |
+| `RESEND_API_KEY` | 78 cross-repo writers (of 170 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
 | `REVIEW_TEXTS_TOKEN` | 145 cross-repo writers (of 264 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 83 cross-repo writers (of 112 workflows using it) |

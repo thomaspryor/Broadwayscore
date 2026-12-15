@@ -157,9 +157,8 @@ jobs:
         # Plain success gate, like the commit below: an alert must never fire without its ledger being committed.
         if: inputs.dry_run != true && github.event_name != 'workflow_run'
         env:
+          # Linear only: the alert is an 'auto' worker card, never an owner email (pending-verify-policy.test.mjs).
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         timeout-minutes: 3
         run: node scripts/money-speed-report.js --alert
         # lint-allow-swallow: advisory report; a failure here must not block the pending-queue commit below, and the next daily run reports again
