@@ -1967,5 +1967,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-15T15:09:32.846Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9396-alltime-money-daily",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9396-alltime-money-daily",
+    "description": "land.yml did not land land/bro-9396-alltime-money-daily: the unit-tests-node gate went red at af0929fb9d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49575838386",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9396-alltime-money-daily"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "af0929fb9df9b7dd6601c280fae59fb22133ee73"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49575838386"
+      }
+    ],
+    "queuedAt": "2026-12-15T15:34:55.100Z"
   }
 ]
