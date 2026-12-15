@@ -209,7 +209,7 @@ async function main() {
       picks: [VALID_PICKS[0]],
     });
     assertEqual(status, 400, 'status');
-    assert(data.error?.match(/league not found/i), `expected "league not found" error, got: ${data.error}`);
+    assert(data.error?.match(/league not found|no league has the code/i), `expected a "no such league" error, got: ${data.error}`);
   });
 
   await test('POST /api/fantasy/draft — missing email returns 4xx', async () => {
@@ -255,6 +255,13 @@ async function main() {
     const { status, data } = await get(`/api/fantasy/leaderboard?league=${leagueCode}`);
     assertEqual(status, 200, 'status');
     assert(Array.isArray(data.entries), 'entries is array');
+    // While the draft is open, rosters are hidden (BRO-5723): no entries,
+    // only team names. After the deadline, the entry itself comes back.
+    if (data.meta?.picksHidden) {
+      assertEqual(data.entries.length, 0, 'no rosters while the draft is open');
+      assertEqual((data.teams || []).length, 1, 'should list 1 team (the league player)');
+      return;
+    }
     assertEqual(data.entries.length, 1, 'should have 1 entry (the league player)');
     // computeLeaderboard returns displayName (= team_name or masked email), totalPoints, rank
     const entry = data.entries[0];
