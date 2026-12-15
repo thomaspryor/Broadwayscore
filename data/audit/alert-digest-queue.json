@@ -281,5 +281,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-15T22:56:15.919Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-aggregator-archive-integrity.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-aggregator-archive-integrity.js --check-stale exited 1; prune with: node scripts/audit-aggregator-archive-integrity.js --prune-stale\n- bww-reviews/in-the-heights-off-broadway-2026\n- bww-reviews/jesus-christ-superstar-west-end-2026\n- bww-reviews/kimberly-akimbo-off-west-end-2026\n- bww-reviews/king-lear-off-broadway-2026\n- bww-reviews/macbeth-off-broadway-2026\n- bww-reviews/matilda-the-musical-theatre-row-off-broadway-2026\n- bww-reviews/spring-awakening-off-broadway-2026\n- bww-reviews/stripped-gertrude-or-aspargus-soup-in-august-off-broadway-2027\n- bww-reviews/the-children-off-west-end-2026\n- bww-reviews/the-last-ship-west-end-2026\n- bww-reviews/the-master-builder-off-west-end-2026\n- bww-reviews/the-price-off-west-end-2026\n- bww-reviews/twelfth-night-off-west-end-2026\n- bww-reviews/war-horse-west-end-2026\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-aggregator-archive-integrity.js --prune-stale (or --update-baseline when the scan has no new bad archives)\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-15T23:12:23.813Z"
   }
 ]
