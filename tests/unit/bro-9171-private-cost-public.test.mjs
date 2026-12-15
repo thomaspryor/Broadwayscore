@@ -36,3 +36,10 @@ test('records without a range are unchanged', () => {
   assert.equal(d.toPublicShowCommercial(plain).weeklyRunningCost, 760000);
   assert.equal('weeklyRunningCostRange' in d.toPublicShowCommercial(plain), false);
 });
+
+test('the % recouped cell never says running costs are unreported next to a range', () => {
+  const row = { designation: 'TBD', capitalization: 1500000, modelDataQuality: 'low' };
+  assert.equal(d.getRecoupedCellSummary(row).text, 'Running costs not reported');
+  const withRange = { ...row, weeklyCostRangeText: '$480K–$530K' };
+  assert.notEqual(d.getRecoupedCellSummary(withRange).text, 'Running costs not reported');
+});

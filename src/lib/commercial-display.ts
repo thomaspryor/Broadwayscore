@@ -341,6 +341,8 @@ type CellSignals = RecoupmentSignals &
   Pick<ShowCommercial, 'designation' | 'modelDisplayHold' | 'modelBelowCosts' | 'reportedReturn' | 'analystRecoupAsOf' | 'analystRecoupUrl'> & {
     designationBasis?: ShowCommercial['designationBasis'] | null;
     capitalization?: number | null;
+    /** BRO-9171: a private-source cost range on file means running costs ARE known. */
+    weeklyCostRangeText?: string | null;
   };
 
 /**
@@ -375,7 +377,7 @@ export function getRecoupedCellSummary(row: CellSignals): RecoupedCellSummary {
   // Why there is no estimate: % recouped needs what the show cost to put up,
   // and our model needs what it costs to run.
   if (row.capitalization == null) return { kind: 'reason', text: 'Budget not disclosed' };
-  if (row.modelDataQuality === 'low') return { kind: 'reason', text: 'Running costs not reported' };
+  if (row.modelDataQuality === 'low' && !row.weeklyCostRangeText) return { kind: 'reason', text: 'Running costs not reported' };
   return { kind: 'reason', text: 'Not enough data to estimate' };
 }
 
