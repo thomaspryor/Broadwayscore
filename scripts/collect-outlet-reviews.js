@@ -465,11 +465,12 @@ async function main() {
   const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
 
   // Get SERP API keys from environment
+  // secret-optional: SCRAPINGDOG_API_KEY preflight only; with neither key the run stops here with an error, as before BRO-9399.
   const scrapingBeeKey = require('./lib/sb-switch').scrapingBeeKey(); // BRO-9399: always '' (ScrapingBee permanently off)
   const brightDataKey = process.env.BRIGHTDATA_TOKEN || '';
   if (!scrapingBeeKey && !brightDataKey && !process.env.SCRAPINGDOG_API_KEY) {
     console.error('ERROR: Need BRIGHTDATA_TOKEN or SCRAPINGDOG_API_KEY in environment (ScrapingBee is off)');
-    console.error('Load from .env: eval $(grep -E "^(SCRAPINGBEE|BRIGHTDATA)" .env | sed "s/^/export /")');
+    console.error('Load from .env: eval $(grep -E "^(SCRAPINGDOG|BRIGHTDATA)" .env | sed "s/^/export /")');
     process.exit(1);
   }
 
