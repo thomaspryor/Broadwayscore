@@ -37,7 +37,8 @@ const AUTO_CLOSE_LOOKBACK_MS = 30 * 60_000;
 const AUTO_CLOSE_RE = /\b(?:auto-?clos|closed automatically|board-closer|sweep-(?:resolved|recovered)|acceptance recheck|recheck (?:passed|pass)|alert (?:resolved|cleared)|resolved ledger|close-stuck-verified)/i;
 const ESCALATION_ISSUE = 'BRO-8774';
 const ESCALATION_MARKER = 'Board targets missed two nights in a row';
-const DEFAULT_LEDGER = require('path').join(__dirname, '..', '..', 'data', 'audit', 'board-targets.jsonl');
+// BOARD_TARGETS_LEDGER_PATH lets a unit test point the digest at a fixture instead of the bot ledger (live-data lane).
+const DEFAULT_LEDGER = process.env.BOARD_TARGETS_LEDGER_PATH || require('path').join(__dirname, '..', '..', 'data', 'audit', 'board-targets.jsonl');
 
 /** Ledger rows (oldest first). A missing file is an empty ledger; bad lines are skipped. */
 function readLedger(file = DEFAULT_LEDGER) {
