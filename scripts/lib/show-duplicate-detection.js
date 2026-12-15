@@ -453,6 +453,22 @@ function findTicketIdentityHolder(shows, show, ttId) {
     && titlesAgree(probe, s)) || null;
 }
 
+// A title-only match that would hand `show` a TodayTix listing another row already
+// holds. update-show-status matched TodayTix titles to active rows only, so the
+// Broadway transfer of The Heart (upcoming, listing 48774) fell through to the
+// Off-Broadway row of the same title (listing 46809), which took the Broadway
+// run's end date and stayed "open" after its real Dec 13 closing. A row that
+// already has its own, different listing is never the same production as a
+// listing some other row holds (any status, transfer pairs included). Returns
+// that other row, or null.
+function titleMatchBelongsToOtherRow(shows, show, ttId) {
+  if (!Array.isArray(shows) || !show || ttId == null || String(ttId).trim() === '') return null;
+  const key = `todaytix:${String(ttId).trim()}`;
+  const own = ticketIdentityKeys(show);
+  if (own.size === 0 || own.has(key)) return null;
+  return shows.find((s) => s && s.id && s.id !== show.id && ticketIdentityKeys(s).has(key)) || null;
+}
+
 // URL-shaped twin of findTicketIdentityHolder for writers that discover a ticket
 // URL rather than an id (enrich-fallback-ticket-links.js, BRO-6280): the row that
 // already holds the TodayTix listing the URL points at, or null (non-TodayTix URL,
@@ -513,6 +529,7 @@ module.exports = {
   findSharedTicketIdentityDupes,
   findTicketIdentityHolder,
   findTicketUrlHolder,
+  titleMatchBelongsToOtherRow,
   ticketIdentityKeys,
   isDeclaredTransferPair,
   canonicalVenue,

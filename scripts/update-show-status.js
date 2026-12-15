@@ -30,7 +30,7 @@ const { openingDateSourceHint } = require('./lib/opening-date-sources');
 const { decideAnnouncedPromotion, blockAnnouncedCatchUp, typeForListedShow } = require('./lib/announced-promotion');
 const { decidePrematurePreviews } = require('./lib/premature-previews');
 const showsWriteGuard = require('./lib/shows-write-guard');
-const { findTicketIdentityHolder } = require('./lib/show-duplicate-detection');
+const { findTicketIdentityHolder, titleMatchBelongsToOtherRow } = require('./lib/show-duplicate-detection');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -260,6 +260,11 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
         for (const cat of loc.categories) {
           if (match) break;
           match = catMaps[cat].byTitle[normTtTitle];
+          const owner = match && titleMatchBelongsToOtherRow(data.shows, match, ttShow.id);
+          if (owner) {
+            console.log(`  ⛔ ${match.id}: title matches TodayTix ${ttShow.id}, but that listing is ${owner.id}'s — skipping`);
+            match = null;
+          }
         }
 
         // Check wrongly-closed shows if no active match found
