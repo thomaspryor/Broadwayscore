@@ -11,6 +11,7 @@
  * Usage: node scripts/audit-commercial-data.js
  */
 
+const { costRangeProblem } = require('./lib/cost-range');
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
@@ -511,21 +512,11 @@ function checkFinancialSanity() {
       }
     }
 
-    // weeklyRunningCostRange validation
-    if (data.weeklyRunningCostRange) {
-      const range = data.weeklyRunningCostRange;
-      if (typeof range !== 'object' || range === null) {
-        addIssue('financial-sanity', 'low', key, 'weeklyRunningCostRange is not an object.');
-      } else {
-        if (range.min !== undefined && range.max !== undefined) {
-          if (range.min > range.max) {
-            addIssue('financial-sanity', 'medium', key, `weeklyRunningCostRange min ($${range.min}) > max ($${range.max}).`);
-          }
-          if (weekly && (weekly < range.min || weekly > range.max)) {
-            addIssue('financial-sanity', 'low', key, `weeklyRunningCost ($${weekly}) is outside weeklyRunningCostRange [$${range.min}, $${range.max}].`);
-          }
-        }
-      }
+    // weeklyRunningCostRange: private-source bounds only (BRO-9171, scripts/lib/cost-range.js).
+    if (data.weeklyRunningCostRange != null) {
+      const problem = costRangeProblem(data.weeklyRunningCostRange);
+      if (problem) addIssue('financial-sanity', 'medium', key, `weeklyRunningCostRange: ${problem}.`);
+      if (weekly != null) addIssue('financial-sanity', 'medium', key, 'weeklyRunningCostRange sits next to a weeklyRunningCost figure; a private-source cost keeps only the range.');
     }
 
     // profitMargin validation
