@@ -232,3 +232,11 @@ test('the rebuild venue check consults venueQuestionSettled (wiring pin)', () =>
   const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../../scripts/rebuild-all-reviews.js'), 'utf8');
   assert.match(src, /venueCheck\.isMismatch && !venueQuestionSettled\(data\)/);
 });
+
+test('a venue row kept live has no recheck date (no re-billing old shows); a cv row keeps its 45-day recheck', () => {
+  const d = venueBase();
+  const venueKept = S.planRow(d, { tally: unanimous('review'), venueRow: true, now: NOW });
+  assert.equal(venueKept.stamp.recheckAfter, undefined);
+  const cvKept = S.planRow(d, { tally: unanimous('review'), now: NOW });
+  assert.ok(cvKept.stamp.recheckAfter);
+});

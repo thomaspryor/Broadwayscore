@@ -206,7 +206,9 @@ function findSourceFile(review) {
   for (const f of candidates) {
     try { records.push({ f, d: JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf-8')) }); } catch { /* unreadable: not a match */ }
   }
-  const byCritic = records.filter(r => r.d && r.d.outletId === outletId && r.d.criticName === criticName);
+  const unknown = /^unknown$/i.test(criticName);
+  const byCritic = records.filter(r => r.d && r.d.outletId === outletId
+    && (r.d.criticName === criticName || (unknown && (!r.d.criticName || /^unknown$/i.test(r.d.criticName)))));
   if (byCritic.length === 1) return path.join(showDir, byCritic[0].f);
   // Only when every candidate was readable, so an unreadable second file can't make the wrong one look unique.
   if (records.length === 1 && candidates.length === 1 && /^unknown$/i.test(criticName)) return path.join(showDir, records[0].f);

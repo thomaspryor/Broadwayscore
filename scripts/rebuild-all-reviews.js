@@ -6022,7 +6022,7 @@ const processShowBody = (showId) => {
         if (!data.allowFilmSignal) {
           const filmCheck = isFilmTvReview(introText);
           if (filmCheck.isFilmTv) {
-            flagForHumanReview(data, 'possible-film-tv-fulltext',
+            if (data.wrongProduction !== true) flagForHumanReview(data, 'possible-film-tv-fulltext', // BRO-9400, as tour above
               `Film/TV signals in fullText intro: ${filmCheck.signals.join(', ')}`);
             logExclusion("skippedFilmTvContamination", showId, file, data);
             stats.skippedFilmTvContamination = (stats.skippedFilmTvContamination || 0) + 1;

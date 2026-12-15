@@ -231,13 +231,18 @@ const SAME_NUMBER_TOLERANCE = 0.05;
  * 'conflict' the record has a different value
  * 'new'      the record has no value for the field
  */
-const MONTH_DATE = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/i;
-/** The first "Month D, YYYY" in a fact's text as YYYY-MM-DD, or null. */
+const MONTHS3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_DATE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i;
+const ISO_DATE = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+/** The first date in a fact's text ("June 13, 2027", "Sept. 6th 2026", "2027-06-13") as YYYY-MM-DD, or null. */
 function factDate(text) {
-  const m = String(text || '').match(MONTH_DATE);
+  const s = String(text || '');
+  const iso = s.match(ISO_DATE);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const m = s.match(MONTH_DATE);
   if (!m) return null;
-  const t = Date.parse(`${m[1]} ${m[2]}, ${m[3]} 12:00 UTC`);
-  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+  const mm = String(MONTHS3.indexOf(m[1].toLowerCase()) + 1).padStart(2, '0');
+  return `${m[3]}-${mm}-${String(m[2]).padStart(2, '0')}`;
 }
 
 function diffFact(fact, record, show = null) {
@@ -314,6 +319,7 @@ function buildFetchFailureAlertOpts(message) {
 }
 
 module.exports = {
+  factDate,
   EMAIL_SENDERS,
   WEB_SOURCES,
   FACT_FIELDS,

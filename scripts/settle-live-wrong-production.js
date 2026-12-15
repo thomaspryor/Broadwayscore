@@ -136,7 +136,7 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length,
+      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch,
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
