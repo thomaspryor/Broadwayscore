@@ -120,7 +120,7 @@ jobs:
               echo "INPUT_OFFSET=${DISPATCH_OFFSET}"
               echo "INPUT_SHOW=${DISPATCH_SHOW}"
               echo "INPUT_DOMAINS=${DISPATCH_DOMAINS}"
-              echo "INPUT_OPENED_YEAR=${DISPATCH_OPENED_YEAR}"
+              echo "INPUT_OPENED_YEAR=${DISPATCH_OPENED_YEAR// /}"
               echo "INPUT_RECHECK_DATES=${DISPATCH_RECHECK_DATES}"
               echo "INPUT_FREE_ONLY=${DISPATCH_FREE_ONLY}"
               echo "INPUT_DRY_RUN=${DISPATCH_DRY_RUN}"

@@ -38,7 +38,7 @@ test('the scheduled backfill sweeps undated reviews of recent shows (free only)'
 test('undated mode marks unreachable files so the sweep moves on', () => {
   assert.match(src, /\(recheckDates \|\| freeOnly\)\) markAttempted\(filePath, freeOnly \? 'no-free-source'/);
   // a free-only failure must not set the marker that paid runs honour
-  assert.match(src, /reason === 'no-free-source'[\s\S]*?dateBackfillFreeAttempted[\s\S]*?return;/);
+  assert.match(src, /if \(freeOnly\) \{[\s\S]*?dateBackfillFreeAttempted[\s\S]*?return;/);
   assert.doesNotMatch(src, /recheckDates && !dryRun\) markAttempted/);
 });
 

@@ -131,8 +131,8 @@ function markAttempted(filePath, reason) {
       safeWriteReview(filePath, data);
       return;
     }
-    if (reason === 'no-free-source') {
-      // BRO-9312: a free-only failure says nothing about the paid scrapers, so it must not bury the file for
+    if (freeOnly) {
+      // BRO-9312: any free-only failure says nothing about the paid scrapers, so it must not bury the file for
       // them. Own marker; only free-only runs honour it, and only for 30 days (an Archive snapshot may appear).
       data.dateBackfillFreeAttempted = new Date().toISOString();
       safeWriteReview(filePath, data);
@@ -426,7 +426,8 @@ async function main() {
           delete data.pageDateCandidateSource;
           data.publishDate = date;
           data.dateSource = dateSource;
-          delete data.dateBackfillAttempted; // clear failed marker on success
+          delete data.dateBackfillAttempted;
+          delete data.dateBackfillFreeAttempted; // clear failed marker on success
           delete data.dateRecheckAttempted;
           // A live-page date is trusted; an archived copy keeps the file marked (BRO-5674).
           // Marked attempted too, so the next sweep does not refetch the same snapshot (--retry-failed does).
