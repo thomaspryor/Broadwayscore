@@ -93,3 +93,24 @@ test('malformed cron fields are rejected, not read as odd sets', () => {
   const r = classifyTask({ id: 'u', name: 'u', enabled: true, cron_expression: '61 * * * *', last_fired_at: ago(1) }, NOW);
   assert.deepEqual(codes(r), ['UNPARSEABLE_CRON']);
 });
+
+test('named days and months parse; single-fire cron has a gap; never-fired needs created_at', () => {
+  assert.equal(maxCronGapMs('0 9 * * MON-FRI'), 72 * 3600e3);
+  assert.notEqual(maxCronGapMs('0 0 1 JAN *'), null);
+  assert.notEqual(maxCronGapMs('0 0 29 2 *'), null);
+  const t = { id: 'n', name: 'n', enabled: true, cron_expression: '0 9 * * *' };
+  assert.deepEqual(codes(classifyTask(t, NOW)), ['NEVER_FIRED_UNKNOWN_AGE']);
+  assert.deepEqual(codes(classifyTask({ ...t, created_at: ago(100) }, NOW)), ['STALE_RECURRING']);
+  assert.equal(classifyTask({ ...t, created_at: ago(5) }, NOW).verdict, 'ok');
+});
+
+test('CLI: bad or empty input exits 2, never 0 or a health verdict', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const run = (input) => spawnSync('node', [new URL('../scheduled-task-health.js', import.meta.url).pathname], { input, encoding: 'utf8' });
+  assert.equal(run('').status, 2);
+  assert.equal(run('{}').status, 2);
+  assert.equal(run('{"data":null}').status, 2);
+  assert.equal(run('{"triggers":[{"id":"a","enabled":true}],"archived":"abc"}').status, 2);
+  assert.equal(run('[{"id":"a","name":"x","enabled":true}]').status, 0);
+  assert.equal(run('{"data":[{"id":"a","name":"x","enabled":true,"persistent_session_id":"s"}],"archived":["s"]}').status, 1);
+});

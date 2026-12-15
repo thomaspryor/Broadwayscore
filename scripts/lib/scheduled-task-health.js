@@ -21,8 +21,17 @@ const SCAN_DAYS = 400; // enough for a monthly/yearly-ish cron to show two fires
 
 const FIELD_RANGES = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]];
 
-function parseField(spec, [lo, hi], isDow) {
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+function parseField(spec, [lo, hi], isDow, names) {
   const out = new Set();
+  if (names) {
+    spec = spec.toUpperCase().replace(/[A-Z]{3}/g, (n) => {
+      const i = names.indexOf(n);
+      return i < 0 ? 'x' : String(names === MONTHS ? i + 1 : i);
+    });
+  }
   for (const part of spec.split(',')) {
     const [rangePart, stepPart] = part.split('/');
     const step = stepPart ? parseInt(stepPart, 10) : 1;
@@ -45,9 +54,9 @@ function parseCron(expr) {
   const body = expr.replace(/^CRON_TZ=\S+\s+/, '').trim();
   const f = body.split(/\s+/);
   if (f.length !== 5) return null;
-  const sets = f.map((s, i) => parseField(s, FIELD_RANGES[i], i === 4));
+  const sets = f.map((s, i) => parseField(s, FIELD_RANGES[i], i === 4, i === 3 ? MONTHS : i === 4 ? DAYS : null));
   if (sets.some((s) => !s)) return null;
-  return { sets, domStar: f[2] === '*', dowStar: f[4] === '*' };
+  return { sets, domStar: f[2].startsWith('*'), dowStar: f[4].startsWith('*') };
 }
 
 function matches(c, d) {
@@ -79,6 +88,7 @@ function maxCronGapMs(expr, fromMs = Date.UTC(2026, 0, 1)) {
       prev = t;
     }
   }
+  if (maxGap === null) return SCAN_DAYS * 24 * HOUR; // fires at most once in the window (yearly, Feb 29): treat as the window
   return maxGap;
 }
 
@@ -120,7 +130,9 @@ function classifyTask(task, nowMs, opts = {}) {
       findings.push({ code: 'UNPARSEABLE_CRON', detail: `cannot read cron "${task.cron_expression}"` });
     } else if (last !== null && nowMs - last > STALE_FACTOR * gap) {
       findings.push({ code: 'STALE_RECURRING', detail: `last fired ${Math.round((nowMs - last) / HOUR)}h ago, interval up to ${Math.round(gap / HOUR)}h` });
-    } else if (last === null && task.created_at && nowMs - Date.parse(task.created_at) > STALE_FACTOR * gap) {
+    } else if (last === null && !Number.isFinite(Date.parse(task.created_at))) {
+      findings.push({ code: 'NEVER_FIRED_UNKNOWN_AGE', detail: 'never fired and created_at missing, cannot tell if it is overdue' });
+    } else if (last === null && nowMs - Date.parse(task.created_at) > STALE_FACTOR * gap) {
       findings.push({ code: 'STALE_RECURRING', detail: `never fired, created ${task.created_at}, interval up to ${Math.round(gap / HOUR)}h` });
     }
   }
