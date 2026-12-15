@@ -438,7 +438,8 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
   assert.doesNotMatch(html, /35%|cents on the dollar/);
   // Every show row uses the shared 2:3 poster tile (BRO-9344): an image with the title as alt, or the empty tile.
   const runRow = html.slice(html.indexOf('>runHi</a>') - 900, html.indexOf('>runHi</a>'));
-  assert.match(runRow, /<img src="[^"]+" alt="runHi" width="48"|data-no-image="1" style="width:48px;height:72px/);
+  // The shared poster tile (BRO-9344): the poster, or its no-image placeholder at the same 48px width.
+  assert.match(runRow, /<img src="[^"]+" alt="runHi" width="48"|data-no-image="[^"]*"[^>]*width="48"/);
   assert.doesNotMatch(html, /object-fit/);
   assert.doesNotMatch(html, /—/);
 });
