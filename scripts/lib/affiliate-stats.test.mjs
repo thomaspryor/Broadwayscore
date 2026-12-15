@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const { buildWindow, pacificMidnight, clampDays } = require('./affiliate-stats.js');
@@ -160,4 +164,72 @@ test('summarizeImpact splits conversions by SubId3 app marker', async () => {
   assert.equal(s.bySource.app.count + s.bySource.web.count, s.conversions);
   assert.equal(impactActionSource({ subId3: 'ios-app' }), 'app');
   assert.equal(impactActionSource({}), 'web');
+});
+
+// BRO-9395: the weekly report runs in CI but used the 8s Vercel-route timeout,
+// so on 2026-12-15 Impact's slow 35-day daily report timed out twice and the
+// owner's email said PARTIAL DATA (the 2026-12-08 funnel blanked the same way
+// via PostHog). timeoutMs must reach every provider call, baseline included.
+async function runWithSlowBaseline({ timeoutMs, delayMs }) {
+  const saved = { fetch: globalThis.fetch, env: { ...process.env } };
+  process.env.IMPACT_ACCOUNT_SID = 'sid';
+  process.env.IMPACT_AUTH_TOKEN = 'tok';
+  for (const k of ['POSTHOG_PERSONAL_API_KEY', 'POSTHOG_PROJECT_ID', 'PARTNERIZE_APP_KEY', 'PARTNERIZE_API_KEY', 'PARTNERIZE_PUBLISHER_ID', 'PARTNERIZE_USER_API_KEY']) delete process.env[k];
+  globalThis.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    const json = (body) => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });
+    if (/Reports\//.test(u)) {
+      await new Promise((resolve, reject) => {
+        const t = setTimeout(resolve, delayMs);
+        opts.signal?.addEventListener('abort', () => { clearTimeout(t); reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })); });
+      });
+      return json({ Records: [{ date_display: 'Nov 10, 2026', Clicks: '10', Actions: '1', Action_Cost: '5', Sale_zzzAmount: '50' }] });
+    }
+    if (/Actions\.json/.test(u)) return json({ Actions: [] });
+    throw new Error(`unexpected fetch ${u}`);
+  };
+  try {
+    const { getAffiliateStats } = require('./affiliate-stats.js');
+    return await getAffiliateStats({
+      days: 7, includeWoW: true, completeDays: true, now: new Date('2026-11-23T15:00:00Z'),
+      retry: true, sleep: async () => {}, timeoutMs,
+    });
+  } finally {
+    globalThis.fetch = saved.fetch;
+    process.env = saved.env;
+  }
+}
+
+test('a baseline answering inside the caller timeout keeps the report complete', async () => {
+  const stats = await runWithSlowBaseline({ timeoutMs: 400, delayMs: 60 });
+  assert.notEqual(stats.context.partial, true, 'a response inside the caller timeout must not mark the report partial');
+  assert.ok(stats.context.baseline);
+});
+
+test('timeoutMs reaches the baseline fetch: slower than the caller timeout marks the report partial', async () => {
+  const stats = await runWithSlowBaseline({ timeoutMs: 20, delayMs: 200 });
+  assert.equal(stats.context.partial, true);
+});
+
+test('every CI caller of getAffiliateStats passes CI_FETCH_TIMEOUT_MS, not the 8s Vercel cap', () => {
+  const { CI_FETCH_TIMEOUT_MS } = require('./affiliate-stats.js');
+  assert.ok(CI_FETCH_TIMEOUT_MS > 8000);
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const callers = ['scripts/affiliate-report.js', 'scripts/accrue-revenue.js', 'scripts/lib/weekly-extras-gather.js'];
+  for (const rel of callers) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    // Every real call site (not comments, not the require/destructure line)
+    // must name CI_FETCH_TIMEOUT_MS on the same line.
+    const calls = src.split('\n').filter((l) => /getAffiliateStats\s*\(/.test(l) && !/^\s*(\/\/|\*)/.test(l));
+    assert.ok(calls.length > 0, `${rel}: no getAffiliateStats call found`);
+    for (const c of calls) assert.match(c, /timeoutMs:\s*[\w.()'/-]*CI_FETCH_TIMEOUT_MS\b/, `${rel}: ${c.trim()} uses the 8s route timeout in a CI job`);
+  }
+  // Any new scripts/ caller must be added to the list above.
+  const found = execSync("git grep -l 'getAffiliateStats(' -- scripts ':!*.test.*' ':!scripts/lib/affiliate-stats.js'", { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
+  assert.deepEqual(found, [...callers].sort());
+});
+
+test('the admin route keeps the 8s default (Vercel 10s cap)', () => {
+  const src = fs.readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), 'scripts/lib/affiliate-stats.js'), 'utf8');
+  assert.match(src, /const PROVIDER_TIMEOUT_MS = 8000;/);
 });
