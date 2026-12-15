@@ -1,30 +1,30 @@
 {
   "system": "main",
-  "status": "error",
-  "lastChecked": "2026-12-15T19:54:06.266Z",
+  "status": "pass",
+  "lastChecked": "2026-12-15T21:44:29.049Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Main: red streak",
-      "status": "error",
-      "message": "main's Test Suite has had no confirmed-green run in 3.2h (16 failing runs) — first red commit 55c81bcc6, job \"E2E Tests, Test Summary\". Nobody has looked; every session keeps pushing onto a red trunk."
+      "status": "pass",
+      "message": "Last run green"
     },
     {
       "name": "Main: green rate",
       "status": "pass",
-      "message": "rate 86.1% (green 446 / red 72, 519 runs, 1 cancelled, 13 hung (cancelled >= 10 min, counted red)), 7d trend from 87.6%, day 32 of 14 at ≥80% → PASS"
+      "message": "rate 86.1% (green 453 / red 73, 527 runs, 1 cancelled, 13 hung (cancelled >= 10 min, counted red)), 7d trend from 87.6%, day 32 of 14 at ≥80% → PASS"
     },
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 15 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 18 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
       "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: Unit Tests p90 13 of 30 min (42%, n=11))"
+      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 30 of 55 min (55%, n=18))"
     }
   ]
 }

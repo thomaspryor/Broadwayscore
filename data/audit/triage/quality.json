@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-15T19:54:06.264Z",
+  "lastChecked": "2026-12-15T21:44:29.046Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,12 +19,12 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.7% scored (56983/57738)"
+      "message": "98.7% scored (56990/57741)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (14h ago)"
+      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (15h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 545 unregistered host(s)"
+      "message": "No probable domain moves in 543 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,17 +49,17 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "warn",
-      "message": "8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 572 off-Broadway too, and 145 closed shows mapped but scoreless"
+      "message": "8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 571 off-Broadway too, and 145 closed shows mapped but scoreless"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1968 outlet(s), 89979 review(s)"
+      "message": "No broken-extractor signature in 1968 outlet(s), 89984 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1968 outlet(s), 89979 review(s)"
+      "message": "No broken-extractor signature in 1968 outlet(s), 89984 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -79,7 +79,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 30 dormant 1y+, 13 selective-coverage, 13h ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 30 dormant 1y+, 13 selective-coverage, 15h ago)"
     },
     {
       "name": "Quality: outlet feed staleness",

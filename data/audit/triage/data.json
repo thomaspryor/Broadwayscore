@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-15T19:54:06.264Z",
+  "lastChecked": "2026-12-15T21:44:29.045Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -74,7 +74,7 @@
     {
       "name": "Data: uncollected live review strands",
       "status": "warn",
-      "message": "1 discovered review URL(s) across 1 live show(s) were never fetched. First: chicago-1996 (1 stranded)"
+      "message": "16 discovered review URL(s) across 13 live show(s) were never fetched. First: cinderella-west-end-2026 (2 stranded)"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -94,17 +94,17 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 29 review(s) with no usable text, 0 rejected although verified as a review, 8 never scored; 23 with a blocked URL (0 published on the site), across 881 current shows"
+      "message": "Unexplained: 29 review(s) with no usable text, 0 rejected although verified as a review, 5 never scored; 23 with a blocked URL (0 published on the site), across 881 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (54810 checked)"
+      "message": "No published review score contradicts the critic's rating (54817 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "5 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
+      "message": "4 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
