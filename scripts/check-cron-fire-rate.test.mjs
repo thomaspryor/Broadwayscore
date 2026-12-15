@@ -24,13 +24,16 @@ function verdictFor(wf, actual) {
   return { b, v: fireRateVerdict({ workflow: wf, expected: b.expected, actual, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }) };
 }
 
-test('send-welcome-emails: 44 throttled runs in 14 days (the BRO-8514 measurement) is not a shortfall', () => {
+// BRO-9316: send-welcome-emails opted into cron-redispatch at a 1h band (the getting-started series is due at set
+// times), so it is judged on runs of any event against one per hour, at half that.
+test('send-welcome-emails: judged on its 1h redispatch band once opted in (BRO-9316)', () => {
   assert.ok(entry('send-welcome-emails.yml'), 'still listed in CRITICAL_CRONS');
-  const { b, v } = verdictFor('send-welcome-emails.yml', 44);
   assert.equal(realCronExpected('send-welcome-emails.yml'), 1344);
-  assert.equal(b.expected, Math.floor((DAYS * 24) / 13));
-  assert.equal(b.anyEvent, false, 'not opted into redispatch: scheduled runs only');
+  const { b, v } = verdictFor('send-welcome-emails.yml', 226); // social-autopost's measured pace at the same band
+  assert.equal(b.expected, DAYS * 24);
+  assert.equal(b.anyEvent, true, 'redispatched runs count');
   assert.equal(v.shortfall, false);
+  assert.equal(verdictFor('send-welcome-emails.yml', 100).v.shortfall, true, 'a stalled redispatch sweep still alerts');
 });
 
 test('send-welcome-emails: a dead or near-dead schedule still alerts', () => {
