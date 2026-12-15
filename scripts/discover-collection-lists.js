@@ -28,6 +28,7 @@ const path = require('path');
 const https = require('https');
 const { normalizeTitle } = require('./lib/collection-tally');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { rematchEntries, findEntryArt, geminiVerify } = require('./lib/collection-entry-art');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 // Stop starting new pages/LLM reads before the 25-min job timeout. One page
 // worst case is a fetchPage() chain (~2.5 min) plus one LLM read (~1 min), so
@@ -44,6 +45,10 @@ const STATE_PATH = path.join(ROOT, 'data', 'audit', 'collection-discovery-state.
 const MAX_NEW_LISTS_PER_RUN = 12;
 const MAX_PAGES_PER_RUN = 12;
 const MAX_PAGE_CHARS = 60000;
+// Entries with no show page get Playbill poster art (BRO-9357): a few per run, and a
+// failed title is tried again only after a week, so search spend stays small.
+const MAX_ART_PER_RUN = 8;
+const ART_RETRY_DAYS = 7;
 
 // ── pure helpers (tested in discover-collection-lists.test.mjs) ──────────────
 
@@ -306,6 +311,12 @@ async function askLlm(prompt) {
   return finalResponseText(JSON.parse(body).content);
 }
 
+/** Is this page about a New York run of the show in that year? Used before trusting a non-Playbill page's art. */
+async function isNycRunPage(text, title, year) {
+  const answer = await askLlm(`Below is the text of a web page. Is this page about a production of "${title}" performed in New York City (any borough) during ${year}? A page about a run in another city, or a page listing many shows, is NO. Answer with one word: YES or NO.\n\n---\n${text}`);
+  return /^\s*yes\b/i.test(String(answer || ''));
+}
+
 function textHash(text) {
   return crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
 }
@@ -413,6 +424,26 @@ function isListCandidate(url, text, year) {
   return /\bbest\b|top[ -]?10|top ten/.test(hay);
 }
 
+/**
+ * Unmatched entries that still need art, one per title, skipping titles tried
+ * within retryDays. tried maps normalized title -> YYYY-MM-DD of the last miss.
+ */
+function artDue(lists, tried, today, retryDays) {
+  const seen = new Set();
+  const out = [];
+  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - retryDays * 86400000).toISOString().slice(0, 10);
+  for (const l of lists || []) {
+    for (const e of l.entries || []) {
+      const k = normalizeTitle(e.title);
+      if (e.showId || e.image || !k || seen.has(k)) continue;
+      seen.add(k);
+      if (tried[k] && tried[k] > cutoff) continue;
+      out.push(e);
+    }
+  }
+  return out;
+}
+
 function loadShows() {
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   return Array.isArray(raw) ? raw : raw.shows;
@@ -422,7 +453,7 @@ async function main() {
   const budget = createRunBudget(RUN_BUDGET_MIN);
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) {
-    console.log('Usage: node scripts/discover-collection-lists.js [--dry-run] [--no-search] [--collection=<slug>]\nFinds new year-end lists for active collections and adds them to data/collections.json.');
+    console.log('Usage: node scripts/discover-collection-lists.js [--dry-run] [--no-search] [--no-art] [--collection=<slug>]\nFinds new year-end lists for active collections and adds them to data/collections.json.');
     return;
   }
   const arg = n => (argv.find(a => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=') || null;
@@ -434,6 +465,8 @@ async function main() {
   let shows = null; // loaded only when there is something to merge
   let totalAdded = 0;
   let changed = false;
+  let entriesChanged = false;
+  let artTries = 0;
   const failures = [];
   const roundupFailures = [];
   let attempted = 0;
@@ -515,12 +548,47 @@ async function main() {
       const matched = l.entries.filter(e => e.showId).length;
       console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
     }
+    // Every run, not only when a list is added: a show added to the site later
+    // links its entries, and rows still unmatched get poster art.
+    const linked = rematchEntries(merged.lists, matchShowId, shows, merged.year);
+    if (linked) { console.log(`[${slug}] linked ${linked} entr${linked === 1 ? 'y' : 'ies'} to show pages`); entriesChanged = true; }
+    if (!argv.includes('--no-art') && !arg('page-file')) {
+      const artKey = `${slug}:art`;
+      const tried = { ...(state[artKey] || {}) };
+      const due = artDue(merged.lists, tried, today, ART_RETRY_DAYS).slice(0, Math.max(0, MAX_ART_PER_RUN - artTries));
+      for (const e of due) {
+        if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) break;
+        artTries++;
+        try {
+          const { serpQuery } = require('./lib/url-discovery');
+          const { fetchPage } = require('./lib/scraper');
+          // A dry run does the real lookup but saves into a scratch folder and changes nothing.
+          const root = dryRun ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'collection-art-')) : ROOT;
+          const got = await findEntryArt({ title: e.title, year: merged.year, slug, root, serpQuery, fetchPage, verify: geminiVerify, checkPage: isNycRunPage });
+          if (dryRun) { console.log(`[${slug}] [dry-run] art for ${e.title}: ${got.image ? `found at ${got.imageSource}` : got.reason}`); continue; }
+          if (got.image) {
+            for (const l of merged.lists) for (const x of l.entries || []) if (!x.showId && !x.image && normalizeTitle(x.title) === normalizeTitle(e.title)) { x.image = got.image; x.imageSource = got.imageSource; }
+            delete tried[normalizeTitle(e.title)];
+            entriesChanged = true;
+            console.log(`[${slug}] art for ${e.title}: ${got.image}`);
+          } else {
+            tried[normalizeTitle(e.title)] = today;
+            console.log(`[${slug}] no art for ${e.title}: ${got.reason}`);
+          }
+        } catch (err) {
+          tried[normalizeTitle(e.title)] = today;
+          console.warn(`[${slug}] art for ${e.title} failed: ${err.message}`);
+        }
+        changed = true;
+      }
+      state[artKey] = tried;
+    }
     data.collections[slug] = merged;
     state[slug] = checked;
     totalAdded += added.length;
   }
 
-  if (totalAdded && !dryRun) {
+  if ((totalAdded || entriesChanged) && !dryRun) {
     data._meta.lastUpdated = today;
     fs.writeFileSync(COLLECTIONS_PATH, `${JSON.stringify(data, null, 2)}\n`);
   }
@@ -535,4 +603,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

@@ -36,8 +36,8 @@ function entryKey(entry) {
 }
 
 /**
- * @param {Array<{id:string, outlet:string, ranked?:boolean, entries:Array<{title:string, showId?:string|null}>}>} lists
- * @returns {{ rows: Array<{key:string, title:string, showId:string|null, count:number, points:number, listIds:string[], ranks:Object<string,number|null>, outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
+ * @param {Array<{id:string, outlet:string, ranked?:boolean, entries:Array<{title:string, showId?:string|null, image?:string}>}>} lists
+ * @returns {{ rows: Array<{key:string, title:string, showId:string|null, image:string|null, count:number, points:number, listIds:string[], ranks:Object<string,number|null>, outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
  */
 function tallyCollection(lists) {
   // An unmatched entry whose title another list matched to a show joins that
@@ -58,9 +58,11 @@ function tallyCollection(lists) {
       seenInList.add(key);
       let row = byKey.get(key);
       if (!row) {
-        row = { key, title: entry.title, showId: entry.showId || null, count: 0, points: 0, listIds: [], ranks: {}, outlets: [], bestRank: null };
+        row = { key, title: entry.title, showId: entry.showId || null, image: null, count: 0, points: 0, listIds: [], ranks: {}, outlets: [], bestRank: null };
         byKey.set(key, row);
       }
+      // Art saved for an entry with no show page (BRO-9357); the first list that has it wins.
+      if (!row.image && !row.showId && typeof raw.image === 'string' && raw.image.startsWith('/images/collections/')) row.image = raw.image;
       row.count += 1;
       row.listIds.push(list.id);
       if (!row.outlets.includes(list.outlet)) row.outlets.push(list.outlet);
