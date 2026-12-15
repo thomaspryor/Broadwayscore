@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([])); // tests pass their own shows; never the live data/shows.json
 const poller = require('./outlet-listing-poller.js');
 const { findMatchingShows } = require('./lib/outlet-listing-helpers');
 
