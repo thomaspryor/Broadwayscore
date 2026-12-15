@@ -33,6 +33,7 @@ function parseField(spec, [lo, hi], isDow) {
     else if (rangePart.includes('-')) { [a, b] = rangePart.split('-').map((n) => parseInt(n, 10)); }
     else { a = parseInt(rangePart, 10); b = stepPart ? hi : a; }
     if (!Number.isInteger(a) || !Number.isInteger(b)) return null;
+    if (a < lo || b > (isDow ? 7 : hi) || a > b) return null;
     for (let v = a; v <= b; v += step) out.add(isDow && v === 7 ? 0 : v);
   }
   return out;

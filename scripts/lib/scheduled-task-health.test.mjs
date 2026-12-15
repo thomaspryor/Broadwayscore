@@ -85,3 +85,11 @@ test('live list_triggers shape: ROUTINE_RUN_STATUS_* enums, empty cron on one-sh
   assert.deepEqual(codes(res[1]), ['FAILED']);
   assert.deepEqual(codes(res[3]), ['ONE_SHOT_MISSED']);
 });
+
+test('malformed cron fields are rejected, not read as odd sets', () => {
+  for (const bad of ['61 * * * *', '5-1 * * * *', '* 24 * * *', '* * 0 * *', '* * * 13 *', '*/0 * * * *'])
+    assert.equal(maxCronGapMs(bad), null, bad);
+  assert.equal(maxCronGapMs('0 9 * * 7'), 7 * 24 * 3600e3);
+  const r = classifyTask({ id: 'u', name: 'u', enabled: true, cron_expression: '61 * * * *', last_fired_at: ago(1) }, NOW);
+  assert.deepEqual(codes(r), ['UNPARSEABLE_CRON']);
+});
