@@ -308,7 +308,7 @@ function tbDatedPageHeldByOtherShow({ reviewTextsDir, folder, url, fs: fsImpl } 
   return null;
 }
 
-/** True when `next` is the same Talkin' Broadway dated page as `current` with a different a/b/c suffix. */
+/** True when `next` is the same Talkin' Broadway dated page as `current` with a different letter suffix (a, b, c, d...). */
 function isTbSameDaySuffixRepair(current, next) {
   const a = tbDatedPage(current);
   const b = tbDatedPage(next);
