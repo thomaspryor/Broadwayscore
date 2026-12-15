@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T15:16:34.692Z",
+  "generatedAt": "2026-12-15T16:06:42.736Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2263,28 +2263,28 @@
       "status": "open",
       "slug": "a-midsummer-nights-dream-harman-regional-2026",
       "thumbnail": "/images/shows/a-midsummer-nights-dream-harman-regional-2026/thumbnail.webp",
-      "siteScore": 90.85,
-      "liveScore": 91,
-      "scoreDrift": 0.15000000000000568,
+      "siteScore": 87.69,
+      "liveScore": 88,
+      "scoreDrift": 0.3100000000000023,
       "belowThreshold": true,
-      "reviewsNeeded": 2,
+      "reviewsNeeded": 1,
       "siteFileExists": true,
-      "total": 3,
+      "total": 4,
       "t1": 0,
       "t2": 1,
-      "t3": 2,
-      "positive": 3,
+      "t3": 3,
+      "positive": 4,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "3/12 total",
+          "4/12 total",
           "T1:0/3",
           "T2:1/3",
-          "hi-conf:2/8"
+          "hi-conf:3/8"
         ],
-        "highConfidence": 2,
+        "highConfidence": 3,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -2681,6 +2681,18 @@
           "t2": 1,
           "t3": 2,
           "p": 3,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-15T16:06:42.736Z",
+          "rc": 4,
+          "s": 87.69,
+          "t1": 0,
+          "t2": 1,
+          "t3": 3,
+          "p": 4,
           "m": 0,
           "n": 0,
           "bc": "waiting"
