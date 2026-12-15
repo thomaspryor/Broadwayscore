@@ -21,12 +21,12 @@ test('unquoted apostrophe in an img attribute does not swallow later paragraphs'
   assert.ok(out.includes('Para two here.') && out.includes("Para three isn't bad."), out);
 });
 
-test('many unclosed img tags with stray quotes stay fast (no quadratic rescans)', () => {
-  const html = ("<img src='x " + 'text '.repeat(10)).repeat(5000);
-  const t = Date.now();
-  stripHtml(html);
-  stripHtmlKeepParagraphs(html);
-  assert.ok(Date.now() - t < 3000, `took ${Date.now() - t}ms`);
+test('img matcher caps quoted values and attributes, so unclosed tags cannot rescan the page (deterministic guard)', () => {
+  const { IMG_TAG_RE } = require('./article-extractor.js');
+  const re = new RegExp(IMG_TAG_RE.source, 'i');
+  assert.ok(re.test(`<img a="${'x'.repeat(2500)}">`), 'a 2500-char value still matches');
+  assert.ok(!re.test(`<img a="${'x'.repeat(3500)}">`), 'a value past the cap must not match (this cap is what bounds the scan)');
+  assert.ok(!re.test(`<img ${Array.from({ length: 70 }, (_, k) => `a${k}=1`).join(' ')}>`), 'past 60 attributes must not match');
 });
 
 test('an <img> string inside a script block is removed with the script, in both strippers', () => {
