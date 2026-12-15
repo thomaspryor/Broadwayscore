@@ -85,3 +85,25 @@ test('SFO and ENO shows get house-aware labels (BRO-6782)', async () => {
   assert.equal(m.getOperaDurationSuffix(eno), 'at English National Opera');
   assert.equal(m.getOperaDurationSuffix({ type: 'musical', venue: 'London Coliseum' }), null);
 });
+
+// BRO-9256: an opera at a non-Met NYC house (Prototype at BAM / John Jay, Under the Radar at Skirball)
+// was titled "Reviews at the Met". Only the Met (or an unknown venue) gets the Met wording.
+test('non-Met opera houses are named as themselves, never "at the Met"', async () => {
+  const m = await import('../../src/lib/show-market');
+  const cases: Array<[string, string, string]> = [
+    ['BAM Harvey Theater', 'at BAM Harvey Theater', 'BAM Harvey Theater'],
+    ['Gerald W. Lynch Theater', 'at Gerald W. Lynch Theater', 'Gerald W. Lynch Theater'],
+    ['LA Opera, Los Angeles, CA', 'at LA Opera', 'LA Opera'],
+    ['HERE Arts Center', 'at HERE Arts Center', 'HERE Arts Center'],
+  ];
+  for (const [venue, suffix, label] of cases) {
+    const show = { type: 'opera', category: 'off-broadway', venue };
+    assert.equal(m.getOperaDurationSuffix(show), suffix, venue);
+    assert.equal(m.getOperaHouseSuffix(show), suffix, venue);
+    assert.equal(m.getOperaMarketLabel(show), label, venue);
+  }
+  const met = { type: 'opera', category: 'off-broadway', venue: 'Metropolitan Opera House' };
+  assert.equal(m.getOperaHouseSuffix(met), 'at the Met');
+  assert.equal(m.getOperaMarketLabel(met), 'Met Opera');
+  assert.equal(m.getOperaHouseSuffix({}), 'at the Met');
+});

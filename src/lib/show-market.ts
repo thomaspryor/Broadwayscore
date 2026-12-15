@@ -51,12 +51,27 @@ export function isEnglishNationalOperaVenue(venue: string | null | undefined): b
   return !!venue && /london coliseum|english national opera/i.test(venue);
 }
 
+/**
+ * True when an opera's venue is the Met, or unknown (the opera hub's default house).
+ * BRO-9256: any other house (BAM, NYU Skirball, John Jay, a touring stop) is named
+ * as itself; it used to fall through to "at the Met".
+ */
+export function isMetOperaVenue(venue: string | null | undefined): boolean {
+  return !venue || !venue.trim() || /metropolitan opera|\bthe met\b/i.test(venue);
+}
+
+/** The house name for a non-Met, non-tracked-house opera venue: "LA Opera, Los Angeles, CA" -> "LA Opera". */
+function otherOperaHouseName(venue: string): string {
+  return venue.split(',')[0].trim();
+}
+
 /** House-aware market label for an opera show ("Met Opera", "Royal Opera House", ...). */
 export function getOperaMarketLabel(show: { venue?: string } | null | undefined): string {
   const v = show?.venue;
   if (isRoyalOperaVenue(v)) return ROH_MARKET_LABEL;
   if (isSanFranciscoOperaVenue(v)) return SFO_MARKET_LABEL;
   if (isEnglishNationalOperaVenue(v)) return ENO_MARKET_LABEL;
+  if (!isMetOperaVenue(v)) return otherOperaHouseName(v as string);
   return OPERA_MARKET_LABEL;
 }
 
@@ -132,5 +147,6 @@ export function getOperaHouseSuffix(show: { venue?: string } | null | undefined)
   if (isRoyalOperaVenue(v)) return ROH_DURATION_SUFFIX;
   if (isSanFranciscoOperaVenue(v)) return SFO_DURATION_SUFFIX;
   if (isEnglishNationalOperaVenue(v)) return ENO_DURATION_SUFFIX;
+  if (!isMetOperaVenue(v)) return `at ${otherOperaHouseName(v as string)}`;
   return OPERA_DURATION_SUFFIX;
 }
