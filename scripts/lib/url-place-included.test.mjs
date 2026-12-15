@@ -158,3 +158,44 @@ test('BRO-9323: reverify --url-place hold path calls the stamp decision and chec
   assert.match(hold, /buildUrlPlaceHeld\(/);
   assert.match(hold, /w\.wrote === false/);
 });
+
+// BRO-9323 root cause: new ingests sat "unjudged" until the weekly drain while the audit alerted daily.
+test('BRO-9323: a fresh ingest is pending (queued, not alerted) for 48h; no stamp means no grace; short text needs a look', () => {
+  const { pending, URL_PLACE_GRACE_MS, ingestedAtMs } = require('./url-place-included.js');
+  const now = Date.parse('2026-12-15T02:15:00Z');
+  const fresh = { ...base, firstSeenAt: '2026-12-14T14:44:03Z' };
+  assert.equal(classifyUrlPlaceFile(fresh, SHOW, now).state, 'pending');
+  assert.equal(classifyUrlPlaceFile(fresh, SHOW, now + URL_PLACE_GRACE_MS).state, 'unjudged', 'past the window it alerts');
+  assert.equal(classifyUrlPlaceFile({ ...base, addedAt: '2026-12-01T00:00:00Z', textFetchedAt: '2026-12-14T20:00:00Z' }, SHOW, now).state, 'pending', 'newest stamp wins');
+  assert.equal(ingestedAtMs({ addedAt: 'garbage' }), null);
+  assert.equal(classifyUrlPlaceFile(base, SHOW, now).state, 'unjudged', 'no stamp, no grace');
+  assert.equal(classifyUrlPlaceFile({ ...fresh, fullText: 'short' }, SHOW, now).state, 'untextable');
+  assert.equal(classifyUrlPlaceFile({ ...base, fullText: undefined }, SHOW, now).state, 'untextable');
+  const hits = [{ state: 'pending', acked: false }, { state: 'untextable', acked: false }];
+  assert.equal(unjudged(hits).length, 0, 'neither files the unjudged card');
+  assert.equal(pending(hits).length, 1);
+  assert.equal(contradicted(hits).length, 1, 'untextable surfaces as needs-a-look (the drain skips it forever)');
+});
+
+test('BRO-9323: the drain queue includes pending rows and excludes untextable ones', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'urlplace-q-'));
+  tmpDirs.push(dir);
+  fs.mkdirSync(path.join(dir, SHOW.id));
+  const nowIso = new Date().toISOString();
+  fs.writeFileSync(path.join(dir, SHOW.id, 'p--new.json'), JSON.stringify({ ...base, firstSeenAt: nowIso }));
+  fs.writeFileSync(path.join(dir, SHOW.id, 's--short.json'), JSON.stringify({ ...base, url: URL_BRUM + 's/', fullText: 'tiny' }));
+  const reviews = [URL_BRUM, URL_BRUM + 's/'].map((url) => ({ showId: SHOW.id, url }));
+  assert.deepEqual(selectUrlPlaceUnjudged({ reviews, shows: [SHOW], reviewTextsDir: dir }), [{ showId: SHOW.id, file: 'p--new.json' }]);
+});
+
+test('BRO-9323: the min-text constant matches the drain\'s [NO TEXT] skip', () => {
+  const { URL_PLACE_MIN_TEXT } = require('./url-place-included.js');
+  const src = fs.readFileSync(new URL('../reverify-stale-cv-promoted.js', import.meta.url), 'utf8');
+  assert.match(src, new RegExp(`fullText\\.length < ${URL_PLACE_MIN_TEXT}\\)`));
+});
+
+test('BRO-9323 cousin: a held LLM non-review / wrong-article verdict is stamped; a heuristic one retries', () => {
+  assert.equal(shouldStampUrlPlaceHeld({ data: base, result: { isValid: false, wrongArticle: true, wrongProduction: false, verifiedBy: 'llm:claude' } }), true);
+  assert.equal(shouldStampUrlPlaceHeld({ data: base, result: { isValid: false, wrongProduction: false, verifiedBy: 'heuristic' } }), false);
+  assert.equal(shouldStampUrlPlaceHeld({ data: base, result: { isValid: true, wrongProduction: false, verifiedBy: 'llm:claude' } }), false, 'a clean verdict is stored, not held');
+});
