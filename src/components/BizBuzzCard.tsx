@@ -230,8 +230,8 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
   //    with its label (BRO-4623 P0-4, BRO-5502).
   const displayMode = getRecoupmentDisplayMode({ ...commercial, status: showStatus });
   // A model the display guard held back says why instead of vanishing (BRO-4989).
+  const holdLabel = displayMode === 'none' ? getModelHoldLabel({ ...commercial, status: showStatus }) : null;
   const reportedReturnLine = getReportedReturnLine({ ...commercial, status: showStatus });
-  const holdLabel = displayMode === 'none' && !reportedReturnLine ? getModelHoldLabel({ ...commercial, status: showStatus }) : null;
   const estimatedReturnRange = !reportedReturnLine ? getEstimatedReturnRange(commercial, showStatus) : null;
   const estimateRange = displayMode === 'analyst' && !reportedReturnLine ? getDisplayableEstimateRange({ ...commercial, status: showStatus }) : null;
   const analystRange = estimateRange?.range ?? null;
