@@ -230,7 +230,7 @@ export function screenshotSentSince(events, sinceIso, { cwd = process.cwd(), mti
     if (!(Date.parse(e.ts || '') >= since)) continue;
     const r = results.get(e.id);
     if (!r || r.isError) continue;
-    const files = thread ? shownVisuals(e.input || {}).files : Array.isArray(e.input?.files) ? e.input.files : [];
+    const files = thread ? (() => { try { return shownVisuals(e.input || {}).files; } catch { return []; } })() : Array.isArray(e.input?.files) ? e.input.files : [];
     const abs = (f) => (/^~(?=\/|$)/.test(f) ? path.join(os.homedir(), f.slice(1)) : path.resolve(cwd, f));
     const img = files.find((f) => IMAGE_RE.test(String(f)) && mtime(abs(String(f))) >= since);
     if (img) return img;
