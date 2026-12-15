@@ -76,6 +76,10 @@ function fetchPage(url) {
 
 // Extract article text from HTML - simple extraction
 function extractArticleText(html, url) {
+  const extractor = require('./lib/article-extractor');
+  if (/(?:^|\.)frontmezzjunkies\.com$/.test(extractor.effectiveHost(url))) {
+    return extractor.extractArticleText(html, url) || '';
+  }
   // Remove scripts, styles, and other non-content
   let text = html
     .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')

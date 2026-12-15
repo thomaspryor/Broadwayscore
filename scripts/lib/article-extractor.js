@@ -1272,7 +1272,7 @@ const PATTERNS = [
 const DEDICATED_EXTRACTOR_HOSTS = [
   'wsj.com', 'variety.com', 'lavocedinewyork.com', 'thestage.co.uk',
   'thetimes.co.uk', 'thetimes.com', 'lightingandsoundamerica.com',
-  'talkinbroadway.com', 'theatreweekly.com', 'theartsdesk.com',
+  'talkinbroadway.com', 'theatreweekly.com', 'theartsdesk.com', 'frontmezzjunkies.com',
 ];
 
 const PROMO_BOILERPLATE_PATTERNS = [
@@ -1348,7 +1348,8 @@ function withStandfirst(html, text, hostname) {
 
 function extractArticleText(html, hostname, criticHint, opts = {}) {
   // The dek joins first so the Radio Times promotion guard below judges the text callers actually get.
-  const text = withStandfirst(html, extractArticleTextUnchecked(html, hostname, criticHint, opts), hostname);
+  const extracted = extractArticleTextUnchecked(html, hostname, criticHint, opts);
+  const text = /(?:^|\.)frontmezzjunkies\.com$/.test(effectiveHost(hostname)) ? extracted : withStandfirst(html, extracted, hostname);
   const host = effectiveHost(hostname);
   const isRadioTimes = host === 'radiotimes.com' || host.endsWith('.radiotimes.com');
   // Reject Radio Times promotions before any caller can save or score them.
@@ -1364,6 +1365,16 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
   html = decodeBloxRot47(html); // BRO-4221: BLOX CMS ROT47-scrambled paragraphs
   const host = effectiveHost(hostname);
   const isDedicatedHost = DEDICATED_EXTRACTOR_HOSTS.some((d) => host.includes(d));
+
+  // WordPress JSON-LD can contain a pingback rather than the post. Restrict
+  // extraction to the post's body and never fall back to the comment list.
+  if (/(?:^|\.)frontmezzjunkies\.com$/.test(host)) {
+    const $ = require('cheerio').load(html);
+    const body = $('article.post .entry-content').first();
+    body.find('.sharedaddy, .jp-relatedposts, #jp-post-flair, #comments, .comments-area, .comment, .pingback').remove();
+    const text = stripHtmlKeepParagraphs(body.html() || '');
+    return text.length >= 300 ? text : null;
+  }
 
   // Talkin' Broadway: the page's only <article> tag is newsletter-signup
   // chrome, not the review (see extractTalkinBroadwayBody above) — returns
@@ -1634,7 +1645,7 @@ const OUTLET_BRANCH_HOSTS = [
   'talkinbroadway.com', 'wsj.com', 'variety.com', 'deadline.com', 'hollywoodreporter.com',
   'lavocedinewyork.com', 'nysun.com', 'broadwayworld.com', 'thestage.co.uk', 'thetimes.co.uk',
   'thetimes.com', 'newyorker.com', 'lightingandsoundamerica.com', 'curtainup.com',
-  'theatreweekly.com', 'theartsdesk.com', 'stagebuddy.com', 'dailymail.', 'britishtheatre.com',
+  'theatreweekly.com', 'theartsdesk.com', 'stagebuddy.com', 'dailymail.', 'britishtheatre.com', 'frontmezzjunkies.com',
 ];
 
 /**
@@ -1916,7 +1927,7 @@ function isExclusiveExtractorHost(urlOrHost) {
   const raw = String(urlOrHost || '').trim();
   let h = raw;
   try { h = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `https://${raw}`).hostname; } catch { /* keep raw */ }
-  return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk)$/i.test(h);
+  return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
 module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };

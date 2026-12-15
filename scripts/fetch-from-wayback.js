@@ -62,7 +62,11 @@ async function getWaybackUrl(originalUrl) {
   }
 }
 
-function extractArticleText(html) {
+function extractArticleText(html, url) {
+  const extractor = require('./lib/article-extractor');
+  if (/(?:^|\.)frontmezzjunkies\.com$/.test(extractor.effectiveHost(url))) {
+    return extractor.extractArticleText(html, url) || '';
+  }
   // Remove script and style tags
   let text = html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
   text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
@@ -134,7 +138,7 @@ async function processReview(filePath) {
       return { status: 'error', reason: `HTTP ${response.statusCode}` };
     }
 
-    const text = extractArticleText(response.data);
+    const text = extractArticleText(response.data, review.url);
     if (text.length < 100) {
       return { status: 'skip', reason: `too short: ${text.length} chars` };
     }
