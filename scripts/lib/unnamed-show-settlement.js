@@ -17,6 +17,9 @@
  *
  * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
  * Pure (CLAUDE.md §15): scripts/settle-unnamed-show-reviews.js reads files and casts votes.
+ *
+ * lane-exempt: this pure module never sees a lane review. Its only caller (scripts/settle-unnamed-show-reviews.js
+ * collectRows) skips any row where laneBypasses(d, 'wrongProduction', show) holds, before a vote is cast.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
 const { tallyVotes, parseVerdict, buildDisputePrompt } = require('./coverage-hole-settlement');
@@ -81,6 +84,7 @@ function planRow(d, { tally = null, now = Date.now() } = {}) {
   if (unanimous && tally.verdict === 'other_production') {
     return {
       action: 'flag-wrong-production',
+      // lane-guarded: collectRows (settle-unnamed-show-reviews.js) skips any row where laneBypasses holds; a lane row never reaches here
       edits: { wrongProduction: true, wrongProductionReason: 'BRO-9409 model vote: the text never names the show and reviews a different production' },
       stamp: stampOf(d, { verdict: 'other_production', votes }, now),
       votes,

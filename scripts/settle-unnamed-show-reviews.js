@@ -38,6 +38,7 @@ function inScope(show, { recentDays, now = Date.now() }) {
 function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir = path.join(ROOT, 'data') } = {}) {
   const check = require('./lib/opening-night-checks/fulltext-mentions-show.check.js');
   const { explainExclusion } = require('./lib/review-guards');
+  const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
   const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : raw.shows || [];
   const reviewsRaw = JSON.parse(fs.readFileSync(path.join(dataDir, 'reviews.json'), 'utf8'));
@@ -65,6 +66,10 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
       let live = false;
       try { live = explainExclusion(d, show, path.join(reviewTextsRoot, file)) === null; } catch { live = false; }
       if (!live) continue;
+      // A lane review is the opening-night lane's to rule on (trust-model.js): never voted or flagged here.
+      let laneHolds = false;
+      try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
+      if (laneHolds) continue;
       if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
       rows.push({ show: show.id, file, failures: S.failureCount(d) });
     }

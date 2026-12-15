@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 
 const S = require('../../scripts/lib/unnamed-show-settlement.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const check = require('../../scripts/lib/opening-night-checks/fulltext-mentions-show.check.js');
 const { explainExclusion } = require('../../scripts/lib/review-guards.js');
 
@@ -28,8 +29,11 @@ const base = () => ({
 });
 const unanimous = (verdict, n = 2) => ({ outcome: 'decided', verdict, counts: { [verdict]: n }, answered: n });
 
+let checkRoots = [];
+test.after(() => { for (const r of checkRoots) fs.rmSync(r, { recursive: true, force: true }); });
 function runCheck(d) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unnamed-show-'));
+  checkRoots.push(root);
   fs.mkdirSync(path.join(root, show.id));
   fs.writeFileSync(path.join(root, show.id, 'thestage--dave-fargnoli.json'), JSON.stringify(d));
   return check.run(show, { reviewTextsRoot: root, reviewsDoc: { [show.id]: [{ url: URL }] } });
@@ -110,9 +114,9 @@ test('fewer than 2 voters writes nothing (a missing key must not burn the failur
   assert.equal(S.failureCount(r.next), 0);
 });
 
-test('collectRows: a voted review, a flagged review and an excluded duplicate are never re-voted', () => {
+test('collectRows: a voted review, a flagged review and an excluded duplicate are never re-voted', (t) => {
   const { collectRows } = require('../../scripts/settle-unnamed-show-reviews.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unnamed-rows-'));
+  const dir = makeTmpDir(t, 'unnamed-rows-');
   const rt = path.join(dir, 'review-texts', show.id);
   fs.mkdirSync(rt, { recursive: true });
   const fresh = base();
