@@ -60,3 +60,20 @@ test('list caption does not repeat the To See list but keeps other lists', () =>
   assert.match(cap, /firstListContainingShow\.name/);
   assert.match(cap, /of your lists/);
 });
+
+// Owner 2026-12-15 (BRO-9401, option A): label, verdict, badge and breakdown bar
+// share one shaded panel; the audience row gets the same panel.
+test('critic panel holds the critic row and the breakdown bar; audience row is a panel', () => {
+  const at = hero.indexOf('data-testid="hero-critic-panel"');
+  assert.ok(at > 0, 'critic panel missing');
+  const open = hero.slice(hero.lastIndexOf('<div ', at), at);
+  assert.match(open, /bg-surface-overlay/);
+  const rest = hero.slice(at);
+  const row = rest.indexOf('data-testid="hero-critic-row"');
+  const bar = rest.indexOf('<ScoreBreakdownBar');
+  const take = rest.indexOf('data-testid="hero-critics-take"');
+  assert.ok(row > 0 && bar > row && take > bar, `row=${row} bar=${bar} take=${take}`);
+  // the panel closes between the bar and Critics' Take
+  assert.ok(rest.slice(bar, take).includes('</div>'), 'panel does not close before Critics\' Take');
+  assert.match(openTag('hero-audience-row'), /bg-surface-overlay/);
+});
