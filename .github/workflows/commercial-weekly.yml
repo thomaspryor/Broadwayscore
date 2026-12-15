@@ -855,7 +855,8 @@ jobs:
 
       - name: Refit and backtest
         id: refit
-        continue-on-error: true
+        # Not continue-on-error: a worse backtest is handled inside (refit
+        # discarded, warning); only a crash fails the step, and that should alert.
         run: |
           set -o pipefail
           node scripts/refit-recoupment-calibration.js --write | tee "$RUNNER_TEMP/refit.txt"
@@ -902,7 +903,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Notify on failure
-        if: failure() || steps.refit.outcome == 'failure'
+        if: failure()
         uses: ./.github/actions/notify-failure
         with:
           title: 'Recoupment model refit failed'
