@@ -35,6 +35,8 @@ const MAX_USD = Number(arg('max-usd', 1)) || 1;
 const BUDGET_MIN = Number(arg('time-budget-min', 0)) || 0; // 0 = no wall-clock budget
 const MAX_PAGES = 4;
 const PAGE_CHARS = 6000;
+// "running time", "runs about", "4 hours", "4h 30m", "225 minutes"
+const RUNTIME_MENTION = /(running|run)\s*time|runs\s+(approximately|about)|\b\d\s*(hours?|hrs?|h)\b|\b\d{2,3}\s*min(ute)?s?\b/i;
 
 async function main() {
   if (process.env.LONG_RUNTIME_SETTLER_DISABLED === 'true') { console.log('LONG_RUNTIME_SETTLER_DISABLED=true: nothing to do'); return; }
@@ -87,7 +89,9 @@ async function main() {
       }
 
       let found = null;
-      let read = false; // did 2+ models answer for any page? Only then does this check count as an attempt.
+      // Did any page give a real answer (2+ models read it, or it loaded and names no running time)? Only then does this
+      // check count toward MAX_ATTEMPTS; failed fetches and model outages do not.
+      let read = false;
       for (const url of urls.slice(0, MAX_PAGES)) {
         let text = '';
         try {
@@ -95,7 +99,8 @@ async function main() {
           text = pagePlainText(typeof page === 'string' ? page : (page && page.content) || '');
         } catch (e) { console.log(`  fetch failed ${url}: ${e.message}`); continue; }
         // The running-time passage, not the whole page: the first mention of a running time and what surrounds it.
-        const hit = text.search(/(running|run)\s*time|runs\s+(approximately|about)|\b\d\s*(hours?|hrs?)\b/i);
+        const hit = text.search(RUNTIME_MENTION);
+        if (text.trim()) read = read || hit < 0; // a page that loaded and names no running time is a real "no"
         if (hit < 0) continue;
         const pageText = text.slice(Math.max(0, hit - PAGE_CHARS / 2), hit + PAGE_CHARS / 2);
         const prompt = S.buildPrompt({ title: show.title, venue: show.venue, category: show.category, openingDate: show.openingDate, url, pageText });
@@ -108,7 +113,7 @@ async function main() {
 
       const attemptsBefore = show.runtimeCheck && show.runtimeCheck.value === cand.value ? (show.runtimeCheck.attempts || 0) : 0;
       if (!found && !read) {
-        console.log('  no page was read by 2+ models; not counted as an attempt');
+        console.log('  no page could be read (fetch or model failures); not counted as an attempt');
         if (APPLY) { show.runtimeCheck = { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }; save(); }
         continue;
       }

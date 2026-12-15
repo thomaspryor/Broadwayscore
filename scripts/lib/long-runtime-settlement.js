@@ -36,13 +36,15 @@ function candidateOf(show, { isVerifiedRuntime }) {
   return null;
 }
 
-/** Due for a check now? A failed check waits RETRY_DAYS; after MAX_ATTEMPTS the settler stops trying that value. */
+/** Due for a check now? Any earlier try waits RETRY_DAYS; after MAX_ATTEMPTS the settler stops trying that value. */
 function isDue(show, candidate, now = Date.now()) {
   const c = show.runtimeCheck;
   if (!c || c.value !== candidate.value) return true;
   if (c.done) return false;
   if ((c.attempts || 0) >= MAX_ATTEMPTS) return false;
-  const at = Date.parse(c.at || '');
+  // The latest try, counted or not (an outage stamps only triedAt): both wait RETRY_DAYS, so a show no search can
+  // answer is not re-searched (paid SERP + fetches) every day.
+  const at = Date.parse(lastTried(show));
   return !Number.isFinite(at) || now - at >= RETRY_DAYS * 864e5;
 }
 

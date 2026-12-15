@@ -106,5 +106,8 @@ describe('adjudicate-review-queue hands blocks to the vote', () => {
     const src = fs.readFileSync(new URL('../../scripts/adjudicate-review-queue.js', import.meta.url), 'utf8');
     assert.doesNotMatch(src, /leaving it for a human|check the extracted rating/);
     assert.match(src, /ratingVoteSettled\(sourceData\)/);
+    // a settled file whose score is now inside the band (after the re-score a correction queued) is still accepted:
+    // the skip applies only when the outcome is not an accept
+    assert.match(src, /outcome\.action !== 'accept' && require\('\.\/lib\/rating-vote-settlement'\)\.ratingVoteSettled\(sourceData\)/);
   });
 });

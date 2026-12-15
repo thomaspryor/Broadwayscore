@@ -516,14 +516,15 @@ Respond with ONLY this JSON (no markdown fences):
       const llmScore = (sourceData.llmScore && sourceData.llmScore.score) || review.llmScore || 65;
       // BRO-4839: never auto-accept a score outside the critic's own star/grade band (a printed 2/5 published as 91).
       // Send it back for a band-anchored rescore instead of leaving an override that beats the star at rebuild.
-      // BRO-9400: a rating dispute the model vote already settled (settle-rating-disputes.js) keeps its verdict: the
-      // score sits in the voted band as adjudicatedScore, so blocking it again would only re-open a settled dispute.
-      if (require('./lib/rating-vote-settlement').ratingVoteSettled(sourceData)) {
+      const outcome = autoAcceptOutcome(sourceData, llmScore);
+      // BRO-9400: a rating dispute the model vote already settled (settle-rating-disputes.js) is not blocked again: the
+      // voted rating stands and the rebuild ranks it over an out-of-band LLM score. A score now inside the band (say
+      // after the re-score a correction queued) is still accepted below.
+      if (outcome.action !== 'accept' && require('./lib/rating-vote-settlement').ratingVoteSettled(sourceData)) {
         console.log(`  ✅ Rating dispute already settled by model vote (${sourceData.ratingVoteSettlement.result}); leaving it`);
         results.skipped++;
         continue;
       }
-      const outcome = autoAcceptOutcome(sourceData, llmScore);
       if (outcome.action !== 'accept') {
         // adjudicationAttempts survives a rescore, so a file the scorer keeps placing outside its band would come back
         // here daily and be re-queued (and re-paid for) forever: autoAcceptOutcome blocks it after a few refusals.

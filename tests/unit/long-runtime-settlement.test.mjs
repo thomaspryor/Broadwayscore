@@ -94,6 +94,16 @@ describe('long-runtime-settlement', () => {
   });
 });
 
+describe('isDue backoff', () => {
+  it('an uncounted try (outage: only triedAt) also waits RETRY_DAYS, so no daily paid re-search', () => {
+    const now = Date.parse('2026-12-20T00:00:00Z');
+    const cand = { value: '5h', kind: 'held' };
+    assert.equal(S.isDue({ runtimeCheck: { value: '5h', attempts: 0, triedAt: '2026-12-19T00:00:00Z' } }, cand, now), false);
+    assert.equal(S.isDue({ runtimeCheck: { value: '5h', attempts: 0, triedAt: '2026-12-10T00:00:00Z' } }, cand, now), true);
+    assert.equal(S.isDue({ runtimeCheck: { value: '5h', attempts: 1, at: '2026-12-01T00:00:00Z', triedAt: '2026-12-18T00:00:00Z' } }, cand, now), false);
+  });
+});
+
 describe('runtimesToCheck after the model check', () => {
   it('leaves out a value the model check finished, keeps one it has not', () => {
     const shows = [
