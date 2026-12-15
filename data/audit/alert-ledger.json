@@ -1621,13 +1621,13 @@
       "title": "Newsday (reviews collected) has stopped updating (4 days)",
       "firstSeen": "2026-08-18T13:14:46.580Z",
       "incidentOpenedAt": "2026-12-12T06:00:40.141Z",
-      "lastSeen": "2026-12-14T03:55:07.214Z",
+      "lastSeen": "2026-12-15T10:13:37.817Z",
       "lastNotifiedAt": "2026-12-12T06:00:40.141Z",
       "lastSurfacedAt": "2026-12-12T06:00:40.141Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "feedback-outcomes:2026-08-18T13:13:20.604143+00:00": {
       "status": "resolved",
@@ -48001,19 +48001,17 @@
       "notifyCountAtRelease": 6
     },
     "cron-fire-rate:send-welcome-emails.yml": {
-      "status": "resolved",
-      "disposition": "auto",
-      "title": "send-welcome-emails.yml is running 3% of the time it should",
+      "status": "open",
+      "disposition": "digest",
+      "title": "send-welcome-emails.yml is running 10% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.122Z",
-      "incidentOpenedAt": "2026-11-21T19:35:58.122Z",
-      "lastSeen": "2026-11-29T20:46:42.644Z",
-      "lastNotifiedAt": "2026-11-29T20:46:42.644Z",
-      "lastSurfacedAt": "2026-11-29T20:46:42.644Z",
-      "notifyCount": 6,
+      "incidentOpenedAt": "2026-12-15T10:14:55.115Z",
+      "lastSeen": "2026-12-15T10:14:55.115Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.115Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.115Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-8514",
-      "resolvedAt": "2026-12-01T02:43:59.111Z",
-      "resolveReason": "fire rate 172%"
+      "linearIdentifier": "BRO-8514"
     },
     "cron-fire-rate:opening-night-completeness-check.yml": {
       "status": "resolved",
@@ -58950,13 +58948,12 @@
       "title": "collect-talkinbroadway-index.yml is running 64% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.190Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.190Z",
-      "lastSeen": "2026-12-14T03:56:06.586Z",
-      "lastNotifiedAt": "2026-12-13T04:45:07.863Z",
-      "lastSurfacedAt": "2026-12-13T04:45:07.863Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.426Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.426Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.426Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "cron-fire-rate:historical-backfill.yml": {
       "status": "open",
@@ -58964,13 +58961,12 @@
       "title": "historical-backfill.yml is running 64% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.229Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.229Z",
-      "lastSeen": "2026-12-14T03:56:06.617Z",
-      "lastNotifiedAt": "2026-12-13T04:45:07.896Z",
-      "lastSurfacedAt": "2026-12-13T04:45:07.896Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.454Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.454Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.454Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "cron-fire-rate:poll-loureviews.yml": {
       "status": "open",
@@ -58978,13 +58974,12 @@
       "title": "poll-loureviews.yml is running 64% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.268Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.268Z",
-      "lastSeen": "2026-12-14T03:56:06.652Z",
-      "lastNotifiedAt": "2026-12-13T04:45:07.924Z",
-      "lastSurfacedAt": "2026-12-13T04:45:07.924Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.482Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.482Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.482Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "cron-fire-rate:promote-we-aggregator.yml": {
       "status": "open",
@@ -58992,13 +58987,12 @@
       "title": "promote-we-aggregator.yml is running 64% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.302Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.302Z",
-      "lastSeen": "2026-12-14T03:56:06.681Z",
-      "lastNotifiedAt": "2026-12-13T04:45:07.959Z",
-      "lastSurfacedAt": "2026-12-13T04:45:07.959Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.516Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.516Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.516Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "cron-fire-rate:scrape-new-aggregators.yml": {
       "status": "open",
@@ -59006,13 +59000,12 @@
       "title": "scrape-new-aggregators.yml is running 64% of the time it should",
       "firstSeen": "2026-12-11T06:06:34.339Z",
       "incidentOpenedAt": "2026-12-11T06:06:34.339Z",
-      "lastSeen": "2026-12-14T03:56:06.711Z",
-      "lastNotifiedAt": "2026-12-13T04:45:07.987Z",
-      "lastSurfacedAt": "2026-12-13T04:45:07.987Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.544Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.544Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.544Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "opening-night-cv-wrongproduction-unhandled-the-little-mermaid-regional-2026": {
       "status": "open",
@@ -59350,42 +59343,42 @@
       "title": "fetch-guardian-reviews has stopped updating (9 days)",
       "firstSeen": "2026-12-12T06:00:40.200Z",
       "incidentOpenedAt": "2026-12-12T06:00:40.200Z",
-      "lastSeen": "2026-12-14T03:55:07.245Z",
+      "lastSeen": "2026-12-15T10:13:37.880Z",
       "lastNotifiedAt": "2026-12-12T06:00:40.200Z",
       "lastSurfacedAt": "2026-12-12T06:00:40.200Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "cron-fire-rate:discover-collection-lists.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "discover-collection-lists.yml is running 14% of the time it should",
+      "title": "discover-collection-lists.yml is running 21% of the time it should",
       "firstSeen": "2026-12-12T06:01:36.084Z",
       "incidentOpenedAt": "2026-12-12T06:01:36.084Z",
-      "lastSeen": "2026-12-14T03:56:06.268Z",
-      "lastNotifiedAt": "2026-12-14T03:56:06.268Z",
-      "lastSurfacedAt": "2026-12-14T03:56:06.268Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.155Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.155Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.155Z",
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null
     },
     "cron-fire-rate:social-video.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "social-video.yml is running 38% of the time it should",
+      "title": "social-video.yml is running 44% of the time it should",
       "firstSeen": "2026-12-12T06:01:36.177Z",
       "incidentOpenedAt": "2026-12-12T06:01:36.177Z",
-      "lastSeen": "2026-12-14T03:56:06.344Z",
-      "lastNotifiedAt": "2026-12-14T03:56:06.344Z",
-      "lastSurfacedAt": "2026-12-14T03:56:06.344Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-15T10:14:55.187Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.187Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.187Z",
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null
     },
     "cron-fire-rate:discover-tour-stop-reviews.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "discover-tour-stop-reviews.yml is running 71% of the time it should",
       "firstSeen": "2026-12-12T06:01:36.595Z",
@@ -59395,7 +59388,9 @@
       "lastSurfacedAt": "2026-12-14T03:56:06.760Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-15T10:14:55.641Z",
+      "resolveReason": "fire rate 79%"
     },
     "we-aggregator-go-live:monument-upstairs-west-end-2026": {
       "status": "open",
@@ -59867,12 +59862,13 @@
       "title": "scrape-wp-blogs has stopped updating (8 days)",
       "firstSeen": "2026-12-14T03:55:07.267Z",
       "incidentOpenedAt": "2026-12-14T03:55:07.267Z",
-      "lastSeen": "2026-12-14T03:55:07.267Z",
+      "lastSeen": "2026-12-15T10:13:37.902Z",
       "lastNotifiedAt": "2026-12-14T03:55:07.267Z",
       "lastSurfacedAt": "2026-12-14T03:55:07.267Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs": {
       "status": "open",
@@ -60749,6 +60745,45 @@
       "lastSeen": "2026-12-15T09:17:32.604Z",
       "lastNotifiedAt": "2026-12-15T09:17:32.604Z",
       "lastSurfacedAt": "2026-12-15T09:17:32.604Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:pipeline:discover-tour-stop-reviews": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Tour-stop discovery (review files produced) has stopped updating (4 days)",
+      "firstSeen": "2026-12-15T10:13:37.848Z",
+      "incidentOpenedAt": "2026-12-15T10:13:37.848Z",
+      "lastSeen": "2026-12-15T10:13:37.848Z",
+      "lastNotifiedAt": "2026-12-15T10:13:37.848Z",
+      "lastSurfacedAt": "2026-12-15T10:13:37.848Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:analyze-traffic-sources.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "analyze-traffic-sources.yml is running 50% of the time it should",
+      "firstSeen": "2026-12-15T10:14:55.219Z",
+      "incidentOpenedAt": "2026-12-15T10:14:55.219Z",
+      "lastSeen": "2026-12-15T10:14:55.219Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.219Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.219Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:collect-outlet-reviews.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "collect-outlet-reviews.yml is running 69% of the time it should",
+      "firstSeen": "2026-12-15T10:14:55.572Z",
+      "incidentOpenedAt": "2026-12-15T10:14:55.572Z",
+      "lastSeen": "2026-12-15T10:14:55.572Z",
+      "lastNotifiedAt": "2026-12-15T10:14:55.572Z",
+      "lastSurfacedAt": "2026-12-15T10:14:55.572Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
