@@ -285,9 +285,9 @@ async function researchShowWithOpenAI(show, model, maxPollMs = 1800000) {
 
 ## IMPORTANT: Be efficient. Stop searching once you have what you need. Use at most 40 web searches total. If you haven't found data after 30 searches, conclude with what you have — the data probably isn't public.
 
-## Target data (in priority order — stop early if found)
+## Target data (look for all three: having one does not mean stop)
 1. **Capitalization / production budget** (most important)
-2. **Weekly running cost / weekly nut**
+2. **Weekly running cost / weekly nut / weekly break-even**
 3. **Recoupment status** (did it recoup? when?)
 
 ## Where to search
@@ -298,9 +298,11 @@ Try these in order. Move to the next source only if the previous didn't have wha
 3. **BroadwayWorld forums** — search site:forum.broadwayworld.com "${title}" capitalization OR budget
 4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice, a producer announcement, or the legal pages of the show's official website (terms of use, privacy or cookie notice, contest rules, the copyright line in the footer), search EDGAR full-text search (efts.sec.gov) and Form D listing sites such as equityfiling.com for that name and for the lead producers' and general manager's names (cite the sec.gov filing itself as the figure's source: a listing site only helps find it), and list that page in sources too (the filing only counts once a cited page names the company with the show). Code names are common: Celebrity Autobiography filed as "Can't Make This Stuff Up LLC", It's a Wonderful Life as "Million Dollar Hot Dog LLC", The Heart as "Mend The Living LLC"
 5. **Trade press** — "${title}" broadway capitalization OR budget OR recouped
+6. **Trade press, weekly cost** — "${title}" broadway "per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut" OR "break even" OR "breakeven". Columnists (New York Post, Broadway Journal, Variety, The New York Times) often report what a show costs a week even when the producers never say.
 
 ## Rules
 - Only report verified data. Null for anything you can't confirm.
+- A weekly cost a trade outlet reports on insiders' or budget-savvy sources' word ("costs at least $1 million per week to run, insiders say") counts: report it with costMethodology "industry-estimate", and put the outlet, its date and the exact sentence in the source. Say "at least" or "about" when the outlet does.
 - ${venue && /samuel j\. friedman|helen hayes|todd haimes|vivian beaumont/i.test(venue) ? 'This venue is a nonprofit theater — use "Nonprofit" designation.' : ''}
 - If this is a revival, only report data about THIS production, not prior ones.
 - Never use or cite broadwayscorecard.com: it publishes this same dataset, so citing it is circular.
@@ -316,6 +318,7 @@ Write a BRIEF summary (3-5 sentences max) of what you found, then a JSON block:
   "capitalization": <number in dollars or null>,
   "capitalizationSource": "<Outlet (Mon D, YYYY): short quote of the figure. URL. Put the publication date of the article the figure comes from first; the monthly money email only counts a figure as new by that date>",
   "weeklyRunningCost": <number in dollars or null>,
+  "weeklyRunningCostSource": "<Outlet (Mon D, YYYY): the exact sentence with the figure. URL. Or null>",
   "costMethodology": "<sec-filing|trade-reported|industry-estimate|null>",
   "recouped": <true|false|null>,
   "recoupedDate": "<YYYY-MM or null>",

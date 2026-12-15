@@ -45,6 +45,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { tourAutomationMode, standaloneTourMode } = require('./lib/tour-automation-mode');
 // A tour booked ahead is created as 'upcoming' (tour-discovery.js).
 const { reopenBlocker, candidateKey } = require('./lib/tour-discovery');
+const { mergeAnnounced } = require('./lib/next-lives');
 const { toursOfTitle } = require('./lib/tour-family');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -86,10 +87,14 @@ async function main() {
   // in this file, carried over unchanged by a run that skips or fails discovery.
   let prevCoverage = {};
   try { prevCoverage = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).discovery || {}).coverage || {}; } catch { /* first run */ }
+  // Tours announced with no engagement soon enough to create (owner Dec 15), kept across runs like coverage.
+  let prevAnnounced = [];
+  try { prevAnnounced = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).discovery || {}).announced || []; } catch { /* first run */ }
   const writeAudit = (body) => {
     fs.mkdirSync(path.dirname(AUDIT_PATH), { recursive: true });
     const d = { ...(discovery || {}) };
     if (!d.coverage) d.coverage = prevCoverage;
+    if (!d.announced) d.announced = prevAnnounced;
     fs.writeFileSync(AUDIT_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), discovery: d, lifecycle, ...body }, null, 2) + '\n');
   };
   if (mode === 'off') { console.log('TOUR_AUTOCREATE=off — skipping'); writeAudit({ mode: 'off', created: [], results: [] }); return; }
@@ -115,7 +120,8 @@ async function main() {
       const { candidates, ambiguous, pages, checked } = r;
       lifecycle = { reopen: r.reopen || [], undecided: r.undecided || [] };
       for (const u of lifecycle.undecided) console.log(`  ${u.id} closed ${u.closingDate} but its page lists it from ${u.resumes}; left as is: ${u.reason}`);
-      discovery = { pages, eligible: r.eligible, checked, failed: r.failed, rateLimited: r.rateLimited, found: candidates.length, ambiguous: ambiguous.length, error: null, coverage: r.coverage, classes: r.classes, denied: r.denied, autoClassified: r.autoClassified };
+      discovery = { pages, eligible: r.eligible, checked, failed: r.failed, rateLimited: r.rateLimited, found: candidates.length, ambiguous: ambiguous.length, error: null, coverage: r.coverage, classes: r.classes, denied: r.denied, autoClassified: r.autoClassified,
+        announced: mergeAnnounced(prevAnnounced, r.announced || [], r.read || [], current, new Date().toISOString(), r.eligibleSlugs) };
       // Recorded in report mode too: route-tour-candidates.js reads the file.
       const n = recordTourCandidates(CANDIDATES, candidates);
       console.log(`${candidates.length} tour segment(s) found; ${n} candidate row(s) tracked`);

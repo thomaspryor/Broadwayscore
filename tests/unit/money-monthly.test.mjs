@@ -507,6 +507,23 @@ test('recoupedAsOf: day, month, year and missing dates; Feb 29 window', () => {
   assert.equal(issue.sameScoreboard.asOf, '2027-02-28');
 });
 
+test('owner Dec 15: each show row says what is next (tours, West End moves), closed ones left out', () => {
+  const bway = show({ slug: 'big', id: 'big', title: 'Big' });
+  const all = [bway,
+    { slug: 'big-tour', market: 'tour', type: 'tour', tourOf: 'big', status: 'open', openingDate: '2026-09-12' },
+    { slug: 'big-tour-2', market: 'tour', type: 'tour', tourOf: 'big', status: 'upcoming', previewsStartDate: '2027-06-01' },
+    { slug: 'big-we', market: 'west-end', transferOf: 'big', status: 'closed', openingDate: '2025-01-01' },
+    { slug: 'other-tour', market: 'tour', tourOf: 'other', status: 'open', openingDate: '2026-01-01' }];
+  const n = L.nextLivesOf(bway, all, '2026-12-15');
+  assert.deepEqual(n.map((x) => [x.where, x.started]), [['National tour', true], ['National tour', false]]);
+  const html = renderHtml({ ...L.buildIssue({ commercial: { big: { designation: 'TBD', capitalization: 5e6 } }, shows: all, snapshot: null, window: { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false }, profitOf: () => ({ eb: { v: '~10–20%', w: 15 } }) }) });
+  assert.match(html, /Also running: national tour since September 2026/);
+  assert.match(html, /Next: National tour from June 2027/);
+  assert.doesNotMatch(html, /West End/);
+  const ann = renderHtml({ ...L.buildIssue({ commercial: { big: { designation: 'TBD', capitalization: 5e6 } }, shows: [bway], snapshot: null, window: { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false }, profitOf: () => ({ eb: { v: '~10–20%', w: 15 } }), announcedTours: [{ parentId: 'big', firstDate: null, tourYear: 2027 }] }) });
+  assert.match(ann, /Next: National tour \(announced for 2027\)/);
+});
+
 test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out only)', async () => {
   const { planAudienceSync } = (await import('node:module')).createRequire(import.meta.url)('../../scripts/money-monthly/audience.js');
   const plan = planAudienceSync({

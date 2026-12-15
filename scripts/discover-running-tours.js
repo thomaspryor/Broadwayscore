@@ -45,6 +45,30 @@ const USAGE = `discover-running-tours.js — find national tours on the road now
  * @param {{shows: object[], budget?: object, coverage?: object, fallback?: Function, log?: Function, overrides?: object}} args
  * @returns {Promise<{candidates: object[], ambiguous: string[], reopen: object[], undecided: object[], checked: number, pages: number, eligible: number, coverage: object, rateLimited: number, failed: number, classes: object, denied: object, autoClassified: object[]}>}
  */
+/**
+ * A page for a tracked production with no engagement running now or booked within UPCOMING_DAYS:
+ * either no dated engagements yet, or only engagements further ahead. A page whose engagements
+ * are all past is not an announcement.
+ */
+function announcedTour({ slug, scheduleUrl, html, result, now = new Date() }) {
+  const cls = result && result.pageClass;
+  if (!cls || cls.class !== 'production' || !cls.parentId || result.kind !== 'nothing-running') return null;
+  const { parseTourSchedule } = require('./lib/tour-schedule');
+  const rows = parseTourSchedule(html);
+  const firstFuture = rows.map((r) => r.start).filter((d) => d && new Date(d).getTime() > now.getTime()).sort()[0] || null;
+  if (rows.length && !firstFuture) return null;
+  // An empty page is usually an old tour whose dates were never listed (Mary Poppins, Bright Star). Only a
+  // page whose History names a tour starting this year or later ("North American Tour 2027–") is an
+  // announcement. A dated future engagement is enough on its own.
+  const text = String(html || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&#8211;|&ndash;/g, '–').replace(/\s+/g, ' ');
+  const thisYear = now.getUTCFullYear();
+  const tourYear = [...text.matchAll(/\bTour (\d{4})\s*[–-](?!\s*\d)/g)].map((m) => Number(m[1])).find((y) => y >= thisYear) || null;
+  if (!firstFuture && !tourYear) return null;
+  const said = /Announced\s*:\s*(?:[A-Za-z]+,\s*)?([A-Za-z]+ \d{1,2}, \d{4})/.exec(text);
+  return { slug, parentId: cls.parentId, url: scheduleUrl, firstDate: firstFuture ? new Date(firstFuture).toISOString().slice(0, 10) : null,
+    ...(tourYear ? { tourYear } : {}), ...(said ? { announcedOn: said[1] } : {}) };
+}
+
 async function discoverRunningTours({ shows, budget = null, coverage = {}, fallback = null, log = console.log, overrides = loadTourPageClasses() }) {
   const { politeFetchText, stats, looksLikeShowPage } = require('./lib/tours-to-you');
   const fetchText = url => politeFetchText(url, { budget, log });
@@ -63,6 +87,7 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
 
   const order = orderForCheck(worth, coverage, slugs.modified || {});
   const found = [];
+  const announced = [];
   const reopen = [];
   const undecided = [];
   const read = [];
@@ -80,6 +105,11 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
     if (!looksLikeShowPage(html)) { failed++; log(`  ${slug}: answer is not a Tours To You page`); continue; }
     read.push(slug);
     const r = runningTourCandidates({ slug, scheduleUrl, html, shows, overrides, pageTitle: titles[slug] || null });
+    // Owner (Dec 15): a tour announced for a tracked production but not yet running or booked within
+    // UPCOMING_DAYS (Two Strangers: announced May 2026 for fall 2027) is still news. Recorded by parent,
+    // never turned into a tour entry here.
+    const ann = announcedTour({ slug, scheduleUrl, html, result: r });
+    if (ann) announced.push(ann);
     if (r.pageClass) {
       classes[r.pageClass.class] = (classes[r.pageClass.class] || 0) + 1;
       if (r.pageClass.source === 'structure') autoClassified.push({ slug, class: r.pageClass.class, reason: r.pageClass.reason });
@@ -100,7 +130,7 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
   for (const a of autoClassified) log(`  ${a.slug} was set aside as an ${a.class} by its structure (${a.reason}). If it is a list of different shows, add it to data/tour-page-classes.json as ${a.class} to stop reading it; if it is one production with several companies, add it there as a production instead`);
   const { candidates, ambiguous } = dedupeCandidates(found);
   for (const a of ambiguous) log(`  ambiguous (two tours running at once), left for the owner: ${a}`);
-  return { candidates, ambiguous, reopen, undecided, checked: read.length, failed, pages: slugs.length, eligible: worth.length, coverage: next, rateLimited: stats.rateLimited - limitedBefore, classes, denied, autoClassified };
+  return { candidates, announced, read, eligibleSlugs: worth, ambiguous, reopen, undecided, checked: read.length, failed, pages: slugs.length, eligible: worth.length, coverage: next, rateLimited: stats.rateLimited - limitedBefore, classes, denied, autoClassified };
 }
 
 async function main() {
@@ -122,4 +152,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(e); process.exitCode = 1; });
 }
 
-module.exports = { discoverRunningTours, listShowPages };
+module.exports = { discoverRunningTours, listShowPages, announcedTour };

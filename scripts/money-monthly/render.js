@@ -53,7 +53,16 @@ function rangeCell(site, caption) {
   return `<td width="104" valign="top" align="right" style="width:104px;text-align:right"><div style="color:${T.text};font-size:18px;font-weight:700;white-space:nowrap">${esc(site.range)}</div><div style="color:${T.textMuted};font-size:11px;white-space:nowrap">${esc(caption)}</div>${site.bar != null ? bar(site.bar, T.brand) : ''}</td>`;
 }
 const pillCell = (label, color) => `<td width="104" valign="top" align="right" style="width:104px;text-align:right">${sitePill(label, { color, bg: T.surfaceOverlay })}</td>`;
-const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:3px">${meta(metaBits)}</div>${extra}</td>${right}</tr></table></td></tr></table>`;
+// Owner (Dec 15): what is next for the show: "Next: National tour from June 2027", "Also: West End since December 2025".
+function nextText(next) {
+  if (!Array.isArray(next) || !next.length) return null;
+  const one = (n) => `${n.where === 'National tour' ? 'national tour' : n.where}${n.start ? ` ${n.started ? 'since' : 'from'} ${monthName(n.start.slice(0, 7))}` : n.announced ? (n.year ? ` (announced for ${n.year})` : ' (announced, dates to come)') : ''}`;
+  const now = next.filter((n) => n.started).map(one);
+  const later = next.filter((n) => !n.started).map(one);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  return [now.length ? `Also running: ${now.join('; ')}` : null, later.length ? `Next: ${cap(later.join('; '))}` : null].filter(Boolean).map((t) => `<span style="color:${T.text}">${esc(t)}</span>`).join('<br>');
+}
+const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:3px">${meta([...metaBits, nextText(x.next)])}</div>${extra}</td>${right}</tr></table></td></tr></table>`;
 // Owner (Dec 15): the capitalization and weekly cost figures are bold so they stand out in a row.
 const num = (html) => `<b style="color:${T.text};font-weight:700">${html}</b>`;
 const tilesOf = (x) => [x.site && x.site.cap ? `Capitalization ${num(esc(x.site.cap))}` : (x.cap ? `Capitalization ${num(capText(x.cap))}` : null), x.site && x.site.weekly ? `Weekly cost ${num(esc(x.site.weekly))}` : null];

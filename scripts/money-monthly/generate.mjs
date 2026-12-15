@@ -49,7 +49,10 @@ if (sameData) {
   } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}At Risk / Closing Watch left out: ${e.message}`); }
 } else console.log('WARN: --data is not the repo data/; At Risk and Closing Watch left out of this preview');
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
-const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch });
+// Tours Tours To You lists with no dates yet (create-tour-entries.js keeps them, owner Dec 15).
+let announcedTours = [];
+try { announcedTours = (JSON.parse(fs.readFileSync(path.join(dataDir, 'audit', 'tour-autocreate.json'), 'utf8')).discovery || {}).announced || []; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
 if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email copy');

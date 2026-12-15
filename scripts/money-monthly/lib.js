@@ -317,6 +317,7 @@ function recoupedAsOf(date, asOf, closedBy) {
   if (/^\d{4}$/.test(d)) return d < asOf.slice(0, 4);
   return !!closedBy;
 }
+const { nextLivesOf } = require('../lib/next-lives');
 // Broadway season runs June 1 to May 31. The season containing `end`.
 function seasonOf(end) {
   const [y, m] = end.split('-').map(Number);
@@ -414,7 +415,7 @@ function latestWeek(weeks, w) {
   return { now, weekBefore: weekStats(weeks, weekBefore), yearBefore: weekStats(weeks, yearKey) };
 }
 
-function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null }) {
+function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [] }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
   const inWin = (d) => !!d && d >= w.start && d <= w.end;
@@ -592,6 +593,9 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     figures,
     moves,
   };
+  // Owner (Dec 15): every show row says what is next for it (a tour, a West End or Off-Broadway move).
+  const rowsWithShows = [recoupments, closings, estimates, figures, atRisk || [], closingWatch || []];
+  for (const list of rowsWithShows) for (const row of list) if (row && row.slug) row.next = nextLivesOf(bySlug.get(row.slug), shows, w.end, { announced: announcedTours });
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
   return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
@@ -624,4 +628,4 @@ function buildSubject(issue) {
 }
 const SUBJECT_MAX = 90;
 
-module.exports = { recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
