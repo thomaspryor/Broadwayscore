@@ -463,3 +463,15 @@ test('live CLI saves and reloads Gmail IDs, preserves web state, and does not al
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// BRO-9400: commercial.json has no `closing` field, so every closing fact read as 'new' and filed an
+// "add it by hand" card even when shows.json already had the date (Schmigadoon, BRO-9292).
+test('closing facts are known when the show already has a closing date, new when it has none', () => {
+  const nfx = require('./newsletter-facts');
+  const fact = { show: 'Schmigadoon', field: 'closing', value: 'Closing June 13, 2027', issueUrl: 'https://example.com/a' };
+  assert.equal(nfx.diffFact(fact, { sources: [] }, { closingDate: '2027-06-13' }).status, 'known');
+  assert.equal(nfx.diffFact(fact, { sources: [] }, { closingDate: null }).status, 'new');
+  assert.equal(nfx.diffFact(fact, null, null).status, 'new');
+  const m = nfx.matchShow('Schmigadoon!', [{ id: 'schmigadoon-2026', slug: 'schmigadoon', title: 'Schmigadoon!', closingDate: '2027-06-13' }], {});
+  assert.equal(m.show.closingDate, '2027-06-13', 'matchShow hands back the shows.json record');
+});

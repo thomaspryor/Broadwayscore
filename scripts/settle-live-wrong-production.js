@@ -104,6 +104,10 @@ async function main() {
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { siblingProductions } = require('./lib/held-out-settlement');
   const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
+  const { isVenueMismatch } = require('./lib/review-guards');
+  const venueNamed = (d, show) => {
+    try { return isVenueMismatch(d.url, show.venue, show.category || 'broadway').reason || 'another venue'; } catch { return 'another venue'; }
+  };
   if (process.argv.includes('--stuck')) {
     // Audit mode (check-corpus-drift.yml): no votes, only the rows the settler keeps failing on. Exit 0 once it ran.
     const { stuck, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
@@ -121,7 +125,7 @@ async function main() {
   const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
-  console.log(`[settle-live-wp] ${rows.length} live review(s) the content check called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  console.log(`[settle-live-wp] ${rows.length} live review(s) the content check or the URL's venue called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const results = [];
   let writeProblems = 0;
@@ -133,7 +137,7 @@ async function main() {
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
       show, filePath, explain: explainExclusion, voterCount: voters.length,
-      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows)),
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;

@@ -217,8 +217,19 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
 }
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
-function buildPrompt(show, d, siblings) {
-  return buildDisputePrompt(show, d, { siblings });
+function buildPrompt(show, d, siblings, { venueMismatch = null } = {}) {
+  const base = buildDisputePrompt(show, d, { siblings });
+  if (!venueMismatch) return base;
+  // BRO-9400: a venue-URL row is asked about the venue the URL names. A production that played that venue before
+  // transferring here (e.g. Almeida -> West End) is the SAME production: only a different staging is other_production.
+  const note = [
+    '',
+    `Note: the page URL names a different venue (${venueMismatch}). If the same staging (same director and company)`,
+    'played that venue before transferring to the venue above, a review of that earlier run is "review", not',
+    '"other_production". Answer "other_production" only for a different staging of the title.',
+  ].join('\n');
+  const at = base.indexOf('\nAnswer with one verdict:');
+  return at === -1 ? base + note : base.slice(0, at) + note + base.slice(at);
 }
 
 module.exports = {

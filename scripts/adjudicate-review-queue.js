@@ -27,7 +27,7 @@ const { autoAcceptOutcome } = require('./lib/published-score-star-band');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const { KNOWN_STAR_OUTLETS, buildUserPrompt } = require('./lib/adjudication-prompt');
 const { getExcerpts } = require('./lib/excerpt-fields');
-const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
+const { shouldSkipWrongProductionAudit, humanClearsWrongProduction } = require('./lib/review-guards');
 const { ADJUDICATED_NOTE_PREFIX } = require('./lib/wrong-production-autoclear');
 const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { applyContaminationAllow, contaminationKindForQueueReason } = require('./lib/contamination-allow-signal');
@@ -399,7 +399,15 @@ Respond with ONLY this JSON (no markdown fences):
             // BRO-9400: a person already ruled this review is the right production (manual clear). Skipping left it
             // excluded by the tour/film text guard with nothing ever deciding it (4 rows, weeks). Their earlier
             // ruling settles it: set the allow flag the guard reads instead of waiting for someone.
-            if (shouldSkipWrongProductionAudit(sourceData)) {
+            // Only a person's own ruling counts (humanClearsWrongProduction / wrongProductionManualClear), never the
+            // allowCrossMarket or override carve-outs shouldSkipWrongProductionAudit also accepts (second-opinion).
+            const personCleared = humanClearsWrongProduction(sourceData) || sourceData.wrongProductionManualClear === true;
+            if (!personCleared && shouldSkipWrongProductionAudit(sourceData)) {
+              console.log(`  ⏭️  Skipping wrongProduction set — carve-out (not a person's ruling) holds it`);
+              results.skipped++;
+              continue;
+            }
+            if (personCleared) {
               console.log(`  ✅ Earlier manual clear says this production; setting the allow flag (model said ${result.verdict})`);
               sourceData.tourCheckVerified = 'false-positive';
               sourceData.tourCheckNote = `Kept by an earlier manual wrong-production clear; adjudicator said ${result.verdict}: ${String(result.reasoning || '').slice(0, 160)}`;

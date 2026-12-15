@@ -220,7 +220,7 @@ function matchShow(name, shows, commercialShows) {
   // Several productions can share a title: prefer one that has a commercial record, then file order.
   const show = cands.find((c) => keysFor(c).length) || cands[0];
   const keys = keysFor(show);
-  return { slug: show.slug, record: keys.length ? map[keys[0]] : null };
+  return { slug: show.slug, record: keys.length ? map[keys[0]] : null, show };
 }
 
 const SAME_NUMBER_TOLERANCE = 0.05;
@@ -231,9 +231,15 @@ const SAME_NUMBER_TOLERANCE = 0.05;
  * 'conflict' the record has a different value
  * 'new'      the record has no value for the field
  */
-function diffFact(fact, record) {
+function diffFact(fact, record, show = null) {
   const cites = ((record && record.sources) || []).some((s) => s && s.url === fact.issueUrl);
   if (cites) return { status: 'known', existing: null };
+  // BRO-9400: commercial.json has no `closing` field (0 of 485 records), so every closing fact read as 'new' and
+  // filed an "add it by hand" card, even when the site already had the date (Schmigadoon, BRO-9292). Closing dates
+  // live on the shows.json record, kept by the closing-date pipeline: one that has a closing date already knows it.
+  if (fact.field === 'closing') {
+    return show && show.closingDate ? { status: 'known', existing: show.closingDate } : { status: 'new', existing: null };
+  }
   let existing = record ? record[fact.field] : null;
   if (fact.field === 'weeklyCost') {
     // The record's weekly cost lives behind costForWeek(); only a reported anchor counts as on file.
