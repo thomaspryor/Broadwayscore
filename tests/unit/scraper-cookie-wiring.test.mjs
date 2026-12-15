@@ -285,31 +285,28 @@ describe('scraper cookie wiring', () => {
   });
 
   describe('fetchWithScrapingBee', () => {
-    test('appends cookies param to SB URL when cookies present', async () => {
+    // BRO-9399 made ScrapingBee permanently off (scripts/lib/sb-switch.js), so the old
+    // "cookies param on the SB URL" tests can never run: the opt-in flag is ignored outside
+    // node's test runner, and this file runs by direct exec in CI. What matters now is that
+    // cookies are never sent anywhere through SB.
+    test('makes no request and returns null even when cookies are present', async () => {
       setBundleEnv({
         wsj: [{ name: 'sess', value: 'abc123', domain: '.wsj.com', path: '/' }],
       });
 
-      await scraper.fetchWithScrapingBee('https://www.wsj.com/articles/proof-review');
+      const res = await scraper.fetchWithScrapingBee('https://www.wsj.com/articles/proof-review');
 
-      assert.equal(scrapeGets().length, 1);
-      const sbUrl = scrapeGets()[0].url;
-      assert.ok(/[?&]cookies=/.test(sbUrl), `SB URL should include cookies param (got: ${sbUrl})`);
-      // cookie header value is URL-encoded in the param
-      const match = sbUrl.match(/[?&]cookies=([^&]+)/);
-      assert.ok(match, 'cookies param should have a value');
-      const decoded = decodeURIComponent(match[1]);
-      assert.ok(/sess=abc123/.test(decoded), `decoded cookies param should include sess=abc123 (got: ${decoded})`);
+      assert.equal(res, null);
+      assert.equal(scrapeGets().length, 0, 'no SB request may be made');
     });
 
-    test('no cookies param when no cookies for domain', async () => {
+    test('makes no request when no cookies for domain', async () => {
       clearBundleEnv();
 
-      await scraper.fetchWithScrapingBee('https://example.com/any');
+      const res = await scraper.fetchWithScrapingBee('https://example.com/any');
 
-      assert.equal(scrapeGets().length, 1);
-      const sbUrl = scrapeGets()[0].url;
-      assert.equal(/[?&]cookies=/.test(sbUrl), false, 'SB URL should not include cookies param');
+      assert.equal(res, null);
+      assert.equal(scrapeGets().length, 0);
     });
   });
 
