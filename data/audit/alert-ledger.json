@@ -60713,13 +60713,13 @@
       "title": "Test red on main: real data: the Reported/Estimate label and the range width come from one flag [testCodeFailure]",
       "firstSeen": "2026-12-15T07:59:44.526Z",
       "incidentOpenedAt": "2026-12-15T07:59:44.526Z",
-      "lastSeen": "2026-12-15T17:11:04.342Z",
+      "lastSeen": "2026-12-15T17:16:24.748Z",
       "lastNotifiedAt": "2026-12-15T07:59:44.526Z",
       "lastSurfacedAt": "2026-12-15T07:59:44.526Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "review-gap:opening-window:mrs-doubtfire-regional-2026": {
       "status": "open",
@@ -60896,7 +60896,7 @@
       "resolvedAt": "2026-12-15T16:19:02.934Z"
     },
     "land:land/bro-9399-sb-hard-off": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9399-sb-hard-off",
       "firstSeen": "2026-12-15T15:45:33.953Z",
@@ -60907,7 +60907,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-15T17:16:24.650Z"
     },
     "land:land/bro-9405-reddit-shots": {
       "status": "open",
