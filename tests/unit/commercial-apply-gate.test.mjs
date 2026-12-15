@@ -1071,3 +1071,15 @@ it('withRssClaimMonth dates a fresh dateless rss-poller claim by its detection m
   assert.equal(gate.withRssClaimMonth({ ...row, _recoupedClaim: undefined }, NOW).recoupedDate, null);
   assert.equal(gate.withRssClaimMonth({ ...row, detectedAt: '2026-10-01T10:00:00Z' }, NOW).recoupedDate, null);
 });
+
+it('claimRecoupedDate: 14 days old still dates, a minute past 14 days does not', () => {
+  const { claimRecoupedDate } = gate;
+  const now = new Date('2026-12-15T20:00:00Z');
+  const edge = new Date(now.getTime() - 14 * 24 * 3600 * 1000);
+  assert.equal(claimRecoupedDate({ recoupedDate: null }, edge, now), '2026-12');
+  assert.equal(claimRecoupedDate({ recoupedDate: null }, new Date(edge.getTime() - 60000), now), null);
+  // 2026-11-01 00:30 EDT is 04:30Z: November in New York (DST still on that night).
+  assert.equal(claimRecoupedDate({ recoupedDate: null }, new Date('2026-11-01T04:30:00Z'), new Date('2026-11-05T12:00:00Z')), '2026-11');
+  // 2026-10-31 11:30 PM EDT is 2026-11-01T03:30Z: still October.
+  assert.equal(claimRecoupedDate({ recoupedDate: null }, new Date('2026-11-01T03:30:00Z'), new Date('2026-11-05T12:00:00Z')), '2026-10');
+});
