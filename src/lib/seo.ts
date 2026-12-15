@@ -760,10 +760,14 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   }
   // Announced shows often have no theater yet: never print "at null".
   const at = show.venue ? ` at ${show.venue}` : '';
+  // An opera at a non-Met house carries its venue as the market label ("at BAM Harvey Theater",
+  // BRO-9256): don't print the venue twice.
+  const labelRepeatsVenue = !!show.venue && marketLabel.startsWith('at ') && show.venue.startsWith(marketLabel.slice(3));
+  const playingWhere = labelRepeatsVenue ? at : `${at} ${marketLabel}`;
   if (!isTour) faqs.push({
     question: `Is ${show.title} still running ${marketLabel}?`,
     answer: show.status === 'open'
-      ? `Yes, ${show.title} is currently playing${at} ${marketLabel}.${closingDateStr ? ` It is scheduled to close on ${closingDateStr}.` : ''}`
+      ? `Yes, ${show.title} is currently playing${playingWhere}.${closingDateStr ? ` It is scheduled to close on ${closingDateStr}.` : ''}`
       : show.status === 'previews'
       ? `${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
       : show.status === 'upcoming'
