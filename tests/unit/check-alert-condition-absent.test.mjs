@@ -23,6 +23,8 @@ const H = 36e5;
 // makes every ledger entry look future-dated.
 const iso = (hoursAgo) => new Date(realNowMs() - hoursAgo * H).toISOString();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'alert-absent-'));
+// The digest composer below reads the board-targets ledger; point it at an empty fixture, never the bot ledger (live-data lane).
+process.env.BOARD_TARGETS_LEDGER_PATH = path.join(dir, 'board-targets-fixture.jsonl');
 
 function writeLedger(name, conditions) {
   const p = path.join(dir, name);
