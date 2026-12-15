@@ -271,7 +271,7 @@ async function readUnlandedJobsDigestResolved(opts, { getIssue, timeoutMs = 1500
     let timer;
     try {
       const issue = await Promise.race([lookup(String(t).replace(/^linear:/, '')), new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), timeoutMs); })]);
-      return issue && issue.state && ['completed', 'canceled'].includes(issue.state.type) ? t : null;
+      return issue && issue.state && require('./linear-state-types.js').isTerminalStateType(issue.state.type) ? t : null;
     } catch { return null; } finally { clearTimeout(timer); }
   }));
   const closedTaskIds = new Set(states.filter(Boolean));
