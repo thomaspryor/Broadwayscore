@@ -72,14 +72,25 @@ async function main() {
     let d;
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
     const rec = S.recordedRating(d);
-    const votes = voters.length >= 2 ? await castVote(voters, S.buildPrompt(d, titles[row.show]), S.parseReply) : [];
+    // No vote is possible with fewer than 2 models: leave the row for a run that has them (never settle on silence).
+    if (rec && voters.length < 2) { console.log(`[settle-ratings] ${row.file}: skipped (${voters.length} model key(s) set; a vote needs 2+)`); continue; }
+    const votes = rec ? await castVote(voters, S.buildPrompt(d, titles[row.show]), S.parseReply) : [];
     const verdict = S.decide(d, votes);
     const tally = votes.map((v) => `${v.model}=${v.verdict ? (v.verdict.rating || 'none') : 'err'}`).join(' ');
     let action = `${verdict.result} (recorded ${rec ? rec.raw : '?'}; ${verdict.reason})`;
     if (APPLY) {
-      const next = S.applyVerdict(JSON.parse(JSON.stringify(d)), verdict, { votes: tally });
-      const w = safeWriteReview(filePath, next);
-      if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
+      // Re-read just before the write: another run (enrich-reviews overlaps) may have changed the file while the
+      // models answered. Apply only to the text and rating the vote was about.
+      let fresh = null;
+      try { fresh = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* gone */ }
+      if (!fresh || S.bindingKey(fresh) !== S.bindingKey(d) || !S.isRow(fresh)
+        || JSON.stringify(S.recordedRating(fresh)) !== JSON.stringify(rec)) {
+        action += ' [skipped: file changed during the vote]';
+      } else {
+        const next = S.applyVerdict(fresh, verdict, { votes: tally });
+        const w = safeWriteReview(filePath, next);
+        if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
+      }
     }
     console.log(`[settle-ratings] ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
     lines.push(`- ${row.file}: ${action}`);

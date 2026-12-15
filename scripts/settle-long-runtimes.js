@@ -5,8 +5,9 @@
  * by a person. For each show with a held long runtime (runtime-check-guard.js) or a long published runtime nobody
  * verified, search for its running time, let Claude, OpenAI and Gemini read up to MAX_PAGES pages, and:
  *   - a page every answering model agrees on (quote found on the page) confirms the value -> runtimeVerified, published
- *   - it states a different time -> a held value is dropped (never published); a published one is left as it is
- *   - nothing settles it -> retried after 7 days; after 3 tries the same as a conflicting source
+ *   - it states a different time -> a published value is left as it is; a held value is retried
+ *   - nothing settles it -> retried after 7 days; a held value never confirmed in 3 checks is dropped (never published)
+ * A check counts toward the 3 only when the models could read at least one page (an outage or a dead search does not).
  * A source never writes its own number (pages for other stagings and broadcasts fooled the models in the dry run).
  * Decisions: scripts/lib/long-runtime-settlement.js. Kill switch: LONG_RUNTIME_SETTLER_DISABLED=true.
  *
@@ -86,6 +87,7 @@ async function main() {
       }
 
       let found = null;
+      let read = false; // did 2+ models answer for any page? Only then does this check count as an attempt.
       for (const url of urls.slice(0, MAX_PAGES)) {
         let text = '';
         try {
@@ -98,12 +100,18 @@ async function main() {
         const pageText = text.slice(Math.max(0, hit - PAGE_CHARS / 2), hit + PAGE_CHARS / 2);
         const prompt = S.buildPrompt({ title: show.title, venue: show.venue, category: show.category, openingDate: show.openingDate, url, pageText });
         const votes = await castVote(voters, prompt, (t) => S.parseReply(t));
+        if (votes.filter((v) => v.verdict).length >= 2) read = true;
         const d = S.decidePage(votes, pageText);
         console.log(`  ${url}: ${d.none ? `no (${d.reason})` : `${d.minutes} minutes`}`);
         if (!d.none) { found = { ...d, url }; break; }
       }
 
       const attemptsBefore = show.runtimeCheck && show.runtimeCheck.value === cand.value ? (show.runtimeCheck.attempts || 0) : 0;
+      if (!found && !read) {
+        console.log('  no page was read by 2+ models; not counted as an attempt');
+        if (APPLY) { show.runtimeCheck = { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }; save(); }
+        continue;
+      }
       const outcome = S.settle(cand, found, attemptsBefore);
       console.log(`  => ${outcome.action}${outcome.runtime ? ` ${outcome.runtime}` : ''}`);
       if (!APPLY) continue;
@@ -120,7 +128,7 @@ async function main() {
         show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done: true, result: `dropped: ${outcome.reason}`, source };
       } else {
         const done = outcome.action === 'stop';
-        show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done, result: done ? `left as published: ${outcome.reason}` : 'no source yet', source };
+        show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done, result: done ? `left as published: ${outcome.reason}` : (outcome.reason ? `not confirmed yet: ${outcome.reason}` : 'no source yet'), source };
       }
       changed++;
       save(); // per show: a cancelled step keeps what was settled

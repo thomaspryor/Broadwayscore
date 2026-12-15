@@ -50,35 +50,46 @@ describe('rating-vote-settlement', () => {
       // ... but not when the score sits in neither band
       assert.equal(S.decide({ ...d, llmScore: { score: 75 } }, [v(''), v('')]).result, 'kept');
     });
+    it('does not trust a relay whose excerpt belongs to another review (the Book of Mormon cross-attribution)', () => {
+      const long = 'A rave about the dazzling choreography and the irresistible leading performance tonight. '.repeat(4);
+      const d = rec({ fullText: long, originalScore: '2/5', aggregatorStars: '5/5', llmScore: { score: 91 },
+        westEndTheatreExcerpt: 'Brigadoon misty highlands village vanishes centuries bagpipes heather romance' });
+      assert.equal(S.decide(d, [v(''), v('')]).result, 'kept');
+      // the same relay with an excerpt from this review is trusted
+      assert.equal(S.decide({ ...d, westEndTheatreExcerpt: 'the dazzling choreography and the irresistible leading performance' }, [v(''), v('')]).result, 'corrected');
+    });
   });
 
   describe('applyVerdict', () => {
-    it('ends the hold: score in the band, block removed, stamp bound so it is not a row again', () => {
+    it('ends the hold: block removed, stamp bound so it is not a row again, no new adjudicated score written', () => {
       const d = S.applyVerdict(rec(), S.decide(rec(), [v('B+', 'Rating: B+'), v('B+', '')]));
       assert.equal(d.autoAcceptBlocked, undefined);
-      assert.equal(d.adjudicatedScore, 77); // 48 clamped into B+ (77-82)
+      assert.equal(d.adjudicatedScore, undefined);
       assert.equal(S.ratingVoteSettled(d), true);
       assert.equal(S.isRow(d), false);
     });
+    it('a rating that stands pulls an out-of-band adjudicated score into the band, and leaves an in-band one alone', () => {
+      assert.equal(S.applyVerdict(rec({ adjudicatedScore: 40 }), { result: 'kept', reason: 'x' }).adjudicatedScore, 77); // B+ is 77-82
+      assert.equal(S.applyVerdict(rec({ adjudicatedScore: 80 }), { result: 'confirmed', reason: 'x' }).adjudicatedScore, 80);
+    });
     it('a correction moves every primary field with the old rating and re-queues an anchored rescore', () => {
-      const d0 = rec({ fullText: 'A rave.', originalScore: '2/5 stars', starRating: '2/5', aggregatorStars: '5/5', llmScore: { score: 91 } });
+      const d0 = rec({ fullText: 'A rave.', originalScore: '2/5 stars', starRating: '2/5', aggregatorStars: '5/5', llmScore: { score: 91 }, adjudicatedScore: 50 });
       const d = S.applyVerdict(d0, S.decide(d0, [v(''), v('')]));
       assert.equal(d.starRating, '5/5');
       assert.equal(d.originalScore, '5/5');
       assert.equal(d.needsRescore, true);
       assert.equal(d.approvedFixes.length, 2);
-      assert.equal(d.adjudicatedScore, 91);
+      // an old adjudicated score would outrank the anchored re-score in the rebuild: it goes
+      assert.equal(d.adjudicatedScore, undefined);
     });
-    it('counts failures, then settles as kept after MAX_FAILURES', () => {
+    it('a failed vote (outage, too few models) never settles: it stays a row and only counts', () => {
       let d = rec();
-      for (let i = 1; i < S.MAX_FAILURES; i++) {
+      for (let i = 1; i <= S.MAX_FAILURES + 2; i++) {
         d = S.applyVerdict(d, { result: 'failed', reason: 'x' });
         assert.equal(S.isRow(d), true);
         assert.equal(S.failureCount(d), i);
+        assert.equal(d.autoAcceptBlocked, 'LLM score 48 stays outside');
       }
-      d = S.applyVerdict(d, { result: 'failed', reason: 'x' });
-      assert.equal(d.ratingVoteSettlement.result, 'kept');
-      assert.equal(S.isRow(d), false);
     });
     it('a new text or a changed rating re-opens the question', () => {
       const d = S.applyVerdict(rec(), { result: 'kept', reason: 'x' });

@@ -104,19 +104,25 @@ function decidePage(votes, pageText) {
  * What to write once the pages are read. A source never REPLACES a runtime: a dry run over the 7 long published
  * runtimes (2026-12-15) found pages for a different staging, a cinema broadcast and a film recording that the models
  * read as this production (Cursed Child both parts 5h 20m vs one part 2h 55m). So the only publish is a value a source
- * confirms; a conflicting source drops a held value and leaves a published one as it is.
+ * confirms. One conflicting page is not enough to throw a held value away (it may be one of those other stagings):
+ * a held value is retried, and dropped only once MAX_ATTEMPTS checks never confirmed it. A published value a source
+ * contradicts is left as it is and not searched again.
+ * Known residual risk: a page for another staging whose time happens to match within MATCH_TOLERANCE verifies.
  * @param {{value:string, kind:'held'|'published'}} candidate
  * @param {{minutes:number, quote:string, url:string}|null} found  the first page that settled it, or null
+ * @param {number} attemptsBefore  counted attempts already made for this value
  * @returns {{action:'verify'|'drop'|'retry'|'stop', runtime?:string, reason?:string}}
  */
 function settle(candidate, found, attemptsBefore = 0) {
+  const lastTry = attemptsBefore + 1 >= MAX_ATTEMPTS;
   if (found) {
     const cand = runtimeMinutesUnclamped(candidate.value);
     if (cand != null && Math.abs(found.minutes - cand) <= MATCH_TOLERANCE) return { action: 'verify', runtime: candidate.value };
     const reason = `a source states ${formatRuntime(found.minutes)}`;
-    return candidate.kind === 'held' ? { action: 'drop', reason } : { action: 'stop', reason };
+    if (candidate.kind === 'published') return { action: 'stop', reason };
+    return lastTry ? { action: 'drop', reason: `not confirmed in ${MAX_ATTEMPTS} checks; ${reason}` } : { action: 'retry', reason };
   }
-  if (attemptsBefore + 1 < MAX_ATTEMPTS) return { action: 'retry' };
+  if (!lastTry) return { action: 'retry' };
   // Out of attempts with no source: a held value is never published; a published one stays (it may well be true,
   // e.g. an opera) and is not searched again for this value.
   return candidate.kind === 'held' ? { action: 'drop', reason: 'no source states it' } : { action: 'stop', reason: 'no source found' };

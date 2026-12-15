@@ -13,12 +13,18 @@
  *   - anything else (no rating in the text, a split, models disagree) -> 'kept': the recorded rating stands. Ratings
  *     often sit in page furniture the text lacks (Guardian stars), and CLAUDE.md "stars are score bands" makes the
  *     recorded rating the default, which is also what the site shows today.
- *   - the vote fails MAX_FAILURES runs in a row -> 'kept' too.
- * Every outcome ends the hold: the score is placed in the band (the LLM score clamped to it) as adjudicatedScore,
- * autoAcceptBlocked is removed, and the verdict is stamped (bound to the text) so the queue does not block it again.
+ *   - fewer than 2 models answer -> 'failed': nothing settles; it is tried again next run (an outage never turns
+ *     into a verdict). failures is only a count for the report.
+ * Every other outcome ends the hold: autoAcceptBlocked is removed and the verdict is stamped (bound to the text) so
+ * the queue does not block it again. 'corrected' drops any adjudicatedScore and re-queues the anchored re-score (an
+ * old pinned score would outrank it in the rebuild); 'confirmed'/'kept' only pull an adjudicatedScore that sits
+ * outside the band back into it.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
 const { detectBandFromReviewFile } = require('./star-reliability');
+// The relay check the rebuild uses before trusting aggregatorStars (a WET roundup row from another show, BRO Book of
+// Mormon case). Loaded lazily: rebuild-helpers is large.
+const relayCorroborated = (d) => require('./rebuild-helpers').aggregatorStarsCorroboratedByFullText(d);
 
 const STAMP = 'ratingVoteSettlement';
 const SETTLER = 'rating-vote-settler';
@@ -122,9 +128,11 @@ function decide(d, votes) {
 /**
  * The text prints no rating, so the recorded one came from page furniture or an extractor. When the aggregator's relay
  * of the critic's rating puts it in another band AND the ensemble score already sits in that band (two independent
- * readings against one extraction), the extraction is the odd one out: correct it to the relay.
+ * readings against one extraction), the extraction is the odd one out: correct it to the relay. Only a relay the
+ * rebuild itself would trust (its excerpt matches this review's text) counts.
  */
 function relayVerdict(d, rec) {
+  if (!d.aggregatorStars || !d.fullText || !relayCorroborated(d)) return null;
   const relay = bandOf(d.aggregatorStars);
   const llm = d.llmScore && Number.isFinite(d.llmScore.score) ? d.llmScore.score : null;
   if (!relay || llm === null || (relay.floor === rec.floor && relay.ceiling === rec.ceiling)) return null;
@@ -135,19 +143,15 @@ function relayVerdict(d, rec) {
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 /**
- * Apply a verdict to a record (mutates and returns it). 'failed' only counts a failure until MAX_FAILURES, then
- * settles as 'kept'.
+ * Apply a verdict to a record (mutates and returns it). 'failed' only counts the failure and leaves the hold for the
+ * next run.
  */
 function applyVerdict(d, verdict, { votes = null, now = Date.now() } = {}) {
   const at = new Date(now).toISOString();
-  let v = verdict;
+  const v = verdict;
   if (v.result === 'failed') {
-    const failures = failureCount(d) + 1;
-    if (failures < MAX_FAILURES) {
-      d[STAMP] = { result: 'failed', failures, reason: v.reason, by: SETTLER, at, boundTo: bindingKey(d) };
-      return d;
-    }
-    v = { result: 'kept', reason: `vote failed ${failures} runs; the recorded rating stands` };
+    d[STAMP] = { result: 'failed', failures: failureCount(d) + 1, reason: v.reason, by: SETTLER, at, boundTo: bindingKey(d) };
+    return d;
   }
   const rec = recordedRating(d);
   if (v.result === 'corrected' && rec) {
@@ -162,14 +166,15 @@ function applyVerdict(d, verdict, { votes = null, now = Date.now() } = {}) {
       const entry = { fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue: v.printed, oldValue: old, at, by: SETTLER, reason: `model vote: ${v.reason}`, ...(votes ? { votes } : {}), boundTo };
       d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), entry];
     }
-    // Re-score anchored to the corrected band.
+    // An adjudicated score outranks the LLM score in the rebuild, so an old one would pin the score over the
+    // re-score anchored to the corrected band. Drop it and re-score.
+    delete d.adjudicatedScore;
+    delete d.adjudicationNote;
     require('./rescore-flagging').markRescoreNeeded(d, 'rating-corrected-by-vote', undefined, { requeue: true });
-  }
-  const band = v.band && v.result === 'corrected' ? v.band : rec;
-  const llm = (d.llmScore && Number.isFinite(d.llmScore.score)) ? d.llmScore.score : (Number.isFinite(d.adjudicatedScore) ? d.adjudicatedScore : null);
-  if (band && llm !== null) {
-    d.adjudicatedScore = clamp(llm, band.floor, band.ceiling);
-    d.adjudicationNote = `Rating vote (${v.result}): ${v.reason}; score placed in the ${band.raw} band`;
+  } else if (rec && Number.isFinite(d.adjudicatedScore) && (d.adjudicatedScore < rec.floor || d.adjudicatedScore > rec.ceiling)) {
+    // The rating stands: an adjudicated score outside its band is pulled into it (never a new one written).
+    d.adjudicatedScore = clamp(d.adjudicatedScore, rec.floor, rec.ceiling);
+    d.adjudicationNote = `Rating vote (${v.result}): ${v.reason}; score placed in the ${rec.raw} band`;
   }
   delete d.autoAcceptBlocked;
   d.autoAcceptRefusals = 0;
@@ -178,4 +183,4 @@ function applyVerdict(d, verdict, { votes = null, now = Date.now() } = {}) {
   return d;
 }
 
-module.exports = { STAMP, SETTLER, MAX_FAILURES, recordedRating, bandOf, relayVerdict, ratingVoteSettled, failureCount, isRow, buildPrompt, parseReply, decide, applyVerdict };
+module.exports = { bindingKey, STAMP, SETTLER, MAX_FAILURES, recordedRating, bandOf, relayVerdict, ratingVoteSettled, failureCount, isRow, buildPrompt, parseReply, decide, applyVerdict };

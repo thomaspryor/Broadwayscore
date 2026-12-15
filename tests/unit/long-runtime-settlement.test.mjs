@@ -79,8 +79,12 @@ describe('long-runtime-settlement', () => {
       assert.equal(out.action, 'stop');
       assert.equal(out.runtime, undefined);
     });
-    it('drops a held value a source contradicts', () => {
-      assert.equal(S.settle({ value: '5h', kind: 'held' }, { minutes: 95, url: 'u' }).action, 'drop');
+    it('one contradicting page never drops a held value; it is retried, and dropped only on the last check', () => {
+      assert.equal(S.settle({ value: '5h', kind: 'held' }, { minutes: 95, url: 'u' }, 0).action, 'retry');
+      assert.equal(S.settle({ value: '5h', kind: 'held' }, { minutes: 95, url: 'u' }, S.MAX_ATTEMPTS - 2).action, 'retry');
+      assert.equal(S.settle({ value: '5h', kind: 'held' }, { minutes: 95, url: 'u' }, S.MAX_ATTEMPTS - 1).action, 'drop');
+      // a later check that confirms it still verifies
+      assert.equal(S.settle({ value: '5h', kind: 'held' }, { minutes: 300, url: 'u' }, S.MAX_ATTEMPTS - 1).action, 'verify');
     });
     it('retries with no source, then drops a held value or stops on a published one', () => {
       assert.equal(S.settle({ value: '5h', kind: 'held' }, null, 0).action, 'retry');
