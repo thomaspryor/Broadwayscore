@@ -177,7 +177,7 @@ function findSourceFile(review) {
 
   // Build expected filename
   const outletId = review.outletId;
-  const criticName = review.criticName;
+  const criticName = review.criticName || 'Unknown'; // the rebuild queues a missing byline as null
 
   if (!outletId || !criticName) return null;
 
@@ -208,7 +208,8 @@ function findSourceFile(review) {
   }
   const byCritic = records.filter(r => r.d && r.d.outletId === outletId && r.d.criticName === criticName);
   if (byCritic.length === 1) return path.join(showDir, byCritic[0].f);
-  if (records.length === 1 && /^unknown$/i.test(criticName)) return path.join(showDir, records[0].f);
+  // Only when every candidate was readable, so an unreadable second file can't make the wrong one look unique.
+  if (records.length === 1 && candidates.length === 1 && /^unknown$/i.test(criticName)) return path.join(showDir, records[0].f);
 
   return null;
 }
@@ -299,7 +300,8 @@ async function main() {
     // BRO-9400: an earlier "legitimate" contamination verdict written before the allow flag existed left the review
     // excluded by the fullText tour/film guard forever (motown-the-musical-2016/nbcny). Give it the flag the guard reads.
     const priorKind = contaminationKindForQueueReason(review.reason);
-    if (sourceData.wrongProduction !== true && sourceData.tourCheckVerified === 'false-positive' && priorKind
+    // Tour only: tourCheckVerified does not say which signal it judged, so it never waives a film signal (ship-check).
+    if (sourceData.wrongProduction !== true && sourceData.tourCheckVerified === 'false-positive' && priorKind === 'tour'
       && !(priorKind === 'tour' ? sourceData.allowTourSignal : sourceData.allowFilmSignal)) {
       console.log('  ✅ Earlier verdict said legitimate; setting the allow flag it was missing');
       if (!DRY_RUN) {

@@ -231,6 +231,15 @@ const SAME_NUMBER_TOLERANCE = 0.05;
  * 'conflict' the record has a different value
  * 'new'      the record has no value for the field
  */
+const MONTH_DATE = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/i;
+/** The first "Month D, YYYY" in a fact's text as YYYY-MM-DD, or null. */
+function factDate(text) {
+  const m = String(text || '').match(MONTH_DATE);
+  if (!m) return null;
+  const t = Date.parse(`${m[1]} ${m[2]}, ${m[3]} 12:00 UTC`);
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+}
+
 function diffFact(fact, record, show = null) {
   const cites = ((record && record.sources) || []).some((s) => s && s.url === fact.issueUrl);
   if (cites) return { status: 'known', existing: null };
@@ -238,7 +247,12 @@ function diffFact(fact, record, show = null) {
   // filed an "add it by hand" card, even when the site already had the date (Schmigadoon, BRO-9292). Closing dates
   // live on the shows.json record, kept by the closing-date pipeline: one that has a closing date already knows it.
   if (fact.field === 'closing') {
-    return show && show.closingDate ? { status: 'known', existing: show.closingDate } : { status: 'new', existing: null };
+    if (!show || !show.closingDate) return { status: 'new', existing: null };
+    // A closing date named in the fact that differs from the record is a real conflict (ship-check), not "known".
+    const named = factDate(fact.value);
+    return named && named !== String(show.closingDate).slice(0, 10)
+      ? { status: 'conflict', existing: show.closingDate }
+      : { status: 'known', existing: show.closingDate };
   }
   let existing = record ? record[fact.field] : null;
   if (fact.field === 'weeklyCost') {

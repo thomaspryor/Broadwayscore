@@ -93,7 +93,7 @@ function failureCount(d) {
  * @param {{live:boolean, promotion:{promote:boolean, reason?:string}|null, now?:number}} ctx
  * @returns {string|null} why it is NOT a row, or null when it is one
  */
-function whyNotRow(d, { live, promotion, venueMismatch = false, now = Date.now() }) {
+function whyNotRow(d, { live, promotion, venueMismatch = false, laneHolds = false, now = Date.now() }) {
   if (!d) return 'no-record';
   const cv = d.contentVerification;
   // BRO-9400: a West End review whose URL names another venue (rebuild's isVenueMismatch, e.g. an Almeida run filed
@@ -106,7 +106,10 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, now = Date.now()
   if (d._locked === true) return 'locked';
   if (handSettledProduction(d)) return d.wrongProductionManualClear === true || d.wrongProductionOverride === true ? 'hand-cleared' : 'hand-reviewed';
   if (venueRow) {
-    if (promotion && promotion.reason === 'lane') return 'carve-out:lane';
+    // cvWrongProductionPromotion answers before its lane check when the cv verdict is not wrong-production, so the
+    // caller's own laneBypasses answer is checked here too (ship-check). A cv carve-out by another rule stands as well.
+    if (laneHolds === true || (promotion && promotion.reason === 'lane')) return 'carve-out:lane';
+    if (cv && cv.wrongProduction === true && promotion && !promotion.promote && !ADVISORY_REASONS.has(promotion.reason)) return `carve-out:${promotion.reason || 'none'}`;
   } else {
     if (!promotion || promotion.promote) return 'rebuild-promotes';
     if (!ADVISORY_REASONS.has(promotion.reason)) return `carve-out:${promotion.reason || 'none'}`;

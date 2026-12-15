@@ -471,6 +471,8 @@ test('closing facts are known when the show already has a closing date, new when
   const fact = { show: 'Schmigadoon', field: 'closing', value: 'Closing June 13, 2027', issueUrl: 'https://example.com/a' };
   assert.equal(nfx.diffFact(fact, { sources: [] }, { closingDate: '2027-06-13' }).status, 'known');
   assert.equal(nfx.diffFact(fact, { sources: [] }, { closingDate: null }).status, 'new');
+  assert.equal(nfx.diffFact(fact, { sources: [] }, { closingDate: '2027-04-11' }).status, 'conflict', 'a different date is a conflict');
+  assert.equal(nfx.diffFact({ ...fact, value: 'closing early after weak sales' }, { sources: [] }, { closingDate: '2027-04-11' }).status, 'known');
   assert.equal(nfx.diffFact(fact, null, null).status, 'new');
   const m = nfx.matchShow('Schmigadoon!', [{ id: 'schmigadoon-2026', slug: 'schmigadoon', title: 'Schmigadoon!', closingDate: '2027-06-13' }], {});
   assert.equal(m.show.closingDate, '2027-06-13', 'matchShow hands back the shows.json record');

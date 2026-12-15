@@ -208,6 +208,9 @@ test('venue-url-mismatch: a live review whose URL names another venue is a settl
   assert.equal(S.whyNotRow(d, { ...ctx, venueMismatch: false }), 'cv-not-wrong-production', 'without the venue signal it is not a row');
   assert.equal(S.whyNotRow(d, { ...ctx, promotion: { promote: false, reason: 'lane' } }), 'carve-out:lane', 'lane reviews are never voted on');
   assert.equal(S.whyNotRow({ ...d, wrongProductionManualClear: true }, ctx), 'hand-cleared');
+  assert.equal(S.whyNotRow(d, { ...ctx, laneHolds: true }), 'carve-out:lane', 'the caller\'s own lane answer is honoured');
+  const cvCarved = { ...d, contentVerification: { ...d.contentVerification, wrongProduction: true } };
+  assert.equal(S.whyNotRow(cvCarved, { ...ctx, promotion: { promote: false, reason: 'prior-run' } }), 'carve-out:prior-run', 'a cv carve-out still stands');
 });
 
 test('venueQuestionSettled: unsettled, then settled by any vote outcome or a hand ruling, reopened by a new body', () => {

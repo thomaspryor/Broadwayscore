@@ -83,7 +83,7 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
       let laneHolds = false;
       try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
       try { promotion = cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }); } catch { promotion = null; }
-      const why = S.whyNotRow(d, { live, promotion, venueMismatch, now });
+      const why = S.whyNotRow(d, { live, promotion, venueMismatch, laneHolds, now });
       if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
       rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}) });
