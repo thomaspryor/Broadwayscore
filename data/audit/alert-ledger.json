@@ -60486,6 +60486,44 @@
       "cardId": null,
       "linearIdentifier": null
     },
+    "test-yml:red:Unit Test Shard:8315bc3a": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "main test.yml red: Unit Test Shard (2) / Run scripts/lib tests shard — \"selectForTree never re-picks a live-world verify-* probe from the refused-run extra list (BRO-9244)\"",
+      "firstSeen": "2026-12-15T01:58:05.036Z",
+      "incidentOpenedAt": "2026-12-15T01:58:05.036Z",
+      "lastSeen": "2026-12-15T01:58:05.036Z",
+      "lastNotifiedAt": "2026-12-15T01:58:05.036Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9360",
+      "dispatch": {
+        "requestedAt": "2026-12-15T01:58:05.036Z",
+        "mode": "dispatch-at-filing",
+        "runId": "49422854116",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49422854116"
+      }
+    },
+    "test-yml:red:Unit Test Shard:b2189a96": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "main test.yml red: Unit Test Shard (4) / Run unit tests (node batch shard) — \"repo has no orphaned audit writes beyond the reviewed baseline\"",
+      "firstSeen": "2026-12-15T01:58:06.286Z",
+      "incidentOpenedAt": "2026-12-15T01:58:06.286Z",
+      "lastSeen": "2026-12-15T01:58:06.286Z",
+      "lastNotifiedAt": "2026-12-15T01:58:06.286Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9361",
+      "dispatch": {
+        "requestedAt": "2026-12-15T01:58:06.286Z",
+        "mode": "dispatch-at-filing",
+        "runId": "49422854116",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49422854116"
+      }
+    },
     "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152": {
       "status": "open",
       "disposition": "digest",
