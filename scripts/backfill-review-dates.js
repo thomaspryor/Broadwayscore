@@ -42,7 +42,7 @@ const { fetchPage, verifyFetchedUrl } = require('./lib/scraper');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { runPublishDateBackfillTriage } = require('./lib/publish-date-backfill-triage');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { parseOpenedYears, showOpenedIn } = require('./lib/backfill-opened-year');
+const { parseOpenedYears, showOpenedIn, freeAttemptFresh } = require('./lib/backfill-opened-year');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -128,6 +128,13 @@ function markAttempted(filePath, reason) {
       // undated sweep's marker means what it always meant.
       data.dateRecheckAttempted = new Date().toISOString();
       data.dateRecheckAttemptReason = reason;
+      safeWriteReview(filePath, data);
+      return;
+    }
+    if (reason === 'no-free-source') {
+      // BRO-9312: a free-only failure says nothing about the paid scrapers, so it must not bury the file for
+      // them. Own marker; only free-only runs honour it, and only for 30 days (an Archive snapshot may appear).
+      data.dateBackfillFreeAttempted = new Date().toISOString();
       safeWriteReview(filePath, data);
       return;
     }
@@ -240,6 +247,7 @@ async function main() {
           // Skip previously-attempted files unless --retry-failed is set
           const attempted = recheckDates ? data.dateRecheckAttempted : data.dateBackfillAttempted;
           if (attempted && !retryFailed) { skippedAttempted++; continue; }
+          if (!recheckDates && freeOnly && !retryFailed && freeAttemptFresh(data.dateBackfillFreeAttempted)) { skippedAttempted++; continue; }
 
           let domain;
           try { domain = new URL(data.url).hostname.replace(/^www\./, ''); } catch { continue; }
@@ -380,9 +388,9 @@ async function main() {
         console.log(freeOnly ? '  ✗ No free source available' : '  ✗ All sources failed');
         failed++;
         // BRO-5769: without a marker the scheduled free-only sweep re-picks the same unreachable files every
-        // week and starves the rest. BRO-9312: undated mode marks too, or the daily 30-review sweep re-picks the
-        // same unreachable files forever. --retry-failed retries them (e.g. with paid scrapers).
-        if (!dryRun) markAttempted(filePath, freeOnly ? 'no-free-source' : 'all-sources-failed');
+        // week and starves the rest. BRO-9312: undated mode marks too (own free-run marker, see markAttempted),
+        // or the daily sweep re-picks the same unreachable files forever. --retry-failed retries them.
+        if (!dryRun && (recheckDates || freeOnly)) markAttempted(filePath, freeOnly ? 'no-free-source' : 'all-sources-failed');
         continue;
       }
 

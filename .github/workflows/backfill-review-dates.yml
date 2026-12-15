@@ -174,7 +174,6 @@ jobs:
       # this workflow by hand. Daily free sweep of undated reviews on shows opened this year and last.
       - name: Date undated reviews on recent shows (schedule)
         if: ${{ github.event_name == 'schedule' }}
-        continue-on-error: true
         env:
           COOKIES_BUNDLE_1: ${{ secrets.COOKIES_BUNDLE_1 }}
           COOKIES_BUNDLE_2: ${{ secrets.COOKIES_BUNDLE_2 }}
@@ -189,8 +188,8 @@ jobs:
           COOKIES_BUNDLE_11: ${{ secrets.COOKIES_BUNDLE_11 }}
         run: |
           YEARS="$(date -u +%Y),$(( $(date -u +%Y) - 1 ))"
-          echo "Running: node scripts/backfill-review-dates.js --limit=30 --free-only --opened-year=$YEARS"
-          node scripts/backfill-review-dates.js --limit=30 --free-only --opened-year="$YEARS"
+          echo "Running: node scripts/backfill-review-dates.js --limit=15 --free-only --opened-year=$YEARS"
+          node scripts/backfill-review-dates.js --limit=15 --free-only --opened-year="$YEARS"
 
       - name: Push review texts
         id: push-review-texts

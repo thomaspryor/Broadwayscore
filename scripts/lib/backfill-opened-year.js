@@ -14,4 +14,12 @@ function showOpenedIn(show, years) {
   return !!show && years.has(String(show.openingDate || '').slice(0, 4));
 }
 
-module.exports = { parseOpenedYears, showOpenedIn };
+const FREE_RETRY_DAYS = 30;
+
+/** True when a free-only run failed on this file less than FREE_RETRY_DAYS ago (BRO-9312). Paid runs ignore it. */
+function freeAttemptFresh(iso, now = Date.now()) {
+  const t = Date.parse(iso || '');
+  return Number.isFinite(t) && now - t < FREE_RETRY_DAYS * 86400000;
+}
+
+module.exports = { parseOpenedYears, showOpenedIn, freeAttemptFresh, FREE_RETRY_DAYS };
