@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-14"
+    "lastUpdated": "2026-12-15"
   },
   "collections": {
     "best-of-2026": {
@@ -188,7 +188,9 @@
             },
             {
               "title": "Derangements",
-              "showId": null
+              "showId": null,
+              "image": "/images/collections/best-of-2026/derangements.jpg",
+              "imageSource": "https://www.tdf.org/shows/23245/derangements/"
             },
             {
               "title": "Death of a Salesman",
