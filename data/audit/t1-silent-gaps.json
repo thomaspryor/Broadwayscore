@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T07:56:28.381Z",
+  "generatedAt": "2026-12-16T09:08:04.481Z",
   "windowDays": 45,
   "showsScanned": 306,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 888.9029247222222,
+      "fileAgeHours": 890.0291938888889,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 866.3566888888889,
+      "nonTerminalAgeHours": 867.55005,
       "needsManualRecovery": true
     },
     {
@@ -38,10 +38,34 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 858.1347380555555,
+      "fileAgeHours": 859.2610147222222,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 856.9922438888889,
+      "nonTerminalAgeHours": 858.185605,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "tituba-regional-2026",
+      "title": "Tituba",
+      "openingDate": "2026-12-13",
+      "file": "talkinbroadway--unknown.json",
+      "outletId": "talkinbroadway",
+      "tier": 2,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656976",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for talkinbroadway.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Bright Data failed: Bright Data request timeout\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Bright Data failed: Bright Data request timeout\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Bright Data failed: Bright Data request timeout"
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=tituba-regional-2026   # follows the thread's Link to the real review page",
+      "firstSeen": "2026-12-16T08:42:25.562Z",
+      "fileAgeHours": 0.42747583333333333,
+      "gapSeenAt": "2026-12-16T09:08:04.480Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T07:57:30.522Z",
+  "generatedAt": "2026-12-16T09:09:21.051Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -150,9 +150,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1397,
+  "itemsScanned": 1389,
   "matchedGaps": 3,
   "possibleGaps": 7,
   "gaps": [
