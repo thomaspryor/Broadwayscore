@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-16T02:10:28.446Z",
+  "generatedAt": "2026-12-16T17:25:00.778Z",
   "summary": {
-    "totalShows": 6489,
-    "openShows": 368,
-    "closedShows": 5538
+    "totalShows": 6497,
+    "openShows": 370,
+    "closedShows": 5544
   },
   "grosses": {
-    "lastUpdated": "2026-12-15T16:27:19.841Z",
-    "weekEnding": "12/6/2026",
-    "showCount": 1291,
+    "lastUpdated": "2026-12-16T07:22:06.427Z",
+    "weekEnding": "12/13/2026",
+    "showCount": 1292,
     "status": "ok",
     "daysStale": 0
   },
@@ -377,8 +377,8 @@
       "daysLeft": 11
     },
     {
-      "id": "its-a-wonderful-life-live-in-chicago-regional-2023",
-      "title": "It's A Wonderful Life Live in Chicago",
+      "id": "how-to-write-a-holiday-regional-2026",
+      "title": "How to Write a Holiday",
       "closingDate": "2026-12-27",
       "daysLeft": 11
     },
@@ -473,6 +473,12 @@
       "daysLeft": 14
     },
     {
+      "id": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "closingDate": "2026-12-30",
+      "daysLeft": 14
+    },
+    {
       "id": "a-kidman-carol-off-broadway-2026",
       "title": "A Kidman Carol",
       "closingDate": "2026-12-30",
@@ -493,12 +499,6 @@
     {
       "id": "peter-pan-goes-wrong-regional-2026",
       "title": "Peter Pan Goes Wrong",
-      "closingDate": "2026-12-31",
-      "daysLeft": 15
-    },
-    {
-      "id": "a-christmas-carol-regional-2025",
-      "title": "A Christmas Carol",
       "closingDate": "2026-12-31",
       "daysLeft": 15
     },
@@ -707,6 +707,12 @@
       "daysLeft": 18
     },
     {
+      "id": "the-very-gay-christmas-prince-off-broadway-2026",
+      "title": "The (Very Gay) Christmas Prince",
+      "closingDate": "2027-01-03",
+      "daysLeft": 18
+    },
+    {
       "id": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
       "title": "Tilt! An '80s Circus Thrill Ride",
       "closingDate": "2027-01-03",
@@ -781,12 +787,6 @@
     {
       "id": "frozen-marriott-regional-2026",
       "title": "Frozen",
-      "closingDate": "2027-01-03",
-      "daysLeft": 18
-    },
-    {
-      "id": "wilderness-generation-regional-2026",
-      "title": "Wilderness Generation",
       "closingDate": "2027-01-03",
       "daysLeft": 18
     },
@@ -869,6 +869,12 @@
       "daysLeft": 24
     },
     {
+      "id": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "closingDate": "2027-01-09",
+      "daysLeft": 24
+    },
+    {
       "id": "nutty-nattys-magic-puppet-show-off-broadway-2026",
       "title": "Nutty Natty's Magic Puppet Show",
       "closingDate": "2027-01-09",
@@ -929,6 +935,12 @@
       "daysLeft": 25
     },
     {
+      "id": "downstate-2026",
+      "title": "Downstate",
+      "closingDate": "2027-01-10",
+      "daysLeft": 25
+    },
+    {
       "id": "wild-rose-off-broadway-2026",
       "title": "Wild Rose",
       "closingDate": "2027-01-10",
@@ -973,6 +985,12 @@
     {
       "id": "sophies-surprise-christmas-party-off-west-end-2026",
       "title": "Sophie's Surprise Christmas Party",
+      "closingDate": "2027-01-10",
+      "daysLeft": 25
+    },
+    {
+      "id": "wilderness-generation-regional-2026",
+      "title": "Wilderness Generation",
       "closingDate": "2027-01-10",
       "daysLeft": 25
     },
@@ -1205,6 +1223,12 @@
       "daysLeft": 46
     },
     {
+      "id": "bill-bailey-vaudevillean-off-west-end-2026",
+      "title": "Bill Bailey: Vaudevillean",
+      "closingDate": "2027-02-06",
+      "daysLeft": 52
+    },
+    {
       "id": "the-jungle-book-west-end-2026",
       "title": "The Jungle Book",
       "closingDate": "2027-02-06",
@@ -1225,12 +1249,6 @@
     {
       "id": "julius-caesar-globe-off-west-end-2026",
       "title": "Julius Caesar",
-      "closingDate": "2027-02-14",
-      "daysLeft": 60
-    },
-    {
-      "id": "downstate-2026",
-      "title": "Downstate",
       "closingDate": "2027-02-14",
       "daysLeft": 60
     },
@@ -1354,24 +1372,6 @@
           {
             "type": "missing_creative",
             "severity": "medium"
-          },
-          {
-            "type": "no_closing_date",
-            "severity": "info"
-          }
-        ]
-      },
-      {
-        "id": "los-soles-truncos-off-broadway-2025",
-        "title": "Los soles truncos",
-        "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
           },
           {
             "type": "no_closing_date",
@@ -1608,6 +1608,20 @@
         ]
       },
       {
+        "id": "bill-bailey-vaudevillean-off-west-end-2026",
+        "title": "Bill Bailey: Vaudevillean",
+        "issues": [
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          }
+        ]
+      },
+      {
         "id": "a-christmas-carol-west-end-2026",
         "title": "A Christmas Carol",
         "issues": [
@@ -1748,24 +1762,6 @@
           {
             "type": "missing_age_rec",
             "severity": "low"
-          }
-        ]
-      },
-      {
-        "id": "the-magicians-table-off-west-end-2026",
-        "title": "The Magicians Table",
-        "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          },
-          {
-            "type": "no_closing_date",
-            "severity": "info"
           }
         ]
       },
@@ -2314,6 +2310,36 @@
           {
             "type": "missing_creative",
             "severity": "medium"
+          }
+        ]
+      },
+      {
+        "id": "the-kings-ransom-off-west-end-2026",
+        "title": "The King’s Ransom",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "tickets_official_site_only",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          },
+          {
+            "type": "no_closing_date",
+            "severity": "info"
           }
         ]
       },
@@ -3436,6 +3462,16 @@
         ]
       },
       {
+        "id": "the-very-gay-christmas-prince-off-broadway-2026",
+        "title": "The (Very Gay) Christmas Prince",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          }
+        ]
+      },
+      {
         "id": "arias-with-a-twist-off-broadway-2026",
         "title": "Arias with a Twist",
         "issues": [
@@ -3614,6 +3650,40 @@
         ]
       },
       {
+        "id": "sherlocks-last-tape-off-west-end-2026",
+        "title": "Sherlock's Last Tape",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_synopsis",
+            "severity": "high"
+          },
+          {
+            "type": "tickets_official_site_only",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
         "id": "the-ugly-one-off-west-end-2026",
         "title": "The Ugly One",
         "issues": [
@@ -3658,6 +3728,40 @@
           {
             "type": "missing_creative",
             "severity": "medium"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "tinderella-off-west-end-2026",
+        "title": "Tinderella",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_synopsis",
+            "severity": "high"
+          },
+          {
+            "type": "tickets_official_site_only",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
           },
           {
             "type": "missing_age_rec",
@@ -3951,10 +4055,6 @@
         "issues": [
           {
             "type": "missing_hero",
-            "severity": "medium"
-          },
-          {
-            "type": "tour_tickets_not_on_sale",
             "severity": "medium"
           },
           {
@@ -5018,6 +5118,10 @@
             "severity": "medium"
           },
           {
+            "type": "missing_thumbnail",
+            "severity": "low"
+          },
+          {
             "type": "missing_cast",
             "severity": "medium"
           },
@@ -5296,10 +5400,6 @@
             "severity": "medium"
           },
           {
-            "type": "missing_creative",
-            "severity": "medium"
-          },
-          {
             "type": "missing_runtime",
             "severity": "low"
           },
@@ -5454,6 +5554,40 @@
           {
             "type": "missing_creative",
             "severity": "medium"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "how-to-write-a-holiday-regional-2026",
+        "title": "How to Write a Holiday",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_synopsis",
+            "severity": "high"
+          },
+          {
+            "type": "missing_tickets",
+            "severity": "high"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
           },
           {
             "type": "missing_age_rec",
@@ -5670,28 +5804,6 @@
       {
         "id": "big-apple-circus-off-broadway-2026",
         "title": "Big Apple Circus",
-        "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_creative",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_runtime",
-            "severity": "low"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          }
-        ]
-      },
-      {
-        "id": "a-christmas-carol-regional-2025",
-        "title": "A Christmas Carol",
         "issues": [
           {
             "type": "missing_cast",
@@ -6169,36 +6281,6 @@
         "issues": [
           {
             "type": "missing_hero",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_creative",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_runtime",
-            "severity": "low"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          }
-        ]
-      },
-      {
-        "id": "its-a-wonderful-life-live-in-chicago-regional-2023",
-        "title": "It's A Wonderful Life Live in Chicago",
-        "issues": [
-          {
-            "type": "missing_hero",
-            "severity": "medium"
-          },
-          {
-            "type": "tickets_official_site_only",
             "severity": "medium"
           },
           {
@@ -6758,12 +6840,16 @@
         "title": "Ebenezer Scrooge's BIG San Diego Christmas Show",
         "issues": [
           {
-            "type": "poster_from_fallback",
-            "severity": "medium"
+            "type": "missing_poster",
+            "severity": "high"
           },
           {
             "type": "missing_hero",
             "severity": "medium"
+          },
+          {
+            "type": "missing_thumbnail",
+            "severity": "low"
           },
           {
             "type": "missing_cast",
@@ -7374,10 +7460,6 @@
             "severity": "medium"
           },
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
             "type": "tickets_official_site_only",
             "severity": "medium"
           },
@@ -7916,10 +7998,6 @@
             "severity": "medium"
           },
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
             "type": "tickets_official_site_only",
             "severity": "medium"
           },
@@ -8002,10 +8080,6 @@
             "severity": "high"
           },
           {
-            "type": "missing_tickets",
-            "severity": "high"
-          },
-          {
             "type": "missing_cast",
             "severity": "medium"
           },
@@ -8028,16 +8102,8 @@
         "title": "Tituba",
         "issues": [
           {
-            "type": "poster_from_fallback",
-            "severity": "medium"
-          },
-          {
             "type": "missing_hero",
             "severity": "medium"
-          },
-          {
-            "type": "missing_synopsis",
-            "severity": "high"
           },
           {
             "type": "tickets_official_site_only",
@@ -8070,14 +8136,6 @@
             "severity": "medium"
           },
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
-            "type": "tickets_official_site_only",
-            "severity": "medium"
-          },
-          {
             "type": "missing_cast",
             "severity": "medium"
           },
@@ -8102,10 +8160,6 @@
           {
             "type": "missing_hero",
             "severity": "medium"
-          },
-          {
-            "type": "missing_synopsis",
-            "severity": "high"
           },
           {
             "type": "tickets_official_site_only",
@@ -8142,12 +8196,8 @@
             "severity": "medium"
           },
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
-            "type": "missing_tickets",
-            "severity": "high"
+            "type": "tickets_official_site_only",
+            "severity": "medium"
           },
           {
             "type": "missing_cast",
@@ -8180,10 +8230,6 @@
             "severity": "medium"
           },
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
             "type": "tickets_official_site_only",
             "severity": "medium"
           },
@@ -8210,7 +8256,6 @@
       "missing_age_rec": [
         "The Rocky Horror Show",
         "Galileo",
-        "Los soles truncos",
         "Masquerade",
         "La Breve y Maravillosa Vida de Oscar Wao",
         "The Dead, 1904",
@@ -8227,7 +8272,6 @@
         "ABBA Voyage",
         "Desire Under the Elms",
         "Robin Hood and the Merry Mandem",
-        "The Magicians Table",
         "The Jungle Book",
         "Heated Rivalry: The Unauthorized Musical Parody",
         "Inter Alia",
@@ -8254,6 +8298,7 @@
         "Sacrilegious",
         "A View from the Bridge",
         "Seven Guitars",
+        "The King’s Ransom",
         "Golden Boy",
         "A Christmas Carol the Musical",
         "Schtick A Pole In It",
@@ -8304,8 +8349,10 @@
         "Miss Julie",
         "Improv 4 Kids",
         "Broadway Magic Hour",
+        "Sherlock's Last Tape",
         "The Ugly One",
         "Father Christmas",
+        "Tinderella",
         "Other Bodies",
         "Oh, Mary!",
         "It’s A Wonderful Life: A Live Radio Play",
@@ -8369,6 +8416,7 @@
         "All The World's A Stage",
         "Yippee Ki Yay",
         "Seven in One Blow, or The Brave Little Kid",
+        "How to Write a Holiday",
         "Peter Pan Goes Wrong",
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "Mexodus",
@@ -8377,7 +8425,6 @@
         "Cygnet's A Magical Holiday",
         "Frozen",
         "Big Apple Circus",
-        "A Christmas Carol",
         "Annie",
         "Les Miserables",
         "SACRIFICES: The Musical",
@@ -8394,7 +8441,6 @@
         "Saulo García: Parejas Disparejas",
         "Carmen",
         "Destiny of Desire",
-        "It's A Wonderful Life Live in Chicago",
         "Fiddler on the Roof",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "The Farce Awakens: Feydeau x 2",
@@ -8477,6 +8523,7 @@
         "Murder, She Didn't Write",
         "Monument",
         "Balkan Erotic Epic",
+        "Bill Bailey: Vaudevillean",
         "A Christmas Carol",
         "The Afronauts",
         "The Snowman",
@@ -8544,8 +8591,10 @@
         "Tilt! An '80s Circus Thrill Ride",
         "Improv 4 Kids",
         "Broadway Magic Hour",
+        "Sherlock's Last Tape",
         "The Ugly One",
         "Father Christmas",
+        "Tinderella",
         "Beauty and the Beast",
         "The Music Man",
         "A Beautiful Noise, The Neil Diamond Musical",
@@ -8580,13 +8629,13 @@
         "Million Dollar Quartet",
         "Vape! The Grease Parody",
         "These Are Our Neighbours",
-        "Death of a Salesman",
         "Divine Beyond The Flamingos",
         "Middlemarch",
         "All The World's A Stage",
         "Yippee Ki Yay",
         "Times Square Skywalk",
         "Seven in One Blow, or The Brave Little Kid",
+        "How to Write a Holiday",
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "Mexodus",
         "Charles Dickens’ “A Christmas Carol”",
@@ -8594,7 +8643,6 @@
         "Cygnet's A Magical Holiday",
         "Frozen",
         "Big Apple Circus",
-        "A Christmas Carol",
         "Annie",
         "Les Miserables",
         "SACRIFICES: The Musical",
@@ -8608,7 +8656,6 @@
         "Saulo García: Parejas Disparejas",
         "Carmen",
         "Destiny of Desire",
-        "It's A Wonderful Life Live in Chicago",
         "Fiddler on the Roof",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "The Farce Awakens: Feydeau x 2",
@@ -8668,7 +8715,6 @@
       "no_closing_date": [
         "Wanted",
         "Singfeld! A Musical About Nothing",
-        "Los soles truncos",
         "Drunk Romeo & Juliet",
         "La Breve y Maravillosa Vida de Oscar Wao",
         "The Book of Mormon",
@@ -8679,8 +8725,8 @@
         "Chamber Magic",
         "58th Street",
         "ABBA Voyage",
-        "The Magicians Table",
         "The Traitors: Live Experience",
+        "The King’s Ransom",
         "Golden Boy",
         "Come Alive! The Greatest Showman Circus Spectacular",
         "Pride - Bridge Theatre",
@@ -8762,7 +8808,6 @@
         "Monument Upstairs"
       ],
       "missing_cast": [
-        "Los soles truncos",
         "Drunk Romeo & Juliet",
         "Messy Millie",
         "The Dead, 1904",
@@ -8770,13 +8815,13 @@
         "Austentatious: An Improvised Jane Austen Novel",
         "Murder, She Didn't Write",
         "Balkan Erotic Epic",
+        "Bill Bailey: Vaudevillean",
         "The Afronauts",
         "The Snowman",
         "58th Street",
         "ABBA Voyage",
         "Desire Under the Elms",
         "Robin Hood and the Merry Mandem",
-        "The Magicians Table",
         "Heated Rivalry: The Unauthorized Musical Parody",
         "A Christmas Carol",
         "Eurotrash",
@@ -8802,6 +8847,7 @@
         "A View from the Bridge",
         "Seven Guitars",
         "Feeling Afraid As If Something Terrible Is Going To Happen",
+        "The King’s Ransom",
         "Nine Night",
         "Global Majority",
         "Golden Boy",
@@ -8856,8 +8902,10 @@
         "Tilt! An '80s Circus Thrill Ride",
         "Improv 4 Kids",
         "Broadway Magic Hour",
+        "Sherlock's Last Tape",
         "The Ugly One",
         "Father Christmas",
+        "Tinderella",
         "Oh, Mary!",
         "Operation Mincemeat",
         "Boop! The Musical",
@@ -8924,6 +8972,7 @@
         "Yippee Ki Yay",
         "Times Square Skywalk",
         "Seven in One Blow, or The Brave Little Kid",
+        "How to Write a Holiday",
         "Peter Pan Goes Wrong",
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "Mexodus",
@@ -8932,7 +8981,6 @@
         "Cygnet's A Magical Holiday",
         "Frozen",
         "Big Apple Circus",
-        "A Christmas Carol",
         "Annie",
         "Les Miserables",
         "Our Town",
@@ -8948,7 +8996,6 @@
         "Saulo García: Parejas Disparejas",
         "Carmen",
         "Destiny of Desire",
-        "It's A Wonderful Life Live in Chicago",
         "Fiddler on the Roof",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "The Farce Awakens: Feydeau x 2",
@@ -9026,6 +9073,7 @@
         "Attention",
         "Sacrilegious",
         "A View from the Bridge",
+        "The King’s Ransom",
         "Golden Boy",
         "KEVIN!!!!!",
         "Wild Rose",
@@ -9054,6 +9102,7 @@
         "The Phantom of the Opera",
         "Waitress",
         "Water for Elephants",
+        "The (Very Gay) Christmas Prince",
         "Arias with a Twist",
         "Fantasma",
         "Hospital Hour",
@@ -9062,8 +9111,10 @@
         "Tilt! An '80s Circus Thrill Ride",
         "Improv 4 Kids",
         "Broadway Magic Hour",
+        "Sherlock's Last Tape",
         "The Ugly One",
         "Father Christmas",
+        "Tinderella",
         "Oh, Mary!",
         "Operation Mincemeat",
         "Boop! The Musical",
@@ -9111,6 +9162,7 @@
         "Middlemarch",
         "Yippee Ki Yay",
         "Seven in One Blow, or The Brave Little Kid",
+        "How to Write a Holiday",
         "Peter Pan Goes Wrong",
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "Mexodus",
@@ -9132,7 +9184,6 @@
         "Summer, 1976",
         "Carmen",
         "Destiny of Desire",
-        "It's A Wonderful Life Live in Chicago",
         "Fiddler on the Roof",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "The Farce Awakens: Feydeau x 2",
@@ -9190,8 +9241,11 @@
       ],
       "missing_synopsis": [
         "Robin Hood and the Merry Mandem",
+        "Sherlock's Last Tape",
+        "Tinderella",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
+        "How to Write a Holiday",
         "Cygnet's A Magical Holiday",
         "Theater of the Mind",
         "Body Language",
@@ -9199,27 +9253,23 @@
         "Wilderness Generation",
         "A Christmas for the Birds",
         "King Philip's Head Is Still On That Pike Just Down The Road",
-        "Flying Monkeys",
         "The Death of Meyerhold",
         "A Very Scrumpy Holiday Carol",
         "Monument Upstairs",
-        "Oh, Buddy",
-        "Tituba",
-        "Tituba",
-        "Step Afrika's! Magical Musical Holiday Step Show",
-        "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
-        "Inspecting Carol",
-        "A Wonderful Life"
+        "Tituba"
       ],
       "missing_runtime": [
         "Robin Hood and the Merry Mandem",
         "A View from the Bridge",
+        "The King’s Ransom",
         "Inala",
         "The Little Match Girl",
         "Matthew Bourne's Cinderella",
         "Dick Whittington: Adults Only",
         "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
         "We Are Happy to Serve You",
+        "Sherlock's Last Tape",
+        "Tinderella",
         "POTUS",
         "The Prime of Miss Jean Brodie",
         "Antigone Exits",
@@ -9244,6 +9294,7 @@
         "Death of a Salesman",
         "Middlemarch",
         "All The World's A Stage",
+        "How to Write a Holiday",
         "Peter Pan Goes Wrong",
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "Charles Dickens’ “A Christmas Carol”",
@@ -9251,7 +9302,6 @@
         "Cygnet's A Magical Holiday",
         "Frozen",
         "Big Apple Circus",
-        "A Christmas Carol",
         "Annie",
         "Les Miserables",
         "Our Town",
@@ -9266,7 +9316,6 @@
         "Summer, 1976",
         "Carmen",
         "Destiny of Desire",
-        "It's A Wonderful Life Live in Chicago",
         "Fiddler on the Roof",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "The Farce Awakens: Feydeau x 2",
@@ -9334,6 +9383,7 @@
         "A Wonderful Life"
       ],
       "tickets_official_site_only": [
+        "The King’s Ransom",
         "Big Man Little Man",
         "Cranford",
         "Dick Whittington And His Cat",
@@ -9341,8 +9391,10 @@
         "Stick Man",
         "Dick Whittington: Adults Only",
         "We Are Happy to Serve You",
+        "Sherlock's Last Tape",
         "The Ugly One",
         "Father Christmas",
+        "Tinderella",
         "POTUS",
         "The Prime of Miss Jean Brodie",
         "To The Playground",
@@ -9362,7 +9414,6 @@
         "Cygnet's A Magical Holiday",
         "Annie",
         "Our Town",
-        "It's A Wonderful Life Live in Chicago",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "Death and the Maiden",
         "It's a Wonderful Life - A Live Radio Play",
@@ -9383,8 +9434,8 @@
         "The House Without A Christmas Tree",
         "Oh, Buddy",
         "Tituba",
-        "Step Afrika's! Magical Musical Holiday Step Show",
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
+        "Inspecting Carol",
         "A Wonderful Life"
       ],
       "tour_tickets_not_on_sale": [
@@ -9403,7 +9454,6 @@
         "Hadestown",
         "SIX",
         "Beauty and the Beast",
-        "The Sound of Music",
         "The Music Man",
         "Mamma Mia!",
         "Harry Potter and the Cursed Child",
@@ -9434,7 +9484,6 @@
         "Death and the Maiden",
         "It's a Wonderful Life - A Live Radio Play",
         "Home, I'm Darling",
-        "Ebenezer Scrooge's BIG San Diego Christmas Show",
         "Lamb's Festival of Christmas",
         "Sophie's Surprise Christmas Party",
         "Madam Scrooge: A Christmas Carol Musical",
@@ -9449,19 +9498,22 @@
         "Rent",
         "The House Without A Christmas Tree",
         "Oh, Buddy",
-        "Tituba",
         "Inspecting Carol",
         "A Wonderful Life"
       ],
       "missing_poster": [
         "Spamilton: An American Parody",
+        "Ebenezer Scrooge's BIG San Diego Christmas Show",
         "Monument Upstairs"
       ],
       "missing_thumbnail": [
         "Spamilton: An American Parody",
+        "I'll Be Seeing You",
+        "Ebenezer Scrooge's BIG San Diego Christmas Show",
         "Monument Upstairs"
       ],
       "missing_tickets": [
+        "How to Write a Holiday",
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "Mexodus",
         "Charles Dickens’ “A Christmas Carol”",
@@ -9493,9 +9545,7 @@
         "Measure for Measure",
         "Alice, Formerly of Wonderland",
         "Alice in Wonderland",
-        "Monument Upstairs",
-        "Tituba",
-        "Inspecting Carol"
+        "Monument Upstairs"
       ]
     }
   }
