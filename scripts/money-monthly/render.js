@@ -26,7 +26,6 @@ const row = (url, title, detail) => `<div style="padding:8px 0;border-bottom:1px
 
 const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 // "9 months" from an opening date (YYYY-MM-DD) to a recoupment month (YYYY-MM).
-const monthsBetween = (opened, ym) => { const [y1, m1] = opened.split('-').map(Number); const [y2, m2] = ym.split('-').map(Number); const n = (y2 - y1) * 12 + (m2 - m1); return n >= 1 ? `${n} month${n === 1 ? '' : 's'}` : 'within a month'; };
 // Short form ("Dec 2026") for row lines, so they fit on one line on a phone (owner, Dec 15).
 const monthShort = (ym) => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? `${MN[Number(m[2]) - 1].slice(0, 3)} ${m[1]}` : String(ym || ''); };
 const monthName = (ym) => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? `${MN[Number(m[2]) - 1]} ${m[1]}` : String(ym || ''); };
@@ -62,7 +61,9 @@ function rangeCell(site, caption) {
   if (!site || !site.range) return '<td width="1"></td>';
   return `<td width="104" valign="top" align="right" style="width:104px;text-align:right"><div style="color:${T.text};font-size:18px;font-weight:700;white-space:nowrap">${esc(site.range)}</div><div style="color:${T.textMuted};font-size:11px;white-space:nowrap">${esc(caption)}</div>${site.bar != null ? bar(site.bar, T.brand) : ''}</td>`;
 }
-const pillCell = (label, color) => `<td width="104" valign="top" align="right" style="width:104px;text-align:right">${sitePill(label, { color, bg: T.surfaceOverlay })}</td>`;
+// Owner (Dec 16): the recoupment date goes under the pill ("Dec 2026", "after 21 mos").
+const pillCell = (label, color, sub = null) => `<td width="104" valign="top" align="right" style="width:104px;text-align:right">${sitePill(label, { color, bg: T.surfaceOverlay })}${sub ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.4;margin-top:4px;white-space:nowrap">${sub}</div>` : ''}</td>`;
+const monthsShort = (opened, ym) => { const [y1, m1] = opened.split('-').map(Number); const [y2, m2] = ym.split('-').map(Number); const n = (y2 - y1) * 12 + (m2 - m1); return n >= 1 ? `after ${n} mo${n === 1 ? '' : 's'}` : 'within a month'; };
 // Owner (Dec 15): what is next for the show: "Next: National tour from June 2027", "Also: West End since December 2025".
 function nextText(next) {
   if (!Array.isArray(next) || !next.length) return null;
@@ -74,14 +75,16 @@ function nextText(next) {
 // Owner (Dec 15): a running show with an announced closing says so in its row.
 const shortDay = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${MN[Number(m[2]) - 1].slice(0, 3)} ${Number(m[3])}, ${m[1]}` : String(iso || ''); };
 const closesText = (x) => (x.closes ? `<span style="color:${T.text}">${x.closesExtended ? 'Extended to' : 'Closes'} ${esc(shortDay(x.closes))}</span>` : null);
-const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top" style="padding-right:10px"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:3px">${meta([...metaBits, closesText(x), nextText(x.next)])}</div>${extra}</td>${right}</tr></table></td></tr></table>`;
+// Owner (Dec 16): the title sits beside the right column; the details below it use the full card width
+// (thumbnail aside), so rows stack less.
+const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top" style="padding-right:10px"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a></td>${right}</tr><tr><td colspan="3" valign="top"><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:6px">${meta([...metaBits, closesText(x), nextText(x.next)])}</div>${extra}</td></tr></table></td></tr></table>`;
 // Owner (Dec 15): the capitalization and weekly cost figures are bold so they stand out in a row.
 // A word in place of a figure reads mid-sentence ("Capitalization undisclosed", not "Undisclosed").
 const num = (html) => `<b style="color:${T.text};font-weight:700;white-space:nowrap">${/\d/.test(html) ? html : html.toLowerCase()}</b>`;
 // Owner (Dec 15): rows were tall, so capitalization, weekly cost and the source share one line.
-// The number itself never breaks (num is nowrap) and &nbsp; keeps each dot on the line it ends; a label may
-// wrap before its number, or one long item ("Capitalization up to $20.5M") widened the whole email past a phone.
-const oneLine = (bits) => { const b = bits.filter(Boolean); return b.length ? b.join('&nbsp;· ') : null; };
+// Each item keeps together and the dot stays on the line it ends. The details span the card under the
+// title (owner, Dec 16), so the longest item ("Capitalization up to $20.5M") fits a 375px phone.
+const oneLine = (bits) => { const b = bits.filter(Boolean); return b.length ? b.map((x) => `<span style="white-space:nowrap">${x}</span>`).join('&nbsp;· ') : null; };
 const tilesOf = (x, extra = null) => [oneLine([x.site && x.site.cap ? `Capitalization ${num(esc(x.site.cap))}` : (x.cap ? `Capitalization ${num(capText(x.cap))}` : null), x.site && x.site.weekly ? `Weekly cost ${num(esc(x.site.weekly))}` : null, extra])];
 
 // Stat tiles, like the site's tile row.
@@ -218,7 +221,8 @@ function figureRow(f) {
 
 // Owner (Dec 15, "this is long"): shows with no figure yet go on one line of names, not a row each.
 // A show whose page gives a reason ("Too early to estimate") keeps its own row with that reason.
-const hasFigure = (e) => !!(e.site && (e.site.range || e.site.reported || e.site.hold));
+// A known capitalization is worth its own row too (owner, Dec 16: Dolly $30M, Blueberries up to $7M).
+const hasFigure = (e) => !!((e.site && (e.site.range || e.site.reported || e.site.hold || /\d/.test(e.site.cap || ''))) || (e.cap && e.cap.value));
 function noEstimateLine(rows, anyAbove = true) {
   if (!rows.length) return '';
   const more = anyAbove ? ' more' : '';
@@ -255,7 +259,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const parts = [];
   if (s.recoupments.length) {
     parts.push(section('Recouped', lead('Investors in these shows now share in the profits.')
-      + s.recoupments.map((r) => showRow(r, [`Recouped ${esc(monthShort(r.date))}${r.opened ? `, ${monthsBetween(r.opened, r.date)} after opening` : ''}`, ...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open))).join(''), BIZ));
+      + s.recoupments.map((r) => showRow(r, [...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open, `${esc(monthShort(r.date))}${r.opened ? `<br>${monthsShort(r.opened, r.date)}` : ''}`))).join(''), BIZ));
   }
   if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));

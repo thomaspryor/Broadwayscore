@@ -120,12 +120,16 @@ test('owner Dec 15: recouped rows are compact (keep the RECOUPED tag; capitaliza
   const commercial = { a: { recouped: true, recoupedDate: '2026-09', firstAdded: '2026-09-03', designation: 'Easy Winner', capitalization: 6.5e6, capitalizationSource: 'https://example.com/cap', recoupedSource: 'https://example.com/a' } };
   const shows = [{ slug: 'a', title: 'A Show', market: 'broadway', status: 'open', openingDate: '2026-07-01' }];
   const html = renderHtml(L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) }));
-  assert.match(html, /Recouped Sep 2026, 2 months after opening/);
+  // Owner (Dec 16): date and time to recoup sit under the pill; the details below use the full card width.
+  assert.match(html, />Sep 2026<br>after 2 mos</);
+  assert.doesNotMatch(html, /months after opening/);
+  assert.match(html, /<td colspan="3" valign="top"><div[^>]*>[\s\S]*?Capitalization/);
+  assert.doesNotMatch(html, /rowspan=/, "details must span the full card, under the poster too");
   // Owner (Dec 15, later): keep the unmissable green RECOUPED tag on each recouped row.
   const recoupedPart = html.slice(html.indexOf('A Show'), html.indexOf('A Show') + 4000);
   assert.match(recoupedPart, />Recouped</);
-  // One line; the number never breaks and the dot stays with it, but the label may wrap (a nowrap item widened the email past a phone).
-  assert.match(html, /<div>Capitalization <b[^>]*white-space:nowrap[^>]*>\$6\.5M<\/b>&nbsp;· <a [^>]*>Source<\/a><\/div>/);
+  // One line; each item stays whole and the dot stays with it.
+  assert.match(html, /<div><span style="white-space:nowrap">Capitalization <b[^>]*>\$6\.5M<\/b><\/span>&nbsp;· <span style="white-space:nowrap"><a [^>]*>Source<\/a><\/span><\/div>/);
   assert.doesNotMatch(html, /Broadway Scorecard · Profitability Scorecard/);
 });
 
@@ -777,4 +781,12 @@ test('ship-check Dec 16: the week after Thanksgiving is labelled against Thanksg
   const tgWeek = html('2026-11-30');
   assert.match(tgWeek, /Latest week: ending November 29/);
   assert.match(tgWeek, /vs week<br>before/);
+});
+
+test('owner Dec 16: a show with a capitalization but no estimate gets its own row, not the names line', () => {
+  const W = { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false };
+  const shows = [show({ slug: 'dolly', title: 'Dolly', openingDate: '2026-12-10' }), show({ slug: 'bare', title: 'Bare', openingDate: '2026-11-01' }), show({ slug: 'hush', title: 'Hush', openingDate: '2026-11-02' })];
+  const html = renderHtml(L.buildIssue({ commercial: { dolly: { designation: 'TBD', capitalization: 30e6 }, bare: { designation: 'TBD' }, hush: { designation: 'TBD' } }, shows, snapshot: null, window: W, profitOf: (s) => (s.slug === 'dolly' ? { st: [{ v: '$30.0M', l: 'Capitalization' }] } : s.slug === 'hush' ? { st: [{ v: 'Undisclosed', l: 'Capitalization' }] } : null) }));
+  assert.match(html, /No estimate yet for 2 more shows: <a [^>]*>Bare<\/a>, <a [^>]*>Hush<\/a>\./); // undisclosed is not a figure
+  assert.match(html, />Dolly<\/a><\/td>[\s\S]*?Capitalization <b[^>]*>\$30\.0M/);
 });
