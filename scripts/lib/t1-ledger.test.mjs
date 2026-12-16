@@ -297,3 +297,32 @@ test('groupByCanonicalTierId keeps first-seen order and present spellings only',
   const g = groupByCanonicalTierId(ALIAS_OUTLETS, ['timeout-london', 'nytimes', 'timeout']);
   assert.deepEqual([...g.entries()], [['timeout', ['timeout-london', 'timeout']], ['nytimes', ['nytimes']]]);
 });
+
+// --- BRO-2487: breaker re-check right before dispatch ---
+test('refilterDispatchable: drops a gap whose outlet tripped since the snapshot, keeps others and floor breaches', () => {
+  const { refilterDispatchable } = require('./t1-ledger.js');
+  const outlets = { nytimes: { tier: 1 }, variety: { tier: 1 } };
+  const gaps = [
+    { showId: 'a', censusMissing: ['nytimes'] },
+    { showId: 'b', censusMissing: ['nytimes', 'variety'] },
+    { showId: 'floor' }, // floor breach: no censusMissing, passes through
+  ];
+  const { kept, dropped } = refilterDispatchable(gaps, outlets, (id) => id === 'nytimes');
+  // b still has an untripped outlet (variety), so it stays dispatchable.
+  assert.deepEqual(kept.map((g) => g.showId), ['b', 'floor']);
+  assert.deepEqual(dropped.map((d) => d.showId), ['a']);
+  assert.deepEqual(dropped[0].circuitOpenIds, ['nytimes']);
+  const none = refilterDispatchable(gaps, outlets, () => false);
+  assert.equal(none.kept.length, 3);
+});
+
+test('loadFreshBreakerFromOrigin: parses origin copy, and any failure returns null (caller keeps its snapshot)', () => {
+  const { loadFreshBreakerFromOrigin, isOutletTripped } = require('./outlet-circuit-breaker.js');
+  const good = JSON.stringify({ outlets: { nytimes: { state: 'open' } } });
+  const calls = [];
+  const fresh = loadFreshBreakerFromOrigin({ exec: (cmd, args) => { calls.push(args[0]); return good; } });
+  assert.deepEqual(calls, ['fetch', 'show']);
+  assert.equal(isOutletTripped(fresh, 'nytimes'), true);
+  assert.equal(loadFreshBreakerFromOrigin({ exec: () => { throw new Error('offline'); } }), null);
+  assert.equal(loadFreshBreakerFromOrigin({ exec: (c, a) => (a[0] === 'fetch' ? '' : 'not json') }), null);
+});

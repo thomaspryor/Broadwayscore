@@ -372,12 +372,33 @@ function buildEvidence(observations, successes, opts = {}) {
 
 // --- thin I/O wrappers (the only fs touch) --------------------------------
 
-function loadBreaker(breakerPath = BREAKER_PATH) {
+// Parse breaker JSON text; null when it is not a breaker (BRO-2487 reuses this for origin/main's copy).
+function parseBreaker(text) {
   try {
-    const raw = JSON.parse(fs.readFileSync(breakerPath, 'utf8'));
+    const raw = JSON.parse(text);
     if (raw && typeof raw === 'object' && raw.outlets && typeof raw.outlets === 'object') return raw;
-  } catch { /* missing / unparseable → fresh */ }
-  return emptyBreaker();
+  } catch { /* unparseable */ }
+  return null;
+}
+
+function loadBreaker(breakerPath = BREAKER_PATH) {
+  try { return parseBreaker(fs.readFileSync(breakerPath, 'utf8')) || emptyBreaker(); }
+  catch { return emptyBreaker(); } // missing → fresh
+}
+
+/**
+ * BRO-2487: the newest committed breaker, read from origin/main just before a
+ * dispatch decision is acted on (the --write-ledger run in another workflow
+ * advances and commits it while a console audit is mid-flight). Best effort: any
+ * failure (no origin remote, offline, shallow ref, bad JSON) returns null and the
+ * caller keeps the snapshot it already holds. Only commits that already reached
+ * origin/main are visible, so this narrows the race, it cannot close it.
+ */
+function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSync, relPath = 'data/audit/t1-outlet-breaker.json' } = {}) {
+  try {
+    exec('git', ['fetch', '--depth=1', '-q', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
+    return parseBreaker(String(exec('git', ['show', `origin/main:${relPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 10000 })));
+  } catch { return null; }
 }
 
 /**
@@ -415,7 +436,7 @@ function saveBreaker(breakerPath, breaker) {
 
 module.exports = {
   isOutletTripped, outletBreakerInfo, evaluateOutlet, updateBreaker, buildEvidence,
-  emptyBreaker, entryOf, loadBreaker, saveBreaker, serializeBreaker, breakerDisabled,
+  emptyBreaker, entryOf, loadBreaker, parseBreaker, loadFreshBreakerFromOrigin, saveBreaker, serializeBreaker, breakerDisabled,
   BREAKER_PATH, DEFAULT_CONFIG,
   TRIP_MIN_AGE_HOURS, TRIP_MIN_GAP_CELLS, SUCCESS_WINDOW_HOURS,
   PROBE_COOLDOWN_HOURS, MAX_PROBE_COOLDOWN_HOURS, PROBE_WINDOW_HOURS,

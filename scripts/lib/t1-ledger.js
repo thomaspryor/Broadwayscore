@@ -217,6 +217,26 @@ function computeDispatchDecision({ censusMissing, outlets, censusExtractorBroken
 }
 
 /**
+ * BRO-2487: re-check dispatchable gaps against a breaker read just before dispatch.
+ * An outlet counts as tripped when EITHER the snapshot or the fresh breaker has it
+ * open, so a fresher-but-looser read can never re-open dispatch. Only gaps carrying
+ * a raw `censusMissing` list are re-judged; anything else (floor breaches) passes.
+ *
+ * @returns {{kept:Array<object>, dropped:Array<{showId:string, circuitOpenIds:string[]}>}}
+ */
+function refilterDispatchable(gaps, outlets, isTrippedNow) {
+  const kept = [];
+  const dropped = [];
+  for (const g of gaps) {
+    if (!g || !Array.isArray(g.censusMissing)) { kept.push(g); continue; }
+    const d = computeDispatchDecision({ censusMissing: g.censusMissing, outlets, isTripped: isTrippedNow });
+    if (d.dispatchable) kept.push(g);
+    else dropped.push({ showId: g.showId, circuitOpenIds: d.circuitOpenIds });
+  }
+  return { kept, dropped };
+}
+
+/**
  * Merge freshly-observed cells with the prior ledger, preserving each gap's
  * immutable firstSeenAt so consecutive runs on unchanged data produce identical
  * output. New cells get firstSeenAt = nowIso; cells no longer present are dropped.
@@ -272,6 +292,6 @@ function serializeLedger(ledger) {
 
 module.exports = {
   classifyCell, classifyCellDetailed, isActionableState,
-  mergeLedger, serializeLedger, isDispatchTierOutlet, computeDispatchDecision, canonicalTierId, groupByCanonicalTierId,
+  mergeLedger, serializeLedger, isDispatchTierOutlet, computeDispatchDecision, refilterDispatchable, canonicalTierId, groupByCanonicalTierId,
   GRACE_HOURS, CELL_DISPOSITION, CELL_REASON,
 };

@@ -21,7 +21,7 @@ const { isLondonMarket } = require('./lib/venue-classification');
 const { showRecencyKey, NO_DATE_SENTINEL } = require('./lib/collection-priority');
 const { buildCensusFromArchives, publishedRoundupWithoutArchive, censusVerdict, CI_UNFETCHABLE_OUTLETS } = require('./lib/review-census');
 const { rebuildExcludedOutlets, filterCensus } = require('./lib/census-rebuild-exclusions');
-const { classifyCell, mergeLedger, serializeLedger, isDispatchTierOutlet, computeDispatchDecision, canonicalTierId, groupByCanonicalTierId, GRACE_HOURS } = require('./lib/t1-ledger');
+const { classifyCell, mergeLedger, serializeLedger, isDispatchTierOutlet, computeDispatchDecision, refilterDispatchable, canonicalTierId, groupByCanonicalTierId, GRACE_HOURS } = require('./lib/t1-ledger');
 const { buildDigest } = require('./lib/t1-digest');
 const { isNoReviewExpectedActive, detectReactivation } = require('./lib/coverage-expectation');
 const { detectLateAdd, GRACE_DAYS: LATE_ADD_GRACE_DAYS } = require('./lib/late-add-detector');
@@ -30,7 +30,7 @@ const { capNewStandingCells, DEFAULT_MAX_NEW_PER_RUN, isNoPressNightShow } = req
 const { loadAcks, addAck, saveAcks, buildScoreboardText, SCOREBOARD_CONDITION_KEY } = require('./lib/t1-scoreboard');
 const {
   isOutletTripped, outletBreakerInfo, updateBreaker, buildEvidence,
-  loadBreaker, saveBreaker, BREAKER_PATH,
+  loadBreaker, saveBreaker, BREAKER_PATH, loadFreshBreakerFromOrigin,
 } = require('./lib/outlet-circuit-breaker');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -1053,7 +1053,20 @@ async function main() {
       ...dispatchableGaps,
       ...floorBreaches.filter(b => !dispatchableGaps.some(g => g.showId === b.showId)),
     ];
-    if (toDispatch.length) await dispatchCollection(toDispatch);
+    // BRO-2487: the breaker snapshot above is minutes old; the ledger run can have
+    // tripped an outlet since. Re-judge each gap against origin/main's copy too
+    // (tripped in either keeps it tripped). Dispatch itself stays non-atomic: runs
+    // are fire-and-forget with no recorded ids, so a trip mid-flight cannot cancel them.
+    let finalDispatch = toDispatch;
+    if (toDispatch.length) {
+      const fresh = (opts.freshBreakerLoader || loadFreshBreakerFromOrigin)();
+      if (fresh) {
+        const { kept, dropped } = refilterDispatchable(toDispatch, outlets, (id) => isOutletTripped(breaker, id) || isOutletTripped(fresh, id));
+        for (const d of dropped) console.log(`\n🔌 ${d.showId}: breaker tripped since the audit began (${d.circuitOpenIds.join(', ')}) — dispatch dropped.`);
+        finalDispatch = kept;
+      }
+    }
+    if (finalDispatch.length) await dispatchCollection(finalDispatch);
     const skipped = gaps.length - dispatchableGaps.length;
     if (skipped > 0) console.log(`\n⏭️  ${skipped} gap(s) alert-only (suppressed/unfetchable or broken extractor) — not dispatched.`);
   }
