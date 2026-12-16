@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "showId": "sherlocks-last-tape-off-west-end-2026",
+  "night": "2026-12-16",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-16T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-16T20:30:04.514Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-16T22:55:32.932Z",
+    "lastOkSampleAt": "2026-12-16T22:55:32.932Z"
+  },
+  "firstLiveAt": "2026-12-16T20:30:04.514Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-16T20:55:10.195Z",
+  "liveCount": 12,
+  "liveCountAt": {
+    "1h": 12,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-16T22:00:22.296Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-16",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "london box office|eve jawara",
+      "outlet": "London Box Office",
+      "critic": "Eve Jawara",
+      "tier": 2,
+      "publishAt": "2026-12-15",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "the reviews hub|scott matthewman",
+      "outlet": "The Reviews Hub",
+      "critic": "Scott Matthewman",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "londontheatre1|fiona gilbert",
+      "outlet": "LondonTheatre1",
+      "critic": "Fiona Gilbert",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "london pub theatres|david weir",
+      "outlet": "London Pub Theatres",
+      "critic": "David Weir",
+      "tier": 3,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "beyond the curtain|unknown",
+      "outlet": "Beyond the Curtain",
+      "critic": null,
+      "tier": 3,
+      "publishAt": "2026-12-15",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "theatre weekly|matthew plampton",
+      "outlet": "Theatre Weekly",
+      "critic": "Matthew Plampton",
+      "tier": 3,
+      "publishAt": "2026-12-15",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "london theatre reviews|ltr",
+      "outlet": "London Theatre Reviews",
+      "critic": "Ltr",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "the spy in the stalls|giles broadbent",
+      "outlet": "The Spy in the Stalls",
+      "critic": "Giles Broadbent",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "pink prince theatre|neill kovacic-clarke",
+      "outlet": "Pink Prince Theatre",
+      "critic": "Neill Kovacic-Clarke",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "harry theatre life|harry brogan",
+      "outlet": "Harry Theatre Life",
+      "critic": "Harry Brogan",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:35:05.314Z",
+      "prevOkSampleAt": "2026-12-16T20:30:04.514Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "rev stan's theatre blog|rightrevstan",
+      "outlet": "Rev Stan's Theatre Blog",
+      "critic": "rightrevstan",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:35:05.314Z",
+      "prevOkSampleAt": "2026-12-16T20:30:04.514Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "british theatre guide|anita butler",
+      "outlet": "British Theatre Guide",
+      "critic": "Anita Butler",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:55:10.195Z",
+      "prevOkSampleAt": "2026-12-16T20:50:08.250Z",
+      "baseline": false,
+      "liveNow": true,
+      "renamedFrom": "british theatre guide|unknown"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 12,
+      "fetchedAt": "2026-12-16T23:00:32.992Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-16T23:00:33.103Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-16T23:00:33.843Z",
+    "files": [
+      {
+        "file": "beyondthecurtain--unknown.json",
+        "outletId": "beyondthecurtain",
+        "outlet": "Beyond the Curtain",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-16T12:55:25.570Z",
+        "scoredAt": "2026-12-16T13:07:27.095Z",
+        "publishDate": "2026-12-15",
+        "url": "beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "british-theatre--anita-butler.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Anita Butler",
+        "firstSeenAt": "2026-12-16T20:09:19.427Z",
+        "scoredAt": "2026-12-16T20:36:01.907Z",
+        "publishDate": "2026-12-16",
+        "url": "britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "harry-theatre-life--harry-brogan.json",
+        "outletId": "harry-theatre-life",
+        "outlet": "Harry Theatre Life",
+        "critic": "Harry Brogan",
+        "firstSeenAt": "2026-12-16T20:05:15.511Z",
+        "scoredAt": "2026-12-16T20:21:03.619Z",
+        "publishDate": "2026-12-16",
+        "url": "harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "london-box-office--eve-jawara.json",
+        "outletId": "london-box-office",
+        "outlet": "London Box Office",
+        "critic": "Eve Jawara",
+        "firstSeenAt": "2026-12-15T23:04:41.292Z",
+        "scoredAt": "2026-12-15T23:17:03.547Z",
+        "publishDate": "2026-12-15",
+        "url": "londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "london-theatre-reviews--ltr.json",
+        "outletId": "london-theatre-reviews",
+        "outlet": "London Theatre Reviews",
+        "critic": "Ltr",
+        "firstSeenAt": "2026-12-16T10:40:19.570Z",
+        "scoredAt": "2026-12-16T10:50:37.820Z",
+        "publishDate": "2026-12-16",
+        "url": "londontheatrereviews.co.uk/post.cfm?p=30105",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "londonpubtheatres--david-weir.json",
+        "outletId": "londonpubtheatres",
+        "outlet": "London Pub Theatres",
+        "critic": "David Weir",
+        "firstSeenAt": "2026-12-16T12:38:08.935Z",
+        "scoredAt": "2026-12-16T12:50:38.631Z",
+        "publishDate": "2026-12-16",
+        "url": "londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "londontheatre1--fiona-gilbert.json",
+        "outletId": "londontheatre1",
+        "outlet": "LondonTheatre1",
+        "critic": "Fiona Gilbert",
+        "firstSeenAt": "2026-12-16T17:18:54.517Z",
+        "scoredAt": "2026-12-16T17:48:55.196Z",
+        "publishDate": "2026-12-16",
+        "url": "londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "oazis--unknown.json",
+        "outletId": "oazis",
+        "outlet": "Oazis",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-12T20:00:01.958Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-14",
+        "url": "oazis.app/en/event/sherlock-s-last-tape",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "pinkprincetheatre--neill-kovacic-clarke.json",
+        "outletId": "pinkprincetheatre",
+        "outlet": "Pink Prince Theatre",
+        "critic": "Neill Kovacic-Clarke",
+        "firstSeenAt": "2026-12-16T17:50:18.158Z",
+        "scoredAt": "2026-12-16T17:57:09.662Z",
+        "publishDate": "2026-12-16",
+        "url": "pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "revstanstheatreblog--rightrevstan.json",
+        "outletId": "revstanstheatreblog",
+        "outlet": "Rev Stan's Theatre Blog",
+        "critic": "rightrevstan",
+        "firstSeenAt": "2026-12-16T20:05:05.695Z",
+        "scoredAt": "2026-12-16T20:21:07.763Z",
+        "publishDate": "2026-12-16",
+        "url": "revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "the-spy-in-the-stalls--giles-broadbent.json",
+        "outletId": "the-spy-in-the-stalls",
+        "outlet": "The Spy in the Stalls",
+        "critic": "Giles Broadbent",
+        "firstSeenAt": "2026-12-16T10:40:01.577Z",
+        "scoredAt": "2026-12-16T10:50:42.754Z",
+        "publishDate": "2026-12-16",
+        "url": "thespyinthestalls.com/2026/12/sherlocks-last-tape",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "theatre-weekly--matthew-plampton.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Matthew Plampton",
+        "firstSeenAt": "2026-12-16T13:59:26.487Z",
+        "scoredAt": "2026-12-16T14:15:43.585Z",
+        "publishDate": "2026-12-15",
+        "url": "theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "thereviewshub--scott-matthewman.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Scott Matthewman",
+        "firstSeenAt": "2026-12-16T10:39:45.580Z",
+        "scoredAt": "2026-12-16T10:50:47.590Z",
+        "publishDate": "2026-12-16",
+        "url": "thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
