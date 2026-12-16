@@ -62,7 +62,7 @@ test('handled commits are skipped, later ones go on the open card, a closed card
   assert.deepEqual(a.commits.map((c) => c.sha), [c2.sha]);
   [a] = ap.planActions([g], [{ ...open, description: `${open.description}\n- bbbbbbbbbb y` }]);
   assert.equal(a.kind, 'skip');
-  [a] = ap.planActions([g], [{ ...open, state: { type: 'completed' } }]);
+  [a] = ap.planActions([g], [{ ...open, state: { type: 'duplicate' } }]);
   assert.equal(a.kind, 'file');
   assert.deepEqual(a.commits.map((c) => c.sha), [c2.sha]);
   [a] = ap.planActions([g], []);

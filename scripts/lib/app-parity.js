@@ -35,6 +35,8 @@ const MIRRORED_PATHS = [
  */
 const WATCH_START = '2026-12-16T00:00:00Z';
 
+const { isTerminalStateType } = require('./linear-state-types.js');
+
 const OPT_OUT_RE = /^APP-PARITY:\s*\S/m;
 /** Bot and data commits never change app-mirrored UI on purpose. */
 const SKIP_SUBJECT_RE = /\[skip ci\]|^data:|^audit:|^checkpoint:|^Merge /i;
@@ -111,7 +113,7 @@ function planActions(groups, issues) {
     const commits = g.commits.filter((c) => !all.includes(shortSha(c.sha)));
     if (!commits.length) return { kind: 'skip', group: g, commits };
     const open = (issues || []).find((i) => describesKey(i.description, g.key)
-      && !['completed', 'canceled'].includes(i.state && i.state.type));
+      && !isTerminalStateType(i.state && i.state.type));
     const files = [...new Set(commits.flatMap((c) => c.files))];
     const group = { ...g, commits, files };
     return open ? { kind: 'append', group, commits, issue: open } : { kind: 'file', group, commits };
