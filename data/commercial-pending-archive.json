@@ -666,52 +666,43 @@
     },
     "superseded:beaches": {
       "capitalization": null,
-      "capitalizationSource": null,
-      "weeklyRunningCost": null,
-      "costMethodology": null,
+      "capitalizationSource": "The New York Times (May 19, 2026), reproduced by 10bmnews (May 20, 2026): \"the capitalization cost has not yet been disclosed.\" https://10bmnews.com/beaches-to-close-on-broadway-months-earlier-than-planned/",
+      "weeklyRunningCost": 850000,
+      "weeklyRunningCostSource": "r/Broadway (Apr 7, 2026): \"Gross Less-Fees: N/A; Estimated Weekly Operating Cost: $850k/week; Estimated Profit (Loss): ($100k+).\" https://www.reddit.com/r/Broadway/comments/1sf5swb/easter_grosses_analysis_week_ending_april_5/",
+      "costMethodology": "industry-estimate",
       "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": "No public recoupment announcement found in trade coverage; inferred from final grosses and closure.",
+      "recoupedSource": "The New York Times (May 19, 2026), reproduced by 10bmnews: \"The strategy proved to be an unsuccessful gambit, losing investors millions of dollars.\" https://10bmnews.com/beaches-to-close-on-broadway-months-earlier-than-planned/",
       "estimatedRecoupmentPct": null,
       "designation": "Did Not Recoup",
-      "notes": "No public capitalization or weekly running cost could be verified. Playbill’s gross page shows total gross of $4,179,435.48, average ticket $68.14, and average capacity 61.57%; Playbill also reports the show closed May 24, 2026 after 28 previews and 38 performances. I found no verified public recoupment announcement.",
-      "confidence": "low",
+      "notes": "Capitalization remained undisclosed. The $850,000 weekly cost is a recurring Reddit analyst estimate, not a trade-reported or SEC-filed figure. The production closed early and was reported to have lost investors millions, but no reliable percentage return was published.",
+      "confidence": "medium",
       "sources": [
         {
-          "type": "manual",
-          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
-          "date": "2025-08-09"
+          "type": "trade",
+          "url": "https://10bmnews.com/beaches-to-close-on-broadway-months-earlier-than-planned/",
+          "date": "2026-05-20"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
-          "date": "2026-05-06"
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1sf5swb/easter_grosses_analysis_week_ending_april_5/",
+          "date": "2026-04-07"
         },
         {
-          "type": "trade",
-          "url": "https://playbill.com/production/gross?production=1b9b7e62-2a60-47c9-bb08-9a021a4537e8",
-          "date": "2026-05-24"
-        },
-        {
-          "type": "trade",
-          "url": "https://playbill.com/article/beaches-will-close-early-on-broadway",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://www.theatermania.com/news/beaches-sets-early-closing-on-broadway_1834148/",
-          "date": "2026-05-19"
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1tphzu3/memorial_day_grosses_week_ending_may_24/",
+          "date": "2026-05-27"
         }
       ],
       "title": "Beaches, A New Musical",
       "slug": "beaches",
       "openingDate": "2026-04-22",
       "status": "closed",
-      "researchedAt": "2026-10-24T20:53:27.879Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "sweep-requeue-low-conf",
+      "researchedAt": "2026-12-16T15:26:05.877Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "beaches",
-      "archivedAt": "2026-10-26T18:05:28.719Z",
+      "archivedAt": "2026-12-16T15:37:32.412Z",
       "archivedReason": "record-already-designated",
       "archivedDetail": "the record already carries the designation \"Flop\"; a research row does not overwrite it"
     },
@@ -8295,15 +8286,16 @@
     },
     "unverified:its-a-wonderful-life-a-live-radio-play": {
       "capitalization": 6000000,
-      "capitalizationSource": "SEC (Nov 18, 2026): \"Total Offering Amount: $6,000,000.\" https://www.sec.gov/Archives/edgar/data/2159888/000215988826000001/primary_doc.xml",
+      "capitalizationSource": "SEC Form D (Nov 18, 2026): \"totalOfferingAmount 6000000.\" https://www.sec.gov/Archives/edgar/data/2159888/000215988826000001/primary_doc.xml",
       "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
       "costMethodology": null,
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "The Form D issuer is Million Dollar Hot Dog Ltd Liability Co. Its named officers Greg Nobile, Sue Wagner, and John Johnson correspond to the production's lead producers and management. The engagement remains open through January 3, 2027; no verified weekly nut or recoupment report was found.",
+      "notes": "Million Dollar Hot Dog LLC's Form D reports a $6 million offering target and $537,500 sold as of November 18, 2026. The entity-show linkage relies on the supplied codename and is corroborated by overlapping WJP/Seaview personnel. No independently publishable weekly cost or recoupment disclosure was found; the limited engagement is still running.",
       "confidence": "medium",
       "sources": [
         {
@@ -8313,12 +8305,12 @@
         },
         {
           "type": "manual",
-          "url": "https://www.ibdb.com/broadway-production/its-a-wonderful-life-a-live-radio-play-548207",
-          "date": null
+          "url": "https://shubert.nyc/press/its-a-wonderful-life-makes-its-broadway-premiere",
+          "date": "2026-10-01"
         },
         {
           "type": "manual",
-          "url": "https://iatse.net/shows/its-a-wonderful-life/",
+          "url": "https://wonderfulliferadioplay.com/",
           "date": null
         }
       ],
@@ -8326,11 +8318,11 @@
       "slug": "its-a-wonderful-life-a-live-radio-play",
       "openingDate": "2026-11-23",
       "status": "open",
-      "researchedAt": "2026-12-15T04:02:24.628Z",
+      "researchedAt": "2026-12-16T15:30:04.761Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "manual",
       "pendingKey": "its-a-wonderful-life-a-live-radio-play",
-      "archivedAt": "2026-12-15T04:12:30.277Z",
+      "archivedAt": "2026-12-16T15:37:32.412Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -8447,7 +8439,49 @@
       "archivedAt": "2026-12-16T02:49:26.845Z",
       "archivedReason": "no-new-figures",
       "archivedDetail": "backfill row released automatically: no figure the record lacks"
+    },
+    "unverified:billy-crystal-860": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Still running. No verified financial figures or recoupment announcement found. An unconfirmed candidate Form D filed by Forever Home Theatrical Co LLC reports a $5.9 million offering, but no public source directly connects that LLC to 860.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2146239/000214623926000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-07-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/860-547321",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadway.org/shows/860",
+          "date": null
+        }
+      ],
+      "title": "Billy Crystal 860",
+      "slug": "billy-crystal-860",
+      "openingDate": "2026-10-21",
+      "status": "open",
+      "researchedAt": "2026-12-16T15:27:57.667Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "pendingKey": "billy-crystal-860",
+      "archivedAt": "2026-12-16T15:37:32.412Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "research confidence low and no capitalization or weekly cost a page could confirm"
     }
   },
-  "lastUpdated": "2026-12-16T02:49:26.845Z"
+  "lastUpdated": "2026-12-16T15:37:32.412Z"
 }
