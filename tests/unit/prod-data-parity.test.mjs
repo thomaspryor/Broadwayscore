@@ -183,3 +183,18 @@ test('hero date year before "Critic reviews" is not a review count (BRO-8227)', 
   assert.deepEqual(readPage(hero('<p>Stage 42</p><p>Critic reviews after opening night</p>')), { score: null, reviewCount: 0 });
 });
 
+
+test('BRO-8227: reads the redesigned hero count ("Based on N reviews") and ignores the audience ratings line', () => {
+  const hero = (inner) => `<main><div data-testid="show-hero-redesign"><h1>Galileo</h1><div class="score-badge">46</div><p>Critical Miss</p>${inner}<div class="score-badge">46</div></div></main>`;
+  const html = hero('<p>Based on <span>31 reviews</span></p><p>Audience Grade</p><p>Based on <span>1,440 ratings</span></p>');
+  assert.deepEqual(readPage(html), { score: 46, reviewCount: 31 });
+  assert.throws(() => readPage(hero('<p>Based on <span>31 reviews</span></p><p>12 Critic Reviews</p>')), /counts disagree/);
+  assert.throws(() => readPage(hero('<p>Critical Miss</p>')), /Missing critic review count/);
+});
+
+test('BRO-8227 class guard: the hero source still prints the critic count in a shape the probe reads', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/components/show-page/ShowHeroRedesign.tsx', import.meta.url), 'utf8');
+  // The probe reads rendered copy. If the hero line is reworded, this fails here instead of as a prod alert.
+  assert.match(src, /Based on <span[^>]*>\{reviewCount\} \{reviewCount === 1 \? 'review' : 'reviews'\}<\/span>/);
+});

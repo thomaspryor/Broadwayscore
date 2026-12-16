@@ -145,6 +145,10 @@ function readPage(html) {
   // Blank out dates first, then read whole numbers (thousands commas allowed).
   const dateless = text.replace(/\b[A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4}\b/g, ' ').replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ');
   const counts = [...dateless.matchAll(/(?<![\d,.])(\d{1,3}(?:,\d{3})+|\d+)\s*Critic\s*Reviews?\b(?!\s+after\b)/gi)].map(m => Number(m[1].replace(/,/g, '')));
+  // BRO-8227 (recurrence 2026-12-15): the redesigned hero (owner 2026-12-11) prints "Based on 31 reviews", with no
+  // "Critic" word, so the line above found nothing and every scored show read "Missing critic review count". Accept
+  // that shape too. "Based on N ratings" (audience) never matches because it says ratings.
+  for (const m of dateless.matchAll(/Based on\s*(\d{1,3}(?:,\d{3})+|\d+)\s*reviews?\b/gi)) counts.push(Number(m[1].replace(/,/g, '')));
   const partial = dateless.match(/(?<![\d,.])(\d{1,3})(?!\d)\s*reviews?\s*[·•]\s*\d+\s*more for a CriticScore/i);
   if (partial) counts.push(Number(partial[1]));
   if (new Set(counts).size > 1) throw new Error('Responsive critic review counts disagree');
