@@ -28,7 +28,8 @@ const EXTRA_VENUES = [
   { name: 'Barbican Centre', url: 'https://www.barbican.org.uk/whats-on/theatre-dance' },
   // Active off-West-End venues without a discovery reader (BRO-8459).
   { name: 'London Hippodrome (Over 18s Only)', url: 'https://www.hippodromecasino.com/' },
-  { name: 'London County Hall', url: 'https://witnesscountyhall.com/' },
+  // BRO-2487 land fix: The Paddington Bear Experience is listed at the Riverside Building, County Hall; the unit test failed on main without a source for that spelling.
+  { name: 'London County Hall', coversVenues: ['Riverside Building County Hall'], url: 'https://witnesscountyhall.com/' },
   { name: 'Troubadour Canary Wharf Theatre', url: 'https://www.troubadourtheatres.com/' },
   { name: 'Theatre Royal Haymarket', coversVenues: ['Haymarket, Theatre Royal', 'Theatre Royal, Haymarket'], url: 'https://trh.co.uk/' },
   { name: 'Donmar Warehouse', url: 'https://www.donmarwarehouse.com/whats-on/' },
