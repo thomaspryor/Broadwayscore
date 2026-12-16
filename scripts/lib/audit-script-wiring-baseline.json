@@ -511,6 +511,10 @@
     "audit-archive-timestamp-dates.js": {
       "bucket": "b",
       "reason": "BRO-9173 advisory sweep for publish dates taken from an archive capture of a non-review page; needs the private review-texts corpus, run by hand. Guard logic is covered by scripts/lib/archive-date-guard.test.js, which CI runs."
+    },
+    "audit-feed-urlfilter-recall.js": {
+      "bucket": "b",
+      "reason": "BRO-9430 advisory: runs every first-pass outlet urlFilter over that outlet's stored reviews in reviews.json (needs core data); run by hand when an outlet is a recurring first-pass miss. Logic covered by scripts/audit-feed-urlfilter-recall.test.mjs, which CI runs."
     }
   }
 }
