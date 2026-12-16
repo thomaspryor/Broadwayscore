@@ -37,6 +37,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
+const { TEXT_SELECTOR_SOURCES } = require('./text-selector-version.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -187,6 +188,13 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     if (skip.has(f) && !changed.includes(f)) continue;
     const gate = gateFor(f, universe);
     if (gate && all.includes(f)) picked.set(f, { file: f, gate, why: 'invariant', tier: -1 });
+  }
+  // The pin test reads this list indirectly, so name and import matching cannot find its sources.
+  // Run it even for wide diffs and beyond the targeted-test caps.
+  const pinTest = 'tests/unit/rescore-flagging.test.mjs';
+  if (changed.some((f) => TEXT_SELECTOR_SOURCES.some((source) => f === `scripts/lib/${source}`))) {
+    const gate = gateFor(pinTest, universe);
+    if (gate && all.includes(pinTest)) picked.set(pinTest, { file: pinTest, gate, why: 'pins text selector sources', tier: -1 });
   }
   // BRO-7637: land.js's colocated-tests check runs every changed test and the x.test.mjs beside a changed
   // x.js, collected by CI or not (verify-* probes, data tests). Those outside every CI gate are never
