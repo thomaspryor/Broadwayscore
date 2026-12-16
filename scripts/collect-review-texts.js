@@ -8816,7 +8816,7 @@ function exitIfStuckAfterMain(graceMs = 20000) {
 }
 
 module.exports = {
-  validateReviewText, reviewTimeoutMs, pushReviewTextsCheckpoint, commitChanges, extractTextFromHtml, extractTextFromHtmlGeneric, preferDedicatedText, chooseOutletOrGeneric, extractArticleText, findReviewsToProcess, dropLeasedReviews, updateReviewJson, verifyFetchedContent };
+  validateReviewText, reviewTimeoutMs, pushReviewTextsCheckpoint, commitChanges, extractTextFromHtml, extractTextFromHtmlGeneric, preferDedicatedText, chooseOutletOrGeneric, extractArticleText, findReviewsToProcess, dropLeasedReviews, updateReviewJson, verifyFetchedContent, extractNewYorkerFromHtml, fetchFromArchiveToday };
 
 // Run (guarded so scripts/collect-review-texts.test.mjs can require() this
 // file for pushReviewTextsCheckpoint() without kicking off a real collection

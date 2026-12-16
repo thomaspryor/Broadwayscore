@@ -32,15 +32,19 @@ const { decodeBloxRot47 } = require('./blox-rot47-decode');
 
 // Quote-aware first (BRO-9418): Jetpack <img data-image-description="...<p>..."> holds a '>' inside a
 // quoted attribute; a plain <[^>]+> stops there and leaks srcset=/data-* text into the body.
-// A quote opens a value only right after '=' (BRO-9435): an unquoted alt=Don't is a stray apostrophe,
-// not a value, otherwise it swallows every paragraph up to the next apostrophe. Each alternative starts
-// on a distinct character (lookarounds keep '=' and stray quotes unambiguous), so no backtracking blowup.
-// The plain pass after it only mops up malformed leftovers. Shared by every collector so no script
-// re-grows its own quote-unaware stripper (BRO-9435).
-const TAG_BODY = String.raw`(?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*"[^"]*")(?!\s*'[^']*')|(?<!=\s*)["'])*>`;
+// BRO-9435: an attribute value right after '=' may hold anything (Jetpack puts '<p>' in it). A quoted run
+// anywhere else (JSON-ish data attrs) counts only if it is closed and has no '<' in it, so an unquoted
+// alt=Don't or a broken alt="x> cannot reach across later paragraphs; such a tag fails here and the
+// plain pass below removes just the tag. Every alternative starts on a distinct character, so a tag
+// parses one way only (no exponential backtracking). Comments go first: their bodies are not attributes.
+// Shared by every collector so no script re-grows its own quote-unaware stripper.
+const TAG_BODY = String.raw`(?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["'])|"[^"<]*"|'[^'<]*')*>`;
 const QUOTE_AWARE_TAG_RE = new RegExp(String.raw`<[a-zA-Z\/!]` + TAG_BODY, 'g');
 function stripTags(s, replacement = ' ') {
-  return (s || '').replace(QUOTE_AWARE_TAG_RE, replacement).replace(/<[^>]+>/g, replacement);
+  return (s || '')
+    .replace(/<!--[\s\S]*?-->/g, replacement)
+    .replace(QUOTE_AWARE_TAG_RE, replacement)
+    .replace(/<[^>]+>/g, replacement);
 }
 // Drop whole <img> tags (quote-aware) before a <p>…</p> split, so a "</p>" inside a Jetpack
 // data-image-description attribute cannot end the paragraph early (BRO-9307 pattern, BRO-9435).

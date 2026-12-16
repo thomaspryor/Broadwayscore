@@ -49,16 +49,41 @@ test('stripImgTags removes a Jetpack img whole so a <p> split keeps the paragrap
   assert.equal(stripImgTags('<p>a <imgx>b</p>'), '<p>a <imgx>b</p>');
 });
 
-test('collect-review-texts.js New Yorker paragraph split runs on img-free HTML', () => {
-  const src = readFileSync(path.join(scriptsDir, 'collect-review-texts.js'), 'utf8');
-  assert.match(src, /const imgFree = stripImgTags\(strippedHtml\);[\s\S]{0,80}pRegex\.exec\(imgFree\)/);
+test('collect-review-texts.js extractNewYorkerFromHtml keeps a paragraph that holds a Jetpack img', () => {
+  const { extractNewYorkerFromHtml } = require('../collect-review-texts.js');
+  const para = 'This is a long enough review paragraph about the production that should be kept by the extractor, with plenty of words.';
+  const html = `<html><body><article><div class="body__inner-container"><p>${para} ${img} More here.</p><p>${para} The second isn't short.</p></div></article></body></html>`;
+  const out = extractNewYorkerFromHtml(html);
+  assert.ok(out.includes('More here.'), out);
+  assert.ok(out.includes("The second isn't short."), out);
+  assert.doesNotMatch(out, /srcset|data-image|caption/);
+});
+
+test('malformed tags drop only themselves, never later paragraphs (ship-check, BRO-9435)', () => {
+  for (const bad of ['<img alt="broken>', '<img alt=x="y>', "<img alt=Don't>", '<img alt=\'oops>']) {
+    const out = squash(stripTags(`<p>Intro.</p>${bad}<p>Middle.</p><p>"Verdict" remains.</p>`));
+    assert.equal(out, 'Intro. Middle. "Verdict" remains.', bad);
+  }
+});
+
+test('comments and JSON-ish data attributes with a > inside leak nothing', () => {
+  assert.equal(squash(stripTags('<!-- wp:paragraph {"placeholder":"Rating > 4/5"} --><p>Body.</p>')), 'Body.');
+  assert.equal(squash(stripTags('<div data-cfg={"a":"b>c"}>Body.</div>')), 'Body.');
+});
+
+test('many unclosed quoted values stay fast', () => {
+  const t0 = Date.now();
+  stripTags('<a x= "'.repeat(3000) + 'z');
+  assert.ok(Date.now() - t0 < 2000);
 });
 
 const COLLECTORS = ['collect-review-texts.js', 'collect-review-texts-v2.js', 'fetch-review-texts.js', 'extract-article.js'];
 for (const f of COLLECTORS) {
   test(`${f} has no plain tag-stripper regex and uses stripTags`, () => {
     const src = readFileSync(path.join(scriptsDir, f), 'utf8');
-    assert.ok(!src.includes('/<[^>]+>/g'), `${f} still strips tags with a plain /<[^>]+>/g`);
+    // Any hand-rolled tag stripper: /<[^>]+>/ or /<[^>]*>/ used in a .replace (plain, quote-unaware).
+    const plain = src.split('\n').filter((l) => /\.replace\(\s*\/<\[\^>\][+*]>\//.test(l));
+    assert.deepEqual(plain, [], `${f} still strips tags with a plain regex`);
     assert.ok(/\bstripTags\(/.test(src), `${f} does not call stripTags`);
   });
 }
