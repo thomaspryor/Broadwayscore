@@ -250,5 +250,36 @@
       }
     ],
     "queuedAt": "2026-12-16T16:09:22.228Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9475-app-parity-watch",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9475-app-parity-watch",
+    "description": "land.yml did not land land/bro-9475-app-parity-watch: the scripts-lib-tests gate went red at e576f4d8e1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49843702959",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9475-app-parity-watch"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "e576f4d8e13177dd40c0d4a3f65719f5667cc11e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49843702959"
+      }
+    ],
+    "queuedAt": "2026-12-16T16:24:09.838Z"
   }
 ]
