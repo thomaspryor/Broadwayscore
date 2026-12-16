@@ -1,13 +1,34 @@
 {
-  "generatedAt": "2026-12-16T02:05:51.913Z",
+  "generatedAt": "2026-12-16T03:17:55.837Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 383,
-  "clean": 383,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 382,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "balkan-erotic-epic-off-broadway-2026",
+      "title": "Balkan Erotic Epic",
+      "openingDate": null,
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theater-scene"
+        }
+      ],
+      "missingFromProd": [
+        "theater-scene"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2026-12-16T03:17:52.342Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

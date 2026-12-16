@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-16T02:05:16.055Z",
+  "generatedAt": "2026-12-16T03:17:03.367Z",
   "maxAgeHours": 12,
-  "showsAffected": 1,
-  "strandedFiles": 1,
+  "showsAffected": 0,
+  "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
   "agedStubFiles": 16,
@@ -302,24 +302,5 @@
       "usable": 2
     }
   ],
-  "findings": [
-    {
-      "showId": "the-phantom-of-the-opera-west-end-1986",
-      "title": "The Phantom of the Opera",
-      "status": "open",
-      "stranded": [
-        {
-          "file": "theatre-news--unknown.json",
-          "url": "https://www.theatre-news.com/news/UK/130829/The-Phantom-of-the-Opera-sequel-Love-Never-Dies-opens-for-UK-amateur-stages",
-          "outlet": "Theatre News",
-          "ageHours": 17.719981944444445
-        }
-      ],
-      "usable": 42,
-      "discovered": 50,
-      "siteCount": 17,
-      "diskNotOnSite": false,
-      "totalBlackout": false
-    }
-  ]
+  "findings": []
 }

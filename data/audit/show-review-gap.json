@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-16T02:04:21.336Z",
+  "generatedAt": "2026-12-16T03:15:43.993Z",
   "windowDays": 1095,
-  "targets": 40,
-  "auditedThisRun": 40,
-  "carriedForward": 3175,
+  "targets": 30,
+  "auditedThisRun": 30,
+  "carriedForward": 3185,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 707,
+    "withGap": 708,
     "missingCurrentRun": 1821,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 867,
-    "totalRecoverable": 42,
-    "totalRecovered": 120,
-    "humanExcluded": 62,
-    "automatedExcluded": 915,
-    "automatedExcludedListed": 695,
-    "priorProductionCitations": 9600
+    "totalFlaggedMisses": 868,
+    "totalRecoverable": 43,
+    "totalRecovered": 118,
+    "humanExcluded": 63,
+    "automatedExcluded": 914,
+    "automatedExcludedListed": 696,
+    "priorProductionCitations": 9631
   },
   "results": [
     {
@@ -241,16 +241,8 @@
           "inheritReviews": false
         }
       ],
-      "aggregatorArticles": [
-        "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.digitalspy.com/movies/a68154587/13-going-on-30-musical-reviews-jennifer-garner/",
-        "https://www.whatsonstage.com/news/13-going-on-30-musical-review-a-sugar-rush-of-a-show-set-to-thrive_1696548/",
-        "https://ilovemanchester.com/13-going-on-30-opera-house-review",
-        "https://www.lancashiretelegraph.co.uk/leisure/25509006.review-13-going-30-musical-manchester-opera-house/",
-        "https://www.thestage.co.uk/reviews/13-going-on-30-review-manchester-opera-house",
-        "https://www.thetimes.com/culture/theatre-dance/article/13-going-on-30-musical-review-kqwdzcj2f",
         "https://www.thestar.com/entertainment/stage/mirvish-s-new-13-going-on-30-rom-com-musical-suffers-from-an-identity-crisis/article_8fe3aa69-8c37-4ae8-b84c-85aa081691d0.html",
         "https://www.theglobeandmail.com/culture/stage/article-13-going-on-30-the-musical-review-mirvish-productions/",
         "https://www.broadwayworld.com/toronto/article/Review-13-GOING-ON-30-THE-MUSICAL-at-Princess-Of-Wales-20261207",
@@ -258,89 +250,15 @@
         "https://www.thestar.com/entertainment/movies/13-going-on-30-the-musical-cast-on-impressing-jennifer-garner-iconic-thriller-scene/article_aa487f79-84ea-5102-9b7a-7f8193243015.html"
       ],
       "dirFiles": 8,
-      "dirClean": 4,
-      "inReviewsJson": 4,
-      "missing": [
+      "dirClean": 5,
+      "inReviewsJson": 5,
+      "missing": [],
+      "dirOnly": [
         {
-          "url": "https://www.digitalspy.com/movies/a68154587/13-going-on-30-musical-reviews-jennifer-garner/",
-          "host": "digitalspy.com",
-          "knownOutletId": "digital-spy",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.whatsonstage.com/news/13-going-on-30-musical-review-a-sugar-rush-of-a-show-set-to-thrive_1696548/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-            }
-          ]
-        },
-        {
-          "url": "https://ilovemanchester.com/13-going-on-30-opera-house-review",
-          "host": "ilovemanchester.com",
-          "knownOutletId": "ilovemanchester",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-            }
-          ]
-        },
-        {
-          "url": "https://www.lancashiretelegraph.co.uk/leisure/25509006.review-13-going-30-musical-manchester-opera-house/",
-          "host": "lancashiretelegraph.co.uk",
-          "knownOutletId": "lancashire-telegraph",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/13-going-on-30-review-manchester-opera-house",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/13-going-on-30-musical-review-kqwdzcj2f",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
-            }
-          ]
+          "host": "frontmezzjunkies.com",
+          "count": 1
         }
       ],
-      "dirOnly": [],
       "flaggedMisses": [
         {
           "url": "https://www.thestar.com/entertainment/movies/13-going-on-30-the-musical-cast-on-impressing-jennifer-garner-iconic-thriller-scene/article_aa487f79-84ea-5102-9b7a-7f8193243015.html",
@@ -375,145 +293,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"13 Going on 30\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"13 Going on 30\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"13 Going on 30\" review princess",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"13 Going on 30\" Goldsmith review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 104,
-        "byReason": {
-          "not-http-url": 5,
-          "production-database-listing": 10,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 56,
-          "non-review-host": 23,
-          "non-stage-review": 3,
-          "bare-host": 1,
-          "non-review-path": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical",
-          "publishDate": "2025-10-07"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.digitalspy.com/movies/a68154587/13-going-on-30-musical-reviews-jennifer-garner/",
-          "host": "digitalspy.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.whatsonstage.com/news/13-going-on-30-musical-review-a-sugar-rush-of-a-show-set-to-thrive_1696548/",
-          "host": "whatsonstage.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ilovemanchester.com/13-going-on-30-opera-house-review",
-          "host": "ilovemanchester.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.lancashiretelegraph.co.uk/leisure/25509006.review-13-going-30-musical-manchester-opera-house/",
-          "host": "lancashiretelegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/13-going-on-30-review-manchester-opera-house",
-          "host": "thestage.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/13-going-on-30-musical-review-kqwdzcj2f",
-          "host": "thetimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -564,7 +353,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -18337,7 +18126,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -18405,7 +18195,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -18559,7 +18349,7 @@
         "liveCount": 14,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
@@ -20877,20 +20667,6 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "recoveryResults": [
-        {
-          "url": "https://thescoop.au/review-a-midsummer-nights-dream-is-a-fairy-tale-delight/",
-          "host": "thescoop.au",
-          "file": "the-scoop-au--unknown.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        }
-      ],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -20908,7 +20684,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "a-midsummer-nights-dream-off-broadway-2017",
@@ -76160,14 +75936,618 @@
       "status": "open",
       "category": "regional",
       "previewsStartDate": "2026-11-21",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+      ],
       "aggregatorListedUrls": [
+        "https://datebook.sfchronicle.com/theater/review-maybe-if-we-dont-say-his-name-three-times-beetlejuice-will-go-away",
+        "https://www.cleveland.com/entertainment/2023/01/beetlejuice-proves-its-more-than-a-viral-sensation-as-musical-opens-at-playhouse-square.html",
+        "https://www.clickondetroit.com/entertainment/2023/02/03/review-beetlejuice-at-the-detroit-opera-house-is-ghoulishly-delightful/",
+        "https://www.pghcitypaper.com/pittsburgh/beetlejuice-raises-the-dead-at-the-benedum-center/Content",
+        "https://buffalonews.com/entertainment/arts-and-theatre/loud-lewd-and-colorful-this-entertaining-beetlejuice-is-not-for-kids/article_e7fcd480-c8c2-11ed-aa12-8b6139dd2419.html",
+        "https://www.bostonglobe.com/2023/05/04/arts/beetlejuice-has-time-its-afterlife/",
+        "https://www.westendbestfriend.co.uk/news/review-beetlejuice-the-musical-kimmel-cultural-campus-us-national-tour",
+        "https://www.sun-sentinel.com/2023/06/14/review-broadways-beetlejuice-is-bawdy-musical-anarchy/",
+        "https://www.orlandoweekly.com/arts/broadway-in-orlando-beetlejuice-is-a-devilish-delight-despite-deviating-from-the-film-34517332",
+        "https://attractionsmagazine.com/theater-review-beetlejuice-musical/",
+        "https://gephardtdaily.com/local/review-title-character-steals-the-show-in-touring-production-of-beetlejuice/",
+        "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-08-17/review-zany-wildly-entertaining-beetlejuice-musical-more-than-does-justice-to-the-original-film",
+        "https://www.denverpost.com/2023/09/06/review-broadway-beetlejuice-musical-denver-smart-romp-tim-burton/",
+        "https://www.memphisflyer.com/beetlejuice-the-musical",
+        "https://chicagoreader.com/arts-culture/theater-review/beetlejuice-is-a-demonic-good-time/",
+        "https://www.newcitystage.com/2023/11/14/ghost-of-a-show-a-review-of-beetlejuice-at-the-auditorium-theatre/",
+        "https://chicago.suntimes.com/2023/11/9/23954228/beetlejuice-stage-musical-review-chicago",
+        "https://tulsaworld.com/life-entertainment/local/art-theater/beetlejuice-the-musical-an-effective-and-fun-adaptation-of-beloved-movie-review/article_87817f18-88b9-11ee-a51b-ff188342e967.html",
+        "https://www.postcrescent.com/story/entertainment/theater/2023/12/07/beetlejuice-is-a-paranormal-spectacle-that-leaves-audiences-howling-with-laughter/71814411007/",
+        "https://www.pilotonline.com/2023/12/13/horror-meets-humor-at-chrysler-halls-loud-insistent-beetlejuice-musical/",
+        "https://www.palmbeachdailynews.com/story/entertainment/arts/2023/12/20/review-beetlejuice-is-like-stage-version-of-a-roller-coaster/71970801007/",
+        "https://www.telegram.com/story/entertainment/theater/2024/01/05/haunted-hilarious-and-heartfelt-beetlejuice-captivates-mortals/72118671007/",
+        "https://www.channel3000.com/madison-magazine/beetlejuice-neatly-captures-the-tim-burton-vibe/article_c725d35c-b191-11ee-be13-87e10da32c2b.html",
+        "https://austin.com/beetlejuice-the-musical-will-have-you-dying-laughing/",
+        "https://www.austinchronicle.com/daily/arts/2024-02-07/review-broadway-in-austins-beetlejuice/",
+        "https://paisano-online.com/38522/arts-life/beetlejuice-shakes-the-majestic-theatre/",
+        "https://www.houstonpress.com/arts/things-to-do-a-review-of-beetlejuice-at-broadway-at-the-hobby-center-17617622",
+        "https://hoodline.com/2024/03/atlanta-s-fox-theatre-transforms-into-death-s-doorway-with-beetlejuice-the-musical-spectacle/",
+        "https://www.abqjournal.com/lifestyle/national-tour-of-broadways-beetlejuice-takes-popejoy-audience-on-a-roller-coaster-of-emotions/article_dcaaf37c-0d00-11ef-8904-033a710ec94e.html",
+        "https://www.courant.com/2024/05/29/theater-review-a-different-kind-of-beetlejuice-has-its-own-odd-charms-at-the-bushnell/",
+        "https://artsknoxville.com/index.php/2024/06/13/review-broadways-beetlejuice-is-a-different-and-brash-wild-ride/",
+        "https://www.timesunion.com/theater/article/beetlejuice-proctors-review-19520004.php",
+        "https://www.dailygazette.com/life_and_arts/review-beetlejuice-at-proctors-will-scare-you-into-fits-of-hysterical-laughter/article_88cb7390-2f14-11ef-99cd-834ebfdeb4bc.html",
+        "https://spectrumnews1.com/wi/milwaukee/news/2024/10/01/beetlejuice-review-milwaukee-marcus-center",
+        "https://www.revuewm.com/arts/review-beetlejuice-is-big-bold-and-a-bit-too-much",
+        "https://www.nwaonline.com/news/2024/oct/25/review-unexpected-lessons-of-beetlejuice-the/",
+        "https://freepressokc.com/okc-broadways-beetlejuice-has-fun-and-fear-in-city-debut/",
+        "https://www.elpasotimes.com/story/entertainment/things-to-do/2024/11/27/beetlejuice-thrills-el-paso-fans-plaza-theatre-get-tickets-performances-through-dec-1/76619764007/",
+        "https://www.theprospectordaily.com/2024/12/03/beetlejuice-musical-theatre-performance-art/",
+        "https://calgaryherald.com/entertainment/theatre/review-of-beetlejuice",
+        "https://www.toledoblade.com/a-e/music-theater-dance/2025/02/28/beetlejuice-grabs-attention-wont-let-go/stories/20250228038",
+        "https://www.postandcourier.com/charleston_scene/theater/beetlejuice-broadway-show-tickets-north-charleston/article_2aa56e42-00dd-11f0-8e32-2314f06e621f.html",
+        "https://apt613.ca/review-beetlejuice-at-nac-until-june-1/",
         "https://au.rollingstone.com/beetlejuice-the-musical-wrapping-in-sydney-94403"
       ],
       "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-maybe-if-we-dont-say-his-name-three-times-beetlejuice-will-go-away",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2023/01/beetlejuice-proves-its-more-than-a-viral-sensation-as-musical-opens-at-playhouse-square.html",
+          "host": "cleveland.com",
+          "knownOutletId": "cleveland-plain-dealer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2023/02/03/review-beetlejuice-at-the-detroit-opera-house-is-ghoulishly-delightful/",
+          "host": "clickondetroit.com",
+          "knownOutletId": "click-on-detroit",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.pghcitypaper.com/pittsburgh/beetlejuice-raises-the-dead-at-the-benedum-center/Content",
+          "host": "pghcitypaper.com",
+          "knownOutletId": "pittsburgh-city-paper",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://buffalonews.com/entertainment/arts-and-theatre/loud-lewd-and-colorful-this-entertaining-beetlejuice-is-not-for-kids/article_e7fcd480-c8c2-11ed-aa12-8b6139dd2419.html",
+          "host": "buffalonews.com",
+          "knownOutletId": "buffalo-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bostonglobe.com/2023/05/04/arts/beetlejuice-has-time-its-afterlife/",
+          "host": "bostonglobe.com",
+          "knownOutletId": "boston-globe",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.westendbestfriend.co.uk/news/review-beetlejuice-the-musical-kimmel-cultural-campus-us-national-tour",
+          "host": "westendbestfriend.co.uk",
+          "knownOutletId": "west-end-best-friend",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sun-sentinel.com/2023/06/14/review-broadways-beetlejuice-is-bawdy-musical-anarchy/",
+          "host": "sun-sentinel.com",
+          "knownOutletId": "south-florida-sun-sentinel",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.orlandoweekly.com/arts/broadway-in-orlando-beetlejuice-is-a-devilish-delight-despite-deviating-from-the-film-34517332",
+          "host": "orlandoweekly.com",
+          "knownOutletId": "orlando-weekly",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://attractionsmagazine.com/theater-review-beetlejuice-musical/",
+          "host": "attractionsmagazine.com",
+          "knownOutletId": "attractions",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://gephardtdaily.com/local/review-title-character-steals-the-show-in-touring-production-of-beetlejuice/",
+          "host": "gephardtdaily.com",
+          "knownOutletId": "gephardt-daily",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-08-17/review-zany-wildly-entertaining-beetlejuice-musical-more-than-does-justice-to-the-original-film",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.denverpost.com/2023/09/06/review-broadway-beetlejuice-musical-denver-smart-romp-tim-burton/",
+          "host": "denverpost.com",
+          "knownOutletId": "denver-post",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.memphisflyer.com/beetlejuice-the-musical",
+          "host": "memphisflyer.com",
+          "knownOutletId": "memphis-flyer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chicagoreader.com/arts-culture/theater-review/beetlejuice-is-a-demonic-good-time/",
+          "host": "chicagoreader.com",
+          "knownOutletId": "chicago-reader",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newcitystage.com/2023/11/14/ghost-of-a-show-a-review-of-beetlejuice-at-the-auditorium-theatre/",
+          "host": "newcitystage.com",
+          "knownOutletId": "new-city-stage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chicago.suntimes.com/2023/11/9/23954228/beetlejuice-stage-musical-review-chicago",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tulsaworld.com/life-entertainment/local/art-theater/beetlejuice-the-musical-an-effective-and-fun-adaptation-of-beloved-movie-review/article_87817f18-88b9-11ee-a51b-ff188342e967.html",
+          "host": "tulsaworld.com",
+          "knownOutletId": "tulsa-world",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/theater/2023/12/07/beetlejuice-is-a-paranormal-spectacle-that-leaves-audiences-howling-with-laughter/71814411007/",
+          "host": "postcrescent.com",
+          "knownOutletId": "post-crescent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.pilotonline.com/2023/12/13/horror-meets-humor-at-chrysler-halls-loud-insistent-beetlejuice-musical/",
+          "host": "pilotonline.com",
+          "knownOutletId": "virginian-pilot",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.palmbeachdailynews.com/story/entertainment/arts/2023/12/20/review-beetlejuice-is-like-stage-version-of-a-roller-coaster/71970801007/",
+          "host": "palmbeachdailynews.com",
+          "knownOutletId": "palm-beach-daily-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegram.com/story/entertainment/theater/2024/01/05/haunted-hilarious-and-heartfelt-beetlejuice-captivates-mortals/72118671007/",
+          "host": "telegram.com",
+          "knownOutletId": "telegram",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.channel3000.com/madison-magazine/beetlejuice-neatly-captures-the-tim-burton-vibe/article_c725d35c-b191-11ee-be13-87e10da32c2b.html",
+          "host": "channel3000.com",
+          "knownOutletId": "channel3000",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://austin.com/beetlejuice-the-musical-will-have-you-dying-laughing/",
+          "host": "austin.com",
+          "knownOutletId": "austin-com",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.austinchronicle.com/daily/arts/2024-02-07/review-broadway-in-austins-beetlejuice/",
+          "host": "austinchronicle.com",
+          "knownOutletId": "the-austin-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://paisano-online.com/38522/arts-life/beetlejuice-shakes-the-majestic-theatre/",
+          "host": "paisano-online.com",
+          "knownOutletId": "the-paisano",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.houstonpress.com/arts/things-to-do-a-review-of-beetlejuice-at-broadway-at-the-hobby-center-17617622",
+          "host": "houstonpress.com",
+          "knownOutletId": "houston-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://hoodline.com/2024/03/atlanta-s-fox-theatre-transforms-into-death-s-doorway-with-beetlejuice-the-musical-spectacle/",
+          "host": "hoodline.com",
+          "knownOutletId": "hoodline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.abqjournal.com/lifestyle/national-tour-of-broadways-beetlejuice-takes-popejoy-audience-on-a-roller-coaster-of-emotions/article_dcaaf37c-0d00-11ef-8904-033a710ec94e.html",
+          "host": "abqjournal.com",
+          "knownOutletId": "albuquerque-journal",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.courant.com/2024/05/29/theater-review-a-different-kind-of-beetlejuice-has-its-own-odd-charms-at-the-bushnell/",
+          "host": "courant.com",
+          "knownOutletId": "hartford-courant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://artsknoxville.com/index.php/2024/06/13/review-broadways-beetlejuice-is-a-different-and-brash-wild-ride/",
+          "host": "artsknoxville.com",
+          "knownOutletId": "arts-knoxville",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.timesunion.com/theater/article/beetlejuice-proctors-review-19520004.php",
+          "host": "timesunion.com",
+          "knownOutletId": "albany-times-union",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailygazette.com/life_and_arts/review-beetlejuice-at-proctors-will-scare-you-into-fits-of-hysterical-laughter/article_88cb7390-2f14-11ef-99cd-834ebfdeb4bc.html",
+          "host": "dailygazette.com",
+          "knownOutletId": "the-daily-gazette",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://spectrumnews1.com/wi/milwaukee/news/2024/10/01/beetlejuice-review-milwaukee-marcus-center",
+          "host": "spectrumnews1.com",
+          "knownOutletId": "spectrum-news-1",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.revuewm.com/arts/review-beetlejuice-is-big-bold-and-a-bit-too-much",
+          "host": "revuewm.com",
+          "knownOutletId": "revue",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nwaonline.com/news/2024/oct/25/review-unexpected-lessons-of-beetlejuice-the/",
+          "host": "nwaonline.com",
+          "knownOutletId": "northwest-arkansas-democrat-gazette",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://freepressokc.com/okc-broadways-beetlejuice-has-fun-and-fear-in-city-debut/",
+          "host": "freepressokc.com",
+          "knownOutletId": "oklahoma-city-free-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.elpasotimes.com/story/entertainment/things-to-do/2024/11/27/beetlejuice-thrills-el-paso-fans-plaza-theatre-get-tickets-performances-through-dec-1/76619764007/",
+          "host": "elpasotimes.com",
+          "knownOutletId": "el-paso-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theprospectordaily.com/2024/12/03/beetlejuice-musical-theatre-performance-art/",
+          "host": "theprospectordaily.com",
+          "knownOutletId": "the-prospector",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://calgaryherald.com/entertainment/theatre/review-of-beetlejuice",
+          "host": "calgaryherald.com",
+          "knownOutletId": "calgary-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.toledoblade.com/a-e/music-theater-dance/2025/02/28/beetlejuice-grabs-attention-wont-let-go/stories/20250228038",
+          "host": "toledoblade.com",
+          "knownOutletId": "the-blade",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.postandcourier.com/charleston_scene/theater/beetlejuice-broadway-show-tickets-north-charleston/article_2aa56e42-00dd-11f0-8e32-2314f06e621f.html",
+          "host": "postandcourier.com",
+          "knownOutletId": "post-and-courier",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://apt613.ca/review-beetlejuice-at-nac-until-june-1/",
+          "host": "apt613.ca",
+          "knownOutletId": "apt-613",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://au.rollingstone.com/beetlejuice-the-musical-wrapping-in-sydney-94403",
           "host": "rollingstone.com",
@@ -76190,12 +76570,328 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 351,
+        "byReason": {
+          "non-review-host": 35,
+          "aggregator-internal-nav": 207,
+          "not-http-url": 99,
+          "aggregator-section-root": 4,
+          "podcast-episode": 2,
+          "roundup-page": 4
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-BEETLEJUICE-Haunts-Houses-Across-the-US-on-its-National-Tour-20221221",
+          "publishDate": "2022-12-21"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-maybe-if-we-dont-say-his-name-three-times-beetlejuice-will-go-away",
+          "host": "sfchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2023/01/beetlejuice-proves-its-more-than-a-viral-sensation-as-musical-opens-at-playhouse-square.html",
+          "host": "cleveland.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2023/02/03/review-beetlejuice-at-the-detroit-opera-house-is-ghoulishly-delightful/",
+          "host": "clickondetroit.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.pghcitypaper.com/pittsburgh/beetlejuice-raises-the-dead-at-the-benedum-center/Content",
+          "host": "pghcitypaper.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://buffalonews.com/entertainment/arts-and-theatre/loud-lewd-and-colorful-this-entertaining-beetlejuice-is-not-for-kids/article_e7fcd480-c8c2-11ed-aa12-8b6139dd2419.html",
+          "host": "buffalonews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.bostonglobe.com/2023/05/04/arts/beetlejuice-has-time-its-afterlife/",
+          "host": "bostonglobe.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.westendbestfriend.co.uk/news/review-beetlejuice-the-musical-kimmel-cultural-campus-us-national-tour",
+          "host": "westendbestfriend.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sun-sentinel.com/2023/06/14/review-broadways-beetlejuice-is-bawdy-musical-anarchy/",
+          "host": "sun-sentinel.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.orlandoweekly.com/arts/broadway-in-orlando-beetlejuice-is-a-devilish-delight-despite-deviating-from-the-film-34517332",
+          "host": "orlandoweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://attractionsmagazine.com/theater-review-beetlejuice-musical/",
+          "host": "attractionsmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://gephardtdaily.com/local/review-title-character-steals-the-show-in-touring-production-of-beetlejuice/",
+          "host": "gephardtdaily.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-08-17/review-zany-wildly-entertaining-beetlejuice-musical-more-than-does-justice-to-the-original-film",
+          "host": "sandiegouniontribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.denverpost.com/2023/09/06/review-broadway-beetlejuice-musical-denver-smart-romp-tim-burton/",
+          "host": "denverpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.memphisflyer.com/beetlejuice-the-musical",
+          "host": "memphisflyer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicagoreader.com/arts-culture/theater-review/beetlejuice-is-a-demonic-good-time/",
+          "host": "chicagoreader.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newcitystage.com/2023/11/14/ghost-of-a-show-a-review-of-beetlejuice-at-the-auditorium-theatre/",
+          "host": "newcitystage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicago.suntimes.com/2023/11/9/23954228/beetlejuice-stage-musical-review-chicago",
+          "host": "suntimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tulsaworld.com/life-entertainment/local/art-theater/beetlejuice-the-musical-an-effective-and-fun-adaptation-of-beloved-movie-review/article_87817f18-88b9-11ee-a51b-ff188342e967.html",
+          "host": "tulsaworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/theater/2023/12/07/beetlejuice-is-a-paranormal-spectacle-that-leaves-audiences-howling-with-laughter/71814411007/",
+          "host": "postcrescent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.pilotonline.com/2023/12/13/horror-meets-humor-at-chrysler-halls-loud-insistent-beetlejuice-musical/",
+          "host": "pilotonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.palmbeachdailynews.com/story/entertainment/arts/2023/12/20/review-beetlejuice-is-like-stage-version-of-a-roller-coaster/71970801007/",
+          "host": "palmbeachdailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegram.com/story/entertainment/theater/2024/01/05/haunted-hilarious-and-heartfelt-beetlejuice-captivates-mortals/72118671007/",
+          "host": "telegram.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.channel3000.com/madison-magazine/beetlejuice-neatly-captures-the-tim-burton-vibe/article_c725d35c-b191-11ee-be13-87e10da32c2b.html",
+          "host": "channel3000.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://austin.com/beetlejuice-the-musical-will-have-you-dying-laughing/",
+          "host": "austin.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.austinchronicle.com/daily/arts/2024-02-07/review-broadway-in-austins-beetlejuice/",
+          "host": "austinchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://paisano-online.com/38522/arts-life/beetlejuice-shakes-the-majestic-theatre/",
+          "host": "paisano-online.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.houstonpress.com/arts/things-to-do-a-review-of-beetlejuice-at-broadway-at-the-hobby-center-17617622",
+          "host": "houstonpress.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://hoodline.com/2024/03/atlanta-s-fox-theatre-transforms-into-death-s-doorway-with-beetlejuice-the-musical-spectacle/",
+          "host": "hoodline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.abqjournal.com/lifestyle/national-tour-of-broadways-beetlejuice-takes-popejoy-audience-on-a-roller-coaster-of-emotions/article_dcaaf37c-0d00-11ef-8904-033a710ec94e.html",
+          "host": "abqjournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.courant.com/2024/05/29/theater-review-a-different-kind-of-beetlejuice-has-its-own-odd-charms-at-the-bushnell/",
+          "host": "courant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://artsknoxville.com/index.php/2024/06/13/review-broadways-beetlejuice-is-a-different-and-brash-wild-ride/",
+          "host": "artsknoxville.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timesunion.com/theater/article/beetlejuice-proctors-review-19520004.php",
+          "host": "timesunion.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailygazette.com/life_and_arts/review-beetlejuice-at-proctors-will-scare-you-into-fits-of-hysterical-laughter/article_88cb7390-2f14-11ef-99cd-834ebfdeb4bc.html",
+          "host": "dailygazette.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://spectrumnews1.com/wi/milwaukee/news/2024/10/01/beetlejuice-review-milwaukee-marcus-center",
+          "host": "spectrumnews1.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.revuewm.com/arts/review-beetlejuice-is-big-bold-and-a-bit-too-much",
+          "host": "revuewm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nwaonline.com/news/2024/oct/25/review-unexpected-lessons-of-beetlejuice-the/",
+          "host": "nwaonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://freepressokc.com/okc-broadways-beetlejuice-has-fun-and-fear-in-city-debut/",
+          "host": "freepressokc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.elpasotimes.com/story/entertainment/things-to-do/2024/11/27/beetlejuice-thrills-el-paso-fans-plaza-theatre-get-tickets-performances-through-dec-1/76619764007/",
+          "host": "elpasotimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theprospectordaily.com/2024/12/03/beetlejuice-musical-theatre-performance-art/",
+          "host": "theprospectordaily.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://calgaryherald.com/entertainment/theatre/review-of-beetlejuice",
+          "host": "calgaryherald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.toledoblade.com/a-e/music-theater-dance/2025/02/28/beetlejuice-grabs-attention-wont-let-go/stories/20250228038",
+          "host": "toledoblade.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.postandcourier.com/charleston_scene/theater/beetlejuice-broadway-show-tickets-north-charleston/article_2aa56e42-00dd-11f0-8e32-2314f06e621f.html",
+          "host": "postandcourier.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://apt613.ca/review-beetlejuice-at-nac-until-june-1/",
+          "host": "apt613.ca",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://au.rollingstone.com/beetlejuice-the-musical-wrapping-in-sydney-94403",
@@ -76240,7 +76936,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "beetlejuice-tour-2026",
@@ -83948,7 +84644,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-16T02:04:21.336Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -107129,7 +107825,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -109215,7 +109911,6 @@
         "http://www.stagetopage.co.uk/2026/11/cinderella-review.html",
         "https://www.essentialsurrey.co.uk/theatre-arts/theatre-reviews/cinderella-lyric-hammersmith-review-2026/",
         "https://www.theguardian.com/stage/dec/cinderella-lyric-hammersmith-review",
-        "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf",
         "https://www.theguardian.com/stage/nov/cinderella-review-lyric-hammersmith",
         "https://megaphoneoz.com/review-cinderella-at-the-lyric-theatre/",
         "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html",
@@ -109230,18 +109925,6 @@
           "url": "https://www.theguardian.com/stage/dec/cinderella-lyric-hammersmith-review",
           "host": "theguardian.com",
           "knownOutletId": "guardian",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf",
-          "host": "usefanpath.com",
-          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -109352,7 +110035,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -109395,20 +110079,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 1,
+        "byReason": {
+          "ticketing-reseller": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf",
-          "host": "usefanpath.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
         {
           "url": "https://megaphoneoz.com/review-cinderella-at-the-lyric-theatre/",
           "host": "megaphoneoz.com",
@@ -109431,7 +110110,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/stage/nov/cinderella-review-lyric-hammersmith",
@@ -109446,7 +110125,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html",
@@ -109480,20 +110159,6 @@
         }
       ],
       "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "https://rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review/?utm_source=rss&utm_medium=rss&utm_campaign=cinderella-at-the-new-theatre-peterborough-review",
-          "host": "rhombusrota.co.uk",
-          "file": "rhombus-rota--unknown.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        }
-      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -109503,13 +110168,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theguardian.com/stage/dec/cinderella-lyric-hammersmith-review"
-          },
-          {
-            "outletId": "usefanpath.com",
-            "outlet": "usefanpath.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf"
           },
           {
             "outletId": "guardian",
@@ -109719,13 +110377,6 @@
             "firstSeenAt": "2026-12-06T16:05:06.476Z"
           },
           {
-            "url": "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf",
-            "outletId": "usefanpath.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-02T14:52:17.974Z"
-          },
-          {
             "url": "https://www.theguardian.com/stage/nov/cinderella-review-lyric-hammersmith",
             "outletId": "guardian",
             "state": "GAP",
@@ -109764,9 +110415,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 19,
-        "candidateCount": 24
+        "candidateCount": 23
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "cinderella-regional-2023",
@@ -113407,8 +114058,7 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119",
-        "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
+        "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119"
       ],
       "aggregatorListedUrls": [
         "https://www.syracuse.com/entertainment/2025/10/silly-and-fast-landmark-theatres-clue-leads-a-merry-chase-to-whodunnit-review.html",
@@ -113418,26 +114068,7 @@
         "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-clue-live-on-stage/article_c78a99b2-63c2-4f0a-b7d7-6374361f55b1.html",
         "https://cw33.com/entertainment-news/clue-brings-laughter-and-murder-mystery-to-dallas/",
         "https://calgaryherald.com/entertainment/theatre/review-clue-live-on-stage-a-campy-little-romp-in-a-very-large-room",
-        "https://www.broadwayworld.com/indianapolis/article/Review-The-Evidence-Points-to-CLUE-at-Old-National-Centre-with-Endless-Laughter-20260416",
-        "https://www.twincities.com/2024/02/29/theater-review-orpheums-fast-and-silly-clue-isnt-clever-enough/",
-        "https://www.startribune.com/review-interrupted-by-snafu-clue-gets-back-to-murderous-fun-at-minneapolis-orpheum-theatre/600347148/",
-        "https://www.courier-journal.com/story/entertainment/theater/2024/03/06/pnc-broadway-in-louisville-clue-review-at-kentucky-center/72788472007/",
-        "https://milwaukeerecord.com/arts/no-mystery-here-clue-at-marcus-performing-center-is-an-absolute-blast/",
-        "https://www.postcrescent.com/story/entertainment/theater/2024/03/20/review-clue-is-dark-slapstick-comedy-with-exceptional-comedic-acting/73031692007/",
-        "https://artsfuse.org/291548/theater-review-clue-on-tour-silly-stuff-done-well/",
-        "https://mdtheatreguide.com/2024/05/theatre-review-clue-a-new-comedy-at-the-hippodrome-theatre/",
-        "https://www.orlandoweekly.com/arts/broadway-in-orlando-review-clue-captures-the-madcap-spirit-of-the-cinematic-board-game-based-cult-classic-37036435",
-        "https://attractionsmagazine.com/clue-new-comedy-stage-show-review/",
-        "https://themoderatevoice.com/a-review-of-the-touring-production-of-clue-at-seattles-5th-avenue-theatre/",
-        "https://socalthrills.com/theatre-review-clue-live-on-stage/",
-        "https://www.latimes.com/entertainment-arts/story/2024-08-01/clue-ahmanson-review",
-        "https://ew.com/clue-live-on-stage-review-ahmanson-theatre-8687669",
-        "https://www.idsnews.com/article/2025/01/clue-leaves-audience-in-stitches-at-iu-auditorium",
-        "https://tulsaworld.com/life-entertainment/local/art-theater/get-a-clue-stage-version-of-classic-board-game-a-madcap-comedy-review/article_3988ba32-e87c-11ef-be45-83468c9333fa.html",
-        "https://revuewm.com/arts/review-clue-live-on-stage-is-a-murder-mystery-to-lift-the-spirits",
-        "https://fwtx.com/culture/clue-bass-hall/",
-        "https://www.toledoblade.com/a-e/music-theater-dance/2025/05/08/clue/stories/20250508021",
-        "https://www.thestar.com/entertainment/stage/can-you-turn-a-board-game-into-a-play-clue-at-mirvish-tries-but-doesnt/article_eb8553ea-3efb-4711-b12c-2c9130da25b8.html"
+        "https://www.broadwayworld.com/indianapolis/article/Review-The-Evidence-Points-to-CLUE-at-Old-National-Centre-with-Endless-Laughter-20260416"
       ],
       "dirFiles": 2,
       "dirClean": 0,
@@ -113534,253 +114165,6 @@
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119"
             }
           ]
-        },
-        {
-          "url": "https://www.twincities.com/2024/02/29/theater-review-orpheums-fast-and-silly-clue-isnt-clever-enough/",
-          "host": "twincities.com",
-          "knownOutletId": "pioneer-press",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.startribune.com/review-interrupted-by-snafu-clue-gets-back-to-murderous-fun-at-minneapolis-orpheum-theatre/600347148/",
-          "host": "startribune.com",
-          "knownOutletId": "minneapolis-star-tribune",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.courier-journal.com/story/entertainment/theater/2024/03/06/pnc-broadway-in-louisville-clue-review-at-kentucky-center/72788472007/",
-          "host": "courier-journal.com",
-          "knownOutletId": "courier-journal",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://milwaukeerecord.com/arts/no-mystery-here-clue-at-marcus-performing-center-is-an-absolute-blast/",
-          "host": "milwaukeerecord.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.postcrescent.com/story/entertainment/theater/2024/03/20/review-clue-is-dark-slapstick-comedy-with-exceptional-comedic-acting/73031692007/",
-          "host": "postcrescent.com",
-          "knownOutletId": "post-crescent",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://artsfuse.org/291548/theater-review-clue-on-tour-silly-stuff-done-well/",
-          "host": "artsfuse.org",
-          "knownOutletId": "artsfuse",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mdtheatreguide.com/2024/05/theatre-review-clue-a-new-comedy-at-the-hippodrome-theatre/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.orlandoweekly.com/arts/broadway-in-orlando-review-clue-captures-the-madcap-spirit-of-the-cinematic-board-game-based-cult-classic-37036435",
-          "host": "orlandoweekly.com",
-          "knownOutletId": "orlando-weekly",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://attractionsmagazine.com/clue-new-comedy-stage-show-review/",
-          "host": "attractionsmagazine.com",
-          "knownOutletId": "attractions",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://themoderatevoice.com/a-review-of-the-touring-production-of-clue-at-seattles-5th-avenue-theatre/",
-          "host": "themoderatevoice.com",
-          "knownOutletId": "the-moderate-voice",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://socalthrills.com/theatre-review-clue-live-on-stage/",
-          "host": "socalthrills.com",
-          "knownOutletId": "socal-thrills",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2024-08-01/clue-ahmanson-review",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ew.com/clue-live-on-stage-review-ahmanson-theatre-8687669",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.idsnews.com/article/2025/01/clue-leaves-audience-in-stitches-at-iu-auditorium",
-          "host": "idsnews.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://tulsaworld.com/life-entertainment/local/art-theater/get-a-clue-stage-version-of-classic-board-game-a-madcap-comedy-review/article_3988ba32-e87c-11ef-be45-83468c9333fa.html",
-          "host": "tulsaworld.com",
-          "knownOutletId": "tulsa-world",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://revuewm.com/arts/review-clue-live-on-stage-is-a-murder-mystery-to-lift-the-spirits",
-          "host": "revuewm.com",
-          "knownOutletId": "revue",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://fwtx.com/culture/clue-bass-hall/",
-          "host": "fwtx.com",
-          "knownOutletId": "fwtx",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.toledoblade.com/a-e/music-theater-dance/2025/05/08/clue/stories/20250508021",
-          "host": "toledoblade.com",
-          "knownOutletId": "the-blade",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thestar.com/entertainment/stage/can-you-turn-a-board-game-into-a-play-clue-at-mirvish-tries-but-doesnt/article_eb8553ea-3efb-4711-b12c-2c9130da25b8.html",
-          "host": "thestar.com",
-          "knownOutletId": "toronto-star",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
         }
       ],
       "dirOnly": [],
@@ -113823,14 +114207,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 594,
+        "count": 297,
         "byReason": {
-          "not-http-url": 131,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 393,
-          "non-review-host": 58,
-          "roundup-page": 2,
-          "podcast-episode": 2
+          "non-review-host": 28,
+          "aggregator-internal-nav": 195,
+          "not-http-url": 69,
+          "aggregator-section-root": 4,
+          "podcast-episode": 1
         }
       },
       "dedupedVariants": [],
@@ -113838,10 +114221,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119",
           "publishDate": "2025-11-19"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-North-American-Tour-Launches-What-Do-the-Critics-Think-20240306",
-          "publishDate": "2024-03-06"
         }
       ],
       "automatedExcludedListed": 0,
@@ -113895,139 +114274,6 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
-        },
-        {
-          "url": "https://www.twincities.com/2024/02/29/theater-review-orpheums-fast-and-silly-clue-isnt-clever-enough/",
-          "host": "twincities.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.startribune.com/review-interrupted-by-snafu-clue-gets-back-to-murderous-fun-at-minneapolis-orpheum-theatre/600347148/",
-          "host": "startribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.courier-journal.com/story/entertainment/theater/2024/03/06/pnc-broadway-in-louisville-clue-review-at-kentucky-center/72788472007/",
-          "host": "courier-journal.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://milwaukeerecord.com/arts/no-mystery-here-clue-at-marcus-performing-center-is-an-absolute-blast/",
-          "host": "milwaukeerecord.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.postcrescent.com/story/entertainment/theater/2024/03/20/review-clue-is-dark-slapstick-comedy-with-exceptional-comedic-acting/73031692007/",
-          "host": "postcrescent.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://artsfuse.org/291548/theater-review-clue-on-tour-silly-stuff-done-well/",
-          "host": "artsfuse.org",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mdtheatreguide.com/2024/05/theatre-review-clue-a-new-comedy-at-the-hippodrome-theatre/",
-          "host": "mdtheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.orlandoweekly.com/arts/broadway-in-orlando-review-clue-captures-the-madcap-spirit-of-the-cinematic-board-game-based-cult-classic-37036435",
-          "host": "orlandoweekly.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://attractionsmagazine.com/clue-new-comedy-stage-show-review/",
-          "host": "attractionsmagazine.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://themoderatevoice.com/a-review-of-the-touring-production-of-clue-at-seattles-5th-avenue-theatre/",
-          "host": "themoderatevoice.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://socalthrills.com/theatre-review-clue-live-on-stage/",
-          "host": "socalthrills.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2024-08-01/clue-ahmanson-review",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/clue-live-on-stage-review-ahmanson-theatre-8687669",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.idsnews.com/article/2025/01/clue-leaves-audience-in-stitches-at-iu-auditorium",
-          "host": "idsnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://tulsaworld.com/life-entertainment/local/art-theater/get-a-clue-stage-version-of-classic-board-game-a-madcap-comedy-review/article_3988ba32-e87c-11ef-be45-83468c9333fa.html",
-          "host": "tulsaworld.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://revuewm.com/arts/review-clue-live-on-stage-is-a-murder-mystery-to-lift-the-spirits",
-          "host": "revuewm.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://fwtx.com/culture/clue-bass-hall/",
-          "host": "fwtx.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.toledoblade.com/a-e/music-theater-dance/2025/05/08/clue/stories/20250508021",
-          "host": "toledoblade.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thestar.com/entertainment/stage/can-you-turn-a-board-game-into-a-play-clue-at-mirvish-tries-but-doesnt/article_eb8553ea-3efb-4711-b12c-2c9130da25b8.html",
-          "host": "thestar.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
         }
       ],
       "ingestResults": [],
@@ -114042,7 +114288,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "clue-tour-2025",
@@ -148720,63 +148966,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Dickens of a Christmas\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Dickens of a Christmas\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 3,
-          "census-junk-host": 2,
-          "ticketing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -148818,7 +149013,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-16T02:04:21.336Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -164870,7 +165065,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "english-2025",
@@ -175201,7 +175396,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "fat-ham-2023",
@@ -176412,7 +176607,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -176589,7 +176785,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "father-time-off-broadway-2026",
@@ -179064,9 +179260,24 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre",
+        "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman",
         "https://www.broadwayworld.com/article/Review-Roundup-FIDDLER-ON-THE-ROOF-Starring-Jason-Alexander-at-La-Mirada-Theatre-20241115"
       ],
       "aggregatorListedUrls": [
+        "https://www.standard.co.uk/culture/theatre/fiddler-on-the-roof-at-regent-s-park-open-air-theatre-review-b1175124.html",
+        "https://inews.co.uk/culture/arts/fiddler-on-the-roof-open-air-theatre-review-3211654",
+        "https://www.londontheatre1.com/reviews/fiddler-on-the-roof-regents-park/",
+        "https://www.londontheatre.co.uk/reviews/fiddler-on-the-roof-review-regents-park-open-air-theatre",
+        "https://www.thestage.co.uk/reviews/fiddler-on-the-roof-review-regents-park-open-air-theatre-london-jerry-bock-jordan-fein-adam-dannheisser-lara-pulver",
+        "https://theatreweekly.com/review-fiddler-on-the-roof-at-regents-park-open-air-theatre/",
+        "https://www.theupcoming.co.uk/2024/08/07/fiddler-on-the-roof-at-regents-park-open-air-theatre-theatre-review/",
+        "https://www.whatsonstage.com/news/fiddler-on-the-roof-at-regents-park-open-air-theatre-review_1620954/",
+        "https://theartsdesk.com/theatre/fiddler-roof-playhouse-theatre-review-%E2%80%93-energetic-production-whips-emotional-storm",
+        "https://standard.co.uk/go/london/theatre/fiddler-on-the-roof-review-west-end-playhouse-theatre-a4102936.html",
+        "https://londontheatre.co.uk/reviews/review-fiddler-on-the-roof-at-the-playhouse-theatre",
+        "https://thestage.co.uk/reviews/2019/fiddler-roof-review-playhouse-theatre-london/",
+        "https://thetimes.co.uk/article/review-fiddler-on-the-roof-at-the-playhouse-theatre-wc2-kmzpck9qg",
         "https://laexcites.com/2024/11/10/review-jason-alexander-la-mirada-theatre-fiddler-on-the-roof/",
         "https://stageandcinema.com/2024/11/11/fiddler-on-the-roof-jason-alexander-la-mirada-theatre/",
         "https://www.broadwayworld.com/los-angeles/article/Review-FIDDLER-ON-THE-ROOF-at-GEM-Theatre-20261119",
@@ -179078,13 +179289,13 @@
         "https://www.san-jose-theater.com/reviews/customer-reviews/fiddler-on-the-roof",
         "https://saintjosephsquare.com/student-life/fiddler-on-the-roof-review",
         "https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews",
-        "https://northbaystageandscreen.com/2026/11/17/review-fiddler-on-the-roof-in-san-jose/",
         "https://www.latimes.com/tn-wknd-et-tom-titus-fiddler-on-roof-20190508-story",
         "https://www.san-jose-theater.com/reviews/fiddler-on-the-roof",
         "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-calliope-productions-boylston-ma-review",
         "https://subcultureentertainment.com/2026/11/theatre-review-fiddler-on-the-roof-her-majestys-theatre-review-2026/",
         "https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures",
         "https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater",
+        "https://northbaystageandscreen.com/2026/11/17/review-fiddler-on-the-roof-in-san-jose/",
         "https://www.fandango.com/fiddler-on-the-roof-2836/critic-reviews",
         "https://artsreview.com.au/fiddler-on-the-roof-3"
       ],
@@ -179092,6 +179303,162 @@
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/fiddler-on-the-roof-at-regent-s-park-open-air-theatre-review-b1175124.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/fiddler-on-the-roof-open-air-theatre-review-3211654",
+          "host": "inews.co.uk",
+          "knownOutletId": "i-paper",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.londontheatre1.com/reviews/fiddler-on-the-roof-regents-park/",
+          "host": "londontheatre1.com",
+          "knownOutletId": "londontheatre1",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/fiddler-on-the-roof-review-regents-park-open-air-theatre-london-jerry-bock-jordan-fein-adam-dannheisser-lara-pulver",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theatreweekly.com/review-fiddler-on-the-roof-at-regents-park-open-air-theatre/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2024/08/07/fiddler-on-the-roof-at-regents-park-open-air-theatre-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "knownOutletId": "theupcoming",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.whatsonstage.com/news/fiddler-on-the-roof-at-regents-park-open-air-theatre-review_1620954/",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ]
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/fiddler-roof-playhouse-theatre-review-%E2%80%93-energetic-production-whips-emotional-storm",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://standard.co.uk/go/london/theatre/fiddler-on-the-roof-review-west-end-playhouse-theatre-a4102936.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://londontheatre.co.uk/reviews/review-fiddler-on-the-roof-at-the-playhouse-theatre",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://thestage.co.uk/reviews/2019/fiddler-roof-review-playhouse-theatre-london/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://thetimes.co.uk/article/review-fiddler-on-the-roof-at-the-playhouse-theatre-wc2-kmzpck9qg",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://laexcites.com/2024/11/10/review-jason-alexander-la-mirada-theatre-fiddler-on-the-roof/",
           "host": "laexcites.com",
@@ -179290,6 +179657,36 @@
       "dirOnly": [],
       "flaggedMisses": [
         {
+          "url": "https://www.londontheatre.co.uk/reviews/fiddler-on-the-roof-review-regents-park-open-air-theatre",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "london-theatre--aliya-al-hassan.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.londontheatre.co.uk/reviews/fiddler-on-the-roof-review-regents-park-open-air-theatre"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre"
+            }
+          ],
+          "reverify": false
+        },
+        {
           "url": "https://northbaystageandscreen.com/2026/11/17/review-fiddler-on-the-roof-in-san-jose/",
           "host": "northbaystageandscreen.com",
           "knownOutletId": "north-bay-stage-and-screen",
@@ -179384,18 +179781,30 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 285,
+        "count": 509,
         "byReason": {
-          "not-http-url": 55,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 194,
-          "non-review-host": 29,
-          "roundup-page": 2,
-          "podcast-episode": 1
+          "non-review-host": 74,
+          "aggregator-internal-nav": 318,
+          "census-junk-host": 1,
+          "not-http-url": 66,
+          "aggregator-section-root": 12,
+          "podcast-episode": 1,
+          "production-database-listing": 26,
+          "non-stage-review": 6,
+          "bare-host": 2,
+          "roundup-page": 3
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre",
+          "publishDate": "2024-08-07"
+        },
+        {
+          "url": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman",
+          "publishDate": "2019-03-28"
+        },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-FIDDLER-ON-THE-ROOF-Starring-Jason-Alexander-at-La-Mirada-Theatre-20241115",
           "publishDate": "2024-11-15"
@@ -179404,6 +179813,90 @@
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/fiddler-on-the-roof-at-regent-s-park-open-air-theatre-review-b1175124.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/fiddler-on-the-roof-open-air-theatre-review-3211654",
+          "host": "inews.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.londontheatre1.com/reviews/fiddler-on-the-roof-regents-park/",
+          "host": "londontheatre1.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/fiddler-on-the-roof-review-regents-park-open-air-theatre-london-jerry-bock-jordan-fein-adam-dannheisser-lara-pulver",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatreweekly.com/review-fiddler-on-the-roof-at-regents-park-open-air-theatre/",
+          "host": "theatreweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2024/08/07/fiddler-on-the-roof-at-regents-park-open-air-theatre-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.whatsonstage.com/news/fiddler-on-the-roof-at-regents-park-open-air-theatre-review_1620954/",
+          "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/fiddler-roof-playhouse-theatre-review-%E2%80%93-energetic-production-whips-emotional-storm",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://standard.co.uk/go/london/theatre/fiddler-on-the-roof-review-west-end-playhouse-theatre-a4102936.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://londontheatre.co.uk/reviews/review-fiddler-on-the-roof-at-the-playhouse-theatre",
+          "host": "londontheatre.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thestage.co.uk/reviews/2019/fiddler-roof-review-playhouse-theatre-london/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thetimes.co.uk/article/review-fiddler-on-the-roof-at-the-playhouse-theatre-wc2-kmzpck9qg",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://laexcites.com/2024/11/10/review-jason-alexander-la-mirada-theatre-fiddler-on-the-roof/",
           "host": "laexcites.com",
@@ -179456,6 +179949,66 @@
       ],
       "ingestResults": [
         {
+          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-jerry-bock-sheldon-harnick-joseph-stein-north-shore-music-theatre-beverly-ma-review",
+          "host": "metrmag.com",
+          "outletId": "metrmag",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fiddler-on-the-roof-regional-2026: https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-jerry-bock-sheldon-harnick-joseph-stein-north-shore-music-theatre-beverly-ma-review has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review",
+          "host": "metrmag.com",
+          "outletId": "metrmag",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fiddler-on-the-roof-regional-2026: https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures",
+          "host": "revuewm.com",
+          "outletId": "revue",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fiddler-on-the-roof-regional-2026: https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures dated 2024-06-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater",
+          "host": "kidsoutandabout.com",
+          "outletId": "kidsoutandabout",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fiddler-on-the-roof-regional-2026: https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
           "url": "https://www.theatreinla.com/fiddler-on-the-roof",
           "host": "theatreinla.com",
           "outletId": "theatreinla",
@@ -179468,89 +180021,29 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.latimes.com/la-et-cm-fiddler-roof-pantages-review-20190424-story",
-          "host": "latimes.com",
-          "outletId": "latimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews",
-          "host": "fandango.com",
-          "outletId": "fandango",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fiddler-on-the-roof-regional-2026: https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.latimes.com/tn-wknd-et-tom-titus-fiddler-on-roof-20190508-story",
-          "host": "latimes.com",
-          "outletId": "latimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-calliope-productions-boylston-ma-review",
-          "host": "metrmag.com",
-          "outletId": "metrmag",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fiddler-on-the-roof-regional-2026: https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-calliope-productions-boylston-ma-review has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-jerry-bock-sheldon-harnick-joseph-stein-north-shore-music-theatre-beverly-ma-review",
+          "url": "https://www.latimes.com/la-et-cm-fiddler-roof-pantages-review-20190424-story",
+          "host": "latimes.com",
+          "outletId": "latimes"
+        },
+        {
+          "url": "https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews",
+          "host": "fandango.com",
+          "outletId": "fandango"
+        },
+        {
+          "url": "https://www.latimes.com/tn-wknd-et-tom-titus-fiddler-on-roof-20190508-story",
+          "host": "latimes.com",
+          "outletId": "latimes"
+        },
+        {
+          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-calliope-productions-boylston-ma-review",
           "host": "metrmag.com",
           "outletId": "metrmag"
-        },
-        {
-          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review",
-          "host": "metrmag.com",
-          "outletId": "metrmag"
-        },
-        {
-          "url": "https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures",
-          "host": "revuewm.com",
-          "outletId": "revue"
-        },
-        {
-          "url": "https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater",
-          "host": "kidsoutandabout.com",
-          "outletId": "kidsoutandabout"
         }
       ],
       "censusVerdict": {
@@ -179809,7 +180302,7 @@
         "liveCount": 1,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "figures-in-extinction-aviva-studios-regional-2025",
@@ -184244,8 +184737,10 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://thefourthwalsh.com/2026/12/review-flying-monkeys-redtwist-theatre-an-immersive-trifecta/",
         "https://www.broadwayworld.com/chicago/article/Review-FLYING-MONKEYS-at-Redtwist-Theatre-20261208",
+        "https://thefourthwalsh.com/2026/12/review-flying-monkeys-redtwist-theatre-an-immersive-trifecta/",
+        "https://www.chicagotribune.com/2026/12/09",
+        "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre",
         "https://chicago.suntimes.com/theater/2026/12/09/flying-monkeys-chicago-theater-bob-falls-red-twist-review",
         "https://aroundthetownchicago.com/theatre-reviews/flying-monkeys-reviewed-by-frank-meccia-and-a-second-from-paul-lisnek-curtain-call-chicago/",
         "https://www.chicagotribune.com/2026/12/09/review-flying-monkeys-redtwist-theatre/"
@@ -184253,7 +184748,20 @@
       "dirFiles": 12,
       "dirClean": 9,
       "inReviewsJson": 9,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre",
+          "host": "chicagoreader.com",
+          "knownOutletId": "chicago-reader",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "chicagotheatrereview.com",
@@ -184272,21 +184780,141 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/09",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": true,
+          "recoverableFile": "chicagotribune--unknown.json",
+          "recoverableOutletId": "chicagotribune",
+          "recoverableCritic": "Unknown",
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--unknown.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://www.chicagotribune.com/2026/12/09"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "noTextOrScoreSignal"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Flying Monkeys\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Flying Monkeys\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Flying Monkeys\" review redtwist",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 8,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "non-review-host": 7,
+          "aggregator-internal-nav": 2,
+          "census-junk-host": 4
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "automatedExcludedListed": 1,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre",
+          "host": "chicagoreader.com",
+          "outletId": "chicago-reader",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "recoveryResults": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/09",
+          "host": "chicagotribune.com",
+          "file": "chicagotribune--unknown.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture",
+          "recoveryCount": 1
+        },
         {
           "url": "https://www.wbez.org/flying-monkeys-chicago-theater-bob-falls-red-twist-review",
           "host": "wbez.org",
@@ -184295,27 +184923,42 @@
           "skipped": false,
           "provisional": false,
           "starFallback": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=wbez.org): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture",
-          "recoveryCount": 1,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=wbez.org): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown",
+          "recoveryCount": 2,
           "uncited": true
         }
       ],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "chicago-reader",
+            "outlet": "chicago-reader",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre"
+          },
+          {
+            "outletId": "chicagotribune",
+            "outlet": "chicagotribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.chicagotribune.com/2026/12/09"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://thefourthwalsh.com/2026/12/review-flying-monkeys-redtwist-theatre-an-immersive-trifecta/",
-            "outletId": "thefourthwalsh.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T13:30:41.403Z"
-          },
           {
             "url": "https://www.broadwayworld.com/chicago/article/Review-FLYING-MONKEYS-at-Redtwist-Theatre-20261208",
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T20:20:12.965Z"
+          },
+          {
+            "url": "https://thefourthwalsh.com/2026/12/review-flying-monkeys-redtwist-theatre-an-immersive-trifecta/",
+            "outletId": "thefourthwalsh.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T13:30:41.403Z"
           },
           {
             "url": "https://chicago.suntimes.com/theater/2026/12/09/flying-monkeys-chicago-theater-bob-falls-red-twist-review",
@@ -184334,14 +184977,28 @@
             "outletId": "chicagotribune.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T13:30:41.403Z"
+          },
+          {
+            "url": "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre",
+            "outletId": "chicago-reader",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-16T03:15:43.993Z"
+          },
+          {
+            "url": "https://www.chicagotribune.com/2026/12/09",
+            "outletId": "chicagotribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-16T03:15:43.993Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 5,
-        "candidateCount": 5
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -245209,7 +245866,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T02:04:21.336Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -292216,7 +292873,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "lander-23-off-west-end-2026",
@@ -325494,7 +326151,6 @@
         "https://www.whatsonstage.com/leicester-theatre/reviews/matilda-leicester-curve-tour_46046.html",
         "https://www.standard.co.uk/go/london/theatre/matilda-the-musical-cambridge-theatre-review-7427774.html",
         "https://www.thestage.co.uk/reviews/2018/matilda-musical-review-curve-leicester/",
-        "https://www.standard.co.uk/culture/film/roald-dahl-s-matilda-the-musical-review-emma-thompson-tim-minchin-b1030489.html",
         "https://www.thetimes.co.uk/article/roald-dahl-s-matilda-the-musical-review-9bt5xk7hj",
         "http://www.telegraph.co.uk/culture/theatre/london-shows/8913998/Matilda-Cambridge-Theatre-review.html",
         "http://www.express.co.uk/posts/view/285905/Theatre-review-Matilda-The-Musical-Cambridge-Theatre-London",
@@ -325502,7 +326158,7 @@
       ],
       "dirFiles": 78,
       "dirClean": 13,
-      "inReviewsJson": 19,
+      "inReviewsJson": 18,
       "missing": [],
       "dirOnly": [
         {
@@ -325569,15 +326225,14 @@
           "dirFlags": [
             {
               "file": "whatsonstage--andy-plaice.json",
-              "flag": "clean",
+              "flag": "wrongProduction",
               "urlInDir": "https://www.whatsonstage.com/leicester-theatre/reviews/matilda-leicester-curve-tour_46046.html"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
-            "cvWrongArticleHighConfidence"
+            "wrongProduction"
           ],
-          "liveInReviews": true,
           "sources": [
             {
               "source": "show-score",
@@ -325612,39 +326267,6 @@
               "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/matilda-the-musical-west-end"
             }
           ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/film/roald-dahl-s-matilda-the-musical-review-emma-thompson-tim-minchin-b1030489.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "standard--charlotte-osullivan.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.standard.co.uk/culture/film/roald-dahl-s-matilda-the-musical-review-emma-thompson-tim-minchin-b1030489.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
           "reverify": false
         },
         {
@@ -325783,23 +326405,18 @@
           {
             "url": "https://www.whatsonstage.com/leicester-theatre/reviews/matilda-leicester-curve-tour_46046.html",
             "host": "whatsonstage.com",
-            "reason": "live-in-reviews"
+            "reason": "collected-and-excluded"
           },
           {
             "url": "https://www.thestage.co.uk/reviews/2018/matilda-musical-review-curve-leicester/",
             "host": "thestage.co.uk",
             "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://www.standard.co.uk/culture/film/roald-dahl-s-matilda-the-musical-review-emma-thompson-tim-minchin-b1030489.html",
-            "host": "standard.co.uk",
-            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 8,
         "candidateCount": 9
       },
-      "computedAt": "2026-11-28T04:39:11.266Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "matthew-bournes-cinderella-off-west-end-2026",
@@ -349931,30 +350548,30 @@
         }
       ],
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-critics-sound-off-on-much-ado-about-nothing-broadway-revival",
-        "https://www.broadwayworld.com/article/Review-Roundup-Tom-Hiddleston-and-Hayley-Atwell-Star-in-MUCH-ADO-ABOUT-NOTHING-on-Broadway-20261119"
+        "https://www.broadwayworld.com/article/Review-Roundup-Tom-Hiddleston-and-Hayley-Atwell-Star-in-MUCH-ADO-ABOUT-NOTHING-on-Broadway-20261119",
+        "https://playbill.com/article/reviews-critics-sound-off-on-much-ado-about-nothing-broadway-revival"
       ],
       "aggregatorListedUrls": [
+        "https://www.nytimes.com/2026/11/19/theater/much-ado-about-nothing-review-hiddleston-atwell-broadway.html",
+        "https://www.vulture.com/article/much-ado-about-nothing-broadway-review.html",
+        "https://www.timeout.com/newyork/news/broadway-review-a-marvelous-much-ado-about-nothing-112026",
         "https://www.chicagotribune.com/2026/11/19/review-much-ado-about-nothing-broadway/",
+        "https://www.wsj.com/articles/much-ado-about-nothing-review-broadways-dance-party-with-the-bard-9dac2d68",
+        "https://nypost.com/2026/11/19/entertainment/much-ado-about-nothing-review-tom-hiddlestons-shakespeare-party-is-the-most-fun-show-on-broadway/",
+        "https://culturesauce.com/much-ado-about-nothing-tom-hiddleston-broadway-review/",
+        "https://www.thewrap.com/creative-content/theater/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell/",
+        "https://nystagereview.com/2026/11/19/much-ado-about-nothing-party-like-its-1599/",
+        "https://nystagereview.com/2026/11/19/much-ado-about-nothing-no-fear-shakespeare-set-to-a-synth-pop-beat/",
+        "https://www.newyorktheatreguide.com/reviews/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell",
+        "https://ew.com/much-ado-about-nothing-review-tom-hiddleston-hayley-atwell-flourish-despite-jamie-lloyd-limitations-12264793",
+        "https://deadline.com/2026/11/much-ado-about-nothing-broadway-review-tom-hiddleston-1237226924/",
+        "https://www.theatrely.com/post/pink-is-the-word-much-ado-about-nothing-on-broadway-review",
+        "https://www.usatoday.com/story/entertainment/music/2026/11/19/much-ado-about-nothing-broadway-review/92807059007/",
+        "https://www.theatermania.com/news/review-tom-hiddleston-and-hayley-atwell-are-a-marvelous-duo-in-a-very-pink-much-ado-about-nothing_1860070/",
+        "https://newyorktheater.me/2026/11/19/much-ado-about-nothing-broadway-review/",
         "https://cititour.com/NYC_News/Tom-Hiddleston-and-Hayley-Atwell-Make-the-Most-of-Much-Ado-About-Nothing/11227",
         "https://www.columbiaspectator.com/arts-and-culture/2026/11/19/review-jamie-lloyds-much-ado-about-nothing-is-the-times-square-of-shakespeare/",
-        "https://culturesauce.com/much-ado-about-nothing-tom-hiddleston-broadway-review/",
-        "https://deadline.com/2026/11/much-ado-about-nothing-broadway-review-tom-hiddleston-1237226924/",
-        "https://www.vulture.com/article/much-ado-about-nothing-broadway-review.html",
-        "https://nypost.com/2026/11/19/entertainment/much-ado-about-nothing-review-tom-hiddlestons-shakespeare-party-is-the-most-fun-show-on-broadway/",
-        "https://nystagereview.com/2026/11/19/much-ado-about-nothing-no-fear-shakespeare-set-to-a-synth-pop-beat/",
-        "https://nystagereview.com/2026/11/19/much-ado-about-nothing-party-like-its-1599/",
-        "https://newyorktheater.me/2026/11/19/much-ado-about-nothing-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell",
-        "https://www.nytimes.com/2026/11/19/theater/much-ado-about-nothing-review-hiddleston-atwell-broadway.html",
         "https://www.slantmagazine.com/theater/much-ado-about-nothing-review-tom-hiddleston-hayley-atwell/",
-        "https://www.theatermania.com/news/review-tom-hiddleston-and-hayley-atwell-are-a-marvelous-duo-in-a-very-pink-much-ado-about-nothing_1860070/",
-        "https://www.timeout.com/newyork/news/broadway-review-a-marvelous-much-ado-about-nothing-112026",
-        "https://www.usatoday.com/story/entertainment/music/2026/11/19/much-ado-about-nothing-broadway-review/92807059007/",
-        "https://www.wsj.com/articles/much-ado-about-nothing-review-broadways-dance-party-with-the-bard-9dac2d68",
-        "https://www.thewrap.com/creative-content/theater/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell/",
-        "https://ew.com/much-ado-about-nothing-review-tom-hiddleston-hayley-atwell-flourish-despite-jamie-lloyd-limitations-12264793",
-        "https://www.theatrely.com/post/pink-is-the-word-much-ado-about-nothing-on-broadway-review",
         "https://theaterlife.com/much-ado-about-nothing-3/",
         "https://pagesonstages.com/2026/11/29/much-ado-about-nothing/",
         "https://theaterscene.com/reviews/much-ado-about-nothing/",
@@ -349977,7 +350594,7 @@
         "https://www.vogue.com/article/much-ado-about-nothing-broadway-revival"
       ],
       "dirFiles": 93,
-      "dirClean": 38,
+      "dirClean": 39,
       "inReviewsJson": 37,
       "missing": [
         {
@@ -350155,6 +350772,10 @@
           "count": 1
         },
         {
+          "host": "theknockturnal.com",
+          "count": 1
+        },
+        {
           "host": "theaterpizzazz.com",
           "count": 1
         },
@@ -350236,15 +350857,15 @@
       "candidatesRejected": {
         "count": 408,
         "byReason": {
-          "not-http-url": 86,
-          "production-database-listing": 9,
-          "aggregator-section-root": 9,
-          "aggregator-internal-nav": 248,
           "non-review-host": 49,
-          "non-stage-review": 2,
-          "roundup-page": 2,
+          "aggregator-internal-nav": 248,
+          "not-http-url": 86,
+          "aggregator-section-root": 9,
           "podcast-episode": 2,
-          "bare-host": 1
+          "production-database-listing": 9,
+          "non-stage-review": 2,
+          "bare-host": 1,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
@@ -350446,8 +351067,104 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.nytimes.com/2026/11/19/theater/much-ado-about-nothing-review-hiddleston-atwell-broadway.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/much-ado-about-nothing-broadway-review.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/news/broadway-review-a-marvelous-much-ado-about-nothing-112026",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T11:14:44.632Z"
+          },
+          {
             "url": "https://www.chicagotribune.com/2026/11/19/review-much-ado-about-nothing-broadway/",
             "outletId": "chicagotribune.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.wsj.com/articles/much-ado-about-nothing-review-broadways-dance-party-with-the-bard-9dac2d68",
+            "outletId": "wsj.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://nypost.com/2026/11/19/entertainment/much-ado-about-nothing-review-tom-hiddlestons-shakespeare-party-is-the-most-fun-show-on-broadway/",
+            "outletId": "nypost.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://culturesauce.com/much-ado-about-nothing-tom-hiddleston-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/theater/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/11/19/much-ado-about-nothing-party-like-its-1599/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/11/19/much-ado-about-nothing-no-fear-shakespeare-set-to-a-synth-pop-beat/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://ew.com/much-ado-about-nothing-review-tom-hiddleston-hayley-atwell-flourish-despite-jamie-lloyd-limitations-12264793",
+            "outletId": "ew.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://deadline.com/2026/11/much-ado-about-nothing-broadway-review-tom-hiddleston-1237226924/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/pink-is-the-word-much-ado-about-nothing-on-broadway-review",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.usatoday.com/story/entertainment/music/2026/11/19/much-ado-about-nothing-broadway-review/92807059007/",
+            "outletId": "usatoday.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-tom-hiddleston-and-hayley-atwell-are-a-marvelous-duo-in-a-very-pink-much-ado-about-nothing_1860070/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-20T06:32:22.005Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/11/19/much-ado-about-nothing-broadway-review/",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-11-20T06:32:22.005Z"
           },
@@ -350464,104 +351181,8 @@
             "firstSeenAt": "2026-11-20T06:32:22.005Z"
           },
           {
-            "url": "https://culturesauce.com/much-ado-about-nothing-tom-hiddleston-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://deadline.com/2026/11/much-ado-about-nothing-broadway-review-tom-hiddleston-1237226924/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/much-ado-about-nothing-broadway-review.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://nypost.com/2026/11/19/entertainment/much-ado-about-nothing-review-tom-hiddlestons-shakespeare-party-is-the-most-fun-show-on-broadway/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/11/19/much-ado-about-nothing-no-fear-shakespeare-set-to-a-synth-pop-beat/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/11/19/much-ado-about-nothing-party-like-its-1599/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/11/19/much-ado-about-nothing-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2026/11/19/theater/much-ado-about-nothing-review-hiddleston-atwell-broadway.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
             "url": "https://www.slantmagazine.com/theater/much-ado-about-nothing-review-tom-hiddleston-hayley-atwell/",
             "outletId": "slantmagazine.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-tom-hiddleston-and-hayley-atwell-are-a-marvelous-duo-in-a-very-pink-much-ado-about-nothing_1860070/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.timeout.com/newyork/news/broadway-review-a-marvelous-much-ado-about-nothing-112026",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T11:14:44.632Z"
-          },
-          {
-            "url": "https://www.usatoday.com/story/entertainment/music/2026/11/19/much-ado-about-nothing-broadway-review/92807059007/",
-            "outletId": "usatoday.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.wsj.com/articles/much-ado-about-nothing-review-broadways-dance-party-with-the-bard-9dac2d68",
-            "outletId": "wsj.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.thewrap.com/creative-content/theater/much-ado-about-nothing-broadway-review-tom-hiddleston-hayley-atwell/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://ew.com/much-ado-about-nothing-review-tom-hiddleston-hayley-atwell-flourish-despite-jamie-lloyd-limitations-12264793",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T06:32:22.005Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/pink-is-the-word-much-ado-about-nothing-on-broadway-review",
-            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-11-20T06:32:22.005Z"
           },
@@ -350704,7 +351325,7 @@
         "liveCount": 23,
         "candidateCount": 33
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "much-ado-about-nothing-globe-off-west-end-2026",
@@ -362731,7 +363352,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -362844,9 +363466,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://oazis.app/evenements/nine-night-at-kiln-theatre-an-award-winning-drama",
-          "host": "oazis.app",
-          "outletId": "oazis",
+          "url": "https://www.londontheatredirect.com/nine-night-tickets",
+          "host": "londontheatredirect.com",
+          "outletId": "londontheatredirect",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -362856,22 +363478,22 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⛔ Refusing write: oazis--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=londontheatredirect.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
-          "url": "https://fairypoweredproductions.com/nine-night-review/",
-          "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions",
+          "url": "https://theatreweekly.com/first-look-production-images-released-for-nine-night-as-kiln-theatre-extends-run/",
+          "host": "theatreweekly.com",
+          "outletId": "theatre-weekly",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "nine-night-off-west-end-2026: https://fairypoweredproductions.com/nine-night-review/ dated 2022-10-08, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/nine-night-off-west-end-2026/theatre-weekly--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         },
         {
           "url": "https://fringereview.co.uk/review/fringereview-uk/nine-night",
@@ -362886,7 +363508,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.westendextra.co.uk/article/review-nine-night-at-trafalgar-studios",
@@ -362901,7 +363523,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/nine-night-review-dorfman-national-theatre-london",
@@ -362916,19 +363538,19 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.londontheatredirect.com/nine-night-tickets",
-          "host": "londontheatredirect.com",
-          "outletId": "londontheatredirect"
+          "url": "https://oazis.app/evenements/nine-night-at-kiln-theatre-an-award-winning-drama",
+          "host": "oazis.app",
+          "outletId": "oazis"
         },
         {
-          "url": "https://theatreweekly.com/first-look-production-images-released-for-nine-night-as-kiln-theatre-extends-run/",
-          "host": "theatreweekly.com",
-          "outletId": "theatre-weekly"
+          "url": "https://fairypoweredproductions.com/nine-night-review/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions"
         }
       ],
       "censusVerdict": {
@@ -363367,7 +363989,7 @@
         "liveCount": 24,
         "candidateCount": 34
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "nixon-in-china-regional-2026",
@@ -364279,7 +364901,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "noises-off-regional-2026",
@@ -410366,6 +410988,7 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-purpose-on-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-Phylicia-Rashad-Directs-PURPOSE-By-Branden-Jacobs-Jenkins-On-Broadway-20250317"
       ],
       "aggregatorListedUrls": [
@@ -410462,19 +411085,29 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 276,
+        "count": 390,
         "byReason": {
-          "not-http-url": 39,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 192,
-          "non-review-host": 28,
-          "roundup-page": 2,
+          "non-review-host": 49,
+          "aggregator-internal-nav": 259,
+          "not-http-url": 45,
+          "aggregator-section-root": 8,
           "podcast-episode": 10,
+          "production-database-listing": 11,
+          "non-stage-review": 4,
+          "bare-host": 1,
+          "roundup-page": 2,
           "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
       "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-purpose-on-broadway",
+          "ownerShowId": "purpose-2025",
+          "owned": 0,
+          "total": 20,
+          "reason": "same-title-new-york-run"
+        },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Phylicia-Rashad-Directs-PURPOSE-By-Branden-Jacobs-Jenkins-On-Broadway-20250317",
           "ownerShowId": "purpose-2025",
@@ -410629,7 +411262,7 @@
         "liveCount": 9,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "purpose-lajolla-regional-2026",
@@ -426594,7 +427227,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -448785,7 +449418,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -448922,7 +449556,7 @@
         "liveCount": 10,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "sorry-for-your-loss-off-broadway-2023",
@@ -521232,7 +521866,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T02:04:21.336Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "the-knight-of-the-burning-pestle-off-broadway-2023",
@@ -526270,7 +526904,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.smh.com.au/national/queensland/brisbane-feels-the-love-the-lion-king-makes-a-regal-return-20261120-p61fdb.html",
@@ -526438,7 +527072,7 @@
         "liveCount": 3,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "the-lion-king-tour-2021",
@@ -560247,7 +560881,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "the-secret-garden-regional-2024",
@@ -571574,7 +572208,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -571642,7 +572277,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bristol247.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bristol247.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.camdennewjournal.co.uk/article/review-the-ugly-one-at-park-theatre-90",
@@ -571864,7 +572499,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "the-unauthorized-hallmark-ish-parody-musical-tour-2026",
@@ -571904,7 +572539,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "the-unbelievers-off-broadway-2026",
@@ -573166,7 +573801,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T02:04:21.336Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -581889,7 +582524,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T14:37:47.626Z"
+      "computedAt": "2026-12-16T03:15:43.993Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -629087,28 +629722,26 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-16T02:04:21.336Z",
+    "at": "2026-12-16T03:15:43.992Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "divine-beyond-the-flamingos-off-broadway-2026",
-      "global-majority-off-west-end-2026",
-      "potted-panto-west-end-2026",
-      "ebony-scrooge-off-west-end-2026",
-      "a-christmas-carol-off-broadway-2026",
-      "my-fair-lady-regional-2026",
-      "the-farce-awakens-feydeau-x-2-regional-2026"
+      "matilda-the-musical-west-end-2021",
+      "noel-cowards-sirocco-off-west-end-2026",
+      "the-ugly-one-off-west-end-2026",
+      "a-midsummer-nights-dream-jentes-regional-2026",
+      "the-secret-diary-of-mrs-santa-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "nutcracker-west-end-2026",
-      "standing-on-the-corner-off-broadway-2026",
-      "all-the-world-regional-2026"
+      "fargo-north-of-normal-regional-2026",
+      "father-christmas-off-west-end-2026",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "sacrilegious-off-west-end-2026",
-      "computedAt": "2026-12-15T04:12:04.686Z",
-      "ageHours": 21.5
+      "showId": "matilda-the-musical-west-end-2021",
+      "computedAt": "2026-11-28T04:39:11.266Z",
+      "ageHours": 430.4
     },
     "oldestDueRowAfterRun": null
   }
