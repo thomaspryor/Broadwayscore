@@ -296,5 +296,19 @@
     "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
     "fields": [],
     "queuedAt": "2026-12-15T23:12:23.813Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8243",
+    "title": "Watchdog parked #linear:BRO-8243 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Root cause: \"Deploy to Vercel\" keeps coming back (3 cards in 30 days)\" was claimed for redispatch at 2026-12-15T23:44:08.643Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8243), then re-arm with node scripts/linear-next.js --id BRO-8243 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-15T23:59:35.338Z"
   }
 ]
