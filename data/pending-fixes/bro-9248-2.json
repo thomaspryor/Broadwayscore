@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9248-2",
   "planId": "72c0f664-301a-44d7-ba18-f0237d1b7f55",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-16T02:59:24.823Z",
   "submitter": {
     "name": null,
@@ -74,5 +74,39 @@
         "description": "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.status"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-16T04:12:00.484Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for a-christmas-carol-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for a-christmas-carol-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for a-christmas-carol-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for its-a-wonderful-life-live-in-chicago-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for its-a-wonderful-life-live-in-chicago-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for its-a-wonderful-life-live-in-chicago-regional-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
