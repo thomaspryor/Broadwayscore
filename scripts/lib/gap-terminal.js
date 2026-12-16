@@ -109,7 +109,7 @@ function eligibilityFromShowId(showId) {
   if (!showId) return null;
   if (SHOWS_BY_ID === undefined) {
     try {
-      const raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
+      const raw = JSON.parse(require('fs').readFileSync(process.env.SHOWS_JSON_PATH || require('path').join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
       SHOWS_BY_ID = new Map((Array.isArray(raw) ? raw : raw.shows || Object.values(raw)).map((s) => [s.id, s]));
     } catch { SHOWS_BY_ID = null; }
   }

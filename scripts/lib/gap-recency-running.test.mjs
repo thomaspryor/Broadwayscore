@@ -3,6 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// Fixture shows (never the live data/shows.json): one old running show, one settled closed show.
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([
+  { id: 'fx-running-2003', status: 'open', openingDate: '2003-10-30' },
+  { id: 'fx-settled-2009', status: 'closed', openingDate: '2009-04-01', closingDate: '2009-09-01' },
+]));
 const { showRunPhase } = require('./show-run-phase.js');
 const GT = require('./gap-terminal.js');
 const { openDisposition } = require('./gap-open-disposition.js');
@@ -55,17 +61,12 @@ test('an exhausted row on an old still-running show is rechecked, not offered fo
   assert.equal(openDisposition({ strategy: null, recency: 'historic', skipped }).disposition, 'given_up_historic', 'rows without the field keep old behaviour');
 });
 
-test('callers without show context (incomplete-reason, outlet-fulltext) get the veto via review.showId', (t) => {
-  const fs = require('fs'); const path = require('path');
-  const showsPath = path.join(path.dirname(require.resolve('./gap-terminal.js')), '..', '..', 'data', 'shows.json');
-  if (!fs.existsSync(showsPath)) { t.skip('no data/shows.json in this checkout'); return; }
-  const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8')); const list = Array.isArray(raw) ? raw : raw.shows || Object.values(raw);
-  const running = list.find((s) => s.status === 'open' && (s.openingDate || '') < '2015');
-  const settled = list.find((s) => showRunPhase(s).closureEligible);
-  const mk = (showId) => { const r = { showId, outletId: 'alive', url: 'https://example.com/r' }; r.textUnrecoverable = GT.buildTerminalRecord({ review: r, reason: 'URL_DEAD_NO_ARCHIVE', evidence: ['url dead (http_404)'], decidedBy: 'owner', approvedBy: 'owner: yes' }); return r; };
-  assert.deepEqual(GT.validateTerminal(mk(running.id)), { valid: false, reason: 'not_closure_eligible' }, running.id);
-  assert.equal(GT.validateTerminal(mk(settled.id)).valid, true, settled.id);
-  const ir = require('./incomplete-reason.js');
-  const fn = ir.classifyIncompleteReason || ir.incompleteReason || ir.computeIncompleteReason;
-  if (fn) assert.notEqual((fn(mk(running.id)) || {}).incompleteReason, 'permanently_unavailable', 'collector no longer skips a running show');
+test('callers without show context (incomplete-reason, outlet-fulltext) get the veto via review.showId', () => {
+  const mk = (showId) => { const r = { showId, outletId: 'alive', url: 'https://example.com/r', contentTier: 'excerpt' }; r.textUnrecoverable = GT.buildTerminalRecord({ review: r, reason: 'URL_DEAD_NO_ARCHIVE', evidence: ['url dead (http_404)'], decidedBy: 'owner', approvedBy: 'owner: yes' }); return r; };
+  assert.deepEqual(GT.validateTerminal(mk('fx-running-2003')), { valid: false, reason: 'not_closure_eligible' });
+  assert.equal(GT.validateTerminal(mk('fx-settled-2009')).valid, true);
+  assert.equal(GT.validateTerminal(mk('fx-not-in-shows')).valid, true, 'unknown show id: no veto at this layer');
+  const { classifyIncompleteReason } = require('./incomplete-reason.js');
+  assert.notEqual(classifyIncompleteReason(mk('fx-running-2003'), null).incompleteReason, 'permanently_unavailable', 'collector no longer skips a running show');
+  assert.equal(classifyIncompleteReason(mk('fx-settled-2009'), null).incompleteReason, 'permanently_unavailable');
 });
