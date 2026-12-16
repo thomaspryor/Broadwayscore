@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-01T23:35:57.129Z",
+    "generatedAt": "2026-12-16T01:06:31.964Z",
     "threshold": 40,
-    "showsScanned": 4741,
-    "reviewsScanned": 71867,
-    "duplicatesFound": 120,
+    "showsScanned": 4924,
+    "reviewsScanned": 75028,
+    "duplicatesFound": 124,
     "byMethod": {
       "similarity": [
         {
@@ -323,6 +323,21 @@
           "textSource": "fullText"
         },
         {
+          "showId": "eurotrash-off-west-end-2026",
+          "method": "similarity",
+          "similarity": 80,
+          "primaryFile": "islingtontribune--lucy-popescu.json",
+          "primaryOutlet": "Islington Tribune",
+          "primaryCritic": "Lucy Popescu",
+          "secondaryFile": "west-end-extra--unknown.json",
+          "secondaryOutlet": "West End Extra",
+          "secondaryCritic": "Unknown",
+          "primaryScore": 76,
+          "secondaryScore": 76,
+          "scoreDiff": 0,
+          "textSource": "fullText"
+        },
+        {
           "showId": "fault-regional-2026",
           "method": "similarity",
           "similarity": 77,
@@ -365,6 +380,21 @@
           "primaryScore": 87,
           "secondaryScore": 85,
           "scoreDiff": 2,
+          "textSource": "fullText"
+        },
+        {
+          "showId": "funny-girl-2022",
+          "method": "similarity",
+          "similarity": 96,
+          "primaryFile": "ap--mark-kennedy.json",
+          "primaryOutlet": "Associated Press",
+          "primaryCritic": "Mark Kennedy",
+          "secondaryFile": "collider--maggie-lovitt.json",
+          "secondaryOutlet": "Collider",
+          "secondaryCritic": "Maggie Lovitt",
+          "primaryScore": 79,
+          "secondaryScore": 40,
+          "scoreDiff": 39,
           "textSource": "fullText"
         },
         {
@@ -455,6 +485,21 @@
           "primaryScore": 82,
           "secondaryScore": 81,
           "scoreDiff": 1,
+          "textSource": "fullText"
+        },
+        {
+          "showId": "hold-on-to-me-darling-off-broadway-2024",
+          "method": "similarity",
+          "similarity": 94,
+          "primaryFile": "dailybeast--tim-teeman.json",
+          "primaryOutlet": "The Daily Beast",
+          "primaryCritic": "Tim Teeman",
+          "secondaryFile": "timteeman--unknown.json",
+          "secondaryOutlet": "Timteeman",
+          "secondaryCritic": "",
+          "primaryScore": 78,
+          "secondaryScore": 75,
+          "scoreDiff": 3,
           "textSource": "fullText"
         },
         {
@@ -1315,34 +1360,34 @@
           "textSource": "excerpts"
         },
         {
-          "showId": "oedipus-west-end-2025",
+          "showId": "merrily-we-roll-along-west-end-2013",
           "method": "fingerprint",
           "similarity": 100,
-          "primaryFile": "sunday-times--dominic-maxwell.json",
-          "primaryOutlet": "The Sunday Times",
-          "primaryCritic": "Dominic Maxwell",
-          "secondaryFile": "times-uk--dominic-maxwell.json",
-          "secondaryOutlet": "The Times (UK)",
-          "secondaryCritic": "Dominic Maxwell",
-          "primaryScore": 87,
-          "secondaryScore": 90,
-          "scoreDiff": 3,
+          "primaryFile": "standard--fiona-mountford.json",
+          "primaryOutlet": "Evening Standard",
+          "primaryCritic": "Fiona Mountford",
+          "secondaryFile": "eveningstandard--fiona-mountford.json",
+          "secondaryOutlet": "eveningstandard",
+          "secondaryCritic": "Fiona Mountford",
+          "primaryScore": 88,
+          "secondaryScore": 87,
+          "scoreDiff": 1,
           "textSource": "fullText"
         },
         {
-          "showId": "oh-mary-west-end-2025",
+          "showId": "singin-in-the-rain-west-end-2012",
           "method": "fingerprint",
           "similarity": 100,
-          "primaryFile": "vulture--unknown.json",
-          "primaryOutlet": "Vulture",
-          "primaryCritic": "Unknown",
-          "secondaryFile": "nydailynews--chris-jones.json",
-          "secondaryOutlet": "New York Daily News",
-          "secondaryCritic": "Chris Jones",
-          "primaryScore": null,
-          "secondaryScore": null,
+          "primaryFile": "jewishchronicle--john-nathan.json",
+          "primaryOutlet": "jewishchronicle",
+          "primaryCritic": "John Nathan",
+          "secondaryFile": "the-jewish-chronicle--john-nathan.json",
+          "secondaryOutlet": "The Jewish Chronicle",
+          "secondaryCritic": "John Nathan",
+          "primaryScore": 90,
+          "secondaryScore": 90,
           "scoreDiff": 0,
-          "textSource": "excerpts"
+          "textSource": "fullText"
         },
         {
           "showId": "stick-fly-2011",
@@ -1390,18 +1435,18 @@
           "textSource": "excerpts"
         },
         {
-          "showId": "unicorn-west-end-2025",
+          "showId": "twelfth-night-west-end-2012",
           "method": "fingerprint",
           "similarity": 100,
-          "primaryFile": "times-uk--dominic-maxwell.json",
-          "primaryOutlet": "The Times (UK)",
-          "primaryCritic": "Dominic Maxwell",
-          "secondaryFile": "sunday-times--dominic-maxwell.json",
-          "secondaryOutlet": "The Sunday Times",
-          "secondaryCritic": "Dominic Maxwell",
-          "primaryScore": 35,
-          "secondaryScore": 35,
-          "scoreDiff": 0,
+          "primaryFile": "telegraph--tim-walker.json",
+          "primaryOutlet": "The Telegraph",
+          "primaryCritic": "Tim Walker",
+          "secondaryFile": "sunday-telegraph--tim-walker.json",
+          "secondaryOutlet": "Sunday Telegraph",
+          "secondaryCritic": "Tim Walker",
+          "primaryScore": 97,
+          "secondaryScore": 90,
+          "scoreDiff": 7,
           "textSource": "fullText"
         }
       ],
@@ -1449,6 +1494,21 @@
           "primaryScore": 88,
           "secondaryScore": 86,
           "scoreDiff": 2,
+          "textSource": "fullText"
+        },
+        {
+          "showId": "bad-cinderella-2023",
+          "method": "similarity+llm",
+          "similarity": 54,
+          "primaryFile": "ap--mark-kennedy.json",
+          "primaryOutlet": "Associated Press",
+          "primaryCritic": "Mark Kennedy",
+          "secondaryFile": "bloomberg--chris-rovzar.json",
+          "secondaryOutlet": "Bloomberg News",
+          "secondaryCritic": "Chris Rovzar",
+          "primaryScore": 41,
+          "secondaryScore": null,
+          "scoreDiff": 41,
           "textSource": "fullText"
         },
         {
@@ -1525,21 +1585,6 @@
           "secondaryScore": 76,
           "scoreDiff": 13,
           "textSource": "fullText"
-        },
-        {
-          "showId": "hold-on-to-me-darling-off-broadway-2024",
-          "method": "similarity+llm",
-          "similarity": 45,
-          "primaryFile": "dailybeast--unknown.json",
-          "primaryOutlet": "The Daily Beast",
-          "primaryCritic": "Unknown",
-          "secondaryFile": "timteeman--unknown.json",
-          "secondaryOutlet": "Timteeman",
-          "secondaryCritic": "",
-          "primaryScore": 78,
-          "secondaryScore": 75,
-          "scoreDiff": 3,
-          "textSource": "excerpts"
         },
         {
           "showId": "im-not-running-west-end-2018",
@@ -1632,6 +1677,21 @@
           "textSource": "fullText"
         },
         {
+          "showId": "othello-1982",
+          "method": "similarity+llm",
+          "similarity": 63,
+          "primaryFile": "whatsonstage--unknown.json",
+          "primaryOutlet": "WhatsOnStage",
+          "primaryCritic": "Unknown",
+          "secondaryFile": "theatermania--david-gordon.json",
+          "secondaryOutlet": "TheaterMania",
+          "secondaryCritic": "David Gordon",
+          "primaryScore": null,
+          "secondaryScore": null,
+          "scoreDiff": 0,
+          "textSource": "fullText"
+        },
+        {
           "showId": "paranormal-activity-chicago-regional-2025",
           "method": "similarity+llm",
           "similarity": 51,
@@ -1674,6 +1734,21 @@
           "primaryScore": 79,
           "secondaryScore": 81,
           "scoreDiff": 2,
+          "textSource": "fullText"
+        },
+        {
+          "showId": "south-downs-the-browning-version-west-end-2012",
+          "method": "similarity+llm",
+          "similarity": 60,
+          "primaryFile": "times-uk--dominic-maxwell.json",
+          "primaryOutlet": "The Times (UK)",
+          "primaryCritic": "Dominic Maxwell",
+          "secondaryFile": "sunday-times--the-times.json",
+          "secondaryOutlet": "The Sunday Times",
+          "secondaryCritic": "The Times",
+          "primaryScore": 92,
+          "secondaryScore": 88,
+          "scoreDiff": 4,
           "textSource": "fullText"
         },
         {
@@ -1749,21 +1824,6 @@
           "primaryScore": 55,
           "secondaryScore": 63,
           "scoreDiff": 8,
-          "textSource": "fullText"
-        },
-        {
-          "showId": "titanique-west-end-2024",
-          "method": "similarity+llm",
-          "similarity": 67,
-          "primaryFile": "times-uk--clive-davis.json",
-          "primaryOutlet": "The Times (UK)",
-          "primaryCritic": "Clive Davis",
-          "secondaryFile": "sunday-times--unknown.json",
-          "secondaryOutlet": "The Sunday Times",
-          "secondaryCritic": "Unknown",
-          "primaryScore": 96,
-          "secondaryScore": 96,
-          "scoreDiff": 0,
           "textSource": "fullText"
         },
         {
@@ -1948,6 +2008,21 @@
       "primaryScore": 88,
       "secondaryScore": 86,
       "scoreDiff": 2,
+      "textSource": "fullText"
+    },
+    {
+      "showId": "bad-cinderella-2023",
+      "method": "similarity+llm",
+      "similarity": 54,
+      "primaryFile": "ap--mark-kennedy.json",
+      "primaryOutlet": "Associated Press",
+      "primaryCritic": "Mark Kennedy",
+      "secondaryFile": "bloomberg--chris-rovzar.json",
+      "secondaryOutlet": "Bloomberg News",
+      "secondaryCritic": "Chris Rovzar",
+      "primaryScore": 41,
+      "secondaryScore": null,
+      "scoreDiff": 41,
       "textSource": "fullText"
     },
     {
@@ -2266,6 +2341,21 @@
       "textSource": "fullText"
     },
     {
+      "showId": "eurotrash-off-west-end-2026",
+      "method": "similarity",
+      "similarity": 80,
+      "primaryFile": "islingtontribune--lucy-popescu.json",
+      "primaryOutlet": "Islington Tribune",
+      "primaryCritic": "Lucy Popescu",
+      "secondaryFile": "west-end-extra--unknown.json",
+      "secondaryOutlet": "West End Extra",
+      "secondaryCritic": "Unknown",
+      "primaryScore": 76,
+      "secondaryScore": 76,
+      "scoreDiff": 0,
+      "textSource": "fullText"
+    },
+    {
       "showId": "fault-regional-2026",
       "method": "similarity",
       "similarity": 77,
@@ -2323,6 +2413,21 @@
       "primaryScore": 87,
       "secondaryScore": 85,
       "scoreDiff": 2,
+      "textSource": "fullText"
+    },
+    {
+      "showId": "funny-girl-2022",
+      "method": "similarity",
+      "similarity": 96,
+      "primaryFile": "ap--mark-kennedy.json",
+      "primaryOutlet": "Associated Press",
+      "primaryCritic": "Mark Kennedy",
+      "secondaryFile": "collider--maggie-lovitt.json",
+      "secondaryOutlet": "Collider",
+      "secondaryCritic": "Maggie Lovitt",
+      "primaryScore": 79,
+      "secondaryScore": 40,
+      "scoreDiff": 39,
       "textSource": "fullText"
     },
     {
@@ -2417,18 +2522,18 @@
     },
     {
       "showId": "hold-on-to-me-darling-off-broadway-2024",
-      "method": "similarity+llm",
-      "similarity": 45,
-      "primaryFile": "dailybeast--unknown.json",
+      "method": "similarity",
+      "similarity": 94,
+      "primaryFile": "dailybeast--tim-teeman.json",
       "primaryOutlet": "The Daily Beast",
-      "primaryCritic": "Unknown",
+      "primaryCritic": "Tim Teeman",
       "secondaryFile": "timteeman--unknown.json",
       "secondaryOutlet": "Timteeman",
       "secondaryCritic": "",
       "primaryScore": 78,
       "secondaryScore": 75,
       "scoreDiff": 3,
-      "textSource": "excerpts"
+      "textSource": "fullText"
     },
     {
       "showId": "holler-if-ya-hear-me-2014",
@@ -2761,6 +2866,21 @@
       "textSource": "fullText"
     },
     {
+      "showId": "merrily-we-roll-along-west-end-2013",
+      "method": "fingerprint",
+      "similarity": 100,
+      "primaryFile": "standard--fiona-mountford.json",
+      "primaryOutlet": "Evening Standard",
+      "primaryCritic": "Fiona Mountford",
+      "secondaryFile": "eveningstandard--fiona-mountford.json",
+      "secondaryOutlet": "eveningstandard",
+      "secondaryCritic": "Fiona Mountford",
+      "primaryScore": 88,
+      "secondaryScore": 87,
+      "scoreDiff": 1,
+      "textSource": "fullText"
+    },
+    {
       "showId": "messy-white-gays-off-broadway-2025",
       "method": "similarity",
       "similarity": 94,
@@ -2836,21 +2956,6 @@
       "textSource": "fullText"
     },
     {
-      "showId": "oedipus-west-end-2025",
-      "method": "fingerprint",
-      "similarity": 100,
-      "primaryFile": "sunday-times--dominic-maxwell.json",
-      "primaryOutlet": "The Sunday Times",
-      "primaryCritic": "Dominic Maxwell",
-      "secondaryFile": "times-uk--dominic-maxwell.json",
-      "secondaryOutlet": "The Times (UK)",
-      "secondaryCritic": "Dominic Maxwell",
-      "primaryScore": 87,
-      "secondaryScore": 90,
-      "scoreDiff": 3,
-      "textSource": "fullText"
-    },
-    {
       "showId": "oh-hello-on-broadway-2016",
       "method": "similarity+llm",
       "similarity": 66,
@@ -2864,21 +2969,6 @@
       "secondaryScore": 87,
       "scoreDiff": 9,
       "textSource": "fullText"
-    },
-    {
-      "showId": "oh-mary-west-end-2025",
-      "method": "fingerprint",
-      "similarity": 100,
-      "primaryFile": "vulture--unknown.json",
-      "primaryOutlet": "Vulture",
-      "primaryCritic": "Unknown",
-      "secondaryFile": "nydailynews--chris-jones.json",
-      "secondaryOutlet": "New York Daily News",
-      "secondaryCritic": "Chris Jones",
-      "primaryScore": null,
-      "secondaryScore": null,
-      "scoreDiff": 0,
-      "textSource": "excerpts"
     },
     {
       "showId": "on-the-twentieth-century-2015",
@@ -2938,6 +3028,21 @@
       "primaryScore": 95,
       "secondaryScore": 94,
       "scoreDiff": 1,
+      "textSource": "fullText"
+    },
+    {
+      "showId": "othello-1982",
+      "method": "similarity+llm",
+      "similarity": 63,
+      "primaryFile": "whatsonstage--unknown.json",
+      "primaryOutlet": "WhatsOnStage",
+      "primaryCritic": "Unknown",
+      "secondaryFile": "theatermania--david-gordon.json",
+      "secondaryOutlet": "TheaterMania",
+      "secondaryCritic": "David Gordon",
+      "primaryScore": null,
+      "secondaryScore": null,
+      "scoreDiff": 0,
       "textSource": "fullText"
     },
     {
@@ -3136,6 +3241,21 @@
       "textSource": "fullText"
     },
     {
+      "showId": "singin-in-the-rain-west-end-2012",
+      "method": "fingerprint",
+      "similarity": 100,
+      "primaryFile": "jewishchronicle--john-nathan.json",
+      "primaryOutlet": "jewishchronicle",
+      "primaryCritic": "John Nathan",
+      "secondaryFile": "the-jewish-chronicle--john-nathan.json",
+      "secondaryOutlet": "The Jewish Chronicle",
+      "secondaryCritic": "John Nathan",
+      "primaryScore": 90,
+      "secondaryScore": 90,
+      "scoreDiff": 0,
+      "textSource": "fullText"
+    },
+    {
       "showId": "slam-frank-off-broadway-2026",
       "method": "similarity",
       "similarity": 72,
@@ -3208,6 +3328,21 @@
       "primaryScore": 86,
       "secondaryScore": 85,
       "scoreDiff": 1,
+      "textSource": "fullText"
+    },
+    {
+      "showId": "south-downs-the-browning-version-west-end-2012",
+      "method": "similarity+llm",
+      "similarity": 60,
+      "primaryFile": "times-uk--dominic-maxwell.json",
+      "primaryOutlet": "The Times (UK)",
+      "primaryCritic": "Dominic Maxwell",
+      "secondaryFile": "sunday-times--the-times.json",
+      "secondaryOutlet": "The Sunday Times",
+      "secondaryCritic": "The Times",
+      "primaryScore": 92,
+      "secondaryScore": 88,
+      "scoreDiff": 4,
       "textSource": "fullText"
     },
     {
@@ -3451,21 +3586,6 @@
       "textSource": "fullText"
     },
     {
-      "showId": "titanique-west-end-2024",
-      "method": "similarity+llm",
-      "similarity": 67,
-      "primaryFile": "times-uk--clive-davis.json",
-      "primaryOutlet": "The Times (UK)",
-      "primaryCritic": "Clive Davis",
-      "secondaryFile": "sunday-times--unknown.json",
-      "secondaryOutlet": "The Sunday Times",
-      "secondaryCritic": "Unknown",
-      "primaryScore": 96,
-      "secondaryScore": 96,
-      "scoreDiff": 0,
-      "textSource": "fullText"
-    },
-    {
       "showId": "topdog-underdog-regional-2026",
       "method": "similarity",
       "similarity": 91,
@@ -3496,6 +3616,21 @@
       "textSource": "fullText"
     },
     {
+      "showId": "twelfth-night-west-end-2012",
+      "method": "fingerprint",
+      "similarity": 100,
+      "primaryFile": "telegraph--tim-walker.json",
+      "primaryOutlet": "The Telegraph",
+      "primaryCritic": "Tim Walker",
+      "secondaryFile": "sunday-telegraph--tim-walker.json",
+      "secondaryOutlet": "Sunday Telegraph",
+      "secondaryCritic": "Tim Walker",
+      "primaryScore": 97,
+      "secondaryScore": 90,
+      "scoreDiff": 7,
+      "textSource": "fullText"
+    },
+    {
       "showId": "twenty-thousand-streets-off-west-end-2026",
       "method": "similarity",
       "similarity": 86,
@@ -3508,21 +3643,6 @@
       "primaryScore": 55,
       "secondaryScore": 74,
       "scoreDiff": 19,
-      "textSource": "fullText"
-    },
-    {
-      "showId": "unicorn-west-end-2025",
-      "method": "fingerprint",
-      "similarity": 100,
-      "primaryFile": "times-uk--dominic-maxwell.json",
-      "primaryOutlet": "The Times (UK)",
-      "primaryCritic": "Dominic Maxwell",
-      "secondaryFile": "sunday-times--dominic-maxwell.json",
-      "secondaryOutlet": "The Sunday Times",
-      "secondaryCritic": "Dominic Maxwell",
-      "primaryScore": 35,
-      "secondaryScore": 35,
-      "scoreDiff": 0,
       "textSource": "fullText"
     },
     {
@@ -5378,6 +5498,38 @@
       ]
     },
     {
+      "showId": "lear-off-west-end-2026",
+      "method": "fingerprint",
+      "files": [
+        "hampstead-highgate-express--bridget-galton.json",
+        "islington-gazette--bridget-galton.json"
+      ],
+      "outlets": [
+        "Hampstead & Highgate Express",
+        "Islington Gazette"
+      ],
+      "critics": [
+        "Bridget Galton",
+        "Bridget Galton"
+      ]
+    },
+    {
+      "showId": "lear-off-west-end-2026",
+      "method": "fingerprint",
+      "files": [
+        "hampstead-highgate-express--unknown.json",
+        "islington-gazette--bridget-galton.json"
+      ],
+      "outlets": [
+        "Hampstead & Highgate Express",
+        "Islington Gazette"
+      ],
+      "critics": [
+        "Bridget Galton",
+        "Bridget Galton"
+      ]
+    },
+    {
       "showId": "leopoldstadt-2022",
       "method": "fingerprint",
       "files": [
@@ -5522,6 +5674,22 @@
       ]
     },
     {
+      "showId": "marriage-material-off-west-end-2025",
+      "method": "fingerprint",
+      "files": [
+        "times-uk--clive-davis.json",
+        "sunday-times--clive-davis.json"
+      ],
+      "outlets": [
+        "The Times (UK)",
+        "The Sunday Times"
+      ],
+      "critics": [
+        "Clive Davis",
+        "Clive Davis"
+      ]
+    },
+    {
       "showId": "marvellous-west-end-2022",
       "method": "fingerprint",
       "files": [
@@ -5634,38 +5802,6 @@
       ]
     },
     {
-      "showId": "moulin-rouge-the-musical-west-end-2021",
-      "method": "fingerprint",
-      "files": [
-        "sunday-express--neil-norman.json",
-        "express-uk--neil-norman.json"
-      ],
-      "outlets": [
-        "Sunday Express",
-        "Express  (UK)"
-      ],
-      "critics": [
-        "Neil Norman",
-        "Neil Norman"
-      ]
-    },
-    {
-      "showId": "moulin-rouge-the-musical-west-end-2021",
-      "method": "fingerprint",
-      "files": [
-        "the-sun--neil-norman.json",
-        "express-uk--neil-norman.json"
-      ],
-      "outlets": [
-        "The Sunday Express",
-        "Express  (UK)"
-      ],
-      "critics": [
-        "Neil Norman",
-        "Neil Norman"
-      ]
-    },
-    {
       "showId": "mr-footes-other-leg-west-end-2015",
       "method": "fingerprint",
       "files": [
@@ -5730,22 +5866,6 @@
       ]
     },
     {
-      "showId": "my-neighbour-totoro-west-end-2025",
-      "method": "fingerprint",
-      "files": [
-        "times-uk--unknown.json",
-        "sunday-times--quentin-letts.json"
-      ],
-      "outlets": [
-        "The Times (Barbican)",
-        "The Sunday Times"
-      ],
-      "critics": [
-        "Unknown",
-        "Quentin Letts"
-      ]
-    },
-    {
       "showId": "natasha-pierre-and-the-great-comet-of-1812-2016",
       "method": "fingerprint",
       "files": [
@@ -5775,6 +5895,22 @@
       "critics": [
         "Susannah Clapp",
         "Susannah Clapp"
+      ]
+    },
+    {
+      "showId": "oedipus-west-end-2025",
+      "method": "fingerprint",
+      "files": [
+        "times-uk--dominic-maxwell.json",
+        "sunday-times--dominic-maxwell.json"
+      ],
+      "outlets": [
+        "The Times (UK)",
+        "The Sunday Times"
+      ],
+      "critics": [
+        "Dominic Maxwell",
+        "Dominic Maxwell"
       ]
     },
     {
@@ -6370,6 +6506,22 @@
       ]
     },
     {
+      "showId": "the-afronauts-west-end-2026",
+      "method": "fingerprint",
+      "files": [
+        "islingtontribune--lucy-popescu.json",
+        "westminsterextra--unknown.json"
+      ],
+      "outlets": [
+        "Islington Tribune",
+        "Westminster Extra"
+      ],
+      "critics": [
+        "Lucy Popescu",
+        "Unknown"
+      ]
+    },
+    {
       "showId": "the-authenticator-west-end-2026",
       "method": "fingerprint",
       "files": [
@@ -6639,6 +6791,22 @@
       "critics": [
         "Robert Kahn",
         "Steven Suskin"
+      ]
+    },
+    {
+      "showId": "the-lion-king-1997",
+      "method": "fingerprint",
+      "files": [
+        "jasonraize--michael-sommers.json",
+        "njcom--michael-sommers.json"
+      ],
+      "outlets": [
+        "The Raize Resource",
+        "NJ.com"
+      ],
+      "critics": [
+        "Michael Sommers",
+        "Michael Sommers"
       ]
     },
     {
@@ -7058,6 +7226,22 @@
       ]
     },
     {
+      "showId": "unicorn-west-end-2025",
+      "method": "fingerprint",
+      "files": [
+        "times-uk--dominic-maxwell.json",
+        "sunday-times--dominic-maxwell.json"
+      ],
+      "outlets": [
+        "The Times (UK)",
+        "The Sunday Times"
+      ],
+      "critics": [
+        "Dominic Maxwell",
+        "Dominic Maxwell"
+      ]
+    },
+    {
       "showId": "waiting-for-godot-2025",
       "method": "fingerprint",
       "files": [
@@ -7308,24 +7492,6 @@
       ]
     },
     {
-      "showId": "angels-bone-west-end-2026",
-      "method": "similarity",
-      "similarity": 43,
-      "reason": "different-critics-unverified",
-      "files": [
-        "artsdesk--unknown.json",
-        "theatrereviewsnorth--robert-beale.json"
-      ],
-      "outlets": [
-        "The Arts Desk",
-        "theatrereviewsnorth"
-      ],
-      "critics": [
-        "Unknown",
-        "Robert Beale"
-      ]
-    },
-    {
       "showId": "anna-x-west-end-2021",
       "method": "similarity",
       "similarity": 78,
@@ -7470,6 +7636,24 @@
       ]
     },
     {
+      "showId": "charlie-and-the-chocolate-factory-west-end-2013",
+      "method": "similarity",
+      "similarity": 58,
+      "reason": "different-critics-unverified",
+      "files": [
+        "sunday-telegraph--tim-auld.json",
+        "telegraph--charles-spencer.json"
+      ],
+      "outlets": [
+        "Sunday Telegraph",
+        "The Telegraph"
+      ],
+      "critics": [
+        "Tim Auld",
+        "Charles Spencer"
+      ]
+    },
+    {
       "showId": "cult-of-love-2024",
       "method": "similarity",
       "similarity": 98,
@@ -7521,24 +7705,6 @@
       "critics": [
         "Caitlin Neal",
         "Unknown"
-      ]
-    },
-    {
-      "showId": "downstate-2026",
-      "method": "similarity",
-      "similarity": 94,
-      "reason": "different-critics-unverified",
-      "files": [
-        "theater-life--david-sheward.json",
-        "totaltheater1--totaltheater.json"
-      ],
-      "outlets": [
-        "Theater Life",
-        "TotalTheater"
-      ],
-      "critics": [
-        "David Sheward",
-        "TotalTheater"
       ]
     },
     {
@@ -7614,6 +7780,24 @@
       ]
     },
     {
+      "showId": "fatal-attraction-west-end-2014",
+      "method": "similarity",
+      "similarity": 67,
+      "reason": "different-critics-unverified",
+      "files": [
+        "daily-mail--quentin-letts.json",
+        "express-uk--simon-edge.json"
+      ],
+      "outlets": [
+        "Daily Mail",
+        "Express (UK)"
+      ],
+      "critics": [
+        "Quentin Letts",
+        "Simon Edge"
+      ]
+    },
+    {
       "showId": "funny-girl-west-end-2016",
       "method": "similarity",
       "similarity": 50,
@@ -7668,6 +7852,24 @@
       ]
     },
     {
+      "showId": "hedda-gabler-west-end-2012",
+      "method": "similarity",
+      "similarity": 43,
+      "reason": "different-critics-unverified",
+      "files": [
+        "financialtimes--sarah-hemming.json",
+        "sunday-times--christopher-hart.json"
+      ],
+      "outlets": [
+        "Financial Times",
+        "The Sunday Times"
+      ],
+      "critics": [
+        "Sarah Hemming",
+        "Christopher Hart"
+      ]
+    },
+    {
       "showId": "hells-kitchen-2024",
       "method": "similarity",
       "similarity": 85,
@@ -7691,7 +7893,7 @@
       "similarity": 78,
       "reason": "different-critics-unverified",
       "files": [
-        "around-the-town-chicago--unknown.json",
+        "around-the-town-chicago--frank-meccia.json",
         "curtaincallchicago--paul-lisnek.json"
       ],
       "outlets": [
@@ -7699,7 +7901,7 @@
         "Curtain Call Chicago"
       ],
       "critics": [
-        "Unknown",
+        "Frank Meccia",
         "Paul Lisnek"
       ]
     },
@@ -7719,6 +7921,42 @@
       "critics": [
         "Patrick Marmion",
         "Robert Gore Langton"
+      ]
+    },
+    {
+      "showId": "jeeves-and-wooster-in-perfect-nonsense-west-end-2013",
+      "method": "similarity",
+      "similarity": 42,
+      "reason": "different-critics-unverified",
+      "files": [
+        "observer--susannah-clapp.json",
+        "sunday-times--christopher-hart.json"
+      ],
+      "outlets": [
+        "Observer",
+        "The Sunday Times"
+      ],
+      "critics": [
+        "Susannah Clapp",
+        "Christopher Hart"
+      ]
+    },
+    {
+      "showId": "king-lear-west-end-2014",
+      "method": "similarity",
+      "similarity": 40,
+      "reason": "different-critics-unverified",
+      "files": [
+        "telegraph--charles-spencer.json",
+        "times-uk--dominic-maxwell.json"
+      ],
+      "outlets": [
+        "The Telegraph",
+        "The Times (UK)"
+      ],
+      "critics": [
+        "Charles Spencer",
+        "Dominic Maxwell"
       ]
     },
     {
@@ -7763,7 +8001,7 @@
       "similarity": 78,
       "reason": "different-critics-unverified",
       "files": [
-        "culturesauce--unknown.json",
+        "culturesauce--thom-geier.json",
         "ew--thom-geir.json"
       ],
       "outlets": [
@@ -7771,7 +8009,7 @@
         "Entertainment Weekly"
       ],
       "critics": [
-        "Unknown",
+        "Thom Geier",
         "Thom Geir"
       ]
     },
@@ -7989,6 +8227,42 @@
       "critics": [
         "Latimes",
         "Charles McNulty"
+      ]
+    },
+    {
+      "showId": "posh-west-end-2012",
+      "method": "similarity",
+      "similarity": 47,
+      "reason": "different-critics-unverified",
+      "files": [
+        "observer--kate-kellaway.json",
+        "sunday-times--jane-edwardes.json"
+      ],
+      "outlets": [
+        "Observer",
+        "The Sunday Times"
+      ],
+      "critics": [
+        "Kate Kellaway",
+        "Jane Edwardes"
+      ]
+    },
+    {
+      "showId": "relatively-speaking-west-end-2013",
+      "method": "similarity",
+      "similarity": 40,
+      "reason": "different-critics-unverified",
+      "files": [
+        "guardian--michael-billington.json",
+        "timeout-london--unknown.json"
+      ],
+      "outlets": [
+        "The Guardian",
+        "Time Out London"
+      ],
+      "critics": [
+        "Michael Billington",
+        "Unknown"
       ]
     },
     {
@@ -8259,6 +8533,24 @@
       "critics": [
         "Unknown",
         "New Earth Theatre"
+      ]
+    },
+    {
+      "showId": "the-madness-of-george-iii-west-end-2012",
+      "method": "fingerprint",
+      "similarity": 100,
+      "reason": "different-critics-unverified",
+      "files": [
+        "telegraph--charles-spencer.json",
+        "metro-uk--claire-allfree.json"
+      ],
+      "outlets": [
+        "The Telegraph",
+        "Metro UK"
+      ],
+      "critics": [
+        "Charles Spencer",
+        "Claire Allfree"
       ]
     },
     {
@@ -8569,16 +8861,6 @@
         "newsday--linda-winer.json"
       ]
     },
-    "4c142dc854fe919a~6dc4d0574f84d440": {
-      "verdict": true,
-      "promptVersion": "g1-2da6c54dee98",
-      "at": "2026-11-17T13:40:10.899Z",
-      "showId": "hold-on-to-me-darling-off-broadway-2024",
-      "files": [
-        "dailybeast--unknown.json",
-        "timteeman--unknown.json"
-      ]
-    },
     "830b4031819f41a6~f37df70f99592524": {
       "verdict": true,
       "promptVersion": "g1-2da6c54dee98",
@@ -8739,16 +9021,6 @@
         "san-diego-union-tribune--pam-kragen.json"
       ]
     },
-    "55abb6a438d8a2e7~e09cbd0d8c0d2057": {
-      "verdict": true,
-      "promptVersion": "g1-2da6c54dee98",
-      "at": "2026-11-24T15:37:56.887Z",
-      "showId": "titanique-west-end-2024",
-      "files": [
-        "sunday-times--unknown.json",
-        "times-uk--clive-davis.json"
-      ]
-    },
     "6349e3eddf70a1b5~d515e77c716ebcea": {
       "verdict": true,
       "promptVersion": "g1-2da6c54dee98",
@@ -8817,6 +9089,36 @@
       "files": [
         "sunday-times--quentin-letts.json",
         "times-uk--maxie-szalwinska-and.json"
+      ]
+    },
+    "7433e8e9b1d5efbd~c009aede3de0bc5f": {
+      "verdict": true,
+      "promptVersion": "g1-2da6c54dee98",
+      "at": "2026-12-16T01:00:08.395Z",
+      "showId": "bad-cinderella-2023",
+      "files": [
+        "ap--mark-kennedy.json",
+        "bloomberg--chris-rovzar.json"
+      ]
+    },
+    "7b2bd894d9202ba5~dfed1863bab16b22": {
+      "verdict": true,
+      "promptVersion": "g1-2da6c54dee98",
+      "at": "2026-12-16T01:03:36.883Z",
+      "showId": "othello-1982",
+      "files": [
+        "theatermania--david-gordon.json",
+        "whatsonstage--unknown.json"
+      ]
+    },
+    "c419a421583bf699~e4e432282eb6d875": {
+      "verdict": true,
+      "promptVersion": "g1-2da6c54dee98",
+      "at": "2026-12-16T01:04:23.674Z",
+      "showId": "south-downs-the-browning-version-west-end-2012",
+      "files": [
+        "sunday-times--the-times.json",
+        "times-uk--dominic-maxwell.json"
       ]
     }
   }
