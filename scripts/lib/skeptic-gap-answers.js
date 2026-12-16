@@ -116,7 +116,8 @@ function segments(cmd) {
  * -> { ok: true, at: <index of the latest qualifying run> } | { ok: false, why }
  */
 // Reading a file is not running its check (ship-check review: `ran cat scripts/x.test.mjs` was accepted).
-const READ_ONLY_RE = /^(?:cat|less|more|head|tail|grep|rg|sed|awk|wc|ls|echo|printf|jq|diff|git\s+(?:diff|log|show|status|grep|blame)|node\s+(?:--check|-c)\b|npx\s+tsc)\b/;
+// BRO-9434: staging, copying or touching a file names it without running it either.
+const READ_ONLY_RE = /^(?:(?:env|command)\s+)?(?:cat|less|more|head|tail|grep|rg|sed|awk|wc|ls|echo|printf|jq|diff|touch|chmod|cp|mv|rm|mkdir|git\s+(?:diff|log|show|status|grep|blame|add|commit|mv|rm|restore|checkout|stash)|node\s+(?:--check|-c)\b|npx\s+tsc)\b/;
 // A test run piped through `| tail` exits 0 even when it fails; its output still says so.
 const FAILED_OUTPUT_RE = /^# fail [1-9]\d*\s*$|^not ok \d+/m;
 // BRO-9075 / BRO-9076: a claim is the command as typed into a chat line or a shell-quoted `--answer=`, so its quotes may be
@@ -180,14 +181,21 @@ function verifyRan(claimed, gap, events, from) {
 }
 
 const TEST_FILE_RE = /\.(?:test|spec)\.(?:m?[jt]sx?|cjs)$/;
+// A segment that runs tests: node (--test or the file itself), a test runner, or npm test.
+const TEST_RUN_RE = /^(?:\w+=\S*\s+)*(?:node\s|npx\s+(?:vitest|jest|playwright|tsx|mocha)\b|npm\s+(?:test|run\s+test[\w:-]*)\b|bun\s+test\b|vitest\b|jest\b)/;
 /**
- * PURE (BRO-9434). Does this reason cite a test file that ran green after `from`? "not a gap: the schedule is pinned by
- * x.test.mjs, which passed" is a proof, not a deferral, even though it says "schedule". A run counts the way verifyRan
- * counts one: a successful Bash command, output with no failing test, the file named in a segment that runs (not reads) it.
+ * PURE (BRO-9434). Does this reason cite a test file that pins the gap and ran green after `from`? "not a gap: the
+ * schedule is pinned by x.test.mjs, which passed" is a proof, not a deferral, even though it says "schedule".
+ * The cited test must be one the gap names (or the colocated test of a file it names) when the gap names files, and the
+ * run must be a test invocation (not cat/git add) that succeeded with no failing-test output.
+ * -> { ok: true, at } | { ok: false }
  */
-function citesPassingTest(reason, events, from) {
-  const cited = [...fileNames(reason)].filter((f) => TEST_FILE_RE.test(f));
-  if (!cited.length) return false;
+function citesPassingTest(reason, gap, events, from) {
+  const r0 = String(reason || '').trim();
+  if (r0.length < MIN_REASON || PLACEHOLDER_RE.test(r0)) return { ok: false };
+  const wanted = fileNames(`${gap?.check || ''} ${gap?.what || ''}`);
+  const cited = [...fileNames(r0)].filter((f) => TEST_FILE_RE.test(f) && (!wanted.size || namesWantedFile(f, wanted)));
+  if (!cited.length) return { ok: false };
   const results = new Map();
   for (const e of events) if (e.kind === 'tool_result') results.set(e.tool_use_id, e);
   for (let i = events.length - 1; i > from; i--) {
@@ -196,12 +204,12 @@ function citesPassingTest(reason, events, from) {
     const r = results.get(e.id);
     if (!r || r.isError || FAILED_OUTPUT_RE.test(String(typeof r.content === 'string' ? r.content : JSON.stringify(r.content ?? '')))) continue;
     for (const seg of segments(e.input?.command)) {
-      if (READ_ONLY_RE.test(seg)) continue;
+      if (READ_ONLY_RE.test(seg) || !TEST_RUN_RE.test(seg)) continue;
       const ran = fileNames(seg);
-      if (cited.some((f) => ran.has(f))) return true;
+      if (cited.some((f) => ran.has(f))) return { ok: true, at: i };
     }
   }
-  return false;
+  return { ok: false };
 }
 
 /**
@@ -259,9 +267,12 @@ function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage
     else if (a.kind === 'cannot' || a.kind === 'not-a-gap') {
       // BRO-9434: the reviewer's own check cannot run (dropped), so any written reason answers it; a reason citing a test
       // that ran green is a proof whatever words it uses. Otherwise the concrete-reason rule (no schedule-only deferral).
+      // A dropped check's gap does not block unanswered (it is `unrunnable`), so answering it must not make it block.
       const body = a.body.trim();
-      const ok = (dropped && body.length >= MIN_REASON && !PLACEHOLDER_RE.test(body)) || concreteReason(body) || citesPassingTest(body, events, firstIdx);
-      if (!ok) why = `reason not accepted (15+ chars, concrete; a schedule-only reason like "next cron run" is not one, unless it cites a test file that ran green after the skeptic run): "${a.body.slice(0, 80)}"`;
+      const cite = dropped || concreteReason(body) ? null : citesPassingTest(body, g, events, firstIdx);
+      const ok = (dropped && body.length >= MIN_REASON && !PLACEHOLDER_RE.test(body)) || concreteReason(body) || cite.ok;
+      if (ok && cite && measured && lastEdit > cite.at) ranBeforeLastEdit.push(g.n);
+      if (!ok) why = `reason not accepted (15+ chars, concrete; a schedule-only reason like "next cron run" is not one, unless it cites the gap's test file and that test ran green after the skeptic run): "${a.body.slice(0, 80)}"`;
     }
     else why = `"${a.raw.slice(0, 60)}" is not one of the three answer forms`;
     if (why) unanswered.push({ ...g, why }); else answered.push(g.n);

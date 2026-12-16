@@ -29,14 +29,15 @@ const SOURCE_EXT_RE = /\.(?:m?js|cjs)$/;
 
 /** Shell-ish tokens of one command segment: quotes stripped, `quoted` kept so a quoted pattern is not read as a path. */
 function tokens(segment) {
-  // One shell word may join quoted and bare parts (`A='0 6 * * *'`, BRO-9434): match the whole word, then unquote it.
+  // BRO-9434: an env assignment with a quoted value (`SCHEDULE='0 6 * * *'`) is one word; elsewhere the old split stands
+  // (an apostrophe in prose, `don't`, must not open a quote).
   const out = [];
-  const re = /(?:"[^"]*"|'[^']*'|[^\s"']+)+|["']\S*/g;
+  const re = /([A-Za-z_][A-Za-z0-9_]*=)(?:"([^"]*)"|'([^']*)')(?=\s|$)|"([^"]*)"|'([^']*)'|(\S+)/g;
   let m;
   while ((m = re.exec(segment)) !== null) {
-    const w = m[0];
-    const q = /^(?:"[^"]*"|'[^']*')$/.test(w);
-    out.push({ v: w.replace(/"([^"]*)"|'([^']*)'/g, (_, a, b) => (a !== undefined ? a : b)), q });
+    if (m[1] !== undefined) out.push({ v: m[1] + (m[2] !== undefined ? m[2] : m[3]), q: false });
+    else if (m[6] !== undefined) out.push({ v: m[6], q: false });
+    else out.push({ v: m[4] !== undefined ? m[4] : m[5], q: true });
   }
   return out;
 }
@@ -124,7 +125,7 @@ function shellSyntaxOnNonShell(toks, at) {
     const v = toks[i].v;
     if (v === '--') continue;
     if (/^-[a-zA-Z]+$/.test(v)) { if (v.includes('n')) syntaxOnly = true; if (v.includes('c')) return null; continue; }
-    if (v.startsWith('-')) continue;
+    if (v.startsWith('-') || !/\.\w+$/.test(v)) continue; // option values (`-O extglob`) are not the script
     return syntaxOnly && NOT_SHELL_EXT_RE.test(v) ? `bash -n only parses shell syntax and ${v} is not a shell script, so this check can never pass` : null;
   }
   return null;
