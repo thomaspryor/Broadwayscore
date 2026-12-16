@@ -43,6 +43,9 @@ const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
 // Reversible: gap-terminal.js --clear.
 // Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
 const STANDING_MAX_PER_RUN = 300;
+// BRO-9446: gap classes never written off (and never parked): the record is our fetch/classifier problem, not proof
+// the text is gone. saved_error_page (a subclass) and unregistered outlets are vetoed separately in groupTerminalCandidates.
+const PROTECTED_GAP_CLASSES = Object.freeze(['GARBAGE_PAGE', 'NEVER_FETCHED', 'BLOCKED', 'DEFERRED', 'UNCLASSIFIED']);
 /** BRO-9365: the owner groups an owner batch still asks about (standing groups are never re-asked). Pure. */
 function ownerBatchGroups(groupNames) { return groupNames.filter((g) => !STANDING_APPROVAL.groups.includes(g)); }
 /**
@@ -99,7 +102,7 @@ function routeFingerprint(outletId) {
  * @param {{recency?: 'recent'|'historic'|null}} [ctx] recency from the show dates when known
  * @returns {{valid:boolean, reason:string}}
  */
-function validateTerminal(review, { recency = null } = {}) {
+function validateTerminal(review, { recency = null, closureEligible = null } = {}) {
   const t = review && review.textUnrecoverable;
   if (!t || typeof t !== 'object') return { valid: false, reason: 'no_record' };
   if (!TERMINAL_REASONS.includes(t.reason)) return { valid: false, reason: 'unknown_reason' };
@@ -119,6 +122,9 @@ function validateTerminal(review, { recency = null } = {}) {
     return { valid: false, reason: 'routes_changed' };
   }
   if (recency === 'recent') return { valid: false, reason: 'recent_show' };
+  // BRO-9446: a running show, a show closed under 90 days, or unknown/conflicting dates is never terminal
+  // (before this, unknown dates passed recency null and an old still-running show counted as historic).
+  if (closureEligible === false) return { valid: false, reason: 'not_closure_eligible' };
   return { valid: true, reason: t.reason };
 }
 
@@ -210,6 +216,7 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   const open = {};
   const bump = (k) => { open[k] = (open[k] || 0) + 1; };
   for (const row of planRows) {
+    if (row.closureEligible === false) { bump(`not_closure_eligible:${row.runPhase || 'unknown'}`); continue; } // BRO-9446
     if (row.recency === 'recent' || row.recency == null) { bump(openDisposition(row).disposition === 'recheck_recent' ? 'recent_recheck_monthly' : 'recent_never_terminal'); continue; }
     if (row.strategy) { bump('route_left_to_try'); continue; }
     // BRO-8949: an outlet the registry does not know is a parse artifact (2026-12-08: bww-roundup rows with outlet
@@ -224,7 +231,9 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
     if (skips.some((k) => !PERMANENT_SKIPS.test(String(k.reason || '')))) { bump('waiting_on_retry'); continue; }
     // A garbage page: the terminal reason would mask scraper_garbage and let
     // the scorer read the garbage text (incomplete-reason.js priority order).
-    if (row.gapClass === 'GARBAGE_PAGE') { bump('no_evidence_yet:GARBAGE_PAGE'); continue; }
+    // BRO-9446: one tested list. NEVER_FETCHED / BLOCKED / DEFERRED / UNCLASSIFIED are operational or unknown states,
+    // not exhaustion evidence. URL_WRONG_PAGE may close once URL_FIND has run to the end (its route evidence).
+    if (PROTECTED_GAP_CLASSES.includes(row.gapClass)) { bump(`no_evidence_yet:${row.gapClass}`); continue; }
     // Same for a saved not-found page routed as URL_DEAD (text-gap-classify).
     if (row.subclass === 'saved_error_page') { bump('no_evidence_yet:saved_error_page'); continue; }
     // A reopen (url corrected, text changed) resets the evidence (ledger liveRows).
@@ -280,4 +289,4 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   return { auto, owner, open };
 }
 
-module.exports = { STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, ownerBatchGroups, standingPlan, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { PROTECTED_GAP_CLASSES, STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, ownerBatchGroups, standingPlan, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };

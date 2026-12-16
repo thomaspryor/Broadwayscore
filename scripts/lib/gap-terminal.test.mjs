@@ -15,7 +15,7 @@ const { URL_DERIVED_FIELDS } = require('./url-change-invariant.js');
 const { clearFailureFlags } = require('./clear-failure-flags.js');
 
 const NOW = Date.parse('2026-11-09T00:00:00Z');
-const oldShow = { openingDate: '2012-03-01' };
+const oldShow = { status: 'closed', openingDate: '2012-03-01', closingDate: '2012-09-01' }; // BRO-9446: settled run
 const recentShow = { openingDate: '2026-03-01' };
 
 function stub(over = {}) {

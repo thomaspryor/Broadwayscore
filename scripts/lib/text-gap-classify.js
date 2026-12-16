@@ -115,8 +115,8 @@ function noUrlSubclass(review, outletInfo) {
 
 // One validity predicate (gap-terminal.validateTerminal): a stale, unapproved,
 // url-changed or recent-show record is not terminal.
-function hasTerminalRecord(review, recency = null) {
-  return require('./gap-terminal').validateTerminal(review, { recency }).valid;
+function hasTerminalRecord(review, recency = null, closureEligible = null) {
+  return require('./gap-terminal').validateTerminal(review, { recency, closureEligible }).valid;
 }
 
 /**
@@ -205,9 +205,11 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   if (!review || typeof review !== 'object') throw new TypeError('classifyTextGap: review object required');
   const nowMs = ctx.nowMs ?? Date.now();
   const { recency, dateKnown } = recencyOf(ctx.show, nowMs);
+  // BRO-9446: closure eligibility (run over and settled), apart from recency (age).
+  const { phase: runPhase, closureEligible } = require('./show-run-phase').showRunPhase(ctx.show, nowMs);
   let exclusionRule = null;
   const done = (gapClass, subclass = null, incompleteReason = null) => ({
-    gapClass, subclass, open: !CLOSED_CLASSES.includes(gapClass), recency, dateKnown, incompleteReason,
+    gapClass, subclass, open: !CLOSED_CLASSES.includes(gapClass), recency, dateKnown, runPhase, closureEligible, incompleteReason,
     tier: review.contentTier || null, exclusionRule,
   });
 
@@ -215,7 +217,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // (Gemini "news", LLM "page not found", the BRO-4383 guard reading a 404
   // page) is a dead url: archive + url finding, verdicts voided on accept.
   if (require('./error-page-verdict').isErrorPageVerdictOnly(review) && review.url) {
-    if (hasTerminalRecord(review, dateKnown ? recency : null)) return done('TERMINAL', review.textUnrecoverable.reason);
+    if (hasTerminalRecord(review, dateKnown ? recency : null, closureEligible)) return done('TERMINAL', review.textUnrecoverable.reason);
     return done('URL_DEAD', 'saved_error_page', classifyIncompleteReason(review, ffEntry)?.incompleteReason || null);
   }
   // Not a gap: the rebuild never publishes it. One predicate (review-guards
@@ -235,7 +237,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   }
   // Complete is closed, but a leftover failed-fetches row is surfaced (metric.completeWithFailedFetchRow).
   if (review.contentTier === 'complete') return done('COMPLETE', ffEntry ? 'with_failed_fetch_row' : null);
-  if (hasTerminalRecord(review, dateKnown ? recency : null)) return done('TERMINAL', review.textUnrecoverable.reason);
+  if (hasTerminalRecord(review, dateKnown ? recency : null, closureEligible)) return done('TERMINAL', review.textUnrecoverable.reason);
   // The other invented rows name a plausible review (critic + outlet) at a url
   // that never served it: the real link is unknown, so they are NO_URL and go
   // to URL_FIND only (no browser or archive fetch of the invented url). An

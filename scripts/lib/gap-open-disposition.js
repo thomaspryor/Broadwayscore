@@ -52,7 +52,9 @@ function openDisposition(row) {
   const blocking = (k) => !PERMANENT_SKIPS.test(String(k.reason || '')) && k.reason !== 'subscriber_outlet_paid_blind' && k.reason !== 'route_exhausted_recheck';
   if (skips.some(blocking)) return { parked: false, disposition: 'waiting' };
   if (skips.some((k) => k.reason === 'adapter_nightly_off')) return { parked: true, disposition: 'adapter_off' };
-  return { parked: true, disposition: r.recency === 'historic' ? 'given_up_historic' : 'recheck_recent' };
+  // BRO-9446: an old show still running (or closed <90d, or unknown dates) is never written off, so it is
+  // rechecked like a recent show, not offered for a write-off.
+  return { parked: true, disposition: r.recency === 'historic' && r.closureEligible !== false ? 'given_up_historic' : 'recheck_recent' };
 }
 
 openDisposition.PARKED = new Set(['excluded', 'probably_complete', 'adapter_off', 'recheck_recent', 'given_up_historic']);

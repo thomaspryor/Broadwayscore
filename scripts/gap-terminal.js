@@ -129,8 +129,11 @@ function writeRecords(items, { decidedBy, approvedBy = null, label, honorClears 
   let written = 0;
   const refused = {};
   for (const it of items) {
-    const { recency, dateKnown } = recencyOf(showById.get(it.reviewKey.split('/')[0]), Date.now());
+    const show = showById.get(it.reviewKey.split('/')[0]);
+    const { recency, dateKnown } = recencyOf(show, Date.now());
     if (!dateKnown || recency !== 'historic') { refused.not_historic = (refused.not_historic || 0) + 1; continue; }
+    // BRO-9446: never write a record the classifier would void (running, closed <90d, unknown/conflicting dates).
+    if (!require('./lib/show-run-phase').showRunPhase(show, Date.now()).closureEligible) { refused.not_closure_eligible = (refused.not_closure_eligible || 0) + 1; continue; }
     const filePath = path.join(dir, it.reviewKey);
     withReviewTextsLock(`gap-terminal:${it.reviewKey}`, () => {
       const data = readReviewForUpdate(filePath);
