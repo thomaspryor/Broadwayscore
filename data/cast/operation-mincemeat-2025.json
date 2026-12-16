@@ -2,7 +2,7 @@
   "showId": "operation-mincemeat-2025",
   "ibdbUrl": "https://www.ibdb.com/broadway-production/operation-mincemeat-a-new-musical-540518",
   "productionYear": 2025,
-  "scrapedAt": "2026-12-03T06:25:02.204Z",
+  "scrapedAt": "2026-12-16T16:39:04.210Z",
   "openingNightCast": [
     {
       "name": "David Cumming",
@@ -49,7 +49,10 @@
     {
       "name": "Brandon Contreras",
       "role": "Charles Cholmondeley & others",
-      "ibdbPersonId": "507548"
+      "ibdbPersonId": "507548",
+      "flags": [
+        "Leave of absence from August 2026 - October 4th, 2026."
+      ]
     },
     {
       "name": "Jessi Kirtley",
@@ -57,14 +60,17 @@
       "ibdbPersonId": "541853"
     },
     {
-      "name": "Julia Knitel",
-      "role": "Ewen Montagu & others",
-      "ibdbPersonId": "484152"
-    },
-    {
       "name": "Jeff Kready",
       "role": "Hester Leggatt & others",
       "ibdbPersonId": "441698"
+    },
+    {
+      "name": "Gerianne Pérez",
+      "role": "Ewen Montagu & others",
+      "ibdbPersonId": "509895",
+      "flags": [
+        "Temporary replacement."
+      ]
     },
     {
       "name": "Amanda Jill Robinson",
@@ -72,12 +78,20 @@
       "ibdbPersonId": "541854"
     }
   ],
-  "currentCastUpdatedAt": "2026-12-03T06:25:02.204Z",
+  "currentCastUpdatedAt": "2026-12-16T16:39:04.210Z",
   "replacements": [
     {
       "name": "Brandon Contreras",
       "role": "Charles Cholmondeley & others",
-      "ibdbPersonId": "507548"
+      "ibdbPersonId": "507548",
+      "flags": [
+        "Leave of absence from August 2026 - October 4th, 2026."
+      ]
+    },
+    {
+      "name": "Natasha Hodgson",
+      "role": "Ewen Montagu & others",
+      "ibdbPersonId": "540523"
     },
     {
       "name": "Jessi Kirtley",
@@ -95,9 +109,25 @@
       "ibdbPersonId": "441698"
     },
     {
+      "name": "Gerianne Pérez",
+      "role": "Ewen Montagu & others",
+      "ibdbPersonId": "509895",
+      "flags": [
+        "Temporary replacement."
+      ]
+    },
+    {
       "name": "Amanda Jill Robinson",
       "role": "Johnny Bevan & others",
       "ibdbPersonId": "541854"
+    },
+    {
+      "name": "Nic Rouleau",
+      "role": "Charles Cholmondeley & others",
+      "ibdbPersonId": "491391",
+      "flags": [
+        "During Brandon Contreras' leave of absence."
+      ]
     }
   ]
 }
