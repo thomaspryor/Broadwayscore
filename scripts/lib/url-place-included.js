@@ -83,10 +83,39 @@ function shouldStampUrlPlaceHeld({ data, result }) {
 }
 
 /**
- * State of one review-text file against its show, or null when its url names no other place.
- * @returns {{place:string, state:'unjudged'|'held'|'contradicted'|'flagged'}|null}
+ * BRO-9323 root cause: reviews are ingested every day but the drain that judges them ran weekly, so every
+ * new tour/regional review sat "unjudged" for up to 7 days and the daily audit filed a card for it (3 cards
+ * in 30 days). The drain now also runs daily (reverify-cv-promoted-weekly.yml, url-place only), and a row
+ * ingested less than GRACE_HOURS ago is `pending` (waiting for that drain), not `unjudged`.
+ * The grace is measured from the freshest ingest stamp; a row with no stamp gets no grace.
  */
-function classifyUrlPlaceFile(d, show) {
+const GRACE_HOURS = 48;
+// First-ingest stamps only: a re-fetch (textFetchedAt) must not give an old row a new grace window.
+// textFetchedAt is the fallback for rows that carry neither.
+const INGEST_STAMPS = ['addedAt', 'firstSeenAt'];
+function ingestedAt(d) {
+  const first = (keys) => {
+    let best = null;
+    for (const k of keys) {
+      const t = Date.parse(d && d[k]);
+      if (Number.isFinite(t) && (best === null || t < best)) best = t; // earliest = first ingest
+    }
+    return best;
+  };
+  const t = first(INGEST_STAMPS);
+  return t !== null ? t : first(['textFetchedAt']);
+}
+function withinGrace(d, now) {
+  const t = ingestedAt(d);
+  const n = now instanceof Date ? now.getTime() : Number(now);
+  return t !== null && n - t >= 0 && n - t < GRACE_HOURS * 3600 * 1000;
+}
+
+/**
+ * State of one review-text file against its show, or null when its url names no other place.
+ * @returns {{place:string, state:'unjudged'|'pending'|'held'|'contradicted'|'flagged'}|null}
+ */
+function classifyUrlPlaceFile(d, show, now = new Date()) {
   if (!d || !show || !d.url) return null;
   const market = showMarket(show);
   if (!market) return null;
@@ -95,7 +124,10 @@ function classifyUrlPlaceFile(d, show) {
   // Already carries an exclusion flag: the rebuild drops it, nothing to judge or queue.
   if (d.wrongProduction === true || d.wrongShow === true || d.isNonReview === true) return { place, state: 'flagged' };
   const cv = d.contentVerification;
-  if (!cv || computeCvIsStale(d)) return { place, state: urlPlaceHeldIsCurrent(d) ? 'held' : 'unjudged' };
+  if (!cv || computeCvIsStale(d)) {
+    if (urlPlaceHeldIsCurrent(d)) return { place, state: 'held' };
+    return { place, state: withinGrace(d, now) ? 'pending' : 'unjudged' };
+  }
   return { place, state: cv.wrongProduction === true ? 'flagged' : 'contradicted' };
 }
 
@@ -104,7 +136,7 @@ function classifyUrlPlaceFile(d, show) {
  * @param {{reviews: Array<{showId:string,url?:string}>, shows: object[], reviewTextsDir: string, acks?: object}} o
  * @returns {Array<{showId:string,file:string,outletId:string|null,place:string,state:string,acked:boolean,ackStale:boolean}>}
  */
-function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {} }) {
+function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {}, now = new Date() }) {
   const showById = new Map(shows.map((s) => [s.id, s]));
   const includedUrls = new Map();
   for (const r of reviews) {
@@ -122,7 +154,7 @@ function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {} }) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(reviewTextsDir, showId, file), 'utf8')); } catch { continue; }
       if (!d.url || !urls.has(d.url)) continue;
-      const c = classifyUrlPlaceFile(d, show);
+      const c = classifyUrlPlaceFile(d, show, now);
       if (!c) continue;
       const ack = ackStatus(acks, `${showId}/${file}`, d.url);
       out.push({ showId, file, outletId: d.outletId || null, place: c.place, state: c.state, acked: ack === 'acked', ackStale: ack === 'stale' });
@@ -138,7 +170,8 @@ const contradicted = (hits) => hits.filter((h) => (h.state === 'contradicted' ||
 
 /** Findings in the shape reverify-stale-cv-promoted.js's --file mode takes. */
 function selectUrlPlaceUnjudged(opts) {
-  return unjudged(collectUrlPlaceHits(opts)).map((h) => ({ showId: h.showId, file: h.file }));
+  // pending rows (inside the audit's grace) are exactly what the daily drain must judge
+  return collectUrlPlaceHits(opts).filter((h) => (h.state === 'unjudged' || h.state === 'pending') && !h.acked).map((h) => ({ showId: h.showId, file: h.file }));
 }
 
 /**
@@ -150,4 +183,4 @@ function urlPlaceMayStoreExclusion(result) {
   return Boolean(result && result.wrongProduction === true && result.confidence === 'high' && !result.wrongArticle && !result.isFilmTv);
 }
 
-module.exports = { shouldStampUrlPlaceHeld, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };
+module.exports = { GRACE_HOURS, ingestedAt, withinGrace, shouldStampUrlPlaceHeld, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };
