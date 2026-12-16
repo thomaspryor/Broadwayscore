@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T15:54:01.417Z",
+  "generatedAt": "2026-12-16T17:44:12.601Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -703,6 +703,157 @@
         {
           "name": "Time Out Sydney",
           "isDualMarket": false
+        }
+      ]
+    },
+    {
+      "id": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "market": "west-end",
+      "category": "off-west-end",
+      "type": "play",
+      "openingDate": "2026-12-16",
+      "status": "open",
+      "slug": "sherlocks-last-tape-off-west-end",
+      "thumbnail": "/images/shows/sherlocks-last-tape-off-west-end-2026/thumbnail.jpg",
+      "siteScore": 55.69,
+      "liveScore": 56,
+      "scoreDrift": 0.3100000000000023,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
+      "siteFileExists": true,
+      "total": 8,
+      "t1": 0,
+      "t2": 3,
+      "t3": 5,
+      "positive": 3,
+      "mixed": 2,
+      "negative": 3,
+      "readiness": {
+        "ready": false,
+        "reasons": [
+          "T1:0/3"
+        ],
+        "highConfidence": 7,
+        "thresholds": {
+          "minReviews": 8,
+          "minT1": 3,
+          "minT2": 2,
+          "minHiConf": 6
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Not yet broadcast-ready"
+      },
+      "missingT1": [
+        {
+          "name": "The Guardian",
+          "isDualMarket": true
+        },
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "Financial Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Telegraph",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Times (UK)",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Sunday Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Evening Standard",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out London",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Stage",
+          "isDualMarket": true
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The New York Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "BroadwayWorld",
+          "isDualMarket": true
+        },
+        {
+          "name": "New York Theatre Guide",
+          "isDualMarket": true
+        },
+        {
+          "name": "WhatsOnStage",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Arts Desk",
+          "isDualMarket": false
+        },
+        {
+          "name": "British Theatre Guide",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Theatre",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-16T17:44:12.601Z",
+          "rc": 8,
+          "s": 55.69,
+          "t1": 0,
+          "t2": 3,
+          "t3": 5,
+          "p": 3,
+          "m": 2,
+          "n": 3,
+          "bc": "waiting"
         }
       ]
     },
