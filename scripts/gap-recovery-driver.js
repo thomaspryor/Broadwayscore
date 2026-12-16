@@ -217,11 +217,35 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       tier: (outlets[review.outletId || row.outletId] && outlets[review.outletId || row.outletId].tier) || null,
       attempts: facts.attempts, lastTryMs: facts.lastTryMs, ledgerAttempts: facts.ledgerAttempts, legacyTries: facts.legacyTries, legacyEvidence: facts.legacyEvidence, firstFetchOnly: facts.firstFetchOnly,
       urlFindLastTryMs: L.liveRows(ledgerIndex.get(reviewKey) || []).filter((r) => r.strategy === 'URL_FIND').reduce((m, r) => Math.max(m, Date.parse(r.ts) || 0), 0),
-      show, strategy: sel.strategy, skipped: sel.skipped, bytesBefore: (review.fullText || '').length, reselect: owned ? null : reselect,
+      show, strategy: sel.strategy, skipped: sel.skipped, lowImpact: false, bytesBefore: (review.fullText || '').length, reselect: owned ? null : reselect,
     });
   }
+  stampLowImpact(out, { shows, outlets });
   out.sort(PO.intakeFirst(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates));
   return out;
+}
+
+/**
+ * BRO-9446 R5 (owner A, 2026-12-16; GAP_LOW_IMPACT=1): gaps whose recovery cannot change the show's displayed
+ * score (gap-low-impact.js, the canonical scorer) are parked tonight: lowImpact stamped, no strategy. Derived
+ * every run, never written anywhere. Any failure leaves every row as it was (open), never parked.
+ */
+function stampLowImpact(out, { shows, outlets }) {
+  const LI = require('./lib/gap-low-impact');
+  if (!LI.enabled()) return;
+  try {
+    // The review set the slim file's `cs` is computed from (generate-mobile-show-details.js): reviews.json + blog.
+    const all = require('./lib/load-reviews-with-blog').loadReviewsWithBlog();
+    if (!all.length) throw new Error('reviews.json unreadable');
+    const reviewsByShow = new Map();
+    for (const r of all) {
+      if (!reviewsByShow.has(r.showId)) reviewsByShow.set(r.showId, []);
+      reviewsByShow.get(r.showId).push(r);
+    }
+    const n = LI.stampRows(out, { shows, reviewsByShow, outletRegistry: outlets });
+    SUMMARY.lowImpactParked = n;
+    console.log(`  low-impact parking: ${n} gap(s) whose full text cannot change their show's score`);
+  } catch (e) { SUMMARY.lowImpactError = String(e.message).slice(0, 200); console.log(`  low-impact parking skipped: ${e.message}`); }
 }
 
 /** sha256 of the file's current fullText: lets a later round prove an uncommitted file is still OUR accepted text. */

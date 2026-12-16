@@ -41,6 +41,9 @@ function openDisposition(row) {
   const r = row || {};
   const skips = Array.isArray(r.skipped) ? r.skipped : [];
   if (skips.some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) return { parked: true, disposition: 'excluded' };
+  // BRO-9446 R5 (owner A, 2026-12-16): the canonical scorer shows recovering this show's gaps cannot change its
+  // displayed score (gap-low-impact.js). Derived each night, never stored: the planner drops the strategy.
+  if (r.lowImpact === true) return { parked: true, disposition: 'parked_low_impact' };
   if (r.strategy) return { parked: false, disposition: 'actionable' }; // a scheduled route is never shown as parked
   if (r.gapClass === 'FALSE_TRUNCATION_SUSPECT') return { parked: true, disposition: 'probably_complete' };
   if (!skips.length) return { parked: false, disposition: 'unrouted' };
@@ -57,6 +60,29 @@ function openDisposition(row) {
   return { parked: true, disposition: r.recency === 'historic' && r.closureEligible !== false ? 'given_up_historic' : 'recheck_recent' };
 }
 
-openDisposition.PARKED = new Set(['excluded', 'probably_complete', 'adapter_off', 'recheck_recent', 'given_up_historic']);
+openDisposition.PARKED = new Set(['excluded', 'probably_complete', 'adapter_off', 'recheck_recent', 'given_up_historic', 'parked_low_impact']);
 
-module.exports = { PERMANENT_SKIPS, ROUTE_SPENT_SKIPS, openDisposition };
+/**
+ * BRO-9446 R6: the ONE owner-facing split of open gaps, read by the nightly row (gap-recovery-nightly
+ * planCounts -> renderDigestLine) and the backlog page (gap-backlog-report summarize), so the two never
+ * disagree. Pure.
+ *   beingWorked  a route is left (tonight, or after a retry timer: `waiting` is the timer part)
+ *   recheckRecent / awaitingOwner  every route spent (recent show: rechecked monthly; older: closed on evidence)
+ *   parkedLowImpact  score cannot change (owner A 2026-12-16)
+ *   parkedOther  probably complete, excluded record, adapter switched off
+ * @param {Iterable<string|null|undefined>} dispositions  openDisposition(row).disposition per open gap (null = unknown, counted as being worked)
+ */
+function ownerSplit(dispositions) {
+  const o = { open: 0, beingWorked: 0, waiting: 0, recheckRecent: 0, awaitingOwner: 0, parkedLowImpact: 0, parkedOther: 0 };
+  for (const d of dispositions || []) {
+    o.open++;
+    if (d === 'recheck_recent') o.recheckRecent++;
+    else if (d === 'given_up_historic') o.awaitingOwner++;
+    else if (d === 'parked_low_impact') o.parkedLowImpact++;
+    else if (d && openDisposition.PARKED.has(d)) o.parkedOther++;
+    else { o.beingWorked++; if (d === 'waiting') o.waiting++; }
+  }
+  return o;
+}
+
+module.exports = { PERMANENT_SKIPS, ROUTE_SPENT_SKIPS, openDisposition, ownerSplit };

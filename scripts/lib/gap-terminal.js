@@ -235,6 +235,7 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   const bump = (k) => { open[k] = (open[k] || 0) + 1; };
   for (const row of planRows) {
     if (row.closureEligible === false) { bump(`not_closure_eligible:${row.runPhase || 'unknown'}`); continue; } // BRO-9446
+    if (row.lowImpact === true) { bump('parked_low_impact'); continue; } // BRO-9446 R5: parked, never converted to terminal
     if (row.recency === 'recent' || row.recency == null) { bump(openDisposition(row).disposition === 'recheck_recent' ? 'recent_recheck_monthly' : 'recent_never_terminal'); continue; }
     if (row.strategy) { bump('route_left_to_try'); continue; }
     // BRO-8949: an outlet the registry does not know is a parse artifact (2026-12-08: bww-roundup rows with outlet

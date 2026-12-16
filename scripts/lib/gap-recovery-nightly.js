@@ -208,7 +208,7 @@ function planCounts(candidates, { terminal = null } = {}) {
   // (actionable tonight or waiting on a timer); openRecentRecheck = recent show, every route
   // spent, re-checked monthly; openAwaitingOwner = historic show, every route spent (the
   // gap-terminal owner batch material); terminal = already marked text-unrecoverable.
-  let openLive = 0; let openRecentRecheck = 0; let openAwaitingOwner = 0;
+  const ownerDispositions = []; // BRO-9446 R6: the shared owner split (gap-open-disposition.ownerSplit)
   for (const c of candidates || []) {
     const d = require('./gap-open-disposition').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
@@ -217,12 +217,12 @@ function planCounts(candidates, { terminal = null } = {}) {
     // before looking at text); 483 of them inflated openTotal. Reported on their own.
     if ((c.skipped || []).some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) { excludedRecords++; continue; }
     openTotal++;
-    if (d.disposition === 'recheck_recent') openRecentRecheck++;
-    else if (d.disposition === 'given_up_historic') { openAwaitingOwner++; needsDecision++; }
-    else if (!d.parked) openLive++; // same rule as gap-backlog-report summarize
+    ownerDispositions.push(d.disposition);
     if (c.recency === 'recent') openRecent++;
   }
-  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive, openRecentRecheck, openAwaitingOwner, terminal: Number.isFinite(terminal) ? terminal : null };
+  const split = require('./gap-open-disposition').ownerSplit(ownerDispositions);
+  needsDecision = split.awaitingOwner;
+  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive: split.beingWorked, openRecentRecheck: split.recheckRecent, openAwaitingOwner: split.awaitingOwner, openParkedLowImpact: split.parkedLowImpact, terminal: Number.isFinite(terminal) ? terminal : null };
 }
 
 /** Reviews whose latest ledger row is pending_push and older than PENDING_STUCK_HOURS. */
@@ -567,6 +567,8 @@ function renderDigestLine(rows, nowMs = Date.now()) {
   } else if (Number.isFinite(last.needsDecision)) {
     bits.push(`${fmt(last.needsDecision)} older ones ${last.needsDecision === 1 ? 'has' : 'have'} run out of automatic options and are no longer retried (closed nightly once the evidence rule is met)`);
   }
+  // BRO-9446 R6: owner A (2026-12-16) parks older closed-show gaps whose full text cannot change the score.
+  if (Number.isFinite(last.openParkedLowImpact) && last.openParkedLowImpact > 0) bits.push(`${fmt(last.openParkedLowImpact)} older ones are parked because their full text could not change the show's score`);
   let line = `Review texts: ${bits.join('; ')}.`;
   if (last.status === 'failed' && !(last.alerts || []).some((a) => a.key === 'run_failed')) line += ' The nightly run stopped with an error.';
   const alerts = (last.alerts || []).map((a) => a.text).filter(Boolean);
