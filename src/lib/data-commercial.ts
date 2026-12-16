@@ -1152,6 +1152,7 @@ function toCommercialShowRow(slug: string, show: RawShow, data: ShowCommercial):
     healthTier: withSectionLabel(slug, getHealthTier({ status: show.status, avgGross: showHealthAverage(show, data), breakEven: getBreakEven(data) })),
     weeklyCostIsEstimate: isEstimatedRunningCost(data),
     weeklyCostRangeText: weeklyCostRangeText(data),
+    weeklyCostRange: weeklyCostRangeText(data) ? (data.weeklyRunningCostRange ?? null) : null,
     weeklyCostBasis: data.weeklyRunningCostBasis ?? null,
     nonprofitOrg: getNonprofitProducer(data),
     totalGross: grossData?.allTime?.gross || null,

@@ -758,6 +758,8 @@ export interface CommercialShowRow {
   weeklyCostIsEstimate: boolean;
   /** BRO-9171: "$700K–$770K" when the cost may only be shown as a range, else null. */
   weeklyCostRangeText: string | null;
+  /** BRO-9378: the same public bounds as weeklyCostRangeText, so the table can sort a range row by its middle. Never printed; no single figure is stored. */
+  weeklyCostRange?: { low: number; high: number } | null;
   /** weeklyRunningCostBasis: breakeven and all-in figures get a caption (BRO-5109). */
   weeklyCostBasis: 'running' | 'breakeven' | 'all-in' | null;
   /** getNonprofitProducer(): nonprofit company behind the production, else null. */

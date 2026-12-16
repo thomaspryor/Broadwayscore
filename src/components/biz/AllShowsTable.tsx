@@ -31,6 +31,7 @@ import {
   LOSS_ON_SILENCE_CAVEAT,
   DESIGNATION_ESTIMATE_CAVEAT,
   LIKELY_OUTCOME_NOTE,
+  getWeeklyCostSortValue,
   type RecoupedCellSummary,
 } from '@/lib/commercial-display';
 import { isRunningStatus } from '@/lib/commercial-metrics';
@@ -224,7 +225,7 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
           comparison = (a.weeklyGross ?? -Infinity) - (b.weeklyGross ?? -Infinity);
           break;
         case 'cost':
-          comparison = (a.weeklyCost ?? -Infinity) - (b.weeklyCost ?? -Infinity);
+          comparison = getWeeklyCostSortValue(a) - getWeeklyCostSortValue(b);
           break;
         case 'totalGross':
           comparison = (a.totalGross ?? -Infinity) - (b.totalGross ?? -Infinity);
