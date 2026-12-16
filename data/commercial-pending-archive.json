@@ -8420,7 +8420,34 @@
       ],
       "archivedAt": "2026-12-15T22:30:15.878Z",
       "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "superseded:schmigadoon": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://broadwayjournal.substack.com/p/broadways-missing-mojo",
+          "type": "trade",
+          "date": "2026-05-06"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 15000000,
+      "capitalizationSource": "BROADWAY'S MISSING MOJO: \"Schmigadoon!, about a couple trapped in a Golden Age musical, was capitalized for as much as $15 million, according to an SEC filing.\" https://broadwayjournal.substack.com/p/broadways-missing-mojo",
+      "noData": false,
+      "slug": "schmigadoon",
+      "title": "Schmigadoon!",
+      "openingDate": "2026-04-20",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-04-04",
+      "researchedAt": "2026-12-16T02:32:48.672Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1,
+      "pendingKey": "schmigadoon",
+      "archivedAt": "2026-12-16T02:49:26.845Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "backfill row released automatically: no figure the record lacks"
     }
   },
-  "lastUpdated": "2026-12-15T22:30:29.455Z"
+  "lastUpdated": "2026-12-16T02:49:26.845Z"
 }
