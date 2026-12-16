@@ -19,6 +19,13 @@ test('a range sorts by its midpoint, between the figures around it', () => {
   assert.equal(d.getWeeklyCostSortValue(range(700000, 770000)), 735000);
 });
 
+test('descending puts the range between the figures too, and no-cost rows first (table negates asc)', () => {
+  const rows = [figure(500000), none, range(700000, 770000), figure(900000)];
+  const sorted = [...rows].sort((a, b) => { const c = d.getWeeklyCostSortValue(a) - d.getWeeklyCostSortValue(b); return -(Number.isNaN(c) ? 0 : c); });
+  assert.deepEqual(sorted.map((r) => r.weeklyCost ?? (r.weeklyCostRange ? 'range' : 'none')), [900000, 'range', 500000, 'none']);
+  assert.equal(d.getWeeklyCostSortValue(range(Number.NaN, 770000)), -Infinity);
+});
+
 test('a row with no cost still sorts last, a figure sorts as itself', () => {
   assert.equal(d.getWeeklyCostSortValue(none), -Infinity);
   assert.equal(d.getWeeklyCostSortValue(figure(123)), 123);
