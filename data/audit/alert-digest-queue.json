@@ -713,5 +713,43 @@
       }
     ],
     "queuedAt": "2026-12-16T05:29:15.739Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:outlet-listing-poller-window.yml",
+    "title": "outlet-listing-poller-window.yml is running 45% of the time it should",
+    "description": "In the last 14 days GitHub started 152 runs (scheduled or redispatched) of outlet-listing-poller-window.yml. Its cron (17 */3 * * *, 47 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "152 / 336 (45%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T06:05:04.141Z"
+  },
+  {
+    "conditionKey": "cron-cancelled:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml: 3 of its 10 scheduled runs were cancelled",
+    "description": "Cancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 3 of 10 scheduled runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "3 / 10"
+      }
+    ],
+    "queuedAt": "2026-12-16T06:05:04.530Z"
   }
 ]
