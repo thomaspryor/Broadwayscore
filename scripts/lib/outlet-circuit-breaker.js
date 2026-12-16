@@ -394,17 +394,15 @@ function loadBreaker(breakerPath = BREAKER_PATH) {
  * caller keeps the snapshot it already holds. Only commits that already reached
  * origin/main are visible, so this narrows the race, it cannot close it.
  */
-function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSync, relPath = 'data/audit/t1-outlet-breaker.json' } = {}) {
+function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSync, depthArgsFn = require('./shallow-fetch-args').repoDepthArgs, relPath = 'data/audit/t1-outlet-breaker.json' } = {}) {
   // FETCH_HEAD is what this fetch just got whatever the checkout's refspec; origin/main is the fallback
   // when the fetch fails (a local ref may still be newer than the audit-start snapshot).
   let ref = 'origin/main';
   try {
-    // A depth-1 CI checkout must stay shallow (an unbounded fetch there pulls the whole repo);
-    // a full clone must not be made shallow, so only the shallow case gets --depth=1.
-    let shallow = false;
-    try { shallow = String(exec('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT, encoding: 'utf8', timeout: 5000 })).trim() === 'true'; } catch { /* treat as full */ }
-    const fetchArgs = shallow ? ['fetch', '-q', '--depth=1', 'origin', 'main'] : ['fetch', '-q', 'origin', 'main']; // unbounded-fetch-ok: full clone only, the shallow case is bounded by --depth=1
-    exec('git', fetchArgs, { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
+    // repoDepthArgs bounds a shallow CI checkout and leaves a full clone's history alone (BRO-7789).
+    const depthArgs = depthArgsFn({ repoRoot: ROOT });
+    // unbounded-fetch-ok: depthArgs comes from repoDepthArgs, which bounds a shallow checkout
+    exec('git', ['fetch', '-q', ...depthArgs, 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
     ref = 'FETCH_HEAD';
   }
   catch (e) { console.warn(`⚠️  breaker re-check: git fetch origin main failed (${String(e && e.message || e).split('\n')[0]}); trying the local origin/main ref`); }
