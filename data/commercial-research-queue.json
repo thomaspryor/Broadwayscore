@@ -1,13 +1,12 @@
 {
   "shows": [
-    "operation-mincemeat",
-    "awake-and-sing",
-    "wanted",
-    "evita-2027",
-    "the-fantasticks",
     "schmigadoon",
     "galileo",
-    "downstate"
+    "downstate",
+    "the-fantasticks",
+    "awake-and-sing",
+    "wanted",
+    "evita-2027"
   ],
   "triggers": {
     "two-strangers": "closing",
@@ -15,13 +14,12 @@
     "wanted": "month-after-opening",
     "evita-2027": "new-show",
     "awake-and-sing": "first-preview",
-    "operation-mincemeat": "closing-announcement:2028-01-16",
     "the-fantasticks": "month-after-opening",
     "schmigadoon": "closing-announcement:2027-06-13",
     "galileo": "closing-announcement:2027-01-10",
     "downstate": "closing-announcement:2027-01-10"
   },
-  "updatedAt": "2026-12-16T17:19:17.452Z",
+  "updatedAt": "2026-12-16T17:28:42.125Z",
   "lifecycleCompleted": {
     "here-there-are-blueberries": {
       "closing-announcement:2027-01-10": "2026-12-14T21:22:34.939Z"
@@ -30,7 +28,8 @@
       "closing-announcement:2027-01-03": "2026-12-14T21:24:41.401Z"
     },
     "operation-mincemeat": {
-      "closing-announcement:2027-07-04": "2026-12-14T21:26:59.944Z"
+      "closing-announcement:2027-07-04": "2026-12-14T21:26:59.944Z",
+      "closing-announcement:2028-01-16": "2026-12-16T17:28:42.125Z"
     },
     "buena-vista-social-club": {
       "closing-announcement:2027-01-17": "2026-12-14T21:27:54.029Z"
