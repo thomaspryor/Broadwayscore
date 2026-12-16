@@ -145,7 +145,7 @@ const { setExtractedScore, AGGREGATOR_SCORE_SOURCES } = require('./lib/score-rou
 const { discardNoRatingOutletScore } = require('./lib/no-rating-outlet-score');
 const { runScoreExtractorPrePass } = require('./lib/score-extractor-prepass');
 const { classifyIncompleteReason, applyIncompleteReason } = require('./lib/incomplete-reason');
-const { splitSupersededFailures } = require('./lib/failed-fetch-prune');
+const { splitSupersededFailures, writeLedgerAtomic } = require('./lib/failed-fetch-prune');
 const { isTourReviewExcerpt, tourContextForShow, isFilmTvReview } = require('./lib/excerpt-validation');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 const { shouldFlagWrongCityHub, WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
@@ -6605,7 +6605,7 @@ function findReviewsToProcess() {
             try { return JSON.parse(fs.readFileSync(path.join(CONFIG.reviewTextsDir, rid), 'utf8')); } catch { return null; }
           });
           if (removed.length) {
-            fs.writeFileSync(failedPath, JSON.stringify(kept, null, 2));
+            writeLedgerAtomic(failedPath, kept);
             failed = kept;
             console.log(`  Pruned ${removed.length} failed-fetches rows superseded by a later successful fetch (BRO-9159)`);
           }
