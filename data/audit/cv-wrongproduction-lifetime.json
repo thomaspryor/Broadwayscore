@@ -1,20 +1,46 @@
 {
-  "updatedAt": "2026-12-15T22:04:11.132Z",
-  "scanned": 5221,
-  "showsWithViolations": 0,
-  "totalViolations": 0,
-  "newSinceLastRun": 0,
+  "updatedAt": "2026-12-16T13:54:35.529Z",
+  "scanned": 5227,
+  "showsWithViolations": 1,
+  "totalViolations": 1,
+  "newSinceLastRun": 1,
   "handled": {
-    "not-shipped": 72,
-    "temporal-override-low-confidence": 1024,
-    "duplicate-not-shipped": 66,
+    "not-shipped": 74,
+    "temporal-override-low-confidence": 1023,
+    "duplicate-not-shipped": 68,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 11,
     "self-healed": 77,
-    "prior-run-or-tour-leg": 48,
+    "prior-run-or-tour-leg": 49,
     "rebuild-declined:own-cast-evidence": 1
   },
-  "newViolationKeys": [],
-  "violationKeys": [],
-  "hits": []
+  "newViolationKeys": [
+    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json"
+  ],
+  "violationKeys": [
+    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json"
+  ],
+  "hits": [
+    {
+      "showId": "a-christmas-carol-regional-2026",
+      "title": "A Christmas Carol",
+      "openingDate": null,
+      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a review of 'A Christmas Carol: Part Two,' a sequel adaptation by Donahoe and O'Toole, not a regional (Broadway- — https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
+      "violations": [
+        {
+          "filename": "thestage--dave-fargnoli.json",
+          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
+          "outletId": "thestage",
+          "criticName": "Dave Fargnoli",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a review of 'A Christmas Carol: Part Two,' a sequel adaptation by Donahoe and O'Toole, not a regional (Broadway-",
+          "cvIssues": [
+            "Review is of a different production: the scraped text reviews 'A Christmas Carol: Part Two' (a sequel by Jonny Donahoe and Conor O'Toole), not the original 'A Christmas Carol' by Charles Dickens.",
+            "No venue name appears in the scraped text; Cygnet Theatre is not mentioned."
+          ]
+        }
+      ]
+    }
+  ]
 }

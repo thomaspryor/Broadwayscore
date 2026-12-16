@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-15T22:04:49.352Z",
-  "scanned": 5221,
-  "showsWithViolations": 510,
-  "totalViolations": 689,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-16T13:55:18.270Z",
+  "scanned": 5227,
+  "showsWithViolations": 508,
+  "totalViolations": 686,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json"
+  ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -281,7 +283,6 @@
     "the-oresteia-off-west-end-2026::standard--nick-curtis.json",
     "the-oresteia-off-west-end-2026::standard--tim-bano.json",
     "the-oresteia-off-west-end-2026::thestage--dave-fargnoli.json",
-    "inter-alia-2026::bobs-theater-blog--unknown.json",
     "glengarry-glen-ross-west-end-2026::thestage--sam-marlowe.json",
     "glengarry-glen-ross-west-end-2026::whatsonstage--lucinda-everett.json",
     "hay-fever-west-end-2026::littlelondonwhispers--little-london-whispers.json",
@@ -296,12 +297,10 @@
     "the-smile-of-her-off-west-end-2026::thestage--dave-fargnoli.json",
     "shit-meet-fan-off-broadway-2024::lighting-and-sound-america--david-barbour.json",
     "the-visitors-off-broadway-2026::bobs-theater-blog--unknown.json",
-    "jumpers-off-west-end-2026::thestage--dave-fargnoli.json",
     "what-the-animals-say-off-west-end-2026::reviewsgate--william-russell.json",
     "the-standard-of-living-west-end-2026::plays-to-see--tim-hochstrasser.json",
     "the-standard-of-living-west-end-2026::standard--nick-curtis.json",
     "the-standard-of-living-west-end-2026::theatrecat--unknown.json",
-    "one-day-the-musical-west-end-2026::thestage--dave-fargnoli.json",
     "attention-off-west-end-2026::london-theatre-reviews--ltr.json",
     "attention-off-west-end-2026::thestage--sam-marlowe.json",
     "pre-existing-condition-off-broadway-2026::bobs-theater-blog--unknown.json",
@@ -320,7 +319,6 @@
     "dog-mom-off-west-end-2026::thestage--neil-norman.json",
     "barcelona-west-end-2024::times-uk--clive-davis.json",
     "high-society-off-west-end-2026::guardian--arifa-akbar.json",
-    "fly-you-fools-off-west-end-2026::londonpubtheatres--paul-maidment.json",
     "fly-you-fools-off-west-end-2026::reviewsgate--william-russell.json",
     "guess-how-much-i-love-you-west-end-2026::i-paper--fiona-mountford.json",
     "american-psycho-off-west-end-2026::thestage--sam-marlowe.json",
@@ -686,6 +684,7 @@
     "painted-ponies-regional-2026::stage-raw--steven-morris.json",
     "green-corridors-regional-2026-city-garage-theatre::stage-raw--lovell-estell-iii.json",
     "a-number-regional-2026::stage-raw--lovell-estell-iii.json",
+    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json",
     "the-difficulty-adjustment-regional-2026::stage-raw--steven-morris.json",
     "a-moon-for-the-misbegotten-off-west-end-2025::guardian--arifa-akbar.json",
     "cat-on-a-hot-tin-roof-off-west-end-2024::guardian--arifa-akbar.json",
@@ -6378,30 +6377,6 @@
       ]
     },
     {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01",
-      "message": "bobs-theater-blog/Unknown (bobs-theater-blog--unknown.json) SHIPPED but fullText never mentions 'Inter Alia' (2538 chars): https://gotham-playgoer.blogspot.com/2026/11/inter-alia.html",
-      "violations": [
-        {
-          "filename": "bobs-theater-blog--unknown.json",
-          "url": "https://gotham-playgoer.blogspot.com/2026/11/inter-alia.html",
-          "outletId": "bobs-theater-blog",
-          "criticName": "Unknown",
-          "haystackLength": 2538,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "glengarry-glen-ross-west-end-2026",
       "title": "Glengarry Glen Ross",
       "openingDate": "2026-06-17",
@@ -6722,30 +6697,6 @@
       ]
     },
     {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
-      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Jumpers' (3394 chars, textIssues flag set): https://thestage.co.uk/reviews/jumpers-review-hampstead-theatre",
-      "violations": [
-        {
-          "filename": "thestage--dave-fargnoli.json",
-          "url": "https://thestage.co.uk/reviews/jumpers-review-hampstead-theatre",
-          "outletId": "thestage",
-          "criticName": "Dave Fargnoli",
-          "haystackLength": 3394,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "what-the-animals-say-off-west-end-2026",
       "title": "What The Animals Say",
       "openingDate": "2026-10-02",
@@ -6813,30 +6764,6 @@
           "outletId": "theatrecat",
           "criticName": "Unknown",
           "haystackLength": 4380,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "openingDate": "2026-12-11",
-      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'One Day – The Musical' (3193 chars): https://thestage.co.uk/reviews/one-day-the-musical-review-garrick-theatre-london-david-nicholls-jamie-muscato-david-grieg",
-      "violations": [
-        {
-          "filename": "thestage--dave-fargnoli.json",
-          "url": "https://thestage.co.uk/reviews/one-day-the-musical-review-garrick-theatre-london-david-nicholls-jamie-muscato-david-grieg",
-          "outletId": "thestage",
-          "criticName": "Dave Fargnoli",
-          "haystackLength": 3193,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -7013,7 +6940,7 @@
       "showId": "kimberly-akimbo-off-west-end-2026",
       "title": "Kimberly Akimbo",
       "openingDate": "2026-09-09",
-      "message": "londonatlarge/Unknown (londonatlarge--laladmin.json) SHIPPED but fullText never mentions 'Kimberly Akimbo' (1756 chars): https://www.londonatlarge.com/kimberly-akimbo-hampstead-theatre-review/\n⚠️  timeout-london/Andrzej Lukowski (timeout-london--andrezej-lukowski.json) also too short to assess (0 chars): https://www.timeout.com/london/theatre/kimberly-akimbo-review",
+      "message": "londonatlarge/Unknown (londonatlarge--laladmin.json) SHIPPED but fullText never mentions 'Kimberly Akimbo' (1756 chars): https://www.londonatlarge.com/kimberly-akimbo-hampstead-theatre-review/",
       "violations": [
         {
           "filename": "londonatlarge--laladmin.json",
@@ -7261,24 +7188,8 @@
       "showId": "fly-you-fools-off-west-end-2026",
       "title": "Fly, You Fools!",
       "openingDate": "2026-11-28",
-      "message": "londonpubtheatres/Paul Maidment (londonpubtheatres--paul-maidment.json) SHIPPED but fullText never mentions 'Fly, You Fools!' (3240 chars, textIssues flag set): https://www.londonpubtheatres.com/review-fly-you-fools-at-southwark-playhouse-until-16-january-2026\nreviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'Fly, You Fools!' (1636 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
+      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'Fly, You Fools!' (1636 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
       "violations": [
-        {
-          "filename": "londonpubtheatres--paul-maidment.json",
-          "url": "https://www.londonpubtheatres.com/review-fly-you-fools-at-southwark-playhouse-until-16-january-2026",
-          "outletId": "londonpubtheatres",
-          "criticName": "Paul Maidment",
-          "haystackLength": 3240,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "reviewsgate--william-russell.json",
           "url": "https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
@@ -15290,6 +15201,30 @@
       ]
     },
     {
+      "showId": "a-christmas-carol-regional-2026",
+      "title": "A Christmas Carol",
+      "openingDate": null,
+      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'A Christmas Carol' (3352 chars): https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
+      "violations": [
+        {
+          "filename": "thestage--dave-fargnoli.json",
+          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
+          "outletId": "thestage",
+          "criticName": "Dave Fargnoli",
+          "haystackLength": 3352,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "the-difficulty-adjustment-regional-2026",
       "title": "The Difficulty Adjustment",
       "openingDate": "2026-11-10",
@@ -15819,11 +15754,11 @@
     }
   ],
   "triage": {
-    "total": 689,
+    "total": 686,
     "counts": {
       "excerpt": 114,
       "wrong-production": 9,
-      "unresolved": 532,
+      "unresolved": 529,
       "truncated": 34
     },
     "outletPlans": [
@@ -16410,9 +16345,9 @@
       },
       {
         "outletId": "bobs-theater-blog",
-        "total": 14,
+        "total": 13,
         "counts": {
-          "unresolved": 13,
+          "unresolved": 12,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -16446,15 +16381,6 @@
           },
           {
             "file": "i-became-we-off-broadway-2026/bobs-theater-blog--unknown.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "inter-alia-2026/bobs-theater-blog--unknown.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -19026,9 +18952,8 @@
       },
       {
         "outletId": "londonpubtheatres",
-        "total": 2,
+        "total": 1,
         "counts": {
-          "unresolved": 1,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -19040,15 +18965,6 @@
               "contentTier=truncated"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "fly-you-fools-off-west-end-2026/londonpubtheatres--paul-maidment.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -20937,9 +20853,9 @@
       },
       {
         "outletId": "thestage",
-        "total": 119,
+        "total": 118,
         "counts": {
-          "unresolved": 111,
+          "unresolved": 110,
           "truncated": 3,
           "excerpt": 5
         },
@@ -20956,6 +20872,15 @@
           },
           {
             "file": "1984-citizens-regional-2026/thestage--fergus-morgan.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "a-christmas-carol-regional-2026/thestage--dave-fargnoli.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -21333,15 +21258,6 @@
             "requiresArticleReview": true
           },
           {
-            "file": "jumpers-off-west-end-2026/thestage--dave-fargnoli.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
             "file": "les-liaisons-dangereuses-west-end-2026/thestage--sam-marlowe.json",
             "bucket": "unresolved",
             "evidence": [
@@ -21460,15 +21376,6 @@
           },
           {
             "file": "once-pitlochry-festival-regional-2026/thestage--arusa-qureshi.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "one-day-the-musical-west-end-2026/thestage--dave-fargnoli.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
