@@ -19538,7 +19538,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-16T03:50:47.643Z",
+      "lastSeen": "2026-12-16T04:56:57.791Z",
       "lastNotifiedAt": "2026-12-16T03:50:47.643Z",
       "lastSurfacedAt": null,
       "notifyCount": 107,
@@ -19574,7 +19574,8 @@
         "spring-awakening-off-broadway-2026",
         "a-view-from-the-bridge-off-broadway-2026",
         "the-rise-and-fall-of-little-voice-west-end-2026"
-      ]
+      ],
+      "silentRefires": 1
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -55256,13 +55257,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-15T22:38:46.639Z",
+      "lastSeen": "2026-12-16T05:01:24.273Z",
       "lastNotifiedAt": "2026-12-11T13:36:06.151Z",
       "lastSurfacedAt": "2026-12-11T13:36:06.151Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "open",
@@ -61329,6 +61330,32 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-16T02:04:41.171Z"
+    },
+    "review-gap:opening-window:13-going-on-30-toronto-regional-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"13 Going on 30\" missing 1 cited review(s)",
+      "firstSeen": "2026-12-16T04:56:57.706Z",
+      "incidentOpenedAt": "2026-12-16T04:56:57.706Z",
+      "lastSeen": "2026-12-16T04:56:57.706Z",
+      "lastNotifiedAt": "2026-12-16T04:56:57.706Z",
+      "lastSurfacedAt": "2026-12-16T04:56:57.706Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
+      "firstSeen": "2026-12-16T05:01:24.302Z",
+      "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
+      "lastSeen": "2026-12-16T05:01:24.302Z",
+      "lastNotifiedAt": "2026-12-16T05:01:24.302Z",
+      "lastSurfacedAt": "2026-12-16T05:01:24.302Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "dependabot-pr:1247": {
       "status": "open",

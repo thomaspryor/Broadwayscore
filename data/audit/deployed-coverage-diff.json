@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-16T03:52:11.877Z",
+  "generatedAt": "2026-12-16T05:02:10.736Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 383,
-  "clean": 382,
+  "checked": 389,
+  "clean": 388,
   "defective": 1,
   "byType": {
     "score-drift": 1
   },
   "shows": [
     {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 63.98 vs local 63.64 (Δ0.34)"
+          "detail": "deployed cs 85.85 vs local 84.99 (Δ0.86)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 28,
-      "deployedCount": 28,
-      "firstDefectAt": "2026-12-16T03:52:08.737Z"
+      "localCount": 29,
+      "deployedCount": 29,
+      "firstDefectAt": "2026-12-16T05:02:04.915Z"
     }
   ],
   "persistentDefective": 0,
