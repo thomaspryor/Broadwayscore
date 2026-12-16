@@ -21,15 +21,12 @@
  * Options: --hours=26 (window), --max-usd=3 (model spend cap), --max-cards=6, --no-panel.
  */
 const fs = require('fs');
-const path = require('path');
-const { execFileSync } = require('child_process'); // call-sheet-rows only
 const R = require('./lib/inbox-review');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { isTerminalStateType } = require('./lib/linear-state-types');
 const { castVote } = require('./lib/model-vote');
 const stats = { panelShort: 0, verifyShort: 0, candidates: 0, capped: [] }; // reports/problems the models could not judge; lists cut at their read cap
 
-const REPO = path.join(__dirname, '..');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const m = /^--([\w-]+)(?:=(.*))?$/.exec(a);
   return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true];
@@ -150,12 +147,6 @@ async function inboxThreads(token) {
 
 // ── Live facts ──────────────────────────────────────────────────────────────
 
-function openDecisionCount() {
-  try {
-    const rows = JSON.parse(execFileSync('node', [path.join(REPO, 'scripts', 'call-sheet-rows.js'), '--json'], { cwd: REPO, encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'] }));
-    return Array.isArray(rows) ? rows.length : null;
-  } catch { return null; }
-}
 
 // ── Review ──────────────────────────────────────────────────────────────────
 
@@ -331,7 +322,7 @@ async function main() {
   if (!automated.length) { log('no automated email found in the window; the Gmail read is broken'); process.exit(1); }
   if (!panel || panel.voters.length < 2) { log('fewer than 2 model keys; the panel cannot judge'); process.exit(1); }
 
-  const facts = { openDecisions: openDecisionCount() };
+  const facts = {}; // live facts for the prompts (the open-decision count misled the models, Dec 16)
   const reports = automated.filter(R.isReport);
   const work = await openWork();
   if (work === null) log('could not read open work from Linear; problems will be reported but no cards filed');

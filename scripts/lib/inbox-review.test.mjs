@@ -310,7 +310,8 @@ test('the daily note is plain: what needs Tom, which fixes started, nothing inte
   ] });
   assert.equal(busy.subject, 'Inbox check: nothing needs you, 1 fix started');
   assert.match(busy.html, /Reviews for a new show stopped coming in/);
-  assert.doesNotMatch(busy.html, /Affiliate earnings|Held one|already in hand|still open/);
+  assert.doesNotMatch(busy.html, /Affiliate earnings|already in hand|still open/);
+  assert.match(busy.html, /the fix starts on the next run[\s\S]*Held one/);
   assert.ok(!/BRO-\d/.test(busy.subject + busy.html));
   const needs = R.reportNote({ checked: { reports: 1 }, drafts: [{ url: 'u', to: 'x' }] });
   assert.equal(needs.subject, 'Inbox check: 1 reply draft to read and send');
@@ -344,8 +345,11 @@ test('card titles are scrubbed and topics round-trip to the same key', () => {
 
 test('the note only says a fix started when a card was filed', () => {
   const r = R.reportNote({ checked: { reports: 3 }, problems: [{ title: 'C', status: 'failed' }, { title: 'D', status: 'unchecked' }] });
-  assert.equal(r.subject, 'Inbox check: all clear, nothing needs you');
-  assert.doesNotMatch(r.html, /started/);
+  assert.doesNotMatch(r.html, /fixes\. You don|already being handled/);
+  assert.match(r.html, /the fix starts on the next run[\s\S]*C[\s\S]*D/);
+  const gap = R.reportNote({ checked: { reports: 3 }, unjudged: 2 });
+  assert.match(gap.subject, /couldn't check everything/);
+  assert.match(gap.html, /that I could see/);
   assert.equal(R.parseVerify('{"real":"yes","title":"t","topic":"a b","plain":"Sales fell."}').plain, 'Sales fell.');
 });
 

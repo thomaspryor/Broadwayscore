@@ -646,9 +646,9 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     '3. duplicateOf: is it the same problem as one already found today? Give its number, or null. Several numbers from one report that move together are one problem (commission, sales and new customers all falling in the same affiliate report is one drop), so give the earlier number.',
     found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
     '4. title: a short title for a fix card, plain words, under 80 characters.',
-    '6. plain: one short sentence for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off."',
     '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
     knownTopics.length ? `If it is the same thing as one of these earlier topics, give that topic exactly: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
+    '6. plain: one short sentence for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off."',
     '',
     'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"...","plain":"..."}',
   ].filter((x) => x !== '').join('\n');
@@ -748,22 +748,26 @@ function problemLine(p) {
  * It says, in plain words: does anything need him; which fixes started today and why; what got
  * fixed. No counts of internal states, no card ids, no problems that are already handled.
  */
-function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, inboxChecked = true }) {
+function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [], inboxChecked = true }) {
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   const started = problems.filter((p) => p.status === 'filed' || p.status === 'came-back');
+  const handled = (p) => p.handledBy || ['handled', 'open', 'cooling'].includes(p.status);
+  const later = problems.filter((p) => !started.includes(p) && !handled(p)); // found, but no fix started today
+  const partial = Boolean(unjudged) || !inboxChecked;
   const needs = [];
   if (waiting.length) needs.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
   if (drafts.length) needs.push(`${n(drafts.length, 'reply draft', 'reply drafts')} to read and send`);
   const subject = needs.length
     ? `Inbox check: ${needs.join(' and ')}`
-    : started.length ? `Inbox check: nothing needs you, ${n(started.length, 'fix', 'fixes')} started` : 'Inbox check: all clear, nothing needs you';
+    : started.length ? `Inbox check: nothing needs you, ${n(started.length, 'fix', 'fixes')} started`
+      : partial ? "Inbox check: nothing needs you, but I couldn't check everything" : 'Inbox check: all clear, nothing needs you';
   const P = (t) => `<p style="margin:0 0 14px">${t}</p>`;
   const lines = [];
-  lines.push(P(needs.length ? `<b>Needs you:</b> ${esc(needs.join(' and '))} (listed below).` : '<b>Nothing needs you today.</b>'));
+  lines.push(P(needs.length ? `<b>Needs you:</b> ${esc(needs.join(' and '))} (listed below).` : `<b>Nothing needs you today${partial ? ' that I could see' : ''}.</b>`));
   if (started.length) {
     lines.push(P(`Your automated reports showed ${started.length === 1 ? 'a problem' : 'some problems'}, so I started ${started.length === 1 ? 'a fix' : 'fixes'}. You don't need to do anything:`));
   } else {
-    lines.push(P(`I read your automated reports from the last day. Nothing new needed fixing${problems.length ? ' (anything they flagged is already being handled)' : ''}.`));
+    lines.push(P(`I read your automated reports from the last day. ${later.length ? 'No fix started today.' : `Nothing new needed fixing${problems.length ? ' (anything they flagged is already being handled)' : ''}.`}`));
   }
   const list = (title, items, render) => {
     if (!items.length) return;
@@ -773,13 +777,16 @@ function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiti
     lines.push('</ul>');
   };
   list('', started, (p) => esc(problemLine(p)) + (p.status === 'came-back' ? ' <span style="color:#666">(this came back after an earlier fix)</span>' : ''));
+  list('Also found; the fix starts on the next run', later.filter((p) => p.status !== 'gave-up'), (p) => esc(problemLine(p)));
+  list('Keeps coming back after fixes; needs a different approach', later.filter((p) => p.status === 'gave-up'), (p) => esc(problemLine(p)));
   list('Fixed since yesterday', fixed, esc);
   list('Waiting on your reply', waiting, (w) => `<a href="${esc(w.url)}">${esc(w.from)}: ${esc(w.subject)}</a> (${esc(w.age)})`);
   list('Reply drafts to read and send', drafts, (d) => `<a href="${esc(d.url)}">${esc(d.to)}</a>`);
   const gaps = [];
   if (unjudged) gaps.push(`I couldn't read ${n(unjudged, 'report', 'reports')} today and will try again tomorrow.`);
   if (!inboxChecked) gaps.push("Gmail didn't let me check your inbox for unanswered mail today.");
-  if (gaps.length) lines.push(`<p style="margin:14px 0 0;color:#666;font-size:13px">${esc(gaps.join(' '))}</p>`);
+  if (capped.length) gaps.push('There were more automated emails than one run reads; the rest are read tomorrow.');
+  if (gaps.length) lines.push(P(esc(gaps.join(' '))));
   const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px">${lines.join('\n')}</div>`;
   return { subject, html, checked };
 }
