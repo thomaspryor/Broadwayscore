@@ -28,6 +28,8 @@ const path = require('path');
 const F = require('./lib/backlog-forecast');
 
 const HOME = os.homedir();
+// Nightly lane runs logged before BRO-9462 have no start line; they all ran the old 25-min budget, whatever the default is now.
+const LEGACY_NIGHTLY_LANE_MIN = 25;
 const TAIL_BYTES = 8 * 1024 * 1024;
 const SWEEP_SCAN_BYTES = 256 * 1024 * 1024; // the sweep log grew ~50MB/day under the BRO-9097 batch
 
@@ -125,7 +127,7 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
   // Same for the nightly log: a 2MB tail reached back only 4 of the 7 days its lane rate is measured over (2026-12-09).
   const nightlyLines = ownLogLines(path.join(logDir, 'gap-recovery-nightly.log'), { own: NIGHTLY_LINE });
   const sweepEvents = F.parseLaneEvents(sweepLines, { source: 'sweep' });
-  const nightlyEvents = F.parseLaneEvents(nightlyLines, { source: 'nightly', fallbackMin: laneMin ? laneMin + 3 : null });
+  const nightlyEvents = F.parseLaneEvents(nightlyLines, { source: 'nightly', fallbackMin: LEGACY_NIGHTLY_LANE_MIN + 3 });
   const sweepRate = F.laneRate(sweepEvents, { nowMs: now, windowH: 24 });
   const nightlyRate = F.laneRate(nightlyEvents, { nowMs: now, windowH: 24 * 7 });
   const cached24h = sweepRate.cached + F.laneRate(nightlyEvents, { nowMs: now, windowH: 24 }).cached;

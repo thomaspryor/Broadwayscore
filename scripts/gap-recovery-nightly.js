@@ -273,9 +273,11 @@ function main() {
   }
   // BRO-8827: drain the Wayback prefix queue the run filled (prefix queries never run inside a review's budget);
   // the cached answers serve those reviews on the next pass. Never fails the night.
+  // BRO-9462: 25 min/night drained ~13 calls/day against a 658-call queue (50d forecast); 120 min clears it in ~11d. The lane exits early on an empty queue.
   // Its own budget, not leftover time: a driver that uses the whole night must not starve the lane (ship-check 2026-12-06).
   if (!DRY) {
-    const laneMin = Math.max(1, Number(process.env.WAYBACK_LANE_MIN || 25));
+    const laneMin = Math.max(1, Number(process.env.WAYBACK_LANE_MIN || 120));
+    log(`wayback prefix lane (nightly): ${laneMin} min`); // start line: the forecast measures each run's real duration (BRO-9462)
     const wl = spawnSync(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${laneMin}`], {
       cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', timeout: (laneMin + 3) * 60000, killSignal: 'SIGTERM',
     });
