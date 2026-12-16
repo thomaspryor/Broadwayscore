@@ -54,3 +54,18 @@ test('an exhausted row on an old still-running show is rechecked, not offered fo
   assert.equal(openDisposition({ strategy: null, recency: 'historic', closureEligible: false, skipped }).disposition, 'recheck_recent');
   assert.equal(openDisposition({ strategy: null, recency: 'historic', skipped }).disposition, 'given_up_historic', 'rows without the field keep old behaviour');
 });
+
+test('callers without show context (incomplete-reason, outlet-fulltext) get the veto via review.showId', (t) => {
+  const fs = require('fs'); const path = require('path');
+  const showsPath = path.join(path.dirname(require.resolve('./gap-terminal.js')), '..', '..', 'data', 'shows.json');
+  if (!fs.existsSync(showsPath)) { t.skip('no data/shows.json in this checkout'); return; }
+  const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8')); const list = Array.isArray(raw) ? raw : raw.shows || Object.values(raw);
+  const running = list.find((s) => s.status === 'open' && (s.openingDate || '') < '2015');
+  const settled = list.find((s) => showRunPhase(s).closureEligible);
+  const mk = (showId) => { const r = { showId, outletId: 'alive', url: 'https://example.com/r' }; r.textUnrecoverable = GT.buildTerminalRecord({ review: r, reason: 'URL_DEAD_NO_ARCHIVE', evidence: ['url dead (http_404)'], decidedBy: 'owner', approvedBy: 'owner: yes' }); return r; };
+  assert.deepEqual(GT.validateTerminal(mk(running.id)), { valid: false, reason: 'not_closure_eligible' }, running.id);
+  assert.equal(GT.validateTerminal(mk(settled.id)).valid, true, settled.id);
+  const ir = require('./incomplete-reason.js');
+  const fn = ir.classifyIncompleteReason || ir.incompleteReason || ir.computeIncompleteReason;
+  if (fn) assert.notEqual((fn(mk(running.id)) || {}).incompleteReason, 'permanently_unavailable', 'collector no longer skips a running show');
+});

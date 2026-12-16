@@ -43,7 +43,7 @@ const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
 // Reversible: gap-terminal.js --clear.
 // Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
 const STANDING_MAX_PER_RUN = 300;
-// BRO-9446: gap classes never written off (and never parked): the record is our fetch/classifier problem, not proof
+// BRO-9446: gap classes never written off: the record is our fetch/classifier problem, not proof
 // the text is gone. saved_error_page (a subclass) and unregistered outlets are vetoed separately in groupTerminalCandidates.
 const PROTECTED_GAP_CLASSES = Object.freeze(['GARBAGE_PAGE', 'NEVER_FETCHED', 'BLOCKED', 'DEFERRED', 'UNCLASSIFIED']);
 /** BRO-9365: the owner groups an owner batch still asks about (standing groups are never re-asked). Pure. */
@@ -102,7 +102,25 @@ function routeFingerprint(outletId) {
  * @param {{recency?: 'recent'|'historic'|null}} [ctx] recency from the show dates when known
  * @returns {{valid:boolean, reason:string}}
  */
-function validateTerminal(review, { recency = null, closureEligible = null } = {}) {
+// BRO-9446: callers without show context (incomplete-reason, outlet-fulltext) still get the run-phase veto:
+// look the show up by review.showId. Cached per process; a missing shows file leaves the check to callers.
+let SHOWS_BY_ID;
+function eligibilityFromShowId(showId) {
+  if (!showId) return null;
+  if (SHOWS_BY_ID === undefined) {
+    try {
+      const raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
+      SHOWS_BY_ID = new Map((Array.isArray(raw) ? raw : raw.shows || Object.values(raw)).map((s) => [s.id, s]));
+    } catch { SHOWS_BY_ID = null; }
+  }
+  if (!SHOWS_BY_ID) return null;
+  const show = SHOWS_BY_ID.get(showId);
+  if (!show) return null; // a show id we do not know: no veto here (classifier and CLI writer still check)
+  return require('./show-run-phase').showRunPhase(show).closureEligible;
+}
+
+function validateTerminal(review, { recency = null, closureEligible } = {}) {
+  if (closureEligible === undefined) closureEligible = eligibilityFromShowId(review && review.showId);
   const t = review && review.textUnrecoverable;
   if (!t || typeof t !== 'object') return { valid: false, reason: 'no_record' };
   if (!TERMINAL_REASONS.includes(t.reason)) return { valid: false, reason: 'unknown_reason' };

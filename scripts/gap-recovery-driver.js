@@ -170,7 +170,10 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       // BRO-8736: a route tried K times cleanly with nothing found is not planned again
       // (historic), or re-checked monthly (recent). Ahead of cooldowns and backoff, so an
       // exhausted route reads as exhausted, not as waiting.
-      const ex = RE.exhaustionGate(live, strategy, { recency: row.dateKnown === false ? null : row.recency, reviewUrl: review.url || null });
+      // BRO-9446: a show whose run is not settled (running, closed <90d) is never written off, so its spent
+      // routes are rechecked monthly like a recent show's (not left exhausted forever).
+      const exRecency = row.closureEligible === false && row.dateKnown !== false ? 'recent' : (row.dateKnown === false ? null : row.recency);
+      const ex = RE.exhaustionGate(live, strategy, { recency: exRecency, reviewUrl: review.url || null });
       if (!ex.ok) return ex;
       if (!e.ok) return e;
       // BRO-7942: per-review, per-strategy exponential backoff after no gain.
