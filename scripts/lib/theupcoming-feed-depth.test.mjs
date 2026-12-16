@@ -1,8 +1,9 @@
 // BRO-9465: theupcoming's /feed/ holds 10 all-category items; reviews scroll off before a poll.
 // The first pass must read the theatre-category feed with depth. Fails if the config is reverted.
-const test = require('node:test');
-const assert = require('node:assert');
-const { OUTLET_STRATEGY_CONFIG } = require('./outlet-listing-poller');
+import test from 'node:test';
+import assert from 'node:assert';
+import { createRequire } from 'node:module';
+const { OUTLET_STRATEGY_CONFIG } = createRequire(import.meta.url)('../outlet-listing-poller.js');
 
 test('theupcoming reads the theatre category feed plus deeper pages', () => {
   const c = OUTLET_STRATEGY_CONFIG.theupcoming;
