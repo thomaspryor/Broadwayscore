@@ -30,18 +30,26 @@ const { publishedStampToLocalDate, pageOffsetStamps } = require('./local-date');
 const { foldDiacritics } = require('./title-match');
 const { decodeBloxRot47 } = require('./blox-rot47-decode');
 
+// Quote-aware first (BRO-9418): Jetpack <img data-image-description="...<p>..."> holds a '>' inside a
+// quoted attribute; a plain <[^>]+> stops there and leaks srcset=/data-* text into the body.
+// A quote opens a value only right after '=' (BRO-9435): an unquoted alt=Don't is a stray apostrophe,
+// not a value, otherwise it swallows every paragraph up to the next apostrophe. Each alternative starts
+// on a distinct character (lookarounds keep '=' and stray quotes unambiguous), so no backtracking blowup.
+// The plain pass after it only mops up malformed leftovers. Shared by every collector so no script
+// re-grows its own quote-unaware stripper (BRO-9435).
+const QUOTE_AWARE_TAG_RE = /<[a-zA-Z\/!](?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*"[^"]*")(?!\s*'[^']*')|(?<!=\s*)["'])*>/g;
+function stripTags(s, replacement = ' ') {
+  return (s || '').replace(QUOTE_AWARE_TAG_RE, replacement).replace(/<[^>]+>/g, replacement);
+}
+
 function stripHtml(s) {
-  return (s || '')
+  return stripTags((s || '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<noscript[\s\S]*?<\/noscript>/g, '')
     .replace(/<aside[\s\S]*?<\/aside>/g, '')
     .replace(/<figure[^>]*>[\s\S]*?<\/figure>/g, ' ')
-    .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' ')
-    // Quote-aware first (BRO-9418): Jetpack <img data-image-description="...<p>..."> holds a '>' inside a
-    // quoted attribute; a plain <[^>]+> stops there and leaks srcset=/data-* text into the body.
-    .replace(/<[a-zA-Z\/!](?:[^>"']|"[^"]*"|'[^']*')*>/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' '))
     .replace(/&nbsp;/g, ' ')
     .replace(/&#0?39;|&#x27;|&apos;/gi, "'")
     .replace(/&amp;/g, '&')
@@ -1942,4 +1950,4 @@ function isExclusiveExtractorHost(urlOrHost) {
   return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
+module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, stripTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };

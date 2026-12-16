@@ -121,7 +121,7 @@ const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout')
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
 // BRO-912: shared byline-anchored extractor (article-extractor.js) — aliased
 // to avoid colliding with this file's own Playwright-DOM extractArticleText(page).
-const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor } = require('./lib/article-extractor');
+const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags } = require('./lib/article-extractor');
 
 // Text cleaning (entity decoding, junk stripping)
 const { cleanText, stripTrailingJunk, TRAILING_JUNK_PATTERNS, hasStrippableConsentLayer } = require('./lib/text-cleaning');
@@ -3085,13 +3085,12 @@ async function fetchFromArchiveToday(url) {
     if (html.length < 500) throw new Error('Empty archive.today response');
 
     // Extract text from the archived HTML (strip scripts, styles, tags)
-    let text = html
+    let text = stripTags(html
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
       .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
       .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, '')
       .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, '')
-      .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
+      .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, ''))
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
@@ -4368,8 +4367,7 @@ function extractNewYorkerFromHtml(html) {
   const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
   let match;
   while ((match = pRegex.exec(strippedHtml)) !== null) {
-    const pText = match[1]
-      .replace(/<[^>]+>/g, '')
+    const pText = stripTags(match[1], '')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')

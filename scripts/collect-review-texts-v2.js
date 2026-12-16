@@ -22,6 +22,7 @@ const { setExtractedScore } = require('./lib/score-routing');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const { expandFetchedArticle } = require('./lib/blogger-dynamic-views');
+const { stripTags } = require('./lib/article-extractor');
 
 // Configuration
 const CONFIG = {
@@ -364,14 +365,13 @@ async function extractArticleText(page) {
 // Extract text from HTML string (for ScrapingBee)
 function extractTextFromHtml(html) {
   // Simple extraction - remove tags and get text
-  const text = html
+  const text = stripTags(html
     .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
     .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, '')
     .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, '')
     .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, '')
-    .replace(/<aside[^>]*>[\s\S]*?<\/aside>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<aside[^>]*>[\s\S]*?<\/aside>/gi, ''))
     .replace(/\s+/g, ' ')
     .trim();
 

@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const html = fs.readFileSync('/tmp/theatrely-test.html', 'utf8');
 
 // Look for post-content-text div
@@ -9,7 +10,7 @@ if (richTextMatch) {
   // Remove HTML tags but preserve paragraph breaks
   content = content.replace(/<\/p>/g, '\n\n');
   content = content.replace(/<br\s*\/?>/g, '\n');
-  content = content.replace(/<[^>]+>/g, '');
+  content = stripTags(content, '');
   // Decode HTML entities
   content = content.replace(/&amp;/g, '&');
   content = content.replace(/&lt;/g, '<');

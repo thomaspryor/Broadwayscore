@@ -1,0 +1,52 @@
+// BRO-9435: every review collector strips tags with the shared quote-aware stripTags, never a plain
+// <[^>]+> (which stops at a '>' inside a quoted attribute and leaks Jetpack srcset=/data-* text).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const require = createRequire(import.meta.url);
+const { stripTags, stripHtml } = require('./article-extractor.js');
+const scriptsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// Same Jetpack sample as strip-html-keep-paragraphs-img.test.mjs.
+const img = '<img data-attachment-id="1" data-image-description="&lt;p&gt;x&lt;/p&gt; <p>caption > here</p>" data-image-title=\'The "Prom"\' src="https://x.test/a.jpg" srcset="https://x.test/a.jpg 2100w" alt="a">';
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+
+test('Jetpack img leaves no attribute text', () => {
+  const out = squash(stripTags(`<p>One.</p>${img}<p>Two.</p>`));
+  assert.equal(out, 'One. Two.');
+  // The old plain regex leaks the attribute tail; keeps this test honest about what it guards.
+  assert.match(squash(`<p>One.</p>${img}<p>Two.</p>`.replace(/<[^>]+>/g, ' ')), /srcset=/);
+});
+
+test("unquoted apostrophe in an attribute (alt=Don't) does not swallow later text", () => {
+  const html = "<p>Intro</p><img alt=Don't src=a.jpg><p>Para two here.</p><p>Para three isn't bad.</p>";
+  assert.equal(squash(stripTags(html)), "Intro Para two here. Para three isn't bad.");
+  assert.equal(stripHtml(html), "Intro Para two here. Para three isn't bad.");
+});
+
+test('replacement argument: empty string joins inline tags without spaces', () => {
+  assert.equal(stripTags('A <em class="x>y">bold</em>ly done', ''), 'A boldly done');
+});
+
+test('quoted values with spaces around =, apostrophes inside double quotes, and bare < survive', () => {
+  assert.equal(squash(stripTags('<p class = \'x>y\'>Hi</p> a < b')), 'Hi a < b');
+  assert.equal(squash(stripTags('<a href="x" title="it\'s">link</a> ok')), 'link ok');
+});
+
+test('a truncated tag with many attributes finishes fast (no backtracking blowup)', () => {
+  const t0 = Date.now();
+  stripTags('<div ' + 'a="1" '.repeat(20000));
+  assert.ok(Date.now() - t0 < 1000);
+});
+
+const COLLECTORS = ['collect-review-texts.js', 'collect-review-texts-v2.js', 'fetch-review-texts.js', 'extract-article.js'];
+for (const f of COLLECTORS) {
+  test(`${f} has no plain tag-stripper regex and uses stripTags`, () => {
+    const src = readFileSync(path.join(scriptsDir, f), 'utf8');
+    assert.ok(!src.includes('/<[^>]+>/g'), `${f} still strips tags with a plain /<[^>]+>/g`);
+    assert.ok(/\bstripTags\(/.test(src), `${f} does not call stripTags`);
+  });
+}
