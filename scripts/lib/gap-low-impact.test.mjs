@@ -199,3 +199,11 @@ test('ship-check: an Unknown byline keeps the show open (recovery can change ide
   assert.equal(r.keys.size, 0);
   assert.equal(r.byShow.get(SHOW.id).reason, 'unknown_byline');
 });
+
+test('the nightly row carries the parked count from planCounts to the digest line (Gemini)', () => {
+  const N = require('./gap-recovery-nightly.js');
+  const counts = N.planCounts([{ reviewKey: 'a/2.json', lowImpact: true, skipped: [] }, { reviewKey: 'a/1.json', strategy: 'ARCHIVE', skipped: [] }]);
+  const row = N.buildNightlyRow({ runId: 'r', status: 'ran', summary: {}, counts, ledgerRows: [], prevRows: [], ceiling: 10, nowMs: Date.parse('2026-12-16T08:00:00Z') });
+  assert.equal(row.openParkedLowImpact, 1);
+  assert.match(N.renderDigestLine([{ ...row, ts: '2026-12-16T08:00:00Z' }], Date.parse('2026-12-16T09:00:00Z')), /1 older one is parked because its full text/);
+});

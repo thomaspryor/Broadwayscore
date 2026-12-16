@@ -328,6 +328,8 @@ test('short-complete marker refuses prose mentions and mid-sentence cuts (ship-c
   assert.equal(t('UNTIL SEPTEMBER 30 0844 412 4660'), 'run_dates'); // listing ending with a phone number
   assert.equal(t('Until May 9 nationaltheatre.org.uk/'), 'run_dates'); // listing ending with a url
   assert.equal(t('The running time feels excessive, especially when the second act begins to'), null); // Codex fixture
+  assert.equal(t('The revival opened to mark 10 years.'), null); // Gemini: 'mark' is not March
+  assert.equal(t('It plays through Sept. 14.'), 'run_dates');
   // a real truncation signal wins over any marker
   assert.equal(shortCompleteMarker(base({ contentTierReason: 'Short text (230 words)', truncationSignals: ['paywall_or_login_prompt'], fullText: `${lead}. To April 11, example.co.uk` })), null);
 });

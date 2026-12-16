@@ -437,6 +437,8 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
     openLive: counts && Number.isFinite(counts.openLive) ? counts.openLive : null,
     openRecentRecheck: counts && Number.isFinite(counts.openRecentRecheck) ? counts.openRecentRecheck : null,
     openAwaitingOwner: counts && Number.isFinite(counts.openAwaitingOwner) ? counts.openAwaitingOwner : null,
+    // BRO-9446 R6: parked because full text could not change the show's score (renderDigestLine reads it).
+    openParkedLowImpact: counts && Number.isFinite(counts.openParkedLowImpact) ? counts.openParkedLowImpact : null,
     terminal: counts && Number.isFinite(counts.terminal) ? counts.terminal : null,
     attempted: s.attempted || 0,
     accepted: s.accepted || 0,
@@ -568,7 +570,7 @@ function renderDigestLine(rows, nowMs = Date.now()) {
     bits.push(`${fmt(last.needsDecision)} older ones ${last.needsDecision === 1 ? 'has' : 'have'} run out of automatic options and are no longer retried (closed nightly once the evidence rule is met)`);
   }
   // BRO-9446 R6: owner A (2026-12-16) parks older closed-show gaps whose full text cannot change the score.
-  if (Number.isFinite(last.openParkedLowImpact) && last.openParkedLowImpact > 0) bits.push(`${fmt(last.openParkedLowImpact)} older ones are parked because their full text could not change the show's score`);
+  if (Number.isFinite(last.openParkedLowImpact) && last.openParkedLowImpact > 0) bits.push(`${fmt(last.openParkedLowImpact)} older ${last.openParkedLowImpact === 1 ? 'one is' : 'ones are'} parked because ${last.openParkedLowImpact === 1 ? 'its' : 'their'} full text could not change the show's score`);
   let line = `Review texts: ${bits.join('; ')}.`;
   if (last.status === 'failed' && !(last.alerts || []).some((a) => a.key === 'run_failed')) line += ' The nightly run stopped with an error.';
   const alerts = (last.alerts || []).map((a) => a.text).filter(Boolean);

@@ -108,7 +108,7 @@ function isFalseTruncationSuspect(review) {
 // a star rating or a ticket line. Text that short, ending that way, is a finished review, not a cut one.
 const SHORT_COMPLETE_MIN_WORDS = 150;
 const SHORT_COMPLETE_TAIL_CHARS = 250;
-const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?'; // whole names only: not 'mark', 'novel' (ship-check)
 const SHORT_COMPLETE_END_MARKERS = Object.freeze([
   ['run_dates', new RegExp(`\\b(?:until|to|through|thru|runs? (?:through|until)|booking until|playing until|closes)\\s+(?:\\w+day,?\\s+)?${MONTH}\\s+\\d{1,2}\\b`, 'i')],
   ['run_dates', new RegExp(`\\b${MONTH}\\s+\\d{1,2}\\s*(?:[-–—]|to|through)\\s*(?:${MONTH}\\s+)?\\d{1,2}\\b`, 'i')],
