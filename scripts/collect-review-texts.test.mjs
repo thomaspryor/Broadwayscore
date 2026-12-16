@@ -157,7 +157,7 @@ test('BRO-2691: summarizeRunScope separates this run from resumed state and flag
 
 test('BRO-2691: collect-review-texts.js builds its filter from the shared helper and gates the queue + main loop', () => {
   const src = fs.readFileSync(path.join(process.cwd(), 'scripts', 'collect-review-texts.js'), 'utf8');
-  assert.match(src, /showFilterSet: parseShowFilter\(process\.env\.SHOW_FILTER\)/);
+  assert.match(src, /showFilterSet: resolveFilterAliases\(parseShowFilter\(process\.env\.SHOW_FILTER\)\)/); // BRO-8968: aliases resolved
   assert.doesNotMatch(src, /!CONFIG\.showFilter\)/); // one predicate: isShowFilterActive
   assert.match(src, /if \(!isInShowScope\(showId, CONFIG\.showFilterSet, CONFIG\.showFilter\)\) continue;/);
   assert.match(src, /isInShowScope\(showIdOfReviewId\(review\.reviewId\), CONFIG\.showFilterSet, CONFIG\.showFilter\)/);
