@@ -13,7 +13,7 @@
  *                 / off-west-end) with status 'open' OR 'previews' (matches the
  *                 existing market-stats predicate at data-core.ts:128-131).
  *   - season:     same market, opened during the current award season.
- *                 BW/OB use getSeason() (Jul-Jun, matches /browse/{season}-broadway-season).
+ *                 BW/OB use getSeason() (Broadway League season from Memorial Day, matches /browse/{season}-broadway-season).
  *                 WE/OWE use the current Olivier eligibility window.
  *   - allTime:    same market, scored shows only (hasEnoughReviews true). 2005+.
  *
@@ -108,7 +108,7 @@ function isInOpenPool(show: ComputedShow): boolean {
 
 function isInSeasonPool(show: ComputedShow, _market: Category): boolean {
   if (!show.openingDate) return false;
-  // Broadway + Off-Broadway: use Jul-Jun "Broadway season" (matches /browse/{yyyy-yyyy}-broadway-season).
+  // Broadway + Off-Broadway: use the Broadway League season (from Memorial Day) (matches /browse/{yyyy-yyyy}-broadway-season).
   // Off-Broadway has no official award eligibility window for v1 — re-use Tony-style season for consistency.
   // West End + Off-West End: use the current Olivier eligibility window.
   if (show.category === 'west-end' || show.category === 'off-west-end') {

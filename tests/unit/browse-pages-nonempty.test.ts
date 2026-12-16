@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
 // Keep this short: a page that is empty for good should be fixed or removed, not
 // listed here.
 const MAY_BE_EMPTY: Record<string, string> = {
+  // Broadway League season May 2020 - May 2021: theaters were shut, nothing opened (BRO-9451).
+  '2020-2021-broadway-season': 'pandemic season, no openings',
   // Lists shows closing within 120 days; between announcements there can be none.
   'broadway-shows-closing-soon': 'depends on closing announcements',
   // Upcoming pages empty out when every announced show has started previews.

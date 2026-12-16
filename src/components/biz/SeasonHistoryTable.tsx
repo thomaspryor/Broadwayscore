@@ -189,7 +189,7 @@ export default function SeasonHistoryTable({ profiles, averageProfiles, currentS
       <details className="px-4 py-3 text-xs text-fg-muted" data-testid="season-history-notes">
         <summary className="cursor-pointer text-brand hover:text-brand-hover">How these are counted</summary>
         <p className="mt-2">
-        New Broadway productions by opening date (July 1 to June 30); 2020-21 had none and 2019-20 stopped in March 2020. Recouped counts commercial
+        New Broadway productions by opening date (Memorial Day to Memorial Day); 2020-21 had none and 2019-20 stopped in March 2020. Recouped counts commercial
         productions with a known outcome (nonprofit runs and tour stops have no investors to repay; closed shows with no confirmed recoupment status, only our own estimate, are left out of the count and noted in the cell). &ldquo;—&rdquo; means we track too few of
         that season&apos;s productions to say{showCapital && '; a disclosed capital sum shows only where at least 80% of budgets are disclosed'}. Recent seasons&apos;
         recoupment counts can still rise.

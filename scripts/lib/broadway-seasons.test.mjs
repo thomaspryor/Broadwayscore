@@ -21,12 +21,14 @@ const {
 // the season boundary into the PRIOR season. That's the exact cross-season
 // mix scripts/newsletter/generate.mjs's seasonStandingFor() was fixed to
 // avoid, just shifted one day earlier onto the boundary date itself.
-test('getSeasonForDate: the exact July 1 boundary starts the NEW season', () => {
-  assert.equal(getSeasonForDate('2026-07-01'), '2026-2027');
+test('getSeasonForDate: Memorial Day (2026-05-25) starts the NEW season (BRO-9451)', () => {
+  assert.equal(getSeasonForDate('2026-05-25'), '2026-2027');
 });
 
-test('getSeasonForDate: June 30 is still the prior season', () => {
-  assert.equal(getSeasonForDate('2026-06-30'), '2025-2026');
+test('getSeasonForDate: the Sunday before Memorial Day is still the prior season', () => {
+  assert.equal(getSeasonForDate('2026-05-24'), '2025-2026');
+  // Call Me Izzy opened 2025-06-12, after Memorial Day 2025-05-26.
+  assert.equal(getSeasonForDate('2025-06-12'), '2025-2026');
 });
 
 test('getSeasonForDate: a late-August opening starts the new season', () => {
@@ -39,19 +41,20 @@ test('getSeasonForDate: the exact January 1 UTC-shift edge is unaffected (no sea
 });
 
 test('getSeasonForDate accepts a Date object unchanged (local-time getters, no string reparse)', () => {
-  assert.equal(getSeasonForDate(new Date(2026, 6, 1)), '2026-2027'); // local July 1
-  assert.equal(getSeasonForDate(new Date(2026, 5, 30)), '2025-2026'); // local June 30
+  assert.equal(getSeasonForDate(new Date(2026, 4, 25)), '2026-2027'); // local Memorial Day
+  assert.equal(getSeasonForDate(new Date(2026, 4, 24)), '2025-2026'); // local day before
 });
 
 test('getSeasonDates round-trips getSeasonForDate for boundary dates', () => {
-  const { start, end } = getSeasonDates(getSeasonForDate('2026-07-01'));
-  assert.ok(start <= new Date('2026-07-01T12:00:00') && end >= new Date('2026-07-01T12:00:00'));
+  const { start, end } = getSeasonDates(getSeasonForDate('2026-05-25'));
+  assert.ok(start <= new Date('2026-05-25T12:00:00') && end >= new Date('2026-05-25T12:00:00'));
+  assert.deepEqual([start.getMonth(), start.getDate(), end.getMonth(), end.getDate()], [4, 25, 4, 30]);
 });
 
 test('isDateInSeason agrees with getSeasonForDate at the boundary', () => {
-  assert.equal(isDateInSeason('2026-07-01', '2026-2027'), true);
-  assert.equal(isDateInSeason('2026-07-01', '2025-2026'), false);
-  assert.equal(isDateInSeason('2026-06-30', '2025-2026'), true);
+  assert.equal(isDateInSeason('2026-05-25', '2026-2027'), true);
+  assert.equal(isDateInSeason('2026-05-25', '2025-2026'), false);
+  assert.equal(isDateInSeason('2026-05-24', '2025-2026'), true);
 });
 
 // Regression guard (2026-08-30, second-opinion review finding on the review
@@ -62,8 +65,8 @@ test('isDateInSeason agrees with getSeasonForDate at the boundary', () => {
 // Date-range-comparison implementation never threw on bad input) — delegating
 // to getSeasonForDate (which throws by design) must not leak that throw.
 test('getSeasonForDate: an ISO-datetime string with a date component is parsed the same as the plain date', () => {
-  assert.equal(getSeasonForDate('2026-07-01T00:00:00.000Z'), '2026-2027');
-  assert.equal(getSeasonForDate('2026-06-30T23:59:59.999Z'), '2025-2026');
+  assert.equal(getSeasonForDate('2026-05-25T00:00:00.000Z'), '2026-2027');
+  assert.equal(getSeasonForDate('2026-05-24T23:59:59.999Z'), '2025-2026');
 });
 
 test('isDateInSeason returns false (never throws) for unparseable input', () => {

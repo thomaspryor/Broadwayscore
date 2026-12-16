@@ -7,6 +7,7 @@
  */
 
 const { isBroadwayCategory } = require('./venue-classification');
+const { seasonStartIso } = require('./broadway-season-start');
 
 /** Earlier staged runs a production can have before Broadway, in the order they usually happen. */
 const PATH_STAGES = ['regional-us', 'off-broadway', 'london', 'international'];
@@ -19,8 +20,8 @@ const CONFIDENCE = ['high', 'medium', 'low'];
 /** An original work's story: about real people or events, or made up (BRO-5871). */
 const ORIGINAL_KINDS = ['true-story', 'invented'];
 
-/** Season 2000-01 onward (seasons start July 1, as in the Season Report). */
-const FIRST_OPENING_DATE = '2000-07-01';
+/** Season 2000-01 onward (seasons start on Memorial Day, as in the Season Report, BRO-9451). */
+const FIRST_OPENING_DATE = seasonStartIso(2000);
 
 /**
  * Broadway productions in scope: opened, in previews or announced (upcoming) from FIRST_OPENING_DATE on.

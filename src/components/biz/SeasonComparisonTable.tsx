@@ -111,7 +111,7 @@ export default function SeasonComparisonTable({ comparison }: { comparison: Seas
             estimates.
           </p>
         )}
-        <p>Seasons run July 1 to June 30 by opening night.</p>
+        <p>Seasons run from Memorial Day to Memorial Day by opening night, as the Broadway League counts them.</p>
       </div>
     </div>
   );

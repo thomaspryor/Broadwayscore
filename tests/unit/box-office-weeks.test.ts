@@ -32,14 +32,15 @@ test('addDays and daysBetween are UTC calendar arithmetic', () => {
   assert.equal(daysBetween('2025-10-05', '2026-10-04'), 364);
 });
 
-test('season boundaries follow the July 1 rule', () => {
-  assert.equal(seasonOfWeek('2025-06-29'), '2024-2025');
-  assert.equal(seasonOfWeek('2025-07-06'), '2025-2026');
-  assert.equal(seasonOfWeek('2026-06-28'), '2025-2026');
-  assert.equal(seasonOfWeek('2026-07-05'), '2026-2027');
-  assert.equal(seasonFirstWeek('2024-2025'), '2024-07-07');
-  assert.equal(seasonFirstWeek('2025-2026'), '2025-07-06');
-  assert.equal(seasonFirstWeek('2026-2027'), '2026-07-05');
+test('season boundaries follow the Broadway League rule: week 1 ends the Sunday after Memorial Day (BRO-9451)', () => {
+  assert.equal(seasonOfWeek('2025-05-25'), '2024-2025'); // week of Mon May 19
+  assert.equal(seasonOfWeek('2025-06-01'), '2025-2026'); // week of Memorial Day (May 26)
+  assert.equal(seasonOfWeek('2026-05-24'), '2025-2026');
+  assert.equal(seasonOfWeek('2026-05-31'), '2026-2027'); // Memorial Day May 25
+  assert.equal(seasonOfWeek('2025-06-29'), '2025-2026'); // a June week is the new season, not the old July 1 one
+  assert.equal(seasonFirstWeek('2024-2025'), '2024-06-02');
+  assert.equal(seasonFirstWeek('2025-2026'), '2025-06-01');
+  assert.equal(seasonFirstWeek('2026-2027'), '2026-05-31');
   assert.equal(priorSeason('2026-2027'), '2025-2026');
   assert.equal(priorSeason('2026-2027', 2), '2024-2025');
 });
@@ -54,13 +55,13 @@ test('seasonOfWeek agrees with /biz getSeason on every week ending of two years'
   }
 });
 
-test('week of season is 1-based and reaches 53 when July 1 is a Sunday', () => {
-  assert.equal(weekOfSeason('2026-07-05'), 1);
-  assert.equal(weekOfSeason('2026-10-04'), 14); // the mock's "Season so far (14 weeks)"
-  assert.equal(weekOfSeason('2026-06-28'), 52);
-  assert.equal(seasonFirstWeek('2018-2019'), '2018-07-01');
-  assert.equal(weekOfSeason('2019-06-30'), 53);
-  assert.equal(weekOfSeason('2019-07-07'), 1);
+test('week of season is 1-based and reaches 53 when the next Memorial Day falls late', () => {
+  assert.equal(weekOfSeason('2026-05-31'), 1);
+  assert.equal(weekOfSeason('2026-10-04'), 19);
+  assert.equal(weekOfSeason('2026-05-24'), 52); // 2025-26: May 26 2025 to May 24 2026
+  assert.equal(seasonFirstWeek('2026-2027'), '2026-05-31');
+  assert.equal(weekOfSeason('2027-05-30'), 53); // Memorial Day 2027 is May 31
+  assert.equal(weekOfSeason('2027-06-06'), 1);
 });
 
 test('yearAgoWeek prefers exactly 364 days, then the nearest within 7', () => {

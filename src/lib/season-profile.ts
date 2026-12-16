@@ -8,6 +8,7 @@
 // fixtures.
 
 import { getSeason, isExcludedFromSeasonStats } from './commercial-metrics';
+import { seasonStartIso } from '../../scripts/lib/broadway-season-start';
 import { formatSeasonMoney } from './formatting';
 import { ownReturnedRangePct } from '../../scripts/lib/commercial-designations';
 import { sourceOpensAsEstimate } from '../../scripts/lib/public-source-text';
@@ -79,7 +80,7 @@ export interface SeasonProfile {
   musicalRevivalKnown: number;
   playRevivals: number;
   playRevivalKnown: number;
-  /** Days from the July 1 season start to each opening, for "opened by this point" comparisons. */
+  /** Days from the Memorial Day season start to each opening, for "opened by this point" comparisons. */
   openingDayOffsets: number[];
   /** Productions with a commercial.json record. */
   tracked: number;
@@ -154,8 +155,14 @@ export const DISRUPTED_SEASONS = new Set(['2019-2020', '2020-2021']);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Memorial Day that opens the season (the Broadway League season, BRO-9451). */
 function seasonStartMs(season: string): number {
-  return Date.UTC(parseInt(season.slice(0, 4), 10), 6, 1);
+  return Date.parse(seasonStartIso(parseInt(season.slice(0, 4), 10)));
+}
+
+/** First day after the season: the next season's Memorial Day. */
+function seasonEndMs(season: string): number {
+  return Date.parse(seasonStartIso(parseInt(season.slice(5), 10)));
 }
 
 function emptyMoney(): MoneyAggregate {
@@ -303,7 +310,7 @@ export function hasKnownOutcome(status: string | null | undefined, c: { recouped
   return typeof c.recouped === 'boolean' || status === 'open' || status === 'previews';
 }
 
-/** One profile per season (July 1 - June 30), newest first. */
+/** One profile per season (Memorial Day to Memorial Day), newest first. */
 export function buildSeasonProfiles(shows: SeasonShowInput[]): SeasonProfile[] {
   const continuations = continuationIds(shows.map((o) => ({
     id: o.id, openingDate: o.openingDate, capitalization: o.commercial?.capitalization, capitalizationSource: o.commercial?.capitalizationSource,
@@ -521,7 +528,7 @@ export function seasonHistoryAverage(profiles: SeasonProfile[], currentSeason: s
   const meanOf = (vals: number[]) => (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
   const tracked = base.filter(hasTrackedCoverage);
   const asOfMs = Date.parse(asOf);
-  const settled = tracked.filter((p) => asOfMs - Date.UTC(parseInt(p.season.slice(5), 10), 6, 1) >= RECOUP_SETTLE_DAYS * DAY_MS);
+  const settled = tracked.filter((p) => asOfMs - seasonEndMs(p.season) >= RECOUP_SETTLE_DAYS * DAY_MS);
   const disclosedSeasons = base.filter(hasFullCapitalCoverage);
   const estimatedSeasons = base.filter(hasEstimatedCapital);
   return {
@@ -727,7 +734,7 @@ export function compareSeason(profiles: SeasonProfile[], season: string, asOf: s
 
   const asOfMs = Date.parse(asOf);
   const start = seasonStartMs(season);
-  const seasonEnd = Date.UTC(parseInt(season.slice(5), 10), 6, 1);
+  const seasonEnd = seasonEndMs(season);
   const inProgress = asOfMs >= start && asOfMs < seasonEnd;
   const asOfDay = inProgress ? Math.floor((asOfMs - start) / DAY_MS) : null;
 
@@ -802,7 +809,7 @@ export function compareSeason(profiles: SeasonProfile[], season: string, asOf: s
   // Recoupment keeps rising while a season's shows run, so the average uses
   // settled seasons only and an unsettled season's rate is labelled "so far".
   // A season under way states its rate so far: recouping mid-season is rare, so it is mostly 0%.
-  const isSettled = (p: SeasonProfile) => asOfMs - Date.UTC(parseInt(p.season.slice(5), 10), 6, 1) >= RECOUP_SETTLE_DAYS * DAY_MS;
+  const isSettled = (p: SeasonProfile) => asOfMs - seasonEndMs(p.season) >= RECOUP_SETTLE_DAYS * DAY_MS;
   const settled = tracked.filter(isSettled);
   const recoupUnsettled = !isSettled(cur) || (!!last && !isSettled(last));
   rows.push({
@@ -939,7 +946,7 @@ export function settledRecoupSeasons(shows: SeasonShowInput[], asOf: string): st
   const asOfMs = Date.parse(asOf);
   return buildSeasonProfiles(shows)
     .filter((p) => hasTrackedCoverage(p) && !DISRUPTED_SEASONS.has(p.season)
-      && asOfMs - Date.UTC(parseInt(p.season.slice(5), 10), 6, 1) >= RECOUP_SETTLE_DAYS * DAY_MS)
+      && asOfMs - seasonEndMs(p.season) >= RECOUP_SETTLE_DAYS * DAY_MS)
     .map((p) => p.season)
     .sort();
 }

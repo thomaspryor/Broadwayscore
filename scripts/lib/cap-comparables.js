@@ -13,6 +13,7 @@
  * (modelCapitalizationEstimate) and result.capitalizationEstimate.
  */
 
+const { seasonStartYearOf } = require('./broadway-season-start');
 const { sourceOpensAsEstimate } = require('./public-source-text');
 const { hasNoInvestorsToRepay } = require('./commercial-designations');
 
@@ -122,9 +123,8 @@ function isDisclosedCapitalization(comm) {
 }
 
 function seasonYearOf(openingDate) {
-  const d = new Date(openingDate);
-  if (!Number.isFinite(d.getTime())) return null;
-  return d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+  // The Broadway League season (starts Memorial Day), as the season pages (BRO-9451).
+  return seasonStartYearOf(openingDate);
 }
 
 /**

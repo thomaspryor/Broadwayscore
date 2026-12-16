@@ -9,6 +9,7 @@
  */
 
 const path = require('path');
+const { seasonOf, seasonStartIso } = require('./lib/broadway-season-start');
 const dataDir = path.join(__dirname, '..', 'data');
 
 // Load data
@@ -39,16 +40,8 @@ const outletRegistry = outletRegistryData.outlets || outletRegistryData;
 // Season logic (matches data-commercial.ts getSeason())
 // ============================================
 function getSeason(dateString) {
-  if (!dateString) return null;
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = date.getMonth(); // 0-indexed
-  if (month >= 6) { // July onwards
-    return `${year}-${year + 1}`;
-  } else {
-    return `${year - 1}-${year}`;
-  }
+  // The Broadway League season, starting Memorial Day (BRO-9451).
+  return seasonOf(dateString);
 }
 
 // ============================================
@@ -238,8 +231,10 @@ function computeHotTicketGold() {
     // Check if this season has data
     const seasonStart = season.split('-')[0];
     const seasonEnd = season.split('-')[1];
-    const seasonStartDate = `${seasonStart}-07-01`;
-    const seasonEndDate = `${seasonEnd}-06-30`;
+    // Broadway League season week endings, as compute-gold-lists.js (BRO-9451).
+    const plusDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+    const seasonStartDate = plusDays(seasonStartIso(Number(seasonStart)), 6);
+    const seasonEndDate = plusDays(seasonStartIso(Number(seasonEnd)), -1);
 
     const seasonWeeks = weekDates.filter(d => d >= seasonStartDate && d <= seasonEndDate);
 

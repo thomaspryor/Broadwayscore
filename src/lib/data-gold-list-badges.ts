@@ -4,6 +4,7 @@
 
 import type { GoldListMembership } from './data-types';
 import computedData from '../../data/gold-lists-computed.json';
+import { seasonOf } from '../../scripts/lib/broadway-season-start';
 
 export interface ComputedGoldListEntry {
   showId: string; title: string; slug: string; rank: number;
@@ -53,11 +54,12 @@ export function getSeasonsForList(listType: string): string[] {
   return Object.keys(listData).filter(s => s !== 'all-time').sort().reverse();
 }
 
-/** Check if current season */
-export function isCurrentSeason(season: string): boolean {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const currentSeason = month >= 6 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
-  return season === currentSeason;
+/** Check if current season. London lists keep the July 1 split; New York follows the Broadway League season (BRO-9451). */
+export function isCurrentSeason(season: string, listType?: string): boolean {
+  if (listType && listType.includes('west-end')) {
+    const now = new Date();
+    const year = now.getFullYear();
+    return season === (now.getMonth() >= 6 ? `${year}-${year + 1}` : `${year - 1}-${year}`);
+  }
+  return season === seasonOf(new Date());
 }

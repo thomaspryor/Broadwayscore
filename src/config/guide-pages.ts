@@ -9,6 +9,7 @@ import { getVisibleTicketLinks } from '@/lib/ticket-utils';
 // "Best …" guides rank by CriticScore: include only shows that display one (BRO-4312).
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getShowYear } from '@/lib/date-utils';
+import { currentSeasonStartIso } from '../../scripts/lib/broadway-season-start';
 
 export interface GuidePageConfig {
   slug: string;
@@ -126,12 +127,8 @@ export const GUIDE_PAGES: Record<string, GuidePageConfig> = {
     introFallback: 'The {season} Broadway season has brought {count} new productions to the Great White Way. These are the highest-rated new shows, from world premieres to acclaimed transfers.',
     filter: (show) => {
       if (show.status !== 'open') return false;
-      const openDate = new Date(show.openingDate);
-      const now = new Date();
-      // Season starts September 1
-      const seasonStartYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-      const seasonStart = new Date(`${seasonStartYear}-09-01`);
-      return openDate >= seasonStart;
+      // This Broadway League season: opened on or after this season's Memorial Day (BRO-9451).
+      return !!show.openingDate && show.openingDate.slice(0, 10) >= currentSeasonStartIso();
     },
     sort: 'score',
     relatedGuides: ['best-broadway-shows', 'broadway-shows-closing-soon', 'cheap-broadway-tickets'],
