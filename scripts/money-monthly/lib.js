@@ -567,7 +567,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     if ((show.status === 'open' || show.status === 'previews') && e.recouped !== true && !isFinalDesignation(e.designation)) {
       const site = siteView(profitOf, show);
       const pct = midOf(e.modelRecoupmentPct);
-      running.push({ slug, title: show.title, pct: pct == null ? null : Math.round(pct), cap: capOf(e), site, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+      running.push({ slug, title: show.title, closes: upcomingClose(show, w.end), pct: pct == null ? null : Math.round(pct), cap: capOf(e), site, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
   }
   // Highest share paid back first (the site's bar), then reported figures, then shows with no estimate yet.
@@ -578,9 +578,10 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const prevScoreboard = scoreboard && prevBoard.total >= 3 ? prevBoard : null;
   const sameScoreboard = prevScoreboard && sameBoard.total >= 1 ? sameBoard : null;
   // At Risk and Closing Watch, as /biz lists them (getShowsAtRisk / getClosingWatch, passed in by generate.mjs).
-  const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
+  const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, closes: upcomingClose(show, w.end), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
   const atRisk = watch && Array.isArray(watch.atRisk) ? watch.atRisk.map(watchRow).filter(Boolean) : [];
   const closingWatch = watch && Array.isArray(watch.closing) ? watch.closing.map(watchRow).filter(Boolean) : [];
+  const closingUnrecouped = watch && Array.isArray(watch.closingUnrecouped) ? watch.closingUnrecouped.map(watchRow).filter(Boolean) : [];
   const latest = latestWeek(grossesWeeks, w);
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, lastWeek: box.lastWeek } : null;
   const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; }) : null;
@@ -594,10 +595,10 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     moves,
   };
   // Owner (Dec 15): every show row says what is next for it (a tour, a West End or Off-Broadway move).
-  const rowsWithShows = [recoupments, closings, estimates, figures, atRisk || [], closingWatch || []];
+  const rowsWithShows = [recoupments, closings, estimates, figures, atRisk, closingWatch, closingUnrecouped];
   for (const list of rowsWithShows) for (const row of list) if (row && row.slug) row.next = nextLivesOf(bySlug.get(row.slug), shows, w.end, { announced: announcedTours });
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
-  return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
+  return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
 // Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
@@ -628,4 +629,18 @@ function buildSubject(issue) {
 }
 const SUBJECT_MAX = 90;
 
-module.exports = { nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+// Owner (Dec 15): a running show's announced closing date, when it is still ahead (YYYY-MM-DD), else null.
+function upcomingClose(show, asOf) {
+  const d = show && typeof show.closingDate === 'string' ? show.closingDate.slice(0, 10) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= asOf ? d : null;
+}
+
+// The /biz sections, as the page lists them (src/app/biz/page.tsx): Closing Watch, Closing Before
+// Recouping and At Risk come from one assignment (getHealthSectionLabels), so a struggling show that
+// announced its closing is never listed At Risk (owner Dec 15: Stranger Things, Galileo).
+function watchFromSections({ struggling, closingWatch, sectionOf }) {
+  const pick = (label) => struggling.filter((s) => sectionOf.get(s.slug) === label);
+  return { atRisk: pick('At Risk'), closingUnrecouped: pick('Closing Before Recouping'), closing: closingWatch.filter((s) => sectionOf.get(s.slug) === 'Closing Watch') };
+}
+
+module.exports = { upcomingClose, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

@@ -137,7 +137,7 @@ test('subject counts every item, and every one is listed (owner, Dec 15: all of 
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) });
   assert.equal(issue.sections.recoupments.length, 7);
   assert.match(L.buildSubject(issue), /7 recoupments/);
-  assert.match(renderHtml(issue), /Recouped: 7 shows/);
+  assert.match(renderHtml(issue), />Recouped<\/a>.*>7 shows</s);
 });
 
 test('with a baseline, a brand-new production whose source is dated in the window counts as new', () => {
@@ -692,4 +692,52 @@ test('Dec 15 rework: last season beside this one, At Risk and Closing Watch rows
   assert.match(html, /Averaging \$700K a week</);
   assert.doesNotMatch(html, /null|NaN|undefined/);
   assert.doesNotMatch(html, /\(was /);
+});
+
+test('owner Dec 15: an announced closing moves a struggling show out of At Risk (Stranger Things, Galileo), rows show the date', () => {
+  // The same split as /biz: getHealthSectionLabels decides, the email only reads it.
+  const struggling = [{ slug: 'st', avgWeeklyGross: 900000, breakEven: 1300000 }, { slug: 'risk', avgWeeklyGross: 500000, breakEven: 700000 }];
+  const sectionOf = new Map([['st', 'Closing Before Recouping'], ['risk', 'At Risk'], ['cw', 'Closing Watch']]);
+  const watch = L.watchFromSections({ struggling, closingWatch: [{ slug: 'cw', avgWeeklyGross: 700000, breakEven: 750000 }], sectionOf });
+  assert.deepEqual([watch.atRisk.map((x) => x.slug), watch.closingUnrecouped.map((x) => x.slug), watch.closing.map((x) => x.slug)], [['risk'], ['st'], ['cw']]);
+  const shows = [show({ slug: 'st', title: 'Stranger Things', openingDate: '2025-04-22', closingDate: '2027-01-03' }), show({ slug: 'risk', title: 'Risky', openingDate: '2026-03-01' }), show({ slug: 'cw', title: 'Watched', openingDate: '2025-10-01' }), show({ slug: 'gone', title: 'Old', openingDate: '2025-10-01', closingDate: '2026-11-30' })];
+  const commercial = { st: { designation: 'TBD' }, risk: { designation: 'TBD' }, cw: { designation: 'TBD' }, gone: { designation: 'TBD' } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch });
+  const html = renderHtml(issue);
+  const sectionText = (title) => html.split(`>${title}</a></h2>`)[1].split('<h2')[0];
+  assert.match(sectionText('Closing before recouping'), /Stranger Things/);
+  assert.doesNotMatch(sectionText('At Risk'), /Stranger Things/);
+  assert.match(html, /Closes Jan 3, 2027/);
+  assert.equal(L.upcomingClose(shows[3], '2026-12-15'), null, 'a past closing date is not "Closes"');
+});
+
+test('owner Dec 15: wordmark top and bottom, bold "not recouped", break-even explained once', () => {
+  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' })];
+  const issue = L.buildIssue({ commercial: { r: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
+    watch: { atRisk: [], closingUnrecouped: [], closing: [{ slug: 'r', avgWeeklyGross: 700000, breakEven: 800000 }] } });
+  const html = renderHtml(issue);
+  assert.equal((html.match(/>Broadway<\/span><span[^>]*>Scorecard<\/span>/g) || []).length, 2);
+  assert.match(html, /<b[^>]*>not recouped<\/b>/);
+  assert.equal((html.match(/Break-even<\/span>:/g) || []).length, 1);
+  assert.doesNotMatch(html, /Break-even is what a show must gross/);
+});
+
+test('owner notes Dec 15, kept as checks: links everywhere, centered buttons, newsletter headings, big title', () => {
+  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' }), show({ slug: 'rec', title: 'Paid', openingDate: '2026-01-01' })];
+  const commercial = { r: { designation: 'TBD' }, rec: { designation: 'TBD', recouped: true, recoupedDate: '2026-11', firstAdded: '2026-11-20T00:00:00Z' } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
+    watch: { atRisk: [{ slug: 'r', avgWeeklyGross: 500000, breakEven: 700000 }], closingUnrecouped: [], closing: [] } });
+  const html = renderHtml(issue);
+  const headings = html.match(/<h2[^>]*>.*?<\/h2>/g) || [];
+  assert.ok(headings.length >= 3, 'sections render');
+  for (const h of headings) assert.match(h, /<a href="https:\/\/broadwayscorecard\.com\//, `heading links to the page: ${h}`);
+  // Every section card ends with the newsletter's "See ... →" link.
+  assert.equal((html.match(/See the (Profitability|Box Office) Scorecard &rarr;/g) || []).length, headings.length);
+  // Both buttons sit in a centered cell.
+  const buttons = html.split('>Open the Profitability Scorecard</a>').length - 1;
+  assert.equal(buttons, 2);
+  assert.equal((html.match(/<td align="center"[^>]*><a href="https:\/\/broadwayscorecard\.com\/biz[^"]*" style="display:inline-block/g) || []).length, 2);
+  // The title is big, gold and a link; no old gold uppercase section labels.
+  assert.match(html, /<a href="https:\/\/broadwayscorecard\.com\/biz[^"]*" style="text-decoration:none;font-size:26px;font-weight:800[^"]*">Profitability Scorecard<\/a>/);
+  assert.doesNotMatch(html, /text-transform:uppercase;color:#d4a574;padding-bottom:8px/);
 });

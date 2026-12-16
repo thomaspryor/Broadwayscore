@@ -271,7 +271,30 @@ function sitePill(label, { color = TOKENS.textMuted, bg = TOKENS.surfaceOverlay,
   return `<span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:9999px;font-size:10px;line-height:1;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${color};background:${bg};${borderStyle}">${esc(label)}</span>`;
 }
 
+// The newsletter's header/section pieces (scripts/newsletter/generate.mjs, the Sunday email), so other
+// reader emails look the same (owner, Dec 15: "does this design match our other emails?").
+// Two-tone wordmark: white "Broadway", gold "Scorecard", small grey (TM). Live text, so it shows with images blocked.
+function wordmark({ size = 22, href = null } = {}) {
+  const mark = `<span style="font-size:${size}px;font-weight:700;color:#ffffff;letter-spacing:-0.02em">Broadway</span><span style="font-size:${size}px;font-weight:700;color:${TOKENS.brand};letter-spacing:-0.02em">Scorecard</span><span style="font-size:${Math.round(size * 0.4)}px;color:#6b7280;font-weight:400;vertical-align:super;margin-left:1px">&trade;</span>`;
+  return href ? `<a href="${esc(href)}" style="text-decoration:none;color:inherit;display:inline-block">${mark}</a>` : mark;
+}
+// Section heading: white 16px title (a link when href is given), optional grey note on the right.
+function sectionHeading(title, { href = null, note = null } = {}) {
+  const t = href ? `<a href="${esc(href)}" style="color:#ffffff;text-decoration:none">${esc(title)}</a>` : esc(title);
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td${title.length <= 22 ? ' style="white-space:nowrap;padding-right:10px"' : ''}><h2 style="margin:0;font-size:16px;font-weight:600;color:#ffffff;letter-spacing:-.01em">${t}</h2></td>${note ? `<td align="right"><span style="font-size:13px;color:#9ca3af;font-weight:400">${esc(note)}</span></td>` : ''}</tr></table>`;
+}
+// The rounded card a section's rows sit in, with the newsletter's "See all →" link at the bottom.
+function sectionCard(innerHtml, { seeAll = null } = {}) {
+  const link = seeAll ? `<tr><td style="padding:8px 16px 10px;border-top:1px solid rgba(255,255,255,0.05)"><a href="${esc(seeAll.href)}" style="font-size:12px;color:${TOKENS.brand};text-decoration:none;font-weight:600">${esc(seeAll.label)} &rarr;</a></td></tr>` : '';
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${TOKENS.surfaceRaised}" style="background:${TOKENS.surfaceRaised};border-radius:16px;border:1px solid rgba(255,255,255,.05)"><tr><td style="padding:4px 16px">${innerHtml}</td></tr>${link}</table>`;
+}
+const sectionWrap = (headingHtml, bodyHtml) => `<tr><td style="padding:24px 4px 12px">${headingHtml}</td></tr><tr><td style="padding:0 4px 4px">${bodyHtml}</td></tr>`;
+
 module.exports = {
+  wordmark,
+  sectionHeading,
+  sectionCard,
+  sectionWrap,
   TOKENS,
   emailPosterUrl,
   esc,
