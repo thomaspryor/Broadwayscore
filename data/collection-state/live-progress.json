@@ -1,37 +1,31 @@
 {
-  "updatedAt": "2026-12-16T09:41:52.302Z",
-  "processed": 16,
-  "failed": 1,
-  "successRate": "94.1%",
+  "updatedAt": "2026-12-16T09:59:43.648Z",
+  "processed": 1,
+  "failed": 2,
+  "successRate": "33.3%",
   "tierBreakdown": {
-    "playwright": 9,
+    "playwright": 0,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 3
+    "archiveToday": 0,
+    "archive": 1
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-16T09:36:27.734Z",
+      "t": "2026-12-16T09:59:28.571Z",
       "event": "bb-session",
-      "session": "9483b1e4",
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
+      "session": "1440143d",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656976"
     },
     {
-      "t": "2026-12-16T09:36:28.398Z",
+      "t": "2026-12-16T09:59:28.861Z",
       "event": "bb-cookie-inject",
       "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-16T09:37:43.787Z",
-      "event": "bb-session",
-      "session": "840918b9",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
