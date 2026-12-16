@@ -104,6 +104,12 @@ function internalWordingIn(text) {
  *   showRecord: the shows.json entry whose slug is showId (venue checks are
  *   skipped without it); allRecords: the whole commercial.json `shows` map.
  */
+// An estimatedRecoupmentSource that cites no one: empty, or our own inference.
+const SELF_INFERRED_SOURCE = /^\s*(?:inferred|estimated|estimate|low end|computed|calculated|our (?:own )?(?:estimate|model)|(?:gpt |chatgpt |ai )?deep research\s*:)/i;
+function uncitedEstimateSource(src) {
+  return !src || !String(src).trim() || SELF_INFERRED_SOURCE.test(String(src));
+}
+
 function commercialRecordErrors(showId, show, ctx = {}) {
   const out = [];
   const validProductionTypes = VALID_PRODUCTION_TYPES;
@@ -128,6 +134,12 @@ function commercialRecordErrors(showId, show, ctx = {}) {
       } else if (low < 0 || high > 100 || low > high) {
         out.push(`commercial.json: "${showId}" estimatedRecoupmentPct must satisfy 0 <= low <= high <= 100, got [${low}, ${high}]`);
       }
+    }
+    // BRO-9171 (Dec 16): an outside estimate needs an outside source. Our own inference ("Inferred:",
+    // "Estimated:", "Deep Research:") or none at all sized closing labels as if an outlet had said it
+    // (Stranger Things read 70-85% from a guess; seven cousins). Recouped records are exempt.
+    if (show.recouped !== true && uncitedEstimateSource(show.estimatedRecoupmentSource)) {
+      out.push(`commercial.json: "${showId}" estimatedRecoupmentPct needs estimatedRecoupmentSource naming an outlet or analyst (got ${show.estimatedRecoupmentSource ? `"${String(show.estimatedRecoupmentSource).slice(0, 40)}"` : 'none'}); our own inference belongs in the model, not this field`);
     }
   }
 
@@ -749,4 +761,5 @@ function sanitizeForPublicRecord(entry, show, { ownerApproved = false, now = Dat
   return { entry: out, changed, holdReason };
 }
 
-module.exports = { commercialRecordErrors, commercialRecordWarnings, touchedRecordProblems, commercialFileErrors, commercialFileWarnings, sanitizeForPublicRecord, stripInternalWording, internalWordingIn, VALID_COST_METHODOLOGIES, VALID_PRODUCTION_TYPES, INTERNAL_TEXT_RE, PUBLIC_TEXT_FIELDS, CITATION_FIELDS };
+module.exports = {
+  uncitedEstimateSource, commercialRecordErrors, commercialRecordWarnings, touchedRecordProblems, commercialFileErrors, commercialFileWarnings, sanitizeForPublicRecord, stripInternalWording, internalWordingIn, VALID_COST_METHODOLOGIES, VALID_PRODUCTION_TYPES, INTERNAL_TEXT_RE, PUBLIC_TEXT_FIELDS, CITATION_FIELDS };
