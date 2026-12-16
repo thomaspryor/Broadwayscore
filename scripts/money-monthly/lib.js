@@ -5,6 +5,7 @@
 const { isLossDesignation, isRecoupedDesignation, hasNoInvestorsToRepay, ownReturnedEstimatePct, modelMiddleReturnedPct, lossDesignationFor } = require('../lib/commercial-designations');
 const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
 const { rangeOf } = require('../lib/cost-range');
+const { foldDiacritics } = require('../lib/title-match');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
 
 // A firstAdded day with more than this many entries is a bulk backfill, not news.
@@ -455,6 +456,10 @@ function latestWeek(weeks, w) {
   return { now, weekBefore: weekStats(weeks, weekBefore), yearBefore: weekStats(weeks, yearKey) };
 }
 
+// Late arrivals the projection allows for: none once a show announced now could no longer open
+// before the season ends (spring openings are announced about three months ahead or more).
+const lateArrivals = (asOf, seasonEnd) => { const days = (Date.parse(seasonEnd) - Date.parse(asOf)) / 864e5; return days > 150 ? 2 : days > 90 ? 1 : 0; };
+
 function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [], capitalOf = null, squareOf = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
@@ -572,12 +577,14 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // Owner (Dec 16): capital raised and paid back so far per season, with an estimate standing in for every
   // show that disclosed no capitalization, so a season with many undisclosed figures is not understated.
   // capitalOf(show, record) is the site's own per-show figure (season-profile.ts, passed in by generate.mjs).
-  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0 } });
+  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0 }, capCaps: [] });
   const addCapital = (b, show, e, withReturned) => {
     if (!capitalOf) return;
     const c = capitalOf(show, e);
     if (!c) { b.capital.missing++; return; }
+    if (c.excluded) return;
     b.capital.raised += c.cap;
+    b.capCaps.push(c.cap);
     if (c.estimated) b.capital.estimated++;
     if (withReturned && c.share) { b.capital.returned += c.cap * c.share.mid; b.capital.returnedShows++; }
   };
@@ -588,6 +595,15 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // The same calendar day a year earlier; Feb 29 becomes Feb 28.
   const sameDay = `${Number(w.end.slice(0, 4)) - 1}${w.end.slice(4) === '-02-29' ? '-02-28' : w.end.slice(4)}`;
   const sameBoard = { ...newBoard(prevSeason.label, false), asOf: sameDay };
+  // Owner (Dec 16): projected whole-season totals. Shows already scheduled to open before the season
+  // ends (an opening date, or previews starting two weeks before the end), plus a few late arrivals.
+  const seasonEnd = dayBefore(memorialDay(Number(season.start.slice(0, 4)) + 1));
+  const sched = newBoard(season.label, false);
+  const openedTitles = new Set();
+  const schedCandidates = [];
+  // One production listed twice (EVITA and Evita, Dec 2026) counts once.
+  const titleOf = (show) => foldDiacritics(String(show.title || '').toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim();
+  const previewCut = new Date(Date.parse(`${seasonEnd}T00:00:00Z`) - 14 * 864e5).toISOString().slice(0, 10);
   const running = [];
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
@@ -605,6 +621,12 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       else if (show.status === 'open' || show.status === 'previews') b.running++;
       else if (show.status === 'closed') b.closedPending++;
     }
+    // Previews with no opening date yet count as scheduled when previews start two weeks or more before
+    // the season ends (including shows already in previews).
+    const opensLater = show.status !== 'closed' && (show.openingDate ? show.openingDate > w.end && show.openingDate <= seasonEnd
+      : !!show.previewsStartDate && show.previewsStartDate >= season.start && show.previewsStartDate <= previewCut);
+    if (b === board) openedTitles.add(titleOf(show));
+    if (opensLater) schedCandidates.push({ show, e });
     if (show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= sameDay) {
       sameBoard.total++;
       // Paid back as of a past date is not known (estimates are today's), so this column shows capital only.
@@ -625,6 +647,17 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       running.push({ slug, title: show.title, closes: upcomingClose(show, w.end), pct: pct == null ? null : Math.round(pct), cap: capOf(e), site, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
   }
+  // A twin of a show already opened is skipped; of two scheduled twins, the one with a dated opening wins.
+  const schedTitles = new Set(openedTitles);
+  schedCandidates.sort((a, b) => (a.show.openingDate ? 0 : 1) - (b.show.openingDate ? 0 : 1));
+  for (const { show, e } of schedCandidates) {
+    const key = titleOf(show);
+    if (schedTitles.has(key)) continue;
+    schedTitles.add(key);
+    sched.total++;
+    // A show with previews but no opening date yet is sized from its previews date (the estimator reads the season from it).
+    addCapital(sched, show.openingDate ? show : { ...show, openingDate: show.previewsStartDate }, e, false);
+  }
   // Highest share paid back first (the site's bar), then reported figures, then shows with no estimate yet.
   const rank = (x) => (x.site && x.site.reported ? 1 : x.site && x.site.range ? 0 : 2);
   running.sort((a, b) => rank(a) - rank(b) || ((b.site && b.site.bar) || 0) - ((a.site && a.site.bar) || 0) || a.title.localeCompare(b.title));
@@ -632,6 +665,18 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const scoreboard = board.total >= 3 ? board : null;
   const prevScoreboard = scoreboard && prevBoard.total >= 3 ? prevBoard : null;
   const sameScoreboard = prevScoreboard && sameBoard.total >= 1 ? sameBoard : null;
+  // Late arrivals: shows announced after mid-December that still opened that season. A Dec 16 search
+  // of trade announcements found 2 of 13 such openings in 2025-26 and 1 of 16 in 2024-25, so the high
+  // end allows up to two more (lateArrivals), each at this season's median capital so far.
+  let projection = null;
+  if (scoreboard && prevScoreboard && sched.capital.missing === 0 && board.capital.missing === 0 && board.capital.raised > 0) {
+    const caps = board.capCaps.slice().sort((a, b) => a - b);
+    const typical = caps.length ? caps[Math.floor(caps.length / 2)] : 0;
+    const shows = board.total + sched.total;
+    const capital = board.capital.raised + sched.capital.raised;
+    const late = lateArrivals(w.end, seasonEnd);
+    projection = { shows: [shows, shows + late], capital: [capital, capital + late * typical], scheduled: sched.total, estimatedScheduled: sched.capital.estimated };
+  }
   // At Risk and Closing Watch, as /biz lists them (getShowsAtRisk / getClosingWatch, passed in by generate.mjs).
   const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, closes: upcomingClose(show, w.end), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
   const atRisk = watch && Array.isArray(watch.atRisk) ? watch.atRisk.map(watchRow).filter(Boolean) : [];
@@ -664,7 +709,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     row.square = squareOf ? squareOf(row.slug) : null;
   }
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
-  return { window: w, sections, totals, boxOffice: box, yoy, why, seasonBox, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
+  return { window: w, sections, totals, boxOffice: box, yoy, why, seasonBox, latest, scoreboard, prevScoreboard, sameScoreboard, projection, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
 // Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
@@ -716,4 +761,19 @@ function watchFromSections({ struggling, closingWatch, sectionOf }) {
   return { atRisk: pick('At Risk'), closingUnrecouped: pick('Closing Before Recouping'), closing: closingWatch.filter((s) => sectionOf.get(s.slug) === 'Closing Watch') };
 }
 
-module.exports = { expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+// Season capital per show (owner Dec 16): a disclosed capitalization, else our own estimate, else
+// the comparables estimate. A special (a limited holiday or magic run) counts only with a disclosed
+// figure: the Dec 16 Gemini and GPT audits both judged a play-sized guess wrong for them.
+function makeCapitalOf(sp, estimator) {
+  return (show, c) => {
+    const disclosed = sp.isOwnEstimate(c) ? null : c.capitalization;
+    let cap = disclosed > 0 ? disclosed : c.capitalization > 0 ? c.capitalization : null;
+    if (!cap && show.type === 'special') return { cap: 0, estimated: false, share: null, excluded: true };
+    if (!cap && !c.nonprofitOrg) { const est = estimator(show, c) || (show.type !== 'musical' ? estimator({ ...show, type: 'play' }, c) : null); cap = est ? est.value : null; }
+    if (!cap) return null;
+    const share = c.recouped === true || ['closed', 'open', 'previews'].includes(show.status) ? sp.returnedCapitalShare(c, show.status) : null;
+    return { cap, estimated: !(disclosed > 0), share };
+  };
+}
+
+module.exports = { makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

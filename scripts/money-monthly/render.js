@@ -94,7 +94,7 @@ const tilesOf = (x, extra = null) => [oneLine([x.site && x.site.cap ? `Capitaliz
 // Stat tiles, like the site's tile row.
 // Owner (Dec 15): the label sits above the number. Optional third item: a line under the number
 // saying what it is compared with.
-const tile = ([v, l, sub]) => `<td valign="top" width="50%" style="padding:4px"><div style="background:${T.surfaceOverlay};border-radius:10px;padding:12px 10px;text-align:center"><div style="color:${T.textMuted};font-size:12px;line-height:1.3;margin-bottom:4px">${esc(l)}</div><div style="color:${T.text};font-size:22px;font-weight:700">${v}</div>${sub ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.4;margin-top:4px">${sub}</div>` : ''}</div></td>`;
+const tile = ([v, l, sub]) => `<td valign="top" width="50%" style="padding:4px"><div style="background:${T.surfaceOverlay};border-radius:10px;padding:12px 10px;text-align:center"><div style="color:${T.textMuted};font-size:12px;line-height:1.3;margin-bottom:4px">${esc(l)}</div><div style="color:${T.text};font-size:22px;font-weight:700;white-space:nowrap">${v}</div>${sub ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.4;margin-top:4px">${sub}</div>` : ''}</div></td>`;
 // Two to a row, so each tile has room for its comparison line on a phone.
 const tiles = (items) => {
   const rows = [];
@@ -118,14 +118,28 @@ function capitalRows(b, same, prev) {
   return row('Capital raised', (x) => m(x.capital.raised)) + row('Paid back so far', (x, k) => (k === 'same' ? na : m(x.capital.returned)));
 }
 
-function scoreboardSection(b, prev, same) {
+// Owner (Dec 16): projected whole-season totals beside last season's final ones.
+function projectionTiles(pr, b, prev) {
+  if (!pr || !prev) return '';
+  const m = (n) => `~${usd(Math.round(n / 1e6) * 1e6)}`;
+  // A projection to the nearest $5M (a whole-million guess reads as more exact than it is).
+  const m5 = ([lo, hi]) => { const a = Math.round(lo / 5e6) * 5; const b = Math.round(hi / 5e6) * 5; return a === b ? `~$${a}M` : `~$${a}–${b}M`; };
+  const n = ([lo, hi]) => (lo === hi ? String(lo) : `${lo}–${hi}`);
+  const prevCap = prev.capital && prev.capital.missing === 0 && prev.capital.raised > 0 ? m(prev.capital.raised) : null;
+  return `<div style="height:10px"></div>` + tiles([
+    [esc(n(pr.shows)), `${b.season} shows, projected`, `${esc(prev.season)}: ${prev.total}`],
+    [esc(m5(pr.capital)), `${b.season} capital, projected`, prevCap ? `${esc(prev.season)}: ${esc(prevCap)}` : null],
+  ]);
+}
+
+function scoreboardSection(b, prev, same, pr = null) {
   const a = seasonTiles(b); const p = prev ? seasonTiles(prev) : null; const q = same ? seasonTiles(same) : null;
   const sameLabel = same ? `${esc(same.season)}<br>by ${esc(shortDay(same.asOf).replace(/, \d{4}$/, ''))}` : '';
   const head = `<tr>${cell('', { left: true })}${cell(`${esc(b.season)}<br>so far`, { muted: true, small: true })}${q ? cell(sameLabel, { muted: true, small: true }) : ''}${p ? cell(`${esc(prev.season)}<br>whole season`, { muted: true, small: true }) : ''}</tr>`;
   const body = a.map(([v, l], i) => `<tr>${cell(esc(l), { left: true, muted: true })}${cell(v, { bold: true })}${q ? cell(q[i][0], { bold: true }) : ''}${p ? cell(p[i][0], { bold: true, muted: true }) : ''}</tr>`).join('')
     + capitalRows(b, same, prev);
   const rows = [];
-  return section(prev ? 'This season vs last season' : 'This season so far', `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
+  return section(prev ? 'This season vs last season' : 'This season so far', `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join('') + projectionTiles(pr, b, prev));
 }
 
 // BRO-9171 (owner, Dec 14): explain the move, not just the total. Gross = tickets x average price,
@@ -192,21 +206,23 @@ function boxOfficeSection(y, w, lw) {
   const rnd = (v) => (isSeason && Math.min(g.now, g.then) >= 1e8 ? Math.round(v / 1e6) * 1e6 : v);
   const change = rnd(g.now) - rnd(g.then);
   let explained = 0;
+  // Owner (Dec 16): "This section is very confusing". Plain row names; the counts and names go underneath.
+  const then_ = isSeason ? 'at this point last season' : 'a year ago';
   if (y.stayed.count && y.stayed.then) {
     const d = rnd(y.stayed.now) - rnd(y.stayed.then); explained += d;
-    rows.push(tr(`The ${y.stayed.count} shows running in both ${isSeason ? 'seasons' : 'years'} took in ${Math.abs(y.stayed.pct).toFixed(1)}% ${y.stayed.pct >= 0 ? 'more' : 'less'}`, signedUsd(d),
-      [`${mUsd(rnd(y.stayed.now))} this ${isSeason ? 'season' : 'year'} against ${mUsd(rnd(y.stayed.then))}.`, y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}.` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}.` : ''].filter(Boolean).join(' ')));
+    rows.push(tr(`Shows running in both ${isSeason ? 'seasons' : 'years'}`, signedUsd(d),
+      [`${shows_(y.stayed.count)}: ${mUsd(rnd(y.stayed.now))} now, ${mUsd(rnd(y.stayed.then))} ${then_}.`, y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}.` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}.` : ''].filter(Boolean).join(' ')));
   }
-  if (y.arrivals.count) { explained += rnd(y.arrivals.gross); rows.push(tr(`${shows_(y.arrivals.count)} that opened since then added`, signedUsd(rnd(y.arrivals.gross)), y.arrivals.top.length ? `Biggest: ${titles(y.arrivals.top.slice(0, 3))}.` : '')); }
-  if (y.departures.count) { explained -= rnd(y.departures.gross); rows.push(tr(`${shows_(y.departures.count)} that have since closed`, signedUsd(-rnd(y.departures.gross)), y.departures.top.length ? `Biggest: ${titles(y.departures.top.slice(0, 3))}.` : '')); }
+  if (y.arrivals.count) { explained += rnd(y.arrivals.gross); rows.push(tr('New shows', signedUsd(rnd(y.arrivals.gross)), `${shows_(y.arrivals.count)} not running ${then_}.${y.arrivals.top.length ? ` Biggest: ${titles(y.arrivals.top.slice(0, 3))}.` : ''}`)); }
+  if (y.departures.count) { explained -= rnd(y.departures.gross); rows.push(tr('Shows that closed', signedUsd(-rnd(y.departures.gross)), `${shows_(y.departures.count)} running ${then_}, closed since.${y.departures.top.length ? ` Biggest: ${titles(y.departures.top.slice(0, 3))}.` : ''}`)); }
   // Whatever the rows above leave out, so the rows always add up to the total.
   let rest = change - explained;
   // Whole-million rounding alone can leave $1M over; that is no real "other change": the total is then the sum of the rows.
   let total = change;
   if (!y.apart && Math.abs(rest) <= 1e6 && rnd(1.5e6) !== 1.5e6) { total = explained; rest = 0; }
-  if (Math.round(rest) !== 0) rows.push(tr(y.apart ? `${shows_(y.apart)} that played only some of these weeks` : 'Other changes', signedUsd(rest), ''));
-  rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total change</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(total)}</td></tr>`);
-  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">Where the change came from</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
+  if (Math.round(rest) !== 0) rows.push(y.apart ? tr('Shows with a partial run', signedUsd(rest), `${shows_(y.apart)} that played only some of these weeks, in one ${isSeason ? 'season' : 'year'} or both.`) : tr('Other changes', signedUsd(rest), ''));
+  rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(total)}</td></tr>`);
+  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`}</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   return section('Box office', parts.join(''), `${SITE}/box-office`);
 }
 
@@ -282,7 +298,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   if (s.recoupments.length) {
     parts.push(section('Recouped', s.recoupments.map((r) => showRow(r, [...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open, `${esc(monthShort(r.date))}${r.opened ? `<br>${monthsShort(r.opened, r.date)}` : ''}`))).join(''), BIZ));
   }
-  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard));
+  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard, issue.projection));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
   if (s.figures.length) parts.push(section('New filings and reported figures', s.figures.map(figureRow).join('')));
   if (issue.closingWatch && issue.closingWatch.length) {

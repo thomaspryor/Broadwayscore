@@ -67,6 +67,7 @@ const MANUAL = [
   'An independent reviewer looked at the screenshots before Tom.',
   'Show Tom images, never descriptions of visuals, with a decision card in the same turn.',
   'One fresh [DRAFT] per round, sent only through send-preview.mjs (never a broadcast).',
+  'Tom sends this email to readers himself, by hand. A session never sends it, never offers to, and never asks him to approve a send (Dec 16).',
   'Weekly costs from private sources show only as ranges (enforced by bro-9171-private-cost-range.test.mjs).',
 ];
 
