@@ -57,5 +57,19 @@
       }
     ],
     "queuedAt": "2026-12-16T14:29:15.942Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8913",
+    "title": "Watchdog parked #linear:BRO-8913 — dispatch guard refuses by construction",
+    "description": "Watchdog: card \"Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets\" cannot be redispatched by the watchdog's own argv — its dispatcher refuses: \"[linear-next] BRO-8913 is already in a terminal state (\"Done\") — refusing to re-dispatch. Re-run with --force if this is a deliberate re-open.\". This will NOT clear on retry. Re-arm with node scripts/linear-next.js --id BRO-8913 --force once you've confirmed it's safe (or fix the underlying cause).",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-16T14:31:58.748Z"
   }
 ]
