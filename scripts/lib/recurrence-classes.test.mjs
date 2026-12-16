@@ -77,6 +77,8 @@ test('every EXPECTED_REPEATS entry matches a real title shape', () => {
   // BRO-8036: per-submission queue cards are expected repeats; a different "needs a manual check" title is not.
   assert.ok(rc.expectedRepeatReason('Review submission #1178: needs a manual check'));
   assert.equal(rc.expectedRepeatReason('Feedback #12: needs a manual check'), null);
+  assert.ok(rc.expectedRepeatReason('Feedback #1222: Galileo'));
+  assert.ok(rc.expectedRepeatReason('P1: Feedback #12: Galileo'));
   assert.equal(rc.expectedRepeatReason('Morning digest did not arrive'), null);
   assert.equal(rc.expectedRepeatReason('Tech Scorecard weekly port did not run'), null);
 });
