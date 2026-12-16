@@ -825,3 +825,15 @@ test('truncation: in-prose "click here to read ..." links are not a paywall; "cl
   assert.equal(sev('Opening lines of the review. Click here to read the full story. ' + body), true);
   assert.equal(sev('Opening lines. Click here to read the rest of this review. ' + body), true);
 });
+
+test('BRO-9446: the Guardian #gdnreview reader callout is stripped with the topics footer', () => {
+  const { stripKnownTrailers } = createRequire(import.meta.url)('./trailer-signatures.js');
+  const body = 'Bailey\'s bustling production turns an anecdotal play into a picture of the layered cruelties of Russia in the 19th-century.';
+  const tail = ' Did you catch this show – or any other recently? Tell us about it using #gdnreview Explore more on these topics Theatre reviews Share Reuse this content';
+  assert.equal(stripKnownTrailers(body + tail, 'guardian'), body);
+  // the callout alone (no topics footer) is not touched
+  const lone = body + ' Did you catch this show – or any other recently? Tell us about it using #gdnreview';
+  assert.equal(stripKnownTrailers(lone, 'guardian'), lone);
+  // the plain footer still strips as before
+  assert.equal(stripKnownTrailers(body + ' Explore more on these topics Theatre reviews Share Reuse this content', 'guardian'), body);
+});

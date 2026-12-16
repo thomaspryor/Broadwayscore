@@ -160,7 +160,9 @@ function stripRelatedPostHeadlines(text) {
 // Musicals reviews Share Reuse this content". The sentence is unique to the
 // Guardian CMS, so it is safe for any outlet; 274 corpus files carry it.
 // ---------------------------------------------------------------------------
-const GUARDIAN_TOPICS_FOOTER_RE = /\s*Explore more on these topics[\s\S]{0,260}?Share\s+Reuse this content\s*$/;
+// BRO-9446 R7: older reviews carry the reader callout "Did you catch this show – or any other recently? Tell us
+// about it using #gdnreview" just before the topics footer; it is part of the same trailer (4 files, all truncated).
+const GUARDIAN_TOPICS_FOOTER_RE = /\s*(?:Did you catch this show[^#]{0,120}#gdnreview\s*)?Explore more on these topics[\s\S]{0,260}?Share\s+Reuse this content\s*$/;
 
 function stripGuardianTopicsFooter(text) {
   if (!text || typeof text !== 'string') return text;
