@@ -125,12 +125,6 @@
       {
         "type": "review-file-op",
         "operation": "delete",
-        "sourcePath": "here-we-are-west-end-2025/broadwayworld--brenner-alexander-cohen.json",
-        "description": "BRO-5075: Duplicate: broadwayworld--unknown.json holds the same BWW article with an absolute url and is the live row."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
         "sourcePath": "jesus-christ-superstar-1971/broadwayworld--carrie-dunn.json",
         "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
       },
