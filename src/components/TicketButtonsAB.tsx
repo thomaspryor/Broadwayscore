@@ -48,6 +48,7 @@ interface TicketButtonsABProps {
   ticketLinks: TicketLinkData[];
   officialUrl?: string;
   pageType: 'show' | 'guide' | 'browse' | 'comparison' | 'showtimes';
+  placement?: string;
   /** Class applied to each button pill */
   buttonClassName?: string;
   /**
@@ -77,7 +78,7 @@ interface TicketButtonsABProps {
  */
 export default function TicketButtonsAB({
   showName, showId, showSlug, showStatus, showCategory, showVenue, showScore,
-  ticketLinks, officialUrl, pageType,
+  ticketLinks, officialUrl, pageType, placement,
   buttonClassName = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-overlay hover:bg-white/10 text-gray-300 hover:text-white text-xs leading-none font-medium transition-colors border border-white/10 whitespace-nowrap flex-shrink-0",
   splitVariant = false,
   primaryButtonClassName = "w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-gradient-cta text-white text-shadow-cta font-bold text-sm hover:shadow-glow-sm hover:scale-[1.01] active:scale-[0.99] transition-all whitespace-nowrap",
@@ -161,6 +162,7 @@ export default function TicketButtonsAB({
       platform={link.platform}
       url={link.url}
       pageType={pageType}
+      placement={placement}
       linkPosition={i}
       totalLinks={totalLinks}
       abVariant={abVariantStr}
@@ -186,6 +188,7 @@ export default function TicketButtonsAB({
       platform="Official Site"
       url={officialUrl}
       pageType={pageType}
+      placement={placement}
       linkPosition={0}
       totalLinks={totalLinks}
       className={className}

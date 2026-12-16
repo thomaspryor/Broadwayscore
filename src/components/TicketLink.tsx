@@ -29,6 +29,7 @@ interface TicketLinkProps {
   platform: string;
   url: string;
   pageType: 'show' | 'guide' | 'browse' | 'comparison' | 'showtimes';
+  placement?: string;
   linkPosition?: number;
   totalLinks?: number;
   /** A/B test variant — tracked in analytics events */
@@ -39,7 +40,7 @@ interface TicketLinkProps {
 
 export default function TicketLink({
   showName, showId, showSlug, showStatus, showCategory, showScore,
-  platform, url, pageType,
+  platform, url, pageType, placement,
   linkPosition = 0, totalLinks = 1,
   abVariant,
   className, children,
@@ -99,7 +100,7 @@ export default function TicketLink({
     // survives tab focus changes.
     trackTicketClick({
       showId, showName, platform, pageType, showStatus, isAffiliate,
-      linkPosition, totalLinks, abVariant,
+      linkPosition, totalLinks, abVariant, placement,
     });
 
     if (typeof window.gtag !== 'function') return;

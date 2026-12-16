@@ -61,6 +61,7 @@ import { getBroadwayDuration, formatShowDate } from '@/lib/date-utils';
 import { getShowDateLineSegments, getHeroDurationSuffix, getReviewAgeNote, formatShowDate as formatDate } from '@/lib/show-date-line';
 import TicketLink from '@/components/TicketLink';
 import ShowPageTicketCTA from '@/components/ShowPageTicketCTA';
+import MidPageTicketCTA from '@/components/show-page/MidPageTicketCTA';
 import { sortTicketLinks } from '@/lib/ticket-utils';
 import { getComparisonsForShow } from '@/config/comparisons';
 import { createShowSerializer } from '@/lib/serialize-show';
@@ -1008,6 +1009,17 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             users skip in favor of scrolling. featureFlags.sectionJumpLinks
             is now effectively dead; leaving the flag in place in case we
             revisit, but no surface renders it. */}
+
+        <MidPageTicketCTA
+          showName={show.title}
+          showId={show.id}
+          showSlug={show.slug}
+          showStatus={show.status}
+          showCategory={show.category}
+          showVenue={show.venue}
+          showScore={show.criticScore?.score ?? null}
+          ticketLinks={sortedTicketLinks}
+        />
 
         {/* Critic Reviews / Scorecard */}
         {show.criticScore && show.criticScore.reviews.length > 0 ? (

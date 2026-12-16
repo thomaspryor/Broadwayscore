@@ -107,6 +107,7 @@ export interface TicketClickEvent {
   pageType: string;
   showStatus?: string | null;
   isAffiliate: boolean;
+  placement?: string;
   linkPosition?: number;
   totalLinks?: number;
   abVariant?: string;
@@ -134,6 +135,7 @@ export function trackTicketClick(event: TicketClickEvent): void {
         show_id: event.showId, show_name: event.showName, platform: event.platform,
         show_status: event.showStatus ?? null,
         page_type: event.pageType, is_affiliate: event.isAffiliate,
+        placement: event.placement ?? null,
         link_position: event.linkPosition ?? 0, total_links: event.totalLinks ?? 1,
         ab_variant: event.abVariant ?? null,
       },
