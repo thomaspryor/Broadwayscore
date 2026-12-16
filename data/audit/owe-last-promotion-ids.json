@@ -1,30 +1,25 @@
 {
-  "generatedAt": "2026-12-15T12:07:17.917Z",
+  "generatedAt": "2026-12-16T07:27:24.909Z",
   "promoted": [
     {
-      "id": "heartwood-off-west-end-2027",
-      "source": "venue-page:southwark-playhouse",
-      "sourceUrl": "https://southwarkplayhouse.co.uk/"
+      "id": "motorway-off-west-end-2027",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": "https://www.newdiorama.com/whats-on/motorway"
     },
     {
-      "id": "mtfestuk-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+      "id": "crashtest-off-west-end-2027",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": "https://www.newdiorama.com/whats-on/crashtest"
     },
     {
-      "id": "carmilla-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+      "id": "potatopotatopotato-off-west-end-2027",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": "https://www.newdiorama.com/whats-on/potato"
     },
     {
-      "id": "who-the-f-are-you-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
-    },
-    {
-      "id": "mother-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+      "id": "nuns-off-west-end-2027",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": "https://www.newdiorama.com/whats-on/nuns"
     }
   ],
   "rejected": [
@@ -155,22 +150,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as uncle-vanya-off-west-end-2027 (same house, title words contained, overlapping run (\"Uncle Vanya\" vs \"Uncle Vanya Supporters' Night\"))"
-    },
-    {
-      "title": "Orlando: A Pornobiography",
-      "venue": "New Diorama Theatre",
-      "source": "venue-page:new-diorama-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as orlando-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Operation Mincemeat",
-      "venue": "New Diorama Theatre",
-      "source": "venue-page:new-diorama-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as operation-mincemeat-west-end-2024 (london-pool-title-equal (venue \"New Diorama Theatre\" vs \"Fortune Theatre\"))"
     },
     {
       "title": "Noël Coward's Sirocco",
@@ -357,6 +336,14 @@
       "reason": "already in shows.json as fly-you-fools-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "Heartwood",
+      "venue": "Southwark Playhouse",
+      "source": "venue-page:southwark-playhouse",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as heartwood-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "JOY",
       "venue": "Southwark Playhouse",
       "source": "venue-page:southwark-playhouse",
@@ -395,6 +382,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as the-radium-girls-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Mtfestuk",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mtfestuk-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Garry Starr: Classic Penguins",
@@ -461,12 +456,36 @@
       "reason": "already in shows.json as taken-the-unofficial-musical-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "Carmilla",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as carmilla-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Who The F*** Are You?",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as who-the-f-are-you-off-west-end-2026 (normalized-equal)"
+    },
+    {
       "title": "In Pieces",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as in-pieces-off-west-end-2027 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace Main Auditorium\"))"
+    },
+    {
+      "title": "Mother!",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mother-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Chickadee",
@@ -1285,12 +1304,52 @@
       "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-20))"
     },
     {
+      "title": "Riverside Writers Group 2027 Showcase 1",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 1\")"
+    },
+    {
+      "title": "Riverside Writers Group 2027 Showcase 2",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 2\")"
+    },
+    {
+      "title": "Riverside Writers Group 2027 Showcase 3",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 3\")"
+    },
+    {
+      "title": "Riverside Writers Group 2027 Showcase 4",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 4\")"
+    },
+    {
       "title": "Spinning Yarns",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
       "sourceUrl": null,
       "kind": "skip-unconfirmed",
       "reason": "venue's dated listing does not confirm a run: only 3 performance(s) listed — a short booking, not a run"
+    },
+    {
+      "title": "Strangewife - Rehearsed Reading",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-22))"
     },
     {
       "title": "The Crimes of Pete",
