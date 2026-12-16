@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-10T20:57:49.251Z",
-    "showId": "a-christmas-carol-west-end-2026",
-    "newFile": "standard--nick-curtis.json",
-    "ok": false,
-    "file": "standard--nick-curtis.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.standard.co.uk/culture/theatre/a-christmas-carol-at-the-old-vic-2025-b1259843.html",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2025-11-26",
-      "incomingUrl": "https://www.standard.co.uk/culture/theatre/a-christmas-carol-the-old-vic-review-john-simm-b1195356.html",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-10T20:57:50.231Z",
     "showId": "a-christmas-carol-west-end-2026",
     "newFile": "times-uk--clive-davis.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-11-27",
       "incomingUrl": "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-richmond-london-basil-brush-bonnie-langford",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-16T10:37:23.789Z",
+    "showId": "pinocchio-globe-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--fergus-morgan.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-02",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
       "incomingPublishDate": null
     }
   }
