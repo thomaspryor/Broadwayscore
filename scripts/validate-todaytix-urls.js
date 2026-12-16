@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { normalizeShowName } = require('./lib/url-utils');
+const { findDeadTodayTixId } = require('./lib/todaytix-stale-id');
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 
@@ -152,7 +153,8 @@ async function main() {
     invalid: [],
     searchUrls: [],
     liveCheckFailed: [],
-    needsUpdate: []
+    needsUpdate: [],
+    deadTodaytixIds: []
   };
 
   // Filter to open/preview shows only (closed shows don't need ticket links)
@@ -160,6 +162,10 @@ async function main() {
 
   for (const show of relevantShows) {
     if (!show.ticketLinks || show.ticketLinks.length === 0) continue;
+
+    // Only mismatched listings incur network requests in the daily check.
+    const deadId = await findDeadTodayTixId(show, checkUrlLive);
+    if (deadId) results.deadTodaytixIds.push(deadId);
 
     for (const link of show.ticketLinks) {
       if (link.platform !== 'TodayTix') continue;
@@ -259,6 +265,7 @@ async function main() {
   console.log(`Search URLs (broken): ${results.searchUrls.length}`);
   console.log(`Invalid format: ${results.invalid.length}`);
   console.log(`Flagged needsUpdate: ${results.needsUpdate.length}`);
+  console.log(`Dead stored TodayTix IDs: ${results.deadTodaytixIds.length}`);
   if (apiVerify) {
     console.log(`API ID mismatches: ${(results.idMismatch || []).length}`);
   }
@@ -267,12 +274,19 @@ async function main() {
   }
 
   // Report issues
-  const hasIssues = results.searchUrls.length > 0 || results.invalid.length > 0 || results.needsUpdate.length > 0;
+  const hasIssues = results.searchUrls.length > 0 || results.invalid.length > 0 || results.needsUpdate.length > 0 || results.deadTodaytixIds.length > 0;
 
   if (hasIssues) {
     console.log('\n' + '='.repeat(60));
     console.log('ISSUES FOUND');
     console.log('='.repeat(60));
+
+    if (results.deadTodaytixIds.length > 0) {
+      console.log('\nDead stored TodayTix IDs with a working ticket link:');
+      for (const item of results.deadTodaytixIds) {
+        console.log(`  - ${item.title}: stored ID ${item.storedId} (${item.storedUrl}); ticket link ${item.ticketUrl}`);
+      }
+    }
 
     if (results.searchUrls.length > 0) {
       console.log('\nSearch URLs (will 404):');
@@ -322,7 +336,7 @@ async function main() {
   );
 
   // Exit with error if issues found
-  const errorCount = results.searchUrls.length + results.invalid.length;
+  const errorCount = results.searchUrls.length + results.invalid.length + results.deadTodaytixIds.length;
   if (errorCount > 0) {
     console.log(`\n${errorCount} URL(s) need attention.`);
     process.exit(1);
