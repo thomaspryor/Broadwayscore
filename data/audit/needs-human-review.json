@@ -1,11 +1,12 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-16T06:43:47.800Z",
-    "totalFlagged": 55,
+    "generatedAt": "2026-12-16T06:48:48.606Z",
+    "totalFlagged": 56,
     "reasons": {
       "venue-url-mismatch": 41,
       "originalScore-llm-conflict": 7,
       "aggregatorStars-excerpt-mismatch": 2,
+      "inline-recovery-llm-conflict": 1,
       "possible-tour-fulltext": 1,
       "borderline-rave": 1,
       "aggregator-thumb-contradicts-llm": 2,
@@ -25,7 +26,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:42:41.229Z"
+      "flaggedAt": "2026-12-16T06:47:37.028Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -235,7 +236,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:42:57.144Z"
+      "flaggedAt": "2026-12-16T06:47:54.441Z"
     },
     {
       "showId": "funny-girl-west-end-2016",
@@ -249,7 +250,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:42:57.162Z"
+      "flaggedAt": "2026-12-16T06:47:54.459Z"
     },
     {
       "showId": "ghosts-west-end-2013",
@@ -263,7 +264,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:42:58.404Z"
+      "flaggedAt": "2026-12-16T06:47:55.740Z"
     },
     {
       "showId": "ghosts-west-end-2013",
@@ -277,7 +278,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:42:58.414Z"
+      "flaggedAt": "2026-12-16T06:47:55.747Z"
     },
     {
       "showId": "ghosts-west-end-2013",
@@ -291,7 +292,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:42:58.431Z"
+      "flaggedAt": "2026-12-16T06:47:55.765Z"
     },
     {
       "showId": "good-people-west-end-2014",
@@ -347,7 +348,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:43:05.879Z"
+      "flaggedAt": "2026-12-16T06:30:24.627Z"
     },
     {
       "showId": "lungs-west-end-2019",
@@ -364,6 +365,20 @@
       "flaggedAt": "2026-12-16T06:30:45.178Z"
     },
     {
+      "showId": "much-ado-about-nothing-west-end-2013",
+      "outletId": "sunday-times",
+      "criticName": "Maxie Szalwinska",
+      "reason": "inline-recovery-llm-conflict",
+      "detail": "inline-recovery (unicode-stars=80, bucket=positive) vs LLM 22 (bucket=negative, conf=medium) [inline-recovery treated as LOW-reliability — LLM override on high conf]",
+      "llmScore": 22,
+      "llmBucket": "Pan",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-16T06:48:07.568Z"
+    },
+    {
       "showId": "much-ado-about-nothing-west-end-2022",
       "outletId": "observer",
       "criticName": "Susannah Clapp",
@@ -375,7 +390,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:43:09.222Z"
+      "flaggedAt": "2026-12-16T06:48:07.795Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -403,7 +418,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:43:10.884Z"
+      "flaggedAt": "2026-12-16T06:48:09.495Z"
     },
     {
       "showId": "only-fools-and-horses-west-end-2019",
@@ -655,7 +670,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T06:43:25.769Z"
+      "flaggedAt": "2026-12-16T06:48:24.923Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
