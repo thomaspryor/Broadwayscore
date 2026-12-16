@@ -351,3 +351,10 @@ test('a long report is marked as shortened, never silently cut mid-sentence', ()
   assert.match(p, /Shortened here for length by the reviewer/);
   assert.doesNotMatch(R.buildIssuePrompt({ subject: 'Small', body: 'ok', at: 0 }), /Shortened here/);
 });
+
+test('things Tom does himself are never problems (Dec 16 live run false alarms)', () => {
+  const p = R.buildIssuePrompt({ subject: 'Reader feedback fixed', body: 'A reply is waiting in your Gmail Drafts.', at: 0 });
+  assert.match(p, /reply drafts to readers waiting in Gmail Drafts/);
+  assert.match(p, /does not mention/);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }), /reader reply draft waiting for Tom to send/);
+});

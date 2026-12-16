@@ -174,7 +174,6 @@ async function openWork() {
  */
 async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
   const factsNote = [
-    typeof facts.openDecisions === 'number' ? `- Open owner decisions right now: ${facts.openDecisions}` : '',
     "- One show's own page traffic falls in the weeks after its opening; that is normal. It says nothing about money, sales or site-wide totals.",
   ].filter(Boolean).join('\n');
   const openIds = new Set((work || []).map((w) => w.id));
