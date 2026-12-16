@@ -630,5 +630,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-16T05:01:24.303Z"
+  },
+  {
+    "conditionKey": "land:land/worktree-bro9446-low-impact",
+    "title": "Landing blocked: unit-tests-node red on land/worktree-bro9446-low-impact",
+    "description": "land.yml did not land land/worktree-bro9446-low-impact: the unit-tests-node gate went red at 2094dc734e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49721574613",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/worktree-bro9446-low-impact"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "2094dc734e86131246c4ff5dc9f6515d0497d087"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49721574613"
+      }
+    ],
+    "queuedAt": "2026-12-16T05:16:55.021Z"
   }
 ]
