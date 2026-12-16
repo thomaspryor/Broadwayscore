@@ -369,7 +369,7 @@ async function askLlm(prompt) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify(buildMessagesBody({ model: EXTRACTION_SONNET, maxTokens: 4000, prompt })),
+    body: JSON.stringify(buildMessagesBody({ model: EXTRACTION_SONNET, maxTokens: 8000, prompt })),
     signal: AbortSignal.timeout(180000),
   });
   const body = await res.text();
@@ -608,8 +608,10 @@ async function main() {
       const h = textHash(p.text);
       if (checked[p.url] === h) { console.log(`[${slug}] ${p.url}: unchanged since last read`); continue; }
       try {
-        const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
-        if (!lists) throw new Error('answer was not the JSON asked for');
+        const prompt = buildPrompt(collection, p.url, p.text);
+        // One retry: a long roundup's answer was cut short once and failed the run (Dec 16, BRO-9471).
+        const lists = parseLlmJson(await askLlm(prompt)) || parseLlmJson(await askLlm(prompt));
+        if (!lists) throw new Error('answer was not the JSON asked for (twice)');
         console.log(`[${slug}] ${p.url}: ${lists.length} lists found${lists.length ? `: ${lists.map(l => `${l && l.outlet} / ${l && l.critic}`).join('; ')}` : ''}`);
         for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, fromPage: p.url, pageText: p.text });
         let pending = false;
