@@ -100,9 +100,9 @@ function run(f, rtTo = `file://${f.rtOrigin}`, env = {}) {
 function upstreamLists(f) {
   const clone = path.join(f.tmp, 'upstream-view');
   git(f.tmp, 'clone', '-q', f.rtOrigin, clone);
-  fs.rmSync(path.join(clone, '.git'), { recursive: true, force: true });
+  fs.rmSync(path.join(clone, '.git'), { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const aa = listFiles(path.join(clone, 'aggregator-archive'));
-  fs.rmSync(path.join(clone, 'aggregator-archive'), { recursive: true, force: true });
+  fs.rmSync(path.join(clone, 'aggregator-archive'), { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   return { rt: listFiles(clone), aa };
 }
 
@@ -167,7 +167,7 @@ test('a clone that is too small to be real leaves review-texts untouched', (t) =
 
 test('mirror_dir refuses an empty or missing source and keeps the destination', (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-dir-'));
-  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const dest = path.join(tmp, 'dest');
   write(path.join(dest, 'a.json'));
   fs.mkdirSync(path.join(tmp, 'empty'));
@@ -193,7 +193,7 @@ test('a local machine (not cloud, not CI) never prunes aggregator-archive: unpus
 
 test('mirror_dir counts only files matching the pattern', (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-dir-'));
-  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const src = path.join(tmp, 'src');
   for (let i = 0; i < 5; i++) write(path.join(src, `f${i}.txt`));
   write(path.join(src, 'one.json'));
@@ -229,7 +229,7 @@ test('CI=true mirrors (GitHub Actions)', (t) => {
 
 test('mirror_dir fails when a stale file cannot be removed', { skip: process.getuid?.() === 0 }, (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-dir-'));
-  t.after(() => { fs.chmodSync(path.join(tmp, 'target', 'locked'), 0o755); fs.rmSync(tmp, { recursive: true, force: true }); });
+  t.after(() => { fs.chmodSync(path.join(tmp, 'target', 'locked'), 0o755); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
   const src = path.join(tmp, 'src');
   write(path.join(src, 'a.json'));
   write(path.join(tmp, 'target', 'locked', 'stale.json'));
