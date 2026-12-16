@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9376",
   "planId": "bd0566b6-eb7f-4917-8cb5-3f7b8aa8a27d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-16T19:07:27.777Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: wild-rose-off-broadway-2026.todaytixUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-16T19:20:21.564Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixId updated for wild-rose-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixUrl updated for wild-rose-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
