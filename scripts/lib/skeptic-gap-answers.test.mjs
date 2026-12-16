@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { shipCheckReport, codeEditIndices } from './skeptic-review-stop.mjs';
+import { shipCheckReport, codeEditIndices, callReviewer } from './skeptic-review-stop.mjs';
 
 import { isSkepticReviewCall } from './review-coverage.mjs';
 const { parseSkepticReport, answerLines, verifyRan, skepticStats, concreteReason } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
@@ -185,7 +185,6 @@ test('evaluateCoverage passes editIndices through (review-coverage --record prin
 // session could not record a ship-check pass and its land was held.
 const { validateCheck } = createRequire(import.meta.url)('./skeptic-check-validate.js');
 const { evaluateGapAnswers } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
-import { callReviewer } from './skeptic-review-stop.mjs';
 const BASH_N_YAML = `SCHEDULE='0 6 * * *' bash -n .github/workflows/data-health-check.yml && node -e "console.log(1)"`;
 
 test('BRO-9434: bash -n on a non-shell file is dropped as unrunnable; on a shell script it stays', () => {
