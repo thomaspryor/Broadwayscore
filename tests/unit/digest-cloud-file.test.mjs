@@ -1,5 +1,6 @@
 // BRO-7520: the Action's own card filing. A fresh visitor row must never reach the owner's email as
 // "no automatic fix confirmed" in the Action path; the Mac pass is no longer the only filer.
+// LIVE-DATA-LANE: digest-autofix.js loads data/audit/board-targets.jsonl (bot ledger) when required; these tests assert only on planned rows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -149,8 +150,9 @@ test('a folded visitor row whose members are all young waits like the email does
 // BRO-8986: the Mac pass files internal rows; when it is down they sat 5-22 days with no card.
 test('an internal row stuck past the uncarded-tripwire age is filed as a plain Todo card (not START-NOW); a young one still waits for the Mac', () => {
   const { UNCARDED_BACKSTOP_DAYS } = require('../../scripts/lib/digest-autofix.js');
-  const { UNCARDED_AFTER_DAYS } = require('../../scripts/lib/uncarded-digest-rows.js');
-  assert.equal(UNCARDED_BACKSTOP_DAYS, UNCARDED_AFTER_DAYS);
+  // Read as text: requiring uncarded-digest-rows.js drags in a live ledger read (live-data-lane gate).
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/lib/uncarded-digest-rows.js'), 'utf8');
+  assert.equal(UNCARDED_BACKSTOP_DAYS, Number(/const UNCARDED_AFTER_DAYS = (\d+);/.exec(src)[1]));
   const plan = planFor([
     { name: 'Backlog forecast: Wayback archive lookups queue', message: 'FAIL: 532 left', firstSeen: ago(5) },
     { name: 'Backlog forecast: Other queue', message: 'FAIL: 9 left', firstSeen: ago(1) },
