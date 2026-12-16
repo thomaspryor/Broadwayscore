@@ -82,13 +82,13 @@ function seedStale(rtDir, aaDir) {
   write(path.join(aaDir, 'dtli', 'deleted-upstream.html'), '<html>');
 }
 
-function run(f, rtTo = `file://${f.rtOrigin}`) {
+function run(f, rtTo = `file://${f.rtOrigin}`, env = {}) {
   return spawnSync('bash', [path.join(f.proj, 'scripts/setup-local-data.sh'), '--all'], {
     cwd: f.home,
     encoding: 'utf8',
     timeout: 180000,
     env: {
-      ...process.env, HOME: f.home, REVIEW_TEXTS_TOKEN: TOKEN, GH_TOKEN: '', CLAUDE_CODE_REMOTE: '', REVIEW_TEXTS_SOURCE: '',
+      ...process.env, HOME: f.home, REVIEW_TEXTS_TOKEN: TOKEN, GH_TOKEN: '', CLAUDE_CODE_REMOTE: env.CLAUDE_CODE_REMOTE ?? 'true', CI: env.CI ?? '', REVIEW_TEXTS_SOURCE: '',
       GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: `url.${f.coreOrigin}.insteadOf`, GIT_CONFIG_VALUE_0: CORE_URL,
       GIT_CONFIG_KEY_1: `url.${path.join(f.tmp, 'dead.git')}.insteadOf`, GIT_CONFIG_VALUE_1: CORE_PLAIN,
@@ -159,7 +159,7 @@ test('a clone that is too small to be real leaves review-texts untouched', (t) =
   const before = listFiles(rtDir);
   const r = run(f);
   assert.notEqual(r.status, 0, outOf(r));
-  assert.match(r.stderr, /review-texts clone has only \d+ files \(need 1000\)/);
+  assert.match(r.stderr, /review-texts clone has only \d+ files matching \*\.json \(need 1000\)/);
   assert.deepEqual(listFiles(rtDir), before);
 });
 
@@ -176,4 +176,31 @@ test('mirror_dir refuses an empty or missing source and keeps the destination', 
     assert.match(r.stderr, /left untouched/);
     assert.deepEqual(listFiles(dest), ['a.json']);
   }
+});
+
+test('a local machine (not cloud, not CI) never prunes aggregator-archive: unpushed pages survive', (t) => {
+  const f = fixture(t);
+  const rtDir = path.join(f.data, 'review-texts');
+  const aaDir = path.join(f.data, 'aggregator-archive');
+  seedStale(rtDir, aaDir);
+  const r = run(f, undefined, { CLAUDE_CODE_REMOTE: '', CI: '' });
+  assert.equal(r.status, 0, outOf(r));
+  assert.ok(fs.existsSync(path.join(aaDir, 'dtli', 'deleted-upstream.html')), 'local-only archive page kept');
+  assert.match(r.stdout, /keeps 1 files not in the clone/);
+});
+
+test('mirror_dir counts only files matching the pattern', (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-dir-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const src = path.join(tmp, 'src');
+  for (let i = 0; i < 5; i++) write(path.join(src, `f${i}.txt`));
+  write(path.join(src, 'one.json'));
+  const dest = path.join(tmp, 'dest');
+  write(path.join(dest, 'keep.json'));
+  const lib = path.join(ROOT, 'scripts/lib/mirror-dir.sh');
+  const go = (min) => spawnSync('bash', ['-c', `. "${lib}"; mirror_dir "$1" "$2" ${min} x '*.json'`, '_', src, dest], { encoding: 'utf8' });
+  assert.equal(go(2).status, 1, 'five .txt files do not count toward a *.json minimum');
+  assert.deepEqual(listFiles(dest), ['keep.json']);
+  assert.equal(go(1).status, 0);
+  assert.deepEqual(listFiles(dest), listFiles(src));
 });

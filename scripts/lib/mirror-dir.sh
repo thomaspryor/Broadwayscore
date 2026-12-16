@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# mirror_dir <src dir> <dest dir> <min files> [label]
+# mirror_dir <src dir> <dest dir> <min files> [label] [count pattern, default *]
 #
 # Make <dest> an exact mirror of <src>: files absent from <src> are removed from
 # <dest> (BRO-9363). Used by setup-local-data.sh for data/review-texts and
@@ -9,20 +9,21 @@
 # rows the private repo no longer had).
 #
 # Guarded: <dest> is untouched unless <src> exists and holds at least <min files>
-# files, so a failed or empty clone can never empty the target.
+# files matching [count pattern] (e.g. '*.json'), so a failed or empty clone can
+# never empty the target.
 #  - plain directory (or missing): copy to a sibling, then swap it in.
 #  - symlink: copy in place, then delete files absent from <src> (the link and
 #    its target directory stay where they are).
 # Returns 1 (with a FATAL line on stderr) on any failure.
 mirror_dir() {
-  local src="$1" dest="$2" min="$3" label="${4:-$(basename "$2")}" n rel
+  local src="$1" dest="$2" min="$3" label="${4:-$(basename "$2")}" pattern="${5:-*}" n rel
   if [ ! -d "$src" ]; then
     echo "FATAL: $label clone dir $src is missing — $dest left untouched." >&2
     return 1
   fi
-  n=$(find "$src" -type f | wc -l | tr -d ' ')
+  n=$(find "$src" -type f -name "$pattern" | wc -l | tr -d ' ')
   if [ "$n" -lt "$min" ]; then
-    echo "FATAL: $label clone has only $n files (need $min) — $dest left untouched." >&2
+    echo "FATAL: $label clone has only $n files matching $pattern (need $min) — $dest left untouched." >&2
     return 1
   fi
   if [ -L "$dest" ]; then

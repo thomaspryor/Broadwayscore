@@ -453,8 +453,20 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
     # BRO-9363: mirror, not overlay — files deleted upstream are removed here too.
     # mirror_dir checks every step (this script runs without -e) and leaves the
     # old copy in place when the clone is empty or a copy fails.
-    if ! mirror_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" 1 aggregator-archive; then
-      exit 1
+    # Only cloud/CI checkouts prune: on a machine without either, data/aggregator-archive
+    # may hold unpushed local scraper pages (see lib/link-review-texts-clone.sh).
+    if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || [ -n "${CI:-}" ] || [ -n "${REVIEW_TEXTS_SOURCE:-}" ]; then
+      if ! mirror_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" 1 aggregator-archive; then
+        exit 1
+      fi
+    else
+      mkdir -p "$DATA_DIR/aggregator-archive"
+      if ! cp -a "$TEMP_DIR/review-texts/aggregator-archive/." "$DATA_DIR/aggregator-archive/"; then
+        echo "FATAL: cp of aggregator-archive failed — refusing to report a count from stale contents." >&2
+        exit 1
+      fi
+      AA_STALE=$(cd "$DATA_DIR/aggregator-archive" && find . -type f | while IFS= read -r f; do [ -e "$TEMP_DIR/review-texts/aggregator-archive/$f" ] || echo "$f"; done | wc -l | tr -d ' ')
+      [ "$AA_STALE" -gt 0 ] && echo "NOTE: data/aggregator-archive keeps $AA_STALE files not in the clone (local machine: not pruned; set CI=1 to mirror)."
     fi
     AA_COUNT=$(find "$DATA_DIR/aggregator-archive/" -type f | wc -l | tr -d ' ')
     echo "Aggregator archive: $AA_COUNT files copied to data/aggregator-archive/"
@@ -472,7 +484,7 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
     echo "FATAL: data/review-texts links to a git checkout; copying into it would overwrite that clone's working tree." >&2
     echo "       Run with ~/broadway-review-texts present to keep the link, or remove the link first." >&2
     exit 1
-  elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" 1000 review-texts; then
+  elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" 1000 review-texts '*.json'; then
     # BRO-9363: a symlinked copy (not a checkout) is mirrored too: files absent
     # from the clone are deleted. Fewer than 1000 files = a broken clone; the old
     # copy stays.

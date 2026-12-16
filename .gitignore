@@ -60,6 +60,9 @@ data/.core-data-sha
 
 # Aggregator archive (copyrighted scraped HTML — stored in private repo thomaspryor/broadway-review-texts)
 data/aggregator-archive/
+# BRO-9363: mirror_dir swap leftovers (scripts/lib/mirror-dir.sh)
+data/.aggregator-archive.new.*
+data/.aggregator-archive.old.*
 /data/aggregator-archive
 # newspapers.com extraction test output (copyrighted page-image screenshots + OCR'd text, BRO-137)
 data/newspapers-com-test/
