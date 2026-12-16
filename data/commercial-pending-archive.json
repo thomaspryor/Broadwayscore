@@ -8481,7 +8481,81 @@
       "archivedAt": "2026-12-16T15:37:32.412Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "research confidence low and no capitalization or weekly cost a page could confirm"
+    },
+    "superseded:operation-mincemeat": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://broadwayjournal.substack.com/p/operation-payback",
+          "type": "trade",
+          "date": "2026-11-23"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 12000000,
+      "capitalizationSource": "OPERATION PAYBACK: \"Nearly two years into its run at the Golden Theatre, backers haven't been repaid any of the show's $12 million capitalization.\" https://broadwayjournal.substack.com/p/operation-payback",
+      "noData": false,
+      "slug": "operation-mincemeat",
+      "title": "Operation Mincemeat",
+      "openingDate": "2025-03-20",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2028-01-16",
+      "researchedAt": "2026-12-16T17:28:42.125Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1,
+      "pendingKey": "operation-mincemeat",
+      "archivedAt": "2026-12-16T17:47:12.152Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "backfill row released automatically: no figure the record lacks"
+    },
+    "superseded:awake-and-sing": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "Nonprofit",
+      "notes": "Manhattan Theatre Club nonprofit production currently in previews. No production-specific budget or weekly running cost was publicly verified; traditional investor recoupment is not applicable.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.manhattantheatreclub.com/",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://mail.manhattantheatreclub.com/shows/2026-27-season/clifford-odets-awake-and-sing/",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/awake-and-sing-547098",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://afcreativemedia.com/projects/",
+          "date": null
+        }
+      ],
+      "title": "Awake and Sing!",
+      "slug": "awake-and-sing",
+      "openingDate": "2027-01-07",
+      "status": "previews",
+      "researchedAt": "2026-12-16T17:29:33.161Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "first-preview",
+      "pendingKey": "awake-and-sing",
+      "archivedAt": "2026-12-16T17:47:12.152Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "the record carries a human-reviewed designation and this research row found no figures to add"
     }
   },
-  "lastUpdated": "2026-12-16T15:37:32.412Z"
+  "lastUpdated": "2026-12-16T17:47:12.152Z"
 }
