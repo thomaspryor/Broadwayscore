@@ -1714,6 +1714,8 @@ function runAutofix({
 // cards. Mutates and returns `plan`. Fail-soft per row.
 const CLOUD_FILE_BUDGET_MS = 150000;
 const SETTLE_LOOKAHEAD_MS = 30 * 60 * 1000;
+// Same number as uncarded-digest-rows.js UNCARDED_AFTER_DAYS (a test pins them equal): the day the tripwire fires.
+const UNCARDED_BACKSTOP_DAYS = 4;
 function runCloudFile({
   plan, cap = DISPATCH_CAP, log = () => {}, fileCardFn = fileCard, openLinearTitles = null,
   now = new Date(), budgetMs = CLOUD_FILE_BUDGET_MS, nowMsFn = Date.now,
@@ -1727,7 +1729,12 @@ function runCloudFile({
   let filed = 0;
   for (const row of plan) {
     if (row.state !== 'needs-card') continue;
-    if (!isVisitorFacingRow(row)) { if (held.has(row)) row.state = 'watching'; continue; }
+    // BRO-8986: an internal row (queue/backlog/autofix health, not owner-held) is the Mac pass's to file, but
+    // when the Mac pass is down it sat 5-22 days with no card (the uncarded-rows tripwire listed itself for
+    // 22d). Past UNCARDED_BACKSTOP_DAYS the Action files it too, as a plain Todo card (no START-NOW claim).
+    const stuckInternal = !isVisitorFacingRow(row) && !isOwnerHeldRow(row) && !!row.fromHealth && !held.has(row)
+      && row.firstSeen && (now.getTime() - Date.parse(row.firstSeen)) / 86400000 >= UNCARDED_BACKSTOP_DAYS;
+    if (!isVisitorFacingRow(row) && !stuckInternal) { if (held.has(row)) row.state = 'watching'; continue; }
     // Settling is judged a little ahead (the email renders minutes after this runs), and a row with any
     // untrusted member date is shown at once by the email, so it files at once too.
     if (!row.ageUnknown && isSettling(row, row.healthError ? 'error' : 'warn', now.getTime() + SETTLE_LOOKAHEAD_MS)) { row.state = 'watching'; continue; }
@@ -1735,7 +1742,7 @@ function runCloudFile({
     if (filed >= cap) { row.state = 'file-next-run'; log(`[digest-autofix] cloud-file cap ${cap} reached; "${row.title}" left for the next run`); continue; }
     if (nowMsFn() - startMs > budgetMs) { row.state = 'file-next-run'; log(`[digest-autofix] cloud-file budget ${budgetMs}ms spent; "${row.title}" left for the next run`); continue; }
     const res = fileCardFn(row.title, buildCardNotes(row), {
-      log, refreshNotesOnReattach: Array.isArray(row.affected), startNow: true, cloudFiled: true, ignoreNumbers: true,
+      log, refreshNotesOnReattach: Array.isArray(row.affected), startNow: !stuckInternal, cloudFiled: true, ignoreNumbers: true,
       testId: Array.isArray(row.affected) ? null : (row.testId || null),
     });
     if (res && res.ok) {
@@ -1824,7 +1831,7 @@ function localRollupIssues({ health, freshnessCount = 0, stuckCount = 0, freshne
 
 module.exports = {
   keepDecisionQueued, localRollupIssues, stuckSignalDetail, ROLLUP_ROW_NAMES,
-  planAutofix, runAutofix, runCloudFile, CLOUD_FILE_BUDGET_MS, matchOpenTask, buildCardNotes, isRowAcknowledged, DISPATCH_CAP,
+  planAutofix, runAutofix, runCloudFile, CLOUD_FILE_BUDGET_MS, UNCARDED_BACKSTOP_DAYS, matchOpenTask, buildCardNotes, isRowAcknowledged, DISPATCH_CAP,
   DIGEST_LEDGER_PATH, reconcileDigestOutcomes, reconcileAndAppendDigest, isDispatchResolved, findMyJob, readJsonlLedger, appendJsonlLedger,
   persistenceKey, computePersistenceGate, validFirstSeen, earlierFirstSeen, SHARED_CLOCK_RELEASE_CAP, markTrackedReportOnly, coveredRowTitles, applyPersistenceGate, PERSIST_BEFORE_FILING_HOURS, GATE_SLACK_HOURS, DIGEST_SEEN_PATH,
   fileCard, digestRowConditionKey, isOwnerHeldRow, reattachedLiveState, startNowNotes, START_NOW_REFUSED_RE, isVisitorFacingRow, dispatchDetached, familyDisplayName, rowFamilyKey,
