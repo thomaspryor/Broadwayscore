@@ -71,6 +71,7 @@ test('every EXPECTED_REPEATS entry matches a real title shape', () => {
     'Recheck 2026-11-16: 5 done claims no longer hold on main',
     'P1: Opening night miss: Galileo (2026-12-06)',
     'Missing show: Destiny of Desire',
+    'Feedback #1222: Galileo',
   ];
   for (const e of rc.EXPECTED_REPEATS) assert.ok(titles.some((t) => e.re.test(t)), `no title for ${e.re}`);
   // BRO-8036: per-submission queue cards are expected repeats; a different "needs a manual check" title is not.
@@ -78,6 +79,16 @@ test('every EXPECTED_REPEATS entry matches a real title shape', () => {
   assert.equal(rc.expectedRepeatReason('Feedback #12: needs a manual check'), null);
   assert.equal(rc.expectedRepeatReason('Morning digest did not arrive'), null);
   assert.equal(rc.expectedRepeatReason('Tech Scorecard weekly port did not run'), null);
+});
+
+test('per-show Feedback #N cards (BRO-9467 Galileo) are never a recurring class', () => {
+  const cls = only(classesOf([
+    done('Feedback #1222: Galileo', 14, 13),
+    done('Feedback #1223: Galileo (Broadway)', 8, 7),
+    done('Feedback #1248: Galileo', 1, 0),
+  ]));
+  assert.ok(cls.expected && /feedback submission/.test(cls.expected));
+  assert.equal(cls.recurring, false);
 });
 
 test('Tech Scorecard weekly port cards (BRO-6295/6810/7200) are never a recurring class', () => {
