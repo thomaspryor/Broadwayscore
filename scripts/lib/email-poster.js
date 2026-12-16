@@ -131,7 +131,58 @@ async function writeEmailPoster(show) {
   return 'written';
 }
 
+/**
+ * Square tile image for emails that use square thumbnails (the money email, owner 2026-12-16:
+ * "Do thumbnails. It's tighter"). The site's thumbnail when it is a local file that is really
+ * square; else a pre-cut square crop of the show's own art (<show>/email/square-<md5 8>.jpg,
+ * written by `node scripts/build-email-posters.js --square`). Gmail ignores object-fit, so a
+ * non-square picture cannot be cropped inside the email. null when neither exists; the caller
+ * then draws the square no-image box.
+ */
+const SQUARE_SIZE = 112; // 2x the 56px tile
+function squareSourceAbs(show) {
+  const im = (show && show.images) || {};
+  for (const p of [im.thumbnail, im.poster, im.hero]) { // email-design-ok: square tiles read the thumbnail on purpose
+    if (!p || /^https?:\/\//.test(p)) continue;
+    const abs = path.join(PUBLIC_DIR, p.replace(/^\//, '').split('?')[0]);
+    if (fs.existsSync(abs)) return { rel: p, abs };
+  }
+  return null;
+}
+const squareCropRel = (showId, hash) => `/images/shows/${showId}/email/square-${hash}.jpg`;
+async function squareThumbUrl(show) {
+  const src = squareSourceAbs(show);
+  if (!src) return null;
+  let m;
+  try { m = await require('sharp')(src.abs).metadata(); } catch { return null; }
+  if (m.width && m.width === m.height) return absUrl(src.rel);
+  if (!show.id) return null;
+  const rel = squareCropRel(show.id, sourceHash(src.abs));
+  return fs.existsSync(path.join(PUBLIC_DIR, rel.slice(1))) ? absUrl(rel) : null;
+}
+/** Write the square crop squareThumbUrl falls back to. 'written' | 'kept' | 'not-needed' | 'no-image' | 'unreadable'. */
+async function writeEmailSquare(show) {
+  const src = squareSourceAbs(show);
+  if (!src || !show.id) return 'no-image';
+  const sharp = require('sharp');
+  let m;
+  try { m = await sharp(src.abs).metadata(); } catch { return 'unreadable'; }
+  if (m.width && m.width === m.height) return 'not-needed';
+  const out = path.join(PUBLIC_DIR, squareCropRel(show.id, sourceHash(src.abs)).slice(1));
+  if (fs.existsSync(out)) return 'kept';
+  let buf;
+  try {
+    buf = await sharp(src.abs).rotate().resize({ width: SQUARE_SIZE, height: SQUARE_SIZE, fit: 'cover', position: 'attention' })
+      .flatten({ background: '#2a2a38' }).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  } catch { return 'unreadable'; }
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, buf);
+  return 'written';
+}
+
 module.exports = {
+  squareThumbUrl,
+  writeEmailSquare,
   POSTER_RATIO,
   RATIO_TOLERANCE,
   CROP_WIDTH,

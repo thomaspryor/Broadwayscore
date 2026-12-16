@@ -467,8 +467,8 @@ test('BRO-9171 redesign: season scoreboard, investor return at medium/high only,
   assert.doesNotMatch(html, /35%|cents on the dollar/);
   // Every show row uses the shared 2:3 poster tile (BRO-9344): an image with the title as alt, or the empty tile.
   const runRow = html.slice(html.indexOf('>runHi</a>') - 900, html.indexOf('>runHi</a>'));
-  // The shared poster tile (BRO-9344): the poster, or its no-image placeholder at the same 48px width.
-  assert.match(runRow, /<img src="[^"]+" alt="runHi" width="48"|data-no-image="[^"]*"[^>]*width="48"/);
+  // Square tiles (owner Dec 16): the square thumbnail, or the square no-image box, both 56px.
+  assert.match(runRow, /<img src="[^"]+" alt="runHi" width="56" height="56"|data-no-image="[^"]*"[^>]*width="56"/);
   assert.doesNotMatch(html, /object-fit/);
   assert.doesNotMatch(html, /—/);
 });
@@ -507,7 +507,7 @@ test('owner Dec 15: last season at this point, tour stops left out, no-estimate 
   const html = renderHtml(issue);
   assert.match(html, /2025-26<br>by Dec 15/);
   assert.match(html, /No estimate yet for one more show: <a [^>]*>Blank Show<\/a>\./);
-  assert.match(html, /Capitalization <b[^>]*>\$9\.0M<\/b>/);
+  assert.match(html, /Capitalization <b[^>]*>\$9M<\/b>/);
   assert.equal((html.match(/>Blank Show<\/a>/g) || []).length, 1); // only in the names line, no row of its own
 });
 
@@ -802,7 +802,7 @@ test('owner Dec 16: a show with a capitalization but no estimate gets its own ro
   const shows = [show({ slug: 'dolly', title: 'Dolly', openingDate: '2026-12-10' }), show({ slug: 'bare', title: 'Bare', openingDate: '2026-11-01' }), show({ slug: 'hush', title: 'Hush', openingDate: '2026-11-02' })];
   const html = renderHtml(L.buildIssue({ commercial: { dolly: { designation: 'TBD', capitalization: 30e6 }, bare: { designation: 'TBD' }, hush: { designation: 'TBD' } }, shows, snapshot: null, window: W, profitOf: (s) => (s.slug === 'dolly' ? { st: [{ v: '$30.0M', l: 'Capitalization' }] } : s.slug === 'hush' ? { st: [{ v: 'Undisclosed', l: 'Capitalization' }] } : null) }));
   assert.match(html, /No estimate yet for 2 more shows: <a [^>]*>Bare<\/a>, <a [^>]*>Hush<\/a>\./); // undisclosed is not a figure
-  assert.match(html, />Dolly<\/a><\/td>[\s\S]*?Capitalization <b[^>]*>\$30\.0M/);
+  assert.match(html, />Dolly<\/a><\/td>[\s\S]*?Capitalization <b[^>]*>\$30M/);
 });
 
 test('owner Dec 16: season table carries capital raised and paid back, estimates fill gaps, seasons start after Memorial Day', () => {
@@ -822,17 +822,36 @@ test('owner Dec 16: season table carries capital raised and paid back, estimates
   assert.equal(issue.scoreboard.capital.returned, 8.5e6, 'an estimated cap with no paid-back share adds capital, not money back');
   const html = renderHtml(issue);
   assert.match(html, />Capital raised<\/td>[\s\S]*?~\$20M/);
-  assert.match(html, />Paid back so far<\/td>[\s\S]*?~\$8\.5M[\s\S]*?n\/a/, 'a past date has no paid-back figure');
-  assert.match(html, /our estimate where a show never disclosed one \(1 of 4 this season\)/);
-  assert.match(html, /week after Memorial Day/);
+  assert.match(html, />Paid back so far<\/td>[\s\S]*?~\$9M[\s\S]*?n\/a/, 'a past date has no paid-back figure');
+  // Owner (Dec 16): no caveat footnote or season-definition text around the table.
+  assert.doesNotMatch(html, /our estimate where|like for like|Memorial Day/);
   // A show nothing can estimate would understate its season: no capital rows at all.
   const gap = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), capitalOf: (s) => (s.slug === 'c' ? null : capitalOf(s)) });
   assert.doesNotMatch(renderHtml(gap), /Capital raised/);
   assert.deepEqual([L.seasonOf('2026-05-25').label, L.seasonOf('2026-05-24').label], ['2026-27', '2025-26']);
 });
 
-test('usd shows billions as $X.XXB, never four-digit millions', () => {
-  assert.equal(L.usd(1043.7e6), '$1.04B');
-  assert.equal(L.usd(980.6e6), '$980.6M');
+test('usd: big totals are whole millions with commas (owner Dec 16)', () => {
+  assert.equal(L.usd(1043.7e6), '$1,044M');
+  assert.equal(L.usd(980.6e6), '$981M');
+  assert.equal(L.usd(85.1e6), '$85.1M');
   assert.equal(L.usd(20e6), '$20M');
+});
+
+test('owner Dec 16: likely outcome for shows closing soon follows the figure the row shows', () => {
+  // Stranger Things: an outside estimate of 70-85% returned, our model's middle 16%: the row shows our ~5% range, so Flop.
+  const e = { designation: 'TBD', estimatedRecoupmentPct: [70, 85], modelRecoupmentPct: [-5.9, 16, 40.1], capitalization: 35e6 };
+  assert.equal(L.expectedOutcome(e, { range: '~5%' }), 'Flop');
+  assert.equal(L.expectedOutcome({ designation: 'TBD', modelRecoupmentPct: [30, 45, 60], capitalization: 20e6 }, { range: '~30–60%' }), 'Fizzle');
+  assert.equal(L.expectedOutcome({ designation: 'TBD', modelRecoupmentPct: [9, 11, 33], capitalization: 7e6 }, { hold: 'No estimate yet' }), null, 'no figure shown, no outcome');
+  assert.equal(L.expectedOutcome({ designation: 'TBD', recouped: true }, {}), null);
+  assert.equal(L.closesSoon('2027-01-10', '2026-12-16'), true);
+  assert.equal(L.closesSoon('2028-01-16', '2026-12-16'), false, 'a closing a year out is not "closing soon"');
+});
+
+test('owner Dec 16: a reported paid-back figure sets the likely outcome, never our own estimate beside it', () => {
+  const e = { designation: 'TBD', modelRecoupmentPct: [-15, -11, -8], capitalization: 20e6, estimatedRecoupmentPct: [15, 25] };
+  assert.equal(L.expectedOutcome(e, { reported: { value: '60%' } }), 'Fizzle');
+  assert.equal(L.expectedOutcome(e, { reported: { value: '0%' } }), 'Flop');
+  assert.equal(L.expectedOutcome({ ...e, recouped: true }, { reported: { value: '0%' } }), null);
 });

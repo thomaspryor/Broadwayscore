@@ -182,6 +182,15 @@ function posterImg(show, { width = 64, href = null, alt = null, ring = null } = 
   return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
 }
 
+// Square show tile (money email, owner 2026-12-16). url comes from email-poster squareThumbUrl,
+// which only returns a picture that is really square; anything else gets the square no-image box.
+function thumbImg(url, { size = 56, href = null, alt = '', name = '' } = {}) {
+  const inner = url
+    ? `<img src="${esc(url)}" alt="${esc(alt)}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;border-radius:8px;border:0;background:${TOKENS.surfaceOverlay};">`
+    : noImageBox({ width: size, height: size, name });
+  return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
+}
+
 // Stars — read-only "You gave it" stars. Site colors: filled #FFD700
 // (StarRating.tsx), empty outline #6B7280. PNG icons so half stars render
 // in every client and Gmail dark mode can't recolor them.
@@ -304,6 +313,7 @@ module.exports = {
   tierLabel,
   posterImg,
   noImageBox,
+  thumbImg,
   starRow,
   STAR_COLORS,
   button,

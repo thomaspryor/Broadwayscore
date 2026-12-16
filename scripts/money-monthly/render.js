@@ -2,7 +2,7 @@
 // BRO-6773: HTML for the monthly Profitability Scorecard email. Same dark look
 // as the Sunday newsletter (TOKENS from email-components). Copy follows
 // ~/.claude/anti-slop-rules.md: no em dashes, no filler openers.
-const { TOKENS, esc, sitePill, posterImg, wordmark, button, sectionHeading, sectionCard, sectionWrap } = require('../lib/email-components');
+const { TOKENS, esc, sitePill, thumbImg, wordmark, button, sectionHeading, sectionCard, sectionWrap } = require('../lib/email-components');
 const { applyUtm } = require('../lib/email-utm');
 const { usd, fmtDay } = require('./lib');
 const { costRangeText } = require('../lib/cost-range');
@@ -50,9 +50,9 @@ function yoyLine(y, w) {
 // BRO-9171 (owner, Dec 14): rows read like the site's profitability card, not prose.
 // [thumbnail] [title + the site's tiles] [the site's range and bar]. Ranges come from the site's
 // own display (issue rows carry `site`), so the email never shows a sharper number than the page.
-const THUMB = 48; // the shared 2:3 poster tile (email-components posterImg, BRO-9344), as wide as the site's list cards
+const THUMB = 56; // square tiles (owner Dec 16: "Do thumbnails. It's tighter"), from email-poster squareThumbUrl
 function thumbCell(x) {
-  return `<td width="${THUMB}" valign="top" style="width:${THUMB}px;padding:0 12px 0 0">${posterImg(x.poster || { title: x.title }, { width: THUMB, href: x.url, alt: x.title })}</td>`;
+  return `<td width="${THUMB}" valign="top" style="width:${THUMB}px;padding:0 12px 0 0">${thumbImg(x.square || null, { size: THUMB, href: x.url, alt: x.title, name: x.title })}</td>`;
 }
 const bar = (w, color) => `<div style="width:96px;height:6px;background:${T.surfaceOverlay};border-radius:3px;margin:6px 0 0 auto"><div style="width:${Math.max(3, Math.min(100, Math.round(w)))}%;height:6px;background:${color};border-radius:3px"></div></div>`;
 // Each bit on its own line: "a · b" wrapped mid-row on a phone and left a dot at a line start.
@@ -75,12 +75,15 @@ function nextText(next) {
 }
 // Owner (Dec 15): a running show with an announced closing says so in its row.
 const shortDay = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${MN[Number(m[2]) - 1].slice(0, 3)} ${Number(m[3])}, ${m[1]}` : String(iso || ''); };
+const likelyText = (x) => (x.likely ? `Likely outcome: <b style="color:${T.text}">${esc(x.likely)}</b>` : null);
 const closesText = (x) => (x.closes ? `<span style="color:${T.text}">${x.closesExtended ? 'Extended to' : 'Closes'} ${esc(shortDay(x.closes))}</span>` : null);
 // Owner (Dec 16): the title sits beside the right column; the details below it use the full card width
 // (thumbnail aside), so rows stack less.
-const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top" style="padding-right:10px"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a></td>${right}</tr><tr><td colspan="3" valign="top"><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:6px">${meta([...metaBits, closesText(x), nextText(x.next)])}</div>${extra}</td></tr></table></td></tr></table>`;
+const showRow = (x, metaBits, right, extra = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${T.borderSubtle}"><tr><td style="padding:10px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr>${thumbCell(x)}<td valign="top" style="padding-right:10px"><a href="${esc(x.url)}" style="color:${T.text};text-decoration:none;font-weight:600;font-size:16px;line-height:1.3">${esc(x.title)}</a></td>${right}</tr><tr><td colspan="3" valign="top"><div style="color:${T.textMuted};font-size:13px;line-height:1.6;margin-top:6px">${meta([...metaBits, closesText(x), likelyText(x), nextText(x.next)])}</div>${extra}</td></tr></table></td></tr></table>`;
 // Owner (Dec 15): the capitalization and weekly cost figures are bold so they stand out in a row.
 // A word in place of a figure reads mid-sentence ("Capitalization undisclosed", not "Undisclosed").
+// Site figures arrive as "$17.0M"; the email writes $17M (owner, Dec 16: no needless decimals).
+const wholeDollars = (h) => h.replace(/\$(\d{1,3}(?:,\d{3})*)\.0([MK])\b/g, '$$$1$2');
 const num = (html) => `<b style="color:${T.text};font-weight:700;white-space:nowrap">${/\d/.test(html) ? html : html.toLowerCase()}</b>`;
 // Owner (Dec 15): rows were tall, so capitalization, weekly cost and the source share one line.
 // Each item keeps together and the dot stays on the line it ends. The details span the card under the
@@ -109,29 +112,20 @@ const cell = (v, opts = {}) => `<td align="${opts.left ? 'left' : 'right'}" styl
 function capitalRows(b, same, prev) {
   const cols = [b, same, prev].filter(Boolean);
   if (!cols.every((x) => x.capital && x.capital.raised > 0 && x.capital.missing === 0)) return '';
-  const m = (n) => `~${esc(usd(n))}`;
+  const m = (n) => `~${esc(usd(Math.round(n / 1e6) * 1e6))}`; // estimates: whole millions
   const na = `<span style="color:${T.textDim};font-weight:400">n/a</span>`;
   const row = (label, f) => `<tr>${cell(label, { left: true, muted: true })}${cell(f(b, 'now'), { bold: true })}${same ? cell(f(same, 'same'), { bold: true }) : ''}${prev ? cell(f(prev, 'prev'), { bold: true, muted: true }) : ''}</tr>`;
   return row('Capital raised', (x) => m(x.capital.raised)) + row('Paid back so far', (x, k) => (k === 'same' ? na : m(x.capital.returned)));
 }
 
 function scoreboardSection(b, prev, same) {
-  const names = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
   const a = seasonTiles(b); const p = prev ? seasonTiles(prev) : null; const q = same ? seasonTiles(same) : null;
   const sameLabel = same ? `${esc(same.season)}<br>by ${esc(shortDay(same.asOf).replace(/, \d{4}$/, ''))}` : '';
   const head = `<tr>${cell('', { left: true })}${cell(`${esc(b.season)}<br>so far`, { muted: true, small: true })}${q ? cell(sameLabel, { muted: true, small: true }) : ''}${p ? cell(`${esc(prev.season)}<br>whole season`, { muted: true, small: true }) : ''}</tr>`;
   const body = a.map(([v, l], i) => `<tr>${cell(esc(l), { left: true, muted: true })}${cell(v, { bold: true })}${q ? cell(q[i][0], { bold: true }) : ''}${p ? cell(p[i][0], { bold: true, muted: true }) : ''}</tr>`).join('')
     + capitalRows(b, same, prev);
   const rows = [];
-  if (capitalRows(b, same, prev)) {
-    const estOf = (x, when) => (x && x.capital.estimated ? `${x.capital.estimated} of ${x.total} ${when}` : null);
-    const est = [estOf(b, 'this season'), estOf(prev, 'last season')].filter(Boolean).join(' and ');
-    rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Capital uses our estimate where a show never disclosed one${est ? ` (${est})` : ''}, so seasons compare like for like. Paid back is our estimate of what investors have received so far.</div>`);
-  }
-  if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:10px">Opened this season and recouped: ${names(b.recouped)}</div>`);
-  if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-top:6px">Opened this season, closed without recouping: ${names(b.lost)}</div>`);
-  return section(prev ? 'This season vs last season' : 'This season so far', lead('Commercial shows, by the season they opened (a season starts the week after Memorial Day, as the Broadway League counts it).')
-    + `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
+  return section(prev ? 'This season vs last season' : 'This season so far', `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join(''));
 }
 
 // BRO-9171 (owner, Dec 14): explain the move, not just the total. Gross = tickets x average price,
@@ -141,7 +135,7 @@ const word = (p, up, down) => (p > 0 ? up : down);
 const mUsd = (n) => esc(usd(n));
 const titles = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
 // Ranked by dollars, so show dollars (a % list read out of order: "+37%, +70%").
-const moverList = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a> (${signedUsd(x.delta)})`).join(', ');
+const moverList = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a> <span style="white-space:nowrap">(${signedUsd(x.delta)})</span>`).join(', ');
 const shows_ = (n) => `${n} show${n === 1 ? '' : 's'}`;
 const price = (n) => `$${Math.round(n)}`;
 // Ticket counts: "302K" for a week, "1.79M" for a period.
@@ -178,35 +172,40 @@ function boxOfficeSection(y, w, lw) {
   // the week after Memorial Day, as the Broadway League counts it) against the same weeks last season.
   const isSeason = !!y.seasonStart;
   const ago = isSeason ? 'last season' : 'a year ago';
-  const lead = isSeason
-    ? `All shows combined, the ${y.weeks} weeks since the season began (week ending ${esc(dayNoYear(y.first))}) through the week ending ${esc(dayNoYear(y.last))}, against the same weeks last season.`
-    : `All shows combined, ${span}, against the same weeks a year earlier.`;
+  const lead = isSeason ? '' : `All shows combined, ${span}, against the same weeks a year earlier.`;
   const g = y.gross; const t = y.tickets; const pr = y.price;
   const parts = [];
   if (lw) parts.push(latestWeekBlock(lw));
-  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${isSeason ? `This season so far (${esc(y.label)})` : y.weeks > 1 ? `The last ${y.weeks} weeks together` : 'That week'}</div><div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">${lead}</div>`);
+  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${isSeason ? `This season so far (${esc(y.label)})` : y.weeks > 1 ? `The last ${y.weeks} weeks together` : 'That week'}</div>${lead ? `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">${lead}</div>` : ''}`);
+  // Owner (Dec 16): season totals are whole numbers ($981M, 7,792,000), never "$980.6M" or "7.79M".
+  const tTix = isSeason ? (v) => (Math.round(v / 1000) * 1000).toLocaleString('en-US') : tix;
   parts.push(tiles([
     [mUsd(g.now), 'Total gross', `${pctTxt(g.pct)} from ${mUsd(g.then)} ${ago}`],
-    [tix(t.now), 'Tickets sold', `${pctTxt(t.pct)} from ${tix(t.then)} ${ago}`],
+    [tTix(t.now), 'Tickets sold', `${pctTxt(t.pct)} from ${tTix(t.then)} ${ago}`],
     [price(pr.now), 'Average ticket', `${pctTxt(pr.pct)} from ${price(pr.then)} ${ago}`],
     [String(y.showsPerWeek.now), 'Shows a week', `against ${y.showsPerWeek.then} ${ago}`],
   ]));
   // Where the change came from, in plain dollars: the same shows, shows that are new, shows that have closed.
   const tr = (label, value, note) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${T.borderSubtle};color:${T.text};font-size:14px;line-height:1.4">${label}${note ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:2px">${note}</div>` : ''}</td><td align="right" valign="top" style="padding:8px 0 8px 8px;border-bottom:1px solid ${T.borderSubtle};color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${value}</td></tr>`;
   const rows = [];
-  const change = g.now - g.then;
+  // Season scale: whole millions (owner, Dec 16), rounded before the sum so the rows still add up.
+  const rnd = (v) => (isSeason && Math.min(g.now, g.then) >= 1e8 ? Math.round(v / 1e6) * 1e6 : v);
+  const change = rnd(g.now) - rnd(g.then);
   let explained = 0;
   if (y.stayed.count && y.stayed.then) {
-    const d = y.stayed.now - y.stayed.then; explained += d;
+    const d = rnd(y.stayed.now) - rnd(y.stayed.then); explained += d;
     rows.push(tr(`The ${y.stayed.count} shows running in both ${isSeason ? 'seasons' : 'years'} took in ${Math.abs(y.stayed.pct).toFixed(1)}% ${y.stayed.pct >= 0 ? 'more' : 'less'}`, signedUsd(d),
-      [`${mUsd(y.stayed.now)} this ${isSeason ? 'season' : 'year'} against ${mUsd(y.stayed.then)}.`, y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}.` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}.` : ''].filter(Boolean).join(' ')));
+      [`${mUsd(rnd(y.stayed.now))} this ${isSeason ? 'season' : 'year'} against ${mUsd(rnd(y.stayed.then))}.`, y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}.` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}.` : ''].filter(Boolean).join(' ')));
   }
-  if (y.arrivals.count) { explained += y.arrivals.gross; rows.push(tr(`${shows_(y.arrivals.count)} that opened since then added`, signedUsd(y.arrivals.gross), y.arrivals.top.length ? `Biggest: ${titles(y.arrivals.top.slice(0, 3))}.` : '')); }
-  if (y.departures.count) { explained -= y.departures.gross; rows.push(tr(`${shows_(y.departures.count)} that have since closed`, signedUsd(-y.departures.gross), `Their takings in the same weeks ${ago}.${y.departures.top.length ? ` Biggest: ${titles(y.departures.top.slice(0, 3))}.` : ''}`)); }
+  if (y.arrivals.count) { explained += rnd(y.arrivals.gross); rows.push(tr(`${shows_(y.arrivals.count)} that opened since then added`, signedUsd(rnd(y.arrivals.gross)), y.arrivals.top.length ? `Biggest: ${titles(y.arrivals.top.slice(0, 3))}.` : '')); }
+  if (y.departures.count) { explained -= rnd(y.departures.gross); rows.push(tr(`${shows_(y.departures.count)} that have since closed`, signedUsd(-rnd(y.departures.gross)), y.departures.top.length ? `Biggest: ${titles(y.departures.top.slice(0, 3))}.` : '')); }
   // Whatever the rows above leave out, so the rows always add up to the total.
-  const rest = change - explained;
+  let rest = change - explained;
+  // Whole-million rounding alone can leave $1M over; that is no real "other change": the total is then the sum of the rows.
+  let total = change;
+  if (!y.apart && Math.abs(rest) <= 1e6 && rnd(1.5e6) !== 1.5e6) { total = explained; rest = 0; }
   if (Math.round(rest) !== 0) rows.push(tr(y.apart ? `${shows_(y.apart)} that played only some of these weeks` : 'Other changes', signedUsd(rest), ''));
-  rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total change</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(change)}</td></tr>`);
+  rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total change</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(total)}</td></tr>`);
   parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">Where the change came from</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   return section('Box office', parts.join(''), `${SITE}/box-office`);
 }
@@ -221,8 +220,7 @@ function trackSection(t) {
 function closingRow(c) {
   const dates = [c.opened ? `Ran ${esc(shortDay(c.opened))} to ${esc(shortDay(c.closed))}` : `Closed ${esc(shortDay(c.closed))}`];
   if (c.final) return showRow(c, [...dates, ...tilesOf(c)], pillCell(c.designation, T.brand));
-  const extra = `<div style="color:${T.textMuted};font-size:13px;margin-top:3px">No recoupment announced${c.site && c.site.likely ? `. Likely outcome: <span style="color:${T.text}">${esc(String(c.site.likely).toLowerCase())}</span>` : ''}.</div>`;
-  return showRow(c, [...dates, ...tilesOf(c)], rangeCell(c.site, 'our est. paid back'), extra);
+  return showRow({ ...c, likely: c.site && c.site.likely }, [...dates, ...tilesOf(c), 'No recoupment announced'], rangeCell(c.site, 'our est. paid back'));
 }
 
 // A negative recoupment estimate reads as nonsense to a reader ("-3% of capitalization"), so say below zero.
@@ -282,8 +280,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const s = issue.sections;
   const parts = [];
   if (s.recoupments.length) {
-    parts.push(section('Recouped', lead('Investors in these shows now share in the profits.')
-      + s.recoupments.map((r) => showRow(r, [...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open, `${esc(monthShort(r.date))}${r.opened ? `<br>${monthsShort(r.opened, r.date)}` : ''}`))).join(''), BIZ));
+    parts.push(section('Recouped', s.recoupments.map((r) => showRow(r, [...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open, `${esc(monthShort(r.date))}${r.opened ? `<br>${monthsShort(r.opened, r.date)}` : ''}`))).join(''), BIZ));
   }
   if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
@@ -302,7 +299,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const shownAbove = new Set([...s.figures, ...(issue.closingWatch || []), ...(issue.closingUnrecouped || []), ...(issue.atRisk || [])].map((x) => x.slug).filter(Boolean));
   const others = s.estimates.filter((e) => !shownAbove.has(e.slug));
   if (others.length) {
-    parts.push(section(shownAbove.size ? 'Every other running show' : 'Every running show', lead(`Still running and <b style="color:${T.text}">not recouped</b>. Ranges are our estimates; where a trade outlet reported a figure, we show that instead.`)
+    parts.push(section(shownAbove.size ? 'Every other running show' : 'Every running show', lead(`Still running and <b style="color:${T.text}">not recouped</b>.`)
       + others.filter(hasFigure).map(estimateRow).join('') + noEstimateLine(others.filter((e) => !hasFigure(e)), others.some(hasFigure))));
   }
   if (issue.why) parts.push(boxOfficeSection(issue.seasonBox || issue.why, issue.window, issue.latest));
@@ -326,12 +323,12 @@ ${parts.join('\n')}
 <tr><td align="center" style="padding:28px 4px 4px">${button('Open the Profitability Scorecard', BIZ)}</td></tr>
 <tr><td align="center" style="padding:32px 4px 8px"><div style="border-top:1px solid rgba(255,255,255,0.05);padding-top:24px">
 <div>${wordmark({ size: 18, href: SITE })}</div>
-<div style="font-size:13px;color:#9ca3af;margin-top:10px;line-height:1.5">You signed up for the Profitability Scorecard. Estimates are ours, built from public filings and trade reports.</div>
+<div style="font-size:13px;color:#9ca3af;margin-top:10px;line-height:1.5">You signed up for the Profitability Scorecard.</div>
 <div style="font-size:11px;color:#6b7280;margin-top:14px"><a href="${SITE}/about" style="color:#9ca3af;text-decoration:none">About</a> &nbsp;&middot;&nbsp; <a href="${SITE}/methodology#commercial" style="color:#9ca3af;text-decoration:none">How we estimate</a> &nbsp;&middot;&nbsp; ${prefs}</div>
 <div style="font-size:10px;color:#4b5563;margin-top:14px">&copy; ${esc(issue.window.end.slice(0, 4))} Broadway Scorecard&trade; LLC</div>
 </div></td></tr>
 </table></td></tr></table></body></html>`;
-  return applyUtm(html, { source: 'money-list', medium: 'email', campaign: campaign || `money-monthly-${issue.window.monthKey}`, listLink: true });
+  return applyUtm(wholeDollars(html), { source: 'money-list', medium: 'email', campaign: campaign || `money-monthly-${issue.window.monthKey}`, listLink: true });
 }
 
 module.exports = { seasonTiles, trackSection, renderHtml, figureRow };

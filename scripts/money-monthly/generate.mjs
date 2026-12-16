@@ -79,15 +79,31 @@ const window = L.resolveWindow({ today, month: arg('month'), since: arg('since')
 // Tours Tours To You lists with no dates yet (create-tour-entries.js keeps them, owner Dec 15).
 let announcedTours = [];
 try { announcedTours = (JSON.parse(fs.readFileSync(path.join(dataDir, 'audit', 'tour-autocreate.json'), 'utf8')).discovery || {}).announced || []; } catch (e) { if (e.code !== 'ENOENT') throw e; }
-const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours, capitalOf });
+// Square tiles (owner Dec 16): each Broadway show's thumbnail, only when it is really square.
+const { squareThumbUrl } = require('../lib/email-poster.js');
+const squares = new Map();
+for (const s of shows) if (s.market === 'broadway' && s.slug && commercial[s.slug]) squares.set(s.slug, await squareThumbUrl(s));
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours, capitalOf, squareOf: (slug) => squares.get(slug) || null });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
+// A carded show with no square thumbnail gets the grey "Image coming soon" box: say which, so it gets fixed.
+{
+  const carded = [...html.matchAll(/\/show\/([^?"]+)\?[^"]*" style="color:[^"]*;text-decoration:none;font-weight:600;font-size:16px/g)].map((m) => m[1]);
+  const blank = [...new Set(carded)].filter((slug) => squares.has(slug) && !squares.get(slug));
+  if (blank.length) console.warn(`WARN: no square thumbnail, shown as "Image coming soon": ${blank.join(', ')} (fix: node scripts/build-email-posters.js --square)`);
+}
 if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email copy');
+// Tom's standing rules (owner-rules.js): no draft is written that breaks one.
+const ownerProblems = require('./owner-rules.js').checkEmail(html, issue, { commercial });
+if (ownerProblems.length) {
+  for (const p of ownerProblems) console.error(`OWNER RULE ${p.id}: ${p.problem}`);
+  throw new Error(`${ownerProblems.length} owner rule(s) broken; see scripts/money-monthly/OWNER-RULES.md`);
+}
 
 fs.mkdirSync(outDir, { recursive: true });
 const slug = `money-monthly-${window.monthKey}`;
 fs.writeFileSync(path.join(outDir, `${slug}.html`), html);
-fs.writeFileSync(path.join(outDir, `${slug}.meta.json`), JSON.stringify({ subject, window, quiet: issue.quiet, hasBaseline: issue.hasBaseline, baselineSha: arg('baseline-sha') || null, baselineAsOf: arg('baseline-as-of') || null, boxOffice: !!issue.boxOffice, counts: { ...Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])), atRisk: issue.atRisk.length, closingUnrecouped: issue.closingUnrecouped.length, closingWatch: issue.closingWatch.length }, watchLoaded: !!watch }, null, 2));
+fs.writeFileSync(path.join(outDir, `${slug}.meta.json`), JSON.stringify({ subject, window, quiet: issue.quiet, hasBaseline: issue.hasBaseline, baselineSha: arg('baseline-sha') || null, baselineAsOf: arg('baseline-as-of') || null, boxOffice: !!issue.boxOffice, counts: { ...Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])), atRisk: issue.atRisk.length, closingUnrecouped: issue.closingUnrecouped.length, closingWatch: issue.closingWatch.length }, watchLoaded: !!watch, ownerRules: { passed: true, sha256: require('node:crypto').createHash('sha256').update(html).digest('hex') } }, null, 2));
 console.log(`subject: ${subject}`);
 console.log(`file: ${path.join(outDir, `${slug}.html`)}`);
 console.log(`counts: ${JSON.stringify(Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])))} boxOffice=${!!issue.boxOffice} baseline=${issue.hasBaseline}`);

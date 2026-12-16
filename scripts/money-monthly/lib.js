@@ -2,7 +2,7 @@
 // BRO-6773: pure logic for the monthly Profitability Scorecard email.
 // Preview-only: nothing here sends or creates a broadcast (CLAUDE.md §17).
 
-const { isLossDesignation, isRecoupedDesignation, hasNoInvestorsToRepay } = require('../lib/commercial-designations');
+const { isLossDesignation, isRecoupedDesignation, hasNoInvestorsToRepay, ownReturnedEstimatePct, modelMiddleReturnedPct, lossDesignationFor } = require('../lib/commercial-designations');
 const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
 const { rangeOf } = require('../lib/cost-range');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
@@ -73,8 +73,9 @@ function nyMidnightUtc(iso) {
 
 function usd(n) {
   if (!Number.isFinite(n)) return '';
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1)}M`;
+  // Owner (Dec 16): big totals are whole numbers ($981M, $1,044M), never $980.6M or $1.04B.
+  if (n >= 1e8) return `$${Math.round(n / 1e6).toLocaleString('en-US')}M`;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M`; // $17M, never $17.0M
   return `$${Math.round(n / 1e3)}K`;
 }
 
@@ -340,6 +341,21 @@ function recoupedAsOf(date, asOf, closedBy) {
   return !!closedBy;
 }
 const { nextLivesOf } = require('../lib/next-lives');
+// What a show closing soon is expected to end as (owner Dec 16: "add expected outcomes to the shows that are
+// closing soon"). Read from the same figure the row shows, so the outcome never disagrees with it: a
+// reported figure when the row shows one, else our model's middle (the "~5% our est." range), else the
+// record's own estimate. Flop under 30% returned, Fizzle under 100%, Recouped at 100% or more.
+const SOON_DAYS = 120;
+function expectedOutcome(e, site = null) {
+  if (!e || e.recouped === true || isFinalDesignation(e.designation)) return null;
+  // A row that shows no figure ("No estimate yet", "Too early to estimate") gets no outcome either.
+  if (!site || (!site.range && !site.reported)) return null;
+  const shownPct = (v) => { const n = String(v || '').match(/\d+(?:\.\d+)?(?=\s*%|\s*[–-])/g); return n ? n.map(Number).reduce((a, b) => a + b, 0) / n.length : null; };
+  const pct = site.reported ? (shownPct(site.reported.value) ?? ownReturnedEstimatePct(e)) : (modelMiddleReturnedPct(e) ?? ownReturnedEstimatePct(e));
+  if (pct == null) return null;
+  return pct >= 100 ? 'Recouped' : lossDesignationFor(pct);
+}
+const closesSoon = (closes, end) => !!closes && (Date.parse(closes) - Date.parse(end)) / 864e5 <= SOON_DAYS;
 // The season containing `end` (week after Memorial Day to the Sunday after the next one).
 function seasonOf(end) {
   // Owner (Dec 16): a season starts the week after Memorial Day, as the Broadway League counts it
@@ -439,7 +455,7 @@ function latestWeek(weeks, w) {
   return { now, weekBefore: weekStats(weeks, weekBefore), yearBefore: weekStats(weeks, yearKey) };
 }
 
-function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [], capitalOf = null }) {
+function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [], capitalOf = null, squareOf = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
   const inWin = (d) => !!d && d >= w.start && d <= w.end;
@@ -642,6 +658,10 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     // Owner (Dec 15): every row of a show with an announced closing says so (recouped and new-figure rows too).
     if (row.closes === undefined) row.closes = upcomingClose(bySlug.get(row.slug), w.end);
     row.closesExtended = !!row.closes && extendedTwice(bySlug.get(row.slug));
+    // Owner (Dec 16): a show with an announced closing that has not recouped gets the outcome we expect,
+    // by the same rule the site uses for a closed show with no announcement (Flop, Fizzle or Recouped).
+    if (!row.likely && closesSoon(row.closes, w.end)) row.likely = expectedOutcome(commercial[row.slug], row.site);
+    row.square = squareOf ? squareOf(row.slug) : null;
   }
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
   return { window: w, sections, totals, boxOffice: box, yoy, why, seasonBox, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
@@ -696,4 +716,4 @@ function watchFromSections({ struggling, closingWatch, sectionOf }) {
   return { atRisk: pick('At Risk'), closingUnrecouped: pick('Closing Before Recouping'), closing: closingWatch.filter((s) => sectionOf.get(s.slug) === 'Closing Watch') };
 }
 
-module.exports = { seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
