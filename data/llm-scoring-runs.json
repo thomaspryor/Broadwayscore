@@ -729032,5 +729032,71 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-16T15:39:10.935Z",
+    "completedAt": "2026-12-16T15:42:42.839Z",
+    "totalReviews": 90603,
+    "processed": 2,
+    "skipped": 90600,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 15603,
+      "output": 829,
+      "cacheRead": 7614,
+      "cacheWrite": 3807,
+      "total": 41533
+    },
+    "costUsd": 0.020115725,
+    "runId": "49833916859",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-16T15:43:17.239Z",
+    "completedAt": "2026-12-16T15:46:51.274Z",
+    "totalReviews": 90603,
+    "processed": 41,
+    "skipped": 90560,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 230632,
+      "output": 13882,
+      "cacheRead": 148332,
+      "cacheWrite": 15087,
+      "total": 607666
+    },
+    "costUsd": 0.25453739999999997,
+    "runId": "49833916859",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "death-becomes-her-tour-2026",
+        "outletId": "orlando-sentinel",
+        "error": "hallucinated_score: LLM admitted scoring non-review content"
+      }
+    ],
+    "logKeepsSince": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-16T15:48:25.079Z",
+    "completedAt": "2026-12-16T15:52:04.766Z",
+    "totalReviews": 32,
+    "processed": 32,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 78910,
+      "output": 7413,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 86323
+    },
+    "costUsd": 0.0761338,
+    "runId": "49833916859",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-15T00:00:00.000Z"
   }
 ]
