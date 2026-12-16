@@ -1524,6 +1524,7 @@ on:
       # BRO-2879: local pre-push hook rejection stops after one attempt, exit 4.
       - 'scripts/lib/push-with-retry.hook-rejection.test.sh'
       - 'scripts/lib/push-with-retry.orphan-unrelated-base.test.sh'
+      - 'scripts/lib/pre-push-missing-tip.test.sh'
       # BRO-3668: dirty-worktree autostash.
       - 'scripts/lib/push-with-retry.autostash.test.sh'
       # BRO-6594: git rename detection pairing unrelated pending stubs.
@@ -5658,7 +5659,7 @@ jobs:
         # clones (50-97s per push attempt) until push-with-retry ran out of time.
         if: always()
         continue-on-error: true
-        run: bash scripts/hooks/pre-push-missing-tip.test.sh
+        run: bash scripts/lib/pre-push-missing-tip.test.sh
 
       - name: Run push-with-retry autostash test (bash integration)
         # BRO-3668/3669/3667/3687. A caller that arrives with tracked files

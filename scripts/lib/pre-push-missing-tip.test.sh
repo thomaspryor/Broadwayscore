@@ -4,7 +4,7 @@
 # touching the network (in a CI blob:none partial clone the old path lazy-fetched
 # that tip for 50-97s per attempt and push-with-retry.sh ran out of time).
 set -uo pipefail
-HOOK="$(cd "$(dirname "$0")" && pwd)/pre-push"
+HOOK="$(cd "$(dirname "$0")/../hooks" && pwd)/pre-push"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cd "$T" && git init -q -b main r && cd r
 git config user.email t@t && git config user.name t
