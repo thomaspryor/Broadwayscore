@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T14:57:49.846Z",
+  "generatedAt": "2026-12-16T17:03:50.057Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,69 +7,63 @@
   "clean": 386,
   "defective": 3,
   "byType": {
-    "missing-from-prod": 2,
+    "missing-from-prod": 1,
     "score-drift": 3
   },
   "shows": [
     {
-      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
-      "title": "Miss Bennet: Christmas at Pemberley",
-      "openingDate": "2026-12-08",
+      "showId": "the-lion-king-1997",
+      "title": "The Lion King",
+      "openingDate": "1997-11-13",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatre-south-east"
+          "detail": "1 scored outlet(s) absent from the deployed payload: jasonraize"
         },
         {
           "type": "score-drift",
-          "detail": "deployed cs 80.59 vs local 80.99 (Δ0.4)"
+          "detail": "deployed cs 85.72 vs local 85.8 (Δ0.08)"
         }
       ],
       "missingFromProd": [
-        "theatre-south-east"
+        "jasonraize"
       ],
       "localCount": 24,
       "deployedCount": 23,
-      "firstDefectAt": "2026-12-16T14:57:43.611Z"
+      "firstDefectAt": "2026-12-16T17:03:44.443Z"
     },
     {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "openingDate": null,
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatre-weekly"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 56.96 vs local 54.65 (Δ2.31)"
-        }
-      ],
-      "missingFromProd": [
-        "theatre-weekly"
-      ],
-      "localCount": 7,
-      "deployedCount": 6,
-      "firstDefectAt": "2026-12-16T14:57:43.611Z"
-    },
-    {
-      "showId": "matthew-bournes-cinderella-off-west-end-2026",
-      "title": "Matthew Bourne's Cinderella",
-      "openingDate": "2026-12-08",
+      "showId": "an-irish-carol-regional-2026",
+      "title": "An Irish Carol",
+      "openingDate": "2026-12-07",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 78.6 vs local 78.69 (Δ0.09)"
+          "detail": "deployed cs 75.19 vs local 76.08 (Δ0.89)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 27,
-      "deployedCount": 27,
-      "firstDefectAt": "2026-12-16T14:57:43.611Z"
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-16T17:03:44.443Z"
+    },
+    {
+      "showId": "a-view-from-the-bridge-regional-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.49 vs local 78.75 (Δ0.26)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-16T17:03:44.443Z"
     }
   ],
   "persistentDefective": 0,

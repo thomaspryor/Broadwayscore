@@ -19542,10 +19542,10 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-16T06:19:11.728Z",
-      "lastNotifiedAt": "2026-12-16T03:50:47.643Z",
+      "lastSeen": "2026-12-16T17:01:15.441Z",
+      "lastNotifiedAt": "2026-12-16T17:01:15.441Z",
       "lastSurfacedAt": null,
-      "notifyCount": 107,
+      "notifyCount": 108,
       "cardId": null,
       "linearIdentifier": "BRO-7756",
       "rollupMembers": [
@@ -19577,9 +19577,9 @@
         "matthew-bournes-cinderella-off-west-end-2026",
         "spring-awakening-off-broadway-2026",
         "a-view-from-the-bridge-off-broadway-2026",
-        "the-rise-and-fall-of-little-voice-west-end-2026"
-      ],
-      "silentRefires": 2
+        "the-rise-and-fall-of-little-voice-west-end-2026",
+        "penelope-an-epic-new-musical-off-broadway-2026"
+      ]
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -61374,13 +61374,13 @@
       "title": "Review gap — \"13 Going on 30\" missing 1 cited review(s)",
       "firstSeen": "2026-12-16T04:56:57.706Z",
       "incidentOpenedAt": "2026-12-16T04:56:57.706Z",
-      "lastSeen": "2026-12-16T14:56:49.166Z",
+      "lastSeen": "2026-12-16T17:01:15.266Z",
       "lastNotifiedAt": "2026-12-16T04:56:57.706Z",
       "lastSurfacedAt": "2026-12-16T04:56:57.706Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/": {
       "status": "open",
@@ -61541,6 +61541,19 @@
       "lastSeen": "2026-12-16T16:30:10.641Z",
       "lastNotifiedAt": "2026-12-16T16:30:10.641Z",
       "lastSurfacedAt": "2026-12-16T16:30:10.641Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:penelope-an-epic-new-musical-off-broadway-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"Penelope: An Epic New Musical\" missing 1 cited review(s)",
+      "firstSeen": "2026-12-16T17:01:15.324Z",
+      "incidentOpenedAt": "2026-12-16T17:01:15.324Z",
+      "lastSeen": "2026-12-16T17:01:15.324Z",
+      "lastNotifiedAt": "2026-12-16T17:01:15.324Z",
+      "lastSurfacedAt": "2026-12-16T17:01:15.324Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
