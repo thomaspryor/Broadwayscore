@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T13:06:17.833Z",
+  "generatedAt": "2026-12-16T14:29:50.761Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -132,10 +132,6 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -152,7 +148,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1380,
+  "itemsScanned": 1390,
   "matchedGaps": 3,
   "possibleGaps": 8,
   "gaps": [
@@ -214,19 +210,19 @@
       "showId": "a-wonderful-life-regional-2026",
       "title": "A Wonderful Life",
       "level": "possible",
+      "outletId": "theatre-reviews-limited",
+      "url": "https://www.theatrereviews.com/broadway-review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre-through-sunday-january-3-2027/",
+      "headline": "Broadway Review: “It’s A Wonderful Life: A Live Radio Play” at the Broadhurst Theatre (Through Sunday, January 3, 2027)",
+      "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "a-wonderful-life-regional-2026",
+      "title": "A Wonderful Life",
+      "level": "possible",
       "outletId": "west-end-best-friend",
       "url": "https://www.westendbestfriend.co.uk/news/review-its-a-wonderful-life-theatre41",
       "headline": "Review: IT’S A WONDERFUL LIFE, Theatre@41",
       "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "charles-dickens-a-christmas-carol-regional-2026",
-      "title": "Charles Dickens’ “A Christmas Carol”",
-      "level": "possible",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/13/review-a-christmas-carol-continues/",
-      "headline": "REVIEW: A Christmas Carol Continues",
-      "publishDate": "2026-12-13"
     },
     {
       "showId": "cinderella-west-end-2026",
