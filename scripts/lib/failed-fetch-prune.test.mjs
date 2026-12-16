@@ -64,3 +64,20 @@ test('writeLedgerAtomic keeps the original ledger when the write fails midway', 
   assert.equal(fs.readFileSync(f, 'utf8'), '[{"old":1}]');
   assert.deepEqual(fs.readdirSync(dir), ['failed-fetches.json']);
 });
+
+test('writeLedgerAtomic keeps the original ledger and removes the temp file when the rename fails', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
+  const f = path.join(dir, 'failed-fetches.json');
+  fs.writeFileSync(f, '[{"old":1}]');
+  const broken = { ...fs, renameSync: () => { throw new Error('rename denied'); } };
+  assert.throws(() => writeLedgerAtomic(f, [{ n: 2 }], broken), /rename denied/);
+  assert.equal(fs.readFileSync(f, 'utf8'), '[{"old":1}]');
+  assert.deepEqual(fs.readdirSync(dir), ['failed-fetches.json']);
+});
+
+test('writeLedgerAtomic can add the trailing newline the unabandon script writes', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
+  const f = path.join(dir, 'failed-fetches.json');
+  writeLedgerAtomic(f, [], fs, { trailingNewline: true });
+  assert.equal(fs.readFileSync(f, 'utf8'), '[]\n');
+});
