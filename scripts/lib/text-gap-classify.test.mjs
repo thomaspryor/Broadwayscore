@@ -5,6 +5,8 @@ import assert from 'node:assert';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([])); // BRO-9446: validateTerminal looks shows up by id; never the live file
 const { classifyTextGap, recencyOf, GAP_CLASSES, CLOSED_CLASSES } = require('./text-gap-classify.js');
 const { NON_EVIDENCE_REASONS } = require('./failed-fetch-policy.js');
 
