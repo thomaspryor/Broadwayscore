@@ -1731,8 +1731,9 @@ function runCloudFile({
     if (row.state !== 'needs-card') continue;
     // BRO-8986: an internal row (queue/backlog/autofix health, not owner-held) is the Mac pass's to file, but
     // when the Mac pass is down it sat 5-22 days with no card (the uncarded-rows tripwire listed itself for
-    // 22d). Past UNCARDED_BACKSTOP_DAYS the Action files it too, as a plain Todo card (no START-NOW claim).
-    const stuckInternal = !isVisitorFacingRow(row) && !isOwnerHeldRow(row) && !!row.fromHealth && !held.has(row)
+    // 22d). Past UNCARDED_BACKSTOP_DAYS the Action files it too, as a plain Todo card (no START-NOW claim). The 72h hold
+    // (SHARED_CLOCK_RELEASE_CAP) is already past at 4 days, and it starved this row on the real snapshot, so it is ignored here.
+    const stuckInternal = !isVisitorFacingRow(row) && !isOwnerHeldRow(row) && !!row.fromHealth
       && row.firstSeen && (now.getTime() - Date.parse(row.firstSeen)) / 86400000 >= UNCARDED_BACKSTOP_DAYS;
     if (!isVisitorFacingRow(row) && !stuckInternal) { if (held.has(row)) row.state = 'watching'; continue; }
     // Settling is judged a little ahead (the email renders minutes after this runs), and a row with any
