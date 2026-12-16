@@ -23,7 +23,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
   const bannerEnabled = emailCaptureConfig.showFollowBanner.enabled;
   // Signed-in members already have an account email: never ask them for one (BRO-7696).
   // The per-show email follow list stays for signed-out visitors (BRO-4897).
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading: authLoading } = useAuth();
 
   const [visible, setVisible] = useState(false);
   const [moneyGateInView, setMoneyGateInView] = useState(false);
@@ -110,7 +110,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
   // Show "Following" pill if already following this show
   if (alreadyFollowing) return null;
 
-  if (isAuthenticated || dismissed || isSubscribed || !visible || moneyGateInView) return null;
+  if (isAuthenticated || authLoading || dismissed || isSubscribed || !visible || moneyGateInView) return null;
 
   // Success state
   if (status === 'success' || status === 'already_subscribed') {

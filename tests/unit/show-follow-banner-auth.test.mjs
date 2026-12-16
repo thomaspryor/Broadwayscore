@@ -1,5 +1,5 @@
 // BRO-7696 item 1: render the real ShowFollowBanner with useAuth mocked, signed in vs signed out.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
@@ -10,7 +10,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const root = path.resolve(new URL('../..', import.meta.url).pathname);
-const out = path.join(fs.mkdtempSync(path.join(root, 'node_modules', '.sfb-')), 'bundle.cjs');
+// Bundle lives under node_modules so `react` resolves; removed in after().
+const outDir = fs.mkdtempSync(path.join(root, 'node_modules', '.sfb-'));
+const out = path.join(outDir, 'bundle.cjs');
+after(() => fs.rmSync(outDir, { recursive: true, force: true }));
 await build({
   entryPoints: [path.join(root, 'src/components/ShowFollowBanner.tsx')],
   bundle: true, platform: 'node', format: 'cjs', outfile: out, jsx: 'automatic', logLevel: 'silent',
@@ -46,7 +49,7 @@ async function renderBanner(signedIn) {
 
 test('signed-out visitor scrolling down still gets the follow banner', async () => {
   const html = await renderBanner(false);
-  assert.match(html, /input/i);
+  assert.match(html, /<input[^>]*type="email"/i);
 });
 
 test('signed-in member scrolling down gets no follow banner', async () => {

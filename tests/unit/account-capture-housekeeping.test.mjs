@@ -52,6 +52,6 @@ test('account-metrics: the funnel opener is chosen per event (prompt = source; s
 test('class guard: ShowFollowBanner never renders for a signed-in member (BRO-7696 item 1)', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync('src/components/ShowFollowBanner.tsx', 'utf8');
-  assert.match(src, /const \{ isAuthenticated \} = useAuth\(\)/);
+  assert.match(src, /const \{ isAuthenticated, loading: authLoading \} = useAuth\(\)/);
   assert.match(src, /if \(isAuthenticated \|\|[^\n]*\) return null;/);
 });
