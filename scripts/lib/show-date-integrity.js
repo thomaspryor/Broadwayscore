@@ -30,6 +30,20 @@ const { foldDiacritics } = require('./title-match');
 
 function normTitle(t) { return foldDiacritics(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
+// A reused listing can describe a later annual production, not this older run.
+function isPerennialClosingOverlap(show, closingDate, shows) {
+  if (!show || !show.id || !show.title || !show.market || !show.openingDate || !closingDate || !Array.isArray(shows)) return false;
+  const opening = Date.parse(`${show.openingDate}T00:00:00Z`);
+  const closing = Date.parse(`${closingDate}T00:00:00Z`);
+  if (!Number.isFinite(opening) || !Number.isFinite(closing) || (closing - opening) / 86400000 <= 300) return false;
+  return shows.some((sib) => sib && sib.id && sib.id !== show.id && sib.market === show.market
+    && (!show.city || !sib.city || show.city === sib.city)
+    && (!show.venue || !sib.venue || normTitle(show.venue) === normTitle(sib.venue)
+      || (show.evidenceUrls || []).some((url) => (sib.evidenceUrls || []).includes(url)))
+    && normTitle(sib.title) === normTitle(show.title) && sib.openingDate > show.openingDate
+    && sib.openingDate <= closingDate);
+}
+
 // Unambiguous: a production's previews always precede its opening. Anything else is a bug.
 function previewsAfterOpening(show) {
   return !!(show && show.previewsStartDate && show.openingDate && show.previewsStartDate > show.openingDate);
@@ -166,4 +180,4 @@ function vetoBrokenDateChanges(show, changes, source) {
   return { changes: [], vetoed };
 }
 
-module.exports = { previewsAfterOpening, excessivePreviewGap, changesBreakDateIntegrity, vetoBrokenDateChanges, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, normTitle, DATE_CHECKED_STATUSES };
+module.exports = { previewsAfterOpening, excessivePreviewGap, changesBreakDateIntegrity, vetoBrokenDateChanges, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, isPerennialClosingOverlap, normTitle, DATE_CHECKED_STATUSES };

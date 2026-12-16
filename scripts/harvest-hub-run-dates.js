@@ -23,6 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const { laterAnnouncedRunEnd, runEndFromTheatrePage } = require('./lib/run-end-from-text');
 const { writeClosingDate, recordClosingExtension } = require('./lib/closing-date-guard');
+const { isPerennialClosingOverlap } = require('./lib/show-date-integrity');
 
 const ROOT = path.join(__dirname, '..');
 const argv = process.argv.slice(2);
@@ -131,6 +132,9 @@ async function main() {
         try { const p = await net.fetchPage(url, { skipVerify: true }); if (p && p.content) texts.push({ text: strip(p.content), url, articleDate: null }); } catch { /* skip */ }
       }
     }
+    // Both listing and theatre pages may be reused for a later annual production.
+    if (listing && isPerennialClosingOverlap(s, listing.date, snapshot.shows)) listing = null;
+    if (theatrePage && isPerennialClosingOverlap(s, theatrePage.date, snapshot.shows)) theatrePage = null;
     const decision = laterAnnouncedRunEnd({ opening: s.openingDate, closing: s.closingDate }, { texts, listing, theatrePage });
     if (!decision) continue;
     const from = s.closingDate || null;
