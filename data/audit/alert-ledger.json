@@ -8803,7 +8803,7 @@
       "resolveReason": "BRO-5076: review file no longer exists (removed or renamed)"
     },
     "provider-spend:attribution-gap:brightdata": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Untracked brightdata spend: ledger explains only 62%, 80% of billed",
       "firstSeen": "2026-09-30T13:04:35.419Z",
@@ -8816,7 +8816,9 @@
       "linearIdentifier": "BRO-9252",
       "notifyCountAtRelease": 3,
       "sweptTracker": "BRO-8132",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-16T13:41:58.123Z",
+      "resolveReason": "attributedPct 100%, 100% through 2026-12-15"
     },
     "opening-night-remediation-exhausted-t1-missing:the-standard-of-living-west-end-2026": {
       "status": "resolved",
@@ -10004,13 +10006,13 @@
       "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-15T21:47:27.870Z",
+      "lastSeen": "2026-12-16T13:38:10.678Z",
       "lastNotifiedAt": "2026-12-15T19:57:25.075Z",
       "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
       "notifyCount": 72,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -17863,18 +17865,17 @@
       "resolvedAt": "2026-10-25T07:44:10.475Z"
     },
     "guard-audit:bd-web_unlocker2": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
-      "incidentOpenedAt": "2026-12-03T01:15:09.079Z",
-      "lastSeen": "2026-12-03T01:15:09.079Z",
-      "lastNotifiedAt": "2026-12-03T01:15:09.079Z",
-      "lastSurfacedAt": "2026-12-03T01:15:09.079Z",
-      "notifyCount": 9,
+      "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
+      "lastSeen": "2026-12-16T13:41:56.080Z",
+      "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
+      "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-8305",
-      "resolvedAt": "2026-12-04T03:31:30.109Z"
+      "linearIdentifier": "BRO-8305"
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -40430,13 +40431,13 @@
       "title": "Same-critic outlet pairs: 15 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-15T21:47:50.452Z",
+      "lastSeen": "2026-12-16T13:38:33.537Z",
       "lastNotifiedAt": "2026-12-15T19:57:47.411Z",
       "lastSurfacedAt": null,
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -49542,13 +49543,13 @@
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-12-12T17:04:46.850Z",
-      "lastSeen": "2026-12-15T21:48:26.857Z",
+      "lastSeen": "2026-12-16T13:39:11.252Z",
       "lastNotifiedAt": "2026-12-15T19:58:29.331Z",
       "lastSurfacedAt": null,
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": "BRO-9251",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "provider-spend:attribution-gap:scrapingbee": {
       "status": "open",
@@ -61229,13 +61230,13 @@
       "title": "Gemini shutdown check could not read the deprecations page (input missing)",
       "firstSeen": "2026-12-15T19:57:50.216Z",
       "incidentOpenedAt": "2026-12-15T19:57:50.216Z",
-      "lastSeen": "2026-12-15T21:47:52.651Z",
+      "lastSeen": "2026-12-16T13:38:35.589Z",
       "lastNotifiedAt": "2026-12-15T19:57:50.216Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9426",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9400-guard": {
       "status": "resolved",
