@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-deps-file: scripts/lib/core-data-clone-guard.sh, scripts/lib/clone-failure.sh, scripts/lib/merge-keyed-jsonl.js
+# build-deps-file: scripts/lib/core-data-clone-guard.sh, scripts/lib/clone-failure.sh, scripts/lib/mirror-dir.sh, scripts/lib/merge-keyed-jsonl.js
 # Setup local data files from private repos
 # Run this after cloning the public repo to get the data files needed for local dev.
 #
@@ -24,6 +24,8 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 source "$SCRIPT_DIR/lib/core-data-clone-guard.sh"
 # shellcheck source=lib/clone-failure.sh
 source "$SCRIPT_DIR/lib/clone-failure.sh"
+# shellcheck source=lib/mirror-dir.sh
+source "$SCRIPT_DIR/lib/mirror-dir.sh"
 DATA_DIR="$PROJECT_DIR/data"
 LINK_ONLY=0
 [ "${1:-}" = "--link-only" ] && LINK_ONLY=1
@@ -448,14 +450,10 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
   # Copy aggregator-archive to its own directory (peeled off before the main
   # copy below so it doesn't also land under data/review-texts/)
   if [ -d "$TEMP_DIR/review-texts/aggregator-archive" ]; then
-    mkdir -p "$DATA_DIR/aggregator-archive"
-    # This script runs under `set -uo pipefail` with NO -e, so an unchecked
-    # copy failure falls through to a find|wc that counts whatever was already
-    # on disk and prints a plausible "N files copied". That is the silent
-    # no-op this block is supposed to have fixed: swapping rsync for cp changed
-    # the tool, not the bug class. Check the status explicitly.
-    if ! cp -a "$TEMP_DIR/review-texts/aggregator-archive/." "$DATA_DIR/aggregator-archive/"; then
-      echo "FATAL: cp of aggregator-archive failed — refusing to report a count from stale contents." >&2
+    # BRO-9363: mirror, not overlay — files deleted upstream are removed here too.
+    # mirror_dir checks every step (this script runs without -e) and leaves the
+    # old copy in place when the clone is empty or a copy fails.
+    if ! mirror_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" 1 aggregator-archive; then
       exit 1
     fi
     AA_COUNT=$(find "$DATA_DIR/aggregator-archive/" -type f | wc -l | tr -d ' ')
@@ -469,35 +467,16 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
   # origin had since deleted or renamed (outlet renames, tombstones), so the
   # local copy drifted 1,396 commits of deletions behind and corpus tests
   # (timeout-london-attribution) failed on files that no longer exist. Build
-  # the fresh copy beside the old one, then swap. A symlinked review-texts
-  # (worktrees) is left alone and filled in place as before.
+  # the fresh copy beside the old one, then swap (scripts/lib/mirror-dir.sh).
   if review_texts_link_is_checkout "$DATA_DIR"; then
     echo "FATAL: data/review-texts links to a git checkout; copying into it would overwrite that clone's working tree." >&2
     echo "       Run with ~/broadway-review-texts present to keep the link, or remove the link first." >&2
     exit 1
-  elif [ -L "$DATA_DIR/review-texts" ]; then
-    if ! cp -a "$TEMP_DIR/review-texts/." "$DATA_DIR/review-texts/"; then
-      echo "FATAL: cp of review-texts failed — refusing to report a count from stale contents." >&2
-      exit 1
-    fi
-  else
-    NEW_RT="$DATA_DIR/.review-texts.new.$$"
-    rm -rf "$NEW_RT"
-    if ! cp -a "$TEMP_DIR/review-texts" "$NEW_RT"; then
-      rm -rf "$NEW_RT"
-      echo "FATAL: cp of review-texts failed — old copy left in place." >&2
-      exit 1
-    fi
-    NEW_COUNT=$(find "$NEW_RT" -name "*.json" -type f | wc -l | tr -d ' ')
-    if [ "$NEW_COUNT" -lt 1000 ]; then
-      rm -rf "$NEW_RT"
-      echo "FATAL: fresh review-texts has only $NEW_COUNT json files — refusing to swap it in." >&2
-      exit 1
-    fi
-    OLD_RT="$DATA_DIR/.review-texts.old.$$"
-    [ -d "$DATA_DIR/review-texts" ] && mv "$DATA_DIR/review-texts" "$OLD_RT"
-    mv "$NEW_RT" "$DATA_DIR/review-texts"
-    rm -rf "$OLD_RT"
+  elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" 1000 review-texts; then
+    # BRO-9363: a symlinked copy (not a checkout) is mirrored too: files absent
+    # from the clone are deleted. Fewer than 1000 files = a broken clone; the old
+    # copy stays.
+    exit 1
   fi
   RT_COUNT=$(find "$DATA_DIR/review-texts/" -name "*.json" -type f | wc -l | tr -d ' ')
   echo "Review texts: $RT_COUNT files copied to data/review-texts/"
