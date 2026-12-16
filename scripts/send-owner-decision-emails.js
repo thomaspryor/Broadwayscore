@@ -27,6 +27,7 @@ const link = require('../src/lib/owner-decision-link.js');
 const { askingSessionUrlOfIssue } = require('./lib/owner-decision-session-link.js');
 const { buildDecisionEmail, buildRoundupEmail, buildBacklogEmail, pictureHold, clarityHold } = require('./lib/owner-decision-email.js');
 const { holdReason, sendMode } = require('./lib/owner-decision-quiet-period.js');
+const chatFirst = require('./lib/owner-ask-chat-first.js');
 
 const USAGE = 'Usage: node scripts/send-owner-decision-emails.js [--dry-run] [--only=BRO-N] [--roundup] [--no-sweep] [--max=8]';
 const LEGACY_KEY = 'owner-decisions:new';
@@ -208,6 +209,8 @@ async function main(argv = process.argv.slice(2)) {
     .map((id) => (byId.has(id) ? byId.get(id).description : closedText.get(id))).filter(Boolean);
   const needPicture = [];
   const unclear = [];
+  const chatHeld = [];
+  const firstSeen = [];
   const fresh = untold.filter((d) => {
     const hold = holdReason(byId.get(d.identifier), d, { secret });
     if (hold) console.log(`[hold] ${d.identifier} (${hold.reason}): ${hold.detail}`);
@@ -218,8 +221,34 @@ async function main(argv = process.argv.slice(2)) {
     const asked = ((byId.get(d.identifier).comments || {}).nodes || []).find((c) => link.bodyHasMarker(c.body, PICTURE_NEEDED_MARK));
     const blind = pictureHold({ question: d.question || d.title, description: byId.get(d.identifier).description, related: relatedOf(d), askedAt: asked ? asked.createdAt : null });
     if (blind) { console.log(`[hold] ${d.identifier} (needs-picture): ${blind}`); needPicture.push(d); }
-    return !blind;
+    if (blind) return false;
+    // BRO-9470: the project chat gets the ask first as a one-tap card; this email is the backup.
+    // An --only run is a deliberate send, so it skips the wait.
+    if (opts.only) return true;
+    const issue = byId.get(d.identifier);
+    const waits = chatFirst.chatFirstHold({ comments: (issue.comments || {}).nodes || [], question: d.question || d.title });
+    if (!waits) return true;
+    console.log(`[hold] ${d.identifier} (${waits.reason}): ${waits.detail}`);
+    if (waits.needsSeenMark) firstSeen.push(d);
+    chatHeld.push(d);
+    return false;
   });
+  // BRO-9470: start the grace clock on each newly seen ask. Fail open: an ask whose marker
+  // cannot be written (or any dry run) is emailed now, so a write failure never silences it.
+  for (const d of firstSeen) {
+    let marked = false;
+    if (!opts.dryRun) {
+      try {
+        const r = await linear.graphql('query($id: String!) { issue(id: $id) { id } }', { id: d.identifier });
+        const w = await linear.graphql('mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success } }',
+          { input: { issueId: r.issue.id, body: chatFirst.seenComment(chatFirst.revisionOf(d.question || d.title)) } });
+        marked = Boolean(w && w.commentCreate && w.commentCreate.success === true);
+        if (!marked) console.error(`[owner-decision-emails] Linear did not save the seen mark on ${d.identifier}; emailing it now instead`);
+      } catch (err) { console.error(`[owner-decision-emails] could not mark ${d.identifier} as seen (${err.message}); emailing it now instead`); }
+    }
+    if (!marked && !opts.dryRun) { fresh.push(d); chatHeld.splice(chatHeld.indexOf(d), 1); }
+  }
+  if (chatHeld.length) console.log(`[chat-first] ${chatHeld.length} ask(s) waiting on the project chat before email: ${chatHeld.map((d) => d.identifier).join(', ')}`);
   // BRO-8199: said once on the card, so the next session on it rewrites the block; the next run then emails it.
   if (!opts.dryRun) {
     for (const { d, muddled } of unclear) { if (!(await noteUnclear(d, muddled))) failures++; }

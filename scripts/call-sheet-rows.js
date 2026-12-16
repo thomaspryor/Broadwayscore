@@ -14,6 +14,9 @@
  *   node scripts/call-sheet-rows.js            human-readable list
  *   node scripts/call-sheet-rows.js --json     JSON array of rows
  *   node scripts/call-sheet-rows.js --emailed-since=6h   only asks emailed to the owner in that window
+ *   node scripts/call-sheet-rows.js --not-in-chat --json   asks not yet posted to the project chat (BRO-9470):
+ *        the coordinator starts a thread per row; the thread posts the decision card and runs
+ *        node scripts/mark-ask-in-chat.js BRO-N --thread <url>
  *
  * Exit codes: 0 = ok, 3 = could not read Linear.
  */
@@ -27,8 +30,9 @@ const { findAskingSessionUrl, resolveTalkUrl, talkSeedPrompt } = require('./lib/
 const { exitFlushed } = require('./lib/exit-flushed.js');
 const { holdReason } = require('./lib/owner-decision-quiet-period.js');
 const crypto = require('crypto');
+const chatFirst = require('./lib/owner-ask-chat-first.js');
 
-const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json] [--talks talks.json]   (talks.json: {"BRO-N": session url} of talk sessions already created)';
+const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json] [--not-in-chat] [--emailed-since=Nh] [--talks talks.json]   (talks.json: {"BRO-N": session url} of talk sessions already created)';
 const MAX_PAGES = 40;
 const COMMENTS_PER_ISSUE = 100; // Linear pages comments newest first; a full card is re-read whole.
 
@@ -124,6 +128,8 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       revision: revisionOf(d),
       maybeAnswered: Boolean(hold && hold.reason === 'maybe-answered'),
       emailedAt: emailedAt(comments),
+      // BRO-9470: when this exact question went to the project chat as a decision card (ISO), or null.
+      chatPostedAt: (() => { const t = chatFirst.postedAt(comments, chatFirst.revisionOf(d.question || d.title)); return t == null ? null : new Date(t).toISOString(); })(),
     });
   }
   return rows;
@@ -181,6 +187,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   let rows = buildRows(issues, { talks });
   if (since != null) rows = rows.filter((r) => r.emailedAt && Date.parse(r.emailedAt) >= since);
+  if (argv.includes('--not-in-chat')) rows = rows.filter((r) => !r.chatPostedAt);
   // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
   console.error(`[call-sheet-rows] ${rows.length} row(s) from ${issues.length} open card(s)`);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return 0; }
