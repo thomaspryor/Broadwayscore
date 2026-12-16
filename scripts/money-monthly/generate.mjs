@@ -63,16 +63,7 @@ if (sameData) {
   try {
     const sp = require('tsx/cjs/api').require('../../src/lib/season-profile.ts', import.meta.url);
     const estimator = require('../lib/cap-comparables.js').makeCapEstimator(shows, commercial);
-    capitalOf = (show, c) => {
-      const disclosed = sp.isOwnEstimate(c) ? null : c.capitalization;
-      let cap = disclosed > 0 ? disclosed : c.capitalization > 0 ? c.capitalization : null;
-      // A special (a limited holiday or magic run) has too few disclosed peers of its own: it is sized
-      // like a play, so no season is left with a show counted at $0.
-      if (!cap && !c.nonprofitOrg) { const est = estimator(show, c) || (show.type !== 'musical' ? estimator({ ...show, type: 'play' }, c) : null); cap = est ? est.value : null; }
-      if (!cap) return null;
-      const share = c.recouped === true || ['closed', 'open', 'previews'].includes(show.status) ? sp.returnedCapitalShare(c, show.status) : null;
-      return { cap, estimated: !(disclosed > 0), share };
-    };
+    capitalOf = L.makeCapitalOf(sp, estimator);
   } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}season capital rows left out: ${e.message}`); }
 }
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });

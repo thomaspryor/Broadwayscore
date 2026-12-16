@@ -567,8 +567,11 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   assert.deepEqual([y.stayed.count, y.stayed.pct, y.arrivals.gross, y.departures.gross], [1, -20, 600, 500]);
   assert.deepEqual(y.stayed.down.map((m) => m.title), ['Stay']);
   const html = renderHtml(issue);
-  assert.match(html, /Where the change came from/);
-  assert.match(html, /1 show that opened since then added/);
+  // Owner (Dec 16): "This section is very confusing": plain row names, counts underneath.
+  assert.match(html, /Why gross is down \$\S+ from last season/);
+  assert.match(html, />New shows<div[^>]*>1 show not running at this point last season\./);
+  assert.match(html, />Shows that closed<div[^>]*>1 show running at this point last season, closed since\./);
+  assert.doesNotMatch(html, /opened since then added|Where the change came from/);
   assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 last season/);
   // Owner (Dec 16): the block is the season to date, from the week after Memorial Day, against last season.
   assert.match(html, /This season so far \(2026-27\)/);
@@ -854,4 +857,47 @@ test('owner Dec 16: a reported paid-back figure sets the likely outcome, never o
   assert.equal(L.expectedOutcome(e, { reported: { value: '60%' } }), 'Fizzle');
   assert.equal(L.expectedOutcome(e, { reported: { value: '0%' } }), 'Flop');
   assert.equal(L.expectedOutcome({ ...e, recouped: true }, { reported: { value: '0%' } }), null);
+});
+
+test('season capital: an undisclosed special is left out, a disclosed one counts (Dec 16 audit)', () => {
+  const sp = { isOwnEstimate: () => false, returnedCapitalShare: () => 0 };
+  const estimator = () => ({ value: 5562500 });
+  const capitalOf = L.makeCapitalOf(sp, estimator);
+  assert.equal(capitalOf({ type: 'special', status: 'open' }, {}).excluded, true);
+  assert.equal(capitalOf({ type: 'special', status: 'open' }, { capitalization: 3000000 }).cap, 3000000);
+  const play = capitalOf({ type: 'play', status: 'open' }, {});
+  assert.equal(play.cap, 5562500);
+  assert.equal(play.estimated, true);
+  assert.equal(capitalOf({ type: 'play', status: 'open' }, { nonprofitOrg: 'MTC' }), null);
+});
+
+test('season projection: opened so far + scheduled (a dated opening, or previews only), one per title, plus late arrivals', () => {
+  const W2 = L.resolveWindow({ today: '2026-12-16', since: '2026-11-01' });
+  const commercial = {};
+  const shows = [];
+  const add = (slug, s, cap = 10e6) => { commercial[slug] = { capitalization: cap }; shows.push(show({ slug, title: s.title || slug, status: s.status || 'open', ...s })); };
+  // This season, opened: 3 shows at $10M, $20M, $30M.
+  add('o1', { openingDate: '2026-07-01' }, 10e6); add('o2', { openingDate: '2026-09-01' }, 20e6); add('o3', { openingDate: '2026-11-01' }, 30e6);
+  // Last season (opened between Memorial Day 2025 and the day before Memorial Day 2026).
+  for (let i = 0; i < 4; i++) add(`p${i}`, { openingDate: `2025-0${6 + i}-05`, status: 'closed' });
+  // Scheduled: a dated opening, a previews-only show, a duplicate listing, and one opening after the season.
+  add('s1', { openingDate: '2027-03-01', status: 'upcoming' }, 15e6);
+  add('s2', { previewsStartDate: '2027-02-10', status: 'upcoming' }, 5e6);
+  add('s2dup', { title: 'S2', previewsStartDate: '2027-02-10', status: 'upcoming' }, 5e6);
+  add('late', { openingDate: '2027-09-01', status: 'upcoming' }, 99e6);
+  // A second listing of a show that already opened, and a closed show with a stale future date.
+  add('o1twin', { title: 'O1', openingDate: '2027-04-01', status: 'upcoming' }, 50e6);
+  shows.find((x) => x.slug === 'o1').title = 'o1';
+  add('gone', { openingDate: '2027-04-01', status: 'closed' }, 50e6);
+  const capitalOf = (s, c) => ({ cap: c.capitalization, estimated: false, share: null });
+  const pr = L.buildIssue({ commercial, shows, snapshot: null, window: W2, capitalOf }).projection;
+  assert.deepEqual(pr.shows, [5, 7]);
+  // $60M opened + $20M scheduled, high end adds 2 x the median opened ($20M).
+  assert.deepEqual(pr.capital, [80e6, 120e6]);
+});
+
+test('late arrivals shrink as the season runs out', () => {
+  assert.equal(L.lateArrivals('2026-12-16', '2027-05-30'), 2);
+  assert.equal(L.lateArrivals('2027-02-15', '2027-05-30'), 1);
+  assert.equal(L.lateArrivals('2027-04-01', '2027-05-30'), 0);
 });

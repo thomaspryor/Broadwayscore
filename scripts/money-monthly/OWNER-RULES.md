@@ -38,3 +38,4 @@ When Tom gives a new note, add it here and as a rule in `owner-rules.js` (with a
 - An independent reviewer looked at the screenshots.
 - Show Tom images, never descriptions, with a decision card in the same turn.
 - One fresh [DRAFT] per round, through `send-preview.mjs`.
+- **Tom sends this email to readers himself, by hand.** A session never sends it, never offers to, and never puts a "send it?" card in front of him. It asks only whether the draft is ready (Tom, Dec 16).
