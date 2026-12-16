@@ -34,7 +34,8 @@
     "the-jungle-book-west-end-2026/theatre-news--unknown.json",
     "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
     "the-jungle-book-west-end-2026/telegraph--unknown.json",
-    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json"
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+    "wild-rose-off-broadway-2026/nytimes--elisabeth-vincentelli.json"
   ],
   "failed": [
     "wild-rose-off-broadway-2026/talkinbroadway--unknown.json",
@@ -76,7 +77,9 @@
     "browserbase": [
       "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
       "the-conversation-off-broadway-2026/deadline--katie-campione.json",
-      "data/review-texts/one-day-the-musical-west-end-2026/mickeyjotheatre--mickey-jo-boucher.json"
+      "data/review-texts/one-day-the-musical-west-end-2026/mickeyjotheatre--mickey-jo-boucher.json",
+      "data/review-texts/wild-rose-off-broadway-2026/nytimes--elisabeth-vincentelli.json",
+      "wild-rose-off-broadway-2026/nytimes--elisabeth-vincentelli.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -97,7 +100,7 @@
     ]
   },
   "startTime": "2026-12-16T09:34:27.830Z",
-  "lastProcessed": "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+  "lastProcessed": "wild-rose-off-broadway-2026/nytimes--elisabeth-vincentelli.json",
   "log": [
     {
       "t": "2026-12-16T09:59:28.571Z",
@@ -121,6 +124,17 @@
       "event": "bb-session",
       "session": "70145f6c",
       "url": "https://mickeyjotheatre.substack.com/p/one-day-garrick-theatre-west-end-697930ba"
+    },
+    {
+      "t": "2026-12-16T10:16:29.569Z",
+      "event": "bb-session",
+      "session": "e3940367",
+      "url": "https://www.nytimes.com/2026/12/16/theater/wild-rose-review-madeline-brewer.html"
+    },
+    {
+      "t": "2026-12-16T10:16:30.284Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }

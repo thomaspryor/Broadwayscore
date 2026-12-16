@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-16T10:02:03.637Z",
-  "processed": 35,
+  "updatedAt": "2026-12-16T10:16:43.133Z",
+  "processed": 36,
   "failed": 5,
-  "successRate": "87.5%",
+  "successRate": "87.8%",
   "tierBreakdown": {
     "playwright": 25,
     "amp": 0,
-    "browserbase": 3,
+    "browserbase": 5,
     "directCookies": 0,
     "scrapingdog": 4,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
+    "archiveToday": 0,
     "archive": 5
   },
   "browserbaseSessions": 1,
@@ -38,6 +38,17 @@
       "event": "bb-session",
       "session": "70145f6c",
       "url": "https://mickeyjotheatre.substack.com/p/one-day-garrick-theatre-west-end-697930ba"
+    },
+    {
+      "t": "2026-12-16T10:16:29.569Z",
+      "event": "bb-session",
+      "session": "e3940367",
+      "url": "https://www.nytimes.com/2026/12/16/theater/wild-rose-review-madeline-brewer.html"
+    },
+    {
+      "t": "2026-12-16T10:16:30.284Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
