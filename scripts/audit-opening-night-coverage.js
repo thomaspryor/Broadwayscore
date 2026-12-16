@@ -1057,15 +1057,9 @@ async function main() {
     // tripped an outlet since. Re-judge each gap against origin/main's copy too
     // (tripped in either keeps it tripped). Dispatch itself stays non-atomic: runs
     // are fire-and-forget with no recorded ids, so a trip mid-flight cannot cancel them.
-    let finalDispatch = toDispatch;
-    if (toDispatch.length) {
-      const fresh = (opts.freshBreakerLoader || loadFreshBreakerFromOrigin)();
-      if (fresh) {
-        const { kept, dropped } = refilterDispatchable(toDispatch, outlets, (id) => isOutletTripped(breaker, id) || isOutletTripped(fresh, id));
-        for (const d of dropped) console.log(`\n🔌 ${d.showId}: breaker tripped since the audit began (${d.circuitOpenIds.join(', ')}) — dispatch dropped.`);
-        finalDispatch = kept;
-      }
-    }
+    const finalDispatch = toDispatch.length
+      ? recheckBreakerBeforeDispatch({ toDispatch, floorBreaches, outlets, breaker, loadFresh: opts.freshBreakerLoader || loadFreshBreakerFromOrigin })
+      : toDispatch;
     if (finalDispatch.length) await dispatchCollection(finalDispatch);
     const skipped = gaps.length - dispatchableGaps.length;
     if (skipped > 0) console.log(`\n⏭️  ${skipped} gap(s) alert-only (suppressed/unfetchable or broken extractor) — not dispatched.`);
@@ -1133,6 +1127,24 @@ async function sendDiscordAlert(gaps, floorBreaches = []) {
   }
 }
 
+// BRO-2487: re-judge gaps against the freshest breaker. A dropped gap's show keeps its
+// floor breach (an extractor failure, unrelated to the breaker), so it is still dispatched.
+function recheckBreakerBeforeDispatch({ toDispatch, floorBreaches, outlets, breaker, loadFresh }) {
+  const fresh = loadFresh();
+  if (!fresh) {
+    console.log('\nℹ️  Breaker re-check skipped (no fresher breaker readable); dispatching on the audit-start snapshot.');
+    return toDispatch;
+  }
+  const { kept, dropped } = refilterDispatchable(toDispatch, outlets, (id) => isOutletTripped(breaker, id) || isOutletTripped(fresh, id));
+  for (const d of dropped) console.log(`\n🔌 ${d.showId}: breaker tripped since the audit began (${d.circuitOpenIds.join(', ')}) — gap dispatch dropped.`);
+  const keptIds = new Set(kept.map((g) => g.showId));
+  for (const d of dropped) {
+    const fb = (floorBreaches || []).find((b) => b.showId === d.showId);
+    if (fb && !keptIds.has(fb.showId)) { kept.push(fb); keptIds.add(fb.showId); }
+  }
+  return kept;
+}
+
 async function dispatchCollection(gaps) {
   const { execSync } = require('child_process');
   // Per-show in-flight dedup so a still-incomplete show (slow roundups keep it
@@ -1183,4 +1195,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { computeShowCells, censusMarket, isTourShow, isRegionalShow, isNoT1FloorShow, writeLedger };
+module.exports = { recheckBreakerBeforeDispatch, computeShowCells, censusMarket, isTourShow, isRegionalShow, isNoT1FloorShow, writeLedger };

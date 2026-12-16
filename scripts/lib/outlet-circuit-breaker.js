@@ -396,7 +396,7 @@ function loadBreaker(breakerPath = BREAKER_PATH) {
  */
 function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSync, relPath = 'data/audit/t1-outlet-breaker.json' } = {}) {
   try {
-    exec('git', ['fetch', '--depth=1', '-q', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
+    exec('git', ['fetch', '-q', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
     return parseBreaker(String(exec('git', ['show', `origin/main:${relPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 10000 })));
   } catch { return null; }
 }
