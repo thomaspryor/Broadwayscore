@@ -8,7 +8,7 @@
     "email": null
   },
   "plan": {
-    "summary": "BRO-5075: repair or remove the 127 review files whose url is not an absolute http(s) url. 37 repaired in place to the same article (BroadwayWorld relative paths given their host, scheme typos, schemeless hosts; score and flags kept, needs the url-change-invariant repair rule landed with this plan). 90 deleted, none live today: 67 /people/ critic-profile paths and 4 text-fragment urls with no fullText (the rebuild excludes them as skippedInvalidUrl), plus 19 duplicates whose article a sibling or another show already holds with a valid url. (part 5 of 6)",
+    "summary": "Url repairs only (owner chose Option B, BRO-5075). BRO-5075: repair or remove the 127 review files whose url is not an absolute http(s) url. 37 repaired in place to the same article (BroadwayWorld relative paths given their host, scheme typos, schemeless hosts; score and flags kept, needs the url-change-invariant repair rule landed with this plan). 90 deleted, none live today: 67 /people/ critic-profile paths and 4 text-fragment urls with no fullText (the rebuild excludes them as skippedInvalidUrl), plus 19 duplicates whose article a sibling or another show already holds with a valid url. (part 5 of 6)",
     "steps": [
       "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
       "BRO-5075: schemeless url repaired to the same article (scheme/host restored); score and flags kept.",
@@ -55,12 +55,6 @@
         "description": "BRO-5075: schemeless url repaired to the same article (scheme/host restored); score and flags kept."
       },
       {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "peter-pan-goes-wrong-2023/the-sun--elysa-gardner.json",
-        "description": "BRO-5075: duplicate of new-york-sun--elysa-gardner.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
         "type": "review-field-edit",
         "file": "peter-pan-goes-wrong-2023/variety--unknown.json",
         "field": "url",
@@ -77,66 +71,12 @@
         "description": "BRO-5075: schemeless url repaired to the same article (scheme/host restored); score and flags kept."
       },
       {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/albany-times-union--steve-barnes.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/broadwayworld--alan-portner.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyson-eng.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/broadwayworld--david-copney.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyson-eng.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/broadwayworld--jordan-higginbotham.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyson-eng.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/broadwayworld--sarah-dussome.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyson-eng.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/buffalorising--peter-hall.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "pretty-woman-the-musical-2018/courier-journal--kirby-adams.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
         "type": "review-field-edit",
         "file": "shucked-2023/broadwayworld--unknown.json",
         "field": "url",
         "oldValue": "/rhode-island/article/Review-SHUCKED-at-the-Providence-Performing-Arts-Center-20241025",
         "newValue": "https://www.broadwayworld.com/rhode-island/article/Review-SHUCKED-at-the-Providence-Performing-Arts-Center-20241025",
         "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "six-the-musical-west-end-2021/chicagotribune--chris-jones.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "summer-1976-2023/chicagotribune--chris-jones.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
       },
       {
         "type": "review-field-edit",
@@ -147,44 +87,12 @@
         "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
       },
       {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "sunset-boulevard-1994/nbcny--robert-kahn.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "sweeney-todd-1979/nbcny--robert-kahn.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
         "type": "review-field-edit",
         "file": "the-color-purple-2015/broadwayworld--marina-kennedy.json",
         "field": "url",
         "oldValue": "/new-jersey/article/BWW-Review-THE-COLOR-PURPLE-at-Paper-Mill-Playhouse-is-a-Stirring-and-Powerful-Musical-20181001",
         "newValue": "https://www.broadwayworld.com/new-jersey/article/BWW-Review-THE-COLOR-PURPLE-at-Paper-Mill-Playhouse-is-a-Stirring-and-Powerful-Musical-20181001",
         "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
-      },
-      {
-        "type": "review-field-edit",
-        "file": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026/broadwayworld--michael-dale.json",
-        "field": "url",
-        "oldValue": "/article/BWW-Reviews-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-is-Visually-Extraordinary-Emotionally-Lacking-20141006",
-        "newValue": "https://www.broadwayworld.com/article/BWW-Reviews-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-is-Visually-Extraordinary-Emotionally-Lacking-20141006",
-        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "the-devil-wears-prada-west-end-2024/chicagotribune--chris-jones.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "the-ferryman-2018/the-clyde-fitch-report--david-finkle.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
       },
       {
         "type": "review-field-edit",
@@ -201,14 +109,6 @@
         "oldValue": " https://www.nytimes.com/2024/09/29/theater/the-hills-of-california-review.html",
         "newValue": "https://www.nytimes.com/2024/09/29/theater/the-hills-of-california-review.html",
         "description": "BRO-5075: typo url repaired to the same article (scheme/host restored); score and flags kept."
-      },
-      {
-        "type": "review-field-edit",
-        "file": "the-lehman-trilogy-west-end-2023/broadwayworld--unknown.json",
-        "field": "url",
-        "oldValue": "/article/Review-THE-LEHMAN-TRILOGY-Gillian-Lynne-Theatre-20230209",
-        "newValue": "https://www.broadwayworld.com/article/Review-THE-LEHMAN-TRILOGY-Gillian-Lynne-Theatre-20230209",
-        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
       }
     ]
   }
