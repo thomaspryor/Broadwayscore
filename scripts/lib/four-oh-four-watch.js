@@ -139,7 +139,7 @@ function renderSummary(result, meta = {}) {
   }
   if (result.routes.length) {
     lines.push('', '| Route | Distinct paths | Hits | Request sources | Examples |', '| --- | ---: | ---: | --- | --- |');
-    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct} | ${r.hits} | ${r.crawlerHits} crawler, ${r.otherHits} other/unknown | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
+    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct}${r.scannerDistinct ? ` (+${r.scannerDistinct} from a scanner burst, not counted)` : ''} | ${r.hits} | ${r.crawlerHits} crawler, ${r.otherHits} other/unknown | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
   }
   return lines.join('\n') + '\n';
 }
