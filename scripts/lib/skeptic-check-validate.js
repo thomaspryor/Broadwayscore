@@ -205,7 +205,7 @@ function validateCheck(check, opts = {}) {
   const pathsJudged = io.exists(path.join(root, 'scripts'));
   // A backticked command inside prose ("Run `node x.js` and confirm ...") is what gets judged.
   const cmds = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-  const looksLikeCommand = /^(?:[A-Z_]+=(?:'[^']*'|"[^"]*"|\S)*\s+)*(?:node|npx|npm|bash|sh|git|gh|curl|grep|rg|cat|ls|jq|python3?|cd|tsc|vercel|supabase)\b/.test(text);
+  const looksLikeCommand = /^(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^\s'"])*\s+)*(?:node|npx|npm|bash|sh|git|gh|curl|grep|rg|cat|ls|jq|python3?|cd|tsc|vercel|supabase)\b/.test(text);
   const judged = cmds.length ? cmds : (looksLikeCommand ? [text] : []);
   let out = text;
   let repaired = false;

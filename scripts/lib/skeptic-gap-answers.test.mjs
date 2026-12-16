@@ -232,6 +232,7 @@ test('BRO-9434: review-coverage gap answers accept "not a gap" citing a passing 
   assert.equal(ev(call('t', `node --test ${U}`), out('t', '# pass 4\n# fail 0'), answer(`GAP 1: not a gap: the cron schedule is pinned by ${U}, which passed`)).unanswered.length, 1);
   // naming the file without running it is not a run (git add, env cat, touch)
   for (const c of [`git add ${T}`, `env cat ${T}`, `touch ${T}`]) assert.equal(ev(call('t', c), out('t', ''), answer(NOT_GAP)).unanswered.length, 1, c);
+  assert.equal(ev(call('t', `NODE_ENV=test node --check ${T}`), out('t', ''), answer(NOT_GAP)).unanswered.length, 1, 'syntax check behind an env prefix is not a run');
   // a placeholder reason is still refused even when the test ran
   assert.equal(ev(call('t', `node --test ${T}`), out('t', '# pass 4\n# fail 0'), answer(`GAP 1: not a gap: TODO ${T}`)).unanswered.length, 1);
   // the colocated test of a file the gap names counts
@@ -255,4 +256,10 @@ test('BRO-9434: a gap whose check was dropped as unrunnable accepts any concrete
   const r = evaluateGapAnswers(events, { firstIdx: 0, lastIdx: 0, reportText: report, checkOf: (c) => validateCheck(c, { env: {} }) });
   assert.deepEqual(r.answered, [1], JSON.stringify(r.unanswered));
   assert.deepEqual(r.unanswered, []);
+  // a too-short or placeholder answer to a dropped check is refused, not a crash (Gemini review)
+  for (const t of ['GAP 1: not a gap: no', 'GAP 1: not a gap: <reason goes here>']) {
+    const x = evaluateGapAnswers([...events.slice(0, 2), { kind: 'assistant_text', text: t }], { firstIdx: 0, lastIdx: 0, reportText: report, checkOf: (c) => validateCheck(c, { env: {} }) });
+    assert.equal(x.unanswered.length, 1, t);
+  }
+  assert.equal(validateCheck(`S3_bucket='a b' bash -n .github/workflows/test.yml`, { env: {} }).status, 'dropped', 'lowercase/digit env names too');
 });

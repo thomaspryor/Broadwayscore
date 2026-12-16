@@ -117,7 +117,7 @@ function segments(cmd) {
  */
 // Reading a file is not running its check (ship-check review: `ran cat scripts/x.test.mjs` was accepted).
 // BRO-9434: staging, copying or touching a file names it without running it either.
-const READ_ONLY_RE = /^(?:(?:env|command)\s+)?(?:cat|less|more|head|tail|grep|rg|sed|awk|wc|ls|echo|printf|jq|diff|touch|chmod|cp|mv|rm|mkdir|git\s+(?:diff|log|show|status|grep|blame|add|commit|mv|rm|restore|checkout|stash)|node\s+(?:--check|-c)\b|npx\s+tsc)\b/;
+const READ_ONLY_RE = /^(?:\w+=\S*\s+)*(?:(?:env|command)\s+)?(?:cat|less|more|head|tail|grep|rg|sed|awk|wc|ls|echo|printf|jq|diff|touch|chmod|cp|mv|rm|mkdir|git\s+(?:diff|log|show|status|grep|blame|add|commit|mv|rm|restore|checkout|stash)|node\s+(?:--check|-c)\b|npx\s+tsc)\b/;
 // A test run piped through `| tail` exits 0 even when it fails; its output still says so.
 const FAILED_OUTPUT_RE = /^# fail [1-9]\d*\s*$|^not ok \d+/m;
 // BRO-9075 / BRO-9076: a claim is the command as typed into a chat line or a shell-quoted `--answer=`, so its quotes may be
@@ -270,8 +270,8 @@ function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage
       // A dropped check's gap does not block unanswered (it is `unrunnable`), so answering it must not make it block.
       const body = a.body.trim();
       const cite = dropped || concreteReason(body) ? null : citesPassingTest(body, g, events, firstIdx);
-      const ok = (dropped && body.length >= MIN_REASON && !PLACEHOLDER_RE.test(body)) || concreteReason(body) || cite.ok;
-      if (ok && cite && measured && lastEdit > cite.at) ranBeforeLastEdit.push(g.n);
+      const ok = (dropped && body.length >= MIN_REASON && !PLACEHOLDER_RE.test(body)) || concreteReason(body) || Boolean(cite?.ok);
+      if (ok && cite?.ok && measured && lastEdit > cite.at) ranBeforeLastEdit.push(g.n);
       if (!ok) why = `reason not accepted (15+ chars, concrete; a schedule-only reason like "next cron run" is not one, unless it cites the gap's test file and that test ran green after the skeptic run): "${a.body.slice(0, 80)}"`;
     }
     else why = `"${a.raw.slice(0, 60)}" is not one of the three answer forms`;
