@@ -2,7 +2,7 @@
 /**
  * Read-only: do our social posts get real views and drive site traffic? (BRO-9187)
  * Buffer post metrics + PostHog utm sessions/sign-ups, joined by utm source+campaign.
- * Usage: node scripts/social-traffic-analysis.js [--days=30]
+ * Usage: node scripts/lib/social-traffic-report-cli.js [--days=30]
  * Traffic is campaign-level (utm source+campaign), not per post; Instagram captions use a bio link with no utm, so its traffic is unattributed.
  * Note: PostHog has no sign-up event for social visitors (30-day event list checked), so 'signups' = rating_submitted, the closest account action.
  * Env: BUFFER_API_KEY (the agent proxy injects the real one for api.buffer.com), POSTHOG_PERSONAL_API_KEY.
@@ -27,8 +27,8 @@ async function listChannels() {
   }
   return out;
 }
-const { phQuery, REAL_USERS_WHERE } = require('./lib/posthog-query');
-const L = require('./lib/social-traffic-analysis');
+const { phQuery, REAL_USERS_WHERE } = require('./posthog-query');
+const L = require('./social-traffic-analysis');
 
 const rawDays = +((process.argv.find(a => a.startsWith('--days=')) || '--days=30').split('=')[1]);
 const days = Number.isInteger(rawDays) && rawDays > 0 && rawDays <= 365 ? rawDays : 30;
