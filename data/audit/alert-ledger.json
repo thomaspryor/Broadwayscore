@@ -50637,20 +50637,17 @@
       "resolveReason": "absent"
     },
     "pending-drain-growth": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "title": "_pending grew by 59 files over 4 sweeps",
+      "title": "_pending grew by 51 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
-      "incidentOpenedAt": "2026-12-07T16:12:30.877Z",
-      "lastSeen": "2026-12-08T05:38:03.270Z",
-      "lastNotifiedAt": "2026-12-07T16:12:30.877Z",
-      "lastSurfacedAt": "2026-12-07T16:12:30.877Z",
-      "notifyCount": 5,
+      "incidentOpenedAt": "2026-12-16T20:21:24.914Z",
+      "lastSeen": "2026-12-16T20:21:24.914Z",
+      "lastNotifiedAt": "2026-12-16T20:21:24.914Z",
+      "lastSurfacedAt": "2026-12-16T20:21:24.914Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-08T22:22:21.534Z",
-      "resolveReason": "drain healthy on the latest sweep"
+      "linearIdentifier": null
     },
     "pending-drain-zero-promote": {
       "status": "resolved",
@@ -55668,12 +55665,13 @@
       "title": "7 review file(s) routed to refetch 14+ days ago still have no scorable text",
       "firstSeen": "2026-12-05T13:51:09.305Z",
       "incidentOpenedAt": "2026-12-05T13:51:09.305Z",
-      "lastSeen": "2026-12-16T05:09:33.495Z",
+      "lastSeen": "2026-12-16T20:21:27.187Z",
       "lastNotifiedAt": "2026-12-16T05:09:33.495Z",
       "lastSurfacedAt": "2026-12-16T05:09:33.495Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-9452"
+      "linearIdentifier": "BRO-9452",
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-12-05T14:33:37.761522+00:00": {
       "status": "resolved",
@@ -61418,7 +61416,7 @@
       "linearIdentifier": "BRO-9450"
     },
     "pending-unrecoverable:tituba-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "1 review(s) for tituba-regional-2026 stuck in _pending with no text and no byline",
@@ -61429,7 +61427,9 @@
       "lastSurfacedAt": "2026-12-16T05:09:30.430Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-16T20:21:24.308Z",
+      "resolveReason": "no unrecoverable _pending stubs on a complete scan"
     },
     "land:land/worktree-bro9446-low-impact": {
       "status": "resolved",
