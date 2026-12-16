@@ -261,3 +261,10 @@ test('live data: no article appears twice under a near-identical byline (BRO-947
     }
   }
 });
+
+test('a two-writer byline is checked name by name against the page (BRO-9471)', () => {
+  const page = 'The A.V. Club news editor Drew Gillis led this, with picks by Saloni Gajjar. Downstate Othello The Wild Party';
+  const list = { outlet: 'The A.V. Club', critic: 'Drew Gillis and Saloni Gajjar', url: 'https://www.avclub.com/x', entries: ['Downstate', 'Othello', 'The Wild Party'] };
+  assert.equal(invalidReason(list, page), null);
+  assert.equal(invalidReason({ ...list, critic: 'Drew Gillis and Made Up' }, page), 'critic not named on the page');
+});

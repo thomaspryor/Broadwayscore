@@ -168,7 +168,12 @@ function invalidReason(list, pageText) {
   if (normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
   if (/\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
   // The extractor must not invent attribution: the critic's name has to be on the page it read.
-  if (pageText != null && !normalizeTitle(pageText).includes(normalizeTitle(list.critic))) return 'critic not named on the page';
+  // A shared byline ("Drew Gillis and Saloni Gajjar") is checked name by name (BRO-9471).
+  if (pageText != null) {
+    const page = normalizeTitle(pageText);
+    const names = bylineNames(list.critic);
+    if (!(names.length ? names : [normalizeTitle(list.critic)]).every(n => page.includes(n))) return 'critic not named on the page';
+  }
   if (!/^https?:\/\//.test(list.url || '')) return 'missing url';
   if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
   if (list.entries.length > 30) return 'more than 30 shows';
@@ -633,7 +638,10 @@ async function main() {
         // Reading the same text again finds nothing new (a long page is cut at the
         // same place every time), so remember it unless a list from it must retry
         // or a linked article from it is still to be read.
-        if (p.url !== 'file' && !pending) readOk.set(p.url, h);
+        // A followed article is not remembered: it is read again only when its parent
+        // page changes, at most MAX_FOLLOW_TRIES times, so a list rejected by a rule
+        // that is later fixed is not locked out by an unchanged-text hash (BRO-9471).
+        if (p.url !== 'file' && !pending && !p.followedFrom) readOk.set(p.url, h);
       } catch (e) {
         failures.push(`extract ${p.url}: ${e.message}`);
         if (p.roundup) roundupFailures.push(`extract ${p.url}: ${e.message}`);
