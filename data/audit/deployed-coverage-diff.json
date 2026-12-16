@@ -1,39 +1,13 @@
 {
-  "generatedAt": "2026-12-16T00:30:34.678Z",
+  "generatedAt": "2026-12-16T02:05:51.913Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 383,
-  "clean": 382,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "penelope-an-epic-new-musical-off-broadway-2026",
-      "title": "Penelope: An Epic New Musical",
-      "openingDate": "2026-12-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatermania"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.55 vs local 84.09 (Δ2.46)"
-        }
-      ],
-      "missingFromProd": [
-        "theatermania"
-      ],
-      "localCount": 4,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-16T00:30:29.029Z"
-    }
-  ],
+  "clean": 383,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

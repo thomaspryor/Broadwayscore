@@ -270,20 +270,6 @@
     "queuedAt": "2026-12-15T23:12:23.813Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-16.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T00:29:53.976Z"
-  },
-  {
     "conditionKey": "watchdog-park:linear:BRO-8243",
     "title": "Watchdog parked #linear:BRO-8243 — redispatch never produced a launch",
     "description": "Watchdog: card \"Root cause: \"Deploy to Vercel\" keeps coming back (3 cards in 30 days)\" was claimed for redispatch at 2026-12-15T23:44:08.643Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8243), then re-arm with node scripts/linear-next.js --id BRO-8243 --force once fixed.",
@@ -501,6 +487,20 @@
       }
     ],
     "queuedAt": "2026-12-16T01:11:33.088Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-16.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-16T02:05:06.154Z"
   },
   {
     "conditionKey": "land:land/job/linear-BRO-9436-mxpfh9n0",
