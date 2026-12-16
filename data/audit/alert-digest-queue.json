@@ -90,20 +90,6 @@
     "queuedAt": "2026-12-16T15:18:29.761Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-16.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T15:50:24.422Z"
-  },
-  {
     "conditionKey": "land:land/bro-7696-follow-banner-signed-in",
     "title": "Landing blocked: unit-tests-node red on land/bro-7696-follow-banner-signed-in",
     "description": "land.yml did not land land/bro-7696-follow-banner-signed-in: the unit-tests-node gate went red at cce87e4a1e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49829566825",
@@ -353,6 +339,20 @@
       }
     ],
     "queuedAt": "2026-12-16T16:58:03.411Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-16.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-16T18:03:02.107Z"
   },
   {
     "conditionKey": "opening-night-placeholder-synopsis-sherlocks-last-tape-off-west-end-2026",
