@@ -24208,13 +24208,12 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.385Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T23:12:23.835Z",
-      "lastNotifiedAt": "2026-12-15T00:30:47.385Z",
-      "lastSurfacedAt": "2026-12-15T00:30:47.385Z",
-      "notifyCount": 13,
+      "lastSeen": "2026-12-16T00:51:32.588Z",
+      "lastNotifiedAt": "2026-12-16T00:51:32.588Z",
+      "lastSurfacedAt": "2026-12-16T00:51:32.588Z",
+      "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 4
+      "linearIdentifier": null
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -38152,18 +38151,17 @@
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T23:12:23.855Z",
-      "lastNotifiedAt": "2026-12-15T00:30:47.402Z",
+      "lastSeen": "2026-12-16T00:51:32.607Z",
+      "lastNotifiedAt": "2026-12-16T00:51:32.607Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
-      "notifyCount": 23,
+      "notifyCount": 24,
       "cardId": null,
-      "linearIdentifier": "BRO-9034",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-9034"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39424,22 +39422,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-12T19:48:30.661Z",
+      "incidentOpenedAt": "2026-12-16T00:51:32.521Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-12T19:48:30.661Z",
-      "lastNotifiedAt": "2026-12-12T19:48:30.661Z",
-      "lastSurfacedAt": "2026-12-12T19:48:30.661Z",
-      "notifyCount": 18,
+      "lastSeen": "2026-12-16T00:51:32.521Z",
+      "lastNotifiedAt": "2026-12-16T00:51:32.521Z",
+      "lastSurfacedAt": "2026-12-16T00:51:32.521Z",
+      "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "resolvedAt": "2026-12-12T22:07:10.033Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -47092,12 +47088,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T23:12:23.812Z",
+      "lastSeen": "2026-12-16T00:51:32.570Z",
       "lastNotifiedAt": "2026-12-15T23:12:23.812Z",
       "lastSurfacedAt": "2026-12-15T23:12:23.812Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -56157,13 +56154,12 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-14T00:22:27.155Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T23:12:23.786Z",
-      "lastNotifiedAt": "2026-12-15T00:30:47.364Z",
-      "lastSurfacedAt": "2026-12-15T00:30:47.364Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-16T00:51:32.547Z",
+      "lastNotifiedAt": "2026-12-16T00:51:32.547Z",
+      "lastSurfacedAt": "2026-12-16T00:51:32.547Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 4
+      "linearIdentifier": null
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -59788,13 +59784,12 @@
       "firstSeen": "2026-12-13T20:58:19.898Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.898Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T23:12:23.874Z",
-      "lastNotifiedAt": "2026-12-15T00:30:52.233Z",
-      "lastSurfacedAt": "2026-12-15T00:30:52.233Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-16T00:51:32.626Z",
+      "lastNotifiedAt": "2026-12-16T00:51:32.626Z",
+      "lastSurfacedAt": "2026-12-16T00:51:32.626Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 4
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers": {
       "status": "open",
@@ -59803,13 +59798,12 @@
       "firstSeen": "2026-12-13T20:58:19.922Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.922Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T23:12:23.894Z",
-      "lastNotifiedAt": "2026-12-15T00:30:52.254Z",
-      "lastSurfacedAt": "2026-12-15T00:30:52.254Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-16T00:51:32.645Z",
+      "lastNotifiedAt": "2026-12-16T00:51:32.645Z",
+      "lastSurfacedAt": "2026-12-16T00:51:32.645Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 4
+      "linearIdentifier": null
     },
     "land:land/codex-bro-9034": {
       "status": "open",
