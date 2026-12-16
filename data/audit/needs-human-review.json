@@ -1,12 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-16T15:55:15.200Z",
-    "totalFlagged": 56,
+    "generatedAt": "2026-12-16T16:24:37.824Z",
+    "totalFlagged": 55,
     "reasons": {
       "venue-url-mismatch": 41,
       "originalScore-llm-conflict": 7,
       "aggregatorStars-excerpt-mismatch": 2,
-      "inline-recovery-llm-conflict": 1,
       "possible-tour-fulltext": 1,
       "borderline-rave": 1,
       "aggregator-thumb-contradicts-llm": 2,
@@ -26,7 +25,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T13:02:07.908Z"
+      "flaggedAt": "2026-12-16T16:23:08.976Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -365,20 +364,6 @@
       "flaggedAt": "2026-12-16T13:08:18.391Z"
     },
     {
-      "showId": "much-ado-about-nothing-west-end-2013",
-      "outletId": "sunday-times",
-      "criticName": "Maxie Szalwinska",
-      "reason": "inline-recovery-llm-conflict",
-      "detail": "inline-recovery (unicode-stars=80, bucket=positive) vs LLM 22 (bucket=negative, conf=medium) [inline-recovery treated as LOW-reliability — LLM override on high conf]",
-      "llmScore": 22,
-      "llmBucket": "Pan",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T13:09:05.874Z"
-    },
-    {
       "showId": "much-ado-about-nothing-west-end-2022",
       "outletId": "observer",
       "criticName": "Susannah Clapp",
@@ -390,7 +375,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T13:09:06.114Z"
+      "flaggedAt": "2026-12-16T16:23:54.873Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -426,13 +411,13 @@
       "criticName": "Quentin Letts",
       "reason": "venue-url-mismatch",
       "detail": "URL mentions National Theatre but show venue is Theatre Royal Haymarket",
-      "llmScore": 87,
+      "llmScore": 88,
       "llmBucket": "Rave",
-      "llmConfidence": "low",
+      "llmConfidence": "high",
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T13:09:41.737Z"
+      "flaggedAt": "2026-12-16T16:24:00.500Z"
     },
     {
       "showId": "pity-west-end-2018",
@@ -628,7 +613,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T13:12:30.648Z"
+      "flaggedAt": "2026-12-16T16:24:15.695Z"
     },
     {
       "showId": "the-goat-or-who-is-sylvia-west-end-2017",
@@ -670,7 +655,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T15:54:57.598Z"
+      "flaggedAt": "2026-12-16T16:24:20.242Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -684,7 +669,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T13:13:45.323Z"
+      "flaggedAt": "2026-12-16T16:24:20.639Z"
     },
     {
       "showId": "the-producers-west-end-2025",
