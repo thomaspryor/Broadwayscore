@@ -36,6 +36,14 @@ function isCrawlerUa(ua) {
 
 const ROUTE_FLOOD_REPORT = 20;
 const ROUTE_FLOOD_ALERT = 60;
+// BRO-9386: one non-crawler client guessed ~150 slugs in two one-hour bursts, each request claiming the home
+// page as referer. A real dead link comes from the page that holds it, and the home page cannot hold 25 dead
+// links in an hour, so such an hour is a scanner, not a batch of dead links. Counted, never alerted.
+const SCANNER_BURST_MIN = 25;
+
+function isSiteRootReferer(ref) {
+  return /^https?:\/\/(www\.)?broadwayscorecard\.com\/?$/i.test(String(ref || '').trim());
+}
 
 function cleanPath(p) {
   return String(p || '').split(/[?#]/)[0];
@@ -66,6 +74,7 @@ function analyze(rows, opts = {}) {
   const nullSlug = new Map();
   const crawlerNull = new Map();
   let total = 0; let noise = 0; let kept = 0;
+  const rootRefHour = new Map(); // route|hour -> Set of paths asked with the home page as referer, no crawler UA
   for (const r of rows || []) {
     if (!r || Number(r.statusCode) !== 404) continue;
     const key = r.requestId || `${r.timestamp}|${r.requestPath}`;
@@ -76,8 +85,13 @@ function analyze(rows, opts = {}) {
     if (!path || isNoise(path)) { noise += 1; continue; }
     kept += 1;
     const route = r.route || '(unknown route)';
-    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set() };
+    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set(), scanPaths: new Map() };
     e.hits += 1; e.paths.add(path); byRoute.set(route, e);
+    if (isSiteRootReferer(r.requestReferer) && !isCrawlerUa(r.clientUserAgent)) {
+      const hk = `${route}|${String(r.timestamp || '').slice(0, 13)}`;
+      const set = rootRefHour.get(hk) || new Set(); set.add(path); rootRefHour.set(hk, set);
+      e.scanPaths.set(path, hk);
+    }
     if (isCrawlerUa(r.clientUserAgent)) e.crawlerHits += 1;
     else e.otherHits += 1;
     if (badSlugSegment(path) && isCrawlerUa(r.clientUserAgent)) {
@@ -89,7 +103,11 @@ function analyze(rows, opts = {}) {
     }
   }
   const routes = [...byRoute.values()]
-    .map((e) => ({ route: e.route, hits: e.hits, crawlerHits: e.crawlerHits, otherHits: e.otherHits, distinct: e.paths.size, samples: [...e.paths].slice(0, 5).map(safe) }))
+    .map((e) => {
+      const scanner = new Set([...e.scanPaths].filter(([, hk]) => rootRefHour.get(hk).size >= SCANNER_BURST_MIN).map(([p]) => p));
+      const real = [...e.paths].filter((p) => !scanner.has(p));
+      return { route: e.route, hits: e.hits, crawlerHits: e.crawlerHits, otherHits: e.otherHits, distinct: real.length, scannerDistinct: scanner.size, samples: real.slice(0, 5).map(safe) };
+    })
     .sort((a, b) => b.distinct - a.distinct || b.hits - a.hits);
   const nullPaths = [...nullSlug.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
   const crawlerNullPaths = [...crawlerNull.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
@@ -120,4 +138,4 @@ function renderSummary(result, meta = {}) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = { analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT };
+module.exports = { analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT, SCANNER_BURST_MIN, isSiteRootReferer };
