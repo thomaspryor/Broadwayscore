@@ -41,8 +41,21 @@ test('send-welcome-emails: a dead or near-dead schedule still alerts', () => {
   assert.equal(verdictFor('send-welcome-emails.yml', 10).v.shortfall, true);
 });
 
-test('cousin: process-feedback */10 (44 of 2,016) is judged on its 12h band', () => {
-  assert.equal(verdictFor('process-feedback.yml', 44).v.shortfall, false);
+// BRO-9481: process-feedback opted into cron-redispatch at a 1h band (its */10 cron landed 44 runs in 14 days, so
+// reader feedback waited 10-16h). It is now judged on runs of any event against one per hour, at half that, so the
+// old 44-run pace is a shortfall by design and a healthy redispatched pace passes.
+test('cousin: process-feedback is judged on its 1h redispatch band once opted in (BRO-9481)', () => {
+  const { b, v } = verdictFor('process-feedback.yml', 226);
+  assert.equal(b.anyEvent, true, 'redispatched runs count');
+  assert.equal(b.expected, DAYS * 24);
+  assert.equal(v.shortfall, false);
+  assert.equal(verdictFor('process-feedback.yml', 44).v.shortfall, true, 'the old throttled pace now alerts');
+});
+
+test('money-signup-notify: judged on its 1h redispatch band (BRO-9481)', () => {
+  assert.ok(entry('money-signup-notify.yml'), 'listed in CRITICAL_CRONS');
+  const { b, v } = verdictFor('money-signup-notify.yml', 226);
+  assert.deepEqual([b.anyEvent, b.expected, v.shortfall], [true, DAYS * 24, false]);
 });
 
 test('unlisted workflow firing 3+/day is judged on one run a day (BRO-8364)', () => {
