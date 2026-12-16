@@ -74,3 +74,8 @@ test('a post with only likes/clicks metrics counts as views unknown, not zero vi
   const a = L.aggregateByNetwork([{ status: 'sent', text: url('threads', 'autopost'), metrics: [{ name: 'likes', value: 3 }] }]);
   assert.equal(a.threads.withMetrics, 0);
 });
+
+test('utm extraction ignores trailing punctuation and non-site links', () => {
+  assert.equal(L.extractUtm('see https://broadwayscorecard.com/show/x?utm_source=bluesky&utm_campaign=autopost!').campaign, 'autopost');
+  assert.equal(L.extractUtm('https://example.com/a?utm_source=foo https://broadwayscorecard.com/?utm_source=threads&utm_campaign=roundup').source, 'threads');
+});

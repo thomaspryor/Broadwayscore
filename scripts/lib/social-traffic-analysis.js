@@ -32,9 +32,9 @@ function extractUtm(text) {
   if (!m) return null;
   for (const raw of m) {
     let u;
-    try { u = new URL(raw.replace(/[.,;]+$/, '')); } catch { continue; }
+    try { u = new URL(raw.replace(/[^A-Za-z0-9_\-/=%~]+$/, '')); } catch { continue; }
     const source = u.searchParams.get('utm_source');
-    if (!source) continue;
+    if (!source || !/(^|\.)(broadwayscorecard\.com|westendscorecard\.com)$/.test(u.hostname)) continue;
     return { host: u.host, path: u.pathname, source: source.toLowerCase(), campaign: (u.searchParams.get('utm_campaign') || '').toLowerCase() };
   }
   return null;
@@ -59,7 +59,7 @@ function aggregateByNetwork(posts) {
     a.views += m.views;
     a.clicks += m.clicks;
     if (m.views >= REAL_VIEWS_MIN) a.realViewPosts++;
-    a._views.push(m.views);
+    if (m.hasMetrics) a._views.push(m.views);
   }
   for (const a of Object.values(out)) { a.medianViews = median(a._views); delete a._views; }
   return out;
