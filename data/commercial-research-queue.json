@@ -1,21 +1,19 @@
 {
   "shows": [
-    "schmigadoon",
-    "wanted",
-    "evita-2027",
+    "operation-mincemeat",
     "awake-and-sing",
-    "operation-mincemeat"
+    "wanted",
+    "evita-2027"
   ],
   "triggers": {
     "two-strangers": "closing",
     "the-heart": "new-show",
     "wanted": "month-after-opening",
-    "schmigadoon": "closing-announcement:2027-04-04",
     "evita-2027": "new-show",
     "awake-and-sing": "first-preview",
     "operation-mincemeat": "closing-announcement:2028-01-16"
   },
-  "updatedAt": "2026-12-15T04:49:58.919Z",
+  "updatedAt": "2026-12-16T02:32:48.672Z",
   "lifecycleCompleted": {
     "here-there-are-blueberries": {
       "closing-announcement:2027-01-10": "2026-12-14T21:22:34.939Z"
@@ -55,6 +53,9 @@
     },
     "its-a-wonderful-life-a-live-radio-play": {
       "closing-announcement:2027-01-03": "2026-12-14T21:36:07.360Z"
+    },
+    "schmigadoon": {
+      "closing-announcement:2027-04-04": "2026-12-16T02:32:48.672Z"
     }
   }
 }

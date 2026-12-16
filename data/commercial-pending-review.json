@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T22:18:01.338Z",
+  "generatedAt": "2026-12-16T02:35:15.840Z",
   "shows": {
     "a-few-good-men": {
       "capitalization": null,
@@ -45,6 +45,67 @@
         "reason": "no reported capitalization to compare the grosses with",
         "round": 1
       }
+    },
+    "schmigadoon": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://broadwayjournal.substack.com/p/broadways-missing-mojo",
+          "type": "trade",
+          "date": "2026-05-06"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 15000000,
+      "capitalizationSource": "BROADWAY'S MISSING MOJO: \"Schmigadoon!, about a couple trapped in a Golden Age musical, was capitalized for as much as $15 million, according to an SEC filing.\" https://broadwayjournal.substack.com/p/broadways-missing-mojo",
+      "noData": false,
+      "slug": "schmigadoon",
+      "title": "Schmigadoon!",
+      "openingDate": "2026-04-20",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-04-04",
+      "researchedAt": "2026-12-16T02:32:48.672Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1
+    },
+    "evita-2027": {
+      "capitalization": 16000000,
+      "capitalizationSource": "SEC Form D (Jun 26, 2026): “The maximum capitalization is $16,000,000. The minimum capitalization is $13,000,000.” https://www.sec.gov/Archives/edgar/data/2139502/000213950226000001/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming production; the Form D reports a $16 million maximum and $13 million minimum capitalization. No verified weekly cost is public, and recoupment cannot yet be assessed. Official listings place Evita at the Winter Garden Theatre, not the Gerald Schoenfeld Theatre.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2139502/000213950226000001/primary_doc.xml",
+          "date": "2026-06-26"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/EVITA-Star-Quality-NY-Limited-Partnership--2026-50797",
+          "date": "2026-05-04"
+        },
+        {
+          "type": "manual",
+          "url": "https://shubert.nyc/theatres/winter-garden/",
+          "date": null
+        }
+      ],
+      "title": "EVITA",
+      "slug": "evita-2027",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-16T02:35:15.840Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "new-show"
     }
   },
   "lastUpdated": "2026-12-15T22:31:05.230Z"
