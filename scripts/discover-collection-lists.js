@@ -46,6 +46,10 @@ const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
 const STATE_PATH = path.join(ROOT, 'data', 'audit', 'collection-discovery-state.json');
 const MAX_NEW_LISTS_PER_RUN = 12;
 const MAX_PAGES_PER_RUN = 12;
+// Linked critics' articles read on their own each run (articleLinksToFollow).
+const MAX_FOLLOW_PER_RUN = 6;
+// A linked article that never loads or never yields a list is given up after this many reads.
+const MAX_FOLLOW_TRIES = 3;
 const MAX_PAGE_CHARS = 60000;
 // Entries with no show page get Playbill poster art (BRO-9357): a few per run, and a
 // failed title is tried again only after a week, so search spend stays small.
@@ -119,6 +123,38 @@ function sameListByByline(lists, outlet, critic) {
   return lists.some(l => shortOutlet(l.outlet) === shortOutlet(outlet) && bylineNames(l.critic).some(n => want.has(n)));
 }
 
+/** Edit distance between two short strings. */
+function editDistance(a, b) {
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const up = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = up;
+    }
+  }
+  return prev[b.length];
+}
+
+/**
+ * The same critic's name spelled a letter differently, for use only when both
+ * bylines are on the SAME article: roundups write "Jonathan Mandel" for Jonathan
+ * Mandell and "Sarah Holdren" for Sara Holdren. Dec 2026 (BRO-9471): the Mandel
+ * spelling put New York Theater's one list on the page twice. One part must match
+ * exactly and the other differ by one letter; parts under four letters must match
+ * exactly. Different articles never merge on this (Jane and Janet Smith stay two lists).
+ */
+function nearlySame(a, b) {
+  if (a === b) return true;
+  const pa = String(a || '').split(' '), pb = String(b || '').split(' ');
+  if (pa.length < 2 || pb.length < 2) return false;
+  const close = (x, y) => x === y || (Math.min(x.length, y.length) >= 4 && editDistance(x, y) <= 1);
+  const [fa, la] = [pa[0], pa[pa.length - 1]], [fb, lb] = [pb[0], pb[pb.length - 1]];
+  return (fa === fb && close(la, lb)) || (la === lb && close(fa, fb));
+}
+
 function listIdentity(outlet, critic) {
   // Outlet and critic: a critic who also writes elsewhere, or two critics who
   // share a name, are different lists (ship-check, BRO-9163).
@@ -152,7 +188,7 @@ function shortOutlet(outlet) {
     vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO',
     'new york post': 'POST', 'the new yorker': 'NYER', 'variety': 'VAR', 'the hollywood reporter': 'THR', 'the washington post': 'WAPO',
     'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'VULT', 'new york mag': 'VULT', 'theatermania': 'TMAN', 'broadwayworld': 'BWW',
-    'new york theater': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
+    'new york theater': 'NYTH', 'new york theatre': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
     'newsday': 'NDAY', 'the stage': 'STAGE', 'observer': 'OBS', 'new york stage review': 'NYSR', 'culture sauce': 'SAUCE',
   };
   const k = String(outlet).toLowerCase().trim();
@@ -178,7 +214,7 @@ function mergeExtracted(collection, extracted, shows, today) {
   const noteUrl = (url, critic) => {
     const k = cleanUrl(url);
     if (!haveUrls.has(k)) haveUrls.set(k, new Set());
-    haveUrls.get(k).add(lastName(critic));
+    for (const n of bylineNames(critic)) haveUrls.get(k).add(n);
   };
   for (const l of collection.lists) if (l.source === 'original' || !shared.has(cleanUrl(l.url))) noteUrl(l.url, l.critic);
   const ids = new Set(collection.lists.map(l => l.id));
@@ -191,7 +227,7 @@ function mergeExtracted(collection, extracted, shows, today) {
     if (isForumUrl(raw.url)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'no article link (forum post only)' }); continue; }
     if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
     if (sameListByByline(collection.lists.concat(added), raw.outlet, raw.critic)) continue; // same list, other byline
-    if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
+    if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && [...(haveUrls.get(cleanUrl(raw.url)) || [])].some(n => bylineNames(raw.critic).some(m => nearlySame(n, m) || lastName(n) === lastName(m)))) continue;
     const ident = listIdentity(raw.outlet, raw.critic);
     if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'per-run cap', retry: true }); continue; }
     let id = `${slugify(shortOutlet(raw.outlet))}-${slugify(raw.critic)}`;
@@ -230,6 +266,29 @@ function mergeExtracted(collection, extracted, shows, today) {
     added.push(list);
   }
   return { collection: { ...collection, lists: [...collection.lists, ...added] }, added, skipped };
+}
+
+/**
+ * Critics' own articles to read next. A roundup or forum post can link a list
+ * it misreports (Dec 2026, BRO-9471: the BWW forum credited The A.V. Club's list
+ * to the member who posted it, so it was rejected and the article never read).
+ * Only lists the page itself could not vouch for (invalidReason) are followed,
+ * so lists a roundup reports correctly cost nothing extra. Skips forum links,
+ * our own site and social networks, pages already read this run, lists already
+ * on the page, and links tried MAX_FOLLOW_TRIES times (followState: url -> { tries }). Pure.
+ */
+function articleLinksToFollow(lists, pageText, { readUrls = [], listUrls = [], followState = {} } = {}) {
+  const skip = new Set([...readUrls, ...listUrls].map(cleanUrl));
+  const out = [];
+  for (const l of lists || []) {
+    const u = l && typeof l.url === 'string' && /^https?:\/\//.test(l.url) ? cleanUrl(l.url) : null;
+    if (!u || isForumUrl(u) || skip.has(u) || out.includes(u)) continue;
+    if (blockedHost(u)) continue; // same host rules as search hits
+    if (((followState[u] || {}).tries || 0) >= MAX_FOLLOW_TRIES) continue;
+    if (invalidReason(l, pageText) === null) continue;
+    out.push(u);
+  }
+  return out;
 }
 
 /**
@@ -418,10 +477,15 @@ function cleanUrl(u) {
  * like a best-of list (never read from the URL: project rule), and its host
  * is not our own site, a forum or a social network.
  */
-function isListCandidate(url, text, year) {
+/** Our own site, a forum or a social network: never a critic's article. */
+function blockedHost(url) {
   let host = '';
-  try { host = new URL(url).hostname.toLowerCase(); } catch { return false; }
-  if (/(^|\.)(broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|x\.com|threads\.net|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com)$|^forum\./.test(host)) return false;
+  try { host = new URL(url).hostname.toLowerCase(); } catch { return true; }
+  return /(^|\.)(broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|x\.com|threads\.net|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com)$|^forum\./.test(host);
+}
+
+function isListCandidate(url, text, year) {
+  if (blockedHost(url)) return false;
   const hay = String(text || '').toLowerCase();
   if (!hay.includes(String(year))) return false;
   return /\bbest\b|top[ -]?10|top ten/.test(hay);
@@ -521,6 +585,9 @@ async function main() {
 
     const extracted = [];
     const readOk = new Map();
+    let followedCount = 0;
+    const followKey = `${slug}:follow`;
+    const followState = (state[followKey] = { ...(state[followKey] || {}) });
     for (const p of pages) {
       if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) {
         console.warn(`[${slug}] run budget used up before reading ${p.url}; it is read next run`);
@@ -540,9 +607,33 @@ async function main() {
         if (!lists) throw new Error('answer was not the JSON asked for');
         console.log(`[${slug}] ${p.url}: ${lists.length} lists found${lists.length ? `: ${lists.map(l => `${l && l.outlet} / ${l && l.critic}`).join('; ')}` : ''}`);
         for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, fromPage: p.url, pageText: p.text });
+        let pending = false;
+        if (!arg('page-file') && !p.followedFrom) {
+          const follow = articleLinksToFollow(lists, p.text, {
+            readUrls: pages.map(q => q.url),
+            listUrls: collection.lists.map(l => l.url),
+            followState,
+          });
+          for (const u of follow) {
+            if (followedCount >= MAX_FOLLOW_PER_RUN || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { pending = true; break; }
+            followedCount++;
+            attempted++;
+            followState[u] = { tries: ((followState[u] || {}).tries || 0) + 1, last: today };
+            changed = true;
+            try {
+              pages.push({ url: u, text: await readPage(u), followedFrom: p.url });
+              console.log(`[${slug}] following linked article ${u} (from ${p.url})`);
+            } catch (e) {
+              pending = true; // read the parent again next run so this link is retried
+              failures.push(`fetch ${u}: ${e.message}`);
+              console.warn(`[${slug}] fetch linked ${u} failed: ${e.message}`);
+            }
+          }
+        }
         // Reading the same text again finds nothing new (a long page is cut at the
-        // same place every time), so remember it unless a list from it must retry.
-        if (p.url !== 'file') readOk.set(p.url, h);
+        // same place every time), so remember it unless a list from it must retry
+        // or a linked article from it is still to be read.
+        if (p.url !== 'file' && !pending) readOk.set(p.url, h);
       } catch (e) {
         failures.push(`extract ${p.url}: ${e.message}`);
         if (p.roundup) roundupFailures.push(`extract ${p.url}: ${e.message}`);
@@ -628,4 +719,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

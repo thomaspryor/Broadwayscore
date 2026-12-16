@@ -202,3 +202,62 @@ test('a list known only from a forum post, with no article link, is not added', 
   assert.equal(r.added.length, 0);
   assert.match(r.skipped[0].why, /forum/);
 });
+
+test('a name spelled one letter differently is the same critic (BRO-9471)', () => {
+  const { nearlySame, sameListByByline } = require('./discover-collection-lists.js');
+  assert.equal(nearlySame('jonathan mandel', 'jonathan mandell'), true);
+  assert.equal(nearlySame('sarah holdren', 'sara holdren'), true);
+  assert.equal(nearlySame('sara holdren', 'jackson mchenry'), false);
+  assert.equal(nearlySame('moises mendez', 'maria mendes'), false);
+  assert.equal(nearlySame('ann li', 'ann lu'), false);
+  // Without a shared article, near names stay separate lists (Jane and Janet Smith).
+  assert.equal(sameListByByline([{ outlet: 'Variety', critic: 'Jane Smith' }], 'Variety', 'Janet Smith'), false);
+});
+
+test('merge does not add New York Theater twice as "Mandel" (BRO-9471)', () => {
+  const url = 'https://newyorktheater.me/2026/11/25/top-10/';
+  const page = 'Jonathan Mandel New York Theater Downstate Othello The Wild Party';
+  const collection = { year: 2026, lists: [{ id: 'nyth', outlet: 'New York Theater', critic: 'Jonathan Mandell', url, source: 'manual', entries: [] }], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
+  const raw = { outlet: 'New York Theatre', critic: 'Jonathan Mandel', url, entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
+  assert.equal(mergeExtracted(collection, [raw], SHOWS, '2026-12-15').added.length, 0);
+  // A near name on a DIFFERENT article is another critic's list and is added.
+  const other = { ...raw, critic: 'Jonathan Mandela', url: 'https://newyorktheater.me/other/', pageText: page + ' Jonathan Mandela' };
+  assert.equal(mergeExtracted(collection, [other], SHOWS, '2026-12-15').added.length, 1);
+});
+
+test('only lists the page could not vouch for get their article read (BRO-9471)', () => {
+  const { articleLinksToFollow } = require('./discover-collection-lists.js');
+  const page = 'Helen Shaw NYT Downstate Othello The Wild Party TheQuibbler';
+  const good = ['Downstate', 'Othello', 'The Wild Party'];
+  const lists = [
+    { outlet: 'AV Club', critic: 'TheQuibbler', url: 'https://avclub.com/favorite-live-shows-2026?x=1', entries: good },
+    { outlet: 'Slant', critic: 'Dan', url: 'https://forum.example.com/t', entries: good },
+    { outlet: 'NYT', critic: 'Helen Shaw', url: 'https://www.nytimes.com/new-list.html', entries: good },
+    { outlet: 'EW', critic: 'Dalton', url: 'https://ew.com/old', entries: good },
+    { outlet: 'Gone', critic: 'Gone', url: 'https://gone.example.com/x', entries: good },
+    { outlet: 'Reddit', critic: 'Someone', url: 'https://www.reddit.com/r/Broadway/x', entries: good },
+    { outlet: 'Bad', critic: 'No Url', url: '', entries: good },
+  ];
+  const out = articleLinksToFollow(lists, page, {
+    readUrls: ['https://forum.example.com/t'],
+    listUrls: ['https://ew.com/old'],
+    followState: { 'https://gone.example.com/x': { tries: 3 } },
+  });
+  // NYT is valid as read, so it is merged without an extra fetch.
+  assert.deepEqual(out, ['https://avclub.com/favorite-live-shows-2026']);
+});
+
+test('live data: no article appears twice under a near-identical byline (BRO-9471)', () => {
+  const fs = require('node:fs');
+  const { nearlySame, bylineNames, cleanUrl } = require('./discover-collection-lists.js');
+  const data = JSON.parse(fs.readFileSync(new URL('../data/collections.json', import.meta.url), 'utf8'));
+  for (const [slug, c] of Object.entries(data.collections)) {
+    const lists = c.lists || [];
+    for (let i = 0; i < lists.length; i++) for (let j = i + 1; j < lists.length; j++) {
+      const a = lists[i], b = lists[j];
+      if (cleanUrl(a.url) !== cleanUrl(b.url)) continue;
+      const dup = bylineNames(a.critic).some(n => bylineNames(b.critic).some(m => nearlySame(n, m)));
+      assert.ok(!dup, `${slug}: "${a.outlet} / ${a.critic}" and "${b.outlet} / ${b.critic}" are the same article and nearly the same name`);
+    }
+  }
+});
