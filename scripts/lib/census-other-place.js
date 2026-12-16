@@ -308,13 +308,16 @@ const LONDON_AREA_HOUSES = new Set([
 const UK_REGIONAL_HOUSES = [
   'lowry', 'birmingham-rep', 'sheffield-theatres', 'liverpool-everyman', 'royal-lyceum', 'citizens-theatre',
   'theatr-clwyd', 'nottingham-playhouse', 'northern-stage', 'hull-truck', 'curve-leicester', 'mayflower-theatre',
+  // BRO-4919: Guildford Shakespeare Co's outdoor double bill at Braboeuf Manor (2026) landed on the
+  // Shakespeare's Globe Much Ado and Love's Labour's Lost pages; the url named the house and nothing read it.
+  'braboeuf-manor',
   // "lowry", not "the-lowry": a title's "the" is stripped before matching (Jack and The Beanstalk).
 ];
 const UK_REGIONAL_CITIES = [
   'norwich', 'newcastle', 'newcastle-upon-tyne', 'salford', 'plymouth', 'southampton', 'leicester', 'coventry',
   'aberdeen', 'dundee', 'swansea', 'bradford', 'blackpool', 'bournemouth', 'canterbury', 'cheltenham', 'ipswich',
   'northampton', 'derby', 'sunderland', 'inverness', 'stoke-on-trent', 'milton-keynes', 'wolverhampton', 'exeter',
-  'truro', 'harrogate', 'scarborough', 'darlington', 'brighton',
+  'truro', 'harrogate', 'scarborough', 'darlington', 'brighton', 'guildford',
 ];
 const LONDON_MARKERS = ['london', 'west-end', 'westend'];
 // A touring staging: only as the slug's last words ("operation-mincemeat-touring").
