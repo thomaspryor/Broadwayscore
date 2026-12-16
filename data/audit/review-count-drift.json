@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-15T06:16:45.948Z",
+  "generatedAt": "2026-12-16T04:12:44.563Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-15T05:54:06.924Z",
-    "reviewsJsonAgeHours": 0.4,
+    "reviewsJsonLastUpdated": "2026-12-16T04:04:14.065Z",
+    "reviewsJsonAgeHours": 0.1,
     "freshnessBreach": false,
-    "showsScanned": 18,
-    "allShowsScanned": 5206,
-    "filesScanned": 89574,
+    "showsScanned": 19,
+    "allShowsScanned": 5220,
+    "filesScanned": 90095,
     "showsOverThreshold": 0,
-    "newOffenders": 0,
-    "blindShows": 27,
+    "newOffenders": 1,
+    "blindShows": 28,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -18,7 +18,19 @@
     "maxAgeHours": 30
   },
   "showsOverThreshold": [],
-  "newOffenders": [],
+  "newOffenders": [
+    {
+      "showDir": "a-christmas-carol-regional-2026",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "thestage--dave-fargnoli.json"
+      ],
+      "newFiles": [
+        "thestage--dave-fargnoli.json"
+      ]
+    }
+  ],
   "staleBaseline": [
     {
       "showDir": "china-doll-2015",
@@ -48,7 +60,39 @@
   ],
   "perShow": [
     {
+      "showDir": "a-christmas-carol-regional-2026",
+      "actual": 0,
+      "scanned": 22,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "thestage--dave-fargnoli.json",
+          "outletId": "thestage",
+          "criticName": "Dave Fargnoli",
+          "publishDate": "2026-12-14",
+          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "a-midsummer-nights-dream-harman-regional-2026",
+      "actual": 4,
+      "scanned": 4,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "a-view-from-the-bridge-off-broadway-2026",
+      "actual": 19,
+      "scanned": 28,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "a-wonderful-life-regional-2026",
       "actual": 2,
       "scanned": 2,
       "suppressedCount": 0,
@@ -56,25 +100,9 @@
       "overThreshold": false
     },
     {
-      "showDir": "a-view-from-the-bridge-off-broadway-2026",
-      "actual": 18,
-      "scanned": 27,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "cinderella-west-end-2026",
       "actual": 2,
-      "scanned": 51,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "imitation-of-life-off-broadway-2026",
-      "actual": 15,
-      "scanned": 21,
+      "scanned": 54,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -88,33 +116,17 @@
       "overThreshold": false
     },
     {
-      "showDir": "monument-west-end-2026",
-      "actual": 15,
-      "scanned": 18,
+      "showDir": "one-day-the-musical-west-end-2026",
+      "actual": 34,
+      "scanned": 51,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "one-day-the-musical-west-end-2026",
-      "actual": 32,
-      "scanned": 48,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "thestage--tom-wicker.json",
-          "outletId": "thestage",
-          "criticName": "Tom Wicker",
-          "publishDate": "2026-12-11",
-          "url": null
-        }
-      ],
-      "overThreshold": false
-    },
-    {
       "showDir": "penelope-an-epic-new-musical-off-broadway-2026",
-      "actual": 3,
-      "scanned": 4,
+      "actual": 4,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -122,15 +134,23 @@
     {
       "showDir": "rent-san-regional-2026",
       "actual": 1,
-      "scanned": 7,
+      "scanned": 8,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "spring-awakening-off-broadway-2026",
-      "actual": 12,
-      "scanned": 14,
+      "actual": 14,
+      "scanned": 18,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
+      "actual": 1,
+      "scanned": 1,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -145,16 +165,32 @@
     },
     {
       "showDir": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "actual": 26,
-      "scanned": 33,
+      "actual": 28,
+      "scanned": 43,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "tituba-regional-2026",
+      "actual": 3,
+      "scanned": 5,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "tituba-regional-2026-court-theatre",
+      "actual": 2,
+      "scanned": 2,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "wild-rose-off-broadway-2026",
-      "actual": 10,
-      "scanned": 10,
+      "actual": 13,
+      "scanned": 14,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
