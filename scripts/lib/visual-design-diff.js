@@ -32,6 +32,8 @@
 //      posthog.capture, Sentry.capture*, navigator.clipboard/share/sendBeacon, is not recorded. State setters, DOM
 //      writes, classes, styles, rendered literals, error messages and custom-component props all still count.
 //      Kill switch for just this exemption: VISUAL_LOGIC_ONLY_DISABLED=1.
+//   6. (BRO-9378) an inline JSX-free comparator passed to .sort()/.toSorted() is a quiet root (row order is data);
+//      its presence is recorded, so adding/removing one stays design. Same kill switch as rule 5.
 //
 // One entry point (selfClear) is shared by .claude/hooks/pre-push-visual-gate.sh and scripts/land-ready.mjs, both
 // running the main checkout's copy (the pushing checkout runs the main checkout copy of the hook and this file, so a pushed branch cannot loosen it), so the two never disagree.
@@ -147,7 +149,12 @@ function skeleton(ts, sf, env = process.env) {
     const b = bindingOf(x.parent);
     return !!b && !exported(b.stmt) && everyUseAwaited(b);
   };
-  const isQuietRoot = (n) => (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && /^use(Layout|Insertion)?Effect$/.test(n.expression.text))
+  // BRO-9378: an inline, JSX-free comparator passed to .sort()/.toSorted() decides row ORDER (data), never how a row
+  // looks. Its body is logic: a changed comparison is a fix. Strings, setters and DOM writes inside it still count, and
+  // having a comparator at all is recorded (sortcmp) so adding or removing one stays design. Off: VISUAL_LOGIC_ONLY_DISABLED=1.
+  const isSortComparator = (n) => logicOn && (ts.isArrowFunction(n) || ts.isFunctionExpression(n)) && n.parent && ts.isCallExpression(n.parent)
+    && n.parent.arguments[0] === n && ts.isPropertyAccessExpression(n.parent.expression) && /^(sort|toSorted)$/.test(n.parent.expression.name.text) && !hasJsx(n);
+  const isQuietRoot = (n) => isSortComparator(n) || (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && /^use(Layout|Insertion)?Effect$/.test(n.expression.text))
     || (ts.isJsxAttribute(n) && (QUIET_ATTR.test(n.name.getText(sf)) || (QUIET_DOM_ATTR.test(n.name.getText(sf)) && /^[a-z]/.test(n.parent.parent.tagName.getText(sf)))));
 
   // ---- BRO-8177: logic-only edits (URL builders, named handlers, log/analytics strings) ----
@@ -338,7 +345,7 @@ function skeleton(ts, sf, env = process.env) {
     if (bn && T.has(bn)) return; // BRO-9220
     if (bn && U.has(bn)) { quiet++; urlQuiet++; try { inner(n); } finally { quiet--; urlQuiet--; } return; }
     if (bn && H.has(bn)) { quiet++; try { inner(n); } finally { quiet--; } return; }
-    if (isQuietRoot(n)) { quiet++; try { inner(n); } finally { quiet--; } return; }
+    if (isQuietRoot(n)) { if (!quiet && isSortComparator(n)) out.push('sortcmp'); quiet++; try { inner(n); } finally { quiet--; } return; }
     inner(n);
   };
   const inner = (n) => {
