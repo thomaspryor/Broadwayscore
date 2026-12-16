@@ -398,7 +398,15 @@ function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSy
   // FETCH_HEAD is what this fetch just got whatever the checkout's refspec; origin/main is the fallback
   // when the fetch fails (a local ref may still be newer than the audit-start snapshot).
   let ref = 'origin/main';
-  try { exec('git', ['fetch', '-q', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 }); ref = 'FETCH_HEAD'; }
+  try {
+    // A depth-1 CI checkout must stay shallow (an unbounded fetch there pulls the whole repo);
+    // a full clone must not be made shallow, so only the shallow case gets --depth=1.
+    let shallow = false;
+    try { shallow = String(exec('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT, encoding: 'utf8', timeout: 5000 })).trim() === 'true'; } catch { /* treat as full */ }
+    const fetchArgs = shallow ? ['fetch', '-q', '--depth=1', 'origin', 'main'] : ['fetch', '-q', 'origin', 'main']; // unbounded-fetch-ok: full clone only, the shallow case is bounded by --depth=1
+    exec('git', fetchArgs, { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
+    ref = 'FETCH_HEAD';
+  }
   catch (e) { console.warn(`⚠️  breaker re-check: git fetch origin main failed (${String(e && e.message || e).split('\n')[0]}); trying the local origin/main ref`); }
   try {
     return parseBreaker(String(exec('git', ['show', `${ref}:${relPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 10000 })));

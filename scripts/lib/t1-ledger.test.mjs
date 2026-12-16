@@ -321,10 +321,13 @@ test('loadFreshBreakerFromOrigin: parses origin copy, and any failure returns nu
   const good = JSON.stringify({ outlets: { nytimes: { state: 'open' } } });
   const calls = [];
   const fresh = loadFreshBreakerFromOrigin({ exec: (cmd, args) => { calls.push(args.join(' ')); return good; } });
-  assert.deepEqual(calls, ['fetch -q origin main', 'show FETCH_HEAD:data/audit/t1-outlet-breaker.json']);
+  assert.deepEqual(calls, ['rev-parse --is-shallow-repository', 'fetch -q origin main', 'show FETCH_HEAD:data/audit/t1-outlet-breaker.json']);
+  const shallowCalls = [];
+  loadFreshBreakerFromOrigin({ exec: (cmd, args) => { shallowCalls.push(args.join(' ')); return args[0] === 'rev-parse' ? 'true\n' : good; } });
+  assert.ok(shallowCalls.includes('fetch -q --depth=1 origin main'), 'a shallow checkout fetches with --depth=1');
   // fetch failing still reads the local origin/main ref
   const shown = [];
-  assert.equal(loadFreshBreakerFromOrigin({ exec: (c, a) => { if (a[0] === 'fetch') throw new Error('offline'); shown.push(a[1]); return good; } }).outlets.nytimes.state, 'open');
+  assert.equal(loadFreshBreakerFromOrigin({ exec: (c, a) => { if (a[0] === 'fetch') throw new Error('offline'); if (a[0] === 'rev-parse') return 'false'; shown.push(a[1]); return good; } }).outlets.nytimes.state, 'open');
   assert.deepEqual(shown, ['origin/main:data/audit/t1-outlet-breaker.json']);
   assert.equal(isOutletTripped(fresh, 'nytimes'), true);
   assert.equal(loadFreshBreakerFromOrigin({ exec: () => { throw new Error('offline'); } }), null);
