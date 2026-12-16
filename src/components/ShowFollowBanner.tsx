@@ -7,6 +7,7 @@ import { emailCaptureConfig } from '@/config/email-capture';
 import { isMoneyGateInView } from '@/lib/money-gate';
 import { SHOW_EMAIL_COPY } from '@/config/email-list-copy';
 import { useEmailTypoHint } from '@/components/EmailTypoHint';
+import { useAuth } from '@/contexts/AuthContext';
 
 const DISMISSED_PREFIX = 'bsc_show_follow_dismissed_';
 const FOLLOW_PREFIX = 'bsc_show_follow_subscribed_';
@@ -20,6 +21,9 @@ interface ShowFollowBannerProps {
 
 export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollowBannerProps) {
   const bannerEnabled = emailCaptureConfig.showFollowBanner.enabled;
+  // Signed-in members already have an account email: never ask them for one (BRO-7696).
+  // The per-show email follow list stays for signed-out visitors (BRO-4897).
+  const { isAuthenticated } = useAuth();
 
   const [visible, setVisible] = useState(false);
   const [moneyGateInView, setMoneyGateInView] = useState(false);
@@ -106,7 +110,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
   // Show "Following" pill if already following this show
   if (alreadyFollowing) return null;
 
-  if (dismissed || isSubscribed || !visible || moneyGateInView) return null;
+  if (isAuthenticated || dismissed || isSubscribed || !visible || moneyGateInView) return null;
 
   // Success state
   if (status === 'success' || status === 'already_subscribed') {
