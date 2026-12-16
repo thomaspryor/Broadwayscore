@@ -41766,7 +41766,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
@@ -41780,7 +41780,9 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-16T03:21:28.770Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
