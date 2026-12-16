@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-16T06:28:42.006Z"
+    "lastRun": "2026-12-16T07:07:19.512Z"
   },
   "drafts": {
     "memoirs-of-amorous-gentlemen-off-broadway-2026": {
@@ -4301,25 +4301,30 @@
       "notability": 31,
       "createdAt": "2026-12-16T06:28:42.006Z",
       "status": "ready",
-      "source": "claude-sonnet-5-5",
-      "lintProblems": [],
-      "title": "5 reviews are in for Penelope at Classic Stage. 86/100, with 4 raves and 1 positive, all about Grace McLean",
-      "body": "I found 5 reviews: 4 raves, 1 positive. It just opened at Classic Stage Company.\n\nAudiences are at an A+ (across Show Score and Theatr), though that's only 16 ratings so far.\n\nhttps://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway\n\nAustin Fimmano at New York Theatre Guide wrote that the show \"will find you where you are and make you feel.\" David Finkle at New York Stage Review was focused on Grace McLean, calling her \"becoming off-Broadway’s musical’s leading lady.\"\n\nI haven't seen this one yet. A 75-minute, cabaret-style retelling from Penelope's side sounds like a good way to spend an evening to me. Has anyone caught it?",
-      "why": "Leads with the show, the score, and the review count, with a hook (every review is a rave or positive, and they all single out McLean). The post stays quote-driven and short, with Tom's casual not-seen reaction.",
-      "expectedPushback": "Five reviews is way too small a sample for an 86/100 to mean anything.",
-      "suggestedReply": "Fair, five is a small pile and I wouldn't treat it as the final word. I mostly wanted to share what the critics wrote. The Critic Score is just a weighted average of the published reviews, so it'll shift if more come in.",
-      "personalLines": [
-        "I haven't seen it yet, but a Homer retelling told from Penelope's side has me curious. Would you go?",
-        "Haven't seen it yet. Only 75 minutes with no intermission, so it's an easy one to squeeze in.",
-        "Haven't been yet, but I'm putting this one on my list after reading these."
+      "source": "template",
+      "lintProblems": [
+        "body says 16 reviews, fact sheet says 5",
+        "body uses a pronoun for a critic (\"Austin Fimmano at New York Theatre Guide wrote, \"I\"); use their name or \"the review\""
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=5+reviews+are+in+for+Penelope+at+Classic+Stage.+86%2F100%2C+with+4+raves+and+1+positive%2C+all+about+Grace+McLean&text=I+found+5+reviews%3A+4+raves%2C+1+positive.+It+just+opened+at+Classic+Stage+Company.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29%2C+though+that%27s+only+16+ratings+so+far.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+the+show+%22will+find+you+where+you+are+and+make+you+feel.%22+David+Finkle+at+New+York+Stage+Review+was+focused+on+Grace+McLean%2C+calling+her+%22becoming+off-Broadway%E2%80%99s+musical%E2%80%99s+leading+lady.%22%0A%0AI+haven%27t+seen+this+one+yet.+A+75-minute%2C+cabaret-style+retelling+from+Penelope%27s+side+sounds+like+a+good+way+to+spend+an+evening+to+me.+Has+anyone+caught+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=5+reviews+are+in+for+Penelope+at+Classic+Stage.+86%2F100%2C+with+4+raves+and+1+positive%2C+all+about+Grace+McLean&text=I+found+5+reviews%3A+4+raves%2C+1+positive.+It+just+opened+at+Classic+Stage+Company.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29%2C+though+that%27s+only+16+ratings+so+far.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+the+show+%22will+find+you+where+you+are+and+make+you+feel.%22+David+Finkle+at+New+York+Stage+Review+was+focused+on+Grace+McLean%2C+calling+her+%22becoming+off-Broadway%E2%80%99s+musical%E2%80%99s+leading+lady.%22%0A%0AI+haven%27t+seen+this+one+yet.+A+75-minute%2C+cabaret-style+retelling+from+Penelope%27s+side+sounds+like+a+good+way+to+spend+an+evening+to+me.+Has+anyone+caught+it%3F",
+      "title": "5 reviews are in for Penelope: An Epic New Musical. 86/100",
+      "body": "It opened at Classic Stage Company, and I found 5 reviews: 4 raves, 1 positive. That works out to an 86/100.\n\nCritics embrace this intimate chamber musical, praising Grace McLean's extraordinary performance and its clever cabaret framing of Penelope's untold story. A valiant, sophisticated retelling that earns its place among the season's most adventurous new musicals.\n\nAudiences are at an A+ (across Show Score and Theatr).\n\nI haven't seen it yet. Anyone been?\n\nhttps://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway",
+      "why": "Template fallback: plain roundup with the score, breakdown and critic consensus.",
+      "expectedPushback": "Someone may say numbers can't capture theater.",
+      "suggestedReply": "Totally fair, the number is just a quick way to see where critics landed. Which review do you think got it most right?",
+      "personalLines": [
+        "I haven't seen it yet, and now I really want to.",
+        "Still undecided on going to this one."
+      ],
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=5+reviews+are+in+for+Penelope%3A+An+Epic+New+Musical.+86%2F100&text=It+opened+at+Classic+Stage+Company%2C+and+I+found+5+reviews%3A+4+raves%2C+1+positive.+That+works+out+to+an+86%2F100.%0A%0ACritics+embrace+this+intimate+chamber+musical%2C+praising+Grace+McLean%27s+extraordinary+performance+and+its+clever+cabaret+framing+of+Penelope%27s+untold+story.+A+valiant%2C+sophisticated+retelling+that+earns+its+place+among+the+season%27s+most+adventurous+new+musicals.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=5+reviews+are+in+for+Penelope%3A+An+Epic+New+Musical.+86%2F100&text=It+opened+at+Classic+Stage+Company%2C+and+I+found+5+reviews%3A+4+raves%2C+1+positive.+That+works+out+to+an+86%2F100.%0A%0ACritics+embrace+this+intimate+chamber+musical%2C+praising+Grace+McLean%27s+extraordinary+performance+and+its+clever+cabaret+framing+of+Penelope%27s+untold+story.+A+valiant%2C+sophisticated+retelling+that+earns+its+place+among+the+season%27s+most+adventurous+new+musicals.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=5+reviews+are+in+for+Penelope+at+Classic+Stage.+86%2F100%2C+with+4+raves+and+1+positive%2C+all+about+Grace+McLean&text=I+found+5+reviews%3A+4+raves%2C+1+positive.+It+just+opened+at+Classic+Stage+Company.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29%2C+though+that%27s+only+16+ratings+so+far.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+the+show+%22will+find+you+where+you+are+and+make+you+feel.%22+David+Finkle+at+New+York+Stage+Review+was+focused+on+Grace+McLean%2C+calling+her+%22becoming+off-Broadway%E2%80%99s+musical%E2%80%99s+leading+lady.%22%0A%0AI+haven%27t+seen+this+one+yet.+A+75-minute%2C+cabaret-style+retelling+from+Penelope%27s+side+sounds+like+a+good+way+to+spend+an+evening+to+me.+Has+anyone+caught+it%3F",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=5+reviews+are+in+for+Penelope%3A+An+Epic+New+Musical.+86%2F100&text=It+opened+at+Classic+Stage+Company%2C+and+I+found+5+reviews%3A+4+raves%2C+1+positive.+That+works+out+to+an+86%2F100.%0A%0ACritics+embrace+this+intimate+chamber+musical%2C+praising+Grace+McLean%27s+extraordinary+performance+and+its+clever+cabaret+framing+of+Penelope%27s+untold+story.+A+valiant%2C+sophisticated+retelling+that+earns+its+place+among+the+season%27s+most+adventurous+new+musicals.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway",
       "emailedAt": "2026-12-16T06:29:57.005Z",
       "emailedScore": 86,
-      "emailedReviewCount": 5
+      "emailedReviewCount": 5,
+      "refreshedAt": "2026-12-16T07:07:19.512Z",
+      "previousScore": 86,
+      "previousReviewCount": 5
     }
   }
 }
