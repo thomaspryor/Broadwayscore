@@ -372,20 +372,6 @@
     "queuedAt": "2026-12-16T18:50:02.231Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-16.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T20:34:51.885Z"
-  },
-  {
     "conditionKey": "pending-drain-growth",
     "title": "_pending grew by 51 files over 4 sweeps",
     "description": "The _pending backlog rose on every one of the last 4 sweeps (now 6357): intake is outrunning the drain, or a discovery path is writing junk.",
@@ -614,6 +600,20 @@
       }
     ],
     "queuedAt": "2026-12-16T22:03:52.712Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-16.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-16T23:14:43.101Z"
   },
   {
     "conditionKey": "land:land/bro-2487-breaker-recheck",
