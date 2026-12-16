@@ -273,6 +273,7 @@ function boxOfficeWhy(weeks, w, showOf) {
   const bothThen = sum(both, b);
   return {
     weeks: n,
+    first: cur[0], last: cur[n - 1],
     priorFirst: prior[0], priorLast,
     gross: { now: a.gross, then: b.gross, pct: pct(a.gross, b.gross) },
     tickets: { now: a.attendance, then: b.attendance, pct: pct(a.attendance, b.attendance) },
@@ -583,7 +584,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const closingWatch = watch && Array.isArray(watch.closing) ? watch.closing.map(watchRow).filter(Boolean) : [];
   const closingUnrecouped = watch && Array.isArray(watch.closingUnrecouped) ? watch.closingUnrecouped.map(watchRow).filter(Boolean) : [];
   const latest = latestWeek(grossesWeeks, w);
-  const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, lastWeek: box.lastWeek } : null;
+  const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, firstWeek: box.firstWeek, lastWeek: box.lastWeek } : null;
   const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; }) : null;
 
   const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
@@ -596,7 +597,11 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   };
   // Owner (Dec 15): every show row says what is next for it (a tour, a West End or Off-Broadway move).
   const rowsWithShows = [recoupments, closings, estimates, figures, atRisk, closingWatch, closingUnrecouped];
-  for (const list of rowsWithShows) for (const row of list) if (row && row.slug) row.next = nextLivesOf(bySlug.get(row.slug), shows, w.end, { announced: announcedTours });
+  for (const list of rowsWithShows) for (const row of list) if (row && row.slug) {
+    row.next = nextLivesOf(bySlug.get(row.slug), shows, w.end, { announced: announcedTours });
+    // Owner (Dec 15): every row of a show with an announced closing says so (recouped and new-figure rows too).
+    if (row.closes === undefined) row.closes = upcomingClose(bySlug.get(row.slug), w.end);
+  }
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
   return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }

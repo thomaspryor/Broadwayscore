@@ -285,7 +285,7 @@ test('box office: weeks ending in the window, YoY, record only after enough comp
   assert.equal(L.boxOffice(grossesFixture({ lastYear: 60e6 }), NOV, () => 'x').topWeek.record, false);
   assert.equal(L.boxOffice({}, NOV, () => 'x'), null);
   const html = renderHtml(issue);
-  assert.match(html, /Broadway grossed \$[\d.]+M across November, (up|down) \d+\.\d% on the same weeks last year\./);
+  assert.match(html, /Broadway grossed \$[\d.]+M across the weeks ending November \d+ to November \d+, (up|down) \d+\.\d% on the same weeks last year\./);
   assert.doesNotMatch(html, /Top grossers|at 97% capacity|beats every week/); // no records, no per-show grosses
 });
 
@@ -497,7 +497,7 @@ test('owner Dec 15: last season at this point, tour stops left out, no-estimate 
   const tourClosed = L.buildIssue({ commercial: { tour: { designation: 'Tour Stop' } }, shows: [show({ slug: 'tour', title: 'Tour', openingDate: '2026-11-01', status: 'closed', closingDate: '2026-12-05' })], snapshot: null, window: W });
   assert.equal(tourClosed.sections.closings.length, 0); // a tour stop's closing is not investor news
   const html = renderHtml(issue);
-  assert.match(html, /by December 15/);
+  assert.match(html, /2025-26<br>by Dec 15/);
   assert.match(html, /No estimate yet for one more show: <a [^>]*>Blank Show<\/a>\./);
   assert.match(html, /Capitalization <b[^>]*>\$9\.0M<\/b>/);
   assert.equal((html.match(/>Blank Show<\/a>/g) || []).length, 1); // only in the names line, no row of its own
@@ -530,10 +530,10 @@ test('owner Dec 15: each show row says what is next (tours, West End moves), clo
   assert.deepEqual(n.map((x) => [x.where, x.started]), [['National tour', true], ['National tour', false]]);
   const html = renderHtml({ ...L.buildIssue({ commercial: { big: { designation: 'TBD', capitalization: 5e6 } }, shows: all, snapshot: null, window: { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false }, profitOf: () => ({ eb: { v: '~10–20%', w: 15 } }) }) });
   assert.match(html, /Also running: national tour since Sep 2026/);
-  assert.match(html, /Next: National tour from Jun 2027/);
+  assert.match(html, /Next: national tour from Jun 2027/);
   assert.doesNotMatch(html, /West End/);
   const ann = renderHtml({ ...L.buildIssue({ commercial: { big: { designation: 'TBD', capitalization: 5e6 } }, shows: [bway], snapshot: null, window: { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false }, profitOf: () => ({ eb: { v: '~10–20%', w: 15 } }), announcedTours: [{ parentId: 'big', firstDate: null, tourYear: 2027 }] }) });
-  assert.match(ann, /Next: National tour \(announced for 2027\)/);
+  assert.match(ann, /Next: national tour \(announced for 2027\)/);
 });
 
 test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out only)', async () => {
@@ -705,7 +705,7 @@ test('owner Dec 15: an announced closing moves a struggling show out of At Risk 
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch });
   const html = renderHtml(issue);
   const sectionText = (title) => html.split(`>${title}</a></h2>`)[1].split('<h2')[0];
-  assert.match(sectionText('Closing before recouping'), /Stranger Things/);
+  assert.match(sectionText('Closing Before Recouping'), /Stranger Things/);
   assert.doesNotMatch(sectionText('At Risk'), /Stranger Things/);
   assert.match(html, /Closes Jan 3, 2027/);
   assert.equal(L.upcomingClose(shows[3], '2026-12-15'), null, 'a past closing date is not "Closes"');
@@ -740,4 +740,11 @@ test('owner notes Dec 15, kept as checks: links everywhere, centered buttons, ne
   // The title is big, gold and a link; no old gold uppercase section labels.
   assert.match(html, /<a href="https:\/\/broadwayscorecard\.com\/biz[^"]*" style="text-decoration:none;font-size:26px;font-weight:800[^"]*">Profitability Scorecard<\/a>/);
   assert.doesNotMatch(html, /text-transform:uppercase;color:#d4a574;padding-bottom:8px/);
+});
+
+test('owner Dec 15: a figure row does not name its source twice', () => {
+  const { figureRow } = require('../../scripts/money-monthly/render.js');
+  const html = figureRow({ title: 'Mince', url: 'https://x/show/m', slug: 'm', outlets: ['Broadway Journal', 'Variety'], site: { cap: '$12.0M', reported: { value: '0%', cite: 'Broadway Journal, Nov 2026' } } });
+  assert.equal((html.match(/Broadway Journal/g) || []).length, 1);
+  assert.match(html, /Source: Variety/);
 });
