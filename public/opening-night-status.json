@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T10:26:30.173Z",
+  "generatedAt": "2026-12-16T10:52:55.096Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1116,25 +1116,25 @@
       "status": "open",
       "slug": "wild-rose-off-broadway",
       "thumbnail": "/images/shows/wild-rose-off-broadway-2026/thumbnail.jpg",
-      "siteScore": 63.15,
-      "liveScore": 63,
-      "scoreDrift": -0.14999999999999858,
+      "siteScore": 61.45,
+      "liveScore": 61,
+      "scoreDrift": -0.45000000000000284,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 14,
-      "t1": 1,
+      "total": 15,
+      "t1": 2,
       "t2": 6,
       "t3": 7,
       "positive": 6,
       "mixed": 6,
-      "negative": 2,
+      "negative": 3,
       "readiness": {
         "ready": false,
         "reasons": [
-          "T1:1/3"
+          "T1:2/3"
         ],
-        "highConfidence": 14,
+        "highConfidence": 15,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1147,10 +1147,6 @@
         "detail": "Not yet broadcast-ready"
       },
       "missingT1": [
-        {
-          "name": "The New York Times",
-          "isDualMarket": true
-        },
         {
           "name": "Variety",
           "isDualMarket": true
@@ -1597,6 +1593,18 @@
           "p": 6,
           "m": 6,
           "n": 2,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-16T10:52:55.096Z",
+          "rc": 15,
+          "s": 61.45,
+          "t1": 2,
+          "t2": 6,
+          "t3": 7,
+          "p": 6,
+          "m": 6,
+          "n": 3,
           "bc": "waiting"
         }
       ]
