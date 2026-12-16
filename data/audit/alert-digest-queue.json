@@ -562,20 +562,6 @@
     "queuedAt": "2026-12-16T03:59:54.132Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-16.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T04:17:26.423Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
     "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: Riverside Building County Hall\n+ actual - expected\n\n+ [\n+   'Riverside Building County Hall'\n+ ]\n- []\n",
@@ -616,5 +602,19 @@
       }
     ],
     "queuedAt": "2026-12-16T04:23:11.478Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-16.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-16T04:50:42.189Z"
   }
 ]

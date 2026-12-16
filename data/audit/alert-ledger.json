@@ -3726,13 +3726,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-16T04:17:26.310Z",
+      "lastSeen": "2026-12-16T04:50:42.107Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.708Z",
       "lastSurfacedAt": "2026-12-15T22:56:15.708Z",
       "notifyCount": 80,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4502,19 +4502,17 @@
       "resolvedAt": "2026-09-21T02:22:14.649Z"
     },
     "corpus-drift:aggregator-archive-integrity": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
-      "incidentOpenedAt": "2026-11-21T02:41:52.371Z",
-      "lastSeen": "2026-12-15T06:13:37.152Z",
-      "lastNotifiedAt": "2026-12-14T21:06:06.420Z",
+      "incidentOpenedAt": "2026-12-16T04:50:41.794Z",
+      "lastSeen": "2026-12-16T04:50:41.794Z",
+      "lastNotifiedAt": "2026-12-16T04:50:41.794Z",
       "lastSurfacedAt": "2026-12-13T20:40:28.229Z",
-      "notifyCount": 74,
+      "notifyCount": 75,
       "cardId": null,
-      "linearIdentifier": "BRO-4795",
-      "silentRefires": 4,
-      "resolvedAt": "2026-12-15T22:56:15.660Z"
+      "linearIdentifier": "BRO-4795"
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4925,13 +4923,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-16T04:17:26.237Z",
+      "lastSeen": "2026-12-16T04:50:41.766Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.481Z",
       "lastSurfacedAt": "2026-12-11T09:24:54.990Z",
       "notifyCount": 52,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6692,13 +6690,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-16T04:17:26.127Z",
+      "lastSeen": "2026-12-16T04:50:41.682Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.131Z",
       "lastSurfacedAt": "2026-12-14T21:06:04.086Z",
       "notifyCount": 68,
       "cardId": null,
       "linearIdentifier": "BRO-9345",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10361,13 +10359,13 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-12-15T00:16:20.948Z",
-      "lastSeen": "2026-12-16T04:17:26.286Z",
+      "lastSeen": "2026-12-16T04:50:42.085Z",
       "lastNotifiedAt": "2026-12-16T00:36:08.113Z",
       "lastSurfacedAt": "2026-12-13T20:40:28.394Z",
       "notifyCount": 63,
       "cardId": null,
       "linearIdentifier": "BRO-5823",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -51504,13 +51502,13 @@
       "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
       "firstSeen": "2026-11-25T16:51:13.630Z",
       "incidentOpenedAt": "2026-12-15T22:56:15.433Z",
-      "lastSeen": "2026-12-16T04:17:26.176Z",
+      "lastSeen": "2026-12-16T04:50:41.722Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.433Z",
       "lastSurfacedAt": "2026-12-15T22:56:15.433Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "opening-night-cv-wrongproduction-unhandled-a-christmas-carol-west-end-2026": {
       "status": "resolved",
