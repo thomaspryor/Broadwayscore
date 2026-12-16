@@ -16,7 +16,6 @@
 {"ts":"2026-11-18T10:19:20.689Z","conditionKey":"health-check:Data: BWW roundup discovery misses near opening","title":"BSC Daily: Data: BWW roundup discovery misses near opening","ok":true,"error":null}
 {"ts":"2026-11-18T10:20:58.743Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-18T10:20:56.812Z","ok":true,"error":null}
 {"ts":"2026-11-18T10:22:00.489Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-11-18T10:21:59.080Z","ok":true,"error":null}
-{"ts":"2026-11-16T14:21:20.245Z","conditionKey":"cookie-health:t1-auth-expired:wapo","title":"wapo auth cookies expire in 0.4d: reviews will score on paywall-truncated text","ok":true,"error":null}
 {"ts":"2026-11-17T17:02:59.363Z","conditionKey":"dispatch-flow-dead","title":"Dispatch flow is DEAD — heartbeat is fine but nothing is being dispatched","ok":true,"error":null}
 {"ts":"2026-11-18T15:22:14.468Z","conditionKey":"corpus-drift:orphan-review-folders","title":"Corpus drift: data/review-texts folder whose name is not a shows.json id (rebuild skips every review in it)","ok":true,"error":null}
 {"ts":"2026-11-18T17:19:20.925Z","conditionKey":"opening-readiness:failed:much-ado-about-nothing-2026","title":"Opening-night readiness check failed for much-ado-about-nothing-2026","ok":true,"error":null}
@@ -283,3 +282,6 @@
 {"ts":"2026-12-16T04:53:19.377Z","conditionKey":"dependabot-pr:1247","title":"Land Dependabot PR #1247: chore(deps): Bump the all-updates group across 1 directory with 13 updates","ok":true,"error":null}
 {"ts":"2026-12-16T13:38:05.070Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-16T13:38:03.495Z","ok":true,"error":null}
 {"ts":"2026-12-16T13:38:06.293Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-16T13:38:05.218Z","ok":true,"error":null}
+{"ts":"2026-12-16T16:11:59.506Z","conditionKey":"live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries","title":"Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-16T16:12:02.748Z","conditionKey":"live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages","title":"Live-data test failing: other productions' reviews and junk rows stay out of older pages (tests/unit/revival-promo-older-broadway.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-16T16:12:06.157Z","conditionKey":"live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers","title":"Live-data test failing: BRO-5839 rehomes exactly five National Theatre reviews through the real writers (tests/unit/revival-promo-older-broadway.test.mjs)","ok":true,"error":null}
