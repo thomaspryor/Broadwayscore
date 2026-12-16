@@ -407,6 +407,13 @@ export function getAtRiskModelRange(
 ): [number, number, number] | null {
   const range = getDisplayableModelRange(commercial);
   if (range) return range;
+  // The page shows an outside analyst range instead of the model (getRecoupmentDisplayMode
+  // 'analyst'): judge by that same range, or the show drops off the list while its page reads
+  // ~0% (Galileo, owner 2026-12-15: "it goes into where?").
+  if (getRecoupmentDisplayMode(commercial) === 'analyst') {
+    const est = getDisplayableEstimateRange(commercial);
+    if (est) return [est.range[0], (est.range[0] + est.range[1]) / 2, est.range[1]];
+  }
   const held = commercial.modelHeldRange;
   if (!held || !getModelHoldLabel({ ...commercial, modelRecoupmentPct: null })) return null;
   return held.map((v) => Math.max(0, v)) as [number, number, number];

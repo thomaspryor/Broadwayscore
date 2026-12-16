@@ -601,6 +601,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     row.next = nextLivesOf(bySlug.get(row.slug), shows, w.end, { announced: announcedTours });
     // Owner (Dec 15): every row of a show with an announced closing says so (recouped and new-figure rows too).
     if (row.closes === undefined) row.closes = upcomingClose(bySlug.get(row.slug), w.end);
+    row.closesExtended = !!row.closes && extendedTwice(bySlug.get(row.slug));
   }
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
   return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
@@ -636,8 +637,15 @@ const SUBJECT_MAX = 90;
 
 // Owner (Dec 15): a running show's announced closing date, when it is still ahead (YYYY-MM-DD), else null.
 function upcomingClose(show, asOf) {
-  const d = show && typeof show.closingDate === 'string' ? show.closingDate.slice(0, 10) : '';
+  // A closed show has run its last performance: its row says "Ran ... to", never "Closes" (ship-check).
+  if (!show || show.status === 'closed') return null;
+  const d = typeof show.closingDate === 'string' ? show.closingDate.slice(0, 10) : '';
   return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= asOf ? d : null;
+}
+// The site keeps a run extended twice or more in At Risk (src/lib/closing-watch.ts splitStruggling):
+// its date is the latest extension, so the row says "Extended to", never "Closes".
+function extendedTwice(show) {
+  return !!show && Math.max(Array.isArray(show.closingExtensions) ? show.closingExtensions.length : 0, Number(show.closingExtensionCount) || 0) >= 2;
 }
 
 // The /biz sections, as the page lists them (src/app/biz/page.tsx): Closing Watch, Closing Before
@@ -648,4 +656,4 @@ function watchFromSections({ struggling, closingWatch, sectionOf }) {
   return { atRisk: pick('At Risk'), closingUnrecouped: pick('Closing Before Recouping'), closing: closingWatch.filter((s) => sectionOf.get(s.slug) === 'Closing Watch') };
 }
 
-module.exports = { upcomingClose, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

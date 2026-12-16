@@ -219,3 +219,11 @@ test('a star-driven show with no sourced deal is held as star-deal-unknown', () 
   assert.equal(youngHeld.modelHeldRange, undefined);
   assert.equal(youngHeld.modelReturnedExCreditPct, null);
 });
+
+test('owner 2026-12-15 (Galileo): a show whose page shows an analyst range is judged by that range for At Risk', () => {
+  // Model held for too few weeks, analyst says 0-0%: the page prints ~0%, so the list must see it too.
+  const rec = { designation: 'TBD', status: 'open', modelRecoupmentPct: null, modelDisplayHold: 'few-weeks', modelHeldRange: [-13, -10.8, -8.8], analystRecoupPct: [0, 0] };
+  assert.equal(getRecoupmentDisplayMode(rec), 'analyst');
+  assert.deepEqual(getAtRiskModelRange(rec), [0, 0, 0]);
+  assert.deepEqual(getAtRiskModelRange({ ...rec, analystRecoupPct: [10, 40] }), [10, 25, 40]);
+});

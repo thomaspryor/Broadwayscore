@@ -124,7 +124,8 @@ test('owner Dec 15: recouped rows are compact (keep the RECOUPED tag; capitaliza
   // Owner (Dec 15, later): keep the unmissable green RECOUPED tag on each recouped row.
   const recoupedPart = html.slice(html.indexOf('A Show'), html.indexOf('A Show') + 4000);
   assert.match(recoupedPart, />Recouped</);
-  assert.match(html, /<div><span style="white-space:nowrap">Capitalization <b[^>]*>\$6\.5M<\/b><\/span>&nbsp;· <span style="white-space:nowrap"><a [^>]*>Source<\/a><\/span><\/div>/);
+  // One line; the number never breaks and the dot stays with it, but the label may wrap (a nowrap item widened the email past a phone).
+  assert.match(html, /<div>Capitalization <b[^>]*white-space:nowrap[^>]*>\$6\.5M<\/b>&nbsp;· <a [^>]*>Source<\/a><\/div>/);
   assert.doesNotMatch(html, /Broadway Scorecard · Profitability Scorecard/);
 });
 
@@ -137,7 +138,9 @@ test('subject counts every item, and every one is listed (owner, Dec 15: all of 
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) });
   assert.equal(issue.sections.recoupments.length, 7);
   assert.match(L.buildSubject(issue), /7 recoupments/);
-  assert.match(renderHtml(issue), />Recouped<\/a>.*>7 shows</s);
+  const html = renderHtml(issue);
+  for (let i = 0; i < 7; i += 1) assert.match(html, new RegExp(`>Show ${i}</a>`)); // every one listed, no top five
+  assert.doesNotMatch(html, />7 shows</, 'no count note: no other heading has one');
 });
 
 test('with a baseline, a brand-new production whose source is dated in the window counts as new', () => {
@@ -594,7 +597,7 @@ test('BRO-9171 box office review fixes: a break is not a closing, missing attend
   assert.equal(y.apart, 2);
   assert.equal(Math.round(y.price.now), 100, 'the gross with no attendance is left out of the average ticket');
   assert.equal(y.full.now, 50);
-  assert.match(renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks })), /played only part of one period/);
+  assert.match(renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks })), /played only some of these weeks/);
 });
 
 test('BRO-9171 review fixes: absolute thumbnails pass through; revival tag counts; a closed show is never "none closed"', () => {
@@ -747,4 +750,18 @@ test('owner Dec 15: a figure row does not name its source twice', () => {
   const html = figureRow({ title: 'Mince', url: 'https://x/show/m', slug: 'm', outlets: ['Broadway Journal', 'Variety'], site: { cap: '$12.0M', reported: { value: '0%', cite: 'Broadway Journal, Nov 2026' } } });
   assert.equal((html.match(/Broadway Journal/g) || []).length, 1);
   assert.match(html, /Source: Variety/);
+});
+
+test('ship-check Dec 16: closed rows never say Closes, a twice-extended run says Extended to, no-estimate names keep the date', () => {
+  assert.equal(L.upcomingClose({ status: 'closed', closingDate: '2026-12-15' }, '2026-12-15'), null);
+  assert.equal(L.upcomingClose({ status: 'open', closingDate: '2026-12-20' }, '2026-12-15'), '2026-12-20');
+  assert.equal(L.extendedTwice({ closingExtensionCount: 2 }), true);
+  assert.equal(L.extendedTwice({ closingExtensions: [{}] }), false);
+  const W = { start: '2026-12-01', end: '2026-12-15', label: 'December', monthKey: '2026-12', catchup: false };
+  const shows = [show({ slug: 'ext', title: 'Extended Show', openingDate: '2026-03-01', closingDate: '2027-02-01', closingExtensionCount: 2 }), show({ slug: 'bare', title: 'Bare', openingDate: '2026-11-01', closingDate: '2027-01-04' })];
+  const issue = L.buildIssue({ commercial: { ext: { designation: 'TBD', capitalization: 5e6 }, bare: { designation: 'TBD' } }, shows, snapshot: null, window: W, profitOf: (s) => (s.slug === 'ext' ? { eb: { v: '~0–10%', w: 5 } } : null) });
+  const html = renderHtml(issue);
+  assert.match(html, /Extended to Feb 1, 2027/);
+  assert.doesNotMatch(html, /Closes Feb 1, 2027/);
+  assert.match(html, />Bare<\/a> \(closes Jan 4\)/);
 });

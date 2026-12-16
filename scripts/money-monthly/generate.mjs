@@ -50,6 +50,9 @@ if (sameData) {
     const sectionOf = dc.getHealthSectionLabels();
     const struggling = dc.getShowsAtRisk();
     watch = L.watchFromSections({ struggling, closingWatch: dc.getClosingWatch(), sectionOf });
+    // A struggling show with no section would vanish from the email without a word: say so (ship-check).
+    const unplaced = struggling.filter((x) => !['At Risk', 'Closing Before Recouping'].includes(sectionOf.get(x.slug)));
+    if (unplaced.length) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}struggling shows with no /biz section, left out: ${unplaced.map((x) => x.slug).join(', ')}`);
   } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}At Risk / Closing Watch left out: ${e.message}`); }
 } else console.log('WARN: --data is not the repo data/; At Risk and Closing Watch left out of this preview');
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
