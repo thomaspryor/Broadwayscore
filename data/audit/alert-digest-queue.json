@@ -102,5 +102,36 @@
       }
     ],
     "queuedAt": "2026-12-16T15:18:29.761Z"
+  },
+  {
+    "conditionKey": "land:land/bro-7696-follow-banner-signed-in",
+    "title": "Landing blocked: unit-tests-node red on land/bro-7696-follow-banner-signed-in",
+    "description": "land.yml did not land land/bro-7696-follow-banner-signed-in: the unit-tests-node gate went red at cce87e4a1e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49829566825",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-7696-follow-banner-signed-in"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "cce87e4a1e1cad0d72beaaa69559c20ef0a7d2b4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49829566825"
+      }
+    ],
+    "queuedAt": "2026-12-16T15:36:36.846Z"
   }
 ]
