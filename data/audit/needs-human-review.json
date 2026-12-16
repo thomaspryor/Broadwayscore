@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-16T20:22:29.894Z",
-    "totalFlagged": 55,
+    "generatedAt": "2026-12-16T20:28:12.007Z",
+    "totalFlagged": 27,
     "reasons": {
-      "venue-url-mismatch": 41,
       "originalScore-llm-conflict": 7,
+      "venue-url-mismatch": 13,
       "aggregatorStars-excerpt-mismatch": 2,
       "possible-tour-fulltext": 1,
       "borderline-rave": 1,
@@ -13,20 +13,6 @@
     }
   },
   "reviews": [
-    {
-      "showId": "a-christmas-carol-west-end-2020",
-      "outletId": "thestage",
-      "criticName": "John Murphy",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Bridge Theatre but show venue is Dominion Theatre",
-      "llmScore": 77,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T20:20:40.111Z"
-    },
     {
       "showId": "a-night-with-janis-joplin-2013",
       "outletId": "timeout",
@@ -40,20 +26,6 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-16T19:32:42.586Z"
-    },
-    {
-      "showId": "a-number-west-end-2022",
-      "outletId": "telegraph",
-      "criticName": "Dominic Cavendish",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Bridge Theatre but show venue is The Old Vic",
-      "llmScore": 75,
-      "llmBucket": "Positive",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:32:42.722Z"
     },
     {
       "showId": "abigails-party-west-end-2012",
@@ -84,34 +56,6 @@
       "flaggedAt": "2026-12-16T19:32:54.342Z"
     },
     {
-      "showId": "as-you-like-it-west-end-2022",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Soho Place",
-      "llmScore": 67,
-      "llmBucket": "Mixed",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:33:46.353Z"
-    },
-    {
-      "showId": "baghdaddy-west-end-2022",
-      "outletId": "observer",
-      "criticName": "Kate Kellaway",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Royal Court",
-      "llmScore": 37,
-      "llmBucket": "Negative",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:33:56.274Z"
-    },
-    {
       "showId": "blackbird-2016",
       "outletId": "guardian",
       "criticName": "Alexis Soloski",
@@ -124,20 +68,6 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-16T19:34:26.115Z"
-    },
-    {
-      "showId": "cat-on-a-hot-tin-roof-west-end-2017",
-      "outletId": "whatsonstage",
-      "criticName": "Editorial Staff",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Young Vic but show venue is Apollo Theatre",
-      "llmScore": 39,
-      "llmBucket": "Negative",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:35:02.573Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -168,20 +98,6 @@
       "flaggedAt": "2026-12-16T19:35:03.721Z"
     },
     {
-      "showId": "cleansed-west-end-2016",
-      "outletId": "city-am",
-      "criticName": "Steve Dinneen",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Young Vic but show venue is Dorfman",
-      "llmScore": 61,
-      "llmBucket": "Mixed",
-      "llmConfidence": "low",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:35:20.776Z"
-    },
-    {
       "showId": "dracula-west-end-2025",
       "outletId": "broadwayworld",
       "criticName": "Cindy Marcolina",
@@ -193,7 +109,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T20:21:05.072Z"
+      "flaggedAt": "2026-12-16T20:25:28.276Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -210,62 +126,6 @@
       "flaggedAt": "2026-12-16T19:36:23.309Z"
     },
     {
-      "showId": "exit-the-king-west-end-2018",
-      "outletId": "sunday-times",
-      "criticName": "David Jays",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Royal Court but show venue is Olivier Theatre",
-      "llmScore": 61,
-      "llmBucket": "Mixed",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:36:44.306Z"
-    },
-    {
-      "showId": "funny-girl-west-end-2016",
-      "outletId": "guardian",
-      "criticName": "Michael Billington",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Menier Chocolate Factory but show venue is Savoy Theatre",
-      "llmScore": 76,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:37:15.411Z"
-    },
-    {
-      "showId": "funny-girl-west-end-2016",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Menier Chocolate Factory but show venue is Savoy Theatre",
-      "llmScore": 62,
-      "llmBucket": "Mixed",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:37:15.455Z"
-    },
-    {
-      "showId": "ghosts-west-end-2013",
-      "outletId": "guardian",
-      "criticName": "Michael Billington",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is Trafalgar Theatre",
-      "llmScore": 83,
-      "llmBucket": "Rave",
-      "llmConfidence": "low",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:37:23.145Z"
-    },
-    {
       "showId": "ghosts-west-end-2013",
       "outletId": "telegraph",
       "criticName": "Charles Spencer",
@@ -277,63 +137,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:37:23.157Z"
-    },
-    {
-      "showId": "ghosts-west-end-2013",
-      "outletId": "a-younger-theatre",
-      "criticName": "Unknown",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is Trafalgar Theatre",
-      "llmScore": 80,
-      "llmBucket": "Positive",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:37:23.185Z"
-    },
-    {
-      "showId": "good-people-west-end-2014",
-      "outletId": "a-younger-theatre",
-      "criticName": "Adam Foster",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Hampstead Theatre but show venue is Noël Coward Theatre",
-      "llmScore": 90,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:37:36.566Z"
-    },
-    {
-      "showId": "king-lear-west-end-2014",
-      "outletId": "times-uk",
-      "criticName": "Dominic Maxwell",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is Olivier Theatre",
-      "llmScore": 77,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:39:42.163Z"
-    },
-    {
-      "showId": "kunene-and-the-king-west-end-2020",
-      "outletId": "sunday-times",
-      "criticName": "Quentin Letts",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Ambassadors Theatre",
-      "llmScore": 77,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:39:48.444Z"
+      "flaggedAt": "2026-12-16T20:25:38.939Z"
     },
     {
       "showId": "les-miserables-west-end-2021",
@@ -348,34 +152,6 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-16T19:40:03.960Z"
-    },
-    {
-      "showId": "lungs-west-end-2019",
-      "outletId": "sunday-times",
-      "criticName": "David Jays",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is The Old Vic",
-      "llmScore": 72,
-      "llmBucket": "Positive",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:40:24.925Z"
-    },
-    {
-      "showId": "much-ado-about-nothing-west-end-2022",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Chichester Festival Theatre but show venue is Lyttelton Theatre",
-      "llmScore": 79,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:41:28.248Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -404,62 +180,6 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-16T19:41:57.851Z"
-    },
-    {
-      "showId": "only-fools-and-horses-west-end-2019",
-      "outletId": "sunday-times",
-      "criticName": "Quentin Letts",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Theatre Royal Haymarket",
-      "llmScore": 88,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:42:14.751Z"
-    },
-    {
-      "showId": "pity-west-end-2018",
-      "outletId": "sunday-times",
-      "criticName": "David Jays",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Royal Court",
-      "llmScore": 65,
-      "llmBucket": "Mixed",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:42:50.580Z"
-    },
-    {
-      "showId": "present-laughter-west-end-2019",
-      "outletId": "sunday-times",
-      "criticName": "Quentin Letts",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Hampstead Theatre but show venue is The Old Vic",
-      "llmScore": 61,
-      "llmBucket": "Mixed",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:42:58.277Z"
-    },
-    {
-      "showId": "pride-and-prejudice-sort-of-west-end-2021",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Criterion Theatre",
-      "llmScore": 88,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:43:00.030Z"
     },
     {
       "showId": "privates-on-parade-west-end-2012",
@@ -588,20 +308,6 @@
       "flaggedAt": "2026-12-16T19:44:52.998Z"
     },
     {
-      "showId": "the-boy-with-two-hearts-west-end-2022",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Donmar Warehouse but show venue is Dorfman Theatre",
-      "llmScore": 64,
-      "llmBucket": "Mixed",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:45:26.642Z"
-    },
-    {
       "showId": "the-devil-wears-prada-west-end-2024",
       "outletId": "observer",
       "criticName": "Unknown",
@@ -613,21 +319,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T20:21:57.207Z"
-    },
-    {
-      "showId": "the-goat-or-who-is-sylvia-west-end-2017",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Theatre Royal Haymarket",
-      "llmScore": 55,
-      "llmBucket": "Mixed",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:46:11.228Z"
+      "flaggedAt": "2026-12-16T20:27:08.646Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -655,7 +347,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T20:22:03.839Z"
+      "flaggedAt": "2026-12-16T20:27:25.992Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -669,7 +361,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-16T20:22:04.985Z"
+      "flaggedAt": "2026-12-16T20:27:29.452Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -686,62 +378,6 @@
       "flaggedAt": "2026-12-16T19:47:38.658Z"
     },
     {
-      "showId": "the-upstart-crow-west-end-2020",
-      "outletId": "sunday-times",
-      "criticName": "David Jays",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Bridge Theatre but show venue is Gielgud Theatre",
-      "llmScore": 63,
-      "llmBucket": "Mixed",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:48:18.108Z"
-    },
-    {
-      "showId": "this-house-west-end-2016",
-      "outletId": "guardian",
-      "criticName": "Michael Billington",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Garrick Theatre",
-      "llmScore": 93,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:48:36.710Z"
-    },
-    {
-      "showId": "three-sisters-west-end-2019",
-      "outletId": "observer",
-      "criticName": "Susannah Clapp",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is Lyttelton Theatre",
-      "llmScore": null,
-      "llmBucket": null,
-      "llmConfidence": null,
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:48:40.330Z"
-    },
-    {
-      "showId": "total-immediate-collective-imminent-terrestrial-salvation-west-end-2019",
-      "outletId": "liamodell",
-      "criticName": "Liam O’Dell",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Royal Court",
-      "llmScore": 82,
-      "llmBucket": "Positive",
-      "llmConfidence": "low",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:48:56.491Z"
-    },
-    {
       "showId": "wit-2012",
       "outletId": "timeout",
       "criticName": "David Cote",
@@ -754,34 +390,6 @@
       "bwwThumb": null,
       "bwwScore": 9,
       "flaggedAt": "2026-12-16T19:49:52.727Z"
-    },
-    {
-      "showId": "wonder-land-west-end-2015",
-      "outletId": "thestage",
-      "criticName": "Mark Shenton",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Olivier",
-      "llmScore": 35,
-      "llmBucket": "Negative",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:49:55.635Z"
-    },
-    {
-      "showId": "wonder-land-west-end-2015",
-      "outletId": "whatsonstage",
-      "criticName": "Ben Hewis",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions National Theatre but show venue is Olivier",
-      "llmScore": 38,
-      "llmBucket": "Negative",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-16T19:49:55.645Z"
     }
   ]
 }
