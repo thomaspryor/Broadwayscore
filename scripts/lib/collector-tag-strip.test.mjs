@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
-const { stripTags, stripHtml } = require('./article-extractor.js');
+const { stripTags, stripHtml, stripImgTags } = require('./article-extractor.js');
 const scriptsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Same Jetpack sample as strip-html-keep-paragraphs-img.test.mjs.
@@ -40,6 +40,18 @@ test('a truncated tag with many attributes finishes fast (no backtracking blowup
   const t0 = Date.now();
   stripTags('<div ' + 'a="1" '.repeat(20000));
   assert.ok(Date.now() - t0 < 1000);
+});
+
+test('stripImgTags removes a Jetpack img whole so a <p> split keeps the paragraph intact', () => {
+  const html = `<p>Before ${img} after.</p><p>Next.</p>`;
+  const paras = [...stripImgTags(html).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => squash(stripTags(m[1])));
+  assert.deepEqual(paras, ['Before after.', 'Next.']);
+  assert.equal(stripImgTags('<p>a <imgx>b</p>'), '<p>a <imgx>b</p>');
+});
+
+test('collect-review-texts.js New Yorker paragraph split runs on img-free HTML', () => {
+  const src = readFileSync(path.join(scriptsDir, 'collect-review-texts.js'), 'utf8');
+  assert.match(src, /const imgFree = stripImgTags\(strippedHtml\);[\s\S]{0,80}pRegex\.exec\(imgFree\)/);
 });
 
 const COLLECTORS = ['collect-review-texts.js', 'collect-review-texts-v2.js', 'fetch-review-texts.js', 'extract-article.js'];

@@ -121,7 +121,7 @@ const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout')
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
 // BRO-912: shared byline-anchored extractor (article-extractor.js) — aliased
 // to avoid colliding with this file's own Playwright-DOM extractArticleText(page).
-const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags } = require('./lib/article-extractor');
+const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags, stripImgTags } = require('./lib/article-extractor');
 
 // Text cleaning (entity decoding, junk stripping)
 const { cleanText, stripTrailingJunk, TRAILING_JUNK_PATTERNS, hasStrippableConsentLayer } = require('./lib/text-cleaning');
@@ -4365,8 +4365,9 @@ function extractNewYorkerFromHtml(html) {
   // Extract paragraphs
   const paragraphs = [];
   const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+  const imgFree = stripImgTags(strippedHtml);
   let match;
-  while ((match = pRegex.exec(strippedHtml)) !== null) {
+  while ((match = pRegex.exec(imgFree)) !== null) {
     const pText = stripTags(match[1], '')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')

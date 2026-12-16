@@ -37,9 +37,16 @@ const { decodeBloxRot47 } = require('./blox-rot47-decode');
 // on a distinct character (lookarounds keep '=' and stray quotes unambiguous), so no backtracking blowup.
 // The plain pass after it only mops up malformed leftovers. Shared by every collector so no script
 // re-grows its own quote-unaware stripper (BRO-9435).
-const QUOTE_AWARE_TAG_RE = /<[a-zA-Z\/!](?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*"[^"]*")(?!\s*'[^']*')|(?<!=\s*)["'])*>/g;
+const TAG_BODY = String.raw`(?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*"[^"]*")(?!\s*'[^']*')|(?<!=\s*)["'])*>`;
+const QUOTE_AWARE_TAG_RE = new RegExp(String.raw`<[a-zA-Z\/!]` + TAG_BODY, 'g');
 function stripTags(s, replacement = ' ') {
   return (s || '').replace(QUOTE_AWARE_TAG_RE, replacement).replace(/<[^>]+>/g, replacement);
+}
+// Drop whole <img> tags (quote-aware) before a <p>…</p> split, so a "</p>" inside a Jetpack
+// data-image-description attribute cannot end the paragraph early (BRO-9307 pattern, BRO-9435).
+const QUOTE_AWARE_IMG_RE = new RegExp(String.raw`<img\b` + TAG_BODY, 'gi');
+function stripImgTags(s) {
+  return (s || '').replace(QUOTE_AWARE_IMG_RE, ' ');
 }
 
 function stripHtml(s) {
@@ -1950,4 +1957,4 @@ function isExclusiveExtractorHost(urlOrHost) {
   return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, stripTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
+module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
