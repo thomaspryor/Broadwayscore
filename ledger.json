@@ -1,19 +1,17 @@
 {
   "version": 2,
-  "status": "released",
-  "frozenAt": "2026-12-10T18:01:16.557Z",
-  "expiresAt": "2026-12-11T09:00:00.000Z",
+  "status": "frozen",
+  "frozenAt": "2026-12-16T18:03:26.381Z",
+  "expiresAt": "2026-12-17T03:00:00.000Z",
   "by": "github-actions[bot]",
   "source": "clock",
   "showIds": [
-    "that-tap-dance-show-off-broadway-2026",
-    "the-rise-and-fall-of-little-voice-west-end-2026"
+    "bill-bailey-vaudevillean-off-west-end-2026",
+    "sherlocks-last-tape-off-west-end-2026",
+    "the-kings-ransom-off-west-end-2026"
   ],
-  "updatedAt": "2026-12-11T09:06:05.143Z",
-  "pending": [],
-  "disabled": [],
-  "releasedAt": "2026-12-11T09:06:05.143Z",
-  "releasedFiles": [
+  "updatedAt": "2026-12-16T18:03:26.381Z",
+  "pending": [
     "adjudicate-review-queue.yml",
     "aeo-visibility-weekly.yml",
     "affiliate-link-integrity.yml",
@@ -126,11 +124,9 @@
     "snapshot-audience-grades.yml",
     "snapshot-audience-history.yml",
     "snapshot-award-scores.yml",
-    "social-video.yml",
     "stage-latency-rotation.yml",
     "submit-indexnow.yml",
     "supabase-functions.yml",
-    "sync-followers.yml",
     "test-ugc-roundtrip.yml",
     "update-broadway-com.yml",
     "update-critic-consensus.yml",
@@ -148,5 +144,6 @@
     "weekly-geo-audit.yml",
     "weekly-integrity.yml",
     "weekly-stubhub-validate.yml"
-  ]
+  ],
+  "disabled": []
 }
