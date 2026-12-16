@@ -10,6 +10,7 @@ import * as wake from '@/lib/money-welcome-wake';
 const w = wake as unknown as {
   shouldWake: (rows: unknown) => boolean;
   hasQueuedRun: (...json: unknown[]) => boolean;
+  kickOwnerNotify: (o: { repo: string; headers: Record<string, string> }) => Promise<string>;
 };
 
 export const dynamic = 'force-dynamic';
@@ -43,10 +44,13 @@ export async function POST(_req: NextRequest) {
     );
     if (!rowsRes.ok) { console.error('[money-welcome-wake] select failed', rowsRes.status); return ok({ ok: false, reason: `supabase-${rowsRes.status}` }, 502); }
     if (!w.shouldWake(await rowsRes.json())) return ok({ ok: true, acted: false, reason: 'nothing-waiting' });
+    // BRO-9481: start the owner's sign-up notice in parallel, before the welcome cooldown (backup to the
+    // DB-trigger kick, which starts it on every insert). Best-effort; never changes this answer.
+    const notifyP = w.kickOwnerNotify({ repo, headers: gh });
     // The cooldown starts only once a fresh waiting row is confirmed, so a stray call that finds nothing
     // can never swallow the kick of a real sign-up. It only throttles the GitHub calls below.
     const cooldown = process.env.MONEY_WELCOME_WAKE_COOLDOWN_MS === undefined ? COOLDOWN_MS : Number(process.env.MONEY_WELCOME_WAKE_COOLDOWN_MS) || 0;
-    if (Date.now() - lastActAt < cooldown) return ok({ ok: true, acted: false, reason: 'cooldown' });
+    if (Date.now() - lastActAt < cooldown) return ok({ ok: true, acted: false, reason: 'cooldown', notify: await notifyP });
     const prevActAt = lastActAt;
     if (cooldown > 0) lastActAt = Date.now();
     // A dispatch that fails must not leave the cooldown armed, or the next real sign-up's kick is swallowed.
@@ -57,7 +61,7 @@ export async function POST(_req: NextRequest) {
     }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [queued, pending] = await Promise.all([list('queued'), list('pending')]);
     // A failed look is not a reason to skip the dispatch: an extra run is harmless, a missed one is the bug.
-    if (w.hasQueuedRun(queued, pending)) return ok({ ok: true, acted: false, reason: 'run-already-queued' });
+    if (w.hasQueuedRun(queued, pending)) return ok({ ok: true, acted: false, reason: 'run-already-queued', notify: await notifyP });
 
     // No inputs on purpose: a dispatch without inputs is a real pass, never a preview to an arbitrary address.
     const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW}/dispatches`, {
@@ -67,8 +71,8 @@ export async function POST(_req: NextRequest) {
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) { disarm(); console.error('[money-welcome-wake] dispatch failed', res.status); return ok({ ok: false, reason: `github-${res.status}` }, 502); }
-    return ok({ ok: true, acted: true });
+    if (!res.ok) { disarm(); console.error('[money-welcome-wake] dispatch failed', res.status); return ok({ ok: false, reason: `github-${res.status}`, notify: await notifyP }, 502); }
+    return ok({ ok: true, acted: true, notify: await notifyP });
   } catch (e) {
     lastActAt = 0;
     console.error('[money-welcome-wake]', e instanceof Error ? e.message : e);

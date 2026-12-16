@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 register('./next-subpath-loader.mjs', import.meta.url);
 
-async function callRoute({ rows, queued = 0, pending = 0, dispatchStatus = 204, env = {} }) {
+async function callRoute({ rows, queued = 0, pending = 0, dispatchStatus = 204, notifyDispatchStatus = 204, env = {} }) {
   const saved = { ...process.env };
-  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc', GH_DISPATCH_TOKEN: 'gh', MONEY_WELCOME_WAKE_COOLDOWN_MS: '0', ...env });
+  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc', GH_DISPATCH_TOKEN: 'gh', MONEY_WELCOME_WAKE_COOLDOWN_MS: '0', MONEY_OWNER_NOTIFY_COOLDOWN_MS: '0', ...env });
   for (const k of Object.keys(env)) if (env[k] === null) delete process.env[k];
   const realFetch = globalThis.fetch;
   const calls = [];
@@ -20,6 +20,7 @@ async function callRoute({ rows, queued = 0, pending = 0, dispatchStatus = 204, 
     if (u.includes('/rest/v1/money_scorecard_signups')) return new Response(JSON.stringify(rows), { status: 200 });
     if (u.includes('status=queued')) return new Response(JSON.stringify({ total_count: queued }), { status: 200 });
     if (u.includes('status=pending')) return new Response(JSON.stringify({ total_count: pending }), { status: 200 });
+    if (u.endsWith('/money-signup-notify.yml/dispatches')) return new Response(null, { status: notifyDispatchStatus });
     if (u.endsWith('/dispatches')) return new Response(null, { status: dispatchStatus });
     throw new Error('unexpected ' + u);
   };
@@ -35,7 +36,9 @@ async function callRoute({ rows, queued = 0, pending = 0, dispatchStatus = 204, 
     for (const k of Object.keys(env)) if (env[k] === null) delete process.env[k];
   }
 }
-const dispatches = (r) => r.calls.filter((c) => c.url.endsWith('/dispatches'));
+const dispatches = (r) => r.calls.filter((c) => c.url.endsWith('/money-welcome.yml/dispatches'));
+// BRO-9481: the owner's sign-up notice is started from the same kick.
+const notifyDispatches = (r) => r.calls.filter((c) => c.url.endsWith('/money-signup-notify.yml/dispatches'));
 const fresh = () => [{ created_at: new Date(Date.now() - 60000).toISOString(), welcomed_at: null, unsubscribed_at: null }];
 
 test('route: a fresh waiting row dispatches money-welcome.yml with no inputs', async () => {
@@ -77,7 +80,9 @@ test('route: a burst of calls inside the cooldown touches Supabase and GitHub on
   const first = await callRoute({ rows: fresh(), env });
   const second = await callRoute({ rows: fresh(), env });
   assert.equal(first.json.acted, true, 'an idle call before it must not have swallowed the kick (BRO-7704 probe)');
-  assert.deepEqual([second.json.acted, second.json.reason, second.calls.length], [false, 'cooldown', 1]); // only the Supabase read, no GitHub call
+  assert.deepEqual([second.json.acted, second.json.reason], [false, 'cooldown']);
+  // BRO-9481: inside the welcome cooldown only the owner-notice kick (its own debounce, 0 here) touches GitHub.
+  assert.equal(second.calls.filter((c) => c.url.includes('/money-welcome.yml/')).length, 0, 'no welcome GitHub call');
 });
 
 test('route and client carry no secrets and send no body', () => {
@@ -85,3 +90,24 @@ test('route and client carry no secrets and send no body', () => {
   assert.doesNotMatch(route, /req\.(json|text|formData)|inputs\s*:/, 'the request body is never read and no workflow inputs are sent');
 });
 
+
+test('BRO-9481: the same kick starts the owner sign-up notice with no inputs', async () => {
+  const r = await callRoute({ rows: fresh() });
+  assert.equal(r.json.acted, true);
+  assert.equal(r.json.notify, 'notify-dispatched');
+  const n = notifyDispatches(r);
+  assert.equal(n.length, 1);
+  assert.deepEqual(JSON.parse(n[0].body), { ref: 'main' }, 'no inputs: a real pass, never the test email');
+});
+
+test('BRO-9481: a failed owner-notice dispatch never changes the welcome answer', async () => {
+  const r = await callRoute({ rows: fresh(), notifyDispatchStatus: 403 });
+  assert.deepEqual([r.status, r.json.acted, r.json.notify], [200, true, 'notify-github-403']);
+  assert.equal(dispatches(r).length, 1);
+});
+
+test('BRO-9481: a queued owner-notice run is not dispatched again', async () => {
+  const r = await callRoute({ rows: fresh(), queued: 1 });
+  assert.equal(r.json.notify, 'notify-already-queued');
+  assert.equal(notifyDispatches(r).length, 0);
+});

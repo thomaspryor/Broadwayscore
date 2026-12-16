@@ -7,7 +7,10 @@ import * as kick from '@/lib/money-welcome-kick';
 // instead of waiting for GitHub's throttled hourly cron. The trigger is the proof a sign-up exists, so
 // no table read here. Skips when a run is already queued/pending (it will read the new row). The
 // workflow's welcomed_at claim keeps the send once-only; the hourly cron stays as the backstop.
-const w = wake as unknown as { hasQueuedRun: (...json: unknown[]) => boolean };
+const w = wake as unknown as {
+  hasQueuedRun: (...json: unknown[]) => boolean;
+  kickOwnerNotify: (o: { repo: string; headers: Record<string, string> }) => Promise<string>;
+};
 const k = kick as unknown as { isAuthorized: (provided: unknown, expected: unknown) => boolean };
 
 export const dynamic = 'force-dynamic';
@@ -47,20 +50,23 @@ export async function POST(req: NextRequest) {
     return ok({ ok: false, reason: 'error' }, 502);
   }
   if (!secret || !k.isAuthorized(req.headers.get('x-kick-secret'), secret)) return ok({ ok: false, reason: 'unauthorized' }, 401);
+  const repo = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
+  const gh = { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'User-Agent': 'broadwayscorecard-money-welcome-kick' };
+  // BRO-9481: every authorized insert starts the owner's sign-up notice, in parallel and independent of the
+  // welcome cooldown below (best-effort; it never changes this answer, only rides along in it).
+  const notifyP = w.kickOwnerNotify({ repo, headers: gh });
   const cooldown = process.env.MONEY_WELCOME_KICK_COOLDOWN_MS === undefined ? COOLDOWN_MS : Number(process.env.MONEY_WELCOME_KICK_COOLDOWN_MS) || 0;
-  if (Date.now() - lastActAt < cooldown) return ok({ ok: true, acted: false, reason: 'cooldown' });
+  if (Date.now() - lastActAt < cooldown) return ok({ ok: true, acted: false, reason: 'cooldown', notify: await notifyP });
   const prevActAt = lastActAt;
   if (cooldown > 0) lastActAt = Date.now();
 
-  const repo = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
-  const gh = { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'User-Agent': 'broadwayscorecard-money-welcome-kick' };
   try {
     const list = (status: string) => fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW}/runs?status=${status}&per_page=1`, {
       headers: gh, cache: 'no-store', signal: AbortSignal.timeout(8000),
     }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [queued, pending] = await Promise.all([list('queued'), list('pending')]);
     // A failed look is not a reason to skip: an extra run is harmless, a missed one is the bug.
-    if (w.hasQueuedRun(queued, pending)) return ok({ ok: true, acted: false, reason: 'run-already-queued' });
+    if (w.hasQueuedRun(queued, pending)) return ok({ ok: true, acted: false, reason: 'run-already-queued', notify: await notifyP });
     // No inputs on purpose: a dispatch without inputs is a real pass, never a preview to an arbitrary address.
     const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW}/dispatches`, {
       method: 'POST',
@@ -69,8 +75,8 @@ export async function POST(req: NextRequest) {
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) { lastActAt = prevActAt; console.error('[money-welcome-kick] dispatch failed', res.status); return ok({ ok: false, reason: `github-${res.status}` }, 502); }
-    return ok({ ok: true, acted: true });
+    if (!res.ok) { lastActAt = prevActAt; console.error('[money-welcome-kick] dispatch failed', res.status); return ok({ ok: false, reason: `github-${res.status}`, notify: await notifyP }, 502); }
+    return ok({ ok: true, acted: true, notify: await notifyP });
   } catch (e) {
     lastActAt = prevActAt;
     console.error('[money-welcome-kick]', e instanceof Error ? e.message : e);
