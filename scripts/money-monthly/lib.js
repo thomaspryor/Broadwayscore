@@ -288,6 +288,26 @@ function boxOfficeWhy(weeks, w, showOf) {
   };
 }
 
+// Owner (Dec 16): Broadway compares by season, and the Broadway League's season starts the week after
+// Memorial Day (the last Monday in May). The first week ending after that Monday is week 1.
+function memorialDay(year) {
+  const d = new Date(Date.UTC(year, 4, 31));
+  d.setUTCDate(31 - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+function grossesSeasonStart(end) {
+  const y = Number(end.slice(0, 4));
+  const md = memorialDay(y);
+  return end > md ? md : memorialDay(y - 1);
+}
+// Season to date: the same matched-weeks comparison as boxOfficeWhy, from week 1 of the season to the window end.
+function seasonToDate(weeks, w, showOf) {
+  const start = grossesSeasonStart(w.end);
+  // Week keys are Sundays and Memorial Day is a Monday, so "on or after" is "after".
+  const y = boxOfficeWhy(weeks, { start, end: w.end }, showOf);
+  return y ? { ...y, seasonStart: start, label: `${start.slice(0, 4)}-${String(Number(start.slice(0, 4)) + 1).slice(2)}` } : null;
+}
+
 // Latest week inside the window for one show: { key, gross, capacity } or null.
 function lastWeekInWindow(weeks, slug, w, notAfter) {
   if (!weeks) return null;
@@ -319,11 +339,13 @@ function recoupedAsOf(date, asOf, closedBy) {
   return !!closedBy;
 }
 const { nextLivesOf } = require('../lib/next-lives');
-// Broadway season runs June 1 to May 31. The season containing `end`.
+// The season containing `end` (week after Memorial Day to the Sunday after the next one).
 function seasonOf(end) {
-  const [y, m] = end.split('-').map(Number);
-  const startY = m >= 6 ? y : y - 1;
-  return { start: `${startY}-06-01`, label: `${startY}-${String(startY + 1).slice(2)}` };
+  // Owner (Dec 16): a season starts the week after Memorial Day, as the Broadway League counts it
+  // (a show opening on Memorial Day itself is in the new season).
+  const y = Number(end.slice(0, 4));
+  const startY = end >= memorialDay(y) ? y : y - 1;
+  return { start: memorialDay(startY), label: `${startY}-${String(startY + 1).slice(2)}` };
 }
 
 // BRO-9171: the email shows each show the way its page does. `profitOf(show)` returns the site's
@@ -416,7 +438,7 @@ function latestWeek(weeks, w) {
   return { now, weekBefore: weekStats(weeks, weekBefore), yearBefore: weekStats(weeks, yearKey) };
 }
 
-function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [] }) {
+function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [], capitalOf = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
   const inWin = (d) => !!d && d >= w.start && d <= w.end;
@@ -528,8 +550,20 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // the season before (owner, Dec 15: "Could we also add the previous season too?").
   const season = seasonOf(w.end);
   const prevStartY = Number(season.start.slice(0, 4)) - 1;
-  const prevSeason = { start: `${prevStartY}-06-01`, end: `${prevStartY + 1}-05-31`, label: `${prevStartY}-${String(prevStartY + 1).slice(2)}` };
-  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0 });
+  const dayBefore = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
+  const prevSeason = { start: memorialDay(prevStartY), end: dayBefore(memorialDay(prevStartY + 1)), label: `${prevStartY}-${String(prevStartY + 1).slice(2)}` };
+  // Owner (Dec 16): capital raised and paid back so far per season, with an estimate standing in for every
+  // show that disclosed no capitalization, so a season with many undisclosed figures is not understated.
+  // capitalOf(show, record) is the site's own per-show figure (season-profile.ts, passed in by generate.mjs).
+  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0 } });
+  const addCapital = (b, show, e, withReturned) => {
+    if (!capitalOf) return;
+    const c = capitalOf(show, e);
+    if (!c) { b.capital.missing++; return; }
+    b.capital.raised += c.cap;
+    if (c.estimated) b.capital.estimated++;
+    if (withReturned && c.share) { b.capital.returned += c.cap * c.share.mid; b.capital.returnedShows++; }
+  };
   const board = newBoard(season.label, false);
   const prevBoard = newBoard(prevSeason.label, true);
   // Owner (Dec 15): last season at this same point in the year too, so the partial count has a like-for-like
@@ -547,6 +581,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       : show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= prevSeason.end ? prevBoard : null;
     if (b) {
       b.total++;
+      addCapital(b, show, e, true);
       const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
       if (isRecoupedDesignation(e.designation) || e.recouped === true) b.recouped.push(item);
       else if (isLossDesignation(e.designation)) b.lost.push(item);
@@ -555,6 +590,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     }
     if (show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= sameDay) {
       sameBoard.total++;
+      // Paid back as of a past date is not known (estimates are today's), so this column shows capital only.
+      addCapital(sameBoard, show, e, false);
       const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
       const closedBy = !!show.closingDate && show.closingDate <= sameDay;
       const recoupedBy = (isRecoupedDesignation(e.designation) || e.recouped === true) && recoupedAsOf(e.recoupedDate, sameDay, closedBy);
@@ -585,7 +622,9 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const closingUnrecouped = watch && Array.isArray(watch.closingUnrecouped) ? watch.closingUnrecouped.map(watchRow).filter(Boolean) : [];
   const latest = latestWeek(grossesWeeks, w);
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, firstWeek: box.firstWeek, lastWeek: box.lastWeek } : null;
-  const why = yoy ? boxOfficeWhy(grossesWeeks, w, (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; }) : null;
+  const showOfBw = (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; };
+  const why = yoy ? boxOfficeWhy(grossesWeeks, w, showOfBw) : null;
+  const seasonBox = why ? seasonToDate(grossesWeeks, w, showOfBw) : null;
 
   const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
   const sections = {
@@ -604,7 +643,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     row.closesExtended = !!row.closes && extendedTwice(bySlug.get(row.slug));
   }
   const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
-  return { window: w, sections, totals, boxOffice: box, yoy, why, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
+  return { window: w, sections, totals, boxOffice: box, yoy, why, seasonBox, latest, scoreboard, prevScoreboard, sameScoreboard, atRisk, closingWatch, closingUnrecouped, track, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
 // Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
@@ -656,4 +695,4 @@ function watchFromSections({ struggling, closingWatch, sectionOf }) {
   return { atRisk: pick('At Risk'), closingUnrecouped: pick('Closing Before Recouping'), closing: closingWatch.filter((s) => sectionOf.get(s.slug) === 'Closing Watch') };
 }
 
-module.exports = { upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

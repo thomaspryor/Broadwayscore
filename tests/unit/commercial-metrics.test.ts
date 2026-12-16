@@ -323,6 +323,11 @@ test('healthWindowAverage: needs the newest week and 3 of 4 counted weeks (BRO-8
   assert.equal(healthWindowAverage([3, null, null, 3]), null, 'two missing weeks is too few');
   assert.equal(healthWindowAverage([3, 3, 3, 3, 100]), 3, 'only the first 4 weeks count');
   assert.equal(healthWindowAverage([]), null);
+  // A show that announced its closing needs only 2 full weeks (owner, 2026-12-16: Galileo).
+  assert.equal(healthWindowAverage([3, 5, null, null], { closingAnnounced: true }), 4, 'closing announced: 2 weeks is enough');
+  assert.equal(healthWindowAverage([3, 5, null, null]), null, 'no closing date: 2 weeks is still too few');
+  assert.equal(healthWindowAverage([3, null, null, null], { closingAnnounced: true }), null, 'closing announced: 1 week is never enough');
+  assert.equal(healthWindowAverage([null, 3, 5, 5], { closingAnnounced: true }), null, 'closing announced: still needs the newest week');
   // Partial preview weeks (under 8 shows among the run's first 4) drop out.
   const wk = (week: string, gross: number, performances: number) =>
     ({ week, gross, performances, attendance: null, seatsOffered: null, atp: null, capacity: null });

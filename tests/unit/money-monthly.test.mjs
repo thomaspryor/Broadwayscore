@@ -122,6 +122,7 @@ test('owner Dec 15: recouped rows are compact (keep the RECOUPED tag; capitaliza
   const html = renderHtml(L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) }));
   // Owner (Dec 16): date and time to recoup sit under the pill; the details below use the full card width.
   assert.match(html, />Sep 2026<br>after 2 mos</);
+  assert.match(html, /<td align="center" style="text-align:center">(?:(?!<\/td>)[\s\S])*?text-align:center">Sep 2026<br>after 2 mos</, "date is centered under the pill");
   assert.doesNotMatch(html, /months after opening/);
   assert.match(html, /<td colspan="3" valign="top"><div[^>]*>[\s\S]*?Capitalization/);
   assert.doesNotMatch(html, /rowspan=/, "details must span the full card, under the poster too");
@@ -568,7 +569,14 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   const html = renderHtml(issue);
   assert.match(html, /Where the change came from/);
   assert.match(html, /1 show that opened since then added/);
-  assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 a year ago/);
+  assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 last season/);
+  // Owner (Dec 16): the block is the season to date, from the week after Memorial Day, against last season.
+  assert.match(html, /This season so far \(2026-27\)/);
+  assert.doesNotMatch(html, /The last \d+ weeks together/);
+  assert.deepEqual([L.memorialDay(2025), L.memorialDay(2026), L.memorialDay(2027)], ['2025-05-26', '2026-05-25', '2027-05-31']);
+  assert.equal(L.grossesSeasonStart('2026-05-20'), '2025-05-26', 'before Memorial Day is still last season');
+  const pre = L.seasonToDate({ ...weeks, '2026-05-24': { stay: wk(9999, 99) }, '2025-05-25': { stay: wk(9999, 99) } }, W, (slug) => shows.find((x) => x.slug === slug));
+  assert.equal(pre.gross.now, 1400, 'the week before week 1 never counts');
   // No matched prior-year week: no explanation, never a made-up comparison.
   assert.equal(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: { '2026-10-04': weeks['2026-10-04'] } }).why, null);
 });
@@ -716,11 +724,17 @@ test('owner Dec 15: an announced closing moves a struggling show out of At Risk 
   assert.doesNotMatch(sectionText('At Risk'), /Stranger Things/);
   assert.match(html, /Closes Jan 3, 2027/);
   assert.equal(L.upcomingClose(shows[3], '2026-12-15'), null, 'a past closing date is not "Closes"');
+  // Owner (Dec 16): a show carded above is not repeated in the running list, which reads "Every other running show".
+  const issue2 = L.buildIssue({ commercial: { ...commercial, other: { designation: 'TBD' } }, shows: [...shows, show({ slug: 'other', title: 'Another One', openingDate: '2026-02-01' })], snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch });
+  const running = renderHtml(issue2).split('>Every other running show</a></h2>')[1].split('<h2')[0];
+  assert.match(running, /Another One/);
+  assert.doesNotMatch(running, /Stranger Things|Risky|Watched/);
+  assert.doesNotMatch(renderHtml(issue2), /how much is paid back/);
 });
 
 test('owner Dec 15: wordmark top and bottom, bold "not recouped", break-even explained once', () => {
-  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' })];
-  const issue = L.buildIssue({ commercial: { r: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
+  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' }), show({ slug: 'o', title: 'Other', openingDate: '2026-03-01' })];
+  const issue = L.buildIssue({ commercial: { r: { designation: 'TBD' }, o: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
     watch: { atRisk: [], closingUnrecouped: [], closing: [{ slug: 'r', avgWeeklyGross: 700000, breakEven: 800000 }] } });
   const html = renderHtml(issue);
   assert.equal((html.match(/>Broadway<\/span><span[^>]*>Scorecard<\/span>/g) || []).length, 2);
@@ -730,8 +744,8 @@ test('owner Dec 15: wordmark top and bottom, bold "not recouped", break-even exp
 });
 
 test('owner notes Dec 15, kept as checks: links everywhere, centered buttons, newsletter headings, big title', () => {
-  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' }), show({ slug: 'rec', title: 'Paid', openingDate: '2026-01-01' })];
-  const commercial = { r: { designation: 'TBD' }, rec: { designation: 'TBD', recouped: true, recoupedDate: '2026-11', firstAdded: '2026-11-20T00:00:00Z' } };
+  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' }), show({ slug: 'o', title: 'Other', openingDate: '2026-03-01' }), show({ slug: 'rec', title: 'Paid', openingDate: '2026-01-01' })];
+  const commercial = { r: { designation: 'TBD' }, o: { designation: 'TBD' }, rec: { designation: 'TBD', recouped: true, recoupedDate: '2026-11', firstAdded: '2026-11-20T00:00:00Z' } };
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
     watch: { atRisk: [{ slug: 'r', avgWeeklyGross: 500000, breakEven: 700000 }], closingUnrecouped: [], closing: [] } });
   const html = renderHtml(issue);
@@ -789,4 +803,30 @@ test('owner Dec 16: a show with a capitalization but no estimate gets its own ro
   const html = renderHtml(L.buildIssue({ commercial: { dolly: { designation: 'TBD', capitalization: 30e6 }, bare: { designation: 'TBD' }, hush: { designation: 'TBD' } }, shows, snapshot: null, window: W, profitOf: (s) => (s.slug === 'dolly' ? { st: [{ v: '$30.0M', l: 'Capitalization' }] } : s.slug === 'hush' ? { st: [{ v: 'Undisclosed', l: 'Capitalization' }] } : null) }));
   assert.match(html, /No estimate yet for 2 more shows: <a [^>]*>Bare<\/a>, <a [^>]*>Hush<\/a>\./); // undisclosed is not a figure
   assert.match(html, />Dolly<\/a><\/td>[\s\S]*?Capitalization <b[^>]*>\$30\.0M/);
+});
+
+test('owner Dec 16: season table carries capital raised and paid back, estimates fill gaps, seasons start after Memorial Day', () => {
+  const shows = [
+    show({ slug: 'a', title: 'A', openingDate: '2026-10-01' }), show({ slug: 'b', title: 'B', openingDate: '2026-11-01' }), show({ slug: 'c', title: 'C', openingDate: '2026-11-20' }),
+    show({ slug: 'p', title: 'P', openingDate: '2025-10-01' }), show({ slug: 'q', title: 'Q', openingDate: '2025-11-01' }), show({ slug: 'r', title: 'R', openingDate: '2026-02-01' }),
+    // Opened May 28, 2026: after Memorial Day (May 25), so this season, never last season.
+    show({ slug: 'm', title: 'M', openingDate: '2026-05-28' }),
+  ];
+  const commercial = Object.fromEntries(shows.map((s) => [s.slug, { designation: 'TBD' }]));
+  const caps = { a: 10e6, b: 5e6, c: null, p: 8e6, q: 4e6, r: 6e6, m: 2e6 };
+  const capitalOf = (s) => (caps[s.slug] ? { cap: caps[s.slug], estimated: false, share: { low: 0.1, mid: 0.5, high: 0.9 } } : { cap: 3e6, estimated: true, share: null });
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), capitalOf });
+  assert.deepEqual([issue.scoreboard.total, issue.prevScoreboard.total], [4, 3], 'the May 28 opener is this season');
+  assert.equal(issue.scoreboard.capital.raised, 20e6);
+  assert.equal(issue.scoreboard.capital.estimated, 1);
+  assert.equal(issue.scoreboard.capital.returned, 8.5e6, 'an estimated cap with no paid-back share adds capital, not money back');
+  const html = renderHtml(issue);
+  assert.match(html, />Capital raised<\/td>[\s\S]*?~\$20M/);
+  assert.match(html, />Paid back so far<\/td>[\s\S]*?~\$8\.5M[\s\S]*?n\/a/, 'a past date has no paid-back figure');
+  assert.match(html, /our estimate where a show never disclosed one \(1 of 4 this season\)/);
+  assert.match(html, /week after Memorial Day/);
+  // A show nothing can estimate would understate its season: no capital rows at all.
+  const gap = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), capitalOf: (s) => (s.slug === 'c' ? null : capitalOf(s)) });
+  assert.doesNotMatch(renderHtml(gap), /Capital raised/);
+  assert.deepEqual([L.seasonOf('2026-05-25').label, L.seasonOf('2026-05-24').label], ['2026-27', '2025-26']);
 });

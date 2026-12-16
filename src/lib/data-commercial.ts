@@ -751,7 +751,7 @@ export function getShowsAtRisk(): AtRiskShow[] {
     // A fresh trade report on a running show is the range that counts, for the list and its label (BRO-9399).
     const rr = data.reportedReturn?.running ? data.reportedReturn : null;
     const range: [number, number, number] | null = rr ? [rr.lo, (rr.lo + rr.hi) / 2, rr.hi] : getAtRiskModelRange({ ...data, status: show.status });
-    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
+    const avgGross = showHealthAverage(show, data);
     const breakEven = getBreakEven(data);
 
     if (!isAtRisk({ status: show.status, recouped: data.recouped, recoupmentRange: range, avgGross, breakEven })) {
@@ -859,7 +859,7 @@ export function getClosingWatch(): ClosingWatchShow[] {
     const breakEven = getBreakEven(data);
     if (!breakEven) continue;
     const weekly = weeklyGrossesOldestFirst(slug);
-    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
+    const avgGross = showHealthAverage(show, data);
     const ratios = adjustedRatioSeries(weekly, seasonal, breakEven);
     let adjustedRatio: number | null = null;
     for (let i = ratios.length - 1; i >= 0 && adjustedRatio == null; i--) adjustedRatio = ratios[i];
@@ -936,7 +936,7 @@ export function getNearBreakEven(): NearBreakEvenShow[] {
     const breakEven = getBreakEven(data);
     if (!breakEven) continue;
     const weekly = weeklyGrossesOldestFirst(slug);
-    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
+    const avgGross = showHealthAverage(show, data);
     const ratios = adjustedRatioSeries(weekly, seasonal, breakEven);
     let adjustedRatio: number | null = null;
     for (let i = ratios.length - 1; i >= 0 && adjustedRatio == null; i--) adjustedRatio = ratios[i];
@@ -1149,7 +1149,7 @@ function toCommercialShowRow(slug: string, show: RawShow, data: ShowCommercial):
     weeklyCapacity: running ? positiveOrNull(grossData?.thisWeek?.capacity) : null,
     weeklyAtp: running ? positiveOrNull(grossData?.thisWeek?.atp) : null,
     weeklyCost: data.weeklyRunningCost || null,
-    healthTier: withSectionLabel(slug, getHealthTier({ status: show.status, avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))), breakEven: getBreakEven(data) })),
+    healthTier: withSectionLabel(slug, getHealthTier({ status: show.status, avgGross: showHealthAverage(show, data), breakEven: getBreakEven(data) })),
     weeklyCostIsEstimate: isEstimatedRunningCost(data),
     weeklyCostRangeText: weeklyCostRangeText(data),
     weeklyCostBasis: data.weeklyRunningCostBasis ?? null,
@@ -1315,6 +1315,11 @@ function productionWeeks(show: RawShow): WeekRow[] {
 }
 
 /** The weeks behind /biz health and risk: this production's commercial weeks (BRO-825, BRO-8802). */
+/** The health average every /biz list and the table share: one rule, so a show's section and its "Now" label never disagree. */
+function showHealthAverage(show: RawShow, data: ShowCommercial): number | null {
+  return healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)), { closingAnnounced: isFutureDate(show.closingDate) });
+}
+
 export function healthWeeks(show: RawShow, data: ShowCommercial): WeekRow[] {
   const weeks = productionWeeks(show);
   return commercialRunWeeks(data, weeks) ?? weeks;
@@ -1399,7 +1404,7 @@ export function getShowBoxOfficeV2(slug: string): ShowBoxOfficeV2 | null {
     status: show.status,
     recouped: data.recouped,
     recoupmentRange: getDisplayableModelRange({ ...data, status: show.status }),
-    avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))),
+    avgGross: showHealthAverage(show, data),
     breakEven: getBreakEven(data),
   });
   status.band = reconcileWithAtRisk(status.band, atRisk);

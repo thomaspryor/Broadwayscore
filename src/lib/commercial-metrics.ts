@@ -109,6 +109,15 @@ function presentValues(values: Array<number | null | undefined>): number[] {
 /** Weeks of data a 4-week window needs before we trust its average. */
 export const MIN_WEEKS_PER_WINDOW = 3;
 
+/**
+ * A show that has announced its closing needs only 2 full weeks (owner, 2026-12-16):
+ * Galileo announced its closing with 2 full weeks reported (its first week had 6
+ * performances and does not count), and the 3-week rule kept it off Closing Before
+ * Recouping, the one list it belonged on. The 3-week rule guards against a noisy
+ * start deciding a show's fate; a closing announcement has already decided it.
+ */
+export const MIN_WEEKS_CLOSING_ANNOUNCED = 2;
+
 /** % change in the 4-week mean gross that the display badge calls a trend. */
 export const DISPLAY_TREND_THRESHOLD_PCT = 3;
 
@@ -121,9 +130,10 @@ export const DISPLAY_TREND_THRESHOLD_PCT = 3;
 export function trailingAverageGross(
   grossesNewestFirst: Array<number | null | undefined>,
   window = 4,
+  minWeeks = MIN_WEEKS_PER_WINDOW,
 ): number | null {
   const recent = presentValues(grossesNewestFirst.slice(0, window));
-  if (recent.length < Math.min(MIN_WEEKS_PER_WINDOW, window)) return null;
+  if (recent.length < Math.min(minWeeks, window)) return null;
   return mean(recent);
 }
 
@@ -255,13 +265,17 @@ export const HEALTH_SECTION_LABELS: ReadonlyArray<HealthSectionLabel> = ['Closin
  * null = a week that does not count: unreported, a partial preview week, an
  * unknown performance count; see statusWindowGrosses). The newest week must
  * count, so a show that stopped reporting never shows an old month as "Now",
- * and at least MIN_WEEKS_PER_WINDOW of the 4 weeks must count.
+ * and at least MIN_WEEKS_PER_WINDOW of the 4 weeks must count
+ * (MIN_WEEKS_CLOSING_ANNOUNCED once a closing date is announced).
  */
-export function healthWindowAverage(windowNewestFirst: Array<number | null | undefined>): number | null {
+export function healthWindowAverage(
+  windowNewestFirst: Array<number | null | undefined>,
+  opts: { closingAnnounced?: boolean } = {},
+): number | null {
   const window = windowNewestFirst.slice(0, 4);
   const newest = window[0];
   if (typeof newest !== 'number' || !(newest > 0)) return null;
-  return trailingAverageGross(window, 4);
+  return trailingAverageGross(window, 4, opts.closingAnnounced ? MIN_WEEKS_CLOSING_ANNOUNCED : MIN_WEEKS_PER_WINDOW);
 }
 
 export interface HealthTierResult {

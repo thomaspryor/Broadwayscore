@@ -55,11 +55,31 @@ if (sameData) {
     if (unplaced.length) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}struggling shows with no /biz section, left out: ${unplaced.map((x) => x.slug).join(', ')}`);
   } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}At Risk / Closing Watch left out: ${e.message}`); }
 } else console.log('WARN: --data is not the repo data/; At Risk and Closing Watch left out of this preview');
+// Owner (Dec 16): capital raised and paid back per season, the site's own per-show figures
+// (season-profile.ts: a disclosed capitalization, else our own estimate, else the comparables
+// estimate from cap-comparables.js; paid back via returnedCapitalShare).
+let capitalOf = null;
+if (sameData) {
+  try {
+    const sp = require('tsx/cjs/api').require('../../src/lib/season-profile.ts', import.meta.url);
+    const estimator = require('../lib/cap-comparables.js').makeCapEstimator(shows, commercial);
+    capitalOf = (show, c) => {
+      const disclosed = sp.isOwnEstimate(c) ? null : c.capitalization;
+      let cap = disclosed > 0 ? disclosed : c.capitalization > 0 ? c.capitalization : null;
+      // A special (a limited holiday or magic run) has too few disclosed peers of its own: it is sized
+      // like a play, so no season is left with a show counted at $0.
+      if (!cap && !c.nonprofitOrg) { const est = estimator(show, c) || (show.type !== 'musical' ? estimator({ ...show, type: 'play' }, c) : null); cap = est ? est.value : null; }
+      if (!cap) return null;
+      const share = c.recouped === true || ['closed', 'open', 'previews'].includes(show.status) ? sp.returnedCapitalShare(c, show.status) : null;
+      return { cap, estimated: !(disclosed > 0), share };
+    };
+  } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}season capital rows left out: ${e.message}`); }
+}
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
 // Tours Tours To You lists with no dates yet (create-tour-entries.js keeps them, owner Dec 15).
 let announcedTours = [];
 try { announcedTours = (JSON.parse(fs.readFileSync(path.join(dataDir, 'audit', 'tour-autocreate.json'), 'utf8')).discovery || {}).announced || []; } catch (e) { if (e.code !== 'ENOENT') throw e; }
-const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours });
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours, capitalOf });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
 if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email copy');
