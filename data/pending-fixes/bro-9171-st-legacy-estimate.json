@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9171-st-legacy-estimate",
   "planId": "3ea0c4c8-470a-4d5e-a3b4-69378f946cfc",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-16T15:07:56.494Z",
   "submitter": {
     "name": null,
@@ -47,5 +47,24 @@
         "description": "commercial.json: stranger-things.estimatedRecoupmentDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-16T15:48:03.162Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: estimatedRecoupmentPct updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: estimatedRecoupmentSource updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: estimatedRecoupmentDate updated for stranger-things"
+    }
+  ],
+  "executedIn": "ci"
 }
