@@ -615,6 +615,22 @@ export function weeklyCostRangeText(
   return costRangeText(rangeOf(commercial));
 }
 
+/**
+ * BRO-9378: sort key for the weekly cost column. A figure sorts as itself; a
+ * private-source range (no figure) sorts by the middle of its public bounds,
+ * computed here for ordering only and never printed or stored; no cost at all
+ * sorts last (-Infinity), as before.
+ */
+export function getWeeklyCostSortValue(row: {
+  weeklyCost?: number | null;
+  weeklyCostRange?: { low: number; high: number } | null;
+}): number {
+  if (row.weeklyCost != null) return row.weeklyCost;
+  const r = row.weeklyCostRange;
+  if (r && Number.isFinite(r.low) && Number.isFinite(r.high)) return (r.low + r.high) / 2;
+  return -Infinity;
+}
+
 /** True when the weekly running cost should carry the "~" estimate marker. */
 export function isEstimatedRunningCost(
   commercial: Pick<ShowCommercial, 'costMethodology' | 'isEstimate' | 'weeklyRunningCostSource'>
