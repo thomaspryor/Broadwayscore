@@ -310,5 +310,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-15T23:59:35.338Z"
+  },
+  {
+    "conditionKey": "land:land/job-linear-BRO-9430-mxpcrekl",
+    "title": "Landing blocked: unit-tests-node red on land/job-linear-BRO-9430-mxpcrekl",
+    "description": "land.yml did not land land/job-linear-BRO-9430-mxpcrekl: the unit-tests-node gate went red at f2b2805b13. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49682144736",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job-linear-BRO-9430-mxpcrekl"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "f2b2805b136bb9e38efc6ccaa4e415b71274819f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49682144736"
+      }
+    ],
+    "queuedAt": "2026-12-16T00:26:26.341Z"
   }
 ]
