@@ -45,51 +45,7 @@
         "reason": "no reported capitalization to compare the grosses with",
         "round": 1
       }
-    },
-    "celebrity-autobiography": {
-      "capitalization": 3750000,
-      "capitalizationSource": "SEC Form D (Apr 2, 2026): “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
-      "weeklyRunningCost": null,
-      "weeklyRunningCostSource": null,
-      "costMethodology": "sec-filing",
-      "recouped": false,
-      "recoupedDate": null,
-      "recoupedSource": "Deadline (Jun 16, 2026) reported that no recoupment had been announced; final Playbill grosses totaled only $386,666.25, versus SEC-filed capitalization of $2.7M–$3.75M.",
-      "estimatedRecoupmentPct": null,
-      "designation": "Did Not Recoup",
-      "notes": "The SEC filing states a $2.7M minimum and $3.75M maximum capitalization; the maximum is reported as the capitalization. The show closed approximately two months early and its entire 2026 Broadway gross was below 15% of even the minimum capitalization. No reliable weekly running-cost or investor-return percentage was found.",
-      "confidence": "high",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
-          "date": "2026-04-02"
-        },
-        {
-          "type": "manual",
-          "url": "https://celebrityautobiography.com/",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://nz.news.yahoo.com/struggling-celebrity-autobiography-announces-early-014344583.html",
-          "date": "2026-06-16"
-        },
-        {
-          "type": "trade",
-          "url": "https://playbill.com/production/celebrity-autobiography-broadway-sam-s-shubert-theatre-2026",
-          "date": null
-        }
-      ],
-      "title": "Celebrity Autobiography",
-      "slug": "celebrity-autobiography",
-      "openingDate": "2026-05-18",
-      "status": "closed",
-      "researchedAt": "2026-12-16T15:24:16.990Z",
-      "model": "gpt-5.6-sol",
-      "researchTrigger": "manual",
-      "sourceVerifyAttempts": 2
     }
   },
-  "lastUpdated": "2026-12-16T17:47:12.155Z"
+  "lastUpdated": "2026-12-16T19:31:36.878Z"
 }

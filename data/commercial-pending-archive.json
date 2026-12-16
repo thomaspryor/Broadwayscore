@@ -8240,16 +8240,17 @@
     },
     "unverified:celebrity-autobiography": {
       "capitalization": 3750000,
-      "capitalizationSource": "Apr 2, 2026 — SEC Form D: “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
+      "capitalizationSource": "SEC Form D (Apr 2, 2026): “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
       "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
+      "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": null,
+      "recoupedSource": "Deadline (Jun 16, 2026) reported that no recoupment had been announced; final Playbill grosses totaled only $386,666.25, versus SEC-filed capitalization of $2.7M–$3.75M.",
       "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "The SEC filing gives a $2.7 million minimum and $3.75 million maximum capitalization; the maximum is reported here. The production closed early after grossing $386,666.25, but no verified source explicitly states its final recoupment or investor-return status.",
-      "confidence": "medium",
+      "designation": "Did Not Recoup",
+      "notes": "The SEC filing states a $2.7M minimum and $3.75M maximum capitalization; the maximum is reported as the capitalization. The show closed approximately two months early and its entire 2026 Broadway gross was below 15% of even the minimum capitalization. No reliable weekly running-cost or investor-return percentage was found.",
+      "confidence": "high",
       "sources": [
         {
           "type": "sec",
@@ -8263,8 +8264,8 @@
         },
         {
           "type": "trade",
-          "url": "https://playbill.com/article/celebrity-autobiography-will-close-on-broadway-earlier-than-expected",
-          "date": "2026-06-15"
+          "url": "https://nz.news.yahoo.com/struggling-celebrity-autobiography-announces-early-014344583.html",
+          "date": "2026-06-16"
         },
         {
           "type": "trade",
@@ -8276,13 +8277,14 @@
       "slug": "celebrity-autobiography",
       "openingDate": "2026-05-18",
       "status": "closed",
-      "researchedAt": "2026-12-15T04:00:31.185Z",
+      "researchedAt": "2026-12-16T15:24:16.990Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "manual",
+      "sourceVerifyAttempts": 2,
       "pendingKey": "celebrity-autobiography",
-      "archivedAt": "2026-12-15T04:12:30.277Z",
+      "archivedAt": "2026-12-16T19:31:36.876Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the capitalization figure"
+      "archivedDetail": "a cited page could not be fetched on 3 runs (capitalization unchecked)"
     },
     "unverified:its-a-wonderful-life-a-live-radio-play": {
       "capitalization": 6000000,
@@ -8557,5 +8559,5 @@
       "archivedDetail": "the record carries a human-reviewed designation and this research row found no figures to add"
     }
   },
-  "lastUpdated": "2026-12-16T17:47:12.152Z"
+  "lastUpdated": "2026-12-16T19:31:36.876Z"
 }
