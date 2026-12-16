@@ -1,13 +1,77 @@
 {
-  "generatedAt": "2026-12-16T14:29:32.052Z",
+  "generatedAt": "2026-12-16T14:57:49.846Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 389,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 386,
+  "defective": 3,
+  "byType": {
+    "missing-from-prod": 2,
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet: Christmas at Pemberley",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theatre-south-east"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.59 vs local 80.99 (Δ0.4)"
+        }
+      ],
+      "missingFromProd": [
+        "theatre-south-east"
+      ],
+      "localCount": 24,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-16T14:57:43.611Z"
+    },
+    {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": null,
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theatre-weekly"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.96 vs local 54.65 (Δ2.31)"
+        }
+      ],
+      "missingFromProd": [
+        "theatre-weekly"
+      ],
+      "localCount": 7,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-16T14:57:43.611Z"
+    },
+    {
+      "showId": "matthew-bournes-cinderella-off-west-end-2026",
+      "title": "Matthew Bourne's Cinderella",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.6 vs local 78.69 (Δ0.09)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 27,
+      "deployedCount": 27,
+      "firstDefectAt": "2026-12-16T14:57:43.611Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

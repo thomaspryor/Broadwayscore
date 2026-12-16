@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T14:29:50.761Z",
+  "generatedAt": "2026-12-16T14:58:00.603Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -129,8 +129,12 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 102,
+  "feedsChecked": 103,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -146,10 +150,14 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1390,
-  "matchedGaps": 3,
+  "itemsScanned": 1387,
+  "matchedGaps": 4,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -159,6 +167,15 @@
       "outletId": "theatre-weekly",
       "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
       "headline": "Review: One Day at Garrick Theatre",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "level": "matched",
+      "outletId": "theupcoming",
+      "url": "https://www.theupcoming.co.uk/2026/12/11/one-day-the-musical-at-garrick-theatre-theatre-review/",
+      "headline": "One Day – The Musical at Garrick Theatre | Theatre review",
       "publishDate": "2026-12-11"
     },
     {

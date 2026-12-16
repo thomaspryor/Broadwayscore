@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-16T14:27:30.147Z",
+  "generatedAt": "2026-12-16T14:56:48.642Z",
   "windowDays": 1095,
-  "targets": 38,
-  "auditedThisRun": 38,
-  "carriedForward": 3179,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3211,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -14,7 +14,7 @@
     "totalRecoverable": 45,
     "totalRecovered": 121,
     "humanExcluded": 59,
-    "automatedExcluded": 914,
+    "automatedExcluded": 913,
     "automatedExcludedListed": 698,
     "priorProductionCitations": 9653
   },
@@ -178555,8 +178555,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -178565,7 +178565,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -178575,8 +178575,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -178585,7 +178585,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -178595,20 +178595,21 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 3,
+        "count": 8,
         "byReason": {
-          "non-review-host": 3
+          "non-review-host": 7,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
@@ -178742,7 +178743,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-16T14:56:48.642Z"
     },
     {
       "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-regional-2026",
@@ -241092,18 +241093,19 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-24",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-american-sing-songs-hole-off-broadway",
-        "https://www.broadwayworld.com/off-broadway/article/Review-Roundup-HOLE-Opens-Off-Broadway-20261209"
+        "https://www.broadwayworld.com/off-broadway/article/Review-Roundup-HOLE-Opens-Off-Broadway-20261209",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-american-sing-songs-hole-off-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
-        "https://culturesauce.com/hole-musical-off-broadway-review/",
+        "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
+        "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
         "https://nystagereview.com/2026/12/09/hole-musical-with-questionable-subject-matter-far-from-whole/",
         "https://newyorktheater.me/2026/12/08/hole-review/",
-        "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
-        "https://www.vulture.com/article/theater-review-brasch-leonhard-hooper-hole-mcentee-slanted-floors.html",
-        "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
         "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
+        "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
+        "https://culturesauce.com/hole-musical-off-broadway-review/",
+        "https://www.theatermania.com/news/review-hole-a-raunchy-post-apocalyptic-musical-adventure_1862023/",
+        "https://www.vulture.com/article/theater-review-brasch-leonhard-hooper-hole-mcentee-slanted-floors.html",
         "https://www.theaterscene.net/plays/offbway-plays/hole/tony-marinelli/",
         "https://culturesauce.com/hole-musical-off-broadway-review",
         "https://newyorktheater.me/2026/12/08/hole-review",
@@ -241111,9 +241113,9 @@
         "https://1minutecritic.com/hole-musical-review-playwrights-horizons",
         "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope"
       ],
-      "dirFiles": 17,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirFiles": 18,
+      "dirClean": 13,
+      "inReviewsJson": 13,
       "missing": [],
       "dirOnly": [
         {
@@ -241133,78 +241135,19 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"HOLE!\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"HOLE!\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"HOLE!\" review playwrights",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "HOLE! Playwrights Horizons review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "HOLE! Playwrights Horizons review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "HOLE! Playwrights Horizons review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 398,
+        "count": 381,
         "byReason": {
-          "not-http-url": 71,
-          "aggregator-internal-nav": 261,
-          "non-review-host": 43,
+          "not-http-url": 65,
+          "aggregator-internal-nav": 252,
           "aggregator-section-root": 9,
+          "non-review-host": 39,
+          "roundup-page": 5,
           "production-database-listing": 9,
-          "non-stage-review": 2,
-          "show-listing-page": 1,
-          "ticketing-listing": 1,
-          "tag-index-page": 1
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -241216,16 +241159,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T20:32:43.350Z"
-          },
-          {
-            "url": "https://culturesauce.com/hole-musical-off-broadway-review/",
-            "outletId": "culturesauce.com",
+            "url": "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T19:57:04.931Z"
           },
           {
             "url": "https://nystagereview.com/2026/12/09/hole-musical-with-questionable-subject-matter-far-from-whole/",
@@ -241240,28 +241183,34 @@
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
-            "outletId": "nytimes.com",
+            "url": "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
+            "outletId": "nyunews.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T17:51:41.695Z"
+          },
+          {
+            "url": "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T20:32:43.350Z"
+          },
+          {
+            "url": "https://culturesauce.com/hole-musical-off-broadway-review/",
+            "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-hole-a-raunchy-post-apocalyptic-musical-adventure_1862023/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T14:56:48.642Z"
           },
           {
             "url": "https://www.vulture.com/article/theater-review-brasch-leonhard-hooper-hole-mcentee-slanted-floors.html",
             "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T19:57:04.931Z"
-          },
-          {
-            "url": "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
-            "outletId": "nyunews.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-09T17:51:41.695Z"
           },
           {
             "url": "https://www.theaterscene.net/plays/offbway-plays/hole/tony-marinelli/",
@@ -241302,10 +241251,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 9,
-        "candidateCount": 9
+        "liveCount": 10,
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-16T14:56:48.642Z"
     },
     {
       "showId": "hole-off-west-end-2026",
@@ -422868,19 +422817,19 @@
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
         "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
         "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
         "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem-review",
-        "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
         "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
-        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east",
         "https://musicaltheatrereview.com/robin-hood-and-the-merry-mandem-stratford-east/",
-        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/",
         "https://www.thereviewshub.com/robin-hood-and-the-merry-mandem-stratford-east-london/",
         "https://rolandcat.substack.com/p/review-robin-hood-and-the-merry-mandem",
         "https://theatreweekly.com/review-robin-hood-and-the-merry-mandem-at-stratford-east/",
         "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem",
         "https://www.whatsonstage.com/news/robin-hood-and-the-merry-mandem-pantomime-at-stratford-east-review_1738457/",
+        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east",
+        "https://eastendkids.co.uk/robin-hood-and-the-merry-mandem-stratford-east/",
         "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446"
       ],
       "dirFiles": 19,
@@ -423028,8 +422977,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 4,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -423038,7 +422987,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -423049,7 +422998,7 @@
             "geo": "gb",
             "ok": true,
             "results": 3,
-            "accepted": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -423058,8 +423007,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null
           },
           {
@@ -423068,21 +423017,20 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 2,
+            "results": 0,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 8,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 4,
         "byReason": {
-          "census-junk-host": 1,
-          "venue-production-page": 1
+          "non-review-host": 4
         }
       },
       "dedupedVariants": [],
@@ -423242,7 +423190,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-16T14:56:48.642Z"
     },
     {
       "showId": "robin-hood-west-end-2024",
@@ -492734,16 +492682,17 @@
         "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review/",
         "https://www.nytimes.com/2026/12/08/theater/the-conversation-review-joshua-henry.html",
         "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review",
+        "https://theaterpizzazz.com/the-conversation-plenty-to-say-with-little-to-reveal",
         "https://theaterscene.com/reviews/the-conversation",
-        "https://1minutecritic.com/the-conversation-musical-joshua-henry-review",
         "https://www.the100wordreview.com/the-conversation-at-astor-place-theatre",
+        "https://1minutecritic.com/the-conversation-musical-joshua-henry-review",
         "https://www.theatermania.com/news/review-the-conversation-a-musical-7-year-itch-with-joshua-henry-and-julia-harriman_1861429/",
         "https://www.amny.com/entertainment/city-of-conversation-theater-review-rich-in-character-and-story-1-8033617/",
         "https://blackstarreviews.com/episode-56-the-conversation-preview"
       ],
-      "dirFiles": 36,
-      "dirClean": 19,
-      "inReviewsJson": 17,
+      "dirFiles": 37,
+      "dirClean": 20,
+      "inReviewsJson": 18,
       "missing": [
         {
           "url": "https://www.amny.com/entertainment/city-of-conversation-theater-review-rich-in-character-and-story-1-8033617/",
@@ -492764,6 +492713,10 @@
           "count": 1
         },
         {
+          "host": "lightingandsoundamerica.com",
+          "count": 1
+        },
+        {
           "host": "nysun.com",
           "count": 1
         },
@@ -492774,10 +492727,6 @@
         {
           "host": "therecs.co.uk",
           "count": 2
-        },
-        {
-          "host": "theaterpizzazz.com",
-          "count": 1
         },
         {
           "host": "theconversation.com",
@@ -492822,21 +492771,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Conversation\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Conversation\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Conversation\" review astor",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 394,
+        "count": 396,
         "byReason": {
-          "not-http-url": 70,
+          "not-http-url": 69,
           "aggregator-internal-nav": 259,
-          "non-review-host": 38,
           "aggregator-section-root": 9,
+          "non-review-host": 41,
           "roundup-page": 5,
-          "podcast-episode": 2,
           "production-database-listing": 8,
           "non-stage-review": 2,
-          "bare-host": 1
+          "bare-host": 1,
+          "ticketing-reseller": 1,
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -492935,22 +492942,28 @@
             "firstSeenAt": "2026-12-08T12:16:09.432Z"
           },
           {
+            "url": "https://theaterpizzazz.com/the-conversation-plenty-to-say-with-little-to-reveal",
+            "outletId": "theaterpizzazz.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T14:56:48.642Z"
+          },
+          {
             "url": "https://theaterscene.com/reviews/the-conversation",
             "outletId": "theaterscene.com",
             "state": "live",
             "firstSeenAt": "2026-12-10T08:37:14.048Z"
           },
           {
-            "url": "https://1minutecritic.com/the-conversation-musical-joshua-henry-review",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T12:16:09.432Z"
-          },
-          {
             "url": "https://www.the100wordreview.com/the-conversation-at-astor-place-theatre",
             "outletId": "the100wordreview.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T01:07:35.467Z"
+          },
+          {
+            "url": "https://1minutecritic.com/the-conversation-musical-joshua-henry-review",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T12:16:09.432Z"
           },
           {
             "url": "https://www.theatermania.com/news/review-the-conversation-a-musical-7-year-itch-with-joshua-henry-and-julia-harriman_1861429/",
@@ -492975,10 +492988,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 10,
-        "candidateCount": 12
+        "liveCount": 11,
+        "candidateCount": 13
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-16T14:56:48.642Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -501684,72 +501697,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Extraordinary Nutcracker\" review arlekin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 5
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -501763,7 +501716,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-16T14:56:48.642Z"
     },
     {
       "showId": "the-f-ck-house-regional-2025",
@@ -563724,7 +563677,6 @@
         "https://everything-theatre.co.uk/2026/11/review-the-silence-and-the-noise-the-park-theatre/",
         "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre",
         "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
-        "https://rolandcat.substack.com/review-the-silence-and-the-noise",
         "https://www.broadwayworld.com/translate/ru/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
         "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell",
         "https://morningstaronline.co.uk/article/silence-and-noise-tender-love-tough-lives",
@@ -563795,46 +563747,15 @@
           "count": 1
         },
         {
+          "host": "rolandcat.substack.com",
+          "count": 1
+        },
+        {
           "host": "uktw.co.uk",
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://rolandcat.substack.com/review-the-silence-and-the-noise",
-          "host": "rolandcat.substack.com",
-          "knownOutletId": "rolandcat",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "rolandcat--unknown.json",
-              "flag": "duplicate",
-              "urlInDir": "https://rolandcat.substack.com/review-the-silence-and-the-noise"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "duplicateOf"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "duplicate-of-held"
-          ],
-          "copyOfLiveReview": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 10,
@@ -563851,8 +563772,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -563887,62 +563807,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Silence And The Noise\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Silence And The Noise\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Silence And The Noise Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Silence And The Noise Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Silence And The Noise Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 2,
-        "byReason": {
-          "non-stage-review": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -564163,17 +564033,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://rolandcat.substack.com/review-the-silence-and-the-noise",
-            "host": "rolandcat.substack.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 15,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-16T14:56:48.642Z"
     },
     {
       "showId": "the-singularity-play-regional-2024",
@@ -630737,28 +630601,19 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-16T14:27:30.147Z",
+    "at": "2026-12-16T14:56:48.642Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "divine-beyond-the-flamingos-off-broadway-2026",
-      "global-majority-off-west-end-2026",
-      "a-view-from-the-bridge-regional-2026",
-      "adriana-mater-english-national-opera-west-end-2026",
-      "taylor-mac-holiday-sauce-off-west-end-2026",
-      "saulo-garcia-parejas-disparejas-off-broadway-2026",
-      "desire-under-the-elms-off-west-end-2026"
+      "the-silence-and-the-noise-off-west-end-2026",
+      "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "nutcracker-west-end-2026",
-      "standing-on-the-corner-off-broadway-2026",
-      "other-bodies-off-broadway-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "adriana-mater-english-national-opera-west-end-2026",
-      "computedAt": "2026-12-15T17:08:44.296Z",
-      "ageHours": 20.9
+      "showId": "the-conversation-off-broadway-2026",
+      "computedAt": "2026-12-15T18:08:45.456Z",
+      "ageHours": 20.7
     },
     "oldestDueRowAfterRun": null
   }
