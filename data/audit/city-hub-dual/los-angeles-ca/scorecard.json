@@ -1,30 +1,30 @@
 {
  "city": "los-angeles-ca",
- "today": "2026-12-01",
+ "today": "2026-12-16",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 72,
+  "shows": 74,
   "images": 79,
-  "publishedReviews": 286,
+  "publishedReviews": 301,
   "excludedFiles": 15,
-  "reviewsWithoutText": 27,
+  "reviewsWithoutText": 28,
   "tourStops": 14,
-  "coverageShows": 49,
-  "totalShows": 98,
-  "totalPublished": 353
+  "coverageShows": 52,
+  "totalShows": 103,
+  "totalPublished": 387
  },
- "flaggedByGemini": 96,
- "flaggedByOpenAI": 81,
- "flaggedLocalChecks": 17,
- "flaggedAny": 132,
- "flaggedByBoth": 61,
- "triagedItems": 146,
- "confirmed": 59,
+ "flaggedByGemini": 92,
+ "flaggedByOpenAI": 79,
+ "flaggedLocalChecks": 14,
+ "flaggedAny": 128,
+ "flaggedByBoth": 57,
+ "triagedItems": 150,
+ "confirmed": 63,
  "falsePositives": 87,
- "fixed": 36,
+ "fixed": 40,
  "remaining": [
   {
    "item": "coverage:the-visit-regional-2026",
@@ -119,7 +119,7 @@
    "reason": "Review URL verified live and title-matched but absent from our corpus; ingest of registry-known outlets dispatched, others need outlet registry entries."
   }
  ],
- "untriaged": 29,
+ "untriaged": 25,
  "flags": [
   {
    "kind": "show",
@@ -1111,15 +1111,7 @@
    "label": "Confederates",
    "model": "openai",
    "code": "page-not-this-production",
-   "detail": "CONFEDERATES"
-  },
-  {
-   "kind": "show",
-   "id": "confederates-regional-2026-fountain-theatre",
-   "label": "Confederates",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
+   "detail": ""
   },
   {
    "kind": "show",
@@ -1136,14 +1128,6 @@
    "model": "local",
    "code": "no-poster",
    "detail": "show has no images.poster"
-  },
-  {
-   "kind": "show",
-   "id": "the-difficulty-adjustment-regional-2026",
-   "label": "The Difficulty Adjustment",
-   "model": "gemini",
-   "code": "closing-date",
-   "detail": "ours 2026-12-13 / page 2026-11-29"
   },
   {
    "kind": "image",
@@ -1171,14 +1155,6 @@
   },
   {
    "kind": "show",
-   "id": "carmen-regional-2026",
-   "label": "Carmen",
-   "model": "local",
-   "code": "no-closing-date",
-   "detail": "open show without closingDate"
-  },
-  {
-   "kind": "show",
    "id": "destiny-of-desire-regional-2026",
    "label": "Destiny of Desire",
    "model": "local",
@@ -1203,38 +1179,6 @@
   },
   {
    "kind": "show",
-   "id": "the-heiress-regional-2026",
-   "label": "The Heiress",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "road-show-regional-2026",
-   "label": "Road Show",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "rosa-regional-2026",
-   "label": "Rosa",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "she-loves-me-regional-2026",
-   "label": "She Loves Me",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "romeo-and-juliet-time-enough-for-love-regional-2026",
    "label": "Romeo and Juliet: Time Enough for Love",
    "model": "local",
@@ -1245,6 +1189,30 @@
    "kind": "show",
    "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
    "label": "Madam Scrooge: A Christmas Carol Musical",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026",
+   "label": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "inspecting-carol-regional-2026",
+   "label": "Inspecting Carol",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "a-wonderful-life-regional-2026",
+   "label": "A Wonderful Life",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -1267,19 +1235,67 @@
   },
   {
    "kind": "review",
-   "id": "candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region",
-   "label": "Candide | SF Classical Voice / Region",
+   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
+   "label": "A Wonderful Life | Colin Thomas / null",
    "model": "gemini",
-   "code": "byline",
-   "detail": "ours \"Region\" / article \"Jim Farber\""
+   "code": "wrong-production",
+   "detail": "Produced by Gateway Theatre with the support of Patrick Street Productions. At the Gateway Theatre on Friday, December 7."
   },
   {
    "kind": "review",
-   "id": "candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region",
-   "label": "Candide | SF Classical Voice / Region",
+   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
+   "label": "A Wonderful Life | Colin Thomas / null",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-12-12 / article 2018-12-08"
+  },
+  {
+   "kind": "review",
+   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
+   "label": "A Wonderful Life | Colin Thomas / null",
+   "model": "gemini",
+   "code": "pre-run-date",
+   "detail": "article dated 2018-12-08, run opens 2026-12-10"
+  },
+  {
+   "kind": "review",
+   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
+   "label": "A Wonderful Life | Colin Thomas / null",
    "model": "openai",
-   "code": "byline",
-   "detail": "ours \"Region\" / article \"Jim Farber\""
+   "code": "wrong-production",
+   "detail": "Produced by Gateway Theatre with the support of Patrick Street Productions. At the Gateway Theatre"
+  },
+  {
+   "kind": "review",
+   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
+   "label": "A Wonderful Life | Colin Thomas / null",
+   "model": "openai",
+   "code": "publish-date",
+   "detail": "ours 2026-12-12 / article 2018-12-08"
+  },
+  {
+   "kind": "review",
+   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
+   "label": "A Wonderful Life | Colin Thomas / null",
+   "model": "openai",
+   "code": "pre-run-date",
+   "detail": "article dated 2018-12-08, run opens 2026-12-10"
+  },
+  {
+   "kind": "review",
+   "id": "an-enemy-of-the-people-regional-2026-odyssey-theatre-ensemble|https://www.latheatrix.com/post/review-enemy-of-the-people-at-odyssey-theatre|anita w harris",
+   "label": "An Enemy of the People | LA Theatrix / Anita W. Harris",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-09-08 / article 2025-09-08"
+  },
+  {
+   "kind": "review",
+   "id": "an-enemy-of-the-people-regional-2026-odyssey-theatre-ensemble|https://www.latheatrix.com/post/review-enemy-of-the-people-at-odyssey-theatre|anita w harris",
+   "label": "An Enemy of the People | LA Theatrix / Anita W. Harris",
+   "model": "gemini",
+   "code": "pre-run-date",
+   "detail": "article dated 2025-09-08, run opens 2026-08-24"
   },
   {
    "kind": "review",
@@ -1312,78 +1328,6 @@
    "model": "openai",
    "code": "non-review:other",
    "detail": "This is a song-by-song appreciation of the musical rather than a review of a stated production."
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://laexcites.com/2026/11/17/destiny-of-desire-mark-taper-forum-adrian-javier|imaan jalali",
-   "label": "Destiny of Desire | LA Excites / Imaan Jalali",
-   "model": "gemini",
-   "code": "non-review:interview",
-   "detail": "This article is an interview with cast member Adrián Javier about the production."
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://laexcites.com/2026/11/17/destiny-of-desire-mark-taper-forum-adrian-javier|imaan jalali",
-   "label": "Destiny of Desire | LA Excites / Imaan Jalali",
-   "model": "openai",
-   "code": "non-review:interview",
-   "detail": "An interview with Adrián Javier that describes the Taper production as “the funniest show to come around in a long time.”"
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group|",
-   "label": "Destiny of Desire | Los Angeles Drama Critics Circle / null",
-   "model": "gemini",
-   "code": "non-review:roundup",
-   "detail": "This is a roundup article featuring quotes and excerpts reviewing Destiny of Desire at the Mark Taper Forum alongside other productions."
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group|",
-   "label": "Destiny of Desire | Los Angeles Drama Critics Circle / null",
-   "model": "gemini",
-   "code": "publish-date",
-   "detail": "ours 2026-11-18 / article 2026-11-23"
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group|",
-   "label": "Destiny of Desire | Los Angeles Drama Critics Circle / null",
-   "model": "openai",
-   "code": "publish-date",
-   "detail": "ours 2026-11-18 / article 2026-11-23"
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
-   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Nacho Ate Spiderman, now making its west coast premiere at the Ruskin Group Theatre"
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
-   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
-   "model": "gemini",
-   "code": "non-review:roundup",
-   "detail": "The article reviews 'Nacho Ate Spiderman' and Fritz Coleman's 'Unassisted Residency', not 'Destiny of Desire'."
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
-   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "Nacho Ate Spiderman, now making its west coast premiere at the Ruskin Group Theatre"
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
-   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
-   "model": "openai",
-   "code": "non-review:roundup",
-   "detail": "The article is a roundup reviewing Nacho Ate Spiderman and discussing Fritz Coleman's Unassisted Residency, not Destiny of Desire."
   },
   {
    "kind": "review",
@@ -1440,46 +1384,6 @@
    "model": "openai",
    "code": "non-review:other",
    "detail": "The text is a promotional synopsis and does not identify a theatre, company, city, critic, or review verdict."
-  },
-  {
-   "kind": "review",
-   "id": "little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda",
-   "label": "Little Women | Theatre Bloom / Jaki Demarest & Alan Duda",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Little Women going up at Goddard’s Music and Drama Club (MAD)... Barney & Bea Rec Center— 9998 Good Luck Rd, in Greenbelt, MD 20771"
-  },
-  {
-   "kind": "review",
-   "id": "little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda",
-   "label": "Little Women | Theatre Bloom / Jaki Demarest & Alan Duda",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "“Little Women plays through November 22nd 2026 with MAD (Goddard’s Music and Drama club) ... at the Barney & Bea Rec Center ... in Greenbelt, MD”"
-  },
-  {
-   "kind": "review",
-   "id": "nacho-ate-spiderman-regional-2026|https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre|",
-   "label": "Nacho Ate Spiderman | Los Angeles Drama Critics Circle / null",
-   "model": "gemini",
-   "code": "non-review:roundup",
-   "detail": "This is a roundup article featuring excerpts of reviews for Nacho Ate Spiderman at the Ruskin Group Theatre alongside other productions."
-  },
-  {
-   "kind": "review",
-   "id": "nacho-ate-spiderman-regional-2026|https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre|",
-   "label": "Nacho Ate Spiderman | Los Angeles Drama Critics Circle / null",
-   "model": "gemini",
-   "code": "publish-date",
-   "detail": "ours 2026-11-14 / article 2026-11-23"
-  },
-  {
-   "kind": "review",
-   "id": "nacho-ate-spiderman-regional-2026|https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre|",
-   "label": "Nacho Ate Spiderman | Los Angeles Drama Critics Circle / null",
-   "model": "openai",
-   "code": "publish-date",
-   "detail": "ours 2026-11-14 / article 2026-11-23"
   },
   {
    "kind": "review",
@@ -2747,6 +2651,14 @@
   },
   {
    "kind": "coverage",
+   "id": "heartbreak-house-regional-2026",
+   "label": "Heartbreak House",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "LA Drama Critics Circle (aggregated reviews) / LADCC Critics 2026-10-26 https://ladramacriticscircle.com/heartbreak-house-antaeus-theatre-company/"
+  },
+  {
+   "kind": "coverage",
    "id": "confederates-regional-2026-fountain-theatre",
    "label": "Confederates",
    "model": "gemini",
@@ -2768,6 +2680,54 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "TicketHoldersLA / Travis Michael Holder 2026-11-18 https://www.ticketholdersla.com/current-reviews/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-laugh-track-regional-2026",
+   "label": "The Laugh Track",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Splash Magazines / Elaine Mura 2026-11-11 https://splashmags.com/2026/11/the-laugh-track-the-challenges-of-bringing-i-love-lucy-to-tv/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-laugh-track-regional-2026",
+   "label": "The Laugh Track",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Immersive Scene Los Angeles / Thomas Mills 2026-11-12 https://www.immersivescenelosangeles.com/post/view-the-laugh-track"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-women-regional-2026",
+   "label": "Little Women",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Show Report / Chris Daniels 2026-11-09 https://www.theshowreport.org/post/review-little-women-musical-theatre-west-carpenter-performing-arts-center"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-women-regional-2026",
+   "label": "Little Women",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Signal Tribune / Samantha Diaz 2026-11-11 https://sigtrib.com/little-women-the-musical-delivers-humor-heartache-and-melodious-delight/"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-women-regional-2026",
+   "label": "Little Women",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Random Lengths News / Greggory Moore 2026-11-12 https://www.randomlengthsnews.com/archives/2026/11/12/little-women-the-musical-juvenile/78444"
+  },
+  {
+   "kind": "coverage",
+   "id": "nacho-ate-spiderman-regional-2026",
+   "label": "Nacho Ate Spiderman",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Ticket Holders LA / Travis Michael Holder 2026-11-23 https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre/"
   }
  ]
 }

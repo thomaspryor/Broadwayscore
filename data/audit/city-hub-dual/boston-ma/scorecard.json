@@ -1,32 +1,32 @@
 {
  "city": "boston-ma",
- "today": "2026-12-01",
+ "today": "2026-12-16",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 16,
+  "shows": 19,
   "images": 0,
-  "publishedReviews": 110,
+  "publishedReviews": 131,
   "excludedFiles": 0,
-  "reviewsWithoutText": 20,
+  "reviewsWithoutText": 27,
   "tourStops": 0,
-  "coverageShows": 12,
-  "totalShows": 54,
-  "totalPublished": 190
+  "coverageShows": 15,
+  "totalShows": 63,
+  "totalPublished": 210
  },
- "flaggedByGemini": 18,
- "flaggedByOpenAI": 22,
+ "flaggedByGemini": 20,
+ "flaggedByOpenAI": 25,
  "flaggedLocalChecks": 5,
- "flaggedAny": 31,
- "flaggedByBoth": 14,
- "triagedItems": 5,
- "confirmed": 1,
- "falsePositives": 4,
- "fixed": 1,
+ "flaggedAny": 34,
+ "flaggedByBoth": 16,
+ "triagedItems": 9,
+ "confirmed": 3,
+ "falsePositives": 6,
+ "fixed": 3,
  "remaining": [],
- "untriaged": 31,
+ "untriaged": 34,
  "flags": [
   {
    "kind": "show",
@@ -125,22 +125,6 @@
    "detail": "page 2026-07-17, ours empty"
   },
   {
-   "kind": "show",
-   "id": "buyer-and-cellar-hub-regional-2026",
-   "label": "Buyer and Cellar",
-   "model": "gemini",
-   "code": "venue",
-   "detail": "ours \"Hub Theatre Company of Boston, Boston, MA\" / page \"Club Café\""
-  },
-  {
-   "kind": "show",
-   "id": "buyer-and-cellar-hub-regional-2026",
-   "label": "Buyer and Cellar",
-   "model": "openai",
-   "code": "venue",
-   "detail": "ours \"Hub Theatre Company of Boston, Boston, MA\" / page \"Club Cafe\""
-  },
-  {
    "kind": "review",
    "id": "1972-regional-2026|https://themusicaltheatrereport.com/2026/11/08/1972-wanted-and-more|ben west",
    "label": "1972 | Musical Theatre Report / Ben West",
@@ -158,19 +142,35 @@
   },
   {
    "kind": "review",
-   "id": "1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair",
-   "label": "1972 | WBUR / Jacquinn Sinclair",
+   "id": "a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang",
+   "label": "A Christmas for the Birds | Boston Globe / Joanne Chang",
    "model": "gemini",
-   "code": "non-review:roundup",
-   "detail": "This article is a theater roundup reviewing three different productions, including '1972' at the American Repertory Theater."
+   "code": "byline",
+   "detail": "ours \"Joanne Chang\" / article \"Chris Vognar\""
   },
   {
    "kind": "review",
-   "id": "1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair",
-   "label": "1972 | WBUR / Jacquinn Sinclair",
+   "id": "a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang",
+   "label": "A Christmas for the Birds | Boston Globe / Joanne Chang",
    "model": "openai",
-   "code": "non-review:roundup",
-   "detail": "The critic calls ART's world-premiere musical “spellbinding” and praises its music and cast."
+   "code": "byline",
+   "detail": "ours \"Joanne Chang\" / article \"Chris Vognar\""
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard",
+   "label": "A Christmas for the Birds | Stage and Cinema / Gregory Bernard",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "The Gold Dust Orphans turn Hitchcock’s feathered nightmare into a gloriously indecent holiday extravaganza"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard",
+   "label": "A Christmas for the Birds | Stage and Cinema / Gregory Bernard",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "“Review: A CHRISTMAS FOR THE BIRDS (The Gold Dust Orphans / Boston)”"
   },
   {
    "kind": "review",
@@ -254,19 +254,19 @@
   },
   {
    "kind": "review",
-   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|",
+   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|",
    "label": "Frozen | Rachel Reviews Theatre / null",
    "model": "gemini",
    "code": "wrong-production",
-   "detail": "In the case of the production of Frozen at The Ruth Theater they have elevated it with a world of dance I won't soon forget."
+   "detail": "Such is the case with Heritage Theatre's new production of Frozen... It is worth supporting if you are up in Northern Utah looking for quality family theater."
   },
   {
    "kind": "review",
-   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|",
+   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|",
    "label": "Frozen | Rachel Reviews Theatre / null",
    "model": "openai",
    "code": "wrong-production",
-   "detail": "“If you are looking to see Frozen in Utah County you can't go wrong with The Ruth's production.”"
+   "detail": "\"Heritage Theatre's new production of Frozen\""
   },
   {
    "kind": "review",
@@ -507,6 +507,94 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "onbostonstages / Rich Fahey 2026-09-24 https://onbostonstages.blog/2026/09/24/many-years-later-all-my-sons-is-still-teaching-us/"
+  },
+  {
+   "kind": "coverage",
+   "id": "shear-madness-regional-2026",
+   "label": "Shear Madness",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "On Boston Stages / Rich Fahey 2026-09-29 https://onbostonstages.blog/2026/09/29/amateur-sleuths-rule-in-murderous-shear-madness/"
+  },
+  {
+   "kind": "coverage",
+   "id": "shear-madness-regional-2026",
+   "label": "Shear Madness",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Boston Arts Diary / Charles Munitz 2026-10-07 https://bostonartsdiary.com/wordpress/2026/10/shear-madness/"
+  },
+  {
+   "kind": "coverage",
+   "id": "1972-regional-2026",
+   "label": "1972",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "The Arts Fuse / Paul Robicheau 2026-11-07 https://theartsfuse.org/279145/theater-review-chadwick-stokess-1972-finds-its-voice-in-a-powerful-cry-for-womens-empowerment/"
+  },
+  {
+   "kind": "coverage",
+   "id": "1972-regional-2026",
+   "label": "1972",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "METRMAG / Kevin T. Baldwin 2026-11-05 https://www.metrmag.com/latest-reviews/1972-by-chadwick-stokes-and-jessie-nelson-american-repertory-theater-cambridge-ma-review"
+  },
+  {
+   "kind": "coverage",
+   "id": "1972-regional-2026",
+   "label": "1972",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Sleepless Critic / The Sleepless Critic 2026-11-16 https://sleeplesscritic.com/2026/11/16/review-the-band-dominates-in-world-premiere-of-american-repertory-theaters-historical-rock-opera-1972/"
+  },
+  {
+   "kind": "coverage",
+   "id": "1972-regional-2026",
+   "label": "1972",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Cambridge Somerville Independent / Shira Laucharoen 2026-11-28 https://csindie.com/review-1972/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-getaway-driver-central-regional-2026",
+   "label": "The Getaway Driver",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / R. Scott Reedy 2026-11-25 https://www.broadwayworld.com/boston/article/Review-A-Gripping-THE-GETAWAY-DRIVER-at-Central-Square-Theater-20261125"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-getaway-driver-central-regional-2026",
+   "label": "The Getaway Driver",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "The Sleepless Critic /  2026-11-22 https://sleeplesscritic.com/2026/11/22/review-nuanced-and-affecting-the-path-of-good-intentions-take-a-sudden-detour-in-central-square-theaters-the-getaway-driver/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-getaway-driver-central-regional-2026",
+   "label": "The Getaway Driver",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Cambridge Day / Lynne Weiss 2026-11-03 https://www.cambridgeday.com/2026/11/03/the-past-the-getaway-driver/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-getaway-driver-central-regional-2026",
+   "label": "The Getaway Driver",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Sleepless Critic / The Sleepless Critic 2026-11-22 https://sleeplesscritic.com/2026/11/22/review-nuanced-and-affecting-the-path-of-good-intentions-take-a-sudden-detour-in-central-square-theaters-the-getaway-driver/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-getaway-driver-central-regional-2026",
+   "label": "The Getaway Driver",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / R. Scott Reedy 2026-11-25 https://www.broadwayworld.com/boston/article/Review-A-Gripping-THE-GETAWAY-DRIVER-at-Central-Square-Theater-20261125"
   }
  ]
 }

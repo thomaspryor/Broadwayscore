@@ -1,32 +1,32 @@
 {
  "city": "san-diego-ca",
- "today": "2026-12-01",
+ "today": "2026-12-16",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 20,
+  "shows": 23,
   "images": 0,
-  "publishedReviews": 109,
+  "publishedReviews": 131,
   "excludedFiles": 0,
-  "reviewsWithoutText": 32,
+  "reviewsWithoutText": 38,
   "tourStops": 0,
-  "coverageShows": 12,
-  "totalShows": 59,
-  "totalPublished": 170
+  "coverageShows": 15,
+  "totalShows": 69,
+  "totalPublished": 171
  },
- "flaggedByGemini": 26,
- "flaggedByOpenAI": 23,
- "flaggedLocalChecks": 1,
- "flaggedAny": 30,
+ "flaggedByGemini": 27,
+ "flaggedByOpenAI": 27,
+ "flaggedLocalChecks": 0,
+ "flaggedAny": 34,
  "flaggedByBoth": 20,
- "triagedItems": 6,
- "confirmed": 0,
+ "triagedItems": 9,
+ "confirmed": 3,
  "falsePositives": 6,
- "fixed": 0,
+ "fixed": 3,
  "remaining": [],
- "untriaged": 30,
+ "untriaged": 34,
  "flags": [
   {
    "kind": "show",
@@ -281,24 +281,8 @@
    "id": "arcadia-regional-2026",
    "label": "Arcadia",
    "model": "gemini",
-   "code": "closing-date",
-   "detail": "ours 2026-08-09 / page 2026-08-16"
-  },
-  {
-   "kind": "show",
-   "id": "arcadia-regional-2026",
-   "label": "Arcadia",
-   "model": "gemini",
    "code": "preview-date-missing",
    "detail": "page 2026-07-15, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "arcadia-regional-2026",
-   "label": "Arcadia",
-   "model": "openai",
-   "code": "closing-date",
-   "detail": "ours 2026-08-09 / page 2026-08-16"
   },
   {
    "kind": "show",
@@ -374,27 +358,35 @@
   },
   {
    "kind": "show",
-   "id": "august-rush-regional-2027",
-   "label": "August Rush",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois",
-   "label": "A Christmas Carol | BroadwayWorld / Dan Marois",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Review: A CHRISTMAS CAROL: THE MUSICAL at Seacoast Repertory Theatre"
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois",
-   "label": "A Christmas Carol | BroadwayWorld / Dan Marois",
+   "id": "much-ado-about-nothing-regional-2026",
+   "label": "Much Ado About Nothing",
    "model": "openai",
-   "code": "wrong-production",
-   "detail": "Seacoast Repertory Theatre brings its own take of the story with A Christmas Carol: The Musical"
+   "code": "preview-date-missing",
+   "detail": "page 2026-08-02, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "much-ado-about-nothing-regional-2026",
+   "label": "Much Ado About Nothing",
+   "model": "openai",
+   "code": "venue",
+   "detail": "ours \"The Old Globe, San Diego, CA\" / page \"Lowell Davies Festival Theatre\""
+  },
+  {
+   "kind": "show",
+   "id": "we-will-rock-you-regional-2026",
+   "label": "We Will Rock You",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-08-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "we-will-rock-you-regional-2026",
+   "label": "We Will Rock You",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-08-07, ours empty"
   },
   {
    "kind": "review",
@@ -414,27 +406,43 @@
   },
   {
    "kind": "review",
-   "id": "mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois",
-   "label": "Mean Girls | BroadwayWorld / Dan Marois",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "At the Seacoast Rep, you can relive the best and worst of high school"
-  },
-  {
-   "kind": "review",
-   "id": "mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois",
-   "label": "Mean Girls | BroadwayWorld / Dan Marois",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "At the Seacoast Rep, you can relive the best and worst of high school"
-  },
-  {
-   "kind": "review",
    "id": "much-ado-about-nothing-regional-2026|https://www.davidcoddon.com/theatre-reviews/stage-west-much-ado-about-nothing-at-the-old-globe|",
    "label": "Much Ado About Nothing | Stage West / null",
    "model": "openai",
    "code": "score-vs-text",
    "detail": "text reads rave, score 81"
+  },
+  {
+   "kind": "review",
+   "id": "rock-of-ages-regional-2026|https://fromanother0.com/san-diego-musical-theatre-presents-a-vibrant-and-sexy-production-of-rock-of-ages|alejandra enciso",
+   "label": "Rock of Ages | From Another Zero / Alejandra Enciso",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 80"
+  },
+  {
+   "kind": "review",
+   "id": "rock-of-ages-regional-2026|https://www.sandiegouniontribune.com/2026/08/28/review-sd-musical-theatres-big-budget-ages-musical-really-rocks|pam kragen",
+   "label": "Rock of Ages | San Diego Union-Tribune / Pam Kragen",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 79"
+  },
+  {
+   "kind": "review",
+   "id": "the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls",
+   "label": "The Cottage | 12thNight.ca / Liz Nicholls",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "The Cottage Theatre : Teatro Live!"
+  },
+  {
+   "kind": "review",
+   "id": "the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls",
+   "label": "The Cottage | 12thNight.ca / Liz Nicholls",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "Theatre : Teatro Live! ... Where : Varscona Theatre, 10329 83 Ave."
   },
   {
    "kind": "coverage",
@@ -675,6 +683,22 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "San Diego Jewish World / Eva Trieger 2026-08-25 https://www.sdjewishworld.com/2026/08/25/rock-music-battles-conformity-in-dystopian-society/"
+  },
+  {
+   "kind": "coverage",
+   "id": "come-from-away-moonlight-regional-2026",
+   "label": "Come From Away",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "North County Daily Star / Tom Robertson 2026-09-14 https://northcountydailystar.com/come-from-away-a-perfect-musical-to-close-moonlights-45th-season/"
+  },
+  {
+   "kind": "coverage",
+   "id": "dear-evan-hansen-cygnet-regional-2026",
+   "label": "Dear Evan Hansen",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Union-Tribune / Pam Kragen 2026-09-14 https://sg.headtopics.com/news/review-cygnet-s-evan-hansen-finds-the-heart-in-dazzling-87707566"
   }
  ]
 }

@@ -1,32 +1,32 @@
 {
  "city": "chicago-il",
- "today": "2026-12-01",
+ "today": "2026-12-16",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 19,
+  "shows": 22,
   "images": 0,
-  "publishedReviews": 110,
+  "publishedReviews": 115,
   "excludedFiles": 0,
-  "reviewsWithoutText": 163,
+  "reviewsWithoutText": 157,
   "tourStops": 0,
-  "coverageShows": 12,
-  "totalShows": 798,
-  "totalPublished": 5734
+  "coverageShows": 14,
+  "totalShows": 814,
+  "totalPublished": 5859
  },
- "flaggedByGemini": 25,
- "flaggedByOpenAI": 36,
- "flaggedLocalChecks": 17,
- "flaggedAny": 62,
- "flaggedByBoth": 16,
- "triagedItems": 9,
- "confirmed": 0,
+ "flaggedByGemini": 30,
+ "flaggedByOpenAI": 37,
+ "flaggedLocalChecks": 25,
+ "flaggedAny": 73,
+ "flaggedByBoth": 19,
+ "triagedItems": 11,
+ "confirmed": 2,
  "falsePositives": 9,
- "fixed": 0,
+ "fixed": 2,
  "remaining": [],
- "untriaged": 62,
+ "untriaged": 73,
  "flags": [
   {
    "kind": "show",
@@ -166,16 +166,48 @@
   },
   {
    "kind": "show",
-   "id": "million-dollar-quartet-regional-2024",
-   "label": "Million Dollar Quartet",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
+   "id": "the-lifespan-of-a-fact-regional-2023",
+   "label": "The Lifespan of a Fact",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2023-11-01, ours empty"
   },
   {
    "kind": "show",
-   "id": "a-strange-loop-regional-2026",
-   "label": "A Strange Loop",
+   "id": "notes-from-the-field-regional-2024",
+   "label": "Notes From The Field",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2024-01-31, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "notes-from-the-field-regional-2024",
+   "label": "Notes From The Field",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2024-01-31, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "black-sunday-regional-2024",
+   "label": "Black Sunday",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2024-05-08, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "black-sunday-regional-2024",
+   "label": "Black Sunday",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2024-05-08, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "million-dollar-quartet-regional-2024",
+   "label": "Million Dollar Quartet",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -190,14 +222,6 @@
   },
   {
    "kind": "show",
-   "id": "a-christmas-carol-regional-2025",
-   "label": "A Christmas Carol",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "annie-regional-2026-drury-lane-oakbrook",
    "label": "Annie",
    "model": "local",
@@ -206,48 +230,8 @@
   },
   {
    "kind": "show",
-   "id": "our-town-regional-2026",
-   "label": "Our Town",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "the-winters-tale-regional-2026",
-   "label": "The Winter's Tale",
-   "model": "local",
-   "code": "no-closing-date",
-   "detail": "open show without closingDate"
-  },
-  {
-   "kind": "show",
-   "id": "its-a-wonderful-life-live-in-chicago-regional-2023",
-   "label": "It's A Wonderful Life Live in Chicago",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026",
-   "label": "Engines and Instruments of Flight: A Fantasia in Three Acts",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "all-the-world-regional-2026",
    "label": "All the World",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "constellations-regional-2026",
-   "label": "Constellations",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -272,6 +256,102 @@
    "kind": "show",
    "id": "the-princess-bride-regional-2027",
    "label": "The Princess Bride",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "a-christmas-carol-regional-2026-goodman-theatre",
+   "label": "A Christmas Carol",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "its-a-wonderful-life-live-in-chicago-regional-2026",
+   "label": "It's A Wonderful Life Live in Chicago",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "a-christmas-carol-regional-2026-paramount-theatre",
+   "label": "A Christmas Carol",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "the-christmas-schooner-regional-2026",
+   "label": "The Christmas Schooner",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "flying-monkeys-regional-2026",
+   "label": "Flying Monkeys",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
+   "label": "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "souvenir-regional-2026",
+   "label": "Souvenir",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "a-view-from-the-bridge-regional-2026",
+   "label": "A View from the Bridge",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "the-house-without-a-christmas-tree-regional-2026",
+   "label": "The House Without A Christmas Tree",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "oh-buddy-regional-2026",
+   "label": "Oh, Buddy",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "whos-holiday-regional-2026",
+   "label": "Who's Holiday!",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "tituba-regional-2026-court-theatre",
+   "label": "Tituba",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -336,17 +416,17 @@
    "kind": "review",
    "id": "25th-annual-putnam-county-spelling-bee-regional-2024|https://aroundthetownchicago.com/theatre-reviews/the-25th-annual-putnam-county-spelling-bee-reviewed-by-julia-w-rath|julia w rath",
    "label": "25th Annual Putnam County Spelling Bee | Around the Town Chicago / Julia W. Rath",
-   "model": "gemini",
+   "model": "openai",
    "code": "byline",
    "detail": "ours \"Julia W. Rath\" / article \"Alan Bresloff\""
   },
   {
    "kind": "review",
-   "id": "25th-annual-putnam-county-spelling-bee-regional-2024|https://aroundthetownchicago.com/theatre-reviews/the-25th-annual-putnam-county-spelling-bee-reviewed-by-julia-w-rath|julia w rath",
-   "label": "25th Annual Putnam County Spelling Bee | Around the Town Chicago / Julia W. Rath",
-   "model": "openai",
-   "code": "byline",
-   "detail": "ours \"Julia W. Rath\" / article \"Alan Bresloff\""
+   "id": "25th-annual-putnam-county-spelling-bee-regional-2024|https://www.chicagotheatrereview.com/2024/03/how-do-you-spell-w-i-n-n-e-r|colin douglas",
+   "label": "25th Annual Putnam County Spelling Bee | Chicago Theatre Review / Colin Douglas",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2024-03-12 / article 2024-03-08"
   },
   {
    "kind": "review",
@@ -387,14 +467,6 @@
    "model": "openai",
    "code": "score-vs-text",
    "detail": "text reads rave, score 78"
-  },
-  {
-   "kind": "review",
-   "id": "8-track-regional-2021|http://www.aroundthetownchicago.com/theatre-reviews/8-track|alan bresloff",
-   "label": "8-Track | Around the Town Chicago / Alan Bresloff",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "\"The theater is located at 721 West Howard Street , Evanston.\""
   },
   {
    "kind": "review",
@@ -486,30 +558,6 @@
   },
   {
    "kind": "review",
-   "id": "a-chorus-line-regional-2023|https://aroundthetownchicago.com/theatre-reviews/a-chorus-line-5|alan bresloff",
-   "label": "A Chorus Line | Around the Town Chicago / Alan Bresloff",
-   "model": "openai",
-   "code": "score-vs-text",
-   "detail": "text reads rave, score 77"
-  },
-  {
-   "kind": "review",
-   "id": "a-chorus-line-regional-2023|https://chicagotheaterandarts.com/2023/09/11/for-the-love-of-dance|jodie jacobs",
-   "label": "A Chorus Line | Chicago Theater and Arts / Jodie Jacobs",
-   "model": "gemini",
-   "code": "byline",
-   "detail": "ours \"Jodie Jacobs\" / article \"Reno Lovison\""
-  },
-  {
-   "kind": "review",
-   "id": "a-chorus-line-regional-2023|https://chicagotheaterandarts.com/2023/09/11/for-the-love-of-dance|jodie jacobs",
-   "label": "A Chorus Line | Chicago Theater and Arts / Jodie Jacobs",
-   "model": "openai",
-   "code": "byline",
-   "detail": "ours \"Jodie Jacobs\" / article \"Reno Lovison\""
-  },
-  {
-   "kind": "review",
    "id": "a-chorus-line-regional-2023-drury-lane-oakbrook|https://www.chicagotheatrereview.com/2023/02/please-god-i-need-this-job|colin douglas",
    "label": "A Chorus Line | Chicago Theatre Review / Colin Douglas",
    "model": "gemini",
@@ -590,15 +638,39 @@
   },
   {
    "kind": "show",
-   "id": "alls-well-that-ends-well-regional-2022",
-   "label": "All's Well That End's Well",
+   "id": "little-shop-of-horrors-biograph-regional-2026",
+   "label": "Little Shop of Horrors",
    "model": "local",
-   "code": "title-spelling",
-   "detail": "ours \"All's Well That End's Well\" (0x) / reviews print \"All's Well that Ends Well\" 3x in 1 texts",
+   "code": "review-text-later-closing-unconfirmed",
+   "detail": "ours 2026-12-13 / one site says review text \"through 2026-12-20\" (https://stageandcinema.com/2026/11/30/little-shop-of-horrors-porchlight-review/) (the writer needs a second host or the theatre listing)"
+  },
+  {
+   "kind": "show",
+   "id": "a-clockwork-orange-a-play-with-music-regional-2026",
+   "label": "A Clockwork Orange: A Play with Music",
+   "model": "local",
+   "code": "venue-contradicted",
+   "detail": "ours Chopin Theatre Mainstage, Chicago, IL / 4 outlets name Chopin Theatre: chicagoconcertreviews, chicagoonstage, chicago-reader, chicagotribune",
    "fix": {
-    "field": "title",
-    "value": "All's Well that Ends Well"
+    "field": "venue",
+    "value": "Chopin Theatre, Chicago, IL"
    }
+  },
+  {
+   "kind": "show",
+   "id": "a-christmas-carol-regional-2025",
+   "label": "a christmas carol|goodman theatre chicago il",
+   "model": "local",
+   "code": "duplicate-show",
+   "detail": "a-christmas-carol-regional-2025, a-christmas-carol-regional-2026-goodman-theatre"
+  },
+  {
+   "kind": "show",
+   "id": "its-a-wonderful-life-live-in-chicago-regional-2023",
+   "label": "it s a wonderful life live in chicago|american blues theater chicago il",
+   "model": "local",
+   "code": "duplicate-show",
+   "detail": "its-a-wonderful-life-live-in-chicago-regional-2023, its-a-wonderful-life-live-in-chicago-regional-2026"
   },
   {
    "kind": "coverage",
@@ -884,6 +956,14 @@
    "kind": "coverage",
    "id": "million-dollar-quartet-regional-2024",
    "label": "Million Dollar Quartet",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Chicago Tribune / Kerry Reid 2024-07-21 https://paramountaurora.com/wp-content/uploads/2026/12/Million-Dollar-Quartet-Chicago-Tribune-Review.pdf"
+  },
+  {
+   "kind": "coverage",
+   "id": "million-dollar-quartet-regional-2024",
+   "label": "Million Dollar Quartet",
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Buzz Center Stage / Kimberly Katz 2026-03-29 https://www.buzzcenterstage.com/theatre/theatre-reviews/item/6309-an-explosive-heart-pounding-million-dollar-quartet-at-paramount-s-stolp-island-theatre.html"
@@ -911,6 +991,70 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Third Coast Review / Nancy S. Bishop 2026-09-12 https://third-coast-nextjs.vercel.app/stages/2026/09/12/review-red-orchid-birds-of-north-america"
+  },
+  {
+   "kind": "coverage",
+   "id": "buddy-the-buddy-holly-story-regional-2026",
+   "label": "Buddy - The Buddy Holly Story",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Chicago Tribune / Chris Jones 2026-08-28 https://muckrack.com/chrisjonestrib/articles"
+  },
+  {
+   "kind": "coverage",
+   "id": "buddy-the-buddy-holly-story-regional-2026",
+   "label": "Buddy - The Buddy Holly Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Chicago Tribune / Chris Jones 2026-08-28 https://www.arcamax.com/entertainment/entertainmenttoday/s-4286278"
+  },
+  {
+   "kind": "coverage",
+   "id": "buddy-the-buddy-holly-story-regional-2026",
+   "label": "Buddy - The Buddy Holly Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Tina St. Angelo 2026-08-28 https://www.broadwayworld.com/chicago/article/Review-BUDDY-THE-BUDDY-HOLLY-STORY-at-Drury-Lane-Theatre-Oakbrook-Terrace-IL-20260828"
+  },
+  {
+   "kind": "coverage",
+   "id": "buddy-the-buddy-holly-story-regional-2026",
+   "label": "Buddy - The Buddy Holly Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Daily Herald / Barbara Vitello 2026-09-08 https://www.dailyherald.com/20260903/article/undeniably-appealing-drury-lanes-buddy-the-buddy-holly-story-will-have-you-tapping-your-toes/"
+  },
+  {
+   "kind": "coverage",
+   "id": "buddy-the-buddy-holly-story-regional-2026",
+   "label": "Buddy - The Buddy Holly Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "New City Stage / Tristan Bruns 2026-09-11 https://www.newcitystage.com/2026/09/11/rock-around-with-buddy-at-drury-lane-theatre/"
+  },
+  {
+   "kind": "coverage",
+   "id": "i-love-you-because-regional-2026",
+   "label": "I Love You Because",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Splash Magazines / Mira Temkin 2026-08-17 https://muckrack.com"
+  },
+  {
+   "kind": "coverage",
+   "id": "i-love-you-because-regional-2026",
+   "label": "I Love You Because",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Buzz Center Stage / Angelo Campos 2026-08-17 https://buzzcenterstage.com/theatre/theatre-reviews/item/6630-oil-lamp-s-i-love-you-because-has-heart-despite-lukewarm-romance.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "i-love-you-because-regional-2026",
+   "label": "I Love You Because",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld Chicago / Angela Lin 2026-08-23 https://www.broadwayworld.com/chicago/article/Review-I-LOVE-YOU-BECAUSE-at-Oil-Lamp-Theater-20260823"
   }
  ]
 }

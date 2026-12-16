@@ -1,30 +1,30 @@
 {
  "city": "washington-dc",
- "today": "2026-12-01",
+ "today": "2026-12-16",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 57,
+  "shows": 61,
   "images": 61,
-  "publishedReviews": 245,
+  "publishedReviews": 266,
   "excludedFiles": 21,
-  "reviewsWithoutText": 19,
+  "reviewsWithoutText": 22,
   "tourStops": 12,
-  "coverageShows": 40,
-  "totalShows": 75,
-  "totalPublished": 263
+  "coverageShows": 41,
+  "totalShows": 82,
+  "totalPublished": 290
  },
- "flaggedByGemini": 82,
- "flaggedByOpenAI": 70,
- "flaggedLocalChecks": 11,
- "flaggedAny": 108,
- "flaggedByBoth": 52,
- "triagedItems": 128,
- "confirmed": 41,
- "falsePositives": 87,
- "fixed": 29,
+ "flaggedByGemini": 84,
+ "flaggedByOpenAI": 73,
+ "flaggedLocalChecks": 13,
+ "flaggedAny": 115,
+ "flaggedByBoth": 53,
+ "triagedItems": 130,
+ "confirmed": 42,
+ "falsePositives": 88,
+ "fixed": 30,
  "remaining": [
   {
    "item": "coverage:the-score-regional-2026",
@@ -75,7 +75,7 @@
    "reason": "Official tour page lists the National Theatre stop Nov 24 to Dec 6; ours ends Nov 29. tour-schedules.json is rewritten by fetch-tour-schedules.js so a manual edit would not hold. Remaining item: needs a tour-stop override layer."
   }
  ],
- "untriaged": 30,
+ "untriaged": 37,
  "flags": [
   {
    "kind": "show",
@@ -559,14 +559,6 @@
   },
   {
    "kind": "show",
-   "id": "are-you-now-or-have-you-ever-been-regional-2026",
-   "label": "Are You Now or Have You Ever Been?",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "the-legend-of-sleepy-hollow-regional-2026",
    "label": "The Legend of Sleepy Hollow",
    "model": "gemini",
@@ -588,22 +580,6 @@
    "model": "local",
    "code": "no-poster",
    "detail": "show has no images.poster"
-  },
-  {
-   "kind": "show",
-   "id": "the-elaborate-entrance-of-chad-deity-regional-2026",
-   "label": "The Elaborate Entrance of Chad Deity",
-   "model": "gemini",
-   "code": "page-not-this-production",
-   "detail": ""
-  },
-  {
-   "kind": "show",
-   "id": "the-elaborate-entrance-of-chad-deity-regional-2026",
-   "label": "The Elaborate Entrance of Chad Deity",
-   "model": "openai",
-   "code": "page-not-this-production",
-   "detail": ""
   },
   {
    "kind": "show",
@@ -719,27 +695,75 @@
   },
   {
    "kind": "show",
-   "id": "my-english-persian-kitchen-regional-2026",
-   "label": "My English Persian Kitchen",
+   "id": "the-war-of-the-worlds-regional-2026",
+   "label": "The War of the Worlds",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-10-28, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "a-christmas-carol-regional-2026-olney-theatre-center",
+   "label": "A Christmas Carol",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
   },
   {
    "kind": "show",
-   "id": "we-the-people-regional-2026",
-   "label": "We the People",
-   "model": "local",
-   "code": "no-closing-date",
-   "detail": "open show without closingDate"
-  },
-  {
-   "kind": "show",
-   "id": "the-old-man-and-the-old-moon-regional-2026",
-   "label": "The Old Man and The Old Moon",
+   "id": "an-irish-carol-regional-2026",
+   "label": "An Irish Carol",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "the-tall-girls-regional-2026",
+   "label": "The Tall Girls",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "tropical-secrets-regional-2026",
+   "label": "Tropical Secrets",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
+   "label": "Step Afrika's! Magical Musical Holiday Step Show",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "review",
+   "id": "an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson",
+   "label": "An Irish Carol | Houston Chronicle / Doni Wilson",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "Main Street Theater’s excellent production of Irish playwright Matthew J. Keenan’s “An Irish Carol”"
+  },
+  {
+   "kind": "review",
+   "id": "an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson",
+   "label": "An Irish Carol | Houston Chronicle / Doni Wilson",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "Main Street Theater’s excellent production of Irish playwright Matthew J. Keenan’s “An Irish Carol”"
+  },
+  {
+   "kind": "review",
+   "id": "bat-boy-the-musical-regional-2026-workhouse-arts-center|https://dctheaterarts.org/2026/09/08/workhouse-arts-centers-bat-boy-the-musical-is-wildly-satirical-wickedly-fun|melissa sturges",
+   "label": "Bat Boy: The Musical | DC Theater Arts / Melissa Sturges",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 79"
   },
   {
    "kind": "review",
@@ -843,7 +867,7 @@
    "label": "Hanukkah Spectacular | The Washington Post / Celia Wren",
    "model": "openai",
    "code": "non-review:roundup",
-   "detail": "The article is a roundup led by a positive review of Woolly Mammoth’s world-premiere production."
+   "detail": "A roundup led by a strongly positive review of the Woolly Mammoth world premiere."
   },
   {
    "kind": "review",
@@ -908,6 +932,70 @@
    "model": "openai",
    "code": "byline",
    "detail": "ours \"Paul Webb\" / article \"Ben Turner\""
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://mdtheatreguide.com/2026/05/theatre-review-othello-at-shakespeare-theatre-company-3|anne valentino",
+   "label": "Othello | Maryland Theatre Guide / Anne Valentino",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-05-29 / article 2026-05-01"
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://mdtheatreguide.com/2026/05/theatre-review-othello-at-shakespeare-theatre-company-3|anne valentino",
+   "label": "Othello | Maryland Theatre Guide / Anne Valentino",
+   "model": "gemini",
+   "code": "pre-run-date",
+   "detail": "article dated 2026-05-01, run opens 2026-05-29"
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "label": "Othello | Metro Weekly / Kate Wingfield",
+   "model": "gemini",
+   "code": "byline",
+   "detail": "ours \"Kate Wingfield\" / article \"André Hereford\""
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "label": "Othello | Metro Weekly / Kate Wingfield",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-06-07 / article 2026-10-24"
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "label": "Othello | Metro Weekly / Kate Wingfield",
+   "model": "gemini",
+   "code": "star-band",
+   "detail": "article prints ★★★☆☆ should score 51-70, scored 71"
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "label": "Othello | Metro Weekly / Kate Wingfield",
+   "model": "openai",
+   "code": "byline",
+   "detail": "ours \"Kate Wingfield\" / article \"André Hereford\""
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "label": "Othello | Metro Weekly / Kate Wingfield",
+   "model": "openai",
+   "code": "publish-date",
+   "detail": "ours 2026-06-07 / article 2026-10-24"
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "label": "Othello | Metro Weekly / Kate Wingfield",
+   "model": "openai",
+   "code": "star-band",
+   "detail": "article prints ★★★☆☆ should score 51-70, scored 71"
   },
   {
    "kind": "review",
@@ -1084,6 +1172,14 @@
    "model": "openai",
    "code": "excluded-looks-valid",
    "detail": "“Directed by Robert McNamara and staged by Scena Theatre, it proceeds over a brisk 90 minutes at the DC Arts Center” | flags on file: "
+  },
+  {
+   "kind": "show",
+   "id": "wilderness-generation-regional-2026",
+   "label": "Wilderness Generation",
+   "model": "local",
+   "code": "review-text-later-closing-unconfirmed",
+   "detail": "ours 2027-01-03 / one site says review text \"through 2027-01-10\" (https://mdtheatreguide.com/2026/12/theatre-review-wilderness-generation-at-studio-theatre/ ; https://stageandcinema.com/2026/12/13/wilderness-generation-studio-theatre-dc-review/) (the writer needs a second host or the theatre listing)"
   },
   {
    "kind": "tour",
@@ -1921,6 +2017,14 @@
    "kind": "coverage",
    "id": "all-the-worlds-a-stage-regional-2026",
    "label": "All The World's A Stage",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Morris Theatre DC / Drew Morris 2026-10-28 https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHUgn61sltXPJIomfoytbrBio0VzZsJ72a4uZ42UI_6sPNnrQBgXprahDehlqhTTtSykdOl5L9MLoZNfGDZiYclIQ72LB1r2Jx7SaxiogMCAc0iRLqQQjB1TSJ_o8gjnZKnCQNIsepWAQ="
+  },
+  {
+   "kind": "coverage",
+   "id": "all-the-worlds-a-stage-regional-2026",
+   "label": "All The World's A Stage",
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "DC Theater Arts / Em Skow 2026-10-29 https://dctheaterarts.org/2026/10/29/in-signatures-all-the-worlds-a-stage-the-joy-of-living-truthfully/"
@@ -1931,7 +2035,7 @@
    "label": "All The World's A Stage",
    "model": "openai",
    "code": "missing-review-candidate",
-   "detail": "Talkin' Broadway / Susan Berlin 2026-10-30 https://a.talkinbroadway.com/page/regional/dc/dc1406.html"
+   "detail": "Talkin' Broadway / Susan Berlin 2026-10-30 https://www.talkinbroadway.com/page/regional/dc/dc1406.html"
   },
   {
    "kind": "coverage",
@@ -2131,7 +2235,23 @@
    "label": "Les Miserables",
    "model": "openai",
    "code": "missing-review-candidate",
-   "detail": "Talkin' Broadway / Susan Berlin 2026-11-13 https://talkinbroadway.com/page/regional/dc/dc1407.html"
+   "detail": "DC Theater Arts / D.R. Lewis 2026-11-07 https://dctheaterarts.org/2026/11/07/go-hear-the-people-sing-in-olneys-stirring-new-les-miserables/"
+  },
+  {
+   "kind": "coverage",
+   "id": "les-miserables-regional-2026",
+   "label": "Les Miserables",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Banner / Hannah Yasharoff 2026-11-08 https://www.thebanner.com/culture/theater/les-miserables-olney-theatre-center-JJJMAV6OIRAALFCC2KS77H5WTE/"
+  },
+  {
+   "kind": "coverage",
+   "id": "les-miserables-regional-2026",
+   "label": "Les Miserables",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Talkin' Broadway / Susan Berlin 2026-11-13 https://mailout.talkinbroadway.com/page/regional/dc/dc1407.html"
   },
   {
    "kind": "coverage",
