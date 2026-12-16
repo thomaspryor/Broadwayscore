@@ -143,7 +143,8 @@ describe('formatReviewExcerpts', () => {
     const body = (s) => s.split('\n').slice(1).join('\n').replace(/\.\.\.$/, '');
     assert.equal(body(full).length, 500);
     assert.equal(body(short).length, 250);
-    assert.match(full, /^Review 1 \(Guardian - A, score: 80\/100\):\n/);
+    // BRO-9472: a verdict word, not the raw score.
+    assert.match(full, /^Review 1 \(Guardian - A, verdict: Positive\):\n/);
     const longQuote = formatReviewExcerpts([{ ...reviews[0], text: '"a quoted lyric line long enough to strip" then prose' }], excerptOptionsForAttempt(1));
     assert.doesNotMatch(longQuote, /quoted lyric/);
   });

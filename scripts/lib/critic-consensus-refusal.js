@@ -15,6 +15,7 @@
  */
 
 const { finalResponseText } = require('./anthropic-response-text');
+const { scoreToBucket } = require('./score-extractors');
 
 const DEFAULT_EXCERPT_CHARS = 500;
 const REFUSAL_RETRY_EXCERPT_CHARS = 250;
@@ -84,7 +85,10 @@ function formatReviewExcerpts(reviews, opts = {}) {
   const excerptChars = opts.excerptChars || DEFAULT_EXCERPT_CHARS;
   return (reviews || []).map((r, i) => {
     const source = opts.stripLyrics ? stripQuotedLyrics(r.text) : r.text;
-    return `Review ${i + 1} (${r.outlet} - ${r.critic}, score: ${r.score}/100):\n${String(source || '').slice(0, excerptChars)}...`;
+    // A verdict word, never the number: the model quoted "74/100" back and read a
+    // positive 74 as "falls short" (BRO-9472).
+    const verdict = r.score != null ? `, verdict: ${scoreToBucket(r.score)}` : '';
+    return `Review ${i + 1} (${r.outlet} - ${r.critic}${verdict}):\n${String(source || '').slice(0, excerptChars)}...`;
   }).join('\n\n');
 }
 

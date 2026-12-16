@@ -24,6 +24,7 @@ const DEFAULT_REVIEW_TEXTS_DIR = path.join(__dirname, '..', '..', 'data', 'revie
 // The shared list (BRO-6226 cousin: a hand-kept 5-field copy dropped West End
 // excerpts such as stagedoorExcerpt that the scorer accepts).
 const { EXCERPT_FIELDS } = require('./excerpt-fields');
+const { mentionsRawScore } = require('./critics-take-text');
 
 /**
  * The generator's input row for one review-text file, or null when the file
@@ -343,6 +344,9 @@ function auditInputFingerprint(showId, liveOutlets, opts = {}) {
  */
 function shouldRegenerate(existing, reviews) {
   if (!existing) return { should: true, reason: 'new show (no existing consensus)' };
+
+  // BRO-9472: a stored take that quotes raw scores ("both reviews score it 74/100") is rewritten.
+  if (mentionsRawScore(existing.text)) return { should: true, reason: 'stored take quotes raw scores' };
 
   const currentReviewCount = reviews.length;
   const currentFullTextCount = reviews.filter(r => r.hasFullText).length;

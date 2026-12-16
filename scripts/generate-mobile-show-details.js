@@ -24,6 +24,7 @@ const { formatOriginalRating } = require('./lib/format-original-rating');
 const { getTier: getAuthoritativeTier } = require('./lib/outlet-tiers');
 const { computeSlimCriticScore } = require('./lib/slim-critic-score');
 const { consensusDisplayCount } = require('./lib/consensus-display-count');
+const { getCriticsTakeDisplayMode } = require('./lib/critics-take-display');
 const { toPlainProse } = require('./lib/strip-inline-markdown');
 const { publicCoverageVerdict } = require('./lib/public-coverage-verdict');
 const { countReviewVerdicts } = require('./lib/review-breakdown');
@@ -881,8 +882,10 @@ for (const show of visibleShows) {
   }
 
   // Critics' Take consensus paragraph
+  // Only once the show has a Critic Score, same rule as the website (getCriticsTakeDisplayMode):
+  // a 2-review TBD show sent its take to the app, which showed it under "Awaiting Reviews" (BRO-9472).
   const consensus = criticConsensus[show.id];
-  if (consensus && consensus.text) {
+  if (consensus && consensus.text && getCriticsTakeDisplayMode(true, slimCs != null, slimRc || 0, false) === 'consensus') {
     detail.cn = { t: toPlainProse(consensus.text), rc: consensusDisplayCount(criticScoreResult, consensus.reviewCount) };
   }
 
