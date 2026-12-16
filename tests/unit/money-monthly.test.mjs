@@ -901,3 +901,10 @@ test('late arrivals shrink as the season runs out', () => {
   assert.equal(L.lateArrivals('2027-02-15', '2027-05-30'), 1);
   assert.equal(L.lateArrivals('2027-04-01', '2027-05-30'), 0);
 });
+
+test('gross vs break-even: the % matches the figures as shown (Stranger Things, Dec 16)', () => {
+  const { grossVsBreakEven } = require('../../scripts/money-monthly/render.js');
+  assert.equal(grossVsBreakEven({ avgWeeklyGross: 983000, breakEven: 1135000 }), 'Averaging $983K a week, 86% of its estimated $1.14M weekly break-even');
+  assert.equal(grossVsBreakEven({ avgWeeklyGross: 825000, breakEven: 1000000 }), 'Averaging $825K a week, 83% of its estimated $1M weekly break-even');
+  assert.equal(grossVsBreakEven({ avgWeeklyGross: 647000, breakEven: 855000 }), 'Averaging $647K a week, 76% of its estimated $855K weekly break-even');
+});

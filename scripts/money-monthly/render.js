@@ -127,8 +127,8 @@ function projectionTiles(pr, b, prev) {
   const n = ([lo, hi]) => (lo === hi ? String(lo) : `${lo}–${hi}`);
   const prevCap = prev.capital && prev.capital.missing === 0 && prev.capital.raised > 0 ? m(prev.capital.raised) : null;
   return `<div style="height:10px"></div>` + tiles([
-    [esc(n(pr.shows)), `${b.season} shows, projected`, `${esc(prev.season)}: ${prev.total}`],
-    [esc(m5(pr.capital)), `${b.season} capital, projected`, prevCap ? `${esc(prev.season)}: ${esc(prevCap)}` : null],
+    [esc(n(pr.shows)), `Projected openings, ${b.season}`, `${esc(prev.season)}: ${prev.total}`],
+    [esc(m5(pr.capital)), `Projected capital raised, ${b.season}`, prevCap ? `${esc(prev.season)}: ${esc(prevCap)}` : null],
   ]);
 }
 
@@ -154,7 +154,8 @@ const shows_ = (n) => `${n} show${n === 1 ? '' : 's'}`;
 const price = (n) => `$${Math.round(n)}`;
 // Ticket counts: "302K" for a week, "1.79M" for a period.
 const tix = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${Math.round(v / 1000)}K`);
-const signedUsd = (n) => `${n >= 0 ? '+' : '&minus;'}${mUsd(Math.abs(n))}`;
+// Whole millions from $10M up (owner, Dec 16: no needless decimals on big amounts).
+const signedUsd = (n) => `${n >= 0 ? '+' : '&minus;'}${mUsd(Math.abs(n) >= 1e7 ? Math.round(Math.abs(n) / 1e6) * 1e6 : Math.abs(n))}`;
 const vsTxt = (now, then, fmt) => {
   if (!Number.isFinite(now) || !Number.isFinite(then) || !then) return `<span style="color:${T.textDim}">n/a</span>`;
   const p = ((now - then) / then) * 100;
@@ -197,7 +198,7 @@ function boxOfficeSection(y, w, lw) {
     [mUsd(g.now), 'Total gross', `${pctTxt(g.pct)} from ${mUsd(g.then)} ${ago}`],
     [tTix(t.now), 'Tickets sold', `${pctTxt(t.pct)} from ${tTix(t.then)} ${ago}`],
     [price(pr.now), 'Average ticket', `${pctTxt(pr.pct)} from ${price(pr.then)} ${ago}`],
-    [String(y.showsPerWeek.now), 'Shows a week', `against ${y.showsPerWeek.then} ${ago}`],
+    [String(y.showsPerWeek.now), 'Shows running, weekly average', `against ${y.showsPerWeek.then} ${ago}`],
   ]));
   // Where the change came from, in plain dollars: the same shows, shows that are new, shows that have closed.
   const tr = (label, value, note) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${T.borderSubtle};color:${T.text};font-size:14px;line-height:1.4">${label}${note ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:2px">${note}</div>` : ''}</td><td align="right" valign="top" style="padding:8px 0 8px 8px;border-bottom:1px solid ${T.borderSubtle};color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${value}</td></tr>`;
@@ -274,7 +275,15 @@ function estimateRow(e) {
 function grossVsBreakEven(x) {
   const g = Number.isFinite(x.avgWeeklyGross) && x.avgWeeklyGross > 0 ? x.avgWeeklyGross : null;
   const be = Number.isFinite(x.breakEven) && x.breakEven > 0 ? x.breakEven : null;
-  if (g && be) return `Averaging ${mUsd(g)} a week, ${Math.round((100 * g) / be)}% of its estimated ${mUsd(be)} weekly break-even`;
+  // The % is worked from the two figures as shown, so a reader's own division agrees with it
+  // ($983K of "$1.1M" read 89% against a printed 87%). Break-even at $1M+ shows two decimals.
+  if (g && be) {
+    const shown = (n, step) => Math.round(n / step) * step;
+    const shownG = shown(g, g >= 1e6 ? 1e5 : 1e3);
+    const shownBe = shown(be, be >= 1e6 ? 1e4 : 1e3);
+    const beTxt = be >= 1e6 && shownBe % 1e5 !== 0 ? `$${(shownBe / 1e6).toFixed(2)}M` : mUsd(shownBe);
+    return `Averaging ${mUsd(g)} a week, ${Math.round((100 * shownG) / shownBe)}% of its estimated ${beTxt} weekly break-even`;
+  }
   if (g) return `Averaging ${mUsd(g)} a week`;
   return null;
 }
@@ -347,4 +356,4 @@ ${parts.join('\n')}
   return applyUtm(wholeDollars(html), { source: 'money-list', medium: 'email', campaign: campaign || `money-monthly-${issue.window.monthKey}`, listLink: true });
 }
 
-module.exports = { seasonTiles, trackSection, renderHtml, figureRow };
+module.exports = { grossVsBreakEven, seasonTiles, trackSection, renderHtml, figureRow };
