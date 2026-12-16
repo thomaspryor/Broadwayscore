@@ -1227,12 +1227,15 @@ const CANDIDATE_MIN_CHARS = 1500;
 /**
  * Did fetchCandidateText's Bright Data read of this link succeed (its `tried` trail has 'brightdata:ok N')? Pure.
  * BRO-8950 (2026-12-16 measure): a short read is a 'retry' wait only while a paid read is still owed. Once Bright Data
- * itself read the page and the body is still short, the page IS short: 95 historic reviews re-found the same short
+ * itself read the page and the body it read is still short, the page IS short: 95 historic reviews re-found the same short
  * page weekly, each seeded paid re-read wrote 'retry' again, and the method never finished. A failed, walled or
  * skipped paid fetch is not 'ok' (Codex ship-check: it may leave only the free body), so those stay waits.
  */
-function paidReadSucceeded(tried) {
-  return (tried || []).some((t) => /^brightdata:ok \d+/.test(String(t)));
+// Ship-check: the judged body must be Bright Data's own (its read at least as long as the body judged; a longer free body
+// kept as `best` while Bright Data returned less proves nothing about the page), and callers exclude 'too_short'
+// (an absolutely short body is more likely a JS shell or consent stub than a whole article).
+function paidReadSucceeded(tried, judgedChars = 0) {
+  return (tried || []).some((t) => { const m = /^brightdata:ok (\d+)/.exec(String(t)); return !!m && Number(m[1]) >= judgedChars; });
 }
 async function fetchCandidateText(url, { allowBd = false, minChars = CANDIDATE_MIN_CHARS, onPaid = null, subscriberOutlet = false } = {}, deps = null) {
   const S = require('./gap-strategies');

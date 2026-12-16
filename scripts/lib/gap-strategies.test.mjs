@@ -742,13 +742,26 @@ test('BRO-8950 urlFind: methodsOpen is [] only when every candidate was read in 
   assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], () => ({ ok: true, rawText: 'short', html: '', via: 'free' }))).methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a']);
   // 2026-12-16: a short body Bright Data itself read is the whole page: no-gain on a free outlet, still a wait elsewhere
   const paidShort = () => ({ ok: true, rawText: 'short', html: '', via: 'brightdata', tried: ['free:ok 5', 'wayback:no_evidence/archive_empty', 'brightdata:ok 5'] });
-  assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], paidShort)).methodsOpen.SLUG_GUESS, []);
+  const paidRe = await run('standard', ['https://www.standard.co.uk/a'], paidShort);
+  assert.deepEqual(paidRe.methodsOpen.SLUG_GUESS, []);
+  // end to end (the 95-review symptom): the free pass's retry, merged with that seeded paid re-read, settles, and the
+  // ledger row derives found_no_gain (an answer for route exhaustion), where before it stayed found_unreadable forever
+  const freeShort = await run('standard', ['https://www.standard.co.uk/a'], () => ({ ok: true, rawText: 'short', html: '', via: 'free', tried: ['free:ok 5'] }));
+  assert.deepEqual(freeShort.methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a']);
+  const merged = require('./gap-url-find-pool.js').mergePaidCompletion(freeShort, paidRe, UF.urlFindOutcome, { seeded: ['SLUG_GUESS'] });
+  assert.deepEqual(merged.methodsOpen.SLUG_GUESS, []);
+  const row = { reviewKey: 'julie-west-end-2018/standard--x.json', gapClass: 'NO_URL', detail: { methods: merged.methods, methodsOpen: merged.methodsOpen, foundUnreadable: merged.foundUnreadable } };
+  assert.equal(UF.urlFindRowMethods(row).SLUG_GUESS, UF.FOUND_NO_GAIN);
   assert.deepEqual((await run('times-uk', ['https://www.thetimes.com/a'], paidShort)).methodsOpen.SLUG_GUESS, ['found https://www.thetimes.com/a']);
   // a paid fetch that failed or was walled left only the free body: still owed a read
   for (const bd of ['brightdata:error HTTP 502', 'brightdata:rejected/bot_challenge', 'brightdata:skipped/subscriber_walled_free_paywalled']) {
     assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], () => ({ ok: true, rawText: 'short', html: '', via: 'free', tried: ['free:ok 5', bd] }))).methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a'], bd);
   }
-  assert.equal(UF.paidReadSucceeded(['free:ok 5', 'brightdata:ok 5']), true);
+  // ship-check: Bright Data read less than the free body judged (best kept the free read), or the code is too_short: still a wait
+  assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], () => ({ ok: true, rawText: 'short body', html: '', via: 'free', tried: ['free:ok 10', 'brightdata:ok 4'] }))).methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a']);
+  assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], paidShort, 'too_short')).methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a']);
+  assert.equal(UF.paidReadSucceeded(['free:ok 5', 'brightdata:ok 5'], 5), true);
+  assert.equal(UF.paidReadSucceeded(['free:ok 9', 'brightdata:ok 5'], 9), false);
   assert.equal(UF.paidReadSucceeded(['free:ok 5']), false);
   assert.equal(UF.paidReadSucceeded(undefined), false);
   // more candidates than this night reads
