@@ -11,6 +11,7 @@
  * Or via: npm run prebuild
  */
 
+const { seasonOf } = require('./lib/broadway-season-start');
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
@@ -33,16 +34,8 @@ const commercial = JSON.parse(fs.readFileSync(path.join(dataDir, 'commercial.jso
 
 // Helper: Get Broadway season for a date
 function getSeason(dateString) {
-  if (!dateString) return null;
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  if (month >= 6) {
-    return `${year}-${year + 1}`;
-  } else {
-    return `${year - 1}-${year}`;
-  }
+  // The Broadway League season, starting Memorial Day (BRO-9451).
+  return seasonOf(dateString);
 }
 
 // Build export data

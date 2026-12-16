@@ -8,8 +8,8 @@
 // may reach public/data/shows/*.json, llms.txt, the sitemap or the iOS feed.
 
 import type { RecoupmentTrend } from '@/config/commercial';
-import { computeGrossTrend, getSeason, trailingAverageGross } from './commercial-metrics';
-import { isReported } from './box-office-weeks';
+import { computeGrossTrend, trailingAverageGross } from './commercial-metrics';
+import { isReported, seasonOfWeek } from './box-office-weeks';
 import { MAX_GROSSES_AGE_DAYS, calendarDaysBetween, mdyToIso } from './grosses-week';
 
 // ---------------------------------------------------------------------------
@@ -409,7 +409,7 @@ export function summarizeClosedRun(seriesNewestFirst: MultiplePoint[]): ClosedRu
   if (granularity === 'season') {
     const bySeason = new Map<string, SeasonSummary>();
     for (const p of played) {
-      const season = getSeason(p.week) ?? 'unknown';
+      const season = /^\d{4}-\d{2}-\d{2}$/.test(p.week) ? seasonOfWeek(p.week) : 'unknown';
       const s = bySeason.get(season) ?? { season, weeks: 0, gross: 0 };
       s.weeks++;
       s.gross += p.gross as number;

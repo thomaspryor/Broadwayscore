@@ -274,7 +274,7 @@ function computeCoverageBySeason(shows, commercial, todayStr, opts = {}) {
   for (const s of shows) {
     if (!s || !isCommercialScope(s)) continue;
     if (!s.openingDate || s.openingDate < since) continue;
-    // Season from the opening date (one Jul-Jun rule for every show): the
+    // Season from the opening date (one Memorial Day season rule for every show): the
     // stored `season` field is missing on ~70 2020+ Broadway rows.
     let season;
     try { season = getSeasonForDate(s.openingDate); } catch { season = s.season || 'unknown'; }

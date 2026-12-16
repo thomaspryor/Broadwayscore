@@ -3,6 +3,8 @@
 // never pulls history in. One definition each for the year-ago week, the
 // season and the trailing window; every v3 number goes through these.
 
+import { seasonOf, seasonStartIso } from '../../scripts/lib/broadway-season-start';
+
 /** One show's row in one week of grosses-history.json. */
 export interface HistoryRow {
   gross: number | null;
@@ -54,21 +56,17 @@ export function pctChange(cur: number | null | undefined, prev: number | null | 
 }
 
 /**
- * Broadway season of a week ending, the same July 1 to June 30 rule /biz uses
- * (getSeason). Read from the date string itself: getSeason works in local
- * time, which moves a June 30 week ending into July east of UTC+12.
+ * Broadway League season of a week ending (BRO-9451): week 1 is the week
+ * ending the Sunday after Memorial Day, so a week belongs to the season its
+ * Monday falls in. Read from the date string itself.
  */
 export function seasonOfWeek(week: string): string {
-  const y = Number(week.slice(0, 4));
-  return Number(week.slice(5, 7)) >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  return seasonOf(addDays(week, -6)) as string;
 }
 
-/** First week ending (Sunday) on or after July 1 of the season's start year. */
+/** Week 1 of the season: the Sunday after Memorial Day of its start year. */
 export function seasonFirstWeek(season: string): string {
-  const startYear = Number(season.slice(0, 4));
-  const july1 = `${startYear}-07-01`;
-  const dow = new Date(`${july1}T00:00:00Z`).getUTCDay(); // 0 = Sunday
-  return addDays(july1, (7 - dow) % 7);
+  return addDays(seasonStartIso(Number(season.slice(0, 4))), 6);
 }
 
 /**

@@ -1,6 +1,7 @@
 // Guide pages data loading module
 // Provides filtered/sorted show lists, template metadata, editorial content, and critic consensus
 
+import { seasonOf } from '../../scripts/lib/broadway-season-start';
 import fs from 'fs';
 import path from 'path';
 import { ComputedShow } from './engine';
@@ -97,13 +98,8 @@ function getCurrentMonthYear(): string {
 }
 
 function getCurrentSeason(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  // Broadway season starts September 1
-  if (now.getMonth() >= 8) {
-    return `${year}-${year + 1}`;
-  }
-  return `${year - 1}-${year}`;
+  // The Broadway League season, starting Memorial Day (BRO-9451).
+  return seasonOf(new Date()) as string;
 }
 
 // --- Guide List ---

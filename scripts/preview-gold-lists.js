@@ -9,6 +9,7 @@
  */
 
 const path = require('path');
+const { seasonOf } = require('./lib/broadway-season-start');
 const dataDir = path.join(__dirname, '..', 'data');
 
 // Load data
@@ -39,16 +40,8 @@ const outletRegistry = outletRegistryData.outlets || outletRegistryData;
 // Season logic (matches data-commercial.ts getSeason())
 // ============================================
 function getSeason(dateString) {
-  if (!dateString) return null;
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = date.getMonth(); // 0-indexed
-  if (month >= 6) { // July onwards
-    return `${year}-${year + 1}`;
-  } else {
-    return `${year - 1}-${year}`;
-  }
+  // The Broadway League season, starting Memorial Day (BRO-9451).
+  return seasonOf(dateString);
 }
 
 // ============================================

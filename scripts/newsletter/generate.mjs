@@ -2280,7 +2280,7 @@ function seasonStandingFor(openedShow, isReopening) {
   // isEligibleForSeasonStanding() for why reopenings are skipped rather than
   // re-anchored (BRO-2564).
   if (!isEligibleForSeasonStanding(openedShow, isReopening)) return null;
-  // Same season = the real Broadway season (Jul 1 - Jun 30, scripts/lib/broadway-seasons.js)
+  // Same season = the real Broadway season (Memorial Day to Memorial Day, scripts/lib/broadway-seasons.js)
   // that openedShow's own opening date falls in — the SAME boundary getSeasonSlug()
   // uses for the site's "This Season" browse pages/rank cells. Was previously a rolling
   // "12 months before weekEnd" window, which happily spanned a season boundary: a show
