@@ -675,5 +675,43 @@
       }
     ],
     "queuedAt": "2026-12-16T05:16:55.021Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Commercial Weekly Orchestrator",
+    "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
+    "description": "Commercial Weekly Orchestrator: Latest run failed (last success 168h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49726565463",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49726565463)"
+      }
+    ],
+    "queuedAt": "2026-12-16T05:29:15.693Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Update Theatr",
+    "title": "Cron's latest run failed (not yet stale): Update Theatr",
+    "description": "Update Theatr: Latest run failed (last success 0h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49726565463",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49726565463)"
+      }
+    ],
+    "queuedAt": "2026-12-16T05:29:15.739Z"
   }
 ]
