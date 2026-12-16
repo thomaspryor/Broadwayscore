@@ -398,5 +398,176 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-16T20:21:24.915Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:money-signup-notify.yml",
+    "title": "money-signup-notify.yml is running 7% of the time it should",
+    "description": "In the last 14 days GitHub started 25 runs (scheduled or redispatched) of money-signup-notify.yml. Its cron (7,22,37,52 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "25 / 336 (7%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.252Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:process-feedback.yml",
+    "title": "process-feedback.yml is running 14% of the time it should",
+    "description": "In the last 14 days GitHub started 48 runs (scheduled or redispatched) of process-feedback.yml. Its cron (*/10 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "48 / 336 (14%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.288Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:discover-collection-lists.yml",
+    "title": "discover-collection-lists.yml is running 36% of the time it should",
+    "description": "In the last 14 days GitHub started 5 scheduled runs of discover-collection-lists.yml where its cron (23 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "5 / 14 (36%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.353Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:analyze-traffic-sources.yml",
+    "title": "analyze-traffic-sources.yml is running 50% of the time it should",
+    "description": "In the last 14 days GitHub started 2 scheduled runs of analyze-traffic-sources.yml where its cron (30 9 * * 1, 30 13 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "2 / 4 (50%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.408Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:collect-talkinbroadway-index.yml",
+    "title": "collect-talkinbroadway-index.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of collect-talkinbroadway-index.yml where its cron (17 15 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.567Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:historical-backfill.yml",
+    "title": "historical-backfill.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 20 scheduled runs of historical-backfill.yml where its cron (37 6 * * *, 17 7 * * *) calls for 28. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "20 / 28 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.595Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:poll-loureviews.yml",
+    "title": "poll-loureviews.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of poll-loureviews.yml where its cron (0 7 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.625Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:promote-we-aggregator.yml",
+    "title": "promote-we-aggregator.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of promote-we-aggregator.yml where its cron (30 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.651Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of scrape-new-aggregators.yml where its cron (0 14 * * 1-6, 0 14 * * 0) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-16T21:19:12.681Z"
   }
 ]
