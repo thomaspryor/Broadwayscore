@@ -31,6 +31,7 @@
  */
 
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');
@@ -191,12 +192,10 @@ async function fetchArticleFromAPI(articleId) {
 function stripHtml(html) {
   if (!html) return '';
 
-  return html
+  return stripTags(html
     // Remove script and style tags with content
     .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    // Remove all HTML tags
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ''))
     // Decode common HTML entities
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')

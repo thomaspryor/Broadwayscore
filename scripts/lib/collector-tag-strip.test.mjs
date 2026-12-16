@@ -77,7 +77,10 @@ test('many unclosed quoted values stay fast', () => {
   assert.ok(Date.now() - t0 < 2000);
 });
 
-const COLLECTORS = ['collect-review-texts.js', 'collect-review-texts-v2.js', 'fetch-review-texts.js', 'extract-article.js'];
+const COLLECTORS = ['collect-review-texts.js', 'collect-review-texts-v2.js', 'fetch-review-texts.js', 'extract-article.js',
+  // BRO-9445: review-body strippers that feed stored fullText/excerpt.
+  'extract-dtli-reviews.js', 'recover-wayback-reviews.js', 'fetch-bww-roundups.js', 'fetch-from-wayback.js',
+  'scrape-reviews.js', 'fetch-guardian-reviews.js', 'scrape-westendtheatre-roundups.js'];
 for (const f of COLLECTORS) {
   test(`${f} has no plain tag-stripper regex and uses stripTags`, () => {
     const src = readFileSync(path.join(scriptsDir, f), 'utf8');

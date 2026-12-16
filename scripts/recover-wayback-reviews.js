@@ -25,6 +25,7 @@ const { isChromeParagraph } = require('./lib/chrome-paragraph');
 const { isolateMultiShowSectionForShowId } = require('./lib/multi-show-section-extract');
 const { filterToLiveShowIds, loadLiveShowIds } = require('./lib/live-show-ids');
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const http = require('http');
 const https = require('https');
@@ -310,10 +311,9 @@ function extractPageText(html) {
  */
 function extractBrSeparatedText(html) {
   // Strip remaining HTML tags but preserve <br> as paragraph markers
-  let text = html
+  let text = stripTags(html
     .replace(/<br\s*\/?>\s*<br\s*\/?>/gi, '\n\n')  // double br → paragraph break
-    .replace(/<br\s*\/?>/gi, '\n')                    // single br → newline
-    .replace(/<[^>]+>/g, ' ')                         // strip other tags
+    .replace(/<br\s*\/?>/gi, '\n'))                  // single br → newline; then strip other tags
     .replace(/[ \t]+/g, ' ');                         // normalize spaces
 
   text = decodeHtmlEntities(text);

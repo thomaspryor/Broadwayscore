@@ -7,6 +7,7 @@
  */
 
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const https = require('https');
 
@@ -88,7 +89,7 @@ function extractReviewExcerpts(html) {
   // Clean HTML first
   let text = html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
   text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-  text = text.replace(/<[^>]+>/g, ' ');
+  text = stripTags(text);
   text = text.replace(/&nbsp;/g, ' ');
   text = text.replace(/&amp;/g, '&');
   text = text.replace(/&quot;/g, '"');
@@ -150,7 +151,7 @@ async function processShow(showId, roundupUrl) {
     let text = response.data;
     text = text.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
     text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-    text = text.replace(/<[^>]+>/g, ' ');
+    text = stripTags(text);
     text = text.replace(/&nbsp;/g, ' ');
     text = text.replace(/&amp;/g, '&');
     text = text.replace(/&quot;/g, '"');

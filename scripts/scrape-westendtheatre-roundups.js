@@ -19,6 +19,7 @@
  */
 
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const { matchTitleToShow, loadShows } = require('./lib/show-matching');
 const { otherProductionSignal, londonAggregatorCandidates } = require('./lib/other-production-signal');
@@ -155,8 +156,7 @@ function sleep(ms) {
  * Strip HTML tags, decode entities
  */
 function stripHtml(html) {
-  return html
-    .replace(/<[^>]+>/g, '')
+  return stripTags(html, '')
     .replace(/&#8217;/g, "'")
     .replace(/&#8216;/g, "'")
     .replace(/&#8220;/g, '"')

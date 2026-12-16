@@ -9,6 +9,7 @@
 // BRO-8099: --help prints usage; it used to run the script (live fetches).
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const https = require('https');
 const http = require('http');
@@ -99,7 +100,7 @@ function extractArticleText(html, url) {
   }
 
   // Remove HTML tags and decode entities
-  text = text.replace(/<[^>]+>/g, ' ');
+  text = stripTags(text);
   text = text.replace(/&nbsp;/g, ' ');
   text = text.replace(/&amp;/g, '&');
   text = text.replace(/&lt;/g, '<');
