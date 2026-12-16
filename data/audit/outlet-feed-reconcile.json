@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T17:04:15.564Z",
+  "generatedAt": "2026-12-16T18:11:26.975Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -42,6 +42,11 @@
       "id": "wild-rose-off-broadway-2026",
       "title": "Wild Rose",
       "openingDate": "2026-12-14"
+    },
+    {
+      "id": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": "2026-12-16"
     },
     {
       "id": "that-tap-dance-show-off-broadway-2026",
@@ -125,6 +130,10 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "lifeview-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     }
@@ -132,51 +141,78 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 403 for https://musicaltheatrereview.com/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "All scraping methods failed"
     },
     {
       "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "chicagotribune",
       "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1352,
-  "matchedGaps": 5,
-  "possibleGaps": 8,
+  "itemsScanned": 1164,
+  "matchedGaps": 2,
+  "possibleGaps": 6,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
       "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
-      "headline": "Northern Ballet presents Michael Pink’s Cinderella – Leeds Grand Theatre",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/northern-ballets-cinderella/",
+      "headline": "Northern Ballet’s Cinderella ★★★★★",
       "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "level": "matched",
-      "outletId": "theatre-weekly",
-      "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
-      "headline": "Review: One Day at Garrick Theatre",
-      "publishDate": "2026-12-11"
     },
     {
       "showId": "one-day-the-musical-west-end-2026",
@@ -186,24 +222,6 @@
       "url": "https://www.theupcoming.co.uk/2026/12/11/one-day-the-musical-at-garrick-theatre-theatre-review/",
       "headline": "One Day – The Musical at Garrick Theatre | Theatre review",
       "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
-      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
-      "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "tituba-regional-2026-court-theatre",
-      "title": "Tituba",
-      "level": "matched",
-      "outletId": "chicagotribune",
-      "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
-      "headline": "Review: In a story from Salem witch trials, ‘Tituba’ has Rockefeller Chapel play a part",
-      "publishDate": "2026-12-14"
     },
     {
       "showId": "a-wonderful-life-regional-2026",
@@ -251,15 +269,6 @@
       "publishDate": "2026-12-12"
     },
     {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
-      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
-      "publishDate": "2026-12-16"
-    },
-    {
       "showId": "one-day-the-musical-west-end-2026",
       "title": "One Day – The Musical",
       "level": "possible",
@@ -267,15 +276,6 @@
       "url": "https://totaltheater1.wordpress.com/2026/12/14/joanna-castle-miller-offers-three-plays-in-bad-faith/",
       "headline": "Joanna Castle Miller Offers Three Plays in Bad Faith",
       "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "level": "possible",
-      "outletId": "south-london",
-      "url": "https://southlondon.co.uk/area/southwark/review-little-voice-at-the-dorfman-theatre/",
-      "headline": "Review: Little Voice at the Dorfman Theatre",
-      "publishDate": "2026-12-15"
     }
   ]
 }

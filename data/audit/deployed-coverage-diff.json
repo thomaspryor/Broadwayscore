@@ -1,71 +1,13 @@
 {
-  "generatedAt": "2026-12-16T17:03:50.057Z",
+  "generatedAt": "2026-12-16T18:11:12.076Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 386,
-  "defective": 3,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 3
-  },
-  "shows": [
-    {
-      "showId": "the-lion-king-1997",
-      "title": "The Lion King",
-      "openingDate": "1997-11-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: jasonraize"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.72 vs local 85.8 (Δ0.08)"
-        }
-      ],
-      "missingFromProd": [
-        "jasonraize"
-      ],
-      "localCount": 24,
-      "deployedCount": 23,
-      "firstDefectAt": "2026-12-16T17:03:44.443Z"
-    },
-    {
-      "showId": "an-irish-carol-regional-2026",
-      "title": "An Irish Carol",
-      "openingDate": "2026-12-07",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 75.19 vs local 76.08 (Δ0.89)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 3,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-16T17:03:44.443Z"
-    },
-    {
-      "showId": "a-view-from-the-bridge-regional-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 78.49 vs local 78.75 (Δ0.26)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-12-16T17:03:44.443Z"
-    }
-  ],
+  "clean": 389,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
