@@ -89,9 +89,12 @@ async function approveHoldNoBase(hold, signedPatch, { githubApi: api = githubApi
   const compare = await api(`repos/${REPO}/compare/main...${hold}`);
   const base = compare && compare.merge_base_commit && compare.merge_base_commit.sha;
   if (!/^[0-9a-f]{40}$/.test(String(base || ''))) throw new Error('GitHub compare gave no merge base for the hold');
-  // depth1-fetch-ok: read-only, base commit into its own ref; origin/main is never grafted (BRO-7789)
-  await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', `+${base}:refs/remotes/void-check/base`]);
-  const id = patchIdOfDiff(git(['diff', '--binary', 'refs/remotes/void-check/base', `origin/${hold}`]));
+  let id;
+  try {
+    // depth1-fetch-ok: read-only, base commit into its own ref; origin/main is never grafted (BRO-7789)
+    await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', `+${base}:refs/remotes/void-check/base`]);
+    id = patchIdOfDiff(git(['diff', '--binary', 'refs/remotes/void-check/base', `origin/${hold}`]));
+  } catch (e) { return false; } // unreadable merge base: not provably settled, never a wrong true
   if (!id || id !== signedPatch) return false;
   return staleHoldSettled(hold, { githubApi: async () => compare, netGit, git });
 }

@@ -198,7 +198,12 @@ async function voidFacts(issue, text, deps = {}) {
       return { holdSettled: onMain, holdGone: !onMain, affirmative };
     }
     // BRO-8863: old ask on a shallow clone: GitHub's compare says whether the hold still differs from main.
-    if (old) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
+    if (old && !deps.forceAffirmative) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
+    // BRO-9473: an approve is never judged by the unbound compare; it takes the signed-patch-bound read.
+    if (old) {
+      await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+      return { holdSettled: await stale.approveHoldNoBase(hold, visual.patch, { githubApi, netGit, git, patchIdOfDiff: deps.patchIdOfDiff || va.patchIdOfDiff }), affirmative };
+    }
     // BRO-8849: never fetch the hold WITH --shallow-since. A hold forked before the window drags its whole side of
     // history in (probed: main + hold at 16 hours ran past 280 s; the hold alone at depth 2 takes 16 s), which is what
     // cancelled three CI runs at the job's 5-minute limit. Main gets the window; the hold gets one parent (depth 2),

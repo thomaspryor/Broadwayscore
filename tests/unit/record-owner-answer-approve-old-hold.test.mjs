@@ -56,3 +56,34 @@ test('non-approve path unchanged: other errors still propagate as error', async 
   const facts = await roa.voidFacts(issue, 'yes', { ...d, forceAffirmative: true });
   assert.match(facts.error, /boom/);
 });
+
+test('a failing fetch of the merge base is not settled (no wrong true, no throw)', async () => {
+  const d = deps();
+  const facts = await roa.voidFacts(issue, 'yes', { ...d, forceAffirmative: true,
+    netGit: async (a) => { if (a.some((x) => String(x).includes('void-check/base'))) throw new Error('not our ref'); return d.git(a); } });
+  assert.equal(facts.holdSettled, false);
+});
+
+test('old ask + approve goes through the signed-patch binding, not the unbound compare', async () => {
+  const d = deps({ id: 'f'.repeat(40) }); // diff is not the signed patch, but compare alone would say settled
+  const old = { ...issue, createdAt: new Date(Date.now() - 5 * 86400e3).toISOString() };
+  const facts = await roa.voidFacts(old, 'yes', { ...d, forceAffirmative: true });
+  assert.equal(facts.holdSettled, false);
+});
+
+test('real git: two-tree diff from the merge base hashes to the same patch-id as main...hold', async (t) => {
+  const { execFileSync } = await import('node:child_process');
+  const fs = await import('node:fs'); const path = await import('node:path');
+  const va = require('../../scripts/lib/visual-approval.js');
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'roa-');
+  const g = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
+  g('init', '-q', '-b', 'main'); g('config', 'user.email', 't@t'); g('config', 'user.name', 't');
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'one\ntwo\n'); g('add', '.'); g('commit', '-qm', 'base');
+  const base = g('rev-parse', 'HEAD');
+  g('checkout', '-qb', 'hold'); fs.writeFileSync(path.join(dir, 'a.txt'), 'one\ntwo\nthree\n'); g('commit', '-qam', 'hold');
+  g('checkout', '-q', 'main'); fs.writeFileSync(path.join(dir, 'b.txt'), 'x\n'); g('add', '.'); g('commit', '-qm', 'main moves');
+  const viaMain = va.patchId('main', 'hold', dir);
+  const viaBase = va.patchIdOfDiff(va.git(['diff', '--binary', base, 'hold'], { cwd: dir }), dir);
+  assert.ok(viaMain); assert.equal(viaBase, viaMain);
+});
