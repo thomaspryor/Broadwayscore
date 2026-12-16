@@ -1,14 +1,86 @@
 {
-  "generatedAt": "2026-12-16T01:29:19.864Z",
-  "total": 327,
-  "armedCount": 301,
-  "refusedCount": 26,
+  "generatedAt": "2026-12-16T16:14:39.787Z",
+  "total": 328,
+  "armedCount": 305,
+  "refusedCount": 23,
   "byKind": {
-    "shape": 16,
-    "no-section": 4,
-    "no-command": 6
+    "no-section": 7,
+    "shape": 14,
+    "no-command": 2
   },
   "refused": [
+    {
+      "id": "BRO-9477",
+      "name": "scrape-new-aggregators rebuild job times out at 15 min every day since Dec 13",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9477/scrape-new-aggregators-rebuild-job-times-out-at-15-min-every-day-since",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-16T16:05:46.819Z"
+    },
+    {
+      "id": "BRO-9476",
+      "name": "Evita 2027 listed twice in shows.json (evita at Winter Garden, evita-2027 at Gerald Schoenfeld)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9476/evita-2027-listed-twice-in-showsjson-evita-at-winter-garden-evita-2027",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-16T15:50:50.650Z"
+    },
+    {
+      "id": "BRO-9475",
+      "name": "App show page: bring the web score panels and A+ shimmer to the iPhone app, and stop web hero changes skipping the app",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9475/app-show-page-bring-the-web-score-panels-and-a-shimmer-to-the-iphone",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-16T15:46:20.402Z"
+    },
+    {
+      "id": "BRO-9474",
+      "name": "Audit Dec 13-16 shipped work against Tom's decisions",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9474/audit-dec-13-16-shipped-work-against-toms-decisions",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-16T15:43:51.004Z"
+    },
+    {
+      "id": "BRO-9471",
+      "name": "Best of 2026: duplicate New York Theater list and AV Club list missed by finder",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9471/best-of-2026-duplicate-new-york-theater-list-and-av-club-list-missed",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-16T14:26:46.377Z"
+    },
+    {
+      "id": "BRO-9470",
+      "name": "Act on Tom's Dec 16 board answers + send board asks to the project chat as one-tap cards",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9470/act-on-toms-dec-16-board-answers-send-board-asks-to-the-project-chat",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-16T14:20:00.191Z"
+    },
+    {
+      "id": "BRO-9461",
+      "name": "Declare esbuild as a devDependency (used by show-follow-banner-auth.test.mjs)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9461/declare-esbuild-as-a-devdependency-used-by-show-follow-banner",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const p=require('./package.json');process.exit((p.devDependencies||{}).esbuild?0:1)\")",
+      "kind": "shape",
+      "createdAt": "2026-12-16T10:46:47.877Z"
+    },
+    {
+      "id": "BRO-9458",
+      "name": "From the inbox: Show marked closed weeks before its actual closing date",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9458/from-the-inbox-show-marked-closed-weeks-before-its-actual-closing-date",
+      "reason": "acceptance criteria names no runnable command (prose only)",
+      "kind": "no-command",
+      "createdAt": "2026-12-16T06:38:43.489Z"
+    },
     {
       "id": "BRO-9442",
       "name": "City hub audit san-francisco-ca 2026-W51: 2 new finding(s)",
@@ -64,33 +136,6 @@
       "createdAt": "2026-12-16T01:00:42.273Z"
     },
     {
-      "id": "BRO-9436",
-      "name": "First pass: Vulture/Time Out/Cititour first-pass sources drop real reviews (urlFilter recall 23/47, 8/24, 8/22)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9436/first-pass-vulturetime-outcititour-first-pass-sources-drop-real",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/audit-feed-urlfilter-recall.js --outlet vulture --since 2026-10-01 --strict)",
-      "kind": "shape",
-      "createdAt": "2026-12-15T23:57:44.041Z"
-    },
-    {
-      "id": "BRO-9414",
-      "name": "Fill About sections for non-listing regional, Off-Broadway and Off-West End shows",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9414/fill-about-sections-for-non-listing-regional-off-broadway-and-off-west",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-15T18:23:47.493Z"
-    },
-    {
-      "id": "BRO-9412",
-      "name": "Journalist outreach: owner answers turnaround promise + product name, then draft notes",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9412/journalist-outreach-owner-answers-turnaround-promise-product-name-then",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: a comment on this card records Tom's two answers and links the drafted notes.)",
-      "kind": "shape",
-      "createdAt": "2026-12-15T18:15:42.297Z"
-    },
-    {
       "id": "BRO-9411",
       "name": "Social: switch on Opera Scorecard Buffer channels once the owner connects all five",
       "priority": null,
@@ -98,78 +143,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/social-autopost/run.js --list-channels shows five Opera Scorecard channels and config.js has an opera chann)",
       "kind": "shape",
       "createdAt": "2026-12-15T18:15:41.031Z"
-    },
-    {
-      "id": "BRO-9410",
-      "name": "Add About sections to regional show pages",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9410/add-about-sections-to-regional-show-pages",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-15T18:08:17.499Z"
-    },
-    {
-      "id": "BRO-9408",
-      "name": "Reddit resend: owner-requested resend should not die when the redraft fails its fact check",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9408/reddit-resend-owner-requested-resend-should-not-die-when-the-redraft",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-15T18:07:38.023Z"
-    },
-    {
-      "id": "BRO-9398",
-      "name": "Review the profitability model after Buena Vista Social Club recoupment miss",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9398/review-the-profitability-model-after-buena-vista-social-club",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-prod-deploy.js 8e833b13956e3cc0eabb73b8c6082e82e0371362)",
-      "kind": "shape",
-      "createdAt": "2026-12-15T14:47:17.223Z"
-    },
-    {
-      "id": "BRO-9394",
-      "name": "Theatre Record pass on 2013-16 West End seasons (146 shows)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9394/theatre-record-pass-on-2013-16-west-end-seasons-146-shows",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-15T14:08:52.018Z"
-    },
-    {
-      "id": "BRO-9393",
-      "name": "Owner emails: fix \"stale-or-wrong\" in Reddit opening-post draft",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9393/owner-emails-fix-stale-or-wrong-in-reddit-opening-post-draft",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-15T13:52:59.567Z"
-    },
-    {
-      "id": "BRO-9392",
-      "name": "Owner emails: fix \"jargon\" in Decision emails",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9392/owner-emails-fix-jargon-in-decision-emails",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-15T13:52:58.895Z"
-    },
-    {
-      "id": "BRO-9391",
-      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9391/owner-emails-fix-jargon-in-money-sign-up-notice",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-15T13:52:58.335Z"
-    },
-    {
-      "id": "BRO-9390",
-      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9390/owner-emails-fix-redundant-in-reddit-opening-post-draft",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-15T13:52:57.796Z"
     },
     {
       "id": "BRO-9370",
@@ -245,8 +218,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 136,
-    "checked": 136,
+    "total": 143,
+    "checked": 143,
     "complete": true,
     "cards": [
       {
@@ -267,21 +240,102 @@
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-9435",
-      "name": "Use the quote-aware tag stripper in 4 review collectors (cousins of the Jetpack img leak)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9435/use-the-quote-aware-tag-stripper-in-4-review-collectors-cousins-of-the",
-      "cmd": "node --test scripts/lib/collector-tag-strip.test.mjs",
+      "id": "BRO-9473",
+      "name": "record-owner-answer approve fails for a visual hold forked before the shallow window (CI too)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9473/record-owner-answer-approve-fails-for-a-visual-hold-forked-before-the",
+      "cmd": "node --test tests/unit/record-owner-answer-approve-old-hold.test.mjs",
       "missingPaths": [
-        "scripts/lib/collector-tag-strip.test.mjs"
+        "tests/unit/record-owner-answer-approve-old-hold.test.mjs"
       ]
     },
     {
-      "id": "BRO-9428",
-      "name": "Regional discovery stamps the current season's closing date on an older-year entry of a perennial title (Chicago Christmas shows)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9428/regional-discovery-stamps-the-current-seasons-closing-date-on-an-older",
-      "cmd": "node --test scripts/lib/perennial-closing-overlap.test.mjs",
+      "id": "BRO-9464",
+      "name": "Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9464/promote-synopsis-fact-checks-in-validate-datajs-from-warn-to-error-bro",
+      "cmd": "node --test scripts/lib/synopsis-gate-armed.test.mjs",
       "missingPaths": [
-        "scripts/lib/perennial-closing-overlap.test.mjs"
+        "scripts/lib/synopsis-gate-armed.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9459",
+      "name": "Local land floor misses tests/unit source-hash pins (text-selector)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9459/local-land-floor-misses-testsunit-source-hash-pins-text-selector",
+      "cmd": "node --test scripts/lib/land-fast-tests-pins.test.mjs",
+      "missingPaths": [
+        "scripts/lib/land-fast-tests-pins.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9457",
+      "name": "From the inbox: Autofix report: closing-date fix listed twice, approval may apply change twice",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9457/from-the-inbox-autofix-report-closing-date-fix-listed-twice-approval",
+      "cmd": "node --test scripts/lib/owner-email-thread.test.mjs",
+      "missingPaths": [
+        "scripts/lib/owner-email-thread.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9454",
+      "name": "From the inbox: Sign-up running total contradicts itself: shows 129 then says 131",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9454/from-the-inbox-sign-up-running-total-contradicts-itself-shows-129-then",
+      "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "missingPaths": [
+        "scripts/lib/money-signup-notify.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9453",
+      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9453/from-the-inbox-sign-up-entry-page-records-malformed-scheme-biz-gate",
+      "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "missingPaths": [
+        "scripts/lib/money-signup-notify.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9414",
+      "name": "Fill About sections for non-listing regional, Off-Broadway and Off-West End shows",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9414/fill-about-sections-for-non-listing-regional-off-broadway-and-off-west",
+      "cmd": "node --test scripts/backfill-historical-metadata.test.mjs",
+      "missingPaths": [
+        "scripts/backfill-historical-metadata.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9393",
+      "name": "Owner emails: fix \"stale-or-wrong\" in Reddit opening-post draft",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9393/owner-emails-fix-stale-or-wrong-in-reddit-opening-post-draft",
+      "cmd": "node --test scripts/send-reddit-post-email.test.mjs",
+      "missingPaths": [
+        "scripts/send-reddit-post-email.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9392",
+      "name": "Owner emails: fix \"jargon\" in Decision emails",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9392/owner-emails-fix-jargon-in-decision-emails",
+      "cmd": "node --test scripts/send-owner-decision-emails.test.mjs",
+      "missingPaths": [
+        "scripts/send-owner-decision-emails.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9391",
+      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9391/owner-emails-fix-jargon-in-money-sign-up-notice",
+      "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "missingPaths": [
+        "scripts/lib/money-signup-notify.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9390",
+      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9390/owner-emails-fix-redundant-in-reddit-opening-post-draft",
+      "cmd": "node --test scripts/send-reddit-post-email.test.mjs",
+      "missingPaths": [
+        "scripts/send-reddit-post-email.test.mjs"
       ]
     },
     {
@@ -294,39 +348,12 @@
       ]
     },
     {
-      "id": "BRO-9378",
-      "name": "Money research: find producer-website recoupment claims and sort /biz cost ranges",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9378/money-research-find-producer-website-recoupment-claims-and-sort-biz",
-      "cmd": "node --test tests/unit/biz-range-sort.test.mjs",
-      "missingPaths": [
-        "tests/unit/biz-range-sort.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-9368",
       "name": "No mid-page ticket/promo placement for high-intent show pages",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9368/no-mid-page-ticketpromo-placement-for-high-intent-show-pages",
       "cmd": "node --test tests/unit/show-page-cta-placement.test.mjs",
       "missingPaths": [
         "tests/unit/show-page-cta-placement.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9367",
-      "name": "Search returns zero results for 3% of queries — UX dead end",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9367/search-returns-zero-results-for-3percent-of-queries-ux-dead-end",
-      "cmd": "node --test tests/unit/zero-results-recovery.test.mjs",
-      "missingPaths": [
-        "tests/unit/zero-results-recovery.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9363",
-      "name": "Cloud data setup copies review texts but never removes files deleted upstream (stale rows cause false audit failures)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9363/cloud-data-setup-copies-review-texts-but-never-removes-files-deleted",
-      "cmd": "node --test scripts/setup-local-data.test.mjs",
-      "missingPaths": [
-        "scripts/setup-local-data.test.mjs"
       ]
     },
     {
@@ -390,15 +417,6 @@
       "cmd": "test -f docs/email-audit-report.md",
       "missingPaths": [
         "docs/email-audit-report.md"
-      ]
-    },
-    {
-      "id": "BRO-9264",
-      "name": "Move the iOS app's Apple Developer account under Broadway Scorecard LLC",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9264/move-the-ios-apps-apple-developer-account-under-broadway-scorecard-llc",
-      "cmd": "test -f memory/apple-developer-account-transfer.md",
-      "missingPaths": [
-        "memory/apple-developer-account-transfer.md"
       ]
     },
     {
@@ -642,6 +660,15 @@
       "cmd": "test -f scripts/design-sync-verify-project.sh",
       "missingPaths": [
         "scripts/design-sync-verify-project.sh"
+      ]
+    },
+    {
+      "id": "BRO-9264",
+      "name": "Move the iOS app's Apple Developer account under Broadway Scorecard LLC",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9264/move-the-ios-apps-apple-developer-account-under-broadway-scorecard-llc",
+      "cmd": "node --test tests/unit/apple-developer-account-transfer.test.mjs",
+      "missingPaths": [
+        "tests/unit/apple-developer-account-transfer.test.mjs"
       ]
     },
     {
