@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261216-r39",
   "planId": "54d78e58-658f-4441-a3b5-195185d35801",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-16T07:07:30.024Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-16T07:12:50.765Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added john-proctor-is-the-villain-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
