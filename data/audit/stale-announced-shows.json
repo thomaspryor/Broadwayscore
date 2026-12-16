@@ -1,9 +1,24 @@
 {
-  "generatedAt": "2026-12-15T22:08:17.082Z",
+  "generatedAt": "2026-12-16T13:58:33.564Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 0,
-  "flagged": [],
+  "flaggedCount": 1,
+  "flagged": [
+    {
+      "id": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "venue": "Riverside Studios",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-12-10",
+      "openingDate": null,
+      "todaytixId": null,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-11T18:33:54.288Z"
+    }
+  ],
   "firstFlaggedHistory": {
     "miss-bennet-christmas-at-pemberley-off-west-end-2026": {
       "firstFlaggedAt": "2026-12-09T14:48:37.789Z",
@@ -16,17 +31,13 @@
     "room-on-the-broom-live-on-stage-west-end-2026": {
       "firstFlaggedAt": "2026-12-09T14:48:37.789Z",
       "lastSeenAt": "2026-12-14T17:48:24.266Z"
-    },
-    "tinderella-off-west-end-2026": {
-      "firstFlaggedAt": "2026-12-11T18:33:54.288Z",
-      "lastSeenAt": "2026-12-14T17:48:24.266Z"
     }
   },
   "postponedCount": 0,
   "postponed": [],
   "orphanAckCount": 0,
   "orphanAcks": [],
-  "silencedByContaminationCount": 10,
+  "silencedByContaminationCount": 11,
   "silencedByContamination": [
     {
       "id": "private-lives-2025",
@@ -85,6 +96,12 @@
     {
       "id": "death-of-a-salesman-west-end-2026",
       "title": "Death of a Salesman",
+      "reviewFiles": 1,
+      "excludedFiles": 1
+    },
+    {
+      "id": "carmilla-off-west-end-2026",
+      "title": "Carmilla",
       "reviewFiles": 1,
       "excludedFiles": 1
     }
