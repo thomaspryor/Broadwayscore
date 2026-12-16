@@ -54,12 +54,14 @@ function productionHeaderStart(lines, infoIdx, floor = 0) {
 
 const hasProductionHeaderBleed = (text) => String(text || '').split('\n').some(l => PRODUCTION_INFO_LINE.test(l.trim()));
 
-// Review text never contains another production's info page; when a block
-// runs into one (no outlet+date line in between), cut it there.
-function cutAtProductionHeader(textLines) {
+// Cut at a following production's modern info page or historical run header.
+// Historical issues can repeat the current production's header mid-review.
+function cutAtProductionHeader(textLines, showTitle) {
   const infoIdx = textLines.findIndex(l => PRODUCTION_INFO_LINE.test(l.trim()));
-  if (infoIdx === -1) return textLines;
-  return textLines.slice(0, productionHeaderStart(textLines, infoIdx));
+  const modernStart = infoIdx === -1 ? textLines.length : productionHeaderStart(textLines, infoIdx);
+  const historical = historicalSections(textLines).find(s => !showTitle || !sharesTitleWord(s.title, showTitle));
+  const end = historical ? Math.min(modernStart, historical.start) : modernStart;
+  return textLines.slice(0, end);
 }
 
 // pdftotext ends each page with a form feed glued to the next page's first line
@@ -279,7 +281,7 @@ function parsePdfReviews(text, showTitle, stats) {
           i++;
         }
 
-        let fullText = stripTrailingCaption(cutAtProductionHeader(textLines)).map(l => l.trim()).filter(l => l).join('\n');
+        let fullText = stripTrailingCaption(cutAtProductionHeader(textLines, showTitle)).map(l => l.trim()).filter(l => l).join('\n');
         // Clean PDF artifacts
         fullText = fullText.replace(/\nIndex$/m, '').replace(/\nReviews$/m, '').replace(/\n\d+$/m, '').trim();
         if (stats && !foreignCaption && fullText.length <= 50) stats.shortDropped++;
@@ -354,7 +356,7 @@ function parseRawPdfReviews(text, showTitle, venue) {
 
         // The cut and the caption strip only drop tail lines, so the kept text
         // ends at textStart + kept.length - 1 (BRO-9310 measures gaps from there).
-        const keptLines = stripTrailingCaption(cutAtProductionHeader(textLines));
+        const keptLines = stripTrailingCaption(cutAtProductionHeader(textLines, showTitle));
         let fullText = keptLines.map(l => l.trim()).filter(l => l).join('\n');
         fullText = fullText.replace(/\nIndex$/m, '').replace(/\nReviews$/m, '').replace(/\n\d+$/m, '').trim();
 
@@ -694,7 +696,7 @@ function parseDefaultPdfReviews(text, showTitle, venue) {
       .map((l, off) => ({ l, abs: m.start + 1 + off }))
       .filter(({ l, abs }) => l && abs !== m.dateIdx && abs !== criticIdx && !/^(Index|Reviews|\d+)$/.test(l));
     const body = bodyAt.map(({ l }) => l);
-    const kept = stripTrailingCaption(cutAtProductionHeader(body));
+    const kept = stripTrailingCaption(cutAtProductionHeader(body, showTitle));
     const fullText = kept.join('\n').trim();
     if (fullText.length > 200 && fullText.length < DEFAULT_MAX_CHARS && sectionOwnedBy(runs, m.start, showTitle, lines) !== false && venueOwnedBy(lines, m.start, venue, showTitle) !== false && !captionForeign(lines, m.start, showTitle, sectionOwnedBy(runs, m.start, showTitle, lines), venueOwnedBy(lines, m.start, venue, showTitle))) {
       // Kept lines are a prefix of the body: the last one's line is the review's end.
