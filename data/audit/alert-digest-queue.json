@@ -71,5 +71,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-16T14:57:07.976Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9470-asks-chat-first",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9470-asks-chat-first",
+    "description": "land.yml did not land land/bro-9470-asks-chat-first: the unit-tests-node gate went red at f9790e6623. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49826012475",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9470-asks-chat-first"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "f9790e66239fb37b5b09df6d434c00e8730658ae"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49826012475"
+      }
+    ],
+    "queuedAt": "2026-12-16T15:18:29.761Z"
   }
 ]
