@@ -447,26 +447,29 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
   git -C "$TEMP_DIR/review-texts" rev-parse HEAD > "$TEMP_DIR/review-texts/.review-texts-sha" 2>/dev/null || echo unknown > "$TEMP_DIR/review-texts/.review-texts-sha"
   rm -rf "$TEMP_DIR/review-texts/.git"
 
+  # BRO-9363: delete files absent from the clone only on a cloud/CI checkout. On
+  # any other machine data/aggregator-archive, or a shared dir data/review-texts
+  # links to, may hold unpushed local writes (see lib/link-review-texts-clone.sh).
+  MIRROR_PRUNE=0
+  if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || [ "${CI:-}" = "true" ]; then MIRROR_PRUNE=1; fi
+  # Validate the clone BEFORE touching either destination: a broken clone must
+  # not replace the archive and then fail on review-texts.
+  RT_JSON=$(find "$TEMP_DIR/review-texts" -path "$TEMP_DIR/review-texts/aggregator-archive" -prune -o -type f -name '*.json' -print | wc -l | tr -d ' ')
+  if [ "$RT_JSON" -lt 1000 ]; then
+    echo "FATAL: review-texts clone has only $RT_JSON files matching *.json (need 1000) — data/ left untouched." >&2
+    exit 1
+  fi
+
   # Copy aggregator-archive to its own directory (peeled off before the main
   # copy below so it doesn't also land under data/review-texts/)
   if [ -d "$TEMP_DIR/review-texts/aggregator-archive" ]; then
     # BRO-9363: mirror, not overlay — files deleted upstream are removed here too.
     # mirror_dir checks every step (this script runs without -e) and leaves the
     # old copy in place when the clone is empty or a copy fails.
-    # Only cloud/CI checkouts prune: on a machine without either, data/aggregator-archive
-    # may hold unpushed local scraper pages (see lib/link-review-texts-clone.sh).
-    if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || [ -n "${CI:-}" ] || [ -n "${REVIEW_TEXTS_SOURCE:-}" ]; then
-      if ! mirror_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" 1 aggregator-archive; then
-        exit 1
-      fi
+    if [ "$MIRROR_PRUNE" = 1 ]; then
+      mirror_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" 1 aggregator-archive || exit 1
     else
-      mkdir -p "$DATA_DIR/aggregator-archive"
-      if ! cp -a "$TEMP_DIR/review-texts/aggregator-archive/." "$DATA_DIR/aggregator-archive/"; then
-        echo "FATAL: cp of aggregator-archive failed — refusing to report a count from stale contents." >&2
-        exit 1
-      fi
-      AA_STALE=$(cd "$DATA_DIR/aggregator-archive" && find . -type f | while IFS= read -r f; do [ -e "$TEMP_DIR/review-texts/aggregator-archive/$f" ] || echo "$f"; done | wc -l | tr -d ' ')
-      [ "$AA_STALE" -gt 0 ] && echo "NOTE: data/aggregator-archive keeps $AA_STALE files not in the clone (local machine: not pruned; set CI=1 to mirror)."
+      overlay_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" aggregator-archive || exit 1
     fi
     AA_COUNT=$(find "$DATA_DIR/aggregator-archive/" -type f | wc -l | tr -d ' ')
     echo "Aggregator archive: $AA_COUNT files copied to data/aggregator-archive/"
@@ -484,10 +487,11 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
     echo "FATAL: data/review-texts links to a git checkout; copying into it would overwrite that clone's working tree." >&2
     echo "       Run with ~/broadway-review-texts present to keep the link, or remove the link first." >&2
     exit 1
+  elif [ -L "$DATA_DIR/review-texts" ] && [ "$MIRROR_PRUNE" = 0 ]; then
+    overlay_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" review-texts || exit 1
   elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" 1000 review-texts '*.json'; then
-    # BRO-9363: a symlinked copy (not a checkout) is mirrored too: files absent
-    # from the clone are deleted. Fewer than 1000 files = a broken clone; the old
-    # copy stays.
+    # BRO-9363: a plain copy, or a symlinked one on cloud/CI, is mirrored: files
+    # absent from the clone are deleted. A broken clone leaves the old copy.
     exit 1
   fi
   RT_COUNT=$(find "$DATA_DIR/review-texts/" -name "*.json" -type f | wc -l | tr -d ' ')

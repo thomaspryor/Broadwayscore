@@ -32,11 +32,16 @@ mirror_dir() {
       return 1
     fi
     # Prune files the source no longer has, then the directories they leave empty.
+    local failed=0
     while IFS= read -r -d '' rel; do
       rel="${rel#./}"
-      [ -e "$src/$rel" ] || [ -L "$src/$rel" ] || rm -f "$dest/$rel"
+      [ -e "$src/$rel" ] || [ -L "$src/$rel" ] || rm -f "$dest/$rel" || failed=1
     done < <(cd "$dest/" && find . \( -type f -o -type l \) -print0)
     find "$dest/" -mindepth 1 -type d -empty -delete 2>/dev/null
+    if [ "$failed" = 1 ] || [ -n "$(stale_files "$src" "$dest" | head -1)" ]; then
+      echo "FATAL: could not remove every $label file absent from the clone." >&2
+      return 1
+    fi
     return 0
   fi
   local new old
@@ -59,5 +64,31 @@ mirror_dir() {
     return 1
   fi
   rm -rf "$old"
+  return 0
+}
+
+# stale_files <src dir> <dest dir>: files under <dest> that <src> lacks, one per line.
+stale_files() {
+  local src="$1" dest="$2" f
+  [ -d "$dest" ] || return 0
+  (cd "$dest/" && find . \( -type f -o -type l \)) | while IFS= read -r f; do
+    f="${f#./}"
+    [ -e "$src/$f" ] || [ -L "$src/$f" ] || printf '%s\n' "$f"
+  done
+}
+
+# overlay_dir <src dir> <dest dir> [label]
+# Copy <src> over <dest> WITHOUT deleting anything, and say how many files <dest>
+# keeps that <src> lacks. For machines where <dest> may hold unpushed local writes
+# (not a cloud/CI checkout, BRO-9363). Returns 1 on a failed copy.
+overlay_dir() {
+  local src="$1" dest="$2" label="${3:-$(basename "$2")}" n
+  mkdir -p "$dest" || return 1
+  if ! cp -a "$src/." "$dest/"; then
+    echo "FATAL: cp of $label failed — refusing to report a count from stale contents." >&2
+    return 1
+  fi
+  n=$(stale_files "$src" "$dest" | wc -l | tr -d ' ')
+  [ "$n" -gt 0 ] && echo "NOTE: $label keeps $n files not in the clone (not a cloud/CI checkout, so nothing is deleted; CI=true mirrors)."
   return 0
 }

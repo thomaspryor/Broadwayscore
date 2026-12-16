@@ -124,7 +124,7 @@ test('the copy flow refuses to copy THROUGH a link into a git checkout', () => {
   // symlinked) data/review-texts (BRO-9363: mirror_dir writes through links)
   const src = fs.readFileSync(SETUP, 'utf8');
   const guard = src.indexOf('if review_texts_link_is_checkout "$DATA_DIR"; then');
-  const cpThroughLink = src.indexOf('elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts"');
+  const cpThroughLink = src.indexOf('overlay_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts"');
   assert.ok(guard > 0 && cpThroughLink > guard, 'guard must precede the mirror-through-symlink branch');
 });
 

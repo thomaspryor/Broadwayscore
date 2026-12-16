@@ -157,9 +157,11 @@ test('a clone that is too small to be real leaves review-texts untouched', (t) =
   const aaDir = path.join(f.data, 'aggregator-archive');
   seedStale(rtDir, aaDir);
   const before = listFiles(rtDir);
+  const beforeAa = listFiles(aaDir);
   const r = run(f);
   assert.notEqual(r.status, 0, outOf(r));
   assert.match(r.stderr, /review-texts clone has only \d+ files matching \*\.json \(need 1000\)/);
+  assert.deepEqual(listFiles(aaDir), beforeAa, 'archive not replaced by a clone that fails review-texts validation');
   assert.deepEqual(listFiles(rtDir), before);
 });
 
@@ -186,7 +188,7 @@ test('a local machine (not cloud, not CI) never prunes aggregator-archive: unpus
   const r = run(f, undefined, { CLAUDE_CODE_REMOTE: '', CI: '' });
   assert.equal(r.status, 0, outOf(r));
   assert.ok(fs.existsSync(path.join(aaDir, 'dtli', 'deleted-upstream.html')), 'local-only archive page kept');
-  assert.match(r.stdout, /keeps 1 files not in the clone/);
+  assert.match(r.stdout, /aggregator-archive keeps 1 files not in the clone/);
 });
 
 test('mirror_dir counts only files matching the pattern', (t) => {
@@ -203,4 +205,38 @@ test('mirror_dir counts only files matching the pattern', (t) => {
   assert.deepEqual(listFiles(dest), ['keep.json']);
   assert.equal(go(1).status, 0);
   assert.deepEqual(listFiles(dest), listFiles(src));
+});
+
+test('a symlinked review-texts off cloud/CI is filled, never pruned (shared dir may hold unpushed reviews)', (t) => {
+  const f = fixture(t);
+  const target = path.join(f.tmp, 'rt-target');
+  seedStale(target, path.join(f.data, 'aggregator-archive'));
+  fs.symlinkSync(target, path.join(f.data, 'review-texts'));
+  const r = run(f, undefined, { CLAUDE_CODE_REMOTE: '', CI: 'false' });
+  assert.equal(r.status, 0, outOf(r));
+  assert.ok(fs.existsSync(path.join(target, 'gone-show', 'old--critic.json')), 'local-only file kept');
+  assert.ok(fs.existsSync(path.join(target, 'show-0', 'outlet-0--critic.json')), 'clone files copied in');
+});
+
+test('CI=true mirrors (GitHub Actions)', (t) => {
+  const f = fixture(t);
+  const aaDir = path.join(f.data, 'aggregator-archive');
+  seedStale(path.join(f.data, 'review-texts'), aaDir);
+  const r = run(f, undefined, { CLAUDE_CODE_REMOTE: '', CI: 'true' });
+  assert.equal(r.status, 0, outOf(r));
+  assert.ok(!fs.existsSync(path.join(aaDir, 'dtli', 'deleted-upstream.html')));
+});
+
+test('mirror_dir fails when a stale file cannot be removed', { skip: process.getuid?.() === 0 }, (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-dir-'));
+  t.after(() => { fs.chmodSync(path.join(tmp, 'target', 'locked'), 0o755); fs.rmSync(tmp, { recursive: true, force: true }); });
+  const src = path.join(tmp, 'src');
+  write(path.join(src, 'a.json'));
+  write(path.join(tmp, 'target', 'locked', 'stale.json'));
+  fs.chmodSync(path.join(tmp, 'target', 'locked'), 0o555);
+  fs.symlinkSync(path.join(tmp, 'target'), path.join(tmp, 'dest'));
+  const lib = path.join(ROOT, 'scripts/lib/mirror-dir.sh');
+  const r = spawnSync('bash', ['-c', `. "${lib}"; mirror_dir "$1" "$2" 1 x`, '_', src, path.join(tmp, 'dest')], { encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /could not remove every x file/);
 });
