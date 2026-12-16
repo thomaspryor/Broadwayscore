@@ -46,4 +46,16 @@ test('sitemap filter keeps the missed reviews (incl. one with no "review" in the
     assert.ok(!urls.includes(u), `${u} must be dropped`);
   }
   assert.ok(!urls.some((u) => /\/tag\//.test(u)), 'tag pages dropped');
+  for (const slug of ['the-executrix-waiting-for-lefty-review-roundup', 'just-in-time-maybe-happy-ending-review-refreshers', 'just-in-time-will-close-on-broadway', 'the-heart-announces-broadway-transfer-this-spring', 'exit-interview-the-team-behind-two-strangers-carry-a-cake-across-new-york-say-farewell-to-broadway']) {
+    assert.ok(!urls.includes(BASE + slug), `${slug} must be dropped`);
+  }
+  assert.equal(c.reviewsOnly, true);
+  assert.equal(c.pageConfirmAll, true);
+});
+
+test('a headline-style slug with no "review" (Spring Awakening) becomes a page-confirm candidate on this outlet', () => {
+  const c = poller.OUTLET_STRATEGY_CONFIG.theatrely;
+  const item = { url: BASE + 'an-astonishing-new-spring-awakening-for-today', publishDate: '2026-12-14' };
+  const got = helpers.findPageConfirmCandidates(item, [SPRING], { reviewOnlyFeed: !!c.reviewsOnly, nowMs: Date.parse('2026-12-14T20:00:00Z') });
+  assert.deepEqual(got.map((g) => g.show.id), [SPRING.id]);
 });
