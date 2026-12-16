@@ -38,7 +38,7 @@ async function main(argv = process.argv.slice(2)) {
   const issue = data && data.issue;
   if (!issue) { console.error(`[mark-ask-in-chat] ${opts.id} not found`); return 1; }
   const d = findOwnerDecisions([issue])[0];
-  if (!d) { console.error(`[mark-ask-in-chat] ${opts.id} has no open owner ask (no DECISION NEEDED line or awaiting-owner tag)`); return 1; }
+  if (!d) { console.error(`[mark-ask-in-chat] ${opts.id} has no open owner ask (no decision line or awaiting-owner tag)`); return 1; }
   const rev = chatFirst.revisionOf(d.question || d.title);
   if (chatFirst.postedAt(issue.comments.nodes, rev) != null) { console.log(`[mark-ask-in-chat] ${opts.id}: already marked for this question (${rev})`); return 0; }
   if (opts.dryRun) { console.log(`[mark-ask-in-chat] would mark ${opts.id} (${rev}) with ${opts.thread}`); return 0; }
