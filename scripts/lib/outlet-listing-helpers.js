@@ -1221,7 +1221,8 @@ function feedItemCritic(outletId, item) {
   if (how === 'description-pipe') {
     // WhatsOnStage's own shape only: "<Name>| <standfirst> ||<Region>|<tags>" (no space before the first pipe).
     const d = String(item.description || '');
-    const m = /\|\|[A-Za-z -]*\|/.test(d) ? d.match(/^\s*([^|\s][^|]{1,58}[^|\s])\|/) : null;
+    // BRO-9430: the region list can name several places ("||London,Tour|"); a touring review read as no byline.
+    const m = /\|\|[A-Za-z ,-]*\|/.test(d) ? d.match(/^\s*([^|\s][^|]{1,58}[^|\s])\|/) : null;
     raw = m ? m[1] : null;
   } else if (how === 'dc-creator') {
     raw = item.author || null;

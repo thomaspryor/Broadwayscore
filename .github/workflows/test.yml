@@ -2474,6 +2474,7 @@ on:
       - 'scripts/llm-scoring/comparative-rescore.ts'
       - 'scripts/llm-scoring/config.ts'
       - 'scripts/outlet-listing-poller.js'
+      - 'scripts/audit-feed-urlfilter-recall.js'  # BRO-9430: colocated scripts/audit-feed-urlfilter-recall.test.mjs
       - 'scripts/window-shows-needing-collection.js'
       - 'scripts/probe-outlet-feeds.js'
       # visual-qa push-gate helper — colocated test runs in the scripts/lib step
