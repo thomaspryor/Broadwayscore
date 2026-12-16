@@ -75,7 +75,7 @@ function analyze(rows, opts = {}) {
   const nullSlug = new Map();
   const crawlerNull = new Map();
   let total = 0; let noise = 0; let kept = 0;
-  const otherRefHour = new Map(); // route|hour -> non-crawler 404s from any other referer (real traffic)
+  const otherRefHour = new Map(); // route|hour -> distinct paths 404ing for non-crawlers from any other referer (real traffic)
   const rootRefHour = new Map(); // route|hour -> Set of paths asked with the home page as referer, no crawler UA
   for (const r of rows || []) {
     if (!r || Number(r.statusCode) !== 404) continue;
@@ -91,7 +91,7 @@ function analyze(rows, opts = {}) {
     e.hits += 1; e.paths.add(path); byRoute.set(route, e);
     e.pathHits.set(path, (e.pathHits.get(path) || 0) + 1);
     const hk = `${route}|${String(r.timestamp || '').slice(0, 13) || 'no-time'}`;
-    if (!isCrawlerUa(r.clientUserAgent) && !isSiteRootReferer(r.requestReferer)) otherRefHour.set(hk, (otherRefHour.get(hk) || 0) + 1); // someone else is hitting it too: real traffic
+    if (!isCrawlerUa(r.clientUserAgent) && !isSiteRootReferer(r.requestReferer)) (otherRefHour.get(hk) || otherRefHour.set(hk, new Set()).get(hk)).add(path); // someone else is hitting it too: real traffic
     if (isSiteRootReferer(r.requestReferer) && !isCrawlerUa(r.clientUserAgent)) {
       const set = rootRefHour.get(hk) || new Set(); set.add(path); rootRefHour.set(hk, set);
       (e.scanPaths.get(path) || e.scanPaths.set(path, []).get(path)).push(hk); // one entry per hit
@@ -108,7 +108,7 @@ function analyze(rows, opts = {}) {
   }
   const routes = [...byRoute.values()]
     .map((e) => {
-      const isBurstHour = (hk) => rootRefHour.get(hk).size >= SCANNER_BURST_MIN && (otherRefHour.get(hk) || 0) <= rootRefHour.get(hk).size * SCANNER_OTHER_MAX;
+      const isBurstHour = (hk) => rootRefHour.get(hk).size >= SCANNER_BURST_MIN && (otherRefHour.has(hk) ? otherRefHour.get(hk).size : 0) <= rootRefHour.get(hk).size * SCANNER_OTHER_MAX;
       // A path is scanner traffic only when EVERY hit on it was a home-page-referer hit in a burst hour.
       const scanner = new Set([...e.scanPaths].filter(([p, hks]) => hks.length === e.pathHits.get(p) && hks.every(isBurstHour)).map(([p]) => p));
       const real = [...e.paths].filter((p) => !scanner.has(p));

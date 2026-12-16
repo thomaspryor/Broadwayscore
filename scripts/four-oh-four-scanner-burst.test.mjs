@@ -57,3 +57,12 @@ test('exactly 25% other-referer traffic still counts as a scanner hour', () => {
   for (let i = 0; i < 10; i++) rows.push(row(500 + i, 'https://www.google.com/'));
   assert.equal(analyze(rows).routes.find((x) => x.scannerDistinct).scannerDistinct, 40);
 });
+
+test('repeat hits on one unrelated 404 do not defeat suppression, and the summary shows the scanner count', () => {
+  const rows = Array.from({ length: 40 }, (_, i) => row(i, 'https://broadwayscorecard.com/'));
+  for (let i = 0; i < 30; i++) rows.push({ ...row(700, 'https://www.google.com/'), requestId: `rep${i}` });
+  const { analyze: an, renderSummary } = createRequire(import.meta.url)('./lib/four-oh-four-watch.js');
+  const r = an(rows);
+  assert.equal(r.routes[0].scannerDistinct, 40);
+  assert.match(renderSummary(r), /from a scanner burst/);
+});
