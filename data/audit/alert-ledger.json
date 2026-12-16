@@ -60907,7 +60907,7 @@
       "linearIdentifier": null
     },
     "scheduled-email-missing:opening-digest:2026-12-14": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening digest did not arrive on 2026-12-14",
       "firstSeen": "2026-12-15T11:46:51.010Z",
@@ -60917,7 +60917,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9381"
+      "linearIdentifier": "BRO-9381",
+      "resolvedAt": "2026-12-16T07:15:20.033Z",
+      "resolveReason": "BRO-6157: opening-digest delivered again on 2026-12-15"
     },
     "tour-candidate:page:potted-potter:2026-12-15": {
       "status": "open",
