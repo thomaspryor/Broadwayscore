@@ -44,6 +44,7 @@ async function fetchPosts() {
       const p = d.posts || {};
       out.push(...(p.edges || []).map(e => e.node));
       if (!p.pageInfo || !p.pageInfo.hasNextPage) break;
+      if (page === 4) console.error(`WARNING: channel ${ch.service} has more than 500 posts in the window; counts are truncated`);
       after = p.pageInfo.endCursor;
     }
   }
@@ -72,6 +73,7 @@ async function fetchTraffic() {
     const b = by[n] || {}, t = tr[n] || {};
     console.log(`${n}: posts=${b.posts || 0} withMetrics=${b.withMetrics || 0} views=${b.views || 0} median=${b.medianViews || 0} clicks=${b.clicks || 0} | sessions=${t.sessions || 0} ratings=${t.signups || 0} -> ${v[n].label}`);
   }
-  const unlinked = ph.filter(r => !tr[r.source]);
+  const linkedKeys = new Set(posts.map(p => L.extractUtm(p.text)).filter(Boolean).map(u => `${u.source}|${u.campaign}`));
+  const unlinked = ph.filter(r => !linkedKeys.has(`${r.source}|${r.campaign}`));
   if (unlinked.length) console.log('PostHog social sources with no matching post:', unlinked.map(r => `${r.source}/${r.campaign}:${r.sessions}`).join(', '));
 })().catch(e => { console.error(e.message); process.exit(1); });

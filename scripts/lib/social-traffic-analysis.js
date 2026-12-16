@@ -23,7 +23,7 @@ function parseBufferMetrics(post) {
     by[k] = (by[k] || 0) + num(m.value);
   }
   const pick = (names) => Math.max(0, ...names.map((n) => by[n] || 0));
-  return { views: pick(VIEW_NAMES), clicks: pick(CLICK_NAMES), likes: by.likes || by.reactions || 0, hasMetrics: list.length > 0 };
+  return { views: pick(VIEW_NAMES), clicks: pick(CLICK_NAMES), likes: by.likes || by.reactions || 0, hasMetrics: list.some((m) => m && VIEW_NAMES.includes(String(m.name).toLowerCase().replace(/[\s-]+/g, '_'))) };
 }
 
 /** First site URL with a utm_source in a post's text -> {host, path, source, campaign} or null. */
@@ -51,7 +51,7 @@ function aggregateByNetwork(posts) {
   const out = {};
   for (const p of posts || []) {
     if (p.status && p.status !== 'sent') continue;
-    const net = String(p.channelService || (p.channel && p.channel.service) || 'unknown').toLowerCase();
+    const net = String(p.channelService || (p.channel && p.channel.service) || (extractUtm(p.text) || {}).source || 'unknown').toLowerCase();
     const m = parseBufferMetrics(p);
     const a = out[net] || (out[net] = { posts: 0, withMetrics: 0, views: 0, clicks: 0, realViewPosts: 0, _views: [] });
     a.posts++;

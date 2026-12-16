@@ -68,3 +68,9 @@ test('verdicts say which networks drive real views and site traffic', () => {
   assert.match(v.x.label, /views unknown/);
   assert.equal(v.facebook.label, 'views but no tracked site traffic');
 });
+
+test('a post with only likes/clicks metrics counts as views unknown, not zero views', () => {
+  assert.equal(L.parseBufferMetrics({ metrics: [{ name: 'likes', value: 3 }] }).hasMetrics, false);
+  const a = L.aggregateByNetwork([{ status: 'sent', text: url('threads', 'autopost'), metrics: [{ name: 'likes', value: 3 }] }]);
+  assert.equal(a.threads.withMetrics, 0);
+});
