@@ -100,16 +100,16 @@ function criticTier(score, market) {
 function audienceGrade(score) {
   if (score == null) return { grade: '—', label: 'No Data', color: '#6b7280', textColor: '#ffffff' };
   if (score >= 90) return { grade: 'A+', label: 'Loving It', color: '#22c55e', textColor: '#ffffff' };
-  if (score >= 88) return { grade: 'A',  label: 'Loving It', color: '#16a34a', textColor: '#ffffff' };
+  if (score >= 88) return { grade: 'A',  label: 'Loving It', color: '#22c55e', textColor: '#ffffff' };
   if (score >= 83) return { grade: 'A-', label: 'Liking It', color: '#14b8a6', textColor: '#ffffff' };
-  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#0ea5e9', textColor: '#ffffff' };
-  if (score >= 73) return { grade: 'B',  label: 'Shrugging', color: '#f59e0b', textColor: '#1a1a1a' };
-  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#f97316', textColor: '#1a1a1a' };
+  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#14b8a6', textColor: '#ffffff' };
+  if (score >= 73) return { grade: 'B',  label: 'Shrugging', color: '#d97706', textColor: '#1a1a1a' };
+  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#d97706', textColor: '#1a1a1a' };
   if (score >= 63) return { grade: 'C+', label: 'Disliking It', color: '#ef4444', textColor: '#ffffff' };
-  if (score >= 58) return { grade: 'C',  label: 'Disliking It', color: '#dc2626', textColor: '#ffffff' };
-  if (score >= 53) return { grade: 'C-', label: 'Disliking It', color: '#b91c1c', textColor: '#ffffff' };
-  if (score >= 48) return { grade: 'D',  label: 'Loathing It', color: '#991b1b', textColor: '#ffffff' };
-  return { grade: 'F', label: 'Loathing It', color: '#6b7280', textColor: '#ffffff' };
+  if (score >= 58) return { grade: 'C',  label: 'Disliking It', color: '#ef4444', textColor: '#ffffff' };
+  if (score >= 53) return { grade: 'C-', label: 'Disliking It', color: '#ef4444', textColor: '#ffffff' };
+  if (score >= 48) return { grade: 'D',  label: 'Loathing It', color: '#ef4444', textColor: '#ffffff' };
+  return { grade: 'F', label: 'Loathing It', color: '#ef4444', textColor: '#ffffff' };
 }
 
 // ---------------------------------------------------------------------------

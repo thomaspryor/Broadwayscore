@@ -5,15 +5,15 @@
 // 10-review display minimum, so a grade built on a small sample never ships in a video without the site's small-sample note.
 const MIN_AUDIENCE_REVIEWS = require('../../src/config/audience-grade.json').fullConfidenceReviews;
 const BANDS = [
-  [90, 'A+', '#22c55e', '#ffffff'], [88, 'A', '#16a34a', '#ffffff'], [83, 'A-', '#14b8a6', '#ffffff'],
-  [78, 'B+', '#0ea5e9', '#ffffff'], [73, 'B', '#f59e0b', '#1a1a1a'], [68, 'B-', '#f97316', '#1a1a1a'],
-  [63, 'C+', '#ef4444', '#ffffff'], [58, 'C', '#dc2626', '#ffffff'], [53, 'C-', '#b91c1c', '#ffffff'],
-  [48, 'D', '#991b1b', '#ffffff'],
+  [90, 'A+', '#22c55e', '#ffffff'], [88, 'A', '#22c55e', '#ffffff'], [83, 'A-', '#14b8a6', '#ffffff'],
+  [78, 'B+', '#14b8a6', '#ffffff'], [73, 'B', '#d97706', '#1a1a1a'], [68, 'B-', '#d97706', '#1a1a1a'],
+  [63, 'C+', '#ef4444', '#ffffff'], [58, 'C', '#ef4444', '#ffffff'], [53, 'C-', '#ef4444', '#ffffff'],
+  [48, 'D', '#ef4444', '#ffffff'],
 ];
 function getAudienceGrade(score) {
   if (score == null) return null;
   for (const [min, grade, color, textColor] of BANDS) if (score >= min) return { grade, color, textColor };
-  return { grade: 'F', color: '#6b7280', textColor: '#ffffff' };
+  return { grade: 'F', color: '#ef4444', textColor: '#ffffff' };
 }
 // slim data au.sources.<src>.c is the per-source review count
 function totalAudienceReviews(au) {

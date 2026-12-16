@@ -30,16 +30,16 @@ interface ShowBuzzData {
 
 function getGradeFromScore(score: number): { grade: string; color: string } {
   if (score >= 90) return { grade: 'A+', color: '#22c55e' };
-  if (score >= 88) return { grade: 'A', color: '#16a34a' };
+  if (score >= 88) return { grade: 'A', color: '#22c55e' };
   if (score >= 83) return { grade: 'A-', color: '#14b8a6' };
-  if (score >= 78) return { grade: 'B+', color: '#0ea5e9' };
-  if (score >= 73) return { grade: 'B', color: '#f59e0b' };
-  if (score >= 68) return { grade: 'B-', color: '#f97316' };
+  if (score >= 78) return { grade: 'B+', color: '#14b8a6' };
+  if (score >= 73) return { grade: 'B', color: '#d97706' };
+  if (score >= 68) return { grade: 'B-', color: '#d97706' };
   if (score >= 63) return { grade: 'C+', color: '#ef4444' };
-  if (score >= 58) return { grade: 'C', color: '#dc2626' };
-  if (score >= 53) return { grade: 'C-', color: '#b91c1c' };
-  if (score >= 48) return { grade: 'D', color: '#991b1b' };
-  return { grade: 'F', color: '#6b7280' };
+  if (score >= 58) return { grade: 'C', color: '#ef4444' };
+  if (score >= 53) return { grade: 'C-', color: '#ef4444' };
+  if (score >= 48) return { grade: 'D', color: '#ef4444' };
+  return { grade: 'F', color: '#ef4444' };
 }
 
 function SortIcon({ direction, active }: { direction: SortDirection | null; active: boolean }) {

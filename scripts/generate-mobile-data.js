@@ -61,16 +61,16 @@ const LOW_CONF_SCORE_SOURCES = new Set([
 function getAudienceGrade(score) {
   if (score == null) return null;
   if (score >= 90) return { g: 'A+', l: 'Loving It', c: '#22c55e' };
-  if (score >= 88) return { g: 'A', l: 'Loving It', c: '#16a34a' };
+  if (score >= 88) return { g: 'A', l: 'Loving It', c: '#22c55e' };
   if (score >= 83) return { g: 'A-', l: 'Liking It', c: '#14b8a6' };
-  if (score >= 78) return { g: 'B+', l: 'Liking It', c: '#0ea5e9' };
-  if (score >= 73) return { g: 'B', l: 'Shrugging', c: '#f59e0b' };
-  if (score >= 68) return { g: 'B-', l: 'Shrugging', c: '#f97316' };
+  if (score >= 78) return { g: 'B+', l: 'Liking It', c: '#14b8a6' };
+  if (score >= 73) return { g: 'B', l: 'Shrugging', c: '#d97706' };
+  if (score >= 68) return { g: 'B-', l: 'Shrugging', c: '#d97706' };
   if (score >= 63) return { g: 'C+', l: 'Disliking It', c: '#ef4444' };
-  if (score >= 58) return { g: 'C', l: 'Disliking It', c: '#dc2626' };
-  if (score >= 53) return { g: 'C-', l: 'Disliking It', c: '#b91c1c' };
-  if (score >= 48) return { g: 'D', l: 'Loathing It', c: '#991b1b' };
-  return { g: 'F', l: 'Loathing It', c: '#6b7280' };
+  if (score >= 58) return { g: 'C', l: 'Disliking It', c: '#ef4444' };
+  if (score >= 53) return { g: 'C-', l: 'Disliking It', c: '#ef4444' };
+  if (score >= 48) return { g: 'D', l: 'Loathing It', c: '#ef4444' };
+  return { g: 'F', l: 'Loathing It', c: '#ef4444' };
 }
 
 const MIN_AUDIENCE_REVIEWS = require('../src/config/audience-grade.json').minReviews; // shared with src/lib/audience-grade-utils.ts
