@@ -148,7 +148,7 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && RT_SRC="$(attached_review_texts)"; 
     copy*)
       # A copy killed by the timeout below leaves its half-built tree (hundreds of MB)
       # under a PID-named path that no later run would remove.
-      rm -rf data/.review-texts.new.* data/.review-texts.old.* 2>/dev/null || true
+      rm -rf data/.review-texts.new.* data/.review-texts.old.* data/.aggregator-archive.new.* data/.aggregator-archive.old.* 2>/dev/null || true
       # setup-local-data.sh cannot copy from a partial (blobless) clone and falls
       # through to a network clone, so say which path will actually run (BRO-7130).
       # shellcheck source=lib/is-partial-clone.sh

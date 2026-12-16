@@ -188,6 +188,8 @@ on:
       - 'scripts/*.test.mjs'
       # BRO-7314: forecast backtest + its lib (research-only; test is covered by the glob above)
       - 'scripts/predict-critic-score.js'
+      # BRO-9363: scripts/setup-local-data.test.mjs (globbed) exercises this script end to end
+      - 'scripts/setup-local-data.sh'
       # BRO-8547: scripts/check-cron-fire-rate.test.mjs requires it (judgeBasis band floor).
       - 'scripts/check-cron-fire-rate.js'
       - 'scripts/lib/critic-score-forecast.js'

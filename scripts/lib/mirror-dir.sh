@@ -17,12 +17,12 @@
 mirror_dir() {
   local src="$1" dest="$2" min="$3" label="${4:-$(basename "$2")}" n rel
   if [ ! -d "$src" ]; then
-    echo "FATAL: $label source $src is missing — $dest left untouched." >&2
+    echo "FATAL: $label clone dir $src is missing — $dest left untouched." >&2
     return 1
   fi
   n=$(find "$src" -type f | wc -l | tr -d ' ')
   if [ "$n" -lt "$min" ]; then
-    echo "FATAL: $label source has only $n files (need $min) — $dest left untouched." >&2
+    echo "FATAL: $label clone has only $n files (need $min) — $dest left untouched." >&2
     return 1
   fi
   if [ -L "$dest" ]; then

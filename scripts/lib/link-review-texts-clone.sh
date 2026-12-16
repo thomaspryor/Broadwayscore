@@ -88,6 +88,11 @@ link_review_texts_clone() {
 }
 
 # The copy flow peeled aggregator-archive out of the clone into data/; keep doing that.
+# Overlay, not mirror (unlike setup-local-data.sh's copy flow, BRO-9363): on the
+# owner's Mac data/aggregator-archive is a long-lived directory that local scrapers
+# write unpushed archive pages into, so deleting files absent from the clone could
+# destroy the only copy. The copy flow runs only where no ~/broadway-review-texts
+# clone exists (cloud/CI), so it mirrors.
 _link_review_texts_archive() {
   local data_dir="$1" clone="$2"
   [ -d "$clone/aggregator-archive" ] || return 0

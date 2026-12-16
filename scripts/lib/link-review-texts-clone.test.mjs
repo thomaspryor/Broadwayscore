@@ -120,11 +120,12 @@ test('the copy flow refuses to copy THROUGH a link into a git checkout', () => {
   fs.symlinkSync(clone, path.join(data, 'review-texts'));
   const ok = spawnSync('bash', ['-c', `. "${HELPER}"; review_texts_link_is_checkout "$1"`, 'x', data]);
   assert.equal(ok.status, 0);
-  // and setup-local-data.sh calls that guard before its cp-into-symlink branch
+  // and setup-local-data.sh calls that guard before it mirrors into a (possibly
+  // symlinked) data/review-texts (BRO-9363: mirror_dir writes through links)
   const src = fs.readFileSync(SETUP, 'utf8');
   const guard = src.indexOf('if review_texts_link_is_checkout "$DATA_DIR"; then');
-  const cpThroughLink = src.indexOf('elif [ -L "$DATA_DIR/review-texts" ]; then');
-  assert.ok(guard > 0 && cpThroughLink > guard, 'guard must precede the cp-through-symlink branch');
+  const cpThroughLink = src.indexOf('elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts"');
+  assert.ok(guard > 0 && cpThroughLink > guard, 'guard must precede the mirror-through-symlink branch');
 });
 
 test('the writer warns once when it writes into a stamped copy, never into a checkout', () => {
