@@ -320,8 +320,10 @@ test('loadFreshBreakerFromOrigin: parses origin copy, and any failure returns nu
   const { loadFreshBreakerFromOrigin, isOutletTripped } = require('./outlet-circuit-breaker.js');
   const good = JSON.stringify({ outlets: { nytimes: { state: 'open' } } });
   const calls = [];
-  const fresh = loadFreshBreakerFromOrigin({ exec: (cmd, args) => { calls.push(args[0]); return good; } });
-  assert.deepEqual(calls, ['fetch', 'show']);
+  const fresh = loadFreshBreakerFromOrigin({ exec: (cmd, args) => { calls.push(args.join(' ')); return good; } });
+  assert.deepEqual(calls, ['fetch -q origin main', 'show origin/main:data/audit/t1-outlet-breaker.json']);
+  // fetch failing still reads the local origin/main ref
+  assert.equal(loadFreshBreakerFromOrigin({ exec: (c, a) => { if (a[0] === 'fetch') throw new Error('offline'); return good; } }).outlets.nytimes.state, 'open');
   assert.equal(isOutletTripped(fresh, 'nytimes'), true);
   assert.equal(loadFreshBreakerFromOrigin({ exec: () => { throw new Error('offline'); } }), null);
   assert.equal(loadFreshBreakerFromOrigin({ exec: (c, a) => (a[0] === 'fetch' ? '' : 'not json') }), null);

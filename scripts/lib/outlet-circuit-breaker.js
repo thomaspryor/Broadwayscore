@@ -395,8 +395,9 @@ function loadBreaker(breakerPath = BREAKER_PATH) {
  * origin/main are visible, so this narrows the race, it cannot close it.
  */
 function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSync, relPath = 'data/audit/t1-outlet-breaker.json' } = {}) {
+  try { exec('git', ['fetch', '-q', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 }); }
+  catch { /* offline or no credentials: a local origin/main ref, if any, is still newer than nothing */ }
   try {
-    exec('git', ['fetch', '-q', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
     return parseBreaker(String(exec('git', ['show', `origin/main:${relPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 10000 })));
   } catch { return null; }
 }
