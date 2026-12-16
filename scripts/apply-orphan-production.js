@@ -31,6 +31,7 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
 const { sanitizeVenueForWrite } = require('./lib/venue-classification');
+const { setSynopsis } = require('./lib/synopsis-source');
 
 const ARGV = process.argv.slice(2);
 const specPath = ARGV.find((a) => !a.startsWith('--'));
@@ -59,7 +60,7 @@ function entryFrom(s, takenSlugs = new Set()) {
     runtime: null,
     intermissions: null,
     images: { thumbnail: null, poster: null, hero: null },
-    synopsis: s.synopsis || null,
+    ...setSynopsis({}, s.synopsis || null, 'manual'),
     ageRecommendation: null,
     previewsStartDate: s.previewsStartDate || null,
     tags: s.isRevival ? ['revival'] : [],

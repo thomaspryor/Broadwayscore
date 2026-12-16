@@ -12,6 +12,8 @@
  */
 'use strict';
 
+const { setSynopsis } = require('./synopsis-source');
+
 const ROH_VENUE = 'Royal Opera House';
 const ROH_ADDRESS = 'Bow Street, London WC2E 9DD';
 const ROH_BASE = 'https://www.rbo.org.uk';
@@ -125,7 +127,7 @@ function buildRohShowEntry(prod, today) {
       category: 'off-west-end',
       market: 'west-end',
       tags: status === 'closed' ? [] : ['upcoming'],
-      synopsis: prod.description || '',
+      ...setSynopsis({}, prod.description || '', 'venue-page'),
       openingDateSource: 'rbo.org.uk',
       discoverySource: 'venue-page:rbo.org.uk',
       provisional: true,
