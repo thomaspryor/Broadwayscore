@@ -60,7 +60,7 @@ function productionHeaderStart(lines, infoIdx, floor = 0) {
 const INFO_LINE_IN_TEXT = /(?:^|\s{2,})Previews \/ Opens\b/;
 // -layout puts the title and its Goto link on one line ("BE MY BABY    Goto").
 const GOTO_SUFFIX = /^(.*?)\s*\bGoto(?:\s+Index)?$/;
-const isGotoLine = (t) => { const m = t.match(GOTO_SUFFIX); return !!m && (!m[1] || isCapsTitleLine(m[1])); };
+const isGotoLine = (t) => { if (!/(?:Goto|Index)$/.test(t)) return false; const m = t.match(GOTO_SUFFIX); return !!m && (!m[1] || isCapsTitleLine(m[1])); };
 const SECTION_BOILERPLATE = /^(?:Reprints of the reviews from|Reviews from Printed Media are reproduced)\b/;
 
 const hasProductionHeaderBleed = (text) => String(text || '').split('\n').some(l => INFO_LINE_IN_TEXT.test(l.trim()));
@@ -111,6 +111,11 @@ function foreignCaptionStart(textLines, showTitle) {
     // A caps phrase broken over lines ("on CRIME" / "AND PUNISH", "'PULL THEM
     // UP" / "THEN TRY AND WALK!'") continues the line above.
     if (/[A-Z]{2,}['\u2019]?$/.test(prev)) continue;
+    // Our review must have ended: a lone caps word ("BBC", "RSC") wrapped onto its
+    // own line inside a sentence is prose, not another show's caption.
+    let pi = i - 1;
+    while (pi >= 0 && !String(textLines[pi]).trim()) pi--;
+    if (pi >= 0 && !/[.!?"\u201d\u2019')\]]$/.test(String(textLines[pi]).trim())) continue;
     const parts = [t];
     let k = i + 1;
     for (; k < textLines.length && parts.length < 3; k++) {

@@ -101,3 +101,9 @@ test('caps lines that are not a foreign caption leave the review whole', () => {
   // A caps line among the first lines is header matter, judged elsewhere.
   keep(['26.11.52', 'AMBASSADORS', 'Cecil Critic', ...ALPHA_2]);
 });
+
+test('BRO-9443 review: a caps acronym wrapped mid-sentence is not a foreign caption', () => {
+  const { cutAtProductionHeader } = createRequire(import.meta.url)('./tr-pdf-parse.js');
+  const lines = ['The staging is brisk and the cast hold the room for the whole', 'first half, and the designer has clearly worked closely with the', 'director on a set that never gets in the way of the story, as the', 'critic for the', 'BBC', '', 'He then went on to praise the lead.'];
+  assert.equal(cutAtProductionHeader(lines, 'Alpha Road').length, lines.length);
+});
