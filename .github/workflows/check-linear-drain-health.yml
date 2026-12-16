@@ -29,10 +29,15 @@ on:
 permissions:
   contents: read
 
+# One run at a time: the app-parity step reads cards then files them (BRO-9475).
+concurrency:
+  group: check-linear-drain-health
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10  # 5 -> 10 for the app-parity step (BRO-9475)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -70,6 +75,19 @@ jobs:
           # committed ledger shows no dispatch inside the staleness window;
           # an idle queue legitimately writes no rows and must not page.
           echo "$OUT" | node scripts/check-linear-drain-health.js
+
+      # BRO-9475: a website commit that changes a screen the iPhone app copies by hand
+      # (scripts/lib/app-parity.js) gets one "App parity" dispatch card, deduped by marker,
+      # so a web-only show-page change can't silently skip the app again (the Dec 15 score
+      # panels did). Advisory: it never fails this health check. APP_PARITY_WATCH=off -> dry run.
+      - name: File app-parity cards for web changes the app mirrors
+        if: always()
+        continue-on-error: true
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          APP_PARITY_WATCH: ${{ vars.APP_PARITY_WATCH }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/app-parity-watch.js --apply
 
       - name: Notify on failure
         if: failure()
