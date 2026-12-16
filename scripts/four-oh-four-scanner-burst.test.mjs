@@ -32,3 +32,28 @@ test('spread over many hours, home-page referer is not a burst', () => {
   const rows = Array.from({ length: 80 }, (_, i) => row(i, 'https://broadwayscorecard.com/', UA, String(i % 24).padStart(2, '0')));
   assert.equal(analyze(rows).alerts.filter((a) => a.kind === 'route-flood').length, 1);
 });
+
+test('a burst hour that also has other-referer traffic on the route is not suppressed', () => {
+  const rows = Array.from({ length: 80 }, (_, i) => row(i, 'https://broadwayscorecard.com/'));
+  for (let i = 0; i < 40; i++) rows.push(row(900 + i, 'https://www.google.com/'));
+  assert.equal(analyze(rows).alerts.filter((a) => a.kind === 'route-flood').length, 1);
+});
+
+test('a path also requested by a real visitor is not hidden as scanner traffic', () => {
+  const rows = Array.from({ length: 80 }, (_, i) => row(i, 'https://broadwayscorecard.com/'));
+  rows.push({ ...row(0, 'https://www.google.com/'), requestId: 'real' });
+  const r = analyze(rows);
+  assert.equal(r.routes[0].scannerDistinct, 79);
+  assert.equal(r.routes[0].distinct, 1);
+});
+
+test('a crawler-UA home-page burst is not treated as a scanner', () => {
+  const rows = Array.from({ length: 80 }, (_, i) => row(i, 'https://broadwayscorecard.com/', 'Mozilla/5.0 (compatible; AhrefsBot/7.0)'));
+  assert.equal(analyze(rows).alerts.filter((a) => a.kind === 'route-flood').length, 1);
+});
+
+test('exactly 25% other-referer traffic still counts as a scanner hour', () => {
+  const rows = Array.from({ length: 40 }, (_, i) => row(i, 'https://broadwayscorecard.com/'));
+  for (let i = 0; i < 10; i++) rows.push(row(500 + i, 'https://www.google.com/'));
+  assert.equal(analyze(rows).routes.find((x) => x.scannerDistinct).scannerDistinct, 40);
+});
