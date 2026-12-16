@@ -3726,12 +3726,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-15T22:56:15.708Z",
+      "lastSeen": "2026-12-16T00:36:08.437Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.708Z",
       "lastSurfacedAt": "2026-12-15T22:56:15.708Z",
       "notifyCount": 80,
       "cardId": null,
-      "linearIdentifier": "BRO-4515"
+      "linearIdentifier": "BRO-4515",
+      "silentRefires": 1
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4924,12 +4925,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-15T22:56:15.481Z",
+      "lastSeen": "2026-12-16T00:36:08.070Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.481Z",
       "lastSurfacedAt": "2026-12-11T09:24:54.990Z",
       "notifyCount": 52,
       "cardId": null,
-      "linearIdentifier": "BRO-5563"
+      "linearIdentifier": "BRO-5563",
+      "silentRefires": 1
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6690,12 +6692,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-15T22:56:15.131Z",
+      "lastSeen": "2026-12-16T00:36:07.984Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.131Z",
       "lastSurfacedAt": "2026-12-14T21:06:04.086Z",
       "notifyCount": 68,
       "cardId": null,
-      "linearIdentifier": "BRO-9345"
+      "linearIdentifier": "BRO-9345",
+      "silentRefires": 1
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10358,13 +10361,12 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-12-15T00:16:20.948Z",
-      "lastSeen": "2026-12-15T22:56:15.684Z",
-      "lastNotifiedAt": "2026-12-15T00:16:20.948Z",
+      "lastSeen": "2026-12-16T00:36:08.113Z",
+      "lastNotifiedAt": "2026-12-16T00:36:08.113Z",
       "lastSurfacedAt": "2026-12-13T20:40:28.394Z",
-      "notifyCount": 62,
+      "notifyCount": 63,
       "cardId": null,
-      "linearIdentifier": "BRO-5823",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-5823"
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -51502,12 +51504,13 @@
       "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
       "firstSeen": "2026-11-25T16:51:13.630Z",
       "incidentOpenedAt": "2026-12-15T22:56:15.433Z",
-      "lastSeen": "2026-12-15T22:56:15.433Z",
+      "lastSeen": "2026-12-16T00:36:08.023Z",
       "lastNotifiedAt": "2026-12-15T22:56:15.433Z",
       "lastSurfacedAt": "2026-12-15T22:56:15.433Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "opening-night-cv-wrongproduction-unhandled-a-christmas-carol-west-end-2026": {
       "status": "resolved",
