@@ -976,7 +976,7 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
             <span>A-/B+ Liking It</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Mixed audience reception">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#f59e0b' }}></div>
+            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#d97706' }}></div>
             <span>B/B- Shrugging</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Below-average reception">
@@ -984,7 +984,7 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
             <span>C+/C/C- Disliking It</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Very poor reception">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#991b1b' }}></div>
+            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#ef4444' }}></div>
             <span>D/F Loathing It</span>
           </div>
         </div>

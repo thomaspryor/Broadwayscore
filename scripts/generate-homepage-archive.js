@@ -45,16 +45,16 @@ const MIN_AUDIENCE_REVIEWS = require('../src/config/audience-grade.json').minRev
 function getAudienceGrade(score) {
   if (score == null) return null;
   if (score >= 90) return { grade: 'A+', label: 'Loving It', color: '#22c55e', textColor: '#fff', tooltip: 'Audiences love it' };
-  if (score >= 88) return { grade: 'A', label: 'Loving It', color: '#16a34a', textColor: '#fff', tooltip: 'Audiences love it' };
+  if (score >= 88) return { grade: 'A', label: 'Loving It', color: '#22c55e', textColor: '#fff', tooltip: 'Audiences love it' };
   if (score >= 83) return { grade: 'A-', label: 'Liking It', color: '#14b8a6', textColor: '#fff', tooltip: 'Strong audience reception' };
-  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#0ea5e9', textColor: '#fff', tooltip: 'Strong audience reception' };
-  if (score >= 73) return { grade: 'B', label: 'Shrugging', color: '#f59e0b', textColor: '#000', tooltip: 'Mixed audience reception' };
-  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#f97316', textColor: '#000', tooltip: 'Mixed audience reception' };
+  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#14b8a6', textColor: '#fff', tooltip: 'Strong audience reception' };
+  if (score >= 73) return { grade: 'B', label: 'Shrugging', color: '#d97706', textColor: '#000', tooltip: 'Mixed audience reception' };
+  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#d97706', textColor: '#000', tooltip: 'Mixed audience reception' };
   if (score >= 63) return { grade: 'C+', label: 'Disliking It', color: '#ef4444', textColor: '#fff', tooltip: 'Below-average reception' };
-  if (score >= 58) return { grade: 'C', label: 'Disliking It', color: '#dc2626', textColor: '#fff', tooltip: 'Below-average reception' };
-  if (score >= 53) return { grade: 'C-', label: 'Disliking It', color: '#b91c1c', textColor: '#fff', tooltip: 'Below-average reception' };
-  if (score >= 48) return { grade: 'D', label: 'Loathing It', color: '#991b1b', textColor: '#fff', tooltip: 'Very poor reception' };
-  return { grade: 'F', label: 'Loathing It', color: '#6b7280', textColor: '#fff', tooltip: 'Very poor reception' };
+  if (score >= 58) return { grade: 'C', label: 'Disliking It', color: '#ef4444', textColor: '#fff', tooltip: 'Below-average reception' };
+  if (score >= 53) return { grade: 'C-', label: 'Disliking It', color: '#ef4444', textColor: '#fff', tooltip: 'Below-average reception' };
+  if (score >= 48) return { grade: 'D', label: 'Loathing It', color: '#ef4444', textColor: '#fff', tooltip: 'Very poor reception' };
+  return { grade: 'F', label: 'Loathing It', color: '#ef4444', textColor: '#fff', tooltip: 'Very poor reception' };
 }
 
 // ===========================================

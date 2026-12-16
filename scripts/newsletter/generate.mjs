@@ -381,16 +381,16 @@ function tierLabel(score, category) {
 function getAudienceGrade(score) {
   if (score == null) return null;
   if (score >= 90) return { grade: 'A+', label: 'Loving It', color: '#22c55e', textColor: '#fff' };
-  if (score >= 88) return { grade: 'A',  label: 'Loving It', color: '#16a34a', textColor: '#fff' };
+  if (score >= 88) return { grade: 'A',  label: 'Loving It', color: '#22c55e', textColor: '#fff' };
   if (score >= 83) return { grade: 'A-', label: 'Liking It', color: '#14b8a6', textColor: '#fff' };
-  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#0ea5e9', textColor: '#fff' };
-  if (score >= 73) return { grade: 'B',  label: 'Shrugging', color: '#f59e0b', textColor: '#1a1a1a' };
-  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#f97316', textColor: '#1a1a1a' };
+  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#14b8a6', textColor: '#fff' };
+  if (score >= 73) return { grade: 'B',  label: 'Shrugging', color: '#d97706', textColor: '#1a1a1a' };
+  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#d97706', textColor: '#1a1a1a' };
   if (score >= 63) return { grade: 'C+', label: 'Disliking', color: '#ef4444', textColor: '#fff' };
-  if (score >= 58) return { grade: 'C',  label: 'Disliking', color: '#dc2626', textColor: '#fff' };
-  if (score >= 53) return { grade: 'C-', label: 'Disliking', color: '#b91c1c', textColor: '#fff' };
-  if (score >= 48) return { grade: 'D',  label: 'Loathing',  color: '#991b1b', textColor: '#fff' };
-  return { grade: 'F', label: 'Loathing', color: '#6b7280', textColor: '#fff' };
+  if (score >= 58) return { grade: 'C',  label: 'Disliking', color: '#ef4444', textColor: '#fff' };
+  if (score >= 53) return { grade: 'C-', label: 'Disliking', color: '#ef4444', textColor: '#fff' };
+  if (score >= 48) return { grade: 'D',  label: 'Loathing',  color: '#ef4444', textColor: '#fff' };
+  return { grade: 'F', label: 'Loathing', color: '#ef4444', textColor: '#fff' };
 }
 
 // Canonical AudienceChip — mirrors src/components/show-cards/ShowPills.tsx
@@ -1226,14 +1226,14 @@ function biggestMoverSection() {
   [...moverList, ...audMovers].forEach(m => { _moverShowIds.push(m.show.id); markFeatured(m.show.id); });
   function audGradeColor(g) {
     if (!g) return '#6b7280';
-    if (g === 'A+' || g === 'A') return '#16a34a';
+    if (g === 'A+' || g === 'A') return '#22c55e';
     if (g === 'A-') return '#14b8a6';
-    if (g === 'B+') return '#0ea5e9';
-    if (g === 'B') return '#f59e0b';
-    if (g === 'B-') return '#f97316';
+    if (g === 'B+') return '#14b8a6';
+    if (g === 'B') return '#d97706';
+    if (g === 'B-') return '#d97706';
     if (g === 'C+' || g === 'C' || g === 'C-') return '#ef4444';
-    if (g === 'D') return '#991b1b';
-    return '#6b7280';
+    if (g === 'D') return '#ef4444';
+    return '#ef4444'; // F
   }
   function audGradeBox(g) {
     const c = audGradeColor(g);

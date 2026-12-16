@@ -28,16 +28,16 @@ export const metadata: Metadata = {
 
 const gradeScale = [
   { grade: 'A+', color: '#22c55e' },
-  { grade: 'A', color: '#16a34a' },
+  { grade: 'A', color: '#22c55e' },
   { grade: 'A-', color: '#14b8a6' },
-  { grade: 'B+', color: '#0ea5e9' },
-  { grade: 'B', color: '#f59e0b' },
-  { grade: 'B-', color: '#f97316' },
+  { grade: 'B+', color: '#14b8a6' },
+  { grade: 'B', color: '#d97706' },
+  { grade: 'B-', color: '#d97706' },
   { grade: 'C+', color: '#ef4444' },
-  { grade: 'C', color: '#dc2626' },
-  { grade: 'C-', color: '#b91c1c' },
-  { grade: 'D', color: '#991b1b' },
-  { grade: 'F', color: '#6b7280' },
+  { grade: 'C', color: '#ef4444' },
+  { grade: 'C-', color: '#ef4444' },
+  { grade: 'D', color: '#ef4444' },
+  { grade: 'F', color: '#ef4444' },
 ];
 
 export default function WestEndAudienceBuzzPage() {
