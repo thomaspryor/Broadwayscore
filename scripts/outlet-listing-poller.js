@@ -169,7 +169,13 @@ const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.u
 const WHATSONSTAGE_REVIEW_URL_FILTER = /[/-]review(?:-(?!round-?ups?[-_/])[^/_?#]*)?_\d+(?:\/|[?#]|$)/;
 const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; // BRO-9429
-const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
+// BRO-9436: /NYC_Broadway/<Show>/<id> show pages carry the review blurb too (Spring Awakening 1421, Kilgallen 1417); pageConfirmAll checks each.
+// BRO-9436: Vulture theater reviews have freeform slugs (review-a-view-from-the-bridge-..., the-verge-needs-to-be-much-weirder-than-this) that
+// no keyword catches, and the sitemap also lists film/TV. Take every /article/ and let the slug match + page check (pageConfirmAll) pick the shows.
+const VULTURE_ARTICLE_URL_FILTER = /vulture\.com\/article\/[^/?#]+\.html/i;
+// BRO-9436: new reviews live at /newyork/news/(broadway|theater|off-broadway)-review-<show>-<MMDDYY>, linked from /newyork/theater (the reviews index only links evergreen /theater/ pages).
+const TIMEOUT_NY_REVIEW_URL_FILTER = /\/newyork\/theater\/[^/]+-review(?!s)[^/]*$|\/newyork\/news\/(?:off-)?(?:broadway|theater)-review-[^/?#]+$/;
+const CITITOUR_URL_FILTER = /cititour\.com\/NYC_(?:News|Broadway)\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 // BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
 const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
 const GUARDIAN_EXTRA_FEEDS = [
@@ -256,7 +262,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // No pageConfirmAll (same call as london-box-office): the slug must name show and venue to match, and a 100-word
   // page carries too little cast text to pass the page check.
   'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER },
-  vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: /theater-review|-reviewed\.|broadway[^/]*review/i },
+  vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: VULTURE_ARTICLE_URL_FILTER, pageConfirmAll: true },
 
   // Listing-page HTML strategies (known-good review index URLs)
   // nytg: /reviews redirects to /reviews/broadway; plain fetch gets 12 review links per page.
@@ -273,7 +279,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // timeout (NY): SSR reviews index page — 21 individual reviews confirmed via plain fetch;
   // usePlainFetch avoids BD/SB overhead; urlFilter keeps individual review slugs (*-review,
   // *-review-*) and drops the aggregate listing page itself (*-reviews plural).
-  timeout:           { strategy: 'listing-html', url: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews', urlFilter: /\/theater\/[^/]+-review(?!s)[^/]*$/, usePlainFetch: true },
+  timeout:           { strategy: 'listing-html', url: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews', urlFilter: TIMEOUT_NY_REVIEW_URL_FILTER, extraUrls: ['https://www.timeout.com/newyork/theater'], usePlainFetch: true },
   // timeout-london: SSR reviews index (~36 links). BRO-8348: plain fetch (same host as NY timeout, which plain-reads
   // in every CI run) so the hourly window tick reads it at no cost. The 3h tick lost Robin Hood (posted between the
   // 16:05 and 18:27 runs on 2026-12-01) and Fly You Fools (11-30) to the hourly sweep. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
@@ -1871,7 +1877,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470

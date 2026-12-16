@@ -44,3 +44,17 @@ test('an extraUrls override or sitemap filter that keeps the URL counts as kept;
   assert.equal(urlFilterRecall({ ts: { urlFilter: /plays/ } }, r)[0].missed.length, 1);
   assert.deepEqual(urlFilterRecall({ ts: { urlFilter: /plays/, extraUrls: [{ url: 'x', urlFilter: null }] } }, r), []);
 });
+
+// BRO-9436: the live configs keep the real reviews the first pass dropped.
+test('vulture keeps freeform /article/ slugs; timeout keeps /newyork/news/ reviews and reads /newyork/theater; cititour keeps /NYC_Broadway/ show pages', () => {
+  const C = poller.OUTLET_STRATEGY_CONFIG;
+  const V = ['review-spring-awakening-revived-theater-studio-seaview', 'review-a-view-from-the-bridge-can-still-knock-you-cold', 'the-verge-needs-to-be-much-weirder-than-this'].map((s) => `https://www.vulture.com/article/${s}.html`);
+  const T = ['waiting-for-lefty', 'the-unbelievers', 'now-you-see-me-live'].map((s) => `https://www.timeout.com/newyork/news/broadway-review-${s}-111826`);
+  const K = ['Spring-Awakening/1421', 'Waiting-for-Lefty/1408', 'Kilgallen/1417'].map((s) => `https://cititour.com/NYC_Broadway/${s}`);
+  const reviews = [['vulture', V], ['timeout', T], ['cititour', K]].flatMap(([outletId, us]) => us.map((url) => ({ outletId, url, publishDate: '2026-12-01' })));
+  const rows = urlFilterRecall({ vulture: C.vulture, timeout: C.timeout, cititour: C.cititour }, reviews, { since: '2026-10-01' });
+  assert.deepEqual(rows.map((r) => [r.outletId, r.missed.length]).sort(), [['cititour', 0], ['timeout', 0], ['vulture', 0]]);
+  assert.ok(C.timeout.extraUrls.includes('https://www.timeout.com/newyork/theater'), 'timeout must read the page that links /newyork/news/ reviews');
+  assert.ok(C.vulture.pageConfirmAll && C.cititour.pageConfirmAll, 'widened filters need the page check');
+  assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test('https://www.vulture.com/tag/theater.html'));
+});
