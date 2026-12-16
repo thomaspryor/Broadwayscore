@@ -141,11 +141,11 @@ function latestWeekBlock(lw) {
     ['Average ticket', n.price, wb && wb.price, yb && yb.price, price],
   ];
   const body = rows.map(([l, now, w1, y1, fmt]) => `<tr>${cell(l, { left: true, muted: true })}${cell(Number.isFinite(now) ? fmt(now) : 'n/a', { bold: true })}${cell(vsTxt(now, w1, fmt), { small: true })}${cell(vsTxt(now, y1, fmt), { small: true })}</tr>`).join('');
-  const full = n.full != null ? `<tr>${cell('Seats filled', { left: true, muted: true })}${cell(pctF(n.full), { bold: true })}${cell(wb && wb.full != null ? `${wb.full}%<div style="color:${T.textDim};font-size:11px">week before</div>` : 'n/a', { small: true })}${cell(yb && yb.full != null ? `${yb.full}%<div style="color:${T.textDim};font-size:11px">a year ago</div>` : 'n/a', { small: true })}</tr>` : '';
   // The week before can be Thanksgiving week, Broadway's biggest; a drop after it needs that context.
   const prevEnd = new Date(`${n.key}T12:00:00Z`); prevEnd.setUTCDate(prevEnd.getUTCDate() - 7);
   const tg = (() => { const y = prevEnd.getUTCFullYear(); const d = new Date(Date.UTC(y, 10, 1, 12)); const first = (4 - d.getUTCDay() + 7) % 7; return new Date(Date.UTC(y, 10, 1 + first + 21, 12)); })();
   const afterThanksgiving = tg <= prevEnd && prevEnd - tg < 7 * 864e5;
+  const full = n.full != null ? `<tr>${cell('Seats filled', { left: true, muted: true })}${cell(pctF(n.full), { bold: true })}${cell(wb && wb.full != null ? `${wb.full}%<div style="color:${T.textDim};font-size:11px">${afterThanksgiving ? 'Thanksgiving' : 'week before'}</div>` : 'n/a', { small: true })}${cell(yb && yb.full != null ? `${yb.full}%<div style="color:${T.textDim};font-size:11px">a year ago</div>` : 'n/a', { small: true })}</tr>` : '';
   const head = `<tr>${cell('', { left: true })}${cell('This week', { muted: true, small: true })}${cell(afterThanksgiving ? 'vs Thanksgiving<br>week' : 'vs week<br>before', { muted: true, small: true })}${cell('vs same week<br>a year ago', { muted: true, small: true })}</tr>`;
   return `<div style="color:${T.text};font-size:15px;font-weight:600;margin:4px 0 6px">Latest week: ending ${esc(dayNoYear(n.key))}</div><div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">All ${n.shows} shows combined.</div><table width="100%" cellpadding="0" cellspacing="0">${head}${body}${full}</table>`;
 }
@@ -222,7 +222,7 @@ const hasFigure = (e) => !!(e.site && (e.site.range || e.site.reported || e.site
 function noEstimateLine(rows, anyAbove = true) {
   if (!rows.length) return '';
   const more = anyAbove ? ' more' : '';
-  const names = rows.map((e) => `<a href="${esc(e.url)}" style="color:${T.text};text-decoration:none">${esc(e.title)}</a>${e.closes ? ` (closes ${esc(shortDay(e.closes).replace(/, \d{4}$/, ''))})` : ''}`).join(', ');
+  const names = rows.map((e) => `<a href="${esc(e.url)}" style="color:${T.text};text-decoration:none">${esc(e.title)}</a>${e.closes ? ` (${e.closesExtended ? 'extended to' : 'closes'} ${esc(shortDay(e.closes).replace(/, \d{4}$/, ''))})` : ''}`).join(', ');
   return `<div style="color:${T.textMuted};font-size:13px;line-height:1.6;padding:10px 0">No estimate yet for ${rows.length === 1 ? `one${more} show` : `${rows.length}${more} shows`}: ${names}.</div>`;
 }
 function estimateRow(e) {

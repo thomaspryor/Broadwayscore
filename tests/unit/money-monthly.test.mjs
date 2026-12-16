@@ -765,3 +765,16 @@ test('ship-check Dec 16: closed rows never say Closes, a twice-extended run says
   assert.doesNotMatch(html, /Closes Feb 1, 2027/);
   assert.match(html, />Bare<\/a> \(closes Jan 4\)/);
 });
+
+test('ship-check Dec 16: the week after Thanksgiving is labelled against Thanksgiving week, other weeks against the week before', () => {
+  const row = (g) => ({ hamilton: { gross: g, attendance: 10000, seatsOffered: 11000, performances: 8 } });
+  const weeks = { '2025-11-23': row(4e6), '2025-11-30': row(5e6), '2025-12-07': row(4e6), '2026-11-22': row(4e6), '2026-11-29': row(5e6), '2026-12-06': row(4e6) };
+  const shows = [show({ slug: 'hamilton', title: 'Hamilton', openingDate: '2015-08-06' })];
+  const html = (end) => renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: { start: '2026-11-01', end, label: 'November', monthKey: '2026-11', catchup: true }, grossesWeeks: weeks }));
+  const after = html('2026-12-07');
+  assert.match(after, /Latest week: ending December 6/);
+  assert.match(after, /vs Thanksgiving<br>week/);
+  const tgWeek = html('2026-11-30');
+  assert.match(tgWeek, /Latest week: ending November 29/);
+  assert.match(tgWeek, /vs week<br>before/);
+});
