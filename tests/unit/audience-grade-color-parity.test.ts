@@ -87,3 +87,17 @@ test('homepage audience legends use the canonical grade colors', () => {
   assert.ok(seen >= 20, `expected 5 legend rows in each of 4 files, saw ${seen}`);
   assert.deepEqual(bad, []);
 });
+
+test('getAudienceGradeClasses groups grades the same way as getAudienceGrade', async () => {
+  const { getAudienceGradeClasses } = await import('../../src/lib/audience-grade-utils');
+  const hue = (s: number) => getAudienceGradeClasses(s).bgClass.split('-')[1];
+  const byColor = new Map<string, Set<string>>();
+  for (const s of Object.values(SCORES)) {
+    const c = getAudienceGrade(s).color.toLowerCase();
+    if (!byColor.has(c)) byColor.set(c, new Set());
+    byColor.get(c)!.add(hue(s)!);
+  }
+  // one Tailwind hue per canonical color, and no two colors sharing a hue
+  for (const hues of byColor.values()) assert.equal(hues.size, 1);
+  assert.equal(new Set([...byColor.values()].map((h) => [...h][0])).size, byColor.size);
+});

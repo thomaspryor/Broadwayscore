@@ -92,10 +92,10 @@ export function getAudienceGradeClasses(score: number | null | undefined): {
   borderClass: string;
 } {
   const { grade } = getAudienceGrade(score);
-  if (grade.startsWith('A')) return { bgClass: 'bg-green-500/15', textClass: 'text-green-400', borderClass: 'border-green-500/25' };
-  if (grade === 'B+') return { bgClass: 'bg-sky-500/15', textClass: 'text-sky-400', borderClass: 'border-sky-500/25' };
-  if (grade === 'B') return { bgClass: 'bg-amber-500/15', textClass: 'text-amber-400', borderClass: 'border-amber-500/25' };
-  if (grade === 'B-') return { bgClass: 'bg-orange-500/15', textClass: 'text-orange-400', borderClass: 'border-orange-500/25' };
-  if (grade.startsWith('C')) return { bgClass: 'bg-red-500/15', textClass: 'text-red-400', borderClass: 'border-red-500/25' };
+  // Same feeling groups and colors as getAudienceGrade (critic badge colors).
+  if (grade === 'A+' || grade === 'A') return { bgClass: 'bg-green-500/15', textClass: 'text-green-400', borderClass: 'border-green-500/25' };
+  if (grade === 'A-' || grade === 'B+') return { bgClass: 'bg-teal-500/15', textClass: 'text-teal-400', borderClass: 'border-teal-500/25' };
+  if (grade === 'B' || grade === 'B-') return { bgClass: 'bg-amber-600/15', textClass: 'text-amber-500', borderClass: 'border-amber-600/25' };
+  if (/^(C[+-]?|D|F)$/.test(grade)) return { bgClass: 'bg-red-500/15', textClass: 'text-red-400', borderClass: 'border-red-500/25' };
   return { bgClass: 'bg-gray-500/15', textClass: 'text-gray-400', borderClass: 'border-white/10' };
 }
