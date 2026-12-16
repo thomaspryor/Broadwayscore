@@ -183,3 +183,16 @@ test('BRO-8986: internal rows stuck 5 days are filed up to the cap even when the
   assert.ok(f.calls.every((c) => c.o.startNow === false));
   assert.equal(plan.filter((r) => r.state === 'watching').length, 0);
 });
+
+test('BRO-8986: a fresh visitor row is filed before stuck internal rows use up the cap', () => {
+  const plan = planFor([
+    ...['A', 'B', 'C', 'D'].map((x) => ({ name: `Backlog forecast: queue ${x}`, message: 'FAIL: 9 left', firstSeen: ago(5) })),
+    { name: 'Test UGC Features', message: 'workflow failing', firstSeen: ago(0) },
+  ]);
+  for (const r of plan) r.fromHealth = true;
+  const f = fakeFile();
+  runCloudFile({ plan, fileCardFn: f.fn, now: NOW });
+  assert.equal(f.calls.length, DISPATCH_CAP);
+  assert.equal(f.calls[0].title, 'BSC Daily: Test UGC Features');
+  assert.equal(plan.find((r) => r.name === 'Test UGC Features').state, 'card-filed');
+});

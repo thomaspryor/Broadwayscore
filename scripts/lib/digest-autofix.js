@@ -1727,7 +1727,9 @@ function runCloudFile({
   const held = new Set(hold);
   const startMs = nowMsFn();
   let filed = 0;
-  for (const row of plan) {
+  // Visitor-facing rows take the cap first; the stuck-internal backstop below only uses what is left (stable sort).
+  const order = [...plan].sort((a, b) => Number(isVisitorFacingRow(b)) - Number(isVisitorFacingRow(a)));
+  for (const row of order) {
     if (row.state !== 'needs-card') continue;
     // BRO-8986: an internal row (queue/backlog/autofix health, not owner-held) is the Mac pass's to file, but
     // when the Mac pass is down it sat 5-22 days with no card (the uncarded-rows tripwire listed itself for
