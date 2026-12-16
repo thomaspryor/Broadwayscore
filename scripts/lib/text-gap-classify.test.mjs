@@ -284,3 +284,35 @@ test('recency: opened within 730 days is recent, older is historic, undated coun
   assert.deepEqual(undated, { recency: 'recent', dateKnown: false });
   assert.equal(classify(base({ contentTier: 'complete' }), null, { show: { openingDate: '2019-01-01' } }).recency, 'historic');
 });
+
+// BRO-9446 R7: short reviews that end with the outlet's closing line are whole (audit 2026-12-16).
+test('short review ending with run dates / running time / stars / ticket line is probably complete, not SHORT_UNVERIFIED', () => {
+  const { shortCompleteMarker } = require('./text-gap-classify.js');
+  const short = (ending) => base({ contentTierReason: 'Short text (230 words)', fullText: `${BODY.split(' ').slice(0, 200).join(' ')}. ${ending}` });
+  const cases = [
+    ['To April 11, mynightwithreg.co.uk', 'run_dates'],
+    ['Until Aug 3, Duke Of York’s Theatre. www.passionplaylondon.com', 'run_dates'],
+    ['Meteor Shower ***1/2 Nov. 29—Jan. 21, 2018.', 'run_dates'],
+    ['Run time: 2 hrs and 30 minutes, with one 15-minute intermission.', 'running_time'],
+    ['The show receives a total of three out of five stars.', 'stars'],
+    ['A– (Tickets: Telecharge.com or 800-432-7250)', 'tickets'],
+  ];
+  for (const [ending, marker] of cases) {
+    assert.equal(shortCompleteMarker(short(ending)), marker, ending);
+    expectClass(classify(short(ending)), 'FALSE_TRUNCATION_SUSPECT', `short_end_marker:${marker}`);
+  }
+});
+
+test('short-complete marker needs a short-text tier, 150+ words and the marker in the last lines', () => {
+  const { shortCompleteMarker } = require('./text-gap-classify.js');
+  const words = (n) => BODY.split(' ').concat(BODY.split(' ')).slice(0, n).join(' ');
+  // no marker: stays SHORT_UNVERIFIED
+  expectClass(classify(base({ contentTierReason: 'Short text (200 words)', fullText: `${words(200)}.` })), 'SHORT_UNVERIFIED');
+  // under 150 words: an excerpt that happens to carry run dates
+  assert.equal(shortCompleteMarker(base({ contentTierReason: 'Short text (90 words)', fullText: `${words(90)}. Until May 9.` })), null);
+  // marker early, then 300+ more characters of text: not an ending
+  assert.equal(shortCompleteMarker(base({ contentTierReason: 'Short text (220 words)', fullText: `Running time: 2 hours. ${words(220)}` })), null);
+  // not a short-text tier: the existing truncation logic decides
+  assert.equal(shortCompleteMarker(base({ fullText: `${words(220)}. Until May 9.` })), null);
+  assert.equal(shortCompleteMarker(base({ contentTier: 'excerpt', contentTierReason: 'Short text (220 words)', fullText: `${words(220)}. Until May 9.` })), null);
+});

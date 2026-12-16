@@ -103,6 +103,33 @@ function isFalseTruncationSuspect(review) {
   return (trailerRemoved || curlyEnd) && endsLikeASentence(stripped);
 }
 
+// BRO-9446 R7 audit (2026-12-16): 6 of 6 sampled SHORT_UNVERIFIED rows were whole short reviews (EW
+// capsules, Time Out, The Stage, FT, blogs) that end with the outlet's closing line: run dates, running time,
+// a star rating or a ticket line. Text that short, ending that way, is a finished review, not a cut one.
+const SHORT_COMPLETE_MIN_WORDS = 150;
+const SHORT_COMPLETE_TAIL_CHARS = 400;
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const SHORT_COMPLETE_END_MARKERS = Object.freeze([
+  ['run_dates', new RegExp(`\\b(?:until|to|through|thru|runs?|booking until|playing until|closes?)\\s+(?:\\w+day,?\\s+)?${MONTH}\\s+\\d{1,2}\\b`, 'i')],
+  ['run_dates', new RegExp(`\\b${MONTH}\\s+\\d{1,2}\\s*(?:[-–—]|to|through)\\s*(?:${MONTH}\\s+)?\\d{1,2}\\b`, 'i')],
+  ['running_time', /\brun(?:ning)?\s*time\b/i],
+  ['stars', /\b(?:one|two|three|four|five|[1-5](?:\.5)?)(?:\s+and\s+a\s+half)?\s+(?:out\s+of\s+(?:five|5)\s+)?stars?\b|★|⭐|\*{2,}(?:1\/2)?/i],
+  ['tickets', /\btickets?\b[^.]{0,80}(?:\.com|\.org|\.co\.uk|box office|click here|\d{3}[-.]\d{3}[-.]\d{4})/i],
+]);
+
+/**
+ * A "Short text" truncated review whose last lines carry the outlet's end-of-review line. Pure.
+ * @returns {string|null} the marker name, or null
+ */
+function shortCompleteMarker(review) {
+  if (!review || review.contentTier !== 'truncated' || !/^Short text/i.test(review.contentTierReason || '')) return null;
+  const text = String(review.fullText || '').replace(/\s+/g, ' ').trim();
+  if (text.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
+  const tail = text.slice(-SHORT_COMPLETE_TAIL_CHARS);
+  for (const [name, re] of SHORT_COMPLETE_END_MARKERS) if (re.test(tail)) return name;
+  return null;
+}
+
 /** A stored HTTP status that says the url's article is gone. */
 function isDeadHttpStatus(status) {
   return status === 404 || status === 410;
@@ -278,6 +305,9 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   if (tier === 'invalid') return done('GARBAGE_PAGE', 'invalid_tier', reason);
   if (tier === 'truncated' || tier === 'excerpt' || tier === 'stub') {
     if (tier === 'truncated' && /^Short text/i.test(review.contentTierReason || '')) {
+      // BRO-9446 R7: a short review that ends with its outlet's closing line is whole: parked as probably complete.
+      const marker = shortCompleteMarker(review);
+      if (marker) return done('FALSE_TRUNCATION_SUSPECT', `short_end_marker:${marker}`, reason);
       return done('SHORT_UNVERIFIED', null, reason);
     }
     if (reason === 'paywall' || reason === 'bot_blocked') return done('PAYWALL_TRUNCATED', reason, reason);
@@ -292,6 +322,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
 }
 
 module.exports = {
+  shortCompleteMarker,
   classifyTextGap,
   canonicalExclusion,
   canonicalTextGapExclusion,
