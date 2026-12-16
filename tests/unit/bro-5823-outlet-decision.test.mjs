@@ -7,6 +7,16 @@ const require = createRequire(import.meta.url);
 const registry = require('../../data/outlet-registry.json');
 const { normalizeOutlet, getOutletDisplayName } = require('../../scripts/lib/review-normalization.js');
 
+for (const [alias, canonical] of [
+  ['metrolondon', 'metro-uk'],
+  ['jewishchronicle', 'the-jewish-chronicle'],
+  ['sunday-time', 'sunday-times'],
+]) {
+  test(`historic outlet label ${alias} resolves to ${canonical}`, () => {
+    assert.equal(normalizeOutlet(alias), canonical);
+  });
+}
+
 for (const [id, name, domain] of [
   ['guide4moms', 'Guide For Geek Moms', 'guide4moms.com'],
   ['themommyavenger', 'The Mommy Avenger', 'themommyavenger.com'],
