@@ -63,7 +63,7 @@ const GOTO_SUFFIX = /^(.*?)\s*\bGoto(?:\s+Index)?$/;
 const isGotoLine = (t) => { if (!/(?:Goto|Index)$/.test(t)) return false; const m = t.match(GOTO_SUFFIX); return !!m && (!m[1] || isCapsTitleLine(m[1])); };
 const SECTION_BOILERPLATE = /^(?:Reprints of the reviews from|Reviews from Printed Media are reproduced)\b/;
 
-const hasProductionHeaderBleed = (text) => String(text || '').split('\n').some(l => INFO_LINE_IN_TEXT.test(l.trim()));
+const hasProductionHeaderBleed = (text) => String(text || '').split('\n').some(l => { const t = l.trim(); return INFO_LINE_IN_TEXT.test(t) || isGotoLine(t) || SECTION_BOILERPLATE.test(t); });
 
 // First line of a section-opener block whose Goto/boilerplate line is at `idx`:
 // the caps title line(s) and Goto line directly above it.
@@ -85,12 +85,13 @@ const MASTHEAD_HALF = /^(INTERNATIONAL|SUNDAY|DAILY|EVENING|THE)$/;
 const VENUE_LIKE = /,|\b(?:THEATRE|THEATER|PLAYHOUSE|STUDIOS?|HALL|OPERA HOUSE|LYTTELTON|OLIVIER|DORFMAN|WAREHOUSE)\b/;
 // Mastheads we do not list ("SUNDAY EXPRESS", OCR-glued "DAILYTELEGRAPH")
 // and web-page section words ("REVIEW" above the real review) are not captions.
-const MASTHEAD_WORD = /(?:EXPRESS|TIMES|TELEGRAPH|MAIL|POST|HERALD|OBSERVER|GUARDIAN|INDEPENDENT|STANDARD|CHRONICLE|GAZETTE|NEWS|MIRROR|SPECTATOR|TRIBUNE|STAGE)\b/;
+const MASTHEAD_WORD = /\b(?:EXPRESS|TIMES|TELEGRAPH|MAIL|POST|HERALD|OBSERVER|GUARDIAN|INDEPENDENT|STANDARD|CHRONICLE|GAZETTE|NEWS|MIRROR|SPECTATOR|TRIBUNE|STAGE)\b/;
 const NOT_A_CAPTION = /^(?:REVIEWS?|CAST|CREDITS|CAST & CREATIVE)$/;
 // Old issues interleave a venue and the running header ("WYNDHAM'S" /
 // "TheatreRecord21 May - 3 June 2011", "PALACE" / "8 October 2013" read as
 // "B October 2013"): a dated line or running header just below marks a venue.
-const NEAR_DATE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*(?:19|20)\d\d\b|Theatre\s*Record/i;
+// A dated header line is short and starts with the date or running header; a month and year inside prose is not one.
+const NEAR_DATE = /^(?:[\dB]{1,2}\s*)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*(?:\d{1,2}\s*)?(?:19|20)\d\d\s*$|^Theatre\s*Record/i;
 function foreignCaptionStart(textLines, showTitle) {
   const isCaption = (t) => isCapsTitle(t) && CAPTION_CHARS.test(t) && !MASTHEAD_HALF.test(t)
     && !VENUE_LIKE.test(t) && !MASTHEAD_WORD.test(t) && !NOT_A_CAPTION.test(t)
@@ -136,11 +137,13 @@ function foreignCaptionStart(textLines, showTitle) {
     if (/^[A-Z]{2,}['\u2019]?[A-Z]*\b/.test(next) && !/^(?:I|A)\b/.test(next)) continue;
     // Old multi-column pages interleave the other column's prose between the
     // venue and its run dates: a run-dates line just below marks a venue.
-    if (textLines.slice(i + 1, i + 6).some(l => HISTORICAL_RUN_LINE.test(String(l).trim()) || NEAR_DATE.test(String(l)))) continue;
+    if (textLines.slice(i + 1, i + 6).some(l => HISTORICAL_RUN_LINE.test(String(l).trim()) || NEAR_DATE.test(String(l).trim()))) continue;
     const caption = joinWrapped(parts);
     if (!titleWords(caption).length) continue;
     // A heading over our own review names our show just below it.
     if (textLines.slice(k, k + 2).some(l => mentionsTitle(String(l), showTitle))) continue;
+    // Our show is named further down: a sub-heading inside our own review, not a page boundary.
+    if (mentionsTitle(textLines.slice(k).join(' '), showTitle)) continue;
     if (trTitleMatches(caption, showTitle) || sharesTitleWord(caption, showTitle)) continue;
     return i;
   }

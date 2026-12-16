@@ -107,3 +107,17 @@ test('BRO-9443 review: a caps acronym wrapped mid-sentence is not a foreign capt
   const lines = ['The staging is brisk and the cast hold the room for the whole', 'first half, and the designer has clearly worked closely with the', 'director on a set that never gets in the way of the story, as the', 'critic for the', 'BBC', '', 'He then went on to praise the lead.'];
   assert.equal(cutAtProductionHeader(lines, 'Alpha Road').length, lines.length);
 });
+
+test('BRO-9443 review: an in-review caps heading over text that names our show is kept; Goto bleed is detected', () => {
+  const { cutAtProductionHeader, hasProductionHeaderBleed } = createRequire(import.meta.url)('./tr-pdf-parse.js');
+  const lines = ['Alpha Road is a quiet piece and the cast do it justice across the evening.', 'The staging is brisk and the designer keeps the stage clear for the story.', 'It earns its slow first act with a sharp second one.', '', 'A NEW BEGINNING', 'The second act of Alpha Road finds its feet and the ending lands cleanly.'];
+  assert.equal(cutAtProductionHeader(lines, 'Alpha Road').length, lines.length);
+  assert.equal(hasProductionHeaderBleed('prose\nBETA STREET    Goto\nmore'), true);
+  assert.equal(hasProductionHeaderBleed('plain prose only\nand more prose'), false);
+});
+
+test('BRO-9443 review: a month and year inside prose does not hide a foreign caption', () => {
+  const { cutAtProductionHeader } = createRequire(import.meta.url)('./tr-pdf-parse.js');
+  const lines = ['Alpha Road is a quiet piece and the cast do it justice across the evening.', 'The staging is brisk and the designer keeps the space clear for the story.', 'It earns its slow first act with a sharp second one.', '', 'GAMMA NIGHTS', 'The company revived it in March 2019 at a small room and the lead is fine.'];
+  assert.equal(cutAtProductionHeader(lines, 'Alpha Road').filter(l => l.trim()).length, 3);
+});
