@@ -158,6 +158,10 @@ const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // BRO-9246: the100wordreview.com review slugs end "-at-<venue>" or carry "-presented-by-". Exported for the class guard.
 const THE_100_WORD_REVIEW_URL_FILTER = /the100wordreview\.com\/[a-z0-9-]*(-at-|-presented-by-)[a-z0-9-]+$/;
+// BRO-9466: theatrely post URLs (Webflow /post/<slug>); excludes /tag/, /advertise, previews. Exported for the class guard.
+// Not reviews: roundups/refreshers, announcements, casting, closings, interviews, features. Headline-style review slugs
+// ("an-astonishing-new-spring-awakening-for-today") carry no "review", so the poll is reviewsOnly and this filter does the work.
+const THEATRELY_POST_URL_FILTER = /theatrely\.com\/post\/(?![a-z0-9-]*(?:roundup|refreshers?|announce|cast(?:ing)?-|to-star|will-close|closing|interview|first-listen|exclusive|on-the-scene|season|festival|grammys|tickets|extends|extension|transfer|awards?-|nominat|podcast|playlist|news))[a-z0-9-]+\/?$/;
 // BRO-9179: LBO individual review URLs, never round-ups (exported for the class guard).
 const LBO_INDIVIDUAL_REVIEW_URL_FILTER = /londonboxoffice\.co\.uk\/news\/post\/(?!review-round-?up)(?:review-[^/?#]+|[^/?#]+-review)\/?$/i;
 
@@ -263,6 +267,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // No pageConfirmAll (same call as london-box-office): the slug must name show and venue to match, and a 100-word
   // page carries too little cast text to pass the page check.
   'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER },
+  // BRO-9466: theatrely (Webflow, no feed: probe-outlet-feeds tried 6 URLs) was SERP-only, so the opening-window runs skipped it
+  // and the first pass missed Specimen, Wanted and Spring Awakening. Its sitemap lists every /post/ with a lastmod. Slugs are
+  // headline-style ("an-astonishing-new-spring-awakening-for-today" has no "review"), so news slugs are filtered out and the
+  // rest read as reviews (reviewsOnly); slug match + page check (pageConfirmAll) pick the shows. Exported THEATRELY_POST_URL_FILTER for the class guard.
+  theatrely:           { strategy: 'sitemap', urlTemplate: () => 'https://www.theatrely.com/sitemap.xml', urlFilter: THEATRELY_POST_URL_FILTER, reviewsOnly: true, pageConfirmAll: true },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: VULTURE_ARTICLE_URL_FILTER, pageConfirmAll: true },
 
   // Listing-page HTML strategies (known-good review index URLs)
@@ -1883,7 +1892,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
