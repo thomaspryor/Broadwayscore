@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { splitSupersededFailures, writeLedgerAtomic } = require('./failed-fetch-prune.js');
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const reviews = {
@@ -46,8 +46,8 @@ test('fetched exactly at the failure time is not superseded', () => {
   assert.equal(splitSupersededFailures([row('a/e.json')], (id) => r[id] || null).removed.length, 0);
 });
 
-test('writeLedgerAtomic replaces the ledger and leaves no temp file', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ffp-'));
+test('writeLedgerAtomic replaces the ledger and leaves no temp file', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
   const f = path.join(dir, 'failed-fetches.json');
   fs.writeFileSync(f, '[{"old":1}]');
   writeLedgerAtomic(f, [{ n: 2 }]);
@@ -55,8 +55,8 @@ test('writeLedgerAtomic replaces the ledger and leaves no temp file', () => {
   assert.deepEqual(fs.readdirSync(dir), ['failed-fetches.json']);
 });
 
-test('writeLedgerAtomic keeps the original ledger when the write fails midway', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ffp-'));
+test('writeLedgerAtomic keeps the original ledger when the write fails midway', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
   const f = path.join(dir, 'failed-fetches.json');
   fs.writeFileSync(f, '[{"old":1}]');
   const broken = { ...fs, writeFileSync: (p) => { fs.writeFileSync(p, '[{"par'); throw new Error('disk full'); } };
