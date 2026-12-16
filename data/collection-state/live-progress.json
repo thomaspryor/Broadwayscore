@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-16T16:06:49.893Z",
-  "processed": 73,
-  "failed": 38,
-  "successRate": "65.8%",
+  "updatedAt": "2026-12-16T16:38:21.513Z",
+  "processed": 140,
+  "failed": 61,
+  "successRate": "69.7%",
   "tierBreakdown": {
-    "playwright": 50,
+    "playwright": 93,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 17
+    "brightdata": 2,
+    "archiveToday": 6,
+    "archive": 34
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 6,
   "recentActivity": [
     {
       "t": "2026-12-16T15:21:41.792Z",
@@ -44,6 +44,29 @@
       "event": "bb-session",
       "session": "4f1dea62",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-16T16:15:48.327Z",
+      "event": "bb-session",
+      "session": "aa334542",
+      "url": "https://deadline.com/2026/09/midnight-madness-revisited-tiff-next-box-office-obs"
+    },
+    {
+      "t": "2026-12-16T16:35:44.892Z",
+      "event": "bb-session",
+      "session": "607eceb4",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-16T16:35:45.329Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-16T16:37:51.201Z",
+      "event": "bb-session",
+      "session": "8f00711d",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
     }
   ]
 }
