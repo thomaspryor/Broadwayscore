@@ -198,3 +198,11 @@ test('BRO-8227 class guard: the hero source still prints the critic count in a s
   // The probe reads rendered copy. If the hero line is reworded, this fails here instead of as a prod alert.
   assert.match(src, /Based on <span[^>]*>\{reviewCount\} \{reviewCount === 1 \? 'review' : 'reviews'\}<\/span>/);
 });
+
+test('BRO-8227: opening-night arrival line, singular count, and prose elsewhere in the hero', () => {
+  const hero = (row, extra = '') => `<main><div data-testid="show-hero-redesign"><h1>Show</h1><a data-testid="hero-critic-row"><div class="score-badge">70</div>${row}</a><div class="score-badge">70</div>${extra}</div></main>`;
+  assert.deepEqual(readPage(hero('<p>31 reviews so far, expect about 40</p>')), { score: 70, reviewCount: 31 });
+  assert.deepEqual(readPage(hero('<p>Based on <span>1 review</span></p>')), { score: 70, reviewCount: 1 });
+  assert.deepEqual(readPage(hero('<p>Based on <span>31 reviews</span></p>', '<div data-testid="hero-critics-take">Based on 12 reviews, critics are split.</div>')), { score: 70, reviewCount: 31 });
+  assert.throws(() => readPage(hero('<p>Based on <span>40 ratings</span></p>')), /Missing critic review count/);
+});
