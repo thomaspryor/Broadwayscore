@@ -2,7 +2,6 @@
   "processed": [
     "balkan-erotic-epic-off-broadway-2026/nysr--unknown.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -17,7 +16,19 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-16T15:21:02.788Z",
-  "lastProcessed": "balkan-erotic-epic-off-broadway-2026/nysr--unknown.json",
-  "log": []
+  "startTime": "2026-12-16T15:20:13.043Z",
+  "lastProcessed": "wild-rose-off-broadway-2026/talkinbroadway--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-16T15:21:41.792Z",
+      "event": "bb-session",
+      "session": "bb23798c",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2657034"
+    },
+    {
+      "t": "2026-12-16T15:21:42.491Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ]
 }
