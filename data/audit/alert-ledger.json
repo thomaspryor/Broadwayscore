@@ -55655,17 +55655,16 @@
     },
     "limbo-refetch-stuck": {
       "status": "open",
-      "disposition": "digest",
-      "title": "4 review file(s) routed to refetch 14+ days ago still have no scorable text",
+      "disposition": "auto",
+      "title": "7 review file(s) routed to refetch 14+ days ago still have no scorable text",
       "firstSeen": "2026-12-05T13:51:09.305Z",
       "incidentOpenedAt": "2026-12-05T13:51:09.305Z",
-      "lastSeen": "2026-12-15T08:09:07.464Z",
-      "lastNotifiedAt": "2026-12-12T08:45:16.578Z",
-      "lastSurfacedAt": "2026-12-12T08:45:16.578Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-16T05:09:33.495Z",
+      "lastNotifiedAt": "2026-12-16T05:09:33.495Z",
+      "lastSurfacedAt": "2026-12-16T05:09:33.495Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 9
+      "linearIdentifier": "BRO-9452"
     },
     "feedback-outcomes:2026-12-05T14:33:37.761522+00:00": {
       "status": "resolved",
@@ -61370,6 +61369,20 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9450"
+    },
+    "pending-unrecoverable:tituba-regional-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "requestedDisposition": "human",
+      "title": "1 review(s) for tituba-regional-2026 stuck in _pending with no text and no byline",
+      "firstSeen": "2026-12-16T05:09:30.430Z",
+      "incidentOpenedAt": "2026-12-16T05:09:30.430Z",
+      "lastSeen": "2026-12-16T05:09:30.430Z",
+      "lastNotifiedAt": "2026-12-16T05:09:30.430Z",
+      "lastSurfacedAt": "2026-12-16T05:09:30.430Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
