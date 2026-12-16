@@ -25,7 +25,7 @@
  *   - the show has a computed score, and at most MAX_GAPS_EXACT gaps (exact enumeration)
  * Derived every night from current data, never persisted: a new review, a score change
  * or a reopened show changes the answer the next night (reversible by construction).
- * Off unless GAP_LOW_IMPACT=1.
+ * On by default; GAP_LOW_IMPACT=0 turns it off.
  */
 const { computeSlimCriticScore } = require('./slim-critic-score');
 const { reviewIdentityKey } = require('./dedup-by-critic');
@@ -41,7 +41,8 @@ const DRIFT_BOUND = 100;
 const MAX_GAPS_EXACT = 12;
 const PARK_PROTECTED_CLASSES = Object.freeze([...PROTECTED_GAP_CLASSES, 'URL_WRONG_PAGE']);
 
-function enabled(env = process.env) { return env.GAP_LOW_IMPACT === '1'; }
+// On since 2026-12-16 (owner A; dry-run count 0 reported on BRO-9446 first). Kill switch: GAP_LOW_IMPACT=0.
+function enabled(env = process.env) { return env.GAP_LOW_IMPACT !== '0'; }
 
 const clamp = (x) => Math.max(0, Math.min(100, x));
 

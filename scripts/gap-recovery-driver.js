@@ -226,7 +226,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
 }
 
 /**
- * BRO-9446 R5 (owner A, 2026-12-16; GAP_LOW_IMPACT=1): gaps whose recovery cannot change the show's displayed
+ * BRO-9446 R5 (owner A, 2026-12-16; on by default, GAP_LOW_IMPACT=0 turns it off): gaps whose recovery cannot change the show's displayed
  * score (gap-low-impact.js, the canonical scorer) are parked tonight: lowImpact stamped, no strategy. Derived
  * every run, never written anywhere. Any failure leaves every row as it was (open), never parked.
  */

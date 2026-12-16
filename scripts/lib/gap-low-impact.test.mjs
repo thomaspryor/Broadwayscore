@@ -17,8 +17,8 @@ const run = (rows, reviews, D) => LI.lowImpactKeys(rows, { shows, reviewsByShow:
 // 40 reviews at 70 and one truncated gap at 70: base is exactly 70.00
 const big = () => [...Array.from({ length: 40 }, (_, i) => rev(i, 70)), rev(99, 70, { contentTier: 'truncated' })];
 
-test('flag is off unless GAP_LOW_IMPACT=1', () => {
-  assert.equal(LI.enabled({}), false);
+test('on by default (enabled 2026-12-16 after the dry-run count), GAP_LOW_IMPACT=0 is the kill switch', () => {
+  assert.equal(LI.enabled({}), true);
   assert.equal(LI.enabled({ GAP_LOW_IMPACT: '0' }), false);
   assert.equal(LI.enabled({ GAP_LOW_IMPACT: '1' }), true);
 });
