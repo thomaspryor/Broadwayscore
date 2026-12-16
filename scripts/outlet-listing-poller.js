@@ -172,7 +172,8 @@ const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; /
 // BRO-9436: /NYC_Broadway/<Show>/<id> show pages carry the review blurb too (Spring Awakening 1421, Kilgallen 1417); pageConfirmAll checks each.
 // BRO-9436: Vulture theater reviews have freeform slugs (review-a-view-from-the-bridge-..., the-verge-needs-to-be-much-weirder-than-this) that
 // no keyword catches, and the sitemap also lists film/TV. Take every /article/ and let the slug match + page check (pageConfirmAll) pick the shows.
-const VULTURE_ARTICLE_URL_FILTER = /vulture\.com\/article\/[^/?#]+\.html/i;
+// Slugs that say they are not a review (interview, backstage, recap, ...) stay out so page-confirm fetches are not spent on them (ship-check BRO-9436).
+const VULTURE_ARTICLE_URL_FILTER = /vulture\.com\/article\/(?![^/?#]*(?:interview|backstage|recap|podcast|profile|q-and-a|-qa-|essay|explained|ranked|best-)[^/?#]*\.html)[^/?#]+\.html/i;
 // BRO-9436: new reviews live at /newyork/news/(broadway|theater|off-broadway)-review-<show>-<MMDDYY>, linked from /newyork/theater (the reviews index only links evergreen /theater/ pages).
 const TIMEOUT_NY_REVIEW_URL_FILTER = /\/newyork\/theater\/[^/]+-review(?!s)[^/]*$|\/newyork\/news\/(?:off-)?(?:broadway|theater)-review-[^/?#]+$/;
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_(?:News|Broadway)\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
