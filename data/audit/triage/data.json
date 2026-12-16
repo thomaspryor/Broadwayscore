@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-15T21:44:29.045Z",
+  "lastChecked": "2026-12-16T13:35:38.855Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -73,8 +73,8 @@
     },
     {
       "name": "Data: uncollected live review strands",
-      "status": "warn",
-      "message": "16 discovered review URL(s) across 13 live show(s) were never fetched. First: cinderella-west-end-2026 (2 stranded)"
+      "status": "pass",
+      "message": "Every discovered review URL for live shows was fetched"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "7 of 305 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9243 App release coordination (read and comment before dispatching an app release)"
+      "message": "6 of 327 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9243 App release coordination (read and comment before dispatching an app release)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-14"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-16"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 29 review(s) with no usable text, 0 rejected although verified as a review, 5 never scored; 23 with a blocked URL (0 published on the site), across 881 current shows"
+      "message": "Unexplained: 16 review(s) with no usable text, 0 rejected although verified as a review, 5 never scored; 23 with a blocked URL (0 published on the site), across 881 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (54817 checked)"
+      "message": "No published review score contradicts the critic's rating (54929 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "4 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
+      "message": "0 early publish date(s) awaiting recheck (limit 40); 278 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 6069 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 6105 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",

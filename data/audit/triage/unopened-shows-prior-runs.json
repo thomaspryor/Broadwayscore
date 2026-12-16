@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-15T20:16:00.568Z",
+  "generatedAt": "2026-12-16T13:55:10.432Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6489,
+  "scannedShows": 6497,
   "flaggedShows": 35,
-  "flaggedFiles": 97,
+  "flaggedFiles": 98,
   "readmissionRiskFiles": 4,
   "readmissionRisks": [
     {
@@ -651,16 +651,16 @@
       "previewsStartDate": "2026-12-05",
       "openingDate": "2026-12-17",
       "verdict": "likely-contamination",
-      "reasoning": "6/6 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
+      "reasoning": "7/7 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
       "stats": {
-        "count": 6,
+        "count": 7,
         "distinctYears": [
           2019,
           2021,
           2023
         ],
         "spanDays": 1204,
-        "flaggedCount": 6,
+        "flaggedCount": 7,
         "venueMentionCount": 0
       },
       "suggestedPriorRun": null,
@@ -674,6 +674,19 @@
           "criticName": "Emlyn Travis",
           "publishDate": "2023-03-24",
           "url": "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "ew--jessica-shaw.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "ew",
+          "criticName": "Jessica Shaw",
+          "publishDate": "2023-03-24",
+          "url": "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/?srsltid=AfmBOorBVKzdYNRAVvS5MaiExZ8eInwCwtT0-5RFun3M2ToIml9Xg6DG",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null

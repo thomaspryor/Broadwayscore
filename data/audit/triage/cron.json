@@ -1,7 +1,7 @@
 {
   "system": "cron",
   "status": "warn",
-  "lastChecked": "2026-12-15T21:44:29.049Z",
+  "lastChecked": "2026-12-16T13:35:38.858Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "18h ago, success"
+      "message": "10h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
@@ -19,7 +19,7 @@
     {
       "name": "Cron: Collect Review Texts",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: LLM Ensemble Score",
@@ -39,42 +39,42 @@
     {
       "name": "Cron: Update Lottery/Rush",
       "status": "pass",
-      "message": "14h ago, success"
+      "message": "1d ago, success"
     },
     {
       "name": "Cron: Weekly Grosses",
       "status": "pass",
-      "message": "5h ago, success"
+      "message": "6h ago, success"
     },
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "3h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "3h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
       "status": "pass",
-      "message": "3d ago, success"
+      "message": "4d ago, success"
     },
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "24h ago, success"
+      "message": "13h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
       "status": "pass",
-      "message": "1d ago, success"
+      "message": "2d ago, success"
     },
     {
       "name": "Cron: Weekly Show Origins",
       "status": "pass",
-      "message": "19h ago, success"
+      "message": "1d ago, success"
     },
     {
       "name": "Cron: Reverse Discovery",
@@ -84,27 +84,27 @@
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "12h ago, ran (success; liveness-only check)"
+      "message": "8h ago, ran (success; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
       "status": "pass",
-      "message": "11h ago, success"
+      "message": "1d ago, success"
     },
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "12h ago, success"
+      "message": "8h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "13 of 144 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 722h ago, limit 192h); audit-review-quality.yml (last start 334h ago, limit 192h); audit-time-bomb-tests.yml (no scheduled start in last 5 runs, limit 192h); backfill-meta-evidence.yml (last start 322h ago, limit 192h); clear-stale-roundup-flags.yml (last start 327h ago, limit 192h); clear-stale-suspected-misattribution-flags.yml (last start 299h ago, limit 192h); clear-stale-wrong-show-flags.yml (last start 268h ago, limit 192h); clear-wrong-show-blockers.yml (last start 279h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); enrich-ibdb-dates.yml (last start 301h ago, limit 192h); fetch-guardian-reviews.yml (last start 300h ago, limit 192h); scrape-new-aggregators.yml (last start 87h ago, limit 48h); scrape-thestage-roundups.yml (last start 330h ago, limit 192h)."
+      "message": "12 of 144 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 738h ago, limit 192h); audit-time-bomb-tests.yml (no scheduled start in last 5 runs, limit 192h); clear-stale-suspected-misattribution-flags.yml (last start 315h ago, limit 192h); clear-stale-wrong-show-flags.yml (last start 284h ago, limit 192h); clear-wrong-show-blockers.yml (last start 295h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); enrich-ibdb-dates.yml (last start 317h ago, limit 192h); enrich-reviews.yml (last start 51h ago, limit 30h); fetch-guardian-reviews.yml (last start 316h ago, limit 192h); review-refresh.yml (last start 61h ago, limit 48h); scrape-new-aggregators.yml (last start 103h ago, limit 48h); send-follow-notifications.yml (last start 202h ago, limit 192h)."
     },
     {
       "name": "Cron: failing every scheduled run",
       "status": "warn",
-      "message": "3 of 147 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): audit-provisional-venues.yml (5+ in a row, last 2026-12-15); check-corpus-drift.yml (5+ in a row, last 2026-12-15); lane-recording-import.yml (5+ in a row, last 2026-12-15)."
+      "message": "3 of 147 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): audit-provisional-venues.yml (5+ in a row, last 2026-12-16); check-corpus-drift.yml (5+ in a row, last 2026-12-16); lane-recording-import.yml (5+ in a row, last 2026-12-16)."
     }
   ]
 }

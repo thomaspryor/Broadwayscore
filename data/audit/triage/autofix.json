@@ -1,7 +1,7 @@
 {
   "system": "autofix",
-  "status": "warn",
-  "lastChecked": "2026-12-15T21:44:29.052Z",
+  "status": "pass",
+  "lastChecked": "2026-12-16T13:35:38.861Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "status": "warn",
-      "message": "2 digest row(s) listed 4+ days with no card: Test Suite (7d); Backlog forecast: Wayback archive lookups queue (5d)"
+      "status": "pass",
+      "message": "Every digest row listed 4+ days has a card"
     }
   ]
 }
