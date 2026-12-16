@@ -740,6 +740,17 @@ test('BRO-8950 urlFind: methodsOpen is [] only when every candidate was read in 
   assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], read, 'garbage')).methodsOpen.SLUG_GUESS, ['found https://www.standard.co.uk/a']);
   // ship-check (Codex): a short body is never proof, even when a paid fetch was allowed (it may have failed and left the free read)
   assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], () => ({ ok: true, rawText: 'short', html: '', via: 'free' }))).methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a']);
+  // 2026-12-16: a short body Bright Data itself read is the whole page: no-gain on a free outlet, still a wait elsewhere
+  const paidShort = () => ({ ok: true, rawText: 'short', html: '', via: 'brightdata', tried: ['free:ok 5', 'wayback:no_evidence/archive_empty', 'brightdata:ok 5'] });
+  assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], paidShort)).methodsOpen.SLUG_GUESS, []);
+  assert.deepEqual((await run('times-uk', ['https://www.thetimes.com/a'], paidShort)).methodsOpen.SLUG_GUESS, ['found https://www.thetimes.com/a']);
+  // a paid fetch that failed or was walled left only the free body: still owed a read
+  for (const bd of ['brightdata:error HTTP 502', 'brightdata:rejected/bot_challenge', 'brightdata:skipped/subscriber_walled_free_paywalled']) {
+    assert.deepEqual((await run('standard', ['https://www.standard.co.uk/a'], () => ({ ok: true, rawText: 'short', html: '', via: 'free', tried: ['free:ok 5', bd] }))).methodsOpen.SLUG_GUESS, ['retry https://www.standard.co.uk/a'], bd);
+  }
+  assert.equal(UF.paidReadSucceeded(['free:ok 5', 'brightdata:ok 5']), true);
+  assert.equal(UF.paidReadSucceeded(['free:ok 5']), false);
+  assert.equal(UF.paidReadSucceeded(undefined), false);
   // more candidates than this night reads
   const many = Array.from({ length: 12 }, (_, i) => `https://www.standard.co.uk/${i}`);
   assert.equal((await run('standard', many, read)).methodsOpen.SLUG_GUESS[0], 'more_candidates');

@@ -1224,6 +1224,16 @@ const DEAD_FREE_RE = /^free:no_evidence\/url_dead/;
  */
 // Below this many chars a free read still goes to Bright Data when paid fetching is allowed (BRO-8690: also the paid step's teaser re-read).
 const CANDIDATE_MIN_CHARS = 1500;
+/**
+ * Did fetchCandidateText's Bright Data read of this link succeed (its `tried` trail has 'brightdata:ok N')? Pure.
+ * BRO-8950 (2026-12-16 measure): a short read is a 'retry' wait only while a paid read is still owed. Once Bright Data
+ * itself read the page and the body is still short, the page IS short: 95 historic reviews re-found the same short
+ * page weekly, each seeded paid re-read wrote 'retry' again, and the method never finished. A failed, walled or
+ * skipped paid fetch is not 'ok' (Codex ship-check: it may leave only the free body), so those stay waits.
+ */
+function paidReadSucceeded(tried) {
+  return (tried || []).some((t) => /^brightdata:ok \d+/.test(String(t)));
+}
 async function fetchCandidateText(url, { allowBd = false, minChars = CANDIDATE_MIN_CHARS, onPaid = null, subscriberOutlet = false } = {}, deps = null) {
   const S = require('./gap-strategies');
   const d = deps || S.defaultDeps();
@@ -1429,7 +1439,7 @@ module.exports = { PREFIX_REFUSED, onlyWaybackLanePending,
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, noGainRefusal, NO_GAIN_UNTRUSTED_CLASSES, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, paidReadSucceeded, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, noGainRefusal, NO_GAIN_UNTRUSTED_CLASSES, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

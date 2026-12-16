@@ -512,7 +512,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       if (freeOnly && shortRead) paidRetry.push({ url: cand.url, method: m });
       st = 'found_unreadable';
       // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body)
-      if (shortRead) open.push(`retry ${cand.url}`);
+      // A short body Bright Data itself read is the whole page (gap-url-find paidReadSucceeded): judged like a full read.
+      if (shortRead && !UF.paidReadSucceeded(got.tried)) open.push(`retry ${cand.url}`);
       else if (!UF.noGainRefusal(d.code, review.outletId)) open.push(`found ${cand.url}`);
     }
     // A query that errored left part of the index unsearched: refusing what
