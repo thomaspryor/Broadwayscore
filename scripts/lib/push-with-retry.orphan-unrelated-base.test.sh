@@ -43,4 +43,13 @@ bash "$PUSH" 3 main >out2.log 2>&1; rc=$?
 [ $rc -ne 0 ] && grep -q "Refusing to push" out2.log && ok "case2: rootless HEAD still refused" || { bad "case2: rootless HEAD not refused (rc=$rc)"; tail -15 out2.log; }
 [ "$(git -C ../remote.git rev-parse main)" != "$ROOTLESS" ] && ok "case2: remote untouched" || bad "case2: rootless commit reached remote"
 
+# Case 3: refresh cannot run (remote unreachable) -> refused as "cannot verify", not as an orphan.
+git reset -q --hard "$(git -C ../remote.git rev-parse main)"
+echo c3 > h.txt; git add -A; git commit -qm c3
+git update-ref refs/remotes/origin/main "$FOREIGN"
+git remote set-url origin "$W/does-not-exist.git"
+bash "$PUSH" 1 main >out3.log 2>&1; rc=$?
+[ $rc -ne 0 ] && grep -q "cannot verify HEAD's ancestry" out3.log && ! grep -q "outgoing commit has NO parent" out3.log \
+  && ok "case3: failed refresh refused with an accurate reason" || { bad "case3: rc=$rc"; tail -15 out3.log; }
+
 exit $FAIL

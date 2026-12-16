@@ -49,3 +49,9 @@ test('gather-reviews resolves aliases at both entry points (CLI ids and gatherRe
   const load = src.slice(src.indexOf('function loadShowData('), src.indexOf('function loadShowData(') + 600);
   assert.match(load, /findShowByIdOrAlias\(/, 'loadShowData must fall back to aliases');
 });
+
+test('collect-review-texts resolves SHOW_FILTER aliases too (gather dispatches collect with the requested ids)', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
+  assert.match(src, /showFilterSet: resolveFilterAliases\(parseShowFilter\(/);
+});

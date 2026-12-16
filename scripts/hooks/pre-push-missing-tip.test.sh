@@ -21,7 +21,7 @@ if [ "$rc" -ne 1 ] || ! grep -q "PRE-PUSH BLOCKED: non-fast-forward" <<<"$out"; 
 grep -q "not in this clone yet" <<<"$out" || { echo "FAIL 1: early-exit branch not taken"; fail=1; }
 # 2) known ancestor tip (a real fast-forward) -> not blocked by this branch
 out=$(printf '%s %s %s %s\n' "$REF" "$B" "$REF" "$A" | bash "$HOOK" origin https://example.invalid/r.git 2>&1)
-if grep -q "not in this clone yet\|non-fast-forward" <<<"$out"; then echo "FAIL 2: fast-forward blocked: $out"; fail=1; fi
+if grep -qE "not in this clone yet|non-fast-forward" <<<"$out"; then echo "FAIL 2: fast-forward blocked: $out"; fail=1; fi
 # 3) shallow repo keeps the old path (tip may sit past the boundary)
 cd "$T" && git clone -q --depth 1 "file://$T/r" s 2>/dev/null && cd s
 out=$(printf '%s %s %s %s\n' "$REF" "$(git rev-parse HEAD)" "$REF" "$MISSING" | bash "$HOOK" origin x 2>&1)

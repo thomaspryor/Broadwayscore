@@ -82,6 +82,8 @@ for spec in ${PUSH_SPECS[@]+"${PUSH_SPECS[@]}"}; do
     # deadline after 2-3 attempts (3 red collect-review-texts runs in one week).
     # GIT_NO_LAZY_FETCH=1 keeps this probe itself from lazy-fetching. Shallow
     # repos keep the old path (the tip may sit past the shallow boundary).
+    # The message MUST contain "non-fast-forward": push-diagnostics classifies
+    # that as a retryable lost race; other hook text is terminal (BRO-2879).
     if [ "$remote_oid" != "0000000000000000000000000000000000000000" ] \
        && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ] \
        && ! GIT_NO_LAZY_FETCH=1 git cat-file -e "${remote_oid}^{commit}" 2>/dev/null; then

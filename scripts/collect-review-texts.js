@@ -421,6 +421,14 @@ async function loadDependencies() {
 // Configuration
 // BRO-2691: SHOW_FILTER scope helpers (pure, unit-tested)
 const { isShowFilterActive, parseShowFilter, isInShowScope, showIdOfReviewId, summarizeRunScope } = require('./lib/show-scope.js');
+function resolveFilterAliases(set) {
+  if (!set.size) return set;
+  try {
+    const r = require('./lib/find-show-by-id').resolveShowIdAliases(JSON.parse(fs.readFileSync('data/shows.json', 'utf8')), [...set]);
+    for (const { from, to } of r.renamed) console.log(`SHOW_FILTER: ${from} was renamed to ${to}`);
+    return new Set(r.ids);
+  } catch (_) { return set; } // shows.json unreadable: keep the literal filter (fail closed to the given ids)
+}
 /** REVIEW_TIMEOUT_SEC -> ms, clamped to 30-300s; anything unset or unreadable keeps 90s. */
 function reviewTimeoutMs(raw) {
   const sec = Number(raw);
@@ -434,7 +442,8 @@ const CONFIG = {
   maxReviews: parseInt(process.env.MAX_REVIEWS || '1000'),
   priority: process.env.PRIORITY || 'all',
   showFilter: process.env.SHOW_FILTER || '',
-  showFilterSet: parseShowFilter(process.env.SHOW_FILTER),
+  // BRO-8968: a renamed show's former id (shows.json `aliases`) maps to its live id.
+  showFilterSet: resolveFilterAliases(parseShowFilter(process.env.SHOW_FILTER)),
   retryFailed: process.env.RETRY_FAILED === 'true',
   commitEvery: parseInt(process.env.COMMIT_EVERY || '10'), // Git commit after every N reviews
   // BRO-2983: throttles ONLY the public-repo push cadence (data/collection-state/),

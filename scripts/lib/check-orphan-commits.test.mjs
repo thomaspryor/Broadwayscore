@@ -107,9 +107,9 @@ test('findOrphanShasFromCompare tolerates empty / missing commits array', () => 
 
 // BRO-8968: a shallow-boundary commit looks parentless to rev-list but its raw
 // object names a parent; only a commit with no parent header is an orphan.
-test('objectNamesParent: parent header → not an orphan; none → orphan; unreadable → fail open', () => {
+test('objectNamesParent: parent header → not an orphan; none → orphan; unreadable → orphan (fail closed)', () => {
   const p = 'a'.repeat(40);
   assert.equal(objectNamesParent(`tree ${'b'.repeat(40)}\nparent ${p}\nauthor x <x> 1 +0000\n\nmsg`), true);
   assert.equal(objectNamesParent(`tree ${'b'.repeat(40)}\nauthor x <x> 1 +0000\n\nparent ${p} in the message body`), false);
-  assert.equal(objectNamesParent(null), true);
+  assert.equal(objectNamesParent(null), false);
 });

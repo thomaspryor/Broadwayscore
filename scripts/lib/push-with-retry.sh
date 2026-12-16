@@ -1071,36 +1071,42 @@ assert_no_orphan_commit() {
   git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1 || return 0
 
   # BRO-2370 follow-up — see assert_no_conflict_markers' identical comment above.
-  local _orc=0
+  local _orc=0 _orefresh=skipped
   _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
   # BRO-8968: exit 3 = origin/$PULL_BRANCH and HEAD share no merge-base, so the
-  # range can't be judged. Refresh the remote-tracking ref once and re-check:
-  # a stale/foreign local ref then passes, a genuinely rootless HEAD (task #209)
-  # still has no common ancestor and is refused below exactly as before.
+  # range can't be judged (it used to overflow the detector's buffer and read
+  # as an orphan). Refresh the remote-tracking ref and re-check: a stale/foreign
+  # local ref then passes; a genuinely rootless HEAD (task #209) still has no
+  # common ancestor after a SUCCESSFUL refresh and is refused as before.
   if [ "$_orc" -eq 3 ]; then
     echo "::warning::push-with-retry: origin/$PULL_BRANCH and HEAD share no merge-base before the orphan check; refreshing origin/$PULL_BRANCH and re-checking (BRO-8968)"
     if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ]; then
       # unbounded-fetch-ok: complete (non-shallow) checkout only; negotiation against local haves keeps it cheap.
-      git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 \
-        || { sleep 3; git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1; } || true
+      if git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 \
+         || { sleep 3; git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1; }; then
+        _orefresh=ok
+      else
+        _orefresh=failed
+      fi
     fi
     _orc=0
     _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
-  fi
-  case "$_orc" in
-    0) ;;
-    1|3)
-      echo "::error::Refusing to push: an outgoing commit has NO parent (a second repo root), or HEAD shares no history with origin/$PULL_BRANCH even after a refresh (detector exit $_orc). See task #209 — a shallow checkout feeding a rebase/merge/reset path produced a rootless full-tree commit. Do NOT push this; investigate how HEAD became unborn."
-      restore_head_if_moved "orphan-commit" 1  # force: the descendant IS the corruption (task #769 exception)
+    if [ "$_orc" -eq 3 ] && [ "$_orefresh" != "ok" ]; then
+      # Not proven rootless: we could not get a fresh base (shallow checkout or
+      # fetch failure). Refuse (can't verify) without the corruption reset.
+      echo "::error::Refusing to push: cannot verify HEAD's ancestry against origin/$PULL_BRANCH (no merge-base; refresh $_orefresh). Not proven to be an orphan commit — re-run the job (BRO-8968)."
       exit 1
-      ;;
-    *)
-      # Detector error/timeout is not evidence of an orphan (this function's
-      # documented fail-open contract). Weaker than refusing: the only backstop
-      # is guard-no-orphan-commit.yml, which detects AFTER the push lands.
-      echo "::warning::push-with-retry: orphan-commit detector could not run (exit $_orc); continuing (fail-open, BRO-8968)"
-      ;;
-  esac
+    fi
+  fi
+  if [ "$_orc" -ne 0 ]; then
+    # 1 = parentless outgoing commit; 3 = no shared history even after a fresh
+    # fetch (rootless HEAD); any other exit = detector error/timeout. All refuse:
+    # guard-no-orphan-commit.yml does NOT fire for GITHUB_TOKEN bot pushes, so
+    # this is the only gate for them.
+    echo "::error::Refusing to push: an outgoing commit has NO parent (a second repo root), or HEAD shares no history with origin/$PULL_BRANCH (detector exit $_orc). See task #209 — a shallow checkout feeding a rebase/merge/reset path produced a rootless full-tree commit. Do NOT push this; investigate how HEAD became unborn."
+    restore_head_if_moved "orphan-commit" 1  # force: the descendant IS the corruption (task #769 exception)
+    exit 1
+  fi
 }
 
 # BRANCH may be a refspec like "HEAD:main" (for push) or a plain branch

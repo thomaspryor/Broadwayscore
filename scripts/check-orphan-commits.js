@@ -98,9 +98,9 @@ function parseArgs(argv) {
   return out;
 }
 
-/** True when a raw `git cat-file commit` body has a parent header (null → unknown → true, fail open). */
+/** True when a raw `git cat-file commit` body has a parent header (unreadable → false: treat as orphan). */
 function objectNamesParent(rawCommit) {
-  if (rawCommit === null || rawCommit === undefined) return true;
+  if (rawCommit === null || rawCommit === undefined) return false;
   const header = String(rawCommit).split('\n\n')[0];
   return /^parent [0-9a-f]{40,64}$/m.test(header);
 }
@@ -217,7 +217,9 @@ function main() {
 
   // A shallow-clone boundary commit LOOKS parentless to rev-list (its parents are
   // grafted away) but its object names parents: not an orphan.
-  const orphans = findOrphanCommits(out).filter((sha) => !objectNamesParent(gitOrNull(['cat-file', 'commit', sha])));
+  // Only in a shallow repo; an unreadable object stays an orphan (fail closed).
+  const isShallow = (gitOrNull(['rev-parse', '--is-shallow-repository']) || '').trim() === 'true';
+  const orphans = findOrphanCommits(out).filter((sha) => !(isShallow && objectNamesParent(gitOrNull(['cat-file', 'commit', sha]))));
   if (orphans.length === 0) {
     console.log(`check-orphan-commits: OK — no parentless commits in ${spec}.`);
     process.exit(0);
