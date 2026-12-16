@@ -179,6 +179,31 @@ function verifyRan(claimed, gap, events, from) {
   return { ok: false, why: `${lead}no successful command after the skeptic run starts with it (a run whose output shows failing tests does not count).${near}` };
 }
 
+const TEST_FILE_RE = /\.(?:test|spec)\.(?:m?[jt]sx?|cjs)$/;
+/**
+ * PURE (BRO-9434). Does this reason cite a test file that ran green after `from`? "not a gap: the schedule is pinned by
+ * x.test.mjs, which passed" is a proof, not a deferral, even though it says "schedule". A run counts the way verifyRan
+ * counts one: a successful Bash command, output with no failing test, the file named in a segment that runs (not reads) it.
+ */
+function citesPassingTest(reason, events, from) {
+  const cited = [...fileNames(reason)].filter((f) => TEST_FILE_RE.test(f));
+  if (!cited.length) return false;
+  const results = new Map();
+  for (const e of events) if (e.kind === 'tool_result') results.set(e.tool_use_id, e);
+  for (let i = events.length - 1; i > from; i--) {
+    const e = events[i];
+    if (e.kind !== 'assistant_tool_use' || e.name !== 'Bash') continue;
+    const r = results.get(e.id);
+    if (!r || r.isError || FAILED_OUTPUT_RE.test(String(typeof r.content === 'string' ? r.content : JSON.stringify(r.content ?? '')))) continue;
+    for (const seg of segments(e.input?.command)) {
+      if (READ_ONLY_RE.test(seg)) continue;
+      const ran = fileNames(seg);
+      if (cited.some((f) => ran.has(f))) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * PURE. Which material gaps of the latest skeptic report have no acceptable answer?
  * @param events walkTranscript events
@@ -218,9 +243,10 @@ function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage
   for (const listed of report.gaps) {
     let g = listed;
     const a = answers.get(g.n);
+    let dropped = false;
     if (checkOf && g.check) {
       const v = checkOf(g.check);
-      if (v && v.status === 'dropped') { if (!a) { unrunnable.push(g.n); continue; } }
+      if (v && v.status === 'dropped') { if (!a) { unrunnable.push(g.n); continue; } dropped = true; }
       else if (v && v.status === 'repaired') g = { ...g, check: v.check };
     }
     let why = null;
@@ -230,7 +256,13 @@ function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage
       if (!v.ok) why = `"ran" not accepted: ${v.why}`;
       else if (measured && lastEdit > v.at) ranBeforeLastEdit.push(g.n);
     }
-    else if (a.kind === 'cannot' || a.kind === 'not-a-gap') { if (!concreteReason(a.body)) why = `reason not accepted (15+ chars, concrete; a schedule-only reason like "next cron run" is not one): "${a.body.slice(0, 80)}"`; }
+    else if (a.kind === 'cannot' || a.kind === 'not-a-gap') {
+      // BRO-9434: the reviewer's own check cannot run (dropped), so any written reason answers it; a reason citing a test
+      // that ran green is a proof whatever words it uses. Otherwise the concrete-reason rule (no schedule-only deferral).
+      const body = a.body.trim();
+      const ok = (dropped && body.length >= MIN_REASON && !PLACEHOLDER_RE.test(body)) || concreteReason(body) || citesPassingTest(body, events, firstIdx);
+      if (!ok) why = `reason not accepted (15+ chars, concrete; a schedule-only reason like "next cron run" is not one, unless it cites a test file that ran green after the skeptic run): "${a.body.slice(0, 80)}"`;
+    }
     else why = `"${a.raw.slice(0, 60)}" is not one of the three answer forms`;
     if (why) unanswered.push({ ...g, why }); else answered.push(g.n);
   }
@@ -252,7 +284,7 @@ function answerInstructions(unanswered) {
     'Each answer is one of:',
     '  GAP <n>: ran <the command you ran>             (it must have succeeded and name a file the check names, or its matching test file)',
     '  GAP <n>: cannot run here: <concrete reason>    (real email, real money, the owner\'s device; not "next cron run")',
-    '  GAP <n>: not a gap: <why the reviewer is wrong>',
+    '  GAP <n>: not a gap: <why the reviewer is wrong>   (citing a test file that ran green proves it, e.g. "pinned by x.test.mjs, which passed")',
   ].join('\n');
 }
 
@@ -293,5 +325,5 @@ function skepticStats(events, { isSkepticCall, codeEditIndices, lastMessage = ''
 
 module.exports = {
   SCHEDULE_ONLY_REASON_RE, REAL_COST_REASON_RE, concreteReason,
-  parseSkepticReport, answerLines, answerArgs, verifyRan, evaluateGapAnswers, ranBeforeLastEditAdvice, answerInstructions, skepticStats,
+  parseSkepticReport, answerLines, answerArgs, verifyRan, citesPassingTest, evaluateGapAnswers, ranBeforeLastEditAdvice, answerInstructions, skepticStats,
 };

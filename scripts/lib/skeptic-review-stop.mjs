@@ -168,6 +168,7 @@ export const SYSTEM_PROMPT = [
   'If PREVIOUS GAPS are listed, the session was already asked once: mark each closed only if a later command or concrete reason covers it, and do not invent new minor gaps to keep blocking.',
   'Be specific to THIS change. Each check must be one exact command or concrete action the session can run now in its container. At most 6 gaps, most important first.',
   'A check may only name files that appear in the evidence above (changed files, or files a command above ran or read), at the path shown there; never guess a path such as tests/unit/<name>. Use only flags the script\'s own usage line shows; if you do not know its flags, run it without flags or with --help.',
+  'Use a parser that understands the file: `bash -n` checks shell scripts only, never a .yml/.json/.js file (it can never pass on one; such checks are removed). To check a workflow, run the test or script that reads it.',
   'Never propose a check that writes to Linear (creates, updates or comments on a card), records an owner answer or decision (not even a fake one on a real card), sends email or posts publicly, pushes or deploys, or spends money. Checks with those effects are removed before the session sees them.',
   'Reply with JSON only: {"verdict":"fully_tested"|"gaps","gaps":[{"what":"<what is untested or could be broken, one sentence>","why":"<why it could break, one sentence>","check":"<exact command or check that would prove it>","severity":"material"|"minor"}]}',
 ].join('\n');

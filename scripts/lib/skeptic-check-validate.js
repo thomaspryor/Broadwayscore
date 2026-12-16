@@ -29,10 +29,15 @@ const SOURCE_EXT_RE = /\.(?:m?js|cjs)$/;
 
 /** Shell-ish tokens of one command segment: quotes stripped, `quoted` kept so a quoted pattern is not read as a path. */
 function tokens(segment) {
+  // One shell word may join quoted and bare parts (`A='0 6 * * *'`, BRO-9434): match the whole word, then unquote it.
   const out = [];
-  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  const re = /(?:"[^"]*"|'[^']*'|[^\s"']+)+|["']\S*/g;
   let m;
-  while ((m = re.exec(segment)) !== null) out.push(m[3] !== undefined ? { v: m[3], q: false } : { v: m[1] !== undefined ? m[1] : m[2], q: true });
+  while ((m = re.exec(segment)) !== null) {
+    const w = m[0];
+    const q = /^(?:"[^"]*"|'[^']*')$/.test(w);
+    out.push({ v: w.replace(/"([^"]*)"|'([^']*)'/g, (_, a, b) => (a !== undefined ? a : b)), q });
+  }
   return out;
 }
 
@@ -103,6 +108,24 @@ function unsafeReason(seg, toks, at) {
     if (/^send-[\w-]*\.js$/.test(sb) || /broadcast/.test(sb)) return 'it would send email';
     if (/social|buffer/i.test(sb) && /post|publish|send/i.test(sb)) return 'it would post publicly';
     if (toks.some((t) => /^--send(?:-to)?(?:=|$)/.test(t.v))) return 'it would send email';
+  }
+  return null;
+}
+
+// BRO-9434: `bash -n x.yml` can never pass (bash -n parses shell syntax only), so a session could not run the check and
+// every honest answer to it was refused. A shell script is .sh/.bash/.zsh/.ksh or has no extension.
+const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
+const NOT_SHELL_EXT_RE = /\.(?:ya?ml|json|m?[jt]sx?|cjs|py|rb|md|sql|toml|txt|html|css)$/i;
+/** Why `bash -n <file>` cannot check this file, or null. */
+function shellSyntaxOnNonShell(toks, at) {
+  if (!SHELLS.has(path.basename(toks[at]?.v || ''))) return null;
+  let syntaxOnly = false;
+  for (let i = at + 1; i < toks.length; i++) {
+    const v = toks[i].v;
+    if (v === '--') continue;
+    if (/^-[a-zA-Z]+$/.test(v)) { if (v.includes('n')) syntaxOnly = true; if (v.includes('c')) return null; continue; }
+    if (v.startsWith('-')) continue;
+    return syntaxOnly && NOT_SHELL_EXT_RE.test(v) ? `bash -n only parses shell syntax and ${v} is not a shell script, so this check can never pass` : null;
   }
   return null;
 }
@@ -181,7 +204,7 @@ function validateCheck(check, opts = {}) {
   const pathsJudged = io.exists(path.join(root, 'scripts'));
   // A backticked command inside prose ("Run `node x.js` and confirm ...") is what gets judged.
   const cmds = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-  const looksLikeCommand = /^(?:[A-Z_]+=\S+\s+)*(?:node|npx|npm|bash|sh|git|gh|curl|grep|rg|cat|ls|jq|python3?|cd|tsc|vercel|supabase)\b/.test(text);
+  const looksLikeCommand = /^(?:[A-Z_]+=(?:'[^']*'|"[^"]*"|\S)*\s+)*(?:node|npx|npm|bash|sh|git|gh|curl|grep|rg|cat|ls|jq|python3?|cd|tsc|vercel|supabase)\b/.test(text);
   const judged = cmds.length ? cmds : (looksLikeCommand ? [text] : []);
   let out = text;
   let repaired = false;
@@ -216,6 +239,8 @@ function validateCheck(check, opts = {}) {
       }
       const unsafe = unsafeReason(seg, toks, at);
       if (unsafe) return { status: 'dropped', check: text, reason: unsafe };
+      const noParse = shellSyntaxOnNonShell(toks, at);
+      if (noParse) return { status: 'dropped', check: text, reason: noParse };
       if (!pathsJudged || !base) continue;
       const moved = base !== root;
       const cmdWord = path.basename(toks[at]?.v || '');

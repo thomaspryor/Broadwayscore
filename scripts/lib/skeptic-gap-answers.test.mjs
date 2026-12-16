@@ -179,3 +179,64 @@ test('evaluateCoverage passes editIndices through (review-coverage --record prin
   assert.deepEqual(evaluateCoverage(events, { lastMessage, editIndices: codeEditIndices(events, -1) }).ranBeforeLastEdit, [1]);
   assert.equal(evaluateCoverage(events, { lastMessage }).ranBeforeLastEdit, null, 'not measured without editIndices (land-ready, Stop)');
 });
+
+// BRO-9434: a skeptic check of `SCHEDULE=... bash -n <workflow>.yml && node -e ...` can never pass (bash -n does not parse
+// YAML), and every honest answer to it ("not a gap", "cannot run here") mentioned schedule/cron and was refused, so the
+// session could not record a ship-check pass and its land was held.
+const { validateCheck } = createRequire(import.meta.url)('./skeptic-check-validate.js');
+const { evaluateGapAnswers } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
+import { callReviewer } from './skeptic-review-stop.mjs';
+const BASH_N_YAML = `SCHEDULE='0 6 * * *' bash -n .github/workflows/data-health-check.yml && node -e "console.log(1)"`;
+
+test('BRO-9434: bash -n on a non-shell file is dropped as unrunnable; on a shell script it stays', () => {
+  for (const c of [BASH_N_YAML, 'bash -n .github/workflows/test.yml', 'sh -n scripts/lib/review-coverage.mjs', 'bash -nv package.json', 'Run `bash -n .github/workflows/test.yaml` and confirm']) {
+    const r = validateCheck(c, { env: {} });
+    assert.equal(r.status, 'dropped', `${c} -> ${JSON.stringify(r)}`);
+    assert.match(r.reason, /not a shell script/);
+  }
+  assert.notEqual(validateCheck('bash -n scripts/lib/push-with-retry.sh', { env: {} }).status, 'dropped', 'a real shell script is fine');
+  assert.notEqual(validateCheck('bash scripts/lib/push-with-retry.sh --help', { env: {} }).status, 'dropped', 'bash without -n is not this rule');
+});
+
+test('BRO-9434: skeptic-review-stop callReviewer demotes a bash -n-on-YAML gap to minor (cannot block)', async () => {
+  const reply = { verdict: 'gaps', gaps: [{ what: 'cron schedule untested', why: 'x', check: BASH_N_YAML, severity: 'material' }] };
+  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(reply) }, finish_reason: 'stop' }] }) });
+  const r = await callReviewer({ files: [], edits: [], commands: [], claim: '' }, { env: { OPENAI_API_KEY: 'k' }, fetchImpl, root: process.cwd() });
+  assert.equal(r.gaps[0].severity, 'minor');
+  assert.match(r.gaps[0].check, /no runnable check: .*not a shell script/);
+});
+
+test('BRO-9434: review-coverage gap answers accept "not a gap" citing a passing test file, even with schedule words', () => {
+  const report = 'SKEPTIC REVIEW: 1 material gap(s).\n1. the cron schedule change is not verified (x)\n   check: node --test scripts/lib/should-deploy-gate.test.js';
+  const call = (id, command) => ({ kind: 'assistant_tool_use', name: 'Bash', id, input: { command } });
+  const out = (id, content) => ({ kind: 'tool_result', tool_use_id: id, content, isError: false });
+  const T = 'scripts/lib/schedule-pin.test.mjs';
+  const base = [call('s', 'node scripts/lib/skeptic-review-stop.mjs --ship-check'), out('s', report)];
+  const answer = (text) => ({ kind: 'assistant_text', text });
+  const NOT_GAP = `GAP 1: not a gap: the cron schedule is pinned by ${T}, which passed`;
+  const ev = (...rest) => evaluateGapAnswers([...base, ...rest], { firstIdx: 0, lastIdx: 0, reportText: report });
+  // passing run of the cited test after the skeptic run -> accepted
+  assert.deepEqual(ev(call('t', `node --test ${T} 2>&1 | tail -3`), out('t', '# pass 4\n# fail 0'), answer(NOT_GAP)).answered, [1]);
+  // the cited test never ran -> still the schedule-only refusal
+  assert.equal(ev(answer(NOT_GAP)).unanswered.length, 1);
+  // the cited test ran but failed -> refused
+  assert.equal(ev(call('t', `node --test ${T}`), out('t', '# pass 3\n# fail 1'), answer(NOT_GAP)).unanswered.length, 1);
+  // only read (cat), not run -> refused
+  assert.equal(ev(call('t', `cat ${T}`), out('t', 'source'), answer(NOT_GAP)).unanswered.length, 1);
+  // a schedule-only deferral with no test cited is still refused
+  assert.equal(ev(answer('GAP 1: not a gap: we will see it after the next cron run tomorrow')).unanswered.length, 1);
+  // "cannot run here" with a cited passing test works the same way
+  assert.deepEqual(ev(call('t', `node --test ${T}`), out('t', '# pass 4\n# fail 0'), answer(`GAP 1: cannot run here: the schedule only fires on cron; ${T} pins the parse and passed`)).answered, [1]);
+});
+
+test('BRO-9434: a gap whose check was dropped as unrunnable accepts any concrete-form answer', () => {
+  const report = `SKEPTIC REVIEW: 1 material gap(s).\n1. cron schedule untested (x)\n   check: ${BASH_N_YAML}`;
+  const events = [
+    { kind: 'assistant_tool_use', name: 'Bash', id: 's', input: { command: 'node scripts/lib/skeptic-review-stop.mjs --ship-check' } },
+    { kind: 'tool_result', tool_use_id: 's', content: report, isError: false },
+    { kind: 'assistant_text', text: 'GAP 1: not a gap: bash -n cannot parse a YAML workflow schedule, the check is unrunnable' },
+  ];
+  const r = evaluateGapAnswers(events, { firstIdx: 0, lastIdx: 0, reportText: report, checkOf: (c) => validateCheck(c, { env: {} }) });
+  assert.deepEqual(r.answered, [1], JSON.stringify(r.unanswered));
+  assert.deepEqual(r.unanswered, []);
+});
