@@ -646,10 +646,11 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     '3. duplicateOf: is it the same problem as one already found today? Give its number, or null. Several numbers from one report that move together are one problem (commission, sales and new customers all falling in the same affiliate report is one drop), so give the earlier number.',
     found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
     '4. title: a short title for a fix card, plain words, under 80 characters.',
+    '6. plain: one short sentence for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off."',
     '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
     knownTopics.length ? `If it is the same thing as one of these earlier topics, give that topic exactly: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
     '',
-    'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"..."}',
+    'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"...","plain":"..."}',
   ].filter((x) => x !== '').join('\n');
 }
 
@@ -664,7 +665,7 @@ function parseVerify(text) {
   if (!o || !/^(yes|no)$/i.test(String(o.real || ''))) return null;
   const id = /^[A-Z]+-\d+$/.test(String(o.handledBy || '')) ? String(o.handledBy) : null;
   const dup = Number.isInteger(o.duplicateOf) ? o.duplicateOf : (/^\d+$/.test(String(o.duplicateOf || '')) ? Number(o.duplicateOf) : null);
-  return { real: String(o.real).toLowerCase() === 'yes', handledBy: id, duplicateOf: dup, title: String(o.title || '').slice(0, 100), topic: String(o.topic || '').slice(0, 60) };
+  return { real: String(o.real).toLowerCase() === 'yes', handledBy: id, duplicateOf: dup, title: String(o.title || '').slice(0, 100), topic: String(o.topic || '').slice(0, 60), plain: String(o.plain || '').slice(0, 200) };
 }
 
 /**
@@ -686,7 +687,8 @@ function mergeVerify(answers, { quorum = 2 } = {}) {
   const handledBy = most(ok.map((a) => a.handledBy));
   const duplicateOf = most(ok.map((a) => a.duplicateOf));
   const titled = real.find((a) => a.title) || real[0];
-  return { handledBy, duplicateOf, title: titled.title, topic: most(real.map((a) => a.topic.toLowerCase().trim())) || titled.topic };
+  const plained = real.find((a) => a.plain) || titled;
+  return { handledBy, duplicateOf, title: titled.title, plain: plained.plain || '', topic: most(real.map((a) => a.topic.toLowerCase().trim())) || titled.topic };
 }
 
 /** Stable key for a problem, from its topic words. PURE. */
@@ -735,59 +737,51 @@ function issueCardFor(found, { cameBack = null } = {}) {
 }
 
 /** One plain line about a reported problem for the owner's note. PURE. */
-const STATUS_WORDS = {
-  handled: 'already being worked on',
-  filed: 'fix started',
-  'came-back': 'came back after an earlier fix, fix restarted',
-  open: 'a fix is already under way',
-  cooling: 'a fix just finished; watching whether it held',
-  'gave-up': 'keeps coming back after fixes; needs a different approach',
-  held: 'noted, fix waits for a free slot',
-  failed: 'could not start a fix today; will try again tomorrow',
-  unchecked: 'not filed today: could not check what is already being worked on',
-};
+/** What Tom reads for one problem: the plain sentence, else the card title. Never ids or code. PURE. */
 function problemLine(p) {
-  const status = STATUS_WORDS[p.status] || (p.handledBy ? STATUS_WORDS.handled : 'noted');
-  return `${p.title || p.issue} (${status})`;
+  const text = String(p.plain || p.title || p.issue || '').replace(/\bBRO-\d+\b/g, '').replace(/\s+/g, ' ').trim();
+  return text.replace(/^\w/, (c) => c.toUpperCase());
 }
 
 /**
- * The owner's daily note, report version. problems: [{title, issue, handledBy, filed, cameBack, held}];
- * fixed: [lines]; waiting/drafts as before. PURE.
+ * The daily note (Tom, Dec 16: "I like being informed, but it needs to be clear"). Sent every day.
+ * It says, in plain words: does anything need him; which fixes started today and why; what got
+ * fixed. No counts of internal states, no card ids, no problems that are already handled.
  */
-function reportNote({ checked = { reports: 0, emails: 0, drafts: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [], inboxChecked = true }) {
+function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, inboxChecked = true }) {
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   const started = problems.filter((p) => p.status === 'filed' || p.status === 'came-back');
-  const inHand = problems.filter((p) => p.handledBy || p.status === 'open' || p.status === 'cooling');
-  const other = problems.length - started.length - inHand.length;
-  const head = [];
-  if (started.length) head.push(`${n(started.length, 'fix', 'fixes')} started`);
-  if (inHand.length) head.push(`${inHand.length} already in hand`);
-  if (other > 0) head.push(`${n(other, 'problem', 'problems')} still open`);
-  if (fixed.length) head.push(`${n(fixed.length, 'fix', 'fixes')} done`);
-  if (waiting.length) head.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
-  if (unjudged) head.push(`${n(unjudged, 'report', 'reports')} not checked`);
-  const subject = `Inbox check: ${head.length ? head.join(', ') : 'nothing wrong in your reports'}`;
   const needs = [];
-  if (waiting.length) needs.push('the replies below');
-  if (drafts.length) needs.push(`${n(drafts.length, 'draft', 'drafts')} to look over and send`);
+  if (waiting.length) needs.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
+  if (drafts.length) needs.push(`${n(drafts.length, 'reply draft', 'reply drafts')} to read and send`);
+  const subject = needs.length
+    ? `Inbox check: ${needs.join(' and ')}`
+    : started.length ? `Inbox check: nothing needs you, ${n(started.length, 'fix', 'fixes')} started` : 'Inbox check: all clear, nothing needs you';
+  const P = (t) => `<p style="margin:0 0 14px">${t}</p>`;
   const lines = [];
-  lines.push(`<p style="margin:0 0 14px">I read ${n(checked.reports, 'report', 'reports')} from the last day for problems they show. ${problems.length ? '' : 'None showed anything wrong. '}${needs.length ? `Waiting on you: ${needs.join(' and ')}.` : 'Nothing needs you.'}</p>`);
-  if (unjudged) lines.push(`<p style="margin:0 0 14px">I could not check ${n(unjudged, 'report', 'reports')} today (a model was down or the spending cap was hit).</p>`);
-  if (!inboxChecked) lines.push('<p style="margin:0 0 14px">Gmail would not let me look through your inbox for unanswered mail today, so that part was skipped.</p>');
-  if (capped.length) lines.push(`<p style="margin:0 0 14px">There were more ${capped.join(' and ')} than one run reads, so some wait for tomorrow.</p>`);
+  lines.push(P(needs.length ? `<b>Needs you:</b> ${esc(needs.join(' and '))} (listed below).` : '<b>Nothing needs you today.</b>'));
+  if (started.length) {
+    lines.push(P(`Your automated reports showed ${started.length === 1 ? 'a problem' : 'some problems'}, so I started ${started.length === 1 ? 'a fix' : 'fixes'}. You don't need to do anything:`));
+  } else {
+    lines.push(P(`I read your automated reports from the last day. Nothing new needed fixing${problems.length ? ' (anything they flagged is already being handled)' : ''}.`));
+  }
   const list = (title, items, render) => {
     if (!items.length) return;
-    lines.push(`<p style="margin:14px 0 6px"><b>${title}</b></p><ul style="margin:0;padding-left:18px">`);
-    for (const it of items) lines.push(`<li style="margin:0 0 6px">${render(it)}</li>`);
+    if (title) lines.push(`<p style="margin:14px 0 6px"><b>${title}</b></p>`);
+    lines.push('<ul style="margin:0 0 14px;padding-left:18px">');
+    for (const it of items) lines.push(`<li style="margin:0 0 8px">${render(it)}</li>`);
     lines.push('</ul>');
   };
-  list('Problems your reports showed', problems, (p) => esc(problemLine(p)));
+  list('', started, (p) => esc(problemLine(p)) + (p.status === 'came-back' ? ' <span style="color:#666">(this came back after an earlier fix)</span>' : ''));
   list('Fixed since yesterday', fixed, esc);
   list('Waiting on your reply', waiting, (w) => `<a href="${esc(w.url)}">${esc(w.from)}: ${esc(w.subject)}</a> (${esc(w.age)})`);
-  list('Reply drafts ready for you to send', drafts, (d) => `<a href="${esc(d.url)}">${esc(d.to)}</a>`);
-  const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#111;max-width:560px">${lines.join('\n')}</div>`;
-  return { subject, html };
+  list('Reply drafts to read and send', drafts, (d) => `<a href="${esc(d.url)}">${esc(d.to)}</a>`);
+  const gaps = [];
+  if (unjudged) gaps.push(`I couldn't read ${n(unjudged, 'report', 'reports')} today and will try again tomorrow.`);
+  if (!inboxChecked) gaps.push("Gmail didn't let me check your inbox for unanswered mail today.");
+  if (gaps.length) lines.push(`<p style="margin:14px 0 0;color:#666;font-size:13px">${esc(gaps.join(' '))}</p>`);
+  const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px">${lines.join('\n')}</div>`;
+  return { subject, html, checked };
 }
 
 module.exports = {

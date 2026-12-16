@@ -308,7 +308,7 @@ async function main() {
     if (!panel) { console.log(JSON.stringify(reports.map((e) => e.subject), null, 2)); return; } // --no-panel: which emails count as reports
     const found = await findProblems(reports, { facts: {}, panel, work: [] });
     log(`${reports.length} reports, ${stats.candidates} possible problems, ${found.length} real; not judged: ${stats.panelShort} listing, ${stats.verifyShort} verifying`);
-    console.log(JSON.stringify(found.map((p) => ({ subject: p.email.subject, issue: p.issue, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen })), null, 2));
+    console.log(JSON.stringify(found.map((p) => ({ subject: p.email.subject, issue: p.issue, title: p.title, plain: p.plain, key: p.key, handledBy: p.handledBy, seen: p.seen })), null, 2));
     return;
   }
 
@@ -345,7 +345,7 @@ async function main() {
     const report = {
       at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort + stats.verifyShort,
       reports: reports.map((e) => e.subject),
-      problems: problems.map((p) => ({ subject: p.email.subject, at: new Date(p.email.at).toISOString(), issue: p.issue, quote: p.quote, area: p.area, title: p.title, key: p.key, handledBy: p.handledBy, seen: p.seen, card: R.issueCardFor(p).title })),
+      problems: problems.map((p) => ({ subject: p.email.subject, at: new Date(p.email.at).toISOString(), issue: p.issue, quote: p.quote, area: p.area, title: p.title, plain: p.plain, key: p.key, handledBy: p.handledBy, seen: p.seen, card: R.issueCardFor(p).title })),
       waiting: waiting.map((t) => ({ from: t.from, subject: t.subject, age: age(t.lastAt) })),
       drafts: drafts.map((d) => ({ to: d.to, subject: d.subject, threaded: d.threaded })),
     };

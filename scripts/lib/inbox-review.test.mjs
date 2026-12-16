@@ -299,15 +299,21 @@ test('problem cards: stable key, counted apart from the old wording cards, no re
   assert.ok(!/Jane/.test(reader.notes));
 });
 
-test('the daily note lists problems with their status and still says when nothing is wrong', () => {
+test('the daily note is plain: what needs Tom, which fixes started, nothing internal', () => {
   const quiet = R.reportNote({ checked: { reports: 40 } });
-  assert.match(quiet.subject, /nothing wrong/);
-  assert.match(quiet.html, /40 reports/);
-  const busy = R.reportNote({ checked: { reports: 40 }, problems: [{ title: 'Affiliate earnings fell 46%', handledBy: 'BRO-1' }, { title: 'Review gathering stalled', filed: 'BRO-2', status: 'filed' }] });
-  assert.match(busy.subject, /1 fix started, 1 already in hand/);
-  assert.match(busy.html, /already being worked on/);
-  assert.match(busy.html, /fix started/);
+  assert.equal(quiet.subject, 'Inbox check: all clear, nothing needs you');
+  assert.match(quiet.html, /Nothing needs you today/);
+  const busy = R.reportNote({ checked: { reports: 40 }, problems: [
+    { title: 'Affiliate earnings fell 46%', handledBy: 'BRO-1', status: 'handled' },
+    { title: 'Review gathering stalled', plain: 'Reviews for a new show stopped coming in.', filed: 'BRO-2', status: 'filed' },
+    { title: 'Held one', status: 'held' },
+  ] });
+  assert.equal(busy.subject, 'Inbox check: nothing needs you, 1 fix started');
+  assert.match(busy.html, /Reviews for a new show stopped coming in/);
+  assert.doesNotMatch(busy.html, /Affiliate earnings|Held one|already in hand|still open/);
   assert.ok(!/BRO-\d/.test(busy.subject + busy.html));
+  const needs = R.reportNote({ checked: { reports: 1 }, drafts: [{ url: 'u', to: 'x' }] });
+  assert.equal(needs.subject, 'Inbox check: 1 reply draft to read and send');
 });
 
 test('scrubber keeps report figures but still hides phone numbers', () => {
@@ -337,12 +343,10 @@ test('card titles are scrubbed and topics round-trip to the same key', () => {
 });
 
 test('the note only says a fix started when a card was filed', () => {
-  const subject = R.reportNote({ checked: { reports: 3 }, problems: [
-    { title: 'A', status: 'filed' }, { title: 'B', handledBy: 'BRO-1', status: 'handled' }, { title: 'C', status: 'failed' }, { title: 'D', status: 'unchecked' },
-  ] }).subject;
-  assert.equal(subject, 'Inbox check: 1 fix started, 1 already in hand, 2 problems still open');
-  const html = R.reportNote({ checked: { reports: 1 }, problems: [{ title: 'C', status: 'failed' }] }).html;
-  assert.match(html, /could not start a fix today/);
+  const r = R.reportNote({ checked: { reports: 3 }, problems: [{ title: 'C', status: 'failed' }, { title: 'D', status: 'unchecked' }] });
+  assert.equal(r.subject, 'Inbox check: all clear, nothing needs you');
+  assert.doesNotMatch(r.html, /started/);
+  assert.equal(R.parseVerify('{"real":"yes","title":"t","topic":"a b","plain":"Sales fell."}').plain, 'Sales fell.');
 });
 
 test('a long report is marked as shortened, never silently cut mid-sentence', () => {
