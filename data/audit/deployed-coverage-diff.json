@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-16T09:09:02.338Z",
+  "generatedAt": "2026-12-16T11:06:22.907Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 389,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 388,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 61.45 vs local 63.15 (Δ1.7)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 14,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-16T11:06:17.256Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

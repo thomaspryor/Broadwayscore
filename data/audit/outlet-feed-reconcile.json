@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T09:09:21.051Z",
+  "generatedAt": "2026-12-16T11:06:34.365Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -150,15 +150,11 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1389,
+  "itemsScanned": 1380,
   "matchedGaps": 3,
-  "possibleGaps": 7,
+  "possibleGaps": 8,
   "gaps": [
     {
       "showId": "one-day-the-musical-west-end-2026",
@@ -231,6 +227,15 @@
       "url": "https://ayoungishperspective.co.uk/2026/12/13/review-a-christmas-carol-continues/",
       "headline": "REVIEW: A Christmas Carol Continues",
       "publishDate": "2026-12-13"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
+      "publishDate": "2026-12-16"
     },
     {
       "showId": "one-day-the-musical-west-end-2026",
