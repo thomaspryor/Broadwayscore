@@ -9,7 +9,7 @@
   "real_gap": 13,
   "falseGapRate": "13/30 (43%), up to 17/30 (57%) counting uncertain"
  },
- "fix": "text-gap-classify shortCompleteMarker: SHORT_UNVERIFIED with 150+ words ending in run dates / running time / stars / ticket line -> FALSE_TRUNCATION_SUSPECT (probably_complete, parked; no score input changes). Open SHORT_UNVERIFIED 332 -> 236; 96 parked; precision spot check 18/20 clear + 2 uncertain.",
+ "fix": "text-gap-classify shortCompleteMarker: SHORT_UNVERIFIED (truncated, Short text, 150+ words, no non-trailer truncation signal, clean ending) whose last 250 chars carry run dates / a running-time listing / an out-of-five or asterisk rating / a ticket line -> FALSE_TRUNCATION_SUSPECT (probably_complete, parked; no score input changes). Open SHORT_UNVERIFIED 332 -> 263; 69 parked; precision spot check 15/15 after ship-check tightening (18/20 + 2 uncertain before). Guardian #gdnreview callout now stripped with the topics footer: 3 of 4 such truncated reviews read complete.",
  "rows": [
   {
    "stratum": "GARBAGE_PAGE",

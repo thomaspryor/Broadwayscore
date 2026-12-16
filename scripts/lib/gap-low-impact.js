@@ -7,8 +7,8 @@
  * (compute-critic-score.js via slim-critic-score.js, the same call that writes the slim
  * file's `cs`) on copies of the show's published reviews with the gap reviews' scores
  * and contentTier overridden. Recovery turns a gap review's contentTier to 'complete'
- * (confidence weight -> 1.0) and moves its score by up to D points (R4 backtest:
- * D = max observed excerpt/truncated -> full drift). Every combination of
+ * (confidence weight -> 1.0) and moves its score by up to D points (default: the full 0-100 range;
+ * the R4 backtest's max observed drift was 59). Every combination of
  * {not recovered, recovered at score-D, recovered at score+D} per gap is bounded by
  * the extremes: for the maximum each gap is either unchanged or at +D, for the minimum
  * unchanged or at -D (the average is monotone in each score once weights are fixed),
@@ -18,6 +18,8 @@
  * Parked only when ALL hold (anything else stays open):
  *   - the show is closureEligible (closed and settled: show-run-phase.js)
  *   - the gap's class is not protected (PROTECTED_GAP_CLASSES + URL_WRONG_PAGE)
+ *   - the rows passed are EVERY open gap of the show (the caller refuses a filtered or sharded plan)
+ *   - no gap has an Unknown byline (recovery could change the review's identity)
  *   - every open gap on the show matches a SCORED published review (a gap with no
  *     published match could ADD a review if recovered, so the show's gaps all stay open)
  *   - the show has a computed score, and at most MAX_GAPS_EXACT gaps (exact enumeration)
@@ -30,8 +32,12 @@ const { reviewIdentityKey } = require('./dedup-by-critic');
 const { PROTECTED_GAP_CLASSES } = require('./gap-terminal');
 
 // R4 backtest (2026-12-16, 1,508 recovered reviews re-scored after recovery):
-// |drift| p50 3, p95 16, p99 28, max 59. The settled plan takes D = max observed.
-const DRIFT_BOUND = 59;
+// |drift| p50 3, p95 16, p99 28, max 59. The settled plan took D = max observed (59); the ship-check
+// (Codex) pointed out a historical maximum is not a guarantee, so the bound is the full legal range:
+// a recovered review may land anywhere in 0-100. At 59 the dry run already parked nothing, so this costs
+// nothing today and makes "cannot change" categorical.
+const OBSERVED_MAX_DRIFT = 59;
+const DRIFT_BOUND = 100;
 const MAX_GAPS_EXACT = 12;
 const PARK_PROTECTED_CLASSES = Object.freeze([...PROTECTED_GAP_CLASSES, 'URL_WRONG_PAGE']);
 
@@ -100,6 +106,9 @@ function lowImpactKeys(rows, { shows, reviewsByShow, outletRegistry, D = DRIFT_B
     reviews.forEach((r, i) => { const k = reviewIdentityKey(r); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(i); });
     const gapIdx = [];
     let unmatched = false;
+    // A recovered text can fill in an "Unknown" byline, which changes the review's identity (dedup, outlet
+    // share): outside what the bound models, so such a show stays open (ship-check).
+    if (gaps.some((g) => !g.criticName || /^unknown$/i.test(String(g.criticName).trim()))) { verdict(false, 'unknown_byline'); continue; }
     for (const g of gaps) {
       const is = idx.get(reviewIdentityKey({ outletId: g.outletId, outlet: g.outlet, criticName: g.criticName })) || [];
       if (!is.length || is.some((i) => typeof reviews[i].assignedScore !== 'number')) { unmatched = true; break; }
@@ -132,4 +141,15 @@ function stampRows(rows, ctx) {
   return keys.size;
 }
 
-module.exports = { stampRows, DRIFT_BOUND, MAX_GAPS_EXACT, PARK_PROTECTED_CLASSES, enabled, displayedScore, scoreBounds, lowImpactKeys };
+/** Why a driver plan holds only part of the open gaps (so no show's bound is complete), or null. */
+function planFilterReason(opts = {}) {
+  if (opts.outlets) return 'outlets';
+  if (opts.show) return 'show';
+  if (opts.classes) return 'classes';
+  if (opts.recentOnly) return 'recent-only';
+  if (opts.historicOnly) return 'historic-only';
+  if (opts.shard) return 'shard';
+  return null;
+}
+
+module.exports = { planFilterReason, stampRows, OBSERVED_MAX_DRIFT, DRIFT_BOUND, MAX_GAPS_EXACT, PARK_PROTECTED_CLASSES, enabled, displayedScore, scoreBounds, lowImpactKeys };

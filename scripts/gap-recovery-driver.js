@@ -233,6 +233,10 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
 function stampLowImpact(out, { shows, outlets }) {
   const LI = require('./lib/gap-low-impact');
   if (!LI.enabled()) return;
+  // The bound needs EVERY open gap of a show: a filtered or sharded plan holds only some of them, and the
+  // ones left out could move the score (ship-check). Such runs park nothing.
+  const filtered = LI.planFilterReason(OPTS);
+  if (filtered) { console.log(`  low-impact parking skipped: plan is filtered (${filtered})`); return; }
   try {
     // The review set the slim file's `cs` is computed from (generate-mobile-show-details.js): reviews.json + blog.
     const all = require('./lib/load-reviews-with-blog').loadReviewsWithBlog();

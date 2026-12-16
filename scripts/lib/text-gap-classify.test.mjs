@@ -316,3 +316,18 @@ test('short-complete marker needs a short-text tier, 150+ words and the marker i
   assert.equal(shortCompleteMarker(base({ fullText: `${words(220)}. Until May 9.` })), null);
   assert.equal(shortCompleteMarker(base({ contentTier: 'excerpt', contentTierReason: 'Short text (220 words)', fullText: `${words(220)}. Until May 9.` })), null);
 });
+
+test('short-complete marker refuses prose mentions and mid-sentence cuts (ship-check)', () => {
+  const { shortCompleteMarker } = require('./text-gap-classify.js');
+  const lead = BODY.split(' ').slice(0, 200).join(' ');
+  const t = (tail) => shortCompleteMarker(base({ contentTierReason: 'Short text (230 words)', fullText: `${lead}. ${tail}` }));
+  assert.equal(t('The show’s running time keeps it brisk, and the cast'), null); // cut mid-sentence
+  assert.equal(t('The running time keeps it brisk.'), null); // prose, not a listing line
+  assert.equal(t('I would give it two stars at most.'), null); // not "out of five", not a rating line
+  assert.equal(t('Its producers went on to May 3 rehearsals and then the'), null); // cut mid-sentence
+  assert.equal(t('UNTIL SEPTEMBER 30 0844 412 4660'), 'run_dates'); // listing ending with a phone number
+  assert.equal(t('Until May 9 nationaltheatre.org.uk/'), 'run_dates'); // listing ending with a url
+  assert.equal(t('The running time feels excessive, especially when the second act begins to'), null); // Codex fixture
+  // a real truncation signal wins over any marker
+  assert.equal(shortCompleteMarker(base({ contentTierReason: 'Short text (230 words)', truncationSignals: ['paywall_or_login_prompt'], fullText: `${lead}. To April 11, example.co.uk` })), null);
+});

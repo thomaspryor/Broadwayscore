@@ -30,9 +30,13 @@ test('baseline parity: no overrides gives the slim-file score exactly (same cano
   assert.deepEqual([b.min, b.max], [b.base, b.base]);
 });
 
-test('drift bound is the R4 backtest maximum (at least 15)', () => {
-  assert.ok(LI.DRIFT_BOUND >= 15);
-  assert.equal(LI.DRIFT_BOUND, 59);
+test('default bound covers the full legal score range (beyond the R4 observed max of 59)', () => {
+  assert.equal(LI.OBSERVED_MAX_DRIFT, 59);
+  assert.equal(LI.DRIFT_BOUND, 100);
+  // Codex fixture: 120 complete 90s + one truncated 90 parks at D=59, yet a recovery at 0 moves the badge
+  const reviews = [...Array.from({ length: 120 }, (_, i) => rev(i, 90)), rev(999, 90, { contentTier: 'truncated' })];
+  const rows = [gapRow(999)];
+  assert.equal(run(rows, reviews, LI.DRIFT_BOUND).keys.size, 0);
 });
 
 test('all-low and all-high corners: a small show parks nothing at the evidence bound', () => {
@@ -180,4 +184,18 @@ test('stampRows parks in place: strategy and reselect dropped, others untouched'
   assert.deepEqual([rows[0].lowImpact, rows[0].strategy, rows[0].reselect], [true, null, null]);
   assert.deepEqual([rows[1].lowImpact, rows[1].strategy], [false, 'URL_FIND']);
   assert.equal(openDisposition(rows[0]).disposition, 'parked_low_impact');
+});
+
+test('ship-check: a filtered or sharded plan parks nothing (partial gap lists)', () => {
+  assert.equal(LI.planFilterReason({}), null);
+  for (const [k, v] of [['outlets', new Set(['x'])], ['show', 'a'], ['classes', new Set(['NO_URL'])], ['recentOnly', true], ['historicOnly', true], ['shard', { i: 0, n: 4 }]]) {
+    assert.ok(LI.planFilterReason({ [k]: v }), k);
+  }
+});
+
+test('ship-check: an Unknown byline keeps the show open (recovery can change identity)', () => {
+  const reviews = big().map((r, i) => (i === 40 ? { ...r, criticName: 'Unknown' } : r));
+  const r = run([gapRow(99, { criticName: 'Unknown' })], reviews, 1);
+  assert.equal(r.keys.size, 0);
+  assert.equal(r.byShow.get(SHOW.id).reason, 'unknown_byline');
 });

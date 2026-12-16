@@ -107,24 +107,34 @@ function isFalseTruncationSuspect(review) {
 // capsules, Time Out, The Stage, FT, blogs) that end with the outlet's closing line: run dates, running time,
 // a star rating or a ticket line. Text that short, ending that way, is a finished review, not a cut one.
 const SHORT_COMPLETE_MIN_WORDS = 150;
-const SHORT_COMPLETE_TAIL_CHARS = 400;
+const SHORT_COMPLETE_TAIL_CHARS = 250;
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
 const SHORT_COMPLETE_END_MARKERS = Object.freeze([
-  ['run_dates', new RegExp(`\\b(?:until|to|through|thru|runs?|booking until|playing until|closes?)\\s+(?:\\w+day,?\\s+)?${MONTH}\\s+\\d{1,2}\\b`, 'i')],
+  ['run_dates', new RegExp(`\\b(?:until|to|through|thru|runs? (?:through|until)|booking until|playing until|closes)\\s+(?:\\w+day,?\\s+)?${MONTH}\\s+\\d{1,2}\\b`, 'i')],
   ['run_dates', new RegExp(`\\b${MONTH}\\s+\\d{1,2}\\s*(?:[-–—]|to|through)\\s*(?:${MONTH}\\s+)?\\d{1,2}\\b`, 'i')],
-  ['running_time', /\brun(?:ning)?\s*time\b/i],
-  ['stars', /\b(?:one|two|three|four|five|[1-5](?:\.5)?)(?:\s+and\s+a\s+half)?\s+(?:out\s+of\s+(?:five|5)\s+)?stars?\b|★|⭐|\*{2,}(?:1\/2)?/i],
+  // a listing line ("Running time: 2hrs", "Run time 90 minutes"), not prose about the running time
+  ['running_time', /\brun(?:ning)?\s*time\s*(?::|\s(?:is\s+)?(?:approx\w*\.?\s+)?\d)/i],
+  ['stars', /\b(?:one|two|three|four|five|[1-5](?:\.5)?)(?:\s+and\s+a\s+half)?\s+out\s+of\s+(?:five|5)\s+stars?\b|★|⭐|(?:^|\s)\*{2,5}(?:1\/2|½)?(?=\s|$)/i],
   ['tickets', /\btickets?\b[^.]{0,80}(?:\.com|\.org|\.co\.uk|box office|click here|\d{3}[-.]\d{3}[-.]\d{4})/i],
 ]);
+// The text must also END cleanly: a sentence end, or the listing's own last token (url, phone, date, number).
+const CLEAN_LISTING_END = /(?:[a-z0-9-]+\.(?:com|org|net|co\.uk|org\.uk|uk)\/?\S*|\d[\d\s-]{5,}\d|\d{1,4}|\))\s*[.)]?$/i;
 
 /**
- * A "Short text" truncated review whose last lines carry the outlet's end-of-review line. Pure.
+ * A "Short text" truncated review whose last lines carry the outlet's end-of-review line and that ends
+ * cleanly (not mid-sentence). Pure.
  * @returns {string|null} the marker name, or null
  */
 function shortCompleteMarker(review) {
   if (!review || review.contentTier !== 'truncated' || !/^Short text/i.test(review.contentTierReason || '')) return null;
+  // any truncation signal beyond a page trailer (paywall prompt, mid-article cut) means it really is cut (ship-check)
+  const signals = Array.isArray(review.truncationSignals) ? review.truncationSignals : [];
+  if (signals.some((x) => !TRAILER_ONLY_SIGNALS.has(x))) return null;
   const text = String(review.fullText || '').replace(/\s+/g, ' ').trim();
   if (text.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
+  // the run-info line is itself a known trailer, so the marker is read on the raw tail; the clean end on either
+  const stripped = stripKnownTrailers(text, review.outletId).trim();
+  if (!endsLikeASentence(text) && !CLEAN_LISTING_END.test(text) && !(stripped !== text && endsLikeASentence(stripped))) return null;
   const tail = text.slice(-SHORT_COMPLETE_TAIL_CHARS);
   for (const [name, re] of SHORT_COMPLETE_END_MARKERS) if (re.test(tail)) return name;
   return null;
