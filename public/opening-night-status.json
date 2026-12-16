@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T20:03:15.612Z",
+  "generatedAt": "2026-12-16T20:53:16.854Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -716,25 +716,25 @@
       "status": "open",
       "slug": "sherlocks-last-tape-off-west-end",
       "thumbnail": "/images/shows/sherlocks-last-tape-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 55.59,
-      "liveScore": 56,
-      "scoreDrift": 0.4099999999999966,
+      "siteScore": 55.2,
+      "liveScore": 55,
+      "scoreDrift": -0.20000000000000284,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 9,
+      "total": 11,
       "t1": 0,
       "t2": 3,
-      "t3": 6,
+      "t3": 8,
       "positive": 3,
-      "mixed": 3,
-      "negative": 3,
+      "mixed": 4,
+      "negative": 4,
       "readiness": {
         "ready": false,
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 9,
+        "highConfidence": 11,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -826,10 +826,6 @@
           "isDualMarket": false
         },
         {
-          "name": "British Theatre Guide",
-          "isDualMarket": false
-        },
-        {
           "name": "BritishTheatre.com",
           "isDualMarket": false
         },
@@ -865,6 +861,18 @@
           "p": 3,
           "m": 3,
           "n": 3,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-16T20:53:16.854Z",
+          "rc": 11,
+          "s": 55.2,
+          "t1": 0,
+          "t2": 3,
+          "t3": 8,
+          "p": 3,
+          "m": 4,
+          "n": 4,
           "bc": "waiting"
         }
       ]
