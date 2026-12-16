@@ -1,8 +1,13 @@
 {
-  "generatedAt": "2026-12-16T06:22:47.234Z",
+  "generatedAt": "2026-12-16T07:57:30.522Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
+    {
+      "id": "bill-bailey-vaudevillean-off-west-end-2026",
+      "title": "Bill Bailey: Vaudevillean",
+      "openingDate": "2026-12-16"
+    },
     {
       "id": "cinderella-west-end-2026",
       "title": "Cinderella",
@@ -96,10 +101,6 @@
   ],
   "skipped": [
     {
-      "showId": "bill-bailey-vaudevillean-off-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "the-kings-ransom-off-west-end-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -131,6 +132,10 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -147,7 +152,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1394,
+  "itemsScanned": 1397,
   "matchedGaps": 3,
   "possibleGaps": 7,
   "gaps": [
