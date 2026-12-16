@@ -73,6 +73,7 @@ function nyMidnightUtc(iso) {
 
 function usd(n) {
   if (!Number.isFinite(n)) return '';
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
   if (n >= 1e6) return `$${(n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1)}M`;
   return `$${Math.round(n / 1e3)}K`;
 }

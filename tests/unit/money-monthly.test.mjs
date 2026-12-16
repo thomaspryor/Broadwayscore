@@ -830,3 +830,9 @@ test('owner Dec 16: season table carries capital raised and paid back, estimates
   assert.doesNotMatch(renderHtml(gap), /Capital raised/);
   assert.deepEqual([L.seasonOf('2026-05-25').label, L.seasonOf('2026-05-24').label], ['2026-27', '2025-26']);
 });
+
+test('usd shows billions as $X.XXB, never four-digit millions', () => {
+  assert.equal(L.usd(1043.7e6), '$1.04B');
+  assert.equal(L.usd(980.6e6), '$980.6M');
+  assert.equal(L.usd(20e6), '$20M');
+});
