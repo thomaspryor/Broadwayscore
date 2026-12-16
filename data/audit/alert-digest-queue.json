@@ -327,20 +327,6 @@
     "queuedAt": "2026-12-16T16:58:03.411Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-16.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T18:06:03.913Z"
-  },
-  {
     "conditionKey": "opening-night-placeholder-synopsis-sherlocks-last-tape-off-west-end-2026",
     "title": "Placeholder synopsis on Sherlock's Last Tape",
     "description": "synopsis for sherlocks-last-tape-off-west-end-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
@@ -384,6 +370,20 @@
       }
     ],
     "queuedAt": "2026-12-16T18:50:02.231Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-16.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-16T20:34:51.885Z"
   },
   {
     "conditionKey": "pending-drain-growth",

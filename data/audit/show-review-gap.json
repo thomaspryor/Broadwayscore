@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-16T18:05:09.136Z",
+  "generatedAt": "2026-12-16T20:31:51.862Z",
   "windowDays": 1095,
-  "targets": 42,
-  "auditedThisRun": 33,
-  "carriedForward": 3184,
+  "targets": 76,
+  "auditedThisRun": 31,
+  "carriedForward": 3186,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 711,
+    "withGap": 709,
     "missingCurrentRun": 1832,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 868,
     "totalRecoverable": 44,
-    "totalRecovered": 122,
+    "totalRecovered": 123,
     "humanExcluded": 62,
-    "automatedExcluded": 914,
+    "automatedExcluded": 915,
     "automatedExcludedListed": 697,
-    "priorProductionCitations": 9625
+    "priorProductionCitations": 9599
   },
   "results": [
     {
@@ -21028,254 +21028,36 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://thirdcoastreview.com/stages/2026/11/26/review-chicago-shakes-midsummer-nights-dream",
-        "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
-        "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-        "https://www.nytimes.com/video/theater/100000011272608/puppets-bring-magic-to-a-midsummer-nights-dream.html",
-        "https://www.redbrick.me/theatre-review-a-midsummer-nights-dream-2",
-        "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at"
-      ],
-      "dirFiles": 4,
-      "dirClean": 4,
-      "inReviewsJson": 4,
-      "missing": [
-        {
-          "url": "https://thirdcoastreview.com/stages/2026/11/26/review-chicago-shakes-midsummer-nights-dream",
-          "host": "thirdcoastreview.com",
-          "knownOutletId": "third-coast-review",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/video/theater/100000011272608/puppets-bring-magic-to-a-midsummer-nights-dream.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
-      "dirOnly": [
-        {
-          "host": "broadwayworld.com",
-          "count": 1
-        },
-        {
-          "host": "dctheaterarts.org",
-          "count": 1
-        },
-        {
-          "host": "thegeorgetowndish.com",
-          "count": 1
-        }
-      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Midsummer Night's Dream\" review harman",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"A Midsummer Night's Dream\" Shakespeare review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 4,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.redbrick.me/theatre-review-a-midsummer-nights-dream-2",
-          "host": "redbrick.me",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-05-04"
-        },
-        {
-          "url": "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at",
-          "host": "unscriptedtakes.substack.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-03-03"
-        }
-      ],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://thirdcoastreview.com/stages/2026/11/26/review-chicago-shakes-midsummer-nights-dream",
-          "host": "thirdcoastreview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [
-        {
-          "url": "https://www.nytimes.com/video/theater/100000011272608/puppets-bring-magic-to-a-midsummer-nights-dream.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "nytimes",
-            "outlet": "nytimes",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nytimes.com/video/theater/100000011272608/puppets-bring-magic-to-a-midsummer-nights-dream.html"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
-            "outletId": "mdtheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T17:01:14.479Z"
-          },
-          {
-            "url": "https://www.nytimes.com/video/theater/100000011272608/puppets-bring-magic-to-a-midsummer-nights-dream.html",
-            "outletId": "nytimes",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-16T17:01:14.479Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.redbrick.me/theatre-review-a-midsummer-nights-dream-2",
-            "host": "redbrick.me",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at",
-            "host": "unscriptedtakes.substack.com",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 1,
-        "candidateCount": 2
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -21360,7 +21142,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-16T03:50:47.082Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "a-midsummer-nights-dream-off-broadway-2017",
@@ -29244,17 +29026,29 @@
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
         "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
         "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
+        "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2",
         "https://acsntn.substack.com/theater-a-view-from-the-bridge-at",
         "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
         "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-        "https://www.researchgate.net/publication/340731827_A_VIEW_FROM_THE_BRIDGE_PERFORMANCE_REVIEW_NEW_WORLD_REPERTORY_THEATRE_RED_HOOK_NYC",
-        "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/"
+        "https://www.researchgate.net/publication/340731827_A_VIEW_FROM_THE_BRIDGE_PERFORMANCE_REVIEW_NEW_WORLD_REPERTORY_THEATRE_RED_HOOK_NYC"
       ],
       "dirFiles": 28,
       "dirClean": 19,
       "inReviewsJson": 19,
       "missing": [
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
+          "host": "aroundthetownchicago.com",
+          "knownOutletId": "around-the-town-chicago",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
           "host": "larchmontbuzz.com",
@@ -29290,18 +29084,6 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
-          "host": "aroundthetownchicago.com",
-          "knownOutletId": "around-the-town-chicago",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         }
       ],
       "dirOnly": [
@@ -29330,20 +29112,88 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A View from the Bridge\" review mama",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"A View from the Bridge\" Miller review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 412,
+        "count": 420,
         "byReason": {
           "not-http-url": 98,
-          "production-database-listing": 8,
-          "aggregator-section-root": 9,
           "aggregator-internal-nav": 247,
-          "non-review-host": 44,
-          "non-stage-review": 2,
+          "aggregator-section-root": 9,
+          "non-review-host": 49,
+          "production-database-listing": 8,
+          "non-stage-review": 4,
           "bare-host": 2,
-          "roundup-page": 2
+          "write-path-blocked": 1,
+          "ticketing-reseller": 2
         }
       },
       "dedupedVariants": [],
@@ -29359,6 +29209,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/\",\n  \"incomingPublishDate\": \"2017-10-03\"\n}\n\nManual remediation required: rename or clear the"
+        },
         {
           "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
           "host": "larchmontbuzz.com",
@@ -29387,28 +29252,20 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/\",\n  \"incomingPublishDate\": \"2017-10-03\"\n}\n\nManual remediation required: rename or clear the"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "around-the-town-chicago",
+            "outlet": "around-the-town-chicago",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/"
+          },
           {
             "outletId": "larchmont-buzz",
             "outlet": "larchmont-buzz",
@@ -29429,13 +29286,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.researchgate.net/publication/340731827_A_VIEW_FROM_THE_BRIDGE_PERFORMANCE_REVIEW_NEW_WORLD_REPERTORY_THEATRE_RED_HOOK_NYC"
-          },
-          {
-            "outletId": "around-the-town-chicago",
-            "outlet": "around-the-town-chicago",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/"
           }
         ],
         "suppressedMissing": [],
@@ -29543,6 +29393,13 @@
             "firstSeenAt": "2026-12-13T01:13:03.564Z"
           },
           {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
+            "outletId": "around-the-town-chicago",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-13T11:16:27.798Z"
+          },
+          {
             "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
             "outletId": "larchmont-buzz",
             "state": "GAP",
@@ -29562,13 +29419,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-14T13:38:10.260Z"
-          },
-          {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
-            "outletId": "around-the-town-chicago",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-13T11:16:27.798Z"
           }
         ],
         "censusSchema": 4,
@@ -29576,7 +29426,7 @@
         "liveCount": 13,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "a-view-from-the-bridge-regional-2026",
@@ -31156,10 +31006,10 @@
         "count": 96,
         "byReason": {
           "not-http-url": 20,
-          "production-database-listing": 9,
-          "aggregator-section-root": 5,
           "aggregator-internal-nav": 38,
+          "aggregator-section-root": 5,
           "non-review-host": 21,
+          "production-database-listing": 9,
           "non-stage-review": 2,
           "bare-host": 1
         }
@@ -31181,7 +31031,7 @@
           "host": "theatreinla.com",
           "outletId": "theatreinla",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -31189,7 +31039,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
@@ -31237,7 +31087,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -105172,8 +105022,10 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://cliffordgarstang.com/american-shakespeare-center-a-christmas-carol"
+      ],
+      "dirFiles": 3,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -105182,14 +105034,87 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 4,
+          "show-hub": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://cliffordgarstang.com/american-shakespeare-center-a-christmas-carol",
+          "host": "cliffordgarstang.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2008-12-24"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -105197,11 +105122,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://cliffordgarstang.com/american-shakespeare-center-a-christmas-carol",
+            "host": "cliffordgarstang.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "charlie-and-the-chocolate-factory-moonlight-regional-2026",
@@ -110313,7 +110244,7 @@
         "https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html",
         "https://www.thestage.co.uk/reviews/cinderella-review-lyceum-theatre-sheffield"
       ],
-      "dirFiles": 59,
+      "dirFiles": 62,
       "dirClean": 19,
       "inReviewsJson": 19,
       "missing": [
@@ -110574,8 +110505,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -110618,15 +110548,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 281,
+        "count": 289,
         "byReason": {
-          "not-http-url": 43,
+          "not-http-url": 44,
+          "aggregator-internal-nav": 216,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 200,
-          "non-review-host": 28,
-          "roundup-page": 4,
-          "podcast-episode": 1,
-          "ticketing-reseller": 1
+          "non-review-host": 25
         }
       },
       "dedupedVariants": [],
@@ -110761,14 +110688,14 @@
           "outletId": "sunday-telegraph",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
-          "zeroChar": true,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 72 cookies for telegraph.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 402\n⚠️  Scrapingdog failed (dynamic=false, domain=telegraph.co.uk): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "zeroChar": false,
+          "reason": "cinderella-lyric-hammersmith-off-west-end-2026: https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html dated 2012-12-07, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html",
@@ -110776,14 +110703,14 @@
           "outletId": "sunday-telegraph",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
-          "zeroChar": true,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 72 cookies for telegraph.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 402\n⚠️  Scrapingdog failed (dynamic=false, domain=telegraph.co.uk): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "zeroChar": false,
+          "reason": "cinderella-lyric-hammersmith-off-west-end-2026: https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html dated 2008-12-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -111045,7 +110972,7 @@
         "liveCount": 19,
         "candidateCount": 23
       },
-      "computedAt": "2026-12-16T03:50:47.082Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "cinderella-regional-2023",
@@ -111092,14 +111019,199 @@
       "status": "previews",
       "category": "west-end",
       "previewsStartDate": "2026-12-05",
-      "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
-      "missing": [],
-      "dirOnly": [],
-      "flaggedMisses": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+      ],
+      "aggregatorListedUrls": [
+        "http://theater.nytimes.com/2013/03/04/theater/reviews/rodgers-hammersteins-cinderella-at-broadway-theater.html",
+        "http://online.wsj.com/article/AP95c59055d4bc4e6693e455d9d492d1bb.html",
+        "http://www.usatoday.com/story/life/2013/03/03/cinderella-broadway-review/1957655/",
+        "http://www.hollywoodreporter.com/review/rodgers-hammersteins-cinderella-theater-review-425763",
+        "http://variety.com/2013/legit/reviews/legit-review-cinderella-sparkles-1200002340/",
+        "http://www.chicagotribune.com/entertainment/theater/theaterloop/sc-ent-0303-cinderella-broadway-review-20130303,0,3635842.column",
+        "http://www.bloomberg.com/news/2013-03-04/-cinderella-charms-as-show-turns-into-pumpkin-review.html",
+        "http://blogs.villagevoice.com/dailymusto/2013/03/is_cinderella_e.php",
+        "http://www.vulture.com/2013/03/theater-review-cinderella.html",
+        "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
+        "http://www.ew.com/ew/article/0,,20364394_20678949,00.html"
+      ],
+      "dirFiles": 55,
+      "dirClean": 2,
+      "inReviewsJson": 2,
+      "missing": [
+        {
+          "url": "http://theater.nytimes.com/2013/03/04/theater/reviews/rodgers-hammersteins-cinderella-at-broadway-theater.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://online.wsj.com/article/AP95c59055d4bc4e6693e455d9d492d1bb.html",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/2013/03/03/cinderella-broadway-review/1957655/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/rodgers-hammersteins-cinderella-theater-review-425763",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2013/legit/reviews/legit-review-cinderella-sparkles-1200002340/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/theaterloop/sc-ent-0303-cinderella-broadway-review-20130303,0,3635842.column",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.bloomberg.com/news/2013-03-04/-cinderella-charms-as-show-turns-into-pumpkin-review.html",
+          "host": "bloomberg.com",
+          "knownOutletId": "bloomberg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://blogs.villagevoice.com/dailymusto/2013/03/is_cinderella_e.php",
+          "host": "villagevoice.com",
+          "knownOutletId": "village-voice",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.vulture.com/2013/03/theater-review-cinderella.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.ew.com/ew/article/0,,20364394_20678949,00.html",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "monstagigz.com",
+          "count": 1
+        },
+        {
+          "host": "rolandcat.substack.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
+          "host": "northjersey.com",
+          "knownOutletId": "northjerseycom",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "northjerseycom--robert-feldberg.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -111107,11 +111219,97 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 289,
+        "byReason": {
+          "not-http-url": 44,
+          "aggregator-internal-nav": 216,
+          "aggregator-section-root": 4,
+          "non-review-host": 25
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303",
+          "publishDate": "2013-03-03"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://theater.nytimes.com/2013/03/04/theater/reviews/rodgers-hammersteins-cinderella-at-broadway-theater.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://online.wsj.com/article/AP95c59055d4bc4e6693e455d9d492d1bb.html",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/2013/03/03/cinderella-broadway-review/1957655/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/rodgers-hammersteins-cinderella-theater-review-425763",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2013/legit/reviews/legit-review-cinderella-sparkles-1200002340/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/theaterloop/sc-ent-0303-cinderella-broadway-review-20130303,0,3635842.column",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.bloomberg.com/news/2013-03-04/-cinderella-charms-as-show-turns-into-pumpkin-review.html",
+          "host": "bloomberg.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://blogs.villagevoice.com/dailymusto/2013/03/is_cinderella_e.php",
+          "host": "villagevoice.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2013/03/theater-review-cinderella.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/ew/article/0,,20364394_20678949,00.html",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -111122,7 +111320,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -165687,7 +165885,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-16T03:50:47.082Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "english-2025",
@@ -181303,73 +181501,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Finn\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Finn\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Finn\" review atlantic",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 3,
-        "byReason": {
-          "non-review-host": 1,
-          "no-review-evidence": 1,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -181418,7 +181555,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=backstage.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=backstage.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -181490,7 +181627,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -184806,7 +184943,6 @@
       "previewsStartDate": "2026-11-25",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.thefamilystage.co.uk/2026/12/03/review-fly-you-fools-southwark-playhouse-borough/",
         "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
         "https://everything-theatre.co.uk/2026/11/review-fly-you-fools-southwark-playhouse/",
         "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
@@ -184817,9 +184953,6 @@
         "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
         "https://theatresoutheast.com/fly-you-fools-southwark-playhouse-borough-review/",
         "https://thespyinthestalls.com/2026/11/fly-you-fools",
-        "https://clarissas-corner.co.uk/fly-you-fools-southwark-playhouse-2026/",
-        "https://www.theatrelandadventures.com/post/review-fly-you-fools",
-        "https://www.thisisallthings.com/reviews/fly-you-fools",
         "https://theatreandtonic.co.uk/blog/fly-you-fools-southwark-playhouse-borough-london-review",
         "https://www.broadwayworld.com/translate/nl/Review-FLY-YOU-FOOLS-Southwark-Playhouse-20261129",
         "https://thespyinthestalls.com/2026/11/fly-you-fools/",
@@ -184846,14 +184979,18 @@
         "https://fairypoweredproductions.com/fly-you-fools-review/",
         "https://firstnightmagazine.com/2026/11/28/review-of-fly-you-fools-accomplished-cast-shines-like-gold-but-the-show-is-not-my-precious/",
         "https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
+        "https://www.thefamilystage.co.uk/2026/12/03/review-fly-you-fools-southwark-playhouse-borough/",
+        "https://clarissas-corner.co.uk/fly-you-fools-southwark-playhouse-2026/",
+        "https://www.theatrelandadventures.com/post/review-fly-you-fools",
+        "https://www.thisisallthings.com/reviews/fly-you-fools",
         "https://fringereview.co.uk/review/edinburgh-fringe/fly-you-fools-2",
         "https://www.londonboxoffice.co.uk/month/fly-you-fools-tickets/2026/11/28",
         "https://www.londonboxoffice.co.uk/month/fly-you-fools-tickets/2026/12/03",
         "https://broadwaybaby.com/shows/fly-you-fools/826409"
       ],
-      "dirFiles": 29,
-      "dirClean": 25,
-      "inReviewsJson": 25,
+      "dirFiles": 30,
+      "dirClean": 26,
+      "inReviewsJson": 26,
       "missing": [
         {
           "url": "https://www.thefamilystage.co.uk/2026/12/03/review-fly-you-fools-southwark-playhouse-borough/",
@@ -184883,18 +185020,6 @@
           "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
           "host": "theatrelandadventures.com",
           "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.thisisallthings.com/reviews/fly-you-fools",
-          "host": "thisisallthings.com",
-          "knownOutletId": "thisisallthings",
           "serpCensus": true,
           "sources": [
             {
@@ -184997,8 +185122,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -185033,73 +185157,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Fly, You Fools!\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fly, You Fools!\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 5,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fly, You Fools!\" review southwark",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fly, You Fools! Southwark Playhouse review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fly, You Fools! Southwark Playhouse review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fly, You Fools! Southwark Playhouse review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 14,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 3,
-        "byReason": {
-          "non-review-host": 1,
-          "census-junk-host": 1,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -185128,21 +185191,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://www.thisisallthings.com/reviews/fly-you-fools",
-          "host": "thisisallthings.com",
-          "outletId": "thisisallthings",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://fringereview.co.uk/review/edinburgh-fringe/fly-you-fools-2",
           "host": "fringereview.co.uk",
@@ -185213,13 +185261,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools"
-          },
-          {
-            "outletId": "thisisallthings",
-            "outlet": "thisisallthings",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thisisallthings.com/reviews/fly-you-fools"
           },
           {
             "outletId": "fringereview",
@@ -185469,6 +185510,12 @@
             "firstSeenAt": "2026-12-07T09:25:03.285Z"
           },
           {
+            "url": "https://www.thisisallthings.com/reviews/fly-you-fools",
+            "outletId": "thisisallthings.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T06:19:10.399Z"
+          },
+          {
             "url": "https://www.thefamilystage.co.uk/2026/12/03/review-fly-you-fools-southwark-playhouse-borough/",
             "outletId": "thefamilystage.co.uk",
             "state": "GAP",
@@ -185488,13 +185535,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-30T21:37:42.979Z"
-          },
-          {
-            "url": "https://www.thisisallthings.com/reviews/fly-you-fools",
-            "outletId": "thisisallthings",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-16T06:19:10.399Z"
           },
           {
             "url": "https://fringereview.co.uk/review/edinburgh-fringe/fly-you-fools-2",
@@ -185527,10 +185567,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 23,
+        "liveCount": 24,
         "candidateCount": 30
       },
-      "computedAt": "2026-12-16T06:19:10.399Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "flyby-off-west-end-2026",
@@ -255874,8 +255914,8 @@
         "https://fringereview.co.uk/review/brighton-year-round/inter-alia"
       ],
       "dirFiles": 40,
-      "dirClean": 32,
-      "inReviewsJson": 32,
+      "dirClean": 33,
+      "inReviewsJson": 33,
       "missing": [
         {
           "url": "https://mildconcern.substack.com/theatre-reviews-inter-alia-the-constant",
@@ -256053,90 +256093,20 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Inter Alia\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Inter Alia\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Inter Alia\" review music",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Inter Alia\" Miller review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 404,
+        "count": 400,
         "byReason": {
           "not-http-url": 83,
-          "production-database-listing": 9,
+          "aggregator-internal-nav": 244,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 247,
-          "non-review-host": 46,
-          "non-stage-review": 3,
-          "roundup-page": 2,
-          "show-listing-page": 1,
+          "non-review-host": 47,
+          "production-database-listing": 9,
+          "non-stage-review": 2,
           "bare-host": 1,
-          "ticketing-reseller": 2,
-          "news-roundup-site": 1
+          "roundup-page": 5
         }
       },
       "dedupedVariants": [
@@ -256180,7 +256150,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://medium.com/love-a-good-play/inter-alia-2385b4b1eea7",
@@ -256210,7 +256180,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -256475,7 +256445,7 @@
         "liveCount": 23,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-16T06:19:10.399Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -261062,6 +261032,8 @@
       "aggregatorListedUrls": [
         "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
         "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+        "https://www.theatreinboston.com/its-a-wonderful-life-a-live-radio-play/reviews/2440/",
+        "https://curtain-up.com/review/review-its-a-wonderful-life-a-live-radio-play",
         "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515"
       ],
       "dirFiles": 2,
@@ -261089,6 +261061,18 @@
           "serpCensus": true,
           "priorRun": true,
           "priorRunSource": "sibling-held:its-a-wonderful-life-a-live-radio-play-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatreinboston.com/its-a-wonderful-life-a-live-radio-play/reviews/2440/",
+          "host": "theatreinboston.com",
+          "knownOutletId": null,
+          "serpCensus": true,
           "sources": [
             {
               "source": "serp-census",
@@ -261134,7 +261118,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -261154,8 +261138,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 2,
             "error": null
           },
           {
@@ -261171,17 +261155,27 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 4,
         "error": null
       },
       "candidatesRejected": {
-        "count": 9,
+        "count": 7,
         "byReason": {
-          "non-review-host": 8,
-          "ticketing-reseller": 1
+          "aggregator-internal-nav": 1,
+          "non-review-host": 6
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://curtain-up.com/review/review-its-a-wonderful-life-a-live-radio-play",
+          "host": "curtain-up.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-18"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -261200,6 +261194,13 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.theatreinboston.com/its-a-wonderful-life-a-live-radio-play/reviews/2440/",
+          "host": "theatreinboston.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
           "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
           "host": "thewaxconspiracy.com",
           "priorRun": false,
@@ -261213,6 +261214,13 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "theatreinboston.com",
+            "outlet": "theatreinboston.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatreinboston.com/its-a-wonderful-life-a-live-radio-play/reviews/2440/"
+          },
+          {
             "outletId": "thewaxconspiracy.com",
             "outlet": "thewaxconspiracy.com",
             "critic": "Unknown",
@@ -261223,6 +261231,13 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.theatreinboston.com/its-a-wonderful-life-a-live-radio-play/reviews/2440/",
+            "outletId": "theatreinboston.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-16T20:31:51.862Z"
+          },
+          {
             "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
             "outletId": "thewaxconspiracy.com",
             "state": "GAP",
@@ -261231,11 +261246,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://curtain-up.com/review/review-its-a-wonderful-life-a-live-radio-play",
+            "host": "curtain-up.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-16T06:19:10.399Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-citadel-theatre-company",
@@ -263603,7 +263624,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -289623,7 +289644,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -336203,61 +336224,40 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
       ],
       "aggregatorListedUrls": [
-        "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
         "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
-        "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-        "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
-        "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
-        "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-        "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
         "https://www.thewrap.com/mexodus-off-broadway-review/",
-        "https://www.cambridgeday.com/2026/12/14/mexodus-review/",
+        "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
+        "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
+        "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
+        "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
         "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater",
-        "https://www.bostonglobe.com/2026/12/04/arts/mexodus-live-loop",
-        "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
+        "https://www.cambridgeday.com/2026/12/14/mexodus-review/",
         "https://www.disabledautisticlesbian.com/access-reviews-mexodus",
         "https://chrisklimek.net/blog/dont-call-it-a-two-hander-mexodus-reviewed",
         "https://trapezeonline.com/review-mexodus-innovates-in-song-and-story",
         "https://berkshirefinearts.com/11-06-2026_mexodus-at-american-repertory-theatre",
-        "https://ihrtn.net/review-mexodus-at-berkeley-repertory-theatre",
         "https://trapezeonline.com/8252/ae/review-mexodus-innovates-in-song-and-story/",
         "https://gurmanagency.com/musicals/news-reviews-mexodus-at-minetta-lane-theatre-choreographed-by-tony-thomas/",
         "https://csindie.com/reviewed-mexodus-is-an-electrifying-hip-hop-musical-with-the-energy-of-a-party-and-a-message-for-our-age/",
         "https://blackstarreviews.com/review-mexodus",
+        "https://www.bostonglobe.com/2026/12/04/arts/mexodus-live-loop",
+        "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
         "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
         "https://oazis.app/en/event/mexodus-cambridge-2026-12-23",
         "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista"
       ],
-      "dirFiles": 7,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirFiles": 8,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [
-        {
-          "url": "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
           "host": "thedailybeast.com",
           "knownOutletId": "dailybeast",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -336267,14 +336267,10 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
+          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -336290,10 +336286,6 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
@@ -336301,14 +336293,10 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -336324,10 +336312,6 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
@@ -336335,27 +336319,10 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
+          "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -336363,18 +336330,6 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cambridgeday.com/2026/12/14/mexodus-review/",
-          "host": "cambridgeday.com",
-          "knownOutletId": "cambridge-day",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         },
         {
           "url": "https://www.disabledautisticlesbian.com/access-reviews-mexodus",
@@ -336629,112 +336584,28 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Mexodus\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Mexodus\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Mexodus\" review american",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 408,
+        "count": 287,
         "byReason": {
-          "not-http-url": 65,
-          "production-database-listing": 11,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 268,
-          "non-review-host": 50,
-          "non-stage-review": 2,
-          "ticketing-reseller": 1,
-          "census-junk-host": 1,
-          "podcast-episode": 1,
-          "roundup-page": 1
+          "not-http-url": 50,
+          "aggregator-internal-nav": 208,
+          "aggregator-section-root": 4,
+          "non-review-host": 25
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
-          "publishDate": "2025-09-19"
-        },
-        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918",
           "publishDate": "2025-09-18"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://ihrtn.net/review-mexodus-at-berkeley-repertory-theatre",
-          "host": "ihrtn.net",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-10-05"
         }
       ],
       "automatedExcludedListed": 5,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
-          "host": "culturesauce.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
           "host": "thedailybeast.com",
@@ -336743,8 +336614,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-          "host": "nystagereview.com",
+          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
+          "host": "thewrap.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -336757,8 +336628,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
-          "host": "nytimes.com",
+          "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
+          "host": "nystagereview.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -336771,15 +336642,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-          "host": "thewrap.com",
+          "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
+          "host": "nytimes.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -336829,21 +336693,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.cambridgeday.com/2026/12/14/mexodus-review/",
-          "host": "cambridgeday.com",
-          "outletId": "cambridge-day",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
           "url": "https://berkshirefinearts.com/11-06-2026_mexodus-at-american-repertory-theatre",
           "host": "berkshirefinearts.com",
           "outletId": "berkshirefinearts",
@@ -336856,7 +336705,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=berkshirefinearts.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://blackstarreviews.com/review-mexodus",
@@ -336878,13 +336727,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "cambridge-day",
-            "outlet": "cambridge-day",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.cambridgeday.com/2026/12/14/mexodus-review/"
-          },
           {
             "outletId": "disabledautisticlesbian.com",
             "outlet": "disabledautisticlesbian.com",
@@ -336987,9 +336829,8 @@
           },
           {
             "url": "https://www.cambridgeday.com/2026/12/14/mexodus-review/",
-            "outletId": "cambridge-day",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "cambridgeday.com",
+            "state": "live",
             "firstSeenAt": "2026-12-16T17:01:14.479Z"
           },
           {
@@ -337085,17 +336926,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://ihrtn.net/review-mexodus-at-berkeley-repertory-theatre",
-            "host": "ihrtn.net",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 1,
+        "excluded": [],
+        "liveCount": 2,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "mexodus-tour-2026",
@@ -342632,7 +342467,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "monument-upstairs-west-end-2026",
@@ -342664,8 +342499,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -342692,73 +342526,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Monument Upstairs\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Monument Upstairs\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Monument Upstairs\" review court",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Monument Upstairs Royal Court review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Monument Upstairs Royal Court review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Monument Upstairs Royal Court review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 2,
-          "venue-production-page": 1,
-          "event-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -342772,7 +342545,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "monument-west-end-2026",
@@ -375195,7 +374968,7 @@
         "liveCount": 19,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -392619,7 +392392,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -418330,45 +418103,8 @@
       "openingDate": "2026-12-11",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo",
-        "https://playbill.com/article/read-the-reviews-for-foxs-rent",
-        "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.allthatdazzles.co.uk/post/review-rent-tom-stoppard-theatre",
-        "https://www.attitude.co.uk/culture/rent-review-2026-536829/",
-        "https://www.theguardian.com/stage/2026/oct/09/rent-review-tom-stoppard-theatre-london-jonathan-larson-gaten-matarazzo",
-        "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
-        "https://www.lbc.co.uk/article/rent-musical-review-emotional-powerful-5HjdjhB_2/",
-        "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
-        "https://www.londontheatredirect.com/news/rent-review-2026",
-        "https://www.radiotimes.com/going-out/going-out-reviews/rent-review/",
-        "https://readaboutstuff.com/2026/10/09/review-rent-the-tom-stoppard-theatre-london/",
-        "https://www.standard.co.uk/culture/theatre/rent-tom-stoppard-theatre-review-b1300136.html",
-        "https://www.telegraph.co.uk/theatre/what-to-see/rent-finally-looks-like-a-classic-musical/",
-        "https://theatreandtonic.co.uk/blog/rent-at-tom-stoppard-theatre-review",
-        "https://www.timeout.com/london/news/rent-review-tom-stoppard-theatre-gaten-matarazzo-100826",
-        "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
-        "https://www.westendbestfriend.co.uk/news/review-rent-tom-stoppard-theatre",
-        "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
-        "https://abcnews.go.com/beta-story-container/Entertainment/wireStory/tv-review-live-fox-rent-day-yesterday-60669594",
-        "https://tv.avclub.com/a-not-quite-live-rent-is-a-lovingly-imperfect-celebrati-1832113330",
-        "https://www.cnn.com/2019/01/27/entertainment/rent-live-review/index.html",
-        "https://deadline.com/2019/01/rent-review-fox-live-brennin-hunt-brandon-victor-dixon-1202543040/",
-        "https://ew.com/tv-reviews/2019/01/28/rent-live-review-vanessa-hudgens-fox/",
-        "https://www.hollywoodreporter.com/review/rent-review-1180071",
-        "https://www.hypable.com/rent-live-review-song-ranking/",
-        "https://www.latimes.com/entertainment/tv/la-et-st-rent-live-fox-review-20190127-story.html",
-        "https://www.vulture.com/2019/01/rent-live-fox-wasnt-actually-live.html",
-        "https://www.nytimes.com/2019/01/28/arts/television/rent-live-review.html",
-        "http://time.com/5514468/rent-live-review/",
-        "https://tvline.com/2019/01/27/rent-live-best-worst-moments-fox-musical-photos/",
-        "https://www.usatoday.com/story/life/tv/2019/01/27/rent-live-fox-review-more-season-lousy-than-love-pre-recorded/2680003002/",
-        "https://variety.com/2019/tv/news/rent-live-review-fox-1203120196/",
-        "https://www.washingtonpost.com/arts-entertainment/2019/01/28/best-part-rent-live-was-vanessa-hudgens-worst-part-it-wasnt-live/",
-        "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
-        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
         "https://wildcat.arizona.edu/118692/arts/review-rent-struggles-at-times-but-power-of-love-pulls-through/",
         "https://www.flatrocktogether.com/rent-review-missy",
         "https://isolatednation.com/articles/musical-review-rent",
@@ -418382,455 +418118,6 @@
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
-        {
-          "url": "https://www.allthatdazzles.co.uk/post/review-rent-tom-stoppard-theatre",
-          "host": "allthatdazzles.co.uk",
-          "knownOutletId": "all-that-dazzles-uk",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.attitude.co.uk/culture/rent-review-2026-536829/",
-          "host": "attitude.co.uk",
-          "knownOutletId": "attitude",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2026/oct/09/rent-review-tom-stoppard-theatre-london-jonathan-larson-gaten-matarazzo",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
-          "host": "the-independent.com",
-          "knownOutletId": "independent",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.lbc.co.uk/article/rent-musical-review-emotional-powerful-5HjdjhB_2/",
-          "host": "lbc.co.uk",
-          "knownOutletId": "lbc",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
-          "host": "londontheatre.co.uk",
-          "knownOutletId": "london-theatre",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.londontheatredirect.com/news/rent-review-2026",
-          "host": "londontheatredirect.com",
-          "knownOutletId": "londontheatredirect",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.radiotimes.com/going-out/going-out-reviews/rent-review/",
-          "host": "radiotimes.com",
-          "knownOutletId": "radio-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://readaboutstuff.com/2026/10/09/review-rent-the-tom-stoppard-theatre-london/",
-          "host": "readaboutstuff.com",
-          "knownOutletId": "readaboutstuff",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/rent-tom-stoppard-theatre-review-b1300136.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/rent-finally-looks-like-a-classic-musical/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/rent-at-tom-stoppard-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.timeout.com/london/news/rent-review-tom-stoppard-theatre-gaten-matarazzo-100826",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.westendbestfriend.co.uk/news/review-rent-tom-stoppard-theatre",
-          "host": "westendbestfriend.co.uk",
-          "knownOutletId": "west-end-best-friend",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            }
-          ]
-        },
-        {
-          "url": "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://abcnews.go.com/beta-story-container/Entertainment/wireStory/tv-review-live-fox-rent-day-yesterday-60669594",
-          "host": "go.com",
-          "knownOutletId": "abc-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://tv.avclub.com/a-not-quite-live-rent-is-a-lovingly-imperfect-celebrati-1832113330",
-          "host": "avclub.com",
-          "knownOutletId": "av-club",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cnn.com/2019/01/27/entertainment/rent-live-review/index.html",
-          "host": "cnn.com",
-          "knownOutletId": "cnn",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2019/01/rent-review-fox-live-brennin-hunt-brandon-victor-dixon-1202543040/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ew.com/tv-reviews/2019/01/28/rent-live-review-vanessa-hudgens-fox/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/review/rent-review-1180071",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hypable.com/rent-live-review-song-ranking/",
-          "host": "hypable.com",
-          "knownOutletId": "hypable",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.latimes.com/entertainment/tv/la-et-st-rent-live-fox-review-20190127-story.html",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.vulture.com/2019/01/rent-live-fox-wasnt-actually-live.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2019/01/28/arts/television/rent-live-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://time.com/5514468/rent-live-review/",
-          "host": "time.com",
-          "knownOutletId": "time",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://tvline.com/2019/01/27/rent-live-best-worst-moments-fox-musical-photos/",
-          "host": "tvline.com",
-          "knownOutletId": "tv-line",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.usatoday.com/story/life/tv/2019/01/27/rent-live-fox-review-more-season-lousy-than-love-pre-recorded/2680003002/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2019/tv/news/rent-live-review-fox-1203120196/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.washingtonpost.com/arts-entertainment/2019/01/28/best-part-rent-live-was-vanessa-hudgens-worst-part-it-wasnt-live/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
-          "host": "independent.co.uk",
-          "knownOutletId": "independent",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://www.flatrocktogether.com/rent-review-missy",
           "host": "flatrocktogether.com",
@@ -418977,266 +418264,13 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 497,
-        "byReason": {
-          "not-http-url": 79,
-          "production-database-listing": 19,
-          "aggregator-section-root": 13,
-          "aggregator-internal-nav": 316,
-          "non-review-host": 65,
-          "non-stage-review": 4,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo",
-          "publishDate": "2026-10-09"
-        },
-        {
-          "url": "https://playbill.com/article/read-the-reviews-for-foxs-rent",
-          "publishDate": "2019-01-28"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009",
-          "publishDate": "2026-10-09"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.allthatdazzles.co.uk/post/review-rent-tom-stoppard-theatre",
-          "host": "allthatdazzles.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.attitude.co.uk/culture/rent-review-2026-536829/",
-          "host": "attitude.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2026/oct/09/rent-review-tom-stoppard-theatre-london-jonathan-larson-gaten-matarazzo",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
-          "host": "the-independent.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.lbc.co.uk/article/rent-musical-review-emotional-powerful-5HjdjhB_2/",
-          "host": "lbc.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
-          "host": "londontheatre.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.londontheatredirect.com/news/rent-review-2026",
-          "host": "londontheatredirect.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.radiotimes.com/going-out/going-out-reviews/rent-review/",
-          "host": "radiotimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://readaboutstuff.com/2026/10/09/review-rent-the-tom-stoppard-theatre-london/",
-          "host": "readaboutstuff.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/rent-tom-stoppard-theatre-review-b1300136.html",
-          "host": "standard.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/rent-finally-looks-like-a-classic-musical/",
-          "host": "telegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/rent-at-tom-stoppard-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/london/news/rent-review-tom-stoppard-theatre-gaten-matarazzo-100826",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
-          "host": "thetimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.westendbestfriend.co.uk/news/review-rent-tom-stoppard-theatre",
-          "host": "westendbestfriend.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
-          "host": "whatsonstage.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://abcnews.go.com/beta-story-container/Entertainment/wireStory/tv-review-live-fox-rent-day-yesterday-60669594",
-          "host": "go.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://tv.avclub.com/a-not-quite-live-rent-is-a-lovingly-imperfect-celebrati-1832113330",
-          "host": "avclub.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.cnn.com/2019/01/27/entertainment/rent-live-review/index.html",
-          "host": "cnn.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2019/01/rent-review-fox-live-brennin-hunt-brandon-victor-dixon-1202543040/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/tv-reviews/2019/01/28/rent-live-review-vanessa-hudgens-fox/",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/review/rent-review-1180071",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hypable.com/rent-live-review-song-ranking/",
-          "host": "hypable.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.latimes.com/entertainment/tv/la-et-st-rent-live-fox-review-20190127-story.html",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/2019/01/rent-live-fox-wasnt-actually-live.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2019/01/28/arts/television/rent-live-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://time.com/5514468/rent-live-review/",
-          "host": "time.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://tvline.com/2019/01/27/rent-live-best-worst-moments-fox-musical-photos/",
-          "host": "tvline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.usatoday.com/story/life/tv/2019/01/27/rent-live-fox-review-more-season-lousy-than-love-pre-recorded/2680003002/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2019/tv/news/rent-live-review-fox-1203120196/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.washingtonpost.com/arts-entertainment/2019/01/28/best-part-rent-live-was-vanessa-hudgens-worst-part-it-wasnt-live/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
-          "host": "thestage.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
-          "host": "independent.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://www.flatrocktogether.com/rent-review-missy",
           "host": "flatrocktogether.com",
@@ -419384,7 +418418,7 @@
         "liveCount": 1,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -436468,18 +435502,20 @@
     {
       "showId": "sherlocks-last-tape-off-west-end-2026",
       "title": "Sherlock's Last Tape",
-      "openingDate": null,
+      "openingDate": "2026-12-16",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://oazis.app/en/event/sherlock-s-last-tape",
-        "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review"
+        "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
+        "https://southlondon.co.uk/area/southwark/sherlocks-last-tape/",
+        "https://oazis.app/en/event/sherlock-s-last-tape"
       ],
-      "dirFiles": 8,
-      "dirClean": 7,
-      "inReviewsJson": 7,
+      "dirFiles": 12,
+      "dirClean": 9,
+      "inReviewsJson": 9,
       "missing": [],
       "dirOnly": [
         {
@@ -436491,7 +435527,11 @@
           "count": 1
         },
         {
-          "host": "londonpubtheatres.com",
+          "host": "londontheatre1.com",
+          "count": 1
+        },
+        {
+          "host": "pinkprincetheatre.com",
           "count": 1
         },
         {
@@ -436554,8 +435594,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -436590,16 +435629,115 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 2,
+          "write-path-blocked": 1,
+          "show-hub": 1,
+          "no-review-evidence": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://southlondon.co.uk/area/southwark/sherlocks-last-tape/",
+          "host": "southlondon.co.uk",
+          "knownOutletId": "south-london",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-11-01"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+          "host": "harrytheatrelife.co.uk",
+          "file": "harry-theatre-life--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
+          "host": "revstanstheatreblog.co.uk",
+          "file": "revstanstheatreblog--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -436620,6 +435758,12 @@
             "firstSeenAt": "2026-12-16T00:29:08.037Z"
           },
           {
+            "url": "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
+            "outletId": "londonpubtheatres.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T20:31:51.862Z"
+          },
+          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "IN_FLIGHT",
@@ -436628,11 +435772,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 2
+        "excluded": [
+          {
+            "url": "https://southlondon.co.uk/area/southwark/sherlocks-last-tape/",
+            "host": "southlondon.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -449257,44 +448407,22 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
-        "https://www.chicagotribune.com/2026/12/08",
         "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
-        "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/",
         "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
-        "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/"
+        "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
+        "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/"
       ],
-      "dirFiles": 8,
-      "dirClean": 7,
-      "inReviewsJson": 7,
-      "missing": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/08",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/",
-          "host": "chicagoreader.com",
-          "knownOutletId": "chicago-reader",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "dirFiles": 9,
+      "dirClean": 8,
+      "inReviewsJson": 8,
+      "missing": [],
       "dirOnly": [
         {
           "host": "chicagotheatrereview.com",
+          "count": 1
+        },
+        {
+          "host": "chicagotribune.com",
           "count": 1
         },
         {
@@ -449306,129 +448434,19 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Souvenir\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Souvenir\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Souvenir\" review fred",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 3,
-          "census-junk-host": 1,
-          "no-review-evidence": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/08",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/",
-          "host": "chicagoreader.com",
-          "outletId": "chicago-reader",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/08"
-          },
-          {
-            "outletId": "chicago-reader",
-            "outlet": "chicago-reader",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -449456,26 +448474,18 @@
             "firstSeenAt": "2026-12-15T04:12:04.686Z"
           },
           {
-            "url": "https://www.chicagotribune.com/2026/12/08",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-16T06:19:10.399Z"
-          },
-          {
             "url": "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/",
-            "outletId": "chicago-reader",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "chicagoreader.com",
+            "state": "live",
             "firstSeenAt": "2026-12-16T06:19:10.399Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 4,
-        "candidateCount": 6
+        "liveCount": 5,
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-16T06:19:10.399Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -452380,15 +451390,29 @@
         "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
         "https://www.theatrely.com/post/an-astonishing-new-spring-awakening-for-today",
         "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review",
+        "https://castalbumreviews.com/spring-awakening",
+        "https://www.vogue.com/article/spring-awakening-studio-seaview",
+        "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
         "https://www.vulture.com/review-spring-awakening-revived-theater-studio-seaview",
         "https://www.theguardian.com/stage/dec/spring-awakening-review",
-        "https://www.theguardian.com/stage/2026/dec/spring-awakening-review",
-        "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission"
+        "https://www.theguardian.com/stage/2026/dec/spring-awakening-review"
       ],
-      "dirFiles": 18,
+      "dirFiles": 19,
       "dirClean": 14,
       "inReviewsJson": 14,
       "missing": [
+        {
+          "url": "https://castalbumreviews.com/spring-awakening",
+          "host": "castalbumreviews.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
           "host": "tobyverabercovici.com",
@@ -452416,30 +451440,143 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.vogue.com/article/spring-awakening-studio-seaview",
+          "host": "vogue.com",
+          "knownOutletId": "vogue",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "vogue--marley-marius.json",
+              "flag": "clean",
+              "urlInDir": "https://www.vogue.com/article/spring-awakening-studio-seaview"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Spring Awakening\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Spring Awakening\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Spring Awakening\" review seaview",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Spring Awakening\" Sheik review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 422,
+        "count": 434,
         "byReason": {
-          "not-http-url": 106,
-          "production-database-listing": 9,
+          "not-http-url": 107,
+          "aggregator-internal-nav": 249,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 248,
-          "non-review-host": 45,
+          "non-review-host": 48,
+          "production-database-listing": 9,
           "non-stage-review": 2,
           "bare-host": 1,
-          "roundup-page": 2
+          "roundup-page": 3,
+          "tag-index-page": 1,
+          "podcast-episode": 2,
+          "show-listing-page": 1,
+          "news-roundup-site": 1,
+          "venue-production-page": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://castalbumreviews.com/spring-awakening",
+          "host": "castalbumreviews.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
           "host": "tobyverabercovici.com",
@@ -452453,6 +451590,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "castalbumreviews.com",
+            "outlet": "castalbumreviews.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://castalbumreviews.com/spring-awakening"
+          },
           {
             "outletId": "tobyverabercovici.com",
             "outlet": "tobyverabercovici.com",
@@ -452554,6 +451698,13 @@
             "firstSeenAt": "2026-12-14T17:49:34.458Z"
           },
           {
+            "url": "https://castalbumreviews.com/spring-awakening",
+            "outletId": "castalbumreviews.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-16T20:31:51.862Z"
+          },
+          {
             "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
             "outletId": "tobyverabercovici.com",
             "state": "GAP",
@@ -452562,11 +451713,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.vogue.com/article/spring-awakening-studio-seaview",
+            "host": "vogue.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 10,
-        "candidateCount": 11
+        "candidateCount": 12
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "spring-dances-2026-off-broadway-2026",
@@ -454150,7 +453307,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "stephane-wrembels-django-a-gogo-off-broadway-2026",
@@ -474967,65 +474124,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 4,
-          "show-listing-page": 2,
-          "venue-production-page": 1,
-          "merch-store": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -475044,7 +474148,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -475080,7 +474184,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -487754,7 +486858,6 @@
       "aggregatorListedUrls": [
         "https://www.timeout.com/london/theatre/the-choir-of-man",
         "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
-        "https://liamodell.com/the-choir-of-man-reviews-west-end-arts-theatre",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man-3",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man",
         "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre"
@@ -487902,16 +487005,6 @@
         "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://liamodell.com/the-choir-of-man-reviews-west-end-arts-theatre",
-          "host": "liamodell.com",
-          "knownOutletId": "liamodell",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-11-08"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -487943,7 +487036,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.curtaincallreviews.co.uk/the-choir-of-man-3",
@@ -488041,17 +487134,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://liamodell.com/the-choir-of-man-reviews-west-end-arts-theatre",
-            "host": "liamodell.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -543613,9 +542700,8 @@
       "previewsStartDate": "2026-12-06",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/newyork/theater/the-parlour-of-deceptions",
-        "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/",
-        "https://www.mapquest.com/us/new-york/nyc-magic-show-the-parlour-of-deceptions-525211505"
+        "https://www.mapquest.com/us/new-york/nyc-magic-show-the-parlour-of-deceptions-525211505",
+        "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/"
       ],
       "dirFiles": 1,
       "dirClean": 0,
@@ -543669,83 +542755,14 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Parlour of Deceptions\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Parlour of Deceptions\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Parlour of Deceptions\" review salmagundi",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Parlour of Deceptions The Salmagundi Club review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Parlour of Deceptions The Salmagundi Club review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Parlour of Deceptions The Salmagundi Club review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 5,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/newyork/theater/the-parlour-of-deceptions",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
@@ -543795,17 +542812,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/newyork/theater/the-parlour-of-deceptions",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-16T06:19:10.399Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "the-pass-off-broadway-2026",
@@ -556814,8 +555825,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -557118,7 +556128,7 @@
         "liveCount": 18,
         "candidateCount": 23
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -584133,7 +583143,7 @@
       "showId": "tinderella-off-west-end-2026",
       "title": "Tinderella",
       "openingDate": null,
-      "status": "previews",
+      "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
@@ -584144,9 +583154,9 @@
         "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
         "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482"
       ],
-      "dirFiles": 6,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirFiles": 7,
+      "dirClean": 4,
+      "inReviewsJson": 4,
       "missing": [
         {
           "url": "https://www.timeout.com/london/theatre/tinderella-two-big-balls-one-happy-ending",
@@ -584175,7 +583185,15 @@
       ],
       "dirOnly": [
         {
+          "host": "playstosee.com",
+          "count": 1
+        },
+        {
           "host": "thereviewshub.com",
+          "count": 1
+        },
+        {
+          "host": "thestage.co.uk",
           "count": 1
         }
       ],
@@ -584329,20 +583347,6 @@
         }
       ],
       "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "https://playstosee.com/reviews/tinderella/?utm_source=rss&utm_medium=rss&utm_campaign=tinderella",
-          "host": "playstosee.com",
-          "file": "plays-to-see--unknown.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        }
-      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -584417,7 +583421,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "tiny-beautiful-things-off-broadway-2016",
@@ -586049,11 +585053,14 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
-        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
         "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
+        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
         "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
-        "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/"
+        "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
+        "https://sports.newsbreak.com/v/1I3up3oX",
+        "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
+        "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding"
       ],
       "dirFiles": 7,
       "dirClean": 3,
@@ -586070,39 +585077,46 @@
               "sourceUrl": null
             }
           ]
-        }
-      ],
-      "dirOnly": [],
-      "flaggedMisses": [
+        },
         {
-          "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-          "host": "suntimes.com",
-          "knownOutletId": "chicago-sun-times",
-          "recoverable": true,
-          "recoverableFile": "chicago-sun-times--unknown.json",
-          "recoverableOutletId": "chicago-sun-times",
-          "recoverableCritic": "Unknown",
-          "recoverableCount": 1,
-          "dirFlags": [
-            {
-              "file": "chicago-sun-times--unknown.json",
-              "flag": "emptyBody",
-              "urlInDir": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "noTextOrScoreSignal"
-          ],
+          "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
+          "host": "thirdcoastreview.com",
+          "knownOutletId": "third-coast-review",
+          "serpCensus": true,
           "sources": [
             {
               "source": "serp-census",
               "sourceUrl": null
             }
-          ],
-          "serpCensus": true,
-          "reverify": true
+          ]
         },
+        {
+          "url": "https://sports.newsbreak.com/v/1I3up3oX",
+          "host": "newsbreak.com",
+          "knownOutletId": "newsbreak",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
+          "host": "hpherald.com",
+          "knownOutletId": "hyde-park-herald",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [
         {
           "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
           "host": "chicagotribune.com",
@@ -586131,22 +585145,157 @@
           ],
           "serpCensus": true,
           "reverify": true
+        },
+        {
+          "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "recoverable": true,
+          "recoverableFile": "chicago-sun-times--unknown.json",
+          "recoverableOutletId": "chicago-sun-times",
+          "recoverableCritic": "Unknown",
+          "recoverableCount": 2,
+          "dirFlags": [
+            {
+              "file": "chicago-sun-times--unknown.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "noTextOrScoreSignal"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
         }
       ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tituba\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tituba\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tituba\" review rockefeller",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 3,
+          "census-junk-host": 1,
+          "review-hub-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
+          "host": "thirdcoastreview.com",
+          "outletId": "third-coast-review",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: url-year, publish-date, venue-substring)\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/third-coast-review--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+        },
+        {
+          "url": "https://sports.newsbreak.com/v/1I3up3oX",
+          "host": "newsbreak.com",
+          "outletId": "newsbreak",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
+          "host": "hpherald.com",
+          "outletId": "hyde-park-herald",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
         {
           "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
           "host": "chicagoreader.com",
@@ -586174,7 +585323,7 @@
           "provisional": false,
           "starFallback": false,
           "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=chicago.suntimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture",
-          "recoveryCount": 2
+          "recoveryCount": 3
         }
       ],
       "censusVerdict": {
@@ -586188,11 +585337,18 @@
             "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel"
           },
           {
-            "outletId": "chicago-sun-times",
-            "outlet": "chicago-sun-times",
+            "outletId": "third-coast-review",
+            "outlet": "third-coast-review",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding"
+            "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba"
+          },
+          {
+            "outletId": "hyde-park-herald",
+            "outlet": "hyde-park-herald",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html"
           },
           {
             "outletId": "chicagotribune",
@@ -586200,6 +585356,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/"
+          },
+          {
+            "outletId": "chicago-sun-times",
+            "outlet": "chicago-sun-times",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding"
           }
         ],
         "suppressedMissing": [],
@@ -586211,14 +585374,14 @@
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-            "outletId": "broadwayworld.com",
+            "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
+            "outletId": "chicago.suntimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
-            "outletId": "chicago.suntimes.com",
+            "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+            "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
@@ -586230,11 +585393,18 @@
             "firstSeenAt": "2026-12-16T07:55:34.655Z"
           },
           {
-            "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-            "outletId": "chicago-sun-times",
+            "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
+            "outletId": "third-coast-review",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-15T12:04:08.083Z"
+            "firstSeenAt": "2026-12-16T20:31:51.862Z"
+          },
+          {
+            "url": "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
+            "outletId": "hyde-park-herald",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-16T20:31:51.862Z"
           },
           {
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
@@ -586242,14 +585412,27 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
+          },
+          {
+            "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
+            "outletId": "chicago-sun-times",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-15T12:04:08.083Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://sports.newsbreak.com/v/1I3up3oX",
+            "host": "newsbreak.com",
+            "reason": "syndication-portal"
+          }
+        ],
         "liveCount": 3,
-        "candidateCount": 6
+        "candidateCount": 8
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -586444,7 +585627,7 @@
         "liveCount": 2,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-16T17:01:14.479Z"
+      "computedAt": "2026-12-16T20:31:51.862Z"
     },
     {
       "showId": "titus-andronicus-off-broadway-2026",
@@ -629257,31 +628440,31 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-16T18:05:09.136Z",
+    "at": "2026-12-16T20:31:51.861Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-dead-1904-off-broadway-2026",
-      "a-masked-ball-off-west-end-2026",
-      "peppa-pigs-big-family-show-off-west-end-2026",
-      "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
-      "nine-night-off-west-end-2026"
+      "fly-you-fools-off-west-end-2026",
+      "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "inter-alia-2026",
+      "the-parlour-of-deceptions-off-broadway-2026",
+      "souvenir-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "les-miserables-west-end-2021",
-      "the-unauthorized-hallmark-ish-parody-musical-tour-2026",
-      "sophies-surprise-christmas-party-off-west-end-2026"
+      "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026",
+      "a-midsummer-nights-dream-jentes-regional-2026",
+      "cinderella-lyric-hammersmith-off-west-end-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "les-miserables-west-end-2021",
-      "computedAt": "2026-11-26T08:54:20.844Z",
-      "ageHours": 488.8
-    },
-    "oldestDueRowAfterRun": {
       "showId": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026",
       "computedAt": "2026-12-16T03:50:47.082Z",
-      "ageHours": 14.2
+      "ageHours": 16.3
+    },
+    "oldestDueRowAfterRun": {
+      "showId": "christmas-carol-goes-wrong-west-end-2026",
+      "computedAt": "2026-12-16T03:50:47.082Z",
+      "ageHours": 16.7
     }
   }
 }
