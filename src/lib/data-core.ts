@@ -66,6 +66,7 @@ import venueAccessData from '../../data/venue-access.json';
 import { accessibilityFor, sourcedAccessTips } from '../../scripts/lib/venue-access-display';
 import { getTheaterAddress } from '../../scripts/lib/venue-addresses';
 import { offOffBroadwayFor } from '../../scripts/lib/off-off-broadway';
+import { currentSeasonStartIso } from '../../scripts/lib/broadway-season-start';
 import { displaysCriticScore } from './critic-score-display';
 import { getShowYear } from './date-utils';
 
@@ -1382,11 +1383,8 @@ const BEST_OF_CONFIG: Record<BestOfCategory, { title: string; description: strin
     title: 'Top Rated New Broadway Shows This Season',
     description: 'The highest-rated Broadway shows that opened this season, ranked by aggregated critic scores from NYT, Variety, Vulture & 400+ outlets.',
     filter: (show) => {
-      const openDate = new Date(show.openingDate);
-      const now = new Date();
-      const seasonStartYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-      const seasonStart = new Date(`${seasonStartYear}-09-01`);
-      return show.status === 'open' && openDate >= seasonStart;
+      // This Broadway League season: opened on or after this season's Memorial Day (BRO-9451).
+      return show.status === 'open' && !!show.openingDate && show.openingDate.slice(0, 10) >= currentSeasonStartIso();
     },
   },
   'highest-rated': {

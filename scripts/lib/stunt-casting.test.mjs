@@ -18,8 +18,8 @@ const show = (over = {}) => ({
 test('selectStudyShows: Broadway plays/musicals with a cast that have opened, from 2004-05', () => {
   const rows = sc.selectStudyShows([
     show(),
-    show({ id: 'old', openingDate: '2004-06-30' }), // 2003-04 season
-    show({ id: 'first', openingDate: '2004-07-01' }), // 2004-05 season, boundary day
+    show({ id: 'old', openingDate: '2004-05-30' }), // 2003-04 season (day before Memorial Day)
+    show({ id: 'first', openingDate: '2004-05-31' }), // 2004-05 season, Memorial Day boundary
     show({ id: 'we', category: 'west-end' }),
     show({ id: 'special', type: 'special' }),
     show({ id: 'nocast', cast: [] }),

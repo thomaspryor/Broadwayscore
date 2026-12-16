@@ -19,6 +19,7 @@ import { featureFlags } from '@/config/feature-flags';
 import { BASE_URL, generateBreadcrumbSchema } from '@/lib/seo';
 import { bizOgImage } from '@/lib/biz-og';
 import BizHeader from '@/components/biz/BizHeader';
+import { seasonStartIso } from '../../../../scripts/lib/broadway-season-start';
 
 type Fame = 'screen' | 'music' | 'other' | 'stage' | 'none';
 type Headliner = { name: string; fame: Fame; knownFor: string };
@@ -221,9 +222,9 @@ export default function StuntCastingPage() {
   const { eras, seasons, commercial, rows } = DATA;
   const ordered = [...seasons].sort((a, b) => b.season.localeCompare(a.season));
   const latest = ordered[0];
-  // The latest season is in progress until July 1 after it starts plus a year.
+  // The latest season is in progress until the next Memorial Day (BRO-9451).
   const today = new Date().toISOString().slice(0, 10);
-  const latestInProgress = !!latest && today < `${latest.season.slice(5)}-07-01`;
+  const latestInProgress = !!latest && today < seasonStartIso(Number(latest.season.slice(5)));
   const lastFull = latestInProgress ? ordered[1] : latest;
 
   const peakPlays = [...seasons]

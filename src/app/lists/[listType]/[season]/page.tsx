@@ -88,7 +88,7 @@ export default async function GoldListSeasonPage(props: { params: Promise<{ list
   const config = GOLD_LIST_MAP[listType as GoldListType];
   const entries = getComputedGoldList(listType, season);
   const allSeasons = getSeasonsForList(listType);
-  const isCurrent = isCurrentSeason(season);
+  const isCurrent = isCurrentSeason(season, listType);
   const isAudienceList = listType.startsWith('audience-gold');
   const isCriticList = listType.startsWith('critical-gold');
   const listCategory = marketFromListType(listType as GoldListType);

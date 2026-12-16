@@ -23,6 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { seasonOf, seasonStartIso } = require('./lib/broadway-season-start');
 const { getMarketMinReviews, hasEnoughReviews } = require('./lib/min-reviews');
 const { scoreGateArg } = require('./lib/should-hide-reviews');
 // Audience gold is a ranking, so it uses the full-confidence review bar (same
@@ -107,19 +108,27 @@ const THRESHOLDS = {
 // ============================================
 // Season logic
 // ============================================
-function getSeason(dateString) {
+/**
+ * Season of a show's opening. New York (Broadway, Off-Broadway) follows the
+ * Broadway League season, starting Memorial Day (BRO-9451). London lists keep
+ * the July 1 split: the owner's decision covered Broadway only.
+ */
+function getSeason(show) {
+  const dateString = show && show.openingDate;
   if (!dateString) return null;
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  return month >= 6 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+  if (isWestEnd(show) || isOffWestEnd(show)) {
+    const m = /^(\d{4})-(\d{2})/.exec(dateString);
+    if (!m) return null;
+    const y = Number(m[1]);
+    return Number(m[2]) >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  }
+  return seasonOf(dateString);
 }
 
 function getAllSeasons() {
   const seasons = new Set();
   shows.forEach(s => {
-    const season = getSeason(s.openingDate);
+    const season = getSeason(s);
     if (season) seasons.add(season);
   });
   return Array.from(seasons).sort().reverse();
@@ -149,7 +158,7 @@ function computeCriticalGoldForMarket(listType, membershipFilter, season, uncapp
   const results = [];
   for (const [showId, revs] of Object.entries(reviewsByShow)) {
     const show = showById[showId];
-    if (!show || !membershipFilter(show) || getSeason(show.openingDate) !== season) continue;
+    if (!show || !membershipFilter(show) || getSeason(show) !== season) continue;
 
     // Canonical tier-weighted score: dedup + OUTLET_TIERS + designation bumps + confidence weights
     const scoreResult = computeCriticScore(revs, outletRegistry, show.category, show.type);
@@ -189,7 +198,7 @@ function computeAudienceGoldForMarket(listType, membershipFilter, season, uncapp
 
   for (const [showId, data] of Object.entries(abShows)) {
     const show = showById[showId];
-    if (!show || !membershipFilter(show) || getSeason(show.openingDate) !== season) continue;
+    if (!show || !membershipFilter(show) || getSeason(show) !== season) continue;
     if (data.combinedScore == null || data.combinedScore < cfg.minScore) continue;
     const audienceTotal = require('./lib/audience-review-count').countVisibleAudienceReviews(data.sources, show);
     if (audienceTotal < AUDIENCE_GRADE_CONFIG.fullConfidenceReviews) continue;
@@ -230,7 +239,7 @@ function computeBoxOfficeGold(season, uncapped = false) {
 
   for (const [slug, data] of Object.entries(showGrosses)) {
     const show = showBySlug[slug];
-    if (!show || !isBroadway(show) || getSeason(show.openingDate) !== season) continue;
+    if (!show || !isBroadway(show) || getSeason(show) !== season) continue;
     const allTime = data.allTime;
     if (!allTime || !allTime.performances || allTime.performances < cfg.minPerformances) continue;
     if (!allTime.gross || allTime.gross <= 0) continue;
@@ -260,8 +269,11 @@ function computeHotTicketGold(season, uncapped = false) {
   if (weekDates.length === 0) return [];
 
   const [startYear] = season.split('-');
-  const seasonStartDate = `${startYear}-07-01`;
-  const seasonEndDate = `${parseInt(startYear) + 1}-06-30`;
+  // Week endings of the Broadway League season: week 1 ends the Sunday after
+  // Memorial Day; the last ends the Sunday before the next one (BRO-9451).
+  const plusDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const seasonStartDate = plusDays(seasonStartIso(parseInt(startYear, 10)), 6);
+  const seasonEndDate = plusDays(seasonStartIso(parseInt(startYear, 10) + 1), -1);
   const seasonWeeks = weekDates.filter(d => d >= seasonStartDate && d <= seasonEndDate);
   if (seasonWeeks.length < 4) return [];
 
@@ -279,7 +291,7 @@ function computeHotTicketGold(season, uncapped = false) {
   for (const [slug, capacities] of Object.entries(showCapacity)) {
     if (capacities.length < cfg.minWeeks) continue;
     const show = showBySlug[slug];
-    if (!show || !isBroadway(show) || getSeason(show.openingDate) !== season) continue;
+    if (!show || !isBroadway(show) || getSeason(show) !== season) continue;
 
     const avgCapacity = capacities.reduce((a, b) => a + b, 0) / capacities.length;
     if (avgCapacity < cfg.minCapacity) continue;

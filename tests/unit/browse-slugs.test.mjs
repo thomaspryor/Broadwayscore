@@ -34,9 +34,9 @@ const CATEGORIES = ['broadway', 'west-end', 'off-west-end', 'off-broadway', unde
 // season-boundary anchor date to the PRIOR season on the one day a year the
 // boundary itself falls on. Fixed to parse "YYYY-MM-DD" components directly;
 // scripts/lib/broadway-seasons.js had the identical bug (see its own test).
-test('getSeasonSlug resolves the exact July 1 boundary to the NEW season, not the prior one', () => {
-  assert.equal(getSeasonSlug('broadway', '2026-07-01'), '2026-2027-broadway-season');
-  assert.equal(getSeasonSlug('broadway', '2026-06-30'), '2025-2026-broadway-season');
+test('getSeasonSlug resolves the exact Memorial Day boundary to the NEW season, not the prior one (BRO-9451)', () => {
+  assert.equal(getSeasonSlug('broadway', '2026-05-25'), '2026-2027-broadway-season');
+  assert.equal(getSeasonSlug('broadway', '2026-05-24'), '2025-2026-broadway-season');
   assert.equal(getSeasonSlug('off-broadway', '2026-01-01'), '2025-2026-broadway-season');
 });
 

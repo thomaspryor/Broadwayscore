@@ -285,7 +285,7 @@ export default function SeasonReportPage() {
           <section className="mb-8 text-sm text-gray-400" data-testid="season-report-definitions">
             <h2 className="text-base font-semibold text-white mb-1">How we count</h2>
             <p>
-              A season runs July 1 to June 30, by opening night. A production is a new Broadway opening. A revival is a
+              A season runs from Memorial Day to the next Memorial Day, by opening night, as the Broadway League counts it. A production is a new Broadway opening. A revival is a
               new production of a show that has played Broadway before. Commercial shows have investors to repay, so
               nonprofit-only runs and tour stops are left out of recoupment. A show has recouped once its producers say
               investors got their money back. Averages skip the pandemic seasons, 2019-20 and 2020-21.

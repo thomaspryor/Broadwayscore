@@ -89,25 +89,25 @@ test('marketSummary drops a year-ago week with under half the shows, and compute
 test('season to date sums week-of-season 1..n and refuses an incomplete earlier season', () => {
   const weeks: HistoryWeeks = {};
   for (let i = 0; i < 3; i++) {
-    weeks[addDays('2026-07-05', 7 * i)] = { a: row(1_000_000) };
-    weeks[addDays('2025-07-06', 7 * i)] = { a: row(2_000_000) };
+    weeks[addDays('2026-05-31', 7 * i)] = { a: row(1_000_000) };
+    weeks[addDays('2025-06-01', 7 * i)] = { a: row(2_000_000) };
   }
-  weeks['2024-07-07'] = { a: row(1) }; // 2024-25 has only its first week
+  weeks['2024-06-02'] = { a: row(1) }; // 2024-25 has only its first week
   const inp = input(weeks);
   assert.equal(seasonGrossThrough(inp, '2026-2027', 3), 3_000_000);
   assert.equal(seasonGrossThrough(inp, '2025-2026', 3), 6_000_000);
   assert.equal(seasonGrossThrough(inp, '2024-2025', 3), null);
-  const s = marketSummary(inp, '2026-07-19')!;
+  const s = marketSummary(inp, '2026-06-14')!;
   assert.equal(s.season.weeks, 3);
   assert.deepEqual(s.season.prior, [{ season: '2025-2026', gross: 6_000_000 }, { season: '2024-2025', gross: null }]);
 });
 
 test('seasonSeries indexes by week of season and stops at the latest week', () => {
-  const weeks: HistoryWeeks = { '2026-07-05': { a: row(1_000_000) }, '2026-07-19': { a: row(3_000_000) } };
-  const s = seasonSeries(input(weeks), '2026-2027', '2026-07-19');
+  const weeks: HistoryWeeks = { '2026-05-31': { a: row(1_000_000) }, '2026-06-14': { a: row(3_000_000) } };
+  const s = seasonSeries(input(weeks), '2026-2027', '2026-06-14');
   assert.deepEqual(s.gross, [1_000_000, null, 3_000_000]);
   assert.equal(seasonSeries(input({}), '2025-2026').gross.length, 52);
-  assert.equal(seasonSeries(input({}), '2018-2019').gross.length, 53);
+  assert.equal(seasonSeries(input({}), '2026-2027').gross.length, 53); // Memorial Day May 25 2026 to May 31 2027
   assert.deepEqual(seriesRange([{ season: 'x', gross: [1, null] }, { season: 'y', gross: [3, null, 5] }]),
     [{ min: 1, max: 3 }, null, { min: 5, max: 5 }]);
 });
@@ -156,15 +156,15 @@ test('isScheduleMove and isFullWeek', () => {
 });
 
 test('season to date is null when a week of this season is missing, and a 53rd week never borrows the next season', () => {
-  const weeks: HistoryWeeks = { '2026-07-05': { a: row(1_000_000) }, '2026-07-19': { a: row(1_000_000) } };
-  assert.equal(marketSummary(input(weeks), '2026-07-19')!.season.gross, null);
+  const weeks: HistoryWeeks = { '2026-05-31': { a: row(1_000_000) }, '2026-06-14': { a: row(1_000_000) } };
+  assert.equal(marketSummary(input(weeks), '2026-06-14')!.season.gross, null);
   const full: HistoryWeeks = {};
-  for (let w = '2017-07-02'; w <= '2019-07-07'; w = addDays(w, 7)) full[w] = { a: row(1_000_000) };
+  for (let w = '2025-06-01'; w <= '2027-06-06'; w = addDays(w, 7)) full[w] = { a: row(1_000_000) };
   const inp = input(full);
-  assert.equal(seasonGrossThrough(inp, '2018-2019', 53), 53_000_000);
-  // 2017-18 has 52 weeks; its "53rd" would be 2018-19's first week.
-  assert.equal(seasonGrossThrough(inp, '2017-2018', 53), null);
-  assert.equal(seasonGrossThrough(inp, '2017-2018', 52), 52_000_000);
+  assert.equal(seasonGrossThrough(inp, '2026-2027', 53), 53_000_000);
+  // 2025-26 has 52 weeks; its "53rd" would be 2026-27's first week.
+  assert.equal(seasonGrossThrough(inp, '2025-2026', 53), null);
+  assert.equal(seasonGrossThrough(inp, '2025-2026', 52), 52_000_000);
 });
 
 test('perSeatTable ranks shows with 4 reported weeks and sets newer ones aside', () => {
