@@ -506,14 +506,16 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       // The page may well be this review but cannot be taken (paywall, too
       // short, not longer, record locked): the link is found, never "not
       // findable". Keep it for the ledger; the method stays open.
-      foundUnreadable.push({ url: cand.url, code: d.code, method: m });
       // BRO-8690: a short free read (a teaser) is what a paid-capable search would have sent to Bright Data (fetchCandidateText minChars).
       const shortRead = String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS;
+      // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body),
+      // unless the body judged is Bright Data's own read (gap-url-find judgedPaidRead) and not too_short: then it is the
+      // page, judged like a full read. shortPaidRead marks such entries in the ledger (rollback / audit can find them).
+      const paidShort = shortRead && d.code !== 'too_short' && UF.judgedPaidRead(got);
+      foundUnreadable.push(paidShort ? { url: cand.url, code: d.code, method: m, shortPaidRead: true } : { url: cand.url, code: d.code, method: m });
       if (freeOnly && shortRead) paidRetry.push({ url: cand.url, method: m });
       st = 'found_unreadable';
-      // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body)
-      // A short body Bright Data itself read is the whole page (gap-url-find paidReadSucceeded): judged like a full read.
-      if (shortRead && (d.code === 'too_short' || !UF.paidReadSucceeded(got.tried, String(got.rawText || '').length))) open.push(`retry ${cand.url}`);
+      if (shortRead && !paidShort) open.push(`retry ${cand.url}`);
       else if (!UF.noGainRefusal(d.code, review.outletId)) open.push(`found ${cand.url}`);
     }
     // A query that errored left part of the index unsearched: refusing what
