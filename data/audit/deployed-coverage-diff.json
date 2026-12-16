@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T03:17:55.837Z",
+  "generatedAt": "2026-12-16T03:52:11.877Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,26 +7,24 @@
   "clean": 382,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "balkan-erotic-epic-off-broadway-2026",
-      "title": "Balkan Erotic Epic",
-      "openingDate": null,
+      "showId": "jumpers-off-west-end-2026",
+      "title": "Jumpers",
+      "openingDate": "2026-11-25",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theater-scene"
+          "type": "score-drift",
+          "detail": "deployed cs 63.98 vs local 63.64 (Δ0.34)"
         }
       ],
-      "missingFromProd": [
-        "theater-scene"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-16T03:17:52.342Z"
+      "missingFromProd": [],
+      "localCount": 28,
+      "deployedCount": 28,
+      "firstDefectAt": "2026-12-16T03:52:08.737Z"
     }
   ],
   "persistentDefective": 0,

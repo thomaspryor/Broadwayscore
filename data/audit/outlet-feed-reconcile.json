@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T03:18:17.319Z",
+  "generatedAt": "2026-12-16T03:52:26.814Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -106,32 +106,28 @@
   "feedsChecked": 102,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "theatre-vibe",
+      "error": "HTTP 403 for https://theatrevibe.co.uk/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1394,
-  "matchedGaps": 4,
+  "itemsScanned": 1362,
+  "matchedGaps": 3,
   "possibleGaps": 7,
   "gaps": [
     {
@@ -151,15 +147,6 @@
       "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
       "headline": "Review: One Day at Garrick Theatre",
       "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
-      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
-      "publishDate": "2026-12-10"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
