@@ -78,6 +78,24 @@ async function staleHoldSettled(hold, { githubApi: api = githubApi, netGit, git 
   return mainMatches(exp.want, mainBlobs);
 }
 
+/**
+ * BRO-9473: approve on a hold forked before the shallow window (no merge base with the deepened main). GitHub compare names
+ * the merge base; fetched at depth 1, base..hold is a two-tree diff that needs no shared history. The hold counts as settled
+ * (already on main) only when that diff IS the card's signed patch AND compare says main holds it; otherwise false (fails
+ * closed, never a wrong true that would drop the owner's yes). deps: { githubApi, netGit, git, patchIdOfDiff }.
+ */
+async function approveHoldNoBase(hold, signedPatch, { githubApi: api = githubApi, netGit, git, patchIdOfDiff }) {
+  if (!signedPatch) return false;
+  const compare = await api(`repos/${REPO}/compare/main...${hold}`);
+  const base = compare && compare.merge_base_commit && compare.merge_base_commit.sha;
+  if (!/^[0-9a-f]{40}$/.test(String(base || ''))) throw new Error('GitHub compare gave no merge base for the hold');
+  // depth1-fetch-ok: read-only, base commit into its own ref; origin/main is never grafted (BRO-7789)
+  await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', `+${base}:refs/remotes/void-check/base`]);
+  const id = patchIdOfDiff(git(['diff', '--binary', 'refs/remotes/void-check/base', `origin/${hold}`]));
+  if (!id || id !== signedPatch) return false;
+  return staleHoldSettled(hold, { githubApi: async () => compare, netGit, git });
+}
+
 /** Old ask, hold gone, owner said yes: is a commit naming the card on main since the ask? GitHub search, not a deepen. */
 async function cardOnMainSince(issueId, sinceSec, { githubApi: api = githubApi } = {}) {
   const id = String(issueId || '').replace(/[^A-Za-z0-9-]/g, '');
@@ -89,4 +107,4 @@ async function cardOnMainSince(issueId, sinceSec, { githubApi: api = githubApi }
   return res.items.some((it) => { const msg = String(it && it.commit && it.commit.message || ''); return named.test(msg) && !/^revert\b/i.test(msg) && !/This reverts commit/i.test(msg); });
 }
 
-module.exports = { STALE_ASK_SEC, COMPARE_FILES_CAP, isStaleAsk, compareExpectations, mainMatches, parseLsTree, githubApi, staleHoldSettled, cardOnMainSince };
+module.exports = { STALE_ASK_SEC, COMPARE_FILES_CAP, isStaleAsk, compareExpectations, mainMatches, parseLsTree, githubApi, staleHoldSettled, approveHoldNoBase, cardOnMainSince };

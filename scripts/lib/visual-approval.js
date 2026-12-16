@@ -30,6 +30,10 @@ function git(args, opts = {}) {
 /** Rebase-stable id of what `head` changes relative to `base`  (land squashes and rebases, so a commit sha would not survive). --verbatim, not --stable: --stable ignores whitespace inside lines, so a re-pushed hold branch with a changed string literal would still match. */
 function patchId(base, head, cwd) {
   const diff = git(['diff', '--binary', `${base}...${head}`], { cwd });
+  return patchIdOfDiff(diff, cwd);
+}
+/** patch-id of an already-read diff (BRO-9473: two-tree diffs need no shared history). */
+function patchIdOfDiff(diff, cwd) {
   if (!diff) return null;
   const out = execFileSync('git', ['patch-id', '--verbatim'], { input: diff, encoding: 'utf8', cwd, maxBuffer: 256 * 1024 * 1024 }).trim();
   return out ? out.split(/\s+/)[0] : null;
@@ -515,4 +519,4 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   return { action: 'warn', message: `WARNING: ${text} ${fix}`, reason: String(okReason).trim() || null };
 }
 
-module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
+module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, patchIdOfDiff, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };

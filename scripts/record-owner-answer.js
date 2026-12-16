@@ -212,7 +212,12 @@ async function voidFacts(issue, text, deps = {}) {
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
   try {
-    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); // approve: no tip-only proof
+    let settled;
+    try { settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); } catch (e) { // approve: no tip-only proof
+      // BRO-9473: an approve on a hold forked before the window has no merge base. Read it via GitHub's merge base, bound to the signed patch.
+      if (!deps.forceAffirmative || !/no merge base/i.test(String(e && (e.stderr || e.message)))) throw e;
+      settled = await stale.approveHoldNoBase(hold, visual.patch, { githubApi, netGit, git, patchIdOfDiff: deps.patchIdOfDiff || va.patchIdOfDiff });
+    }
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
     // BRO-9061: this second proof is bound to the card's signed patch. When the whole range is readable, the hold must still
     // BE the signed change (a hold re-pushed with other edits is not what the owner was asked about); when it is not (no merge
