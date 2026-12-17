@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9068",
   "planId": "48e9d8cc-bf61-4aad-9787-c32075c85319",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-17T15:04:47.376Z",
   "submitter": {
     "name": null,
@@ -243,5 +243,49 @@
         "description": "shows.json: how-to-write-a-holiday-regional-2026.cast"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-17T16:41:32.235Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for sherlocks-last-tape-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for divine-beyond-the-flamingos-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-rise-and-fall-of-little-voice-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for that-tap-dance-show-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for bill-bailey-vaudevillean-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for mexodus-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-kings-ransom-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for how-to-write-a-holiday-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
