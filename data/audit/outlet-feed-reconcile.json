@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T21:48:32.270Z",
+  "generatedAt": "2026-12-17T22:28:56.091Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -120,10 +120,6 @@
   "feedsChecked": 104,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -150,25 +146,12 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
   "itemsScanned": 1416,
-  "matchedGaps": 5,
+  "matchedGaps": 4,
   "possibleGaps": 2,
   "gaps": [
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
-      "headline": "Northern Ballet presents Michael Pink’s Cinderella – Leeds Grand Theatre",
-      "publishDate": "2026-12-16"
-    },
     {
       "showId": "one-day-the-musical-west-end-2026",
       "title": "One Day – The Musical",
