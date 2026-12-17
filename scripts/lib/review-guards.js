@@ -338,9 +338,10 @@ const REGIONAL_VENUE_WORD_RE = /\b(?:Theat(?:re|er)s?|Playhouse|Rep(?:ertory)?|S
 // a stored quote or byline, not evidence the page is a different show (Variety Mrs Warren's 2010 Stasio:
 // Haiku said "clearly a review of Mrs. Warren's Profession" yet the excerpt nit read as a strong signal and
 // the review went contentTier invalid). A sentence whose SUBJECT is an excerpt/quote/byline/critic is skipped.
-const CV_NIT_SUBJECT_RE = /^[\s"'\u2018\u2019\u201C\u201D(\[]*(?:the\s+|a\s+)?(?:(?:critical|known|expected|provided|stored|supplied|review|pull)\s+)*(?:excerpt|quote|pull-?quote|byline|critic|reviewer|author|publish(?:ed)? date|date)\b/i;
+const CV_NIT_SUBJECT_RE = /^[\s"'\u2018\u2019\u201C\u201D(\[]*(?:the\s+|a\s+)?(?:(?:critical|known|expected|provided|stored|supplied|pull)\s+)*(?:excerpts?|quotes?|pull-?quotes?|bylines?|critic(?:'s|\u2019s)?\s+name|reviewer(?:'s|\u2019s)?\s+name|author(?:'s|\u2019s)?\s+name|publish(?:ed)?\s+date)\b/i;
+// Clauses, not sentences: "Critic name not found; this is a completely different show" keeps its second clause.
 function cvSentences(text) {
-  return String(text).replace(/(\.['\u2019\u201D"]?)\s+(?=[A-Z\u201C"])/g, '$1\n').split('\n');
+  return String(text).replace(/(\.['\u2019\u201D"]?)\s+(?=[A-Z\u201C"])/g, '$1\n').split(/\n|;/);
 }
 function hasStrongDifferentShowSignal(cvIssues, cvReasoning) {
   const texts = [];
@@ -4164,8 +4165,12 @@ function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showChe
 
   // BRO-9534: a body that names most of THIS show's listed cast is about this show even when only a pun
   // headline carries the title (Theatrecat High Society, Chicago Reader Wolves/Once Upon a Mattress).
-  if (show && require('./own-show-text-evidence').ownShowTextEvidence(cleanedText, show).strong) {
-    return { action: 'skip', reason: 'body names the show cast', repairStaleFlags: false };
+  // Only inside this show's own run window: a revival / regional / tour of the same title shares cast with
+  // an earlier production, so cast alone must not vouch for a review published outside the window. No reason
+  // is returned, so the collector's pass branch also clears a stale showNotMentioned flag.
+  if (show && isReviewWithinOwnProductionWindow(show, review && review.publishDate)
+    && require('./own-show-text-evidence').ownShowTextEvidence(cleanedText, show).strong) {
+    return { action: 'skip', repairStaleFlags: false };
   }
   // alreadyScored guard: never destroy a review that has a trusted aggregator score.
   // Also clear any stale damage from prior runs (before this guard existed).

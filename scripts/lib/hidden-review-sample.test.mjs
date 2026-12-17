@@ -43,6 +43,8 @@ test('P1: Vulture theater-<headline> slug is not a review-slug downgrade; a box-
   const prev = 'https://www.vulture.com/2017/12/theater-review-once-on-this-island-revival.html';
   const real = evaluateSerpAcceptance({ url: 'https://www.vulture.com/2017/12/theater-the-performances-that-carry-once-on-this-island.html', title: 'The Performances That Carry Once on This Island', showTitle: 'Once on This Island', previousUrl: prev });
   assert.deepEqual(real, { ok: true, reason: null });
+  const otherShow = evaluateSerpAcceptance({ url: 'https://www.vulture.com/2017/12/theater-the-best-things-on-stage-this-week.html', title: 'Best things', showTitle: 'Once on This Island', previousUrl: prev });
+  assert.equal(otherShow.reason, 'review-slug-downgrade');
   const bad = evaluateSerpAcceptance({ url: 'https://www.thr.com/business/business-news/broadway-box-office-outsiders-123/', title: 'Broadway Box Office', showTitle: 'The Outsiders', previousUrl: 'https://www.thr.com/theater/reviews/the-outsiders-broadway-review-123/' });
   assert.equal(bad.reason, 'review-slug-downgrade');
 });
@@ -53,16 +55,20 @@ test('P2: excerpt/byline nits in CV text are not a strong different-show signal;
     ["Critical excerpt 'Cherry Jones brings her considerable star power' does not appear in scraped text", "Critic name not found in scraped content"],
     "While this is clearly a review of Mrs. Warren's Profession, the known excerpt provided in expected data is entirely absent."), false);
   assert.equal(hasStrongDifferentShowSignal([], 'The scraped content is a completely different show.'), true);
+  assert.equal(hasStrongDifferentShowSignal([], 'The critic reviews a completely different show.'), true);
+  assert.equal(hasStrongDifferentShowSignal([], 'Critic name not found; this is a completely different show.'), true);
   assert.equal(hasStrongDifferentShowSignal(['Expected show Hamlet does not appear in the text'], ''), true);
 });
 
 test('P3a: body naming the show cast is not quarantined for a missing title; no cast evidence still nulls', () => {
   const { evaluateShowMentionGuard } = require('./review-guards.js');
-  const show = { cast: ['Helen George', 'Rufus Hound', 'Jane Doe Smith'].map((name) => ({ name })) };
+  const show = { openingDate: '2026-06-01', previewsStartDate: '2026-05-20', cast: ['Helen George', 'Rufus Hound', 'Jane Doe Smith'].map((name) => ({ name })) };
   const body = 'Helen George shines and Rufus Hound steals scenes. '.repeat(60);
   const noTitle = { valid: false, confidence: 'high', reason: 'title missing' };
-  assert.equal(evaluateShowMentionGuard({}, body, 400, noTitle, show).action, 'skip');
-  assert.equal(evaluateShowMentionGuard({}, body, 400, noTitle, { cast: [] }).action, 'null-text');
+  assert.equal(evaluateShowMentionGuard({ publishDate: '2026-06-04' }, body, 400, noTitle, show).action, 'skip');
+  // same cast, review published years outside the run window (revival / earlier production): still quarantined
+  assert.equal(evaluateShowMentionGuard({ publishDate: '2019-06-04' }, body, 400, noTitle, show).action, 'null-text');
+  assert.equal(evaluateShowMentionGuard({ publishDate: '2026-06-04' }, body, 400, noTitle, { ...show, cast: [] }).action, 'null-text');
   assert.equal(evaluateShowMentionGuard({}, body, 400, noTitle).action, 'null-text');
 });
 
@@ -70,6 +76,7 @@ test('P3b: a pun slug on a review path is retried, not stamped url_names_other_s
   const { storedUrlWorthRetry } = require('./gap-strategy-table.js');
   const show = { title: 'Wolves', venue: 'Redtwist Theatre', category: 'regional', previewsStartDate: '2023-09-01' };
   assert.equal(storedUrlWorthRetry({ url: 'https://chicagoreader.com/arts-culture/theater-review/lycan-it-rough/', show }).ok, true);
+  assert.equal(storedUrlWorthRetry({ url: 'https://variety.com/2026/legit/news/broadway-review-roundup-for-other-show-plus-more-words-1236/', show }).ok, false);
   assert.equal(storedUrlWorthRetry({ url: 'https://variety.com/2026/digital/news/ben-affleck-ai-startup-funding-1236000000/', show }).reason, 'url_names_other_show');
 });
 
