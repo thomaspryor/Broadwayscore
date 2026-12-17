@@ -137,7 +137,6 @@ scrape-theatre-reviews.yml  # weekly West End aggregator; opening-night poller c
 scrape-thestage-roundups.yml  # weekly West End roundups; opening-night poller covers new reviews
 scrape-waltz-costs.yml  # weekly cost data for /biz; a stale week delays a week of costs
 scrape-wp-blogs.yml  # weekly blog scrape; tier-4 sources, a stale week changes little
-send-follow-notifications.yml  # weekly follower email; a missed week means one skipped notification, sent with the next
 sentry-triage.yml  # 6-hourly Sentry triage; Sentry itself still emails new issues
 # Self-heal for orphan slim show files (BRO-3507), same low-stakes shape as
 # fix-circular-duplicate-pairs.yml/dedupe-same-url-bylines.yml above: a stale

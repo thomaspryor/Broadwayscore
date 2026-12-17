@@ -406,6 +406,12 @@ jobs:
             # some sign-ups can still be missed before the redispatch; the page
             # comes a day later if the redispatch does not revive the schedule.
             "send-welcome-emails.yml|13|Send Welcome Emails"
+            # BRO-9318: weekly show updates email, Thursday 14:00 UTC. GitHub never
+            # created the Dec 17 2026 run. 184h = weekly cadence + 16h cron-lag
+            # cushion. Opted into cron-redispatch (170h band, reader-hours guard
+            # in the workflow); repeat runs are safe (per-reader checkpoint, and
+            # delivered news leaves the digest).
+            "send-follow-notifications.yml|184|Weekly Show Updates Email"
             # Weekly Monday 14:00 UTC. Keys off last SUCCESSFUL run, so
             # timeout-CANCELLED runs (invisible to the failure digest — cancelled
             # != failure) trip this after ~8.5 days. It went 8 straight Mondays

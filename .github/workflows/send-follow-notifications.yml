@@ -4,7 +4,16 @@ on:
     # The send day (BRO-9318): Thursday 14:00 UTC = 9 AM ET. Tom chose
     # Thursday (Dec 14 2026) to keep it apart from the Sunday roundup.
     - cron: '0 14 * * 4'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      redispatched:
+        # Set by scripts/cron-redispatch.js and check-cron-health's self-heal when GitHub
+        # dropped the Thursday schedule (BRO-9318: it did on Dec 17 2026).
+        # redispatch-after-hours: 170  (weekly cadence + 2h, so a dropped Thursday send goes out the same day)
+        description: 'Set by cron-redispatch when GitHub dropped the schedule; behaves like the scheduled run'
+        required: false
+        default: 'false'
+        type: string
 
 # Serialize schedule + manual-dispatch runs against data/audit/follow-send-
 # checkpoint.json. This checkpoint is the double-send guard for user email
@@ -39,6 +48,7 @@ jobs:
         id: check
         env:
           HAS_WATCHLIST_READERS: 'yes'
+          REDISPATCHED: ${{ inputs.redispatched }}
         run: |
           FOLLOW_COUNT=$(node -e "
             const { countFollowers } = require('./scripts/lib/follower-count.js');
@@ -49,7 +59,14 @@ jobs:
           echo "follower_count=$FOLLOW_COUNT"
           # Want to See readers (Supabase watchlist) get this email too
           # (BRO-9318), so an empty follow list no longer means nobody.
-          if [ "$FOLLOW_COUNT" = "0" ] && [ -z "$HAS_WATCHLIST_READERS" ]; then
+          # A re-dispatch never emails readers at night (e.g. the first sweep
+          # after a press-night freeze lifts at 03:00 UTC). Outside 13-23 UTC
+          # (8 AM-6 PM ET) it does nothing; a manual dispatch is not limited.
+          HOUR=$(date -u +%-H)
+          if [ "$REDISPATCHED" = "true" ] && { [ "$HOUR" -lt 13 ] || [ "$HOUR" -gt 23 ]; }; then
+            echo "Re-dispatch at ${HOUR}:00 UTC is outside reader hours (13-23 UTC); skipping"
+            echo "has_followers=false" >> $GITHUB_OUTPUT
+          elif [ "$FOLLOW_COUNT" = "0" ] && [ -z "$HAS_WATCHLIST_READERS" ]; then
             echo "No followers — skipping all notification work"
             echo "has_followers=false" >> $GITHUB_OUTPUT
           else
