@@ -405,9 +405,14 @@ function grossInsights(weeks, keys, cur, a, b, showOf) {
   for (let y = Number(cur[0].slice(0, 4)) - 1; y >= 2001; y--) {
     const md = memorialDay(y);
     const ks = keys.filter((k) => k > md).slice(0, n).filter((k) => weekTotal(weeks, k));
-    if (ks.length < n || ks[n - 1] > `${y}-12-31`) continue;
+    if (ks.length < n || ks[n - 1] > memorialDay(y + 1)) continue;
     history.push({ season: `${y}-${String(y + 1).slice(2)}`, gross: sumPeriod(weeks, ks).gross });
   }
+  // Last season is the same weeks the tiles compare with (the week a year back), so the finding and the
+  // tile never show two different "last season" totals.
+  const lastName = `${Number(cur[0].slice(0, 4)) - 1}-${String(Number(cur[0].slice(0, 4))).slice(2)}`;
+  if (history[0] && history[0].season === lastName) history[0].gross = b.gross;
+  else history.unshift({ season: lastName, gross: b.gross });
   const priceOf = (o, slug) => (o.attBySlug[slug] ? o.pricedBySlug[slug] / o.attBySlug[slug] : null);
   const premium = (o) => Object.keys(o.bySlug).filter((sl) => titleOf(sl) && o.bySlug[sl] >= 1e6 && priceOf(o, sl) >= PREMIUM_PRICE)
     .sort((x, y) => o.bySlug[y] - o.bySlug[x]).map((sl) => ({ slug: sl, title: titleOf(sl), gross: o.bySlug[sl], price: priceOf(o, sl), url: `${SITE}/show/${sl}` }));

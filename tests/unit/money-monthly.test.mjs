@@ -611,6 +611,8 @@ test('analyst findings: past seasons for the same weeks, musicals against plays,
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: { start: '2026-05-26', end: '2026-06-01', label: 'June' }, grossesWeeks: weeks }));
   assert.match(html, /<b>Down from a record\.<\/b>/);
   assert.match(html, /<b>Musicals down, plays up\.<\/b>/);
+  assert.match(html, /<b>Crowds held, prices fell\.<\/b>/, 'tickets flat (15 both seasons), average ticket down');
+  assert.match(html, /<b>Down from a record\.<\/b> <span[^>]*>\$1K is 5% under last season's \$1K, the most for these weeks since at least 2022/);
 });
 
 test('roundToTotal: rounded rows add up to the rounded total', () => {
@@ -646,7 +648,7 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   assert.match(html, />Long runners \(third season or later\)<div[^>]*><b[^>]*>[^<]*<\/b>\. The 1 long runner from last season: <b[^>]*>&minus;\$\S+ \(&minus;20%\)<\/b>\./);
   assert.match(html, />Shows in their second season<div[^>]*><b[^>]*>[^<]*<\/b>\. 2025-26 shows now: <a[^>]*>Fresh<\/a>\. 2024-25 shows last season: <a[^>]*>Gone<\/a>\./);
   // Owner (Dec 17): "You are a Broadway analyst ... BE BETTER": findings with numbers above the rows.
-  assert.match(html, /<b>Crowds held, prices fell\.<\/b> <span[^>]*>Tickets \+7%[^;<]*; the average ticket went from \$100 to \$88\.<\/span>/);
+  assert.match(html, /<b>More tickets sold, prices fell\.<\/b> <span[^>]*>Tickets \+7%[^;<]*; the average ticket went from \$100 to \$88\.<\/span>/);
   assert.match(html, /<b>Stay: &minus;\$[^<]*\.<\/b> <span[^>]*>Same weeks played; its average ticket went from \$100 to \$\d+\.<\/span>/);
   assert.doesNotMatch(html, /still running|Mostly /);
   assert.doesNotMatch(html, />New shows<|>Shows that closed<|Shows running in both/);

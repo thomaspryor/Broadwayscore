@@ -235,7 +235,7 @@ function boxOfficeSection(y, w, lw) {
     const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.then))} &rarr; ${mUsd(rnd(x.now))}</b>.`;
     let note;
     if (x.key === 'older') {
-      note = [wasNow, x.joined ? `Up because ${x.joined.shows} shows from ${x.seasonBefore} joined (${mUsd(rnd(x.joined.gross))}: ${names(x.joined.top)}).` : '',
+      note = [wasNow, x.joined ? `${x.delta > 0 ? 'Up because' : 'Includes'} ${x.joined.shows} shows from ${x.seasonBefore} ${x.delta > 0 ? 'joined' : 'that joined'} (${mUsd(rnd(x.joined.gross))}: ${names(x.joined.top)}).` : '',
         x.same ? `The ${x.same.showsThen} long runner${x.same.showsThen === 1 ? '' : 's'} from ${lastP}: <b style="color:${T.text}">${signedUsd(rnd(x.same.now) - rnd(x.same.then))} (${wholePct(x.same.pct)})</b>.` : ''];
     } else if (x.key === 'other') {
       note = [wasNow];
@@ -258,19 +258,23 @@ function boxOfficeSection(y, w, lw) {
     const prev = ins.history[1];
     const all = [...ins.history.map((h) => h.gross), g.now].sort((p, q) => q - p);
     const rank = all.indexOf(g.now) + 1;
-    if (rank === 1) finds.push(['A record start.', `${mUsd(rnd(g.now))} is the most for these weeks since ${ins.history[ins.history.length - 1].season.slice(0, 4)}, above ${ins.history[0].season}'s ${mUsd(rnd(ins.history[0].gross))}.`]);
-    else if (best === ins.history[0] && prev) finds.push(['Down from a record.', `${mUsd(rnd(g.now))} is ${Math.abs(pctOf(g.now, best.gross))}% under ${lastP}'s record ${mUsd(rnd(best.gross))}, and ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'above' : 'below'} ${prev.season} (${mUsd(rnd(prev.gross))}).`]);
+    const since = ins.history[ins.history.length - 1].season.slice(0, 4);
+    if (rank === 1) finds.push(['A record start.', `${mUsd(rnd(g.now))} is the most for these weeks since at least ${since}; ${lastP} took in ${mUsd(rnd(ins.history[0].gross))}.`]);
+    else if (best === ins.history[0] && prev) finds.push(['Down from a record.', `${mUsd(rnd(g.now))} is ${Math.abs(pctOf(g.now, best.gross))}% under ${lastP}'s ${mUsd(rnd(best.gross))}, the most for these weeks since at least ${since}, and ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'above' : 'below'} ${prev.season} (${mUsd(rnd(prev.gross))}).`]);
     else finds.push([`${rank <= 3 ? 'Still a strong start.' : 'Below recent seasons.'}`, `${mUsd(rnd(g.now))} against a best of ${mUsd(rnd(best.gross))} for these weeks (${best.season}).`]);
   }
   if (t.pct != null && pr.pct != null) {
     const fullTxt = y.full ? `, houses ${y.full.now}% full against ${y.full.then}%` : '';
     const pm = ins.premium;
     const prem = pm && pm.then.count !== pm.now.count ? ` ${pm.now.count} show${pm.now.count === 1 ? '' : 's'} average ${price(L.PREMIUM_PRICE)} or more, against ${pm.then.count} ${lastP}.` : '';
-    const lead = Math.abs(t.pct) < Math.abs(pr.pct) ? (pr.pct < 0 ? 'Crowds held, prices fell.' : 'Crowds held, prices rose.') : (t.pct < 0 ? 'Fewer tickets sold.' : 'More tickets sold.');
+    // "Held" only when tickets barely moved, so the lead never contradicts the number beside it.
+    const crowd = Math.abs(t.pct) < 2 ? 'Crowds held' : t.pct < 0 ? 'Fewer tickets sold' : 'More tickets sold';
+    const cost = Math.abs(pr.pct) < 1.5 ? 'prices flat' : pr.pct < 0 ? 'prices fell' : 'prices rose';
+    const lead = `${crowd}, ${cost}.`;
     finds.push([lead, `Tickets ${wholePct(t.pct)}${fullTxt}; the average ticket went from ${price(pr.then)} to ${price(pr.now)}.${prem}`]);
   }
   const k = ins.kinds || {};
-  if (k.musicals && k.plays && k.musicals.then && k.plays.then && Math.sign(k.musicals.now - k.musicals.then) !== Math.sign(k.plays.now - k.plays.then)) {
+  if (k.musicals && k.plays && k.musicals.then && k.plays.then && Math.sign(k.musicals.now - k.musicals.then) * Math.sign(k.plays.now - k.plays.then) === -1) {
     const one = (x, n) => `${n} ${signedUsd(rnd(x.now) - rnd(x.then))} (${mUsd(rnd(x.now))} from ${x.showsNow} shows, against ${x.showsThen})`;
     const musUp = k.musicals.now > k.musicals.then;
     finds.push([musUp ? 'Musicals up, plays down.' : 'Musicals down, plays up.', `${one(k.musicals, 'Musicals')}; ${one(k.plays, 'plays')}.`]);
@@ -279,7 +283,7 @@ function boxOfficeSection(y, w, lw) {
   if (sw && total && Math.abs(sw.delta) >= 0.2 * Math.abs(total)) {
     const share = Math.abs(sw.delta) / Math.abs(total);
     const part = share >= 0.4 && share < 0.6 && Math.sign(sw.delta) === Math.sign(total) ? ', almost half the change' : share >= 0.6 && Math.sign(sw.delta) === Math.sign(total) ? ', most of the change' : '';
-    finds.push([`${esc(sw.title)}: ${signedUsd(rnd(sw.delta))}${part}.`, `Same weeks played; its average ticket went from ${price(sw.priceThen)} to ${price(sw.priceNow)}.`]);
+    finds.push([`${esc(sw.title)}: ${signedUsd(rnd(sw.delta))}${part}.`, sw.priceThen && sw.priceNow ? `Same weeks played; its average ticket went from ${price(sw.priceThen)} to ${price(sw.priceNow)}.` : 'Same weeks played.']);
   }
   const findHtml = finds.slice(0, 4).map(([lead, body]) => `<tr><td valign="top" style="padding:4px 8px 4px 0;color:${T.brand};font-size:14px;line-height:1.5">&bull;</td><td style="padding:4px 0;color:${T.text};font-size:14px;line-height:1.5"><b>${lead}</b> <span style="color:${T.textMuted}">${body}</span></td></tr>`).join('');
   const head = total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`;
