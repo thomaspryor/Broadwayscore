@@ -20,6 +20,7 @@ const { isValidSynopsis, classifyBadSynopsis, cutToLastSentence } = require('./l
 const { isPlaceholderSynopsis } = require('./lib/opening-night-completeness');
 const { setSynopsis } = require('./lib/synopsis-source');
 const { clearNewWorkIbdbRevival } = require('./lib/revival-cross-reference'); // BRO-9364
+const { loadReviewEvidence, copiesReviewText, sortReviewsFirst } = require('./lib/review-text-evidence'); // BRO-9414
 const SYNOPSIS_SOURCE_BY_CALLER = { TodayTix: 'todaytix', LLM: 'llm', 'Venue page': 'venue-page' };
 const { isTourShow } = require('./lib/tour-family');
 const { imageOnDisk } = require('./lib/show-images');
@@ -294,7 +295,7 @@ async function fetchCreativeTeamFromTodayTix(show, todayTixInfo) {
 // WE historical 2023-24 rows (title + venue + year only) got UNKNOWN from both
 // Haiku and Opus for Pygmalion, King Lear, Private Lives (run 37863714181,
 // BRO-4884). The wrong-show verifier in fixSynopsis still checks every answer.
-function buildSynopsisPrompt(show, page = null) {
+function buildSynopsisPrompt(show, page = null, reviews = []) {
   const year = (show.openingDate || show.previewsStartDate)?.slice(0, 4) || '';
   const castInfo = show.cast && show.cast.length > 0
     ? `Cast: ${show.cast.map(c => c.name).join(', ')}.` : '';
@@ -309,6 +310,9 @@ ${creativeInfo}
 ${page && page.text ? `Description from this production's own listing page (${page.url}):
 """${page.text}"""
 This page is about this production: tell the story it describes, in your own words. Ignore any other show it mentions, ticket details and press quotes.
+` : ''}${reviews.length ? `Excerpts from published reviews of this production (BRO-9414), as evidence of what the story is:
+${reviews.map((r, i) => `${i + 1}. """${r.snippet}"""`).join('\n')}
+Use them only to learn the plot and premise, then write it in your own words. Never quote or closely paraphrase a review, and ignore the critics' opinions.
 ` : ''}The cast, year, and venue identify the exact production — titles are often shared by unrelated shows, so use them to pin down WHICH show this is.
 A revival or new staging of an existing work (a classic play, a known musical or opera, an adaptation of a known novel or film) has that work's plot: if you know which work this is, describe its story even when you know nothing about this staging.
 Reply with exactly UNKNOWN only if you do not know the story, or cannot tell which same-titled work this is.
@@ -330,16 +334,23 @@ async function fetchHtmlForSynopsis(url) {
   return result && result.content ? result.content : null;
 }
 
-async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis } = {}) {
+async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis, loadReviews = s => loadReviewEvidence(s.id, { title: s.title }), copies = (t, s) => copiesReviewText(t, s.id, { title: s.title }) } = {}) {
   if (!ANTHROPIC_API_KEY) return null;
   const page = await fetchProductionPageText(show, fetchHtml);
   if (page) console.log(`    Using production page text (${page.text.length} chars) from ${page.url}`);
-  const prompt = buildSynopsisPrompt(show, page);
+  // BRO-9414: the show's own reviews describe the plot when no listing page or SERP does (closed regional runs).
+  const reviews = loadReviews(show);
+  if (reviews.length) console.log(`    Using ${reviews.length} review excerpt(s) as evidence`);
+  const prompt = buildSynopsisPrompt(show, page, reviews);
 
   // Say why a candidate is dropped: run 37857317226 left 20 of 27 rows empty
   // after a bare "Generating via Claude..." with no reason (BRO-4884).
   const usable = (t, model) => {
     let why = null;
+    if (reviews.length && copies(cutToLastSentence((t || '').trim()), show)) {
+      console.log(`    · ${model}: dropped, repeats review wording`);
+      return null;
+    }
     // UNKNOWN has no sentence end, so test it before the cut (run 37868803406
     // logged bare UNKNOWN replies as "no text returned").
     const raw = (t || '').trim();
@@ -364,9 +375,10 @@ async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis 
     const g = await groundSynopsis(show, text, {
       search: async q => {
         // No page: behave exactly as before (a SERP error propagates). With a page, the page is still evidence.
-        const serp = page ? await serpQuery(q, { nbResults: 8 }).catch(() => null) : await serpQuery(q, { nbResults: 8 });
         const own = page ? [{ title: `${show.title}: this production's own listing page`, snippet: page.text.slice(0, 1500) }] : [];
-        return own.concat(serp || []);
+        const haveOwn = own.length > 0 || reviews.length > 0;
+        const serp = haveOwn ? await serpQuery(q, { nbResults: 8 }).catch(() => null) : await serpQuery(q, { nbResults: 8 });
+        return own.concat(reviews, serp || []);
       },
       judge: p => callClaudeAPI(p, 120, CLAUDE_HAIKU),
     });
@@ -920,7 +932,10 @@ async function main() {
     console.log(`Targeting ${targetShows.length} show(s) by id...\n`);
   } else if (backfillHistorical) {
     // All shows with a missing OR bad synopsis, regardless of status
-    targetShows = data.shows.filter(needsSynopsis);
+    // BRO-9414: shows with reviews first (readers see those pages), so a small daily limit drains them first.
+    // Rotation: a show tried in the last 7 days (and still empty) waits, so hard cases cannot hold the queue head.
+    const cutoff = Date.now() - 7 * 86400000;
+    targetShows = sortReviewsFirst(data.shows.filter(needsSynopsis).filter(s => !(Date.parse(s.synopsisBackfillAttemptAt) > cutoff)));
     if (limit > 0) {
       targetShows = targetShows.slice(0, limit);
     }
@@ -980,6 +995,7 @@ async function main() {
 
     // 1. Fix synopsis
     const synopsisFix = await fixSynopsis(show, todayTixIds, { venuePages: !backfillHistorical });
+    if (backfillHistorical && !showIds && !synopsisFix) { show.synopsisBackfillAttemptAt = new Date().toISOString(); changesMade = true; }
     if (synopsisFix) {
       results.fixed.push(synopsisFix);
       console.log(`    ✓ ${synopsisFix}`);
