@@ -201,7 +201,7 @@ test('every outlet record has the expected schema and value ranges', () => {
   ];
   const { outlets } = computeOutletStubRates(records, { nowMs: NOW });
   const o = outlets[0];
-  const expectedKeys = ['outletId', 'outlet', 'total', 'stubCount', 'stubRate', 'recentTotal', 'recentStubCount', 'recentStubRate', 'flagged'].sort();
+  const expectedKeys = ['outletId', 'outlet', 'total', 'stubCount', 'stubRate', 'recentTotal', 'recentStubCount', 'recentStubRate', 'excludedCount', 'recentExcludedCount', 'flagged'].sort();
   assert.deepEqual(Object.keys(o).sort(), expectedKeys);
   assert.equal(typeof o.outletId, 'string');
   assert.equal(typeof o.outlet, 'string');
