@@ -579,6 +579,12 @@ const OWE_VENUE_CONFIGS = [
   // and heritage tours alongside its theatre.
   { name: "Wilton's Music Hall", url: 'https://wiltons.org.uk/whats-on/', spektrixUrl: 'https://tickets.wiltons.org.uk/wiltons/api/v3/events', spektrixInstances: true, spektrixGenreField: 'attribute_GenresForWebsiteFiltering', spektrixGenres: ['Theatre', 'Musical Theatre', 'New Writing', 'Family'], stripMonthYearTags: true, strategy: 'spektrix', excludeTitlePatterns: LONDON_OWE_EXCLUDE_PATTERNS, category: 'off-west-end' },
   // ── Ticketsolve ──
+  // BRO-9524: no listing site carries these houses early. It's a Wonderful
+  // Life (Jermyn Street) and Lear (The Yard) reached the site only after
+  // opening, by hand. Jermyn Street sells through Ticketsolve; The Yard's
+  // Spektrix account mixes runs with one-night Live Drafts and galas.
+  { name: 'Jermyn Street Theatre', url: 'https://www.jermynstreettheatre.co.uk/', ticketsolveUrl: 'https://jermynstreettheatre.ticketsolve.com/shows.xml', ticketsolveExcludeCategory: /showcase|workshop|class|course/i, strategy: 'ticketsolve', excludeTitlePatterns: LONDON_OWE_EXCLUDE_PATTERNS, category: 'off-west-end' },
+  { name: 'The Yard Theatre', url: 'https://theyardtheatre.co.uk/', spektrixUrl: 'https://tickets.theyardtheatre.co.uk/theyard/api/v3/events', spektrixInstances: true, strategy: 'spektrix', excludeTitlePatterns: [...LONDON_OWE_EXCLUDE_PATTERNS, /^live drafts:/i, /\bgala\b/i, /\bfilm club\b/i, /^name a seat$/i], category: 'off-west-end' },
   { name: 'Waterloo East Theatre', url: 'https://www.waterlooeast.co.uk/', ticketsolveUrl: 'https://waterlooeast.ticketsolve.com/shows.xml', ticketsolveExcludeCategory: /showcase|workshop|class|course/i, strategy: 'ticketsolve', excludeTitlePatterns: LONDON_OWE_EXCLUDE_PATTERNS, category: 'off-west-end' },
   // ── JSON-LD ──
   // Menier: Event nodes in the homepage @graph, one per run.
