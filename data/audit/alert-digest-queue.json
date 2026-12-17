@@ -662,5 +662,36 @@
       }
     ],
     "queuedAt": "2026-12-17T02:34:17.048Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9485-ads-test-roster",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9485-ads-test-roster",
+    "description": "land.yml did not land land/bro-9485-ads-test-roster: the unit-tests-node gate went red at 4501dbf213. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49962298750",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9485-ads-test-roster"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "4501dbf213b691512f4bfbf862a6d3c72a90a509"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49962298750"
+      }
+    ],
+    "queuedAt": "2026-12-17T02:53:53.442Z"
   }
 ]
