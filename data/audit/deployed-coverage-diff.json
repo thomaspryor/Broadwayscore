@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T20:25:43.323Z",
+  "generatedAt": "2026-12-17T21:48:20.536Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,22 +11,22 @@
   },
   "shows": [
     {
-      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "openingDate": "2026-12-10",
+      "showId": "cranford-off-west-end-2026",
+      "title": "Cranford",
+      "openingDate": "2026-11-12",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: the-recs"
+          "detail": "1 scored outlet(s) absent from the deployed payload: observer"
         }
       ],
       "missingFromProd": [
-        "the-recs"
+        "observer"
       ],
-      "localCount": 14,
-      "deployedCount": 13,
-      "firstDefectAt": "2026-12-17T20:25:38.128Z"
+      "localCount": 26,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-17T21:48:14.488Z"
     }
   ],
   "persistentDefective": 0,
