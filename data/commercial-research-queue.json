@@ -1,21 +1,14 @@
 {
-  "shows": [
-    "downstate",
-    "the-fantasticks",
-    "awake-and-sing",
-    "wanted",
-    "evita-2027"
-  ],
+  "shows": [],
   "triggers": {
     "two-strangers": "closing",
     "the-heart": "new-show",
     "wanted": "month-after-opening",
     "evita-2027": "new-show",
     "awake-and-sing": "first-preview",
-    "the-fantasticks": "month-after-opening",
-    "downstate": "closing-announcement:2027-01-10"
+    "the-fantasticks": "month-after-opening"
   },
-  "updatedAt": "2026-12-17T15:16:47.178Z",
+  "updatedAt": "2026-12-17T18:10:52.254Z",
   "lifecycleCompleted": {
     "here-there-are-blueberries": {
       "closing-announcement:2027-01-10": "2026-12-14T21:22:34.939Z"
@@ -46,7 +39,8 @@
       "closing-announcement:2027-01-10": "2026-12-14T21:33:45.072Z"
     },
     "downstate": {
-      "closing-announcement:2027-02-14": "2026-12-14T21:34:18.740Z"
+      "closing-announcement:2027-02-14": "2026-12-14T21:34:18.740Z",
+      "closing-announcement:2027-01-10": "2026-12-17T18:10:52.254Z"
     },
     "now-you-see-me-live": {
       "closing-announcement:2027-01-03": "2026-12-14T21:34:34.028Z"
