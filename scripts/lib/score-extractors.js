@@ -957,6 +957,11 @@ function wosStarScope(html) {
 const extractTimesColumnStarRating = (html, text, showTitle) => extractUKStarRating(html, text, showTitle, { multiShowColumn: true });
 
 const UNICODE_STAR_GROUP_RE = /(?:[★☆]\s*){2,5}/g;
+// BRO-8350: a roundup item can print a LONE glyph ("Show Venue ☆"). The 2+ regex
+// above skips it, so the next item's ★★★★ looked like the only group and was
+// taken as this show's rating (Sunday Times / Tortured Each Other: 4/5 for a 1/5).
+// Counting singles keeps the abstain-when-several-groups rule from being fooled.
+const ANY_STAR_GLYPH_GROUP_RE = /(?:[★☆]\s*){1,5}/g;
 
 function countWord(hay, w) {
   const re = new RegExp(`(?<![a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`, 'g');
@@ -964,7 +969,7 @@ function countWord(hay, w) {
 }
 
 function hasMultipleStarGroups(text) {
-  return typeof text === 'string' && (text.match(UNICODE_STAR_GROUP_RE) || []).length >= 2;
+  return typeof text === 'string' && (text.match(ANY_STAR_GLYPH_GROUP_RE) || []).length >= 2;
 }
 
 /** The star group whose lead-in (text since the previous group) names showTitle; null unless exactly one. */
@@ -1392,9 +1397,13 @@ function extractUKStarRating(html, text, showTitle, opts) {
   //       rating at the verdict line, not mid-body. Same convention as the
   //       KNOWN_STAR_OUTLETS fallthrough guard in extractScore().
   const textPatterns = [
+    // BRO-8350: "3 / 5 stars" carries its own "stars" keyword, so it needs no position anchor.
+    { re: /(?<!\d|\d\.)(\d(?:\.\d)?)\s*\/\s*5\s*stars?\b/gi,   needsAnchor: false },
     { re: /(\d(?:\.\d)?)\s*\/\s*5\b/g,            needsAnchor: true  },
     { re: /(\d(?:\.\d)?)\s*out\s*of\s*5\b/gi,    needsAnchor: false },
-    { re: /(?<![\d/]|\d\.|out\s+of\s+)(\d(?:\.\d)?)\s*stars?\b/gi,   needsAnchor: false },
+    // BRO-8350: "3 / 5 stars" (spaced fraction) must not read its denominator as "5 stars"
+    // (Express / Hex: stored 5/5 for a 3/5 review), so also reject a "/ " before the digit.
+    { re: /(?<![\d/]|\d\.|out\s+of\s+|\/\s+)(\d(?:\.\d)?)\s*stars?\b/gi,   needsAnchor: false },
   ];
   const len = text.length;
   for (const { re, needsAnchor } of textPatterns) {
@@ -1677,9 +1686,13 @@ function extractGenericLetterGrade(html, text) {
     /\b[Aa]n\s+(A)\s+[Rr][Aa][Tt][Ii][Nn][Gg]\b/
   ];
 
+  // BRO-8350: a bare "A" that opens a capitalised title is the article, not a grade:
+  // HuffPost's list "Da no rating A Month In The Country" stored Misery/Old Times as A.
+  const articleBeforeTitle = (src, m) => m[1] === 'A' && /^[ \t]+[A-Z][a-z]+[ \t]+(?:[A-Z][a-z]+|of|the|in|and)\b/.test(src.slice(m.index + m[0].length));
   for (const pattern of patterns) {
-    const match = text.match(pattern) || html.match(pattern);
-    if (match) {
+    const tm = text.match(pattern);
+    const match = tm && !articleBeforeTitle(text, tm) ? tm : (html.match(pattern));
+    if (match && !(match === tm ? false : articleBeforeTitle(html, match))) {
       const grade = match[1].toUpperCase();
       if (LETTER_GRADES[grade] !== undefined) {
         return {
@@ -1996,7 +2009,7 @@ const OUTLET_EXTRACTORS = {
   'rolling-stone': noScoreExtractor,
   'theater-life': extractUKStarRating,
   'londontheatre1': noScoreExtractor,    // Same as london-theatre — no star ratings
-  'sunday-times': extractUKStarRating,
+  'sunday-times': extractTimesColumnStarRating,
   'the-scotsman': extractUKStarRating,
   'the-sun': extractUKStarRating,
   'express-uk': extractUKStarRating,

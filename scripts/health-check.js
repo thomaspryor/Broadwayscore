@@ -1397,6 +1397,22 @@ function checkQuality() {
       };
     }),
 
+    // BRO-8350: every hand-corrected rating is a fixture for the extractor that misread it.
+    runCheck('Quality: extractor vs hand-corrected ratings', () => {
+      const name = 'Quality: extractor vs hand-corrected ratings';
+      const rtSkip = reviewTextsSkipReason();
+      if (rtSkip) return { name, status: 'pass', message: `Skipped (${rtSkip})` };
+      const { listDisagreements } = require('./lib/vetted-rating-extractor-agreement');
+      const { checked, disagreements } = listDisagreements(path.join(DATA_DIR, 'review-texts'));
+      if (disagreements.length === 0) return { name, status: 'pass', message: `Extractor agrees with all ${checked} hand-corrected ratings` };
+      const w = disagreements[0];
+      return {
+        name, status: 'warn',
+        message: `${disagreements.length} hand-corrected rating(s) the extractor still misreads (e.g. ${w.key}: vetted ${w.vetted}, extractor ${w.extractor} via ${w.source})`,
+        hint: 'The extractor bug behind a manual fix is still live and will raise the next star-vs-score card. Fix scripts/lib/score-extractors.js (not just the file) + add a case to scripts/lib/score-extractors-bro8350.test.mjs.',
+      };
+    }),
+
     runCheck('Quality: scored review ratio', () => {
       const reviews = readJSON(path.join(DATA_DIR, 'reviews.json'));
       const stats = reviews._meta?.stats || {};
