@@ -214,11 +214,12 @@ test('a Mail+ headline slug is no evidence of a different show (a Theatre Record
   assert.equal(slugLooksLikeDifferentShow('https://www.dailymail.co.uk/tvshowbiz/article-1/hamlet-review-mighty.html', { showTitle: 'Lear' }), true);
 });
 
-test('one Mail+ review per show and outlet: a second printing never swaps the filed url', async () => {
-  const fs = require('fs'); const os = require('os'); const path = require('path');
+test('one Mail+ review per show and outlet: a second printing never swaps the filed url', async (t) => {
+  const fs = require('fs'); const path = require('path');
   const { spawnSync } = require('child_process');
   const { filedShowOutlets } = require('../../scripts/discover-mailplus-reviews.js');
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mailplus-'));
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const tmp = makeTmpDir(t, 'mailplus-');
   const rt = path.join(tmp, 'rt'); const art = path.join(tmp, 'art');
   fs.mkdirSync(path.join(rt, 'nine-night-off-west-end-2026'), { recursive: true }); fs.mkdirSync(art);
   // Theatre Record copy (no url) does not count as filed; a Mail+ url does.
