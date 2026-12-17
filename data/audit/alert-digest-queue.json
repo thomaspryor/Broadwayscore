@@ -472,5 +472,19 @@
       }
     ],
     "queuedAt": "2026-12-17T13:50:32.993Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-9487",
+    "title": "Watchdog parked #linear:BRO-9487 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Older closed shows: short fixed retry gaps instead of 36h-doubling backoff (owner A 2026-12-16)\" was claimed for redispatch at 2026-12-17T04:44:51.844Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-9487), then re-arm with node scripts/linear-next.js --id BRO-9487 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-17T14:52:03.428Z"
   }
 ]
