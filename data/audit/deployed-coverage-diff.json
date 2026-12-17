@@ -1,71 +1,13 @@
 {
-  "generatedAt": "2026-12-17T10:36:01.753Z",
+  "generatedAt": "2026-12-17T12:52:57.013Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 386,
-  "defective": 3,
-  "byType": {
-    "score-drift": 3,
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "openingDate": "2026-12-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 54.71 vs local 54.79 (Δ0.08)"
-        }
-      ],
-      "missingFromProd": [
-        "theatreandtonic"
-      ],
-      "localCount": 14,
-      "deployedCount": 13,
-      "firstDefectAt": "2026-12-17T10:35:56.009Z"
-    },
-    {
-      "showId": "aladdin-2014",
-      "title": "Aladdin",
-      "openingDate": "2014-03-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 69.89 vs local 69.95 (Δ0.06)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 40,
-      "deployedCount": 40,
-      "firstDefectAt": "2026-12-17T10:35:56.009Z"
-    },
-    {
-      "showId": "tinderella-off-west-end-2026",
-      "title": "Tinderella",
-      "openingDate": null,
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 55.25 vs local 54.02 (Δ1.23)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-17T10:35:56.009Z"
-    }
-  ],
+  "clean": 389,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
