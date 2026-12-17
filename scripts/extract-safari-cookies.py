@@ -146,6 +146,14 @@ DOMAIN_GROUPS = {
         "output": "thestage.json",
         "secret_name": "THESTAGE_COOKIES",
     },
+    # BRO-9525: Mail+ e-edition. The session may sit on the parent .dailymail.com
+    # or the account host (mymailaccount.co.uk); cookie-loader applies these only
+    # to newspaper.dailymail.com / mailplus.co.uk requests.
+    "mailplus": {
+        "domains": [".dailymail.com", "dailymail.com", ".mailplus.co.uk", "mailplus.co.uk", ".mymailaccount.co.uk", "mymailaccount.co.uk"],
+        "output": "mailplus.json",
+        "secret_name": "MAILPLUS_COOKIES",
+    },
     "talkinbroadway": {
         "domains": [".talkinbroadway.com", "talkinbroadway.com"],
         "output": "talkinbroadway.json",

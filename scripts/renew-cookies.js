@@ -263,6 +263,11 @@ async function runOutlet(outlet, all, opts) {
 
   const profile = profileNameFor(outlet);
   const localCookies = readLocalCookies(cfg.fileKey);
+  // BRO-9525: a manual-only outlet that was never signed in has nothing to renew; it
+  // is set up by one --manual run, not by an alert from every scheduled run.
+  if (cfg.manualOnly && !manual && localCookies.length === 0) {
+    return done(0, `not set up yet (no saved cookies); sign in once: node scripts/renew-cookies.js --outlet=${outlet} --manual`);
+  }
 
   // 1. Probe the cookies CI is using (local file == last pushed bundle entry).
   let probeStatus = 'unknown';
@@ -387,6 +392,17 @@ async function runOutlet(outlet, all, opts) {
         // 3. One gated login. The Keychain is read only when a login could
         // actually happen (or to lift a missing-credentials stop).
         const adapter = loginAdapterFor(outlet);
+        // BRO-9525: an outlet with no automatic login (manualOnly) alerts once
+        // and stays stopped until --manual clears it; it never reaches the
+        // adapter step below.
+        if (!adapter) {
+          if (state.needsHuman && state.needsHuman.code === 'manual-only') return done(3, `login not attempted: needs a manual login since ${state.needsHuman.at}`);
+          state.needsHuman = { at: new Date().toISOString(), reason: 'logged out; this outlet has no automatic login', code: 'manual-only' };
+          persist();
+          await alertOwner({ outlet, needsHuman: true, title: `Cookie renew: ${outlet} needs a sign-in`, url: cfg.loginUrl,
+            description: `${outlet} is logged out and has no automatic login. Run: node scripts/renew-cookies.js --outlet=${outlet} --manual (sign in once in the window that opens).` });
+          return done(3, 'needs-human: logged out, manual-only outlet (one email sent)');
+        }
         const handleGate = async (gate) => {
           if (gate.escalate) {
             state.needsHuman = { at: new Date().toISOString(), reason: gate.reason, code: 'login-limit' };

@@ -70,6 +70,7 @@ const TARGETS = [
   fromProbe('ft'),
   fromProbe('thetimes'),
   fromProbe('telegraph'),
+  fromProbe('mailplus'), // BRO-9525
 ];
 
 function getArg(name) {

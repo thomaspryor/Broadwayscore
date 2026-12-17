@@ -128,6 +128,19 @@ const COOKIE_PROBES = {
     browserOnly: true,
     loginWallMarker: /zephr-paywall/,
   },
+  // BRO-9525: Mail+ e-edition (Golden Boy review, Patrick Marmion). Server-
+  // side gate: the article element carries data-user-is-authorised="false"
+  // for a visitor with no session and only the first paragraph renders
+  // (132 visible chars, measured 2026-12-17 from the owner's Mac and cloud).
+  // The page names the reader, so a page passes only when it says "true".
+  mailplus: {
+    url: 'https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-josh-swaps-the-crown-for-swing-at-boxing',
+    minBody: 1200,
+    wallMarker: /data-user-is-authorised="false"/,
+    gateMarker: /data-user-is-authorised="false"/,
+    loginWallMarker: /data-user-is-authorised="false"/,
+    subscriberMarker: /data-user-is-authorised="true"/,
+  },
 };
 
 /**
