@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/shows.json for sibling-production corpus checks (BRO-6921); runs in check-corpus-drift.yml
 /**
  * BRO-6921: off-Broadway reviews from polled outlets that the feed matcher could
  * not file (subtitled titles, short titles with no credit in the headline), plus
