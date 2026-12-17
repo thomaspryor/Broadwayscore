@@ -29,6 +29,13 @@ const vote = require('./lib/review-submission-vote');
 const ROOT = path.join(__dirname, '..');
 const REPO = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
 const MIN_REMAINING_MS_TO_START = 90_000;
+// A re-run handed back less than this long ago is left to finish; after that, if the issue is still parked, the
+// re-run did not land (crash, timeout) and the issue is voted on again. Two re-runs that did not land close it.
+const DISPATCH_GRACE_MS = 24 * 3600 * 1000;
+const MAX_DISPATCHES = 2;
+
+/** An error as safe log text: never the failed command line, which can carry submitter-derived text. */
+const safeErr = (e) => (e && typeof e.status === 'number' ? `command failed (exit ${e.status})` : (e && e.name) || 'error');
 
 function gh(args) {
   return execFileSync('gh', args, { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -64,6 +71,9 @@ function comment(runGh, n, body) {
 }
 
 function closeIssue(runGh, n, body, { closeCard }) {
+  // Re-read first: the validator or a re-run may have moved the issue on since it was listed.
+  const now = JSON.parse(runGh(['api', `repos/${REPO}/issues/${n}`]));
+  if (now.state !== 'open' || !vote.isValidatorHold(now)) { console.log(`  #${n}: moved on since it was listed; not closed`); return false; }
   comment(runGh, n, body);
   runGh(['api', '-X', 'PATCH', `repos/${REPO}/issues/${n}`, '-f', 'state=closed', '-f', 'state_reason=not_planned']);
   try { runGh(['api', '-X', 'DELETE', `repos/${REPO}/issues/${n}/labels/needs-manual-review`]); } catch { /* label already gone */ }
@@ -71,6 +81,7 @@ function closeIssue(runGh, n, body, { closeCard }) {
     const r = closeCard({ issueNumber: n, note: `GitHub issue #${n} was settled by a three-model vote and closed (BRO-9449).` });
     console.log(`  #${n}: Linear card ${r.closed ? `${r.identifier} closed` : `not closed (${r.reason})`}`);
   }
+  return true;
 }
 
 /**
@@ -84,27 +95,39 @@ async function settleOne(issue, { voters, castVote, shows, runGh, apply, closeCa
   const { findMatchingShows } = require('./lib/submission-show-match');
   const comments = JSON.parse(runGh(['api', `repos/${REPO}/issues/${n}/comments?per_page=100`]));
   const steps = vote.priorSteps(comments);
-  if (steps.dispatched) { console.log(`  #${n}: already re-run with the agreed show; left to that run`); return 'already-dispatched'; }
+  if (steps.dispatched && Date.now() - steps.lastDispatchedAt < DISPATCH_GRACE_MS) { console.log(`  #${n}: already re-run with the agreed show; left to that run`); return 'already-dispatched'; }
+  if (steps.dispatched >= MAX_DISPATCHES) {
+    if (apply) closeIssue(runGh, n, vote.commentFor('close-unsettled'), { closeCard });
+    return 'close-unsettled';
+  }
   const submission = parseIssueBody(String(issue.body || ''));
   if (!submission.reviewUrl) {
     if (apply) closeIssue(runGh, n, vote.commentFor('close-not-review', 'the submission has no review link'), { closeCard });
     return 'close-not-review';
   }
+  const listedIds = (t) => findMatchingShows(t, shows).map((s) => s.id);
   let candidates = findMatchingShows(submission.showName, shows);
   let votes = await castVote(voters, vote.buildPrompt(submission, candidates), vote.parseVerdict);
-  let verdict = vote.decide(votes, candidates.map((s) => s.id), (t) => findMatchingShows(t, shows).map((s) => s.id));
+  let verdict = vote.decide(votes, candidates.map((s) => s.id), listedIds);
   if (verdict.action === 'retry' && verdict.candidates) {
     // The models agreed on a title several listed productions share: ask again with those productions listed.
     candidates = shows.filter((s) => verdict.candidates.includes(s.id));
     votes = await castVote(voters, vote.buildPrompt(submission, candidates), vote.parseVerdict);
     verdict = vote.decide(votes, candidates.map((s) => s.id));
+  } else if (verdict.action === 'retry' && verdict.askTitle) {
+    // None of the listed productions: ask for the title. The ones the models just ruled out stay ruled out.
+    const ruledOut = candidates.map((s) => s.id);
+    votes = await castVote(voters, vote.buildPrompt(submission, []), vote.parseVerdict);
+    verdict = vote.decide(votes, [], (t) => listedIds(t).filter((id) => !ruledOut.includes(id)));
   }
-  console.log(`  #${n}: ${verdict.action} (${votes.map((v) => `${v.model}=${v.verdict ? `${v.verdict.verdict}${v.verdict.show ? ':' + String(v.verdict.show).slice(0, 60) : ''}` : 'err'}`).join(' ')})`);
+  // Verdict kinds only: the show a model names can echo the reader's typed text, which stays out of CI logs.
+  console.log(`  #${n}: ${verdict.action} (${votes.map((v) => `${v.model}=${v.verdict ? v.verdict.verdict : 'err'}`).join(' ')})`);
   if (!apply) return verdict.action;
 
   if (verdict.action === 'approve') {
-    comment(runGh, n, `${vote.commentFor('approve', verdict.why)}\n${vote.marker('dispatched', verdict.showId)}`);
+    // Dispatch first: a marker for a run that never started would park the issue for good.
     runGh(['workflow', 'run', 'process-review-submission.yml', '--repo', REPO, '-f', `issue_number=${n}`, '-f', `show_id=${verdict.showId}`, '-f', 'notify=true']);
+    comment(runGh, n, `${vote.commentFor('approve', verdict.why)}\n${vote.marker('dispatched', verdict.showId)}`);
     return 'approve';
   }
   if (verdict.action === 'close-not-review' || verdict.action === 'close-not-listed') {
@@ -116,13 +139,18 @@ async function settleOne(issue, { voters, castVote, shows, runGh, apply, closeCa
       closeIssue(runGh, n, vote.commentFor('close-show-missing', verdict.why), { closeCard });
       return 'close-show-missing';
     }
-    comment(runGh, n, `Three AI models agree this reviews a show we do not list yet; asking for it to be added.\n${vote.marker('add-show')}`);
     try {
       runGh(['workflow', 'run', 'add-requested-show.yml', '--repo', REPO, '-f', `title=${verdict.title}`, '-f', 'origin=friction']);
-    } catch (e) { console.log(`::warning::#${n}: add-requested-show dispatch failed (${String(e.message).split('\n')[0]})`); }
+    } catch (e) {
+      // No marker: a failed dispatch does not use up a try.
+      console.log(`::warning::#${n}: add-requested-show dispatch failed (${safeErr(e)})`);
+      return 'retry';
+    }
+    comment(runGh, n, `Three AI models agree this reviews a show we do not list yet; asking for it to be added.\n${vote.marker('add-show')}`);
     return 'add-show';
   }
   // retry
+  if (verdict.transient) return 'retry';
   if (steps.votes + 1 >= vote.MAX_ATTEMPTS) {
     closeIssue(runGh, n, vote.commentFor('close-unsettled'), { closeCard });
     return 'close-unsettled';
@@ -156,7 +184,7 @@ async function main(argv) {
       tally[a] = (tally[a] || 0) + 1;
     } catch (e) {
       tally.error = (tally.error || 0) + 1;
-      console.log(`::warning::#${issue.number}: ${String(e.message).split('\n')[0].slice(0, 160)}`);
+      console.log(`::warning::#${issue.number}: ${safeErr(e)}`);
     }
   }
   console.log(`[settle-submissions] summary: ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);

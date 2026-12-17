@@ -83,8 +83,8 @@ function sweepSubmissions({ runGh = gh, closeCard = null, dryRun = false, root =
         const labels = issue.labels.filter(l => QUEUE_LABELS.includes(l.name));
         if (labels.length) runGh(['issue', 'edit', n, ...labels.flatMap(l => ['--remove-label', l.name])]);
       } else {
-        runGh(['issue', 'comment', n, '--body', `Still not on the site after ${AWAITING_SCORE_MAX_HOURS}h: the review was never scored. Three AI models check it again within about six hours.`]);
-        // person-hold-ok: queue labels; a needs-manual-review issue is settled by the three-model vote in settle-review-submissions.js (BRO-9449)
+        runGh(['issue', 'comment', n, '--body', `Still not on the site after ${AWAITING_SCORE_MAX_HOURS}h: the review was never scored. A fix for the scoring step has been filed automatically.`]);
+        // person-hold-ok: an approved review the scorer missed is a pipeline fault, not a judgement call: still approved, so the vote skips it and the card sweep files a fix card for the code lane
         runGh(['issue', 'edit', n, '--remove-label', 'awaiting-score', '--add-label', 'needs-manual-review']);
       }
     } catch (e) {

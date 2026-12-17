@@ -34,14 +34,18 @@ function isValidatorHold(issue) {
 
 /** PURE. The settler's earlier steps on this issue, read from its hidden marker comments. */
 function priorSteps(comments) {
-  const steps = { votes: 0, addShow: 0, dispatched: false };
+  // dispatched: how many times the settler handed the issue back with an agreed show; lastDispatchedAt: when (ms).
+  const steps = { votes: 0, addShow: 0, dispatched: 0, lastDispatchedAt: 0 };
   for (const c of comments || []) {
     const body = String((c && c.body) || '');
     const m = body.match(new RegExp(`<!-- ${MARKER} (vote|add-show|dispatched)(?: [^>]*)? -->`));
     if (!m) continue;
     if (m[1] === 'vote') steps.votes += 1;
     else if (m[1] === 'add-show') steps.addShow += 1;
-    else steps.dispatched = true;
+    else {
+      steps.dispatched += 1;
+      steps.lastDispatchedAt = Math.max(steps.lastDispatchedAt, Date.parse(c.created_at || '') || 0);
+    }
   }
   return steps;
 }
@@ -96,7 +100,8 @@ const norm = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/&|\+|
  */
 function decide(votes, candidateIds, matchTitle = () => []) {
   const answers = (votes || []).map((v) => v && v.verdict).filter(Boolean);
-  if (answers.length < MIN_ANSWERS) return { action: 'retry', why: `only ${answers.length} model(s) answered` };
+  // An outage is not a disagreement: it does not use up one of the issue's attempts.
+  if (answers.length < MIN_ANSWERS) return { action: 'retry', transient: true, why: `only ${answers.length} model(s) answered` };
   const notReview = answers.filter((a) => a.verdict === 'not-review').length;
   if (notReview * 2 > answers.length) return { action: 'close-not-review', why: `${notReview} of ${answers.length} models say it is not a review we can list` };
   if (notReview > 0) return { action: 'retry', why: 'the models split on whether it is a review' };
@@ -104,8 +109,8 @@ function decide(votes, candidateIds, matchTitle = () => []) {
   if (candidateIds && candidateIds.length) {
     if (shows.every((s) => s && candidateIds.includes(s)) && new Set(shows).size === 1) return { action: 'approve', showId: shows[0], why: `every model picked ${shows[0]}` };
     if (shows.every((s) => !s || !candidateIds.includes(s))) {
-      // Every model says it reviews a production we do not list: nothing to approve against.
-      return { action: 'close-not-listed', why: 'every model says it reviews a production we do not list' };
+      // Every model says it reviews none of the listed productions: ask for the title instead (it may be a show to add).
+      return { action: 'retry', askTitle: true, why: 'every model says it reviews none of the listed productions' };
     }
     return { action: 'retry', why: 'the models picked different productions' };
   }

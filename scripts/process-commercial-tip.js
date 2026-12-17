@@ -211,7 +211,11 @@ function closeIssue() {
         'User-Agent': 'BroadwayScorecard-Bot',
         'Content-Length': Buffer.byteLength(payload),
       },
-    }, (res) => { res.on('data', () => {}); res.on('end', () => resolve()); });
+    }, (res) => {
+      res.on('data', () => {});
+      // A refused close must fail loudly: the issue would otherwise sit open with no label anything reads.
+      res.on('end', () => (res.statusCode >= 300 ? reject(new Error(`closing the issue failed (HTTP ${res.statusCode})`)) : resolve()));
+    });
     req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
     req.on('error', reject);
     req.write(payload);

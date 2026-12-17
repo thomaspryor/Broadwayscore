@@ -35,8 +35,10 @@ test('marker comments count earlier votes, show-add requests and a dispatch', ()
     { body: `y\n${vote.marker('add-show')}` },
     { body: 'a reader reply that mentions review-submission-vote but is no marker' },
   ];
-  assert.deepEqual(vote.priorSteps(comments), { votes: 1, addShow: 1, dispatched: false });
-  assert.equal(vote.priorSteps([{ body: vote.marker('dispatched', 'hamlet-2026') }]).dispatched, true);
+  assert.deepEqual(vote.priorSteps(comments), { votes: 1, addShow: 1, dispatched: 0, lastDispatchedAt: 0 });
+  const d = vote.priorSteps([{ body: vote.marker('dispatched', 'hamlet-2026'), created_at: '2026-12-17T10:00:00Z' }]);
+  assert.equal(d.dispatched, 1);
+  assert.equal(d.lastDispatchedAt, Date.parse('2026-12-17T10:00:00Z'));
 });
 
 test('parseVerdict reads the JSON reply and maps "none" to no show', () => {
@@ -50,8 +52,13 @@ test('decide: approve only when every answer agrees on one listed production', (
   const ids = ['hamlet-2026', 'hamlet-west-end-2026'];
   assert.deepEqual(vote.decide([v('a', 'review', 'hamlet-2026'), v('b', 'review', 'hamlet-2026'), v('c', null)], ids).action, 'approve');
   assert.equal(vote.decide([v('a', 'review', 'hamlet-2026'), v('b', 'review', 'hamlet-west-end-2026')], ids).action, 'retry');
-  assert.equal(vote.decide([v('a', 'review', 'hamlet-2026'), v('b', null), v('c', null)], ids).action, 'retry', 'one answer is not a vote');
-  assert.equal(vote.decide([v('a', 'review', null), v('b', 'review', 'other-show')], ids).action, 'close-not-listed');
+  const outage = vote.decide([v('a', 'review', 'hamlet-2026'), v('b', null), v('c', null)], ids);
+  assert.equal(outage.action, 'retry', 'one answer is not a vote');
+  assert.equal(outage.transient, true, 'an outage does not use up an attempt');
+  // None of the listed productions: ask for the title (it may be a show to add), never close outright.
+  const none = vote.decide([v('a', 'review', null), v('b', 'review', 'other-show')], ids);
+  assert.equal(none.action, 'retry');
+  assert.equal(none.askTitle, true);
 });
 
 test('decide: not-review closes on a majority, a split retries', () => {
