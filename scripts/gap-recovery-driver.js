@@ -138,13 +138,14 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     const baseEligible = (strategy) => {
       // URL_FIND: per-method progress across nights (gap-url-find.urlFindEligibility).
       if (strategy === 'URL_FIND') return require('./lib/gap-url-find').urlFindEligibility(live, { unreadableCooldownH: SRG.retryGapOpts({ closureEligible: row.closureEligible, strategy }).unreadableCooldownH, gapClass: row.gapClass, waybackLaneWaiting: waybackWaiting().has(`${row.showId}|${review.outletId}`), cooldownH: Number(process.env.GAP_URL_FIND_COOLDOWN_H || 20), loginReader: adapterUsable(review.outletId, { explicitOutlets: OPTS.outlets }) });
-      const e = L.strategyEligibility({ strategy, show, review, gapClass: row.gapClass, state: L.strategyState(ledgerIndex, reviewKey, strategy) });
+      const fenv = SRG.fetchCooldownEnv({ closureEligible: row.closureEligible, strategy }); // BRO-9487: fixed gap replaces the fetch cooldown
+      const e = L.strategyEligibility({ strategy, show, review, gapClass: row.gapClass, state: L.strategyState(ledgerIndex, reviewKey, strategy), env: fenv });
       if (!e.ok) return e;
       // BRO-7944: a non-evidence outcome (soft 404, timeout) is retried, but not minutes later by the next batch round.
       const ne = L.recentNonEvidence(ledgerIndex.get(reviewKey) || [], strategy);
       if (ne) return { ok: false, reason: 'non_evidence_cooldown' };
       if (strategy === 'REFETCH_FREE' && ffEntry) {
-        const g = collectorRefetchGate(rg.shouldRetryFetch(show, L.fetchCooldownOverride(show) ? { ...review, fetchRetryAfter: null } : review, ffEntry)); // BRO-9259
+        const g = collectorRefetchGate(rg.shouldRetryFetch(show, L.fetchCooldownOverride(show, fenv) ? { ...review, fetchRetryAfter: null } : review, ffEntry)); // BRO-9259, BRO-9487
         if (!g.ok) return g;
       }
       return e;

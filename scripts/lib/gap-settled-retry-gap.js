@@ -65,7 +65,20 @@ function retryGapOpts({ closureEligible, strategy, env = process.env } = {}) {
   return { fixedGapH, unreadableCooldownH: strategy === 'URL_FIND' ? SETTLED_UNREADABLE_COOLDOWN_H : null, reason: 'settled_fixed_gap' };
 }
 
+/**
+ * The env strategyEligibility / fetchCooldownOverride read (gap-recovery-ledger.js). On a
+ * settled row whose route has a fixed gap, the ledger's per-review fetch cooldown
+ * (retryAfter: 30 days for closedOld, review-guards FETCH_COOLDOWN_MS) would hold the row
+ * long past 36h / 5 days, so the existing BRO-9259 override (GAP_FETCH_COOLDOWN_OVERRIDE=1:
+ * skip the time cooldown, keep max_retries_reached / abandoned) is switched on for it; the
+ * fixed gap in backoffGate is then the only time spacing. Every other row: env unchanged.
+ */
+function fetchCooldownEnv({ closureEligible, strategy, env = process.env } = {}) {
+  if (retryGapOpts({ closureEligible, strategy, env }).fixedGapH == null) return env;
+  return { ...env, GAP_FETCH_COOLDOWN_OVERRIDE: '1' };
+}
+
 module.exports = {
-  settledRetryGapH, retryGapOpts, backoffBaseOverride,
+  settledRetryGapH, retryGapOpts, backoffBaseOverride, fetchCooldownEnv,
   SETTLED_RETRY_GAP_H, SETTLED_UNREADABLE_COOLDOWN_H,
 };

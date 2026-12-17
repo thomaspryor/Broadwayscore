@@ -112,5 +112,23 @@ test('driver wiring: both gates get the row\'s closureEligible (source pin)', ()
   const path = require('node:path');
   const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'gap-recovery-driver.js'), 'utf8');
   assert.match(src, /urlFindEligibility\(live, \{ unreadableCooldownH: SRG\.retryGapOpts\(\{ closureEligible: row\.closureEligible, strategy \}\)\.unreadableCooldownH,/);
+  assert.match(src, /const fenv = SRG\.fetchCooldownEnv\(\{ closureEligible: row\.closureEligible, strategy \}\);[^\n]*\n\s*const e = L\.strategyEligibility\([^\n]*env: fenv \}\);/);
+  assert.match(src, /L\.fetchCooldownOverride\(show, fenv\)/);
   assert.match(src, /PO\.backoffGate\(live, strategy, \{[^}]*baseH: SRG\.backoffBaseOverride\(\), fixedGapH: SRG\.retryGapOpts\(\{ closureEligible: row\.closureEligible, strategy \}\)\.fixedGapH \}\)/);
+});
+
+test('fetch cooldown: a settled row with a fixed gap skips the 30-day retryAfter, caps still hold', () => {
+  const L = require('./gap-recovery-ledger.js');
+  const show = { id: 'x-2010', status: 'closed', openingDate: '2010-01-01', closingDate: '2010-06-01' };
+  const review = { url: 'https://example.com/r' };
+  const state = { evidenceAttempts: 1, lastPolicyReason: 'fetch_failed', retryAfter: new Date(Date.now() + 25 * 864e5).toISOString(), abandoned: false, supersededUrls: [], lostFreeUrls: [] };
+  const run = (closureEligible) => L.strategyEligibility({ strategy: 'ARCHIVE', show, review, gapClass: 'TRUNCATED_OTHER', state, env: SR.fetchCooldownEnv({ closureEligible, strategy: 'ARCHIVE', env: {} }) });
+  assert.equal(run(false).ok, false, 'running/unsettled: cooldown holds');
+  assert.equal(run(false).reason, 'cooldown');
+  assert.equal(run(true).ok, true, 'settled: fixed gap replaces it');
+  const capped = L.strategyEligibility({ strategy: 'ARCHIVE', show, review, gapClass: 'TRUNCATED_OTHER', state: { ...state, abandoned: true }, env: SR.fetchCooldownEnv({ closureEligible: true, strategy: 'ARCHIVE', env: {} }) });
+  assert.equal(capped.ok, false);
+  assert.equal(capped.reason, 'abandoned');
+  assert.equal(SR.fetchCooldownEnv({ closureEligible: true, strategy: 'URL_REDISCOVER', env: {} }).GAP_FETCH_COOLDOWN_OVERRIDE, undefined);
+  assert.equal(SR.fetchCooldownEnv({ closureEligible: true, strategy: 'ARCHIVE', env: { GAP_SETTLED_FIXED_GAP_DISABLED: '1' } }).GAP_FETCH_COOLDOWN_OVERRIDE, undefined);
 });
