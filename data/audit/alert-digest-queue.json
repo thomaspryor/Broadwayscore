@@ -601,5 +601,63 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-17T15:53:25.783Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9519-ft-rss",
+    "title": "Landing blocked: lint-workflows red on land/bro-9519-ft-rss",
+    "description": "land.yml did not land land/bro-9519-ft-rss: the lint-workflows gate went red at 590dbe71b2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50091189055",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9519-ft-rss"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "590dbe71b2bf6d530ef715333cca7e1386dc877a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50091189055"
+      }
+    ],
+    "queuedAt": "2026-12-17T16:03:24.183Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#907ce28a89",
+    "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure]",
+    "description": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9519-ft-rss. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50091189055",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "test",
+        "value": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50091189055"
+      }
+    ],
+    "queuedAt": "2026-12-17T16:03:24.334Z"
   }
 ]
