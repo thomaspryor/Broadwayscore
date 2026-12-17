@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T20:27:35.032Z",
+  "generatedAt": "2026-12-17T21:23:04.009Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2065,27 +2065,27 @@
       "slug": "the-santa-switch-regional-2026",
       "thumbnail": "/images/shows/the-santa-switch-regional-2026/thumbnail.webp",
       "siteScore": null,
-      "liveScore": null,
+      "liveScore": 91,
       "scoreDrift": null,
       "belowThreshold": true,
-      "reviewsNeeded": 7,
+      "reviewsNeeded": 4,
       "siteFileExists": true,
-      "total": 0,
+      "total": 1,
       "t1": 0,
-      "t2": 0,
+      "t2": 1,
       "t3": 0,
-      "positive": 0,
+      "positive": 1,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "0/12 total",
+          "1/12 total",
           "T1:0/3",
-          "T2:0/3",
-          "hi-conf:0/8"
+          "T2:1/3",
+          "hi-conf:1/8"
         ],
-        "highConfidence": 0,
+        "highConfidence": 1,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -2447,6 +2447,20 @@
         {
           "name": "Time Out Sydney",
           "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-17T21:23:04.009Z",
+          "rc": 1,
+          "s": 91,
+          "t1": 0,
+          "t2": 1,
+          "t3": 0,
+          "p": 1,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
