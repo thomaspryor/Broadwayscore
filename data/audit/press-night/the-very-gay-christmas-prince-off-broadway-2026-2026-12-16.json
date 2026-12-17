@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "showId": "the-very-gay-christmas-prince-off-broadway-2026",
+  "night": "2026-12-16",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-17T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-17T02:30:04.632Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-17T04:55:31.930Z",
+    "lastOkSampleAt": "2026-12-17T04:55:31.930Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-17T04:00:21.417Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-17T05:00:25.777Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-49905133007",
+    "stoodDownSeenAt": "2026-12-17T05:00:25.878Z",
+    "checks": [
+      {
+        "at": "2026-12-17T05:00:25.878Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-49905133007 holds the-very-gay-christmas-prince-off-broadway-2026 2026-12-16",
+        "holder": "gha-49905133007"
+      }
+    ]
+  }
+}
