@@ -1,12 +1,12 @@
 {
   "_meta": {
     "description": "Commercial data audit report",
-    "generatedAt": "2026-12-13T08:07:19.278Z",
+    "generatedAt": "2026-12-17T18:27:16.257Z",
     "scriptVersion": "1.0.0"
   },
   "summary": {
     "totalEntries": 485,
-    "totalShowsInShowsJson": 6456,
+    "totalShowsInShowsJson": 6502,
     "matchStats": {
       "matchedBySlug": 485,
       "matchedById": 0,
@@ -17,8 +17,8 @@
       "Recouped": 55,
       "Trickle": 8,
       "Wait & See": 1,
-      "Flop": 183,
-      "Fizzle": 44,
+      "Flop": 185,
+      "Fizzle": 42,
       "TBD": 47,
       "Nonprofit": 96,
       "Tour Stop": 2,
@@ -27,15 +27,17 @@
       "Did Not Recoup": 8
     },
     "recoupmentStats": {
-      "recouped": 97,
-      "notRecouped": 234,
-      "nullOrMissing": 154
+      "recouped": 100,
+      "notRecouped": 232,
+      "nullOrMissing": 153
     },
     "modelFalseNegatives": {
-      "count": 10,
-      "unexplained": 0,
+      "count": 12,
+      "unexplained": 2,
       "baseline": 0,
       "shows": [
+        "buena-vista-social-club",
+        "paranormal-activity",
         "kimberly-akimbo-2022",
         "gutenberg",
         "the-lehman-trilogy-2021",
@@ -47,14 +49,17 @@
         "memphis-2009",
         "legally-blonde-2007"
       ],
-      "undiagnosedShows": [],
+      "undiagnosedShows": [
+        "buena-vista-social-club",
+        "paranormal-activity"
+      ],
       "staleExplanations": []
     },
     "dataCompleteness": {
-      "hasCapitalization": 303,
-      "hasWeeklyRunningCost": 119,
-      "hasCostMethodology": 159,
-      "hasSources": 436,
+      "hasCapitalization": 310,
+      "hasWeeklyRunningCost": 120,
+      "hasCostMethodology": 164,
+      "hasSources": 437,
       "hasDeepResearch": 161
     },
     "openShowCoverage": {
@@ -64,25 +69,44 @@
       "coveragePct": 100
     },
     "issuesSummary": {
-      "total": 315,
+      "total": 336,
       "bySeverity": {
-        "high": 0,
-        "medium": 3,
-        "low": 312
+        "high": 2,
+        "medium": 9,
+        "low": 325
       },
       "byType": {
-        "source-quality": 246,
-        "financial-sanity": 1,
+        "designation-logic": 3,
+        "source-quality": 261,
         "methodology": 23,
-        "stale-data": 3,
-        "no-data-placeholder-note": 2,
+        "stale-data": 2,
+        "no-data-placeholder-note": 4,
         "closed-show-tbd": 4,
         "nonprofit-classification": 26,
-        "model-false-negative": 10
+        "recoupment-pct": 1,
+        "model-false-negative": 12
       }
     }
   },
   "issues": [
+    {
+      "type": "designation-logic",
+      "severity": "medium",
+      "showId": "buena-vista-social-club",
+      "detail": "recouped=true but designation is still \"TBD\". Should be upgraded to Miracle/Windfall/Easy Winner/Trickle/Recouped/Squeaker."
+    },
+    {
+      "type": "designation-logic",
+      "severity": "medium",
+      "showId": "paranormal-activity",
+      "detail": "recouped=true but designation is still \"TBD\". Should be upgraded to Miracle/Windfall/Easy Winner/Trickle/Recouped/Squeaker."
+    },
+    {
+      "type": "designation-logic",
+      "severity": "medium",
+      "showId": "other-desert-cities",
+      "detail": "recouped=true but designation is still \"TBD\". Should be upgraded to Miracle/Windfall/Easy Winner/Trickle/Recouped/Squeaker."
+    },
     {
       "type": "source-quality",
       "severity": "low",
@@ -603,7 +627,7 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "the-lost-boys",
-      "detail": "sources[1] missing date."
+      "detail": "sources[2] missing date."
     },
     {
       "type": "source-quality",
@@ -638,6 +662,18 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "paranormal-activity",
+      "detail": "sources[4] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "paranormal-activity",
+      "detail": "sources[5] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "small-mouth-sounds",
       "detail": "sources[0] missing date."
     },
@@ -664,6 +700,18 @@
       "severity": "low",
       "showId": "small-mouth-sounds",
       "detail": "sources[10] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "small-mouth-sounds",
+      "detail": "sources[11] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "small-mouth-sounds",
+      "detail": "sources[12] missing date."
     },
     {
       "type": "source-quality",
@@ -806,20 +854,26 @@
     {
       "type": "source-quality",
       "severity": "low",
-      "showId": "dirty-dancing",
-      "detail": "sources[2] missing date."
+      "showId": "its-a-wonderful-life-a-live-radio-play",
+      "detail": "sources[7] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
       "showId": "dirty-dancing",
-      "detail": "sources[5] missing date."
+      "detail": "sources[3] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
       "showId": "dirty-dancing",
       "detail": "sources[6] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "dirty-dancing",
+      "detail": "sources[7] missing date."
     },
     {
       "type": "source-quality",
@@ -975,13 +1029,13 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "10-things-i-hate-about-you-on-broadway",
-      "detail": "sources[0] missing date."
+      "detail": "sources[1] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
       "showId": "evita",
-      "detail": "sources[0] missing date."
+      "detail": "sources[1] missing date."
     },
     {
       "type": "source-quality",
@@ -993,13 +1047,7 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "warriors",
-      "detail": "sources[0] missing date."
-    },
-    {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "warriors",
-      "detail": "sources[3] missing date."
+      "detail": "sources[1] missing date."
     },
     {
       "type": "source-quality",
@@ -1012,6 +1060,18 @@
       "severity": "low",
       "showId": "warriors",
       "detail": "sources[5] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "warriors",
+      "detail": "sources[6] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "warriors",
+      "detail": "sources[9] missing date."
     },
     {
       "type": "source-quality",
@@ -1034,8 +1094,14 @@
     {
       "type": "source-quality",
       "severity": "low",
-      "showId": "three-days-of-rain",
-      "detail": "sources[0] missing date."
+      "showId": "downstate",
+      "detail": "sources[12] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "downstate",
+      "detail": "sources[16] missing date."
     },
     {
       "type": "source-quality",
@@ -1048,6 +1114,12 @@
       "severity": "low",
       "showId": "three-days-of-rain",
       "detail": "sources[2] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "three-days-of-rain",
+      "detail": "sources[3] missing date."
     },
     {
       "type": "source-quality",
@@ -1100,14 +1172,14 @@
     {
       "type": "source-quality",
       "severity": "low",
-      "showId": "wanted",
-      "detail": "sources[0] missing date."
+      "showId": "blue-man-group-a-new-holiday-surprise",
+      "detail": "sources[14] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
       "showId": "wanted",
-      "detail": "sources[2] missing date."
+      "detail": "sources[1] missing date."
     },
     {
       "type": "source-quality",
@@ -1125,7 +1197,7 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "wanted",
-      "detail": "sources[8] missing date."
+      "detail": "sources[5] missing date."
     },
     {
       "type": "source-quality",
@@ -1142,6 +1214,12 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "wanted",
+      "detail": "sources[11] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "let-the-good-times-roll",
       "detail": "sources[0] missing date."
     },
@@ -1179,19 +1257,19 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "inter-alia",
-      "detail": "sources[0] missing date."
-    },
-    {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "inter-alia",
       "detail": "sources[1] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
-      "showId": "much-ado-about-nothing",
-      "detail": "sources[0] missing date."
+      "showId": "inter-alia",
+      "detail": "sources[2] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "inter-alia",
+      "detail": "sources[4] missing date."
     },
     {
       "type": "source-quality",
@@ -1216,6 +1294,12 @@
       "severity": "low",
       "showId": "much-ado-about-nothing",
       "detail": "sources[7] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "much-ado-about-nothing",
+      "detail": "sources[8] missing date."
     },
     {
       "type": "source-quality",
@@ -1509,19 +1593,19 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "lost-lear",
-      "detail": "sources[1] missing date."
-    },
-    {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "lost-lear",
       "detail": "sources[2] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "lost-lear",
+      "detail": "sources[3] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "the-odd-couple",
-      "detail": "sources[1] missing date."
+      "detail": "sources[2] missing date."
     },
     {
       "type": "source-quality",
@@ -1544,6 +1628,18 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "birthright",
+      "detail": "sources[6] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "birthright",
+      "detail": "sources[8] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "springsteen-on-broadway-2021",
       "detail": "sources[0] missing date."
     },
@@ -1560,10 +1656,22 @@
       "detail": "sources[1] missing date."
     },
     {
-      "type": "financial-sanity",
+      "type": "source-quality",
       "severity": "low",
-      "showId": "call-me-izzy",
-      "detail": "weeklyRunningCostRange is not an object."
+      "showId": "the-heart",
+      "detail": "Has financial data (capitalization/weeklyRunningCost) but no structured sources array."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "evita-2027",
+      "detail": "sources[2] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "evita-2027",
+      "detail": "sources[5] missing date."
     },
     {
       "type": "methodology",
@@ -1707,55 +1815,61 @@
       "type": "stale-data",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (319 days ago)."
-    },
-    {
-      "type": "stale-data",
-      "severity": "low",
-      "showId": "stranger-things",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-03\" (313 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (323 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "buena-vista-social-club",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (298 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (302 days ago)."
     },
     {
       "type": "no-data-placeholder-note",
       "severity": "medium",
       "showId": "billy-crystal-860",
-      "detail": "Show is open but its note is a \"No public capitalization, weekly cost or recoupment announcement has been located\" research placeholder with no figures. Rewrite or clear it."
+      "detail": "Show is open but its note is a \"No verified public capitalization, weekly running cost, or recoupment statement found\" research placeholder with no figures. Rewrite or clear it."
+    },
+    {
+      "type": "no-data-placeholder-note",
+      "severity": "medium",
+      "showId": "its-a-wonderful-life-a-live-radio-play",
+      "detail": "Show is open but its note is a \"No verified capitalization, weekly running cost, or recoupment disclosure found\" research placeholder with no figures. Rewrite or clear it."
     },
     {
       "type": "no-data-placeholder-note",
       "severity": "medium",
       "showId": "downstate",
-      "detail": "Show is open but its note is a \"No verified public capitalization or weekly running cost has been located\" research placeholder with no figures. Rewrite or clear it."
+      "detail": "Show is open but its note is a \"No verified capitalization, weekly running cost, or recoupment announcement was found\" research placeholder with no figures. Rewrite or clear it."
+    },
+    {
+      "type": "no-data-placeholder-note",
+      "severity": "medium",
+      "showId": "blue-man-group-a-new-holiday-surprise",
+      "detail": "Show is open but its note is a \"No verified capitalization, weekly running cost, or recoupment announcement was found\" research placeholder with no figures. Rewrite or clear it."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "two-strangers",
-      "detail": "Show is closed (closed 14 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 18 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "parade-2023",
-      "detail": "Show is closed (closed 1225 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 1229 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "indecent-2017",
-      "detail": "Show is closed (closed 3416 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 3420 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "medium",
       "showId": "springsteen-on-broadway-2021",
-      "detail": "Show is closed (closed 1926 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
+      "detail": "Show is closed (closed 1930 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
     },
     {
       "type": "nonprofit-classification",
@@ -1912,6 +2026,24 @@
       "severity": "low",
       "showId": "falsettos-2016",
       "detail": "Designated \"Nonprofit\" but venue \"Walter Kerr Theatre\" is not a recognized nonprofit venue. Verify this is correct."
+    },
+    {
+      "type": "recoupment-pct",
+      "severity": "medium",
+      "showId": "buena-vista-social-club",
+      "detail": "recouped=true but estimatedRecoupmentPct high is only 30%. If recouped, pct should be >= 100."
+    },
+    {
+      "type": "model-false-negative",
+      "severity": "high",
+      "showId": "buena-vista-social-club",
+      "detail": "Announced recouped (2026-12) but modelRecouped=false (range 36.9–66.3–104.1%). Undiagnosed: 2 vs baseline 0. Diagnose the model inputs, then add the reason to scripts/lib/model-false-negative-explanations.js."
+    },
+    {
+      "type": "model-false-negative",
+      "severity": "high",
+      "showId": "paranormal-activity",
+      "detail": "Announced recouped (2026-12) but modelRecouped=false (range 40.8–61.5–85.4%). Undiagnosed: 2 vs baseline 0. Diagnose the model inputs, then add the reason to scripts/lib/model-false-negative-explanations.js."
     },
     {
       "type": "model-false-negative",
