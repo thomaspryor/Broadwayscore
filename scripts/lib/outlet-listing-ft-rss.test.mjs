@@ -62,3 +62,13 @@ test('a dead feed still yields per-show SERP results', async () => {
     new Date('2026-11-01'), {}, false, shows, serp, NOW, async () => { throw new Error('feed down'); });
   assert.deepEqual(items.map(i => i.url), [OPERA]);
 });
+
+test('FT feed mixes features in: a match must read as a review (titleLedReviews)', () => {
+  assert.equal(poller.OUTLET_STRATEGY_CONFIG.financialtimes.titleLedReviews, true);
+  const jumpers = shows[0];
+  // FT's review headline leads with the title and an em dash.
+  assert.equal(helpers.itemReadsAsReview({ headline: 'Jumpers — moral philosophy meets a troupe of acrobats in Tom Stoppard revival', url: JUMPERS }, jumpers), true);
+  // A feature or interview that names the show is not a review.
+  assert.equal(helpers.itemReadsAsReview({ headline: 'Why Tom Stoppard’s Jumpers still matters, by its director', url: 'https://www.ft.com/content/0000bbbb-0000-0000-0000-000000000002' }, jumpers), false);
+  assert.equal(helpers.itemReadsAsReview({ headline: 'Michael Caine, actor, 1933-2026', url: 'https://www.ft.com/content/0000cccc-0000-0000-0000-000000000003' }, jumpers), false);
+});

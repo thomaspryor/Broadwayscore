@@ -213,7 +213,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9519: FT's theatre and dance streams have free RSS whose headlines name the show ("Jumpers — moral
   // philosophy meets..."). The per-show SERP alone (BRO-8034) still missed Jumpers (2026-12-08), and the feed is
   // free, so it also runs in opening-window mode. perShowSerp keeps the SERP for opera, which has no feed.
-  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss'], urlFilter: /ft\.com\/content\//, perShowSerp: true },
+  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss'], urlFilter: /ft\.com\/content\//, perShowSerp: true,
+    // The feeds mix reviews with features and obituaries: a match must read as a review (itemReadsAsReview).
+    titleLedReviews: true },
   // TheWrap theater section RSS (the old /tag/theater/feed/ froze in June 2026, BRO-6340).
   // urlFilter keeps "-review/" and "-broadway-review-<names>/" slugs, drops news, ticket and roundup pieces.
   thewrap:             { strategy: 'rss', url: 'https://www.thewrap.com/creative-content/theater/feed/', urlFilter: /-review(?:\/|-(?!roundup|bomb))/ },
