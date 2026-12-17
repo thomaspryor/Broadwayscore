@@ -374,6 +374,14 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // and /entertainment/theatre/<id>/<slug>.
   { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/[a-z]+\/index\.html?$/i, reason: 'section-index-page' },
   { host: /(^|\.)express\.co\.uk$/, path: /^\/latest\/[^/]+\/?$/i, reason: 'section-index-page' },
+  // BRO-4053: Daily Mail discovery filed celebrity/crime articles as West End reviews (Nov 2026: a-christmas-carol
+  // premiere red carpet, Florence Pugh catsuit/surgery, "Baby P" crime story). Real DM theatre reviews are
+  // /tvshowbiz|tv|home/.../article-N/<headline>, so (a) sections that never carry theatre and (b) red-carpet / gossip
+  // slugs with no review or critic signal are rejected. Measured over 272 DM reviews.json rows 2026-12-17: the
+  // slug rule hits 2 non-reviews (a premiere party, a "joins" gala), 0 of the real reviews (the "opening night" hit
+  // 'Opening-Night-review...' and Paddington 'PATRICK-MARMION-reviews' carry review signals and are excluded).
+  { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(crime-desk|femail|sport|health|money|sciencetech|travel|wires|lifestyle)\//i, reason: 'non-theatre-section', allSources: true },
+  { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(?:tvshowbiz|tv|home\/event)\/article-\d+\/(?![^/]*(?:review|marmion|georgina|gore-langton|letts))[^/]*(?:red-carpet|premiere|after-?party|opening-night|turns-heads|steps-out|catsuit|plunging|gown|surgery|nepo|stuns|dazzles|flaunts|braless|bikini)/i, reason: 'celebrity-gossip', allSources: true },
   // Cast announcements live under /news/ beside real reviews (/news/review-...),
   // so only the announcement slug is blocked. One submitted via the review form
   // held The Body of Mary's TheaterMania slot and blocked the real review

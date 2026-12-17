@@ -562,7 +562,7 @@ const SITE_SEARCH_ENDPOINTS = {
         const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
         const title = block.match(/<news:title>([^<]+)<\/news:title>/)?.[1];
         if (loc && title) {
-          if (dailyMailHeadlineMatches(showTitle, title)) urls.push(loc);
+          if (dailyMailHeadlineMatches(showTitle, title, loc)) urls.push(loc);
         }
       }
       return urls;
@@ -1940,7 +1940,11 @@ function selectApplicableSiteSearchOutlets(market, show, alreadyFoundIds = new S
  * @param {string} headline  raw <news:title> text
  * @returns {boolean}
  */
-function dailyMailHeadlineMatches(showTitle, headline) {
+// BRO-4053: DM theatre-review headlines are punchy ("Marmalade magic...") and often carry neither "review" nor
+// "theatre"; the critic's name is in the URL slug ("...PATRICK-MARMION-reviews-...") instead. 0 of 14 big Nov-Dec
+// 2026 West End openings were found while the headline word was required.
+const DM_THEATRE_CRITIC_SLUG = /patrick-marmion|georgina-brown|quentin-letts|gore-langton|-marmion-|-reviews?-/i;
+function dailyMailHeadlineMatches(showTitle, headline, url) {
   if (!showTitle || !headline) return false;
   const titleLower = headline.toLowerCase();
   // Join-aware words (BRO-3399): the old strip glued "Pre-Existing" into
@@ -1950,8 +1954,11 @@ function dailyMailHeadlineMatches(showTitle, headline) {
   // BRO-2760: "The Story"-style titles need the full phrase, not substring "story".
   return passesGenericTitleIdentity(headline, showTitle) &&
     matchCount >= Math.ceil(showWords.length * 0.5) &&
-    (titleLower.includes('review') || titleLower.includes('theatre') || titleLower.includes('west end'));
+    (titleLower.includes('review') || titleLower.includes('theatre') || titleLower.includes('west end')
+      || (!!url && DM_THEATRE_CRITIC_SLUG.test(String(url).split('/').slice(5).join('/'))
+        && /^\/(?:tvshowbiz|tv|home\/event)\//.test(safePath(url))));
 }
+function safePath(u) { try { return new URL(u).pathname; } catch { return ''; } }
 
 module.exports = {
   siteSearchUrlMatchesTitle,
