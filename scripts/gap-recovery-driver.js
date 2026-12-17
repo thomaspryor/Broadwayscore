@@ -672,6 +672,8 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   console.log(`  slots tonight: ${split.retry} retries + ${split.new} new items (of ${work.length}); URL_FIND time slice ${Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 60000)} min`);
   let urlFindSpentMs = 0;
   let urlFindSliceSkipped = 0;
+  // BRO-9500: 5 consecutive rate_limited ARCHIVE tries -> skip ARCHIVE for the rest of the run (slots go to other strategies).
+  const archiveBreaker = require('./lib/gap-archive-run-breaker').createArchiveRunBreaker();
   // BRO-8690: the slice is sized from this run's measured loop time per URL_FIND item (gap-plan-order.urlFindSliceMs).
   const ufMeasured = { items: 0, spentMs: 0 };
   sliceOpts.measured = ufMeasured;
@@ -849,6 +851,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       if (c.strategy === 'URL_FIND' && !c.urlFindFreeOnly && urlFindRuns >= URL_FIND_MAX_PER_RUN && !ufReady) continue;
       // BRO-7942: URL_FIND ran ~55 of the 85 nightly minutes for 0/96 accepted: it gets a time slice.
       if (c.strategy === 'URL_FIND' && !ufReady && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; continue; }
+      if (c.strategy === 'ARCHIVE' && archiveBreaker.isOpen()) { archiveBreaker.noteSkipped(); continue; }
       let ufPlannedPaid = false;
       if (c.strategy === 'URL_FIND' && !c.urlFindFreeOnly && urlFindRuns < URL_FIND_MAX_PER_RUN) { urlFindRuns++; ufPlannedPaid = true; }
       // Browser preferred but no GUI: record the non-evidence row, then use the next strategy.
@@ -882,7 +885,12 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       }
       if (got) { /* browser result above */ }
       else if (strategy === 'REFETCH_FREE') got = await S.refetchFree(c);
-      else if (strategy === 'ARCHIVE') got = await S.archive(c);
+      else if (strategy === 'ARCHIVE') {
+        if (archiveBreaker.isOpen()) { archiveBreaker.noteSkipped(); stats.attempted--; continue; } // fallback-reached ARCHIVE obeys the breaker too
+        got = await S.archive(c);
+        archiveBreaker.record(got);
+        if (archiveBreaker.isOpen() && archiveBreaker.stats().skipped === 0) console.log(`  ARCHIVE breaker open: ${archiveBreaker.stats().limit} consecutive rate_limited tries; skipping ARCHIVE for the rest of this run`);
+      }
       else if (strategy === 'URL_REDISCOVER') got = await S.urlRediscover(c, serpKeys);
       else if (strategy === 'PAID_FETCH') got = await S.paidFetch(c);
       else if (strategy === 'URL_FIND') {
@@ -1061,7 +1069,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   }
 
   recordSpend();
-  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, urlFindPlanned: ufPool.eligibleCount, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: UFP.urlFindConcurrency(), lookahead: ufLookahead }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
+  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, archiveBreaker: archiveBreaker.stats(), urlFindPlanned: ufPool.eligibleCount, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: UFP.urlFindConcurrency(), lookahead: ufLookahead }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
   if (runError) {
     SUMMARY.error = String(runError.message).slice(0, 300); SUMMARY.pushFailed = runError instanceof ReviewTextsPushError;
     // BRO-7702: the git/push-with-retry output was captured and dropped, so a failed night said only "exit 1".
