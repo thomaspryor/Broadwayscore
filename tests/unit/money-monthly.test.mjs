@@ -581,17 +581,36 @@ test('why gross moved: new shows against last season\'s new shows, open-ended an
     show({ slug: 'l2', title: 'L2', type: 'play', limitedRun: true, openingDate: '2026-09-25', closingDate: '2027-01-10' }),
   ];
   const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
-  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now]), [['newOpen', 200, 300], ['newLimited', 150, 100], ['carry', 0, 90]]);
+  // Owner (Dec 17): "Why is there no comp for this?": o1 is a second-season show now (no 2024-25 show to
+  // compare, so 0 then); this season's new shows against last season's new shows, open-ended and limited apart.
+  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now]), [['second', 0, 90], ['newOpen', 200, 300], ['newLimited', 150, 100]]);
   assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then);
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
-  assert.match(html, /1 of them was already running at this point last season \(\$\S+, in the new-show rows above\)\./);
-  assert.match(html, /Making up some of it, last season's new shows that are still running took in \$\S+ this season\.</);
+  assert.doesNotMatch(html, /already running at this point/, 'no explainer text (owner, Dec 16 and 17)');
   // A show dated this season with grosses last season (a bad date, a transfer) lands in Other, never dropped.
   const odd = { ...weeks, '2025-10-05': { ...weeks['2025-10-05'], o2: wk(40) } };
   const z = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: odd }).why;
   assert.deepEqual(z.groups.find((g) => g.key === 'other') && [z.groups.find((g) => g.key === 'other').then], [40]);
   assert.equal(z.groups.reduce((t, g) => t + g.delta, 0), z.gross.now - z.gross.then);
   assert.equal(L.isLimitedRun(show({ type: 'play', previewsStartDate: 'soon', closingDate: '2027-01-17' })), false, 'a bad date is never a limited run');
+});
+
+test('analyst findings: past seasons for the same weeks, musicals against plays, premium tickets, the biggest show', () => {
+  const wk = (gross, attendance) => ({ gross, attendance, seatsOffered: attendance + 10, performances: 8 });
+  const weeks = {
+    '2024-06-02': { m: wk(700, 10) }, '2023-06-04': { m: wk(600, 10) }, '2022-06-05': { m: wk(500, 10) },
+    '2025-06-01': { m: wk(1000, 5), p: wk(100, 10) }, '2026-05-31': { m: wk(800, 5), p: wk(250, 10) },
+  };
+  const shows = [show({ slug: 'm', title: 'M', openingDate: '2010-01-01' }), show({ slug: 'p', title: 'P', type: 'play', openingDate: '2010-01-01' })];
+  const y = L.seasonToDate(weeks, { start: '2026-05-26', end: '2026-06-01' }, (sl) => shows.find((x) => x.slug === sl));
+  const i = y.insights;
+  assert.deepEqual(i.history.map((h) => [h.season, h.gross]), [['2025-26', 1100], ['2024-25', 700], ['2023-24', 600], ['2022-23', 500]]);
+  assert.deepEqual([i.kinds.musicals.then, i.kinds.musicals.now, i.kinds.plays.then, i.kinds.plays.now], [1000, 800, 100, 250]);
+  assert.deepEqual([i.premium.then.count, i.premium.now.count], [0, 0], 'premium needs $1M or more');
+  assert.equal(i.swing.title, 'M');
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: { start: '2026-05-26', end: '2026-06-01', label: 'June' }, grossesWeeks: weeks }));
+  assert.match(html, /<b>Down from a record\.<\/b>/);
+  assert.match(html, /<b>Musicals down, plays up\.<\/b>/);
 });
 
 test('roundToTotal: rounded rows add up to the rounded total', () => {
@@ -618,16 +637,18 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   const html = renderHtml(issue);
   // Owner (Dec 16): "This section is very confusing": plain row names, counts underneath.
   assert.match(html, /Why gross is down \$\S+ from last season/);
-  // Owner (Dec 17): "a more thoughtful comparison": rows by kind of show, each with dollars and percent,
-  // adding up to the total. Long runners and the 2024-25 class compare the same shows; gone (opened
-  // 2024-25) has closed; fresh (opened 2025-26) is last season's show still running.
-  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now, g.delta]), [['long', 1000, 800, -200], ['prev2', 500, 0, -500], ['carry', 0, 600, 600]]);
+  // Owner (Dec 17): every row is one kind of show against the same kind last season, adding up to the
+  // total. stay is a long runner both seasons; gone (2024-25) was last season's second-season show;
+  // fresh (2025-26) is this season's.
+  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now, g.delta]), [['older', 1000, 800, -200], ['second', 500, 600, 100]]);
   assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then, 'rows add up to the change');
-  assert.match(html, />Long runners \(opened before 2024-25\)<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 playing at this point last season, 1 now\./);
-  assert.match(html, />Shows that opened in 2024-25<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 playing at this point last season, 0 now\./);
-  assert.match(html, />Shows from last season \(2025-26\) still running<div[^>]*><b[^>]*>\$\S+ now<\/b> from 1 show\. Biggest: <a[^>]*>Fresh<\/a>/);
-  // The answer, biggest change first, in sentences with dollars and percent; last season's shows still running last.
-  assert.match(html, />Shows that opened in 2024-25 took in \$\S+ less \(&minus;100%\); 1 was playing at this point last season, 0 now\. Long runners took in \$\S+ less \(&minus;20%\)\. Making up some of it, last season's new shows that are still running took in \$\S+ this season\.</);
+  assert.match(html, />Each kind of show against last season&rsquo;s</);
+  assert.match(html, />Long runners \(third season or later\)<div[^>]*><b[^>]*>[^<]*<\/b>\. The 1 long runner from last season: <b[^>]*>&minus;\$\S+ \(&minus;20%\)<\/b>\./);
+  assert.match(html, />Shows in their second season<div[^>]*><b[^>]*>[^<]*<\/b>\. 2025-26 shows now: <a[^>]*>Fresh<\/a>\. 2024-25 shows last season: <a[^>]*>Gone<\/a>\./);
+  // Owner (Dec 17): "You are a Broadway analyst ... BE BETTER": findings with numbers above the rows.
+  assert.match(html, /<b>Crowds held, prices fell\.<\/b> <span[^>]*>Tickets \+7%[^;<]*; the average ticket went from \$100 to \$88\.<\/span>/);
+  assert.match(html, /<b>Stay: &minus;\$[^<]*\.<\/b> <span[^>]*>Same weeks played; its average ticket went from \$100 to \$\d+\.<\/span>/);
+  assert.doesNotMatch(html, /still running|Mostly /);
   assert.doesNotMatch(html, />New shows<|>Shows that closed<|Shows running in both/);
   assert.doesNotMatch(html, /opened since then added|Where the change came from/);
   assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 last season/);

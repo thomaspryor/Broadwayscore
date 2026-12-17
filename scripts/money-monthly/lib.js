@@ -289,6 +289,7 @@ function boxOfficeWhy(weeks, w, showOf) {
     departures: { count: departed.length, gross: sum(departed, b), top: named(departed, b) },
     apart,
     groups: groupBreakdown(a, b, showOf, grossesSeasonStart(cur[n - 1]), cur[n - 1]),
+    insights: grossInsights(weeks, keys, cur, a, b, showOf),
     stayed: { count: both.length, now: sum(both, a), then: bothThen, pct: bothThen ? pct(sum(both, a), bothThen) : null, up: movers.filter((m) => m.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2), down: movers.filter((m) => m.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2) },
   };
 }
@@ -333,7 +334,10 @@ function roundToTotal(values, total, unit) {
 // shows), this season's new open-ended shows against last season's new ones at the same point, this
 // season's new limited runs against last season's. Last season's openings that still play add their
 // gross now (what they made last season is already in the new-show rows), so the rows add up to the change.
-const GROUP_ORDER = ['long', 'prev2', 'newOpen', 'newLimited', 'carry', 'other'];
+// Owner (Dec 17): "Why is there no comp for this?" Every row compares shows of the same age with the
+// same age group last season: long runners (third season or later), second-season shows, and this
+// season's new open-ended shows and new limited runs against last season's at the same point.
+const GROUP_ORDER = ['older', 'second', 'newOpen', 'newLimited', 'other'];
 function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
   const pct = (x, y) => (y ? Math.round(((x - y) / y) * 1000) / 10 : null);
   const slugs = [...new Set([...Object.keys(a.bySlug), ...Object.keys(b.bySlug)])];
@@ -341,14 +345,13 @@ function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
   const lim = (sl) => isLimitedRun(showOf(sl));
   const pick = (f) => slugs.filter(f);
   const sets = {
-    long: { now: pick((sl) => ago.get(sl) === 3), then: pick((sl) => ago.get(sl) === 3), same: true },
-    prev2: { now: pick((sl) => ago.get(sl) === 2), then: pick((sl) => ago.get(sl) === 2), same: true },
+    older: { now: pick((sl) => ago.get(sl) >= 2), then: pick((sl) => ago.get(sl) === 3) },
+    second: { now: pick((sl) => ago.get(sl) === 1), then: pick((sl) => ago.get(sl) === 2) },
     newOpen: { now: pick((sl) => ago.get(sl) === 0 && !lim(sl)), then: pick((sl) => ago.get(sl) === 1 && !lim(sl)) },
     newLimited: { now: pick((sl) => ago.get(sl) === 0 && lim(sl)), then: pick((sl) => ago.get(sl) === 1 && lim(sl)) },
-    carry: { now: pick((sl) => ago.get(sl) === 1), then: [] },
     // Also catches last season's grosses of a show dated this season (a bad date, a transfer), so every
     // dollar sits in exactly one row and the rows add up to the total.
-    other: { now: pick((sl) => ago.get(sl) == null), then: pick((sl) => ago.get(sl) == null || ago.get(sl) === 0), same: true },
+    other: { now: pick((sl) => ago.get(sl) == null), then: pick((sl) => ago.get(sl) == null || ago.get(sl) === 0) },
   };
   const sum = (o, arr, f = 'bySlug') => arr.reduce((t, s) => t + ((o[f] || {})[s] || 0), 0);
   const item = (slug) => {
@@ -364,7 +367,10 @@ function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
     const now = sum(a, inNow); const then = sum(b, inThen);
     const tixNow = sum(a, inNow, 'attBySlug'); const tixThen = sum(b, inThen, 'attBySlug');
     const pNow = tixNow ? sum(a, inNow, 'pricedBySlug') / tixNow : null; const pThen = tixThen ? sum(b, inThen, 'pricedBySlug') / tixThen : null;
-    const per = sets[key].same ? [...new Set([...inNow, ...inThen])].map(item).filter((x) => x.title) : [];
+    // Long runners: the shows in the group both seasons (the like-for-like change), and the ones that joined it.
+    const sameSet = key === 'older' ? inThen : key === 'other' ? inNow.filter((sl) => inThen.includes(sl)) : [];
+    const per = sameSet.map(item).filter((x) => x.title);
+    const joined = key === 'older' ? inNow.filter((sl) => ago.get(sl) === 2) : [];
     const movers = per.filter((x) => x.then > 0 && Math.abs(x.delta) >= Math.min(5e6, 0.02 * then));
     const named = (arr, f) => arr.map(item).filter((x) => x.title && x[f] > 0).sort((x, y) => y[f] - x[f]);
     out.push({
@@ -378,14 +384,56 @@ function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
       up: movers.filter((x) => x.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2),
       topNow: named(inNow, 'now').slice(0, 3),
       topThen: named(inThen, 'then').slice(0, 3),
-      // Last season's new shows still running: what the same shows took in at this point last season.
-      sameThen: key === 'carry' ? sum(b, inNow) : null,
-      sameThenShows: key === 'carry' ? inNow.filter((sl) => b.bySlug[sl] > 0).length : null,
+      same: sameSet.length ? { shows: sameSet.filter((sl) => a.bySlug[sl] > 0).length, showsThen: sameSet.length, now: sum(a, sameSet), then: sum(b, sameSet), pct: pct(sum(a, sameSet), sum(b, sameSet)) } : null,
+      joined: joined.length ? { shows: joined.length, gross: sum(a, joined), top: named(joined, 'now').slice(0, 2) } : null,
     });
   }
   const sumNow = out.reduce((t, g) => t + g.now, 0); const sumThen = out.reduce((t, g) => t + g.then, 0);
   if (Math.abs(sumNow - a.gross) > 1 || Math.abs(sumThen - b.gross) > 1) throw new Error(`groupBreakdown: rows hold ${sumNow}/${sumThen}, totals are ${a.gross}/${b.gross}`);
   return out;
+}
+
+// Owner (Dec 17): "You are a Broadway analyst ... lacking any new real insight". The facts behind the
+// headline: where this stretch ranks against past seasons, crowds against prices, the premium-ticket
+// shows (an average ticket of $200 or more), and the single show that moved gross most.
+const PREMIUM_PRICE = 200;
+function grossInsights(weeks, keys, cur, a, b, showOf) {
+  const n = cur.length;
+  const titleOf = (slug) => { const s = showOf(slug); return s ? s.title : null; };
+  // The same stretch (week 1 of the season, n weeks) in every earlier season with all n weeks on file.
+  const history = [];
+  for (let y = Number(cur[0].slice(0, 4)) - 1; y >= 2001; y--) {
+    const md = memorialDay(y);
+    const ks = keys.filter((k) => k > md).slice(0, n).filter((k) => weekTotal(weeks, k));
+    if (ks.length < n || ks[n - 1] > `${y}-12-31`) continue;
+    history.push({ season: `${y}-${String(y + 1).slice(2)}`, gross: sumPeriod(weeks, ks).gross });
+  }
+  const priceOf = (o, slug) => (o.attBySlug[slug] ? o.pricedBySlug[slug] / o.attBySlug[slug] : null);
+  const premium = (o) => Object.keys(o.bySlug).filter((sl) => titleOf(sl) && o.bySlug[sl] >= 1e6 && priceOf(o, sl) >= PREMIUM_PRICE)
+    .sort((x, y) => o.bySlug[y] - o.bySlug[x]).map((sl) => ({ slug: sl, title: titleOf(sl), gross: o.bySlug[sl], price: priceOf(o, sl), url: `${SITE}/show/${sl}` }));
+  const pNow = premium(a); const pThen = premium(b);
+  // Among shows that played every week of both stretches, so a closing or an opening is never the swing.
+  const swing = Object.keys(a.bySlug).filter((sl) => sl in b.bySlug && titleOf(sl) && a.weeksBySlug[sl] === n && b.weeksBySlug[sl] === n)
+    .map((sl) => ({ slug: sl, title: titleOf(sl), now: a.bySlug[sl], then: b.bySlug[sl], delta: a.bySlug[sl] - b.bySlug[sl], priceNow: priceOf(a, sl), priceThen: priceOf(b, sl), url: `${SITE}/show/${sl}` }))
+    .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta))[0] || null;
+  // Musicals against plays (owner, Dec 17: an analyst's read of the season).
+  const kinds = {};
+  for (const [o, side] of [[a, 'now'], [b, 'then']]) {
+    for (const sl of Object.keys(o.bySlug)) {
+      const t = (showOf(sl) || {}).type;
+      const k = t === 'musical' ? 'musicals' : t === 'play' ? 'plays' : null;
+      if (!k) continue;
+      const x = kinds[k] || (kinds[k] = { now: 0, then: 0, showsNow: 0, showsThen: 0 });
+      x[side] += o.bySlug[sl]; x[side === 'now' ? 'showsNow' : 'showsThen']++;
+    }
+  }
+  return {
+    history,
+    kinds,
+    perShowWeek: { now: a.gross / a.showWeeks, then: b.gross / b.showWeeks },
+    premium: { now: { count: pNow.length, gross: pNow.reduce((t, x) => t + x.gross, 0), shows: pNow }, then: { count: pThen.length, gross: pThen.reduce((t, x) => t + x.gross, 0), shows: pThen } },
+    swing,
+  };
 }
 
 // Owner (Dec 16): Broadway compares by season, and the Broadway League's season starts the week after
@@ -873,4 +921,4 @@ function makeCapitalOf(sp, estimator) {
   };
 }
 
-module.exports = { seasonsAgo, isLimitedRun, roundToTotal, groupBreakdown, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { seasonsAgo, isLimitedRun, roundToTotal, groupBreakdown, grossInsights, PREMIUM_PRICE, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

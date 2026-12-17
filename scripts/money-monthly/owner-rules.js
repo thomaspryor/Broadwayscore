@@ -58,15 +58,19 @@ const RULES = [
   { id: 'months-short', rule: 'Recoupment time reads "after 21 mos".', check: (html) => (/after \d+ months/.test(text(html)) ? ['"after N months" should be "after N mos"'] : []) },
   { id: 'brand', rule: 'Brand is "Profitability Scorecard" with the Broadway Scorecard wordmark at the top, and a button to the scorecard near the top.',
     check: (html) => { const out = []; if (!/Profitability Scorecard/.test(html) || /Squad/.test(html)) out.push('brand name wrong'); if (!/>Broadway<\/span><span[^>]*>Scorecard</.test(html.slice(0, 6000))) out.push('wordmark missing at top'); if (!/Open the Profitability Scorecard/.test(html.slice(0, Math.floor(html.length * 0.3)))) out.push('no scorecard button near the top'); return out; } },
-  { id: 'why-by-show-group', rule: 'Why gross moved compares each kind of show with last season\'s counterpart (long runners, the class from two seasons ago, this season\'s new open-ended shows and new limited runs against last season\'s, last season\'s shows still running), each row with its dollars and percent; never just new / closed / running in both.',
-    // Owner (Dec 17): "This still isn't a good explanation of why it's down ... a more thoughtful comparison".
+  { id: 'why-by-show-group', rule: 'Why gross moved opens with up to four findings (a bold lead and one short sentence of numbers each, 40 words at most), then a comparison where every row is one kind of show against the same kind last season (long runners, second-season shows, new open-ended shows, new limited runs), each with its dollars and percent; never just new / closed / running in both.',
+    // Owner (Dec 17): "a more thoughtful comparison"; "Why is there no comp for this?"; "You are a Broadway
+    // analyst ... lacking any new real insight"; "Now you added a wall of text again".
     check: (html) => {
       const t = text(html);
       if (!/Why gross is (?:down|up|level)/.test(t)) return [];
       const out = [];
-      if (/Shows running in both|New shows \d|Shows that closed|Shows with a partial run/.test(t)) out.push('old new/closed/both breakdown');
-      if (!/Long runners \(opened before|Shows that opened in \d{4}-\d\d|New open-ended plays and musicals|New limited runs/.test(t)) out.push('no rows by kind of show');
-      if (/Why gross is (?:down|up)/.test(t) && !/took in \$[\d.,]+[KMB]?(?: less| more| this season)/.test(t)) out.push('no answer sentence with dollars');
+      if (/Shows running in both|New shows \d|Shows that closed|Shows with a partial run|still running/.test(t)) out.push('old breakdown (new / closed / both, or a row with no comparison)');
+      if (!/Each kind of show against/.test(t) || !/Long runners \(third season|Shows in their second season|New open-ended plays and musicals|New limited runs/.test(t)) out.push('no rows by kind of show');
+      const finds = [...html.matchAll(/&bull;<\/td><td[^>]*>([\s\S]*?)<\/td><\/tr>/g)].map((m) => text(m[1]).trim());
+      if (/Why gross is (?:down|up)/.test(t) && !finds.length) out.push('no findings above the rows');
+      if (finds.length > 4) out.push(`${finds.length} findings (4 at most)`);
+      for (const f of finds) { const w = f.split(' ').filter(Boolean).length; if (w > 40) out.push(`a finding is ${w} words (40 at most)`); }
       return out;
     } },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
