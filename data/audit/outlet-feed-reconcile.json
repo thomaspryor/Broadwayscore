@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T04:02:17.095Z",
+  "generatedAt": "2026-12-17T04:56:48.069Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -108,12 +108,12 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "this-week-in-new-york",
-      "error": "Timeout fetching https://twi-ny.com/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
       "outletId": "theartsdispatch",
@@ -128,7 +128,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1385,
+  "itemsScanned": 1395,
   "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
