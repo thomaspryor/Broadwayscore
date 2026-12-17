@@ -10,7 +10,7 @@ const FILE = new URL('../../data/audit/gap-recovery-nightly.jsonl', import.meta.
 const rows = fs.existsSync(FILE)
   ? fs.readFileSync(FILE, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
   : [];
-const idx = rows.findIndex((r) => /^nightly-2026-12-17/.test(r.runId || ''));
+const idx = rows.findIndex((r) => r.runId === 'nightly-2026-12-17T0630-50476');
 const skip = idx < 0 ? 'no 2026-12-17 nightly row committed' : false;
 
 test('check 1: ran; probably_complete rose from 65 by the BRO-9489 parked rows', { skip }, () => {
