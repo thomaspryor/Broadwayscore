@@ -144,6 +144,20 @@ const CRITICAL_OUTLETS = {
     vacuousControl: true,
     liveRoute: 'cookie-plain',
   },
+  // BRO-9525: Mail+ e-edition (Daily Mail theatre reviews print only there since Nov 2026).
+  // Same cookie-plain route the reader uses; the page says data-user-is-authorised="true"
+  // only for a signed-in subscriber. mp-s / mp-i carry the session (seen on the first
+  // login, Dec 17 2026, both ~1 year).
+  mailplus: {
+    envVar: 'MAILPLUS_COOKIES',
+    testUrl: COOKIE_PROBES.mailplus.url,
+    authCookies: ['mp-s', 'mp-i'],
+    minBodyChars: COOKIE_PROBES.mailplus.minBody,
+    wallMarker: COOKIE_PROBES.mailplus.wallMarker,
+    gateMarker: COOKIE_PROBES.mailplus.gateMarker,
+    vacuousControl: true,
+    liveRoute: 'cookie-plain',
+  },
   variety: {
     envVar: 'VARIETY_COOKIES',
     // Variety reviews are free but the layout interleaves promo modules; a body

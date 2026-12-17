@@ -155,10 +155,10 @@ const RENEW_OUTLETS = {
     loginDone: /^https:\/\/newspaper\.dailymail\.com\/(?!auth\/)/,
     login: null,
     manualOnly: true,
-    authCookies: [],
-    // Becomes true with its check-cookie-health entry, once the first login
-    // shows which cookies carry the session.
-    ciConfirm: false,
+    // First login (Dec 17 2026): mp-s / mp-i on newspaper.dailymail.com carry the
+    // session, both ~1 year.
+    authCookies: ['mp-s', 'mp-i'],
+    ciConfirm: true,
   },
 };
 

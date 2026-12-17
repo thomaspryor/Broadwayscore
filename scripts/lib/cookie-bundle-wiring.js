@@ -20,7 +20,7 @@ function bundlesWired(raw) {
 // in step with the real jars.
 const LOGIN_FILE_KEYS = [
   'backstage', 'bloomberg', 'ew', 'ft', 'independent', 'newyorker', 'northjersey',
-  'nytimes', 'standard', 'talkinbroadway', 'telegraph', 'thestage', 'thetimes',
+  'mailplus', 'nytimes', 'standard', 'talkinbroadway', 'telegraph', 'thestage', 'thetimes',
   'usatoday', 'vulture', 'wapo', 'wsj',
 ];
 const LOGIN_DOMAINS = Object.entries(COOKIE_DOMAIN_MAP)
