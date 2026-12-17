@@ -1,5 +1,5 @@
 // BRO-7402: Front Row Center's review of 3 off-Broadway openings (Waiting for Lefty 11-02, Parcel from America 11-04,
-// Tristan & Yseult 11-06) was found by the audit-aggregator-gap sweep, not the first pass.
+// Tristan & Yseult 11-04, review up 11-05) was found by the audit-aggregator-gap sweep, not the first pass.
 // tests/unit/front-row-center-first-pass.test.mjs guards the 3-hourly listing poller (outlet-listing-poller.js).
 // This guards the press-night lane (opening-night-poller.js -> opening-night-lane/discovery.js), which reads the same
 // feed on the night: the real lane feed entry, the real rssAdapter and runDiscoveryPass, the real Front Row Center
@@ -65,7 +65,7 @@ test('the lane reads the Front Row Center feed for off-Broadway and Broadway sho
 
 test('Waiting for Lefty: the bare "Waiting For Lefty" item is admitted on its night (author-possessive press name)', async () => {
   const r = await nightPass(LEFTY);
-  assert.deepEqual(admittedUrls(r), [d.canonicalUrl(ITEMS.lefty.link)], JSON.stringify({ rejected: r.rejected, nearMisses: r.nearMisses }));
+  assert.deepEqual(admittedUrls(r), ['https://thefrontrowcenter.com/2026/11/waiting-for-lefty'], JSON.stringify({ rejected: r.rejected, nearMisses: r.nearMisses }));
   assert.equal(r.admitted[0].outletId, 'front-row-center');
 });
 
@@ -73,6 +73,9 @@ test('Waiting for Lefty: no press name when the owner is not on the show creativ
   const noTeam = { ...LEFTY, creativeTeam: [] };
   const r = await nightPass(noTeam, { shows: [noTeam, PARCEL, TRISTAN, TRISTAN_BATH] });
   assert.deepEqual(admittedUrls(r), [], 'the rule stays narrow ("Joe Turner\'s Come and Gone" is a character)');
+  // Positive control: the identical pass with the author on the team admits the item, so the empty result above is the rule, not the window or the fetch.
+  const withTeam = await nightPass(LEFTY);
+  assert.equal(admittedUrls(withTeam).length, 1);
 });
 
 test('Parcel from America: the subtitled headline is admitted on its night, and only for Parcel', async () => {
