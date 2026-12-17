@@ -462,7 +462,7 @@ test('admin counts and daily records exclude only the requested owner patterns',
   assert.deepEqual(result.days[2].signups[1], {
     email: 'older@example.com', createdAt: '2026-10-20T11:59:59.000Z', role: 'Unspecified', firstPage: 'Unspecified',
   });
-  assert.equal(result.days[0].signups[0].firstPage, 'biz-dashboard:/biz');
+  assert.equal(result.days[0].signups[0].firstPage, '/biz (source: biz-dashboard)');
   assert.equal(rows.length, 8, 'read-only, with no writes or input mutation');
 });
 

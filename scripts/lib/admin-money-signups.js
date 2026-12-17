@@ -4,6 +4,12 @@ const PAGE_SIZE = 1000;
 const MAX_PAGES = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Writers store a source and pathname, not a URL or a recorded origin.
+function parseSignupPage(value) {
+  const match = typeof value === 'string' && value.match(/^([a-zA-Z0-9_-]+):(\/[^\s]*)$/);
+  return match ? { source: match[1], path: match[2] } : null;
+}
+
 /** Owner test addresses are excluded from both counts and the daily list. */
 function isOwnerTestEmail(email) {
   const normalized = email.trim().toLowerCase();
@@ -24,9 +30,10 @@ function summarizeMoneySignups(rows, now) {
     if (isOwnerTestEmail(row.email)) continue;
     const date = new Date(created).toISOString().slice(0, 10);
     if (!days.has(date)) days.set(date, []);
+    const page = parseSignupPage(row.first_page);
     days.get(date).push({
       email: row.email, createdAt: new Date(created).toISOString(),
-      role: row.role || 'Unspecified', firstPage: row.first_page || 'Unspecified',
+      role: row.role || 'Unspecified', firstPage: page ? `${page.path} (source: ${page.source})` : row.first_page || 'Unspecified',
     });
     total++;
     if (created >= start) last7Days++;
@@ -80,4 +87,4 @@ async function readAdminMoneySignups({ url, serviceKey, fetchImpl = globalThis.f
   return { unavailable: true };
 }
 
-module.exports = { readAdminMoneySignups, summarizeMoneySignups, isOwnerTestEmail };
+module.exports = { readAdminMoneySignups, summarizeMoneySignups, isOwnerTestEmail, parseSignupPage };

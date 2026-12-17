@@ -11,7 +11,7 @@
 // still counts them). SEED only matters for the first WINDOW_MS after deploy.
 
 const crypto = require('crypto');
-const { isOwnerTestEmail } = require('./admin-money-signups');
+const { isOwnerTestEmail, parseSignupPage } = require('./admin-money-signups');
 
 // Newest sign-up that existed when this was built (44 rows): never emailed.
 const SEED = '2026-10-30T23:25:33.639794+00:00';
@@ -74,8 +74,13 @@ function esc(s) {
 // caught up on several sign-ups, and read as a count that could not be trusted.
 function buildSignupEmail({ row, ordinal }) {
   const subject = `New Profitability Scorecard sign-up #${ordinal}`;
+  // The signup writers store source:path, not a URL. No origin was recorded,
+  // so show the path and source separately instead of implying a URL scheme.
+  const page = parseSignupPage(row.first_page);
+  const pageLines = page ? [['First page path', page.path], ['Signup source', page.source]]
+    : [['First page', row.first_page || 'unknown']];
   const lines = [
-    ['Email', row.email], ['Role', row.role || 'not given'], ['First page', row.first_page || 'unknown'],
+    ['Email', row.email], ['Role', row.role || 'not given'], ...pageLines,
     ['Sign-up count', row.signup_count == null ? 1 : row.signup_count], ['Signed up', row.created_at],
     ['Total sign-ups', ordinal],
   ];
