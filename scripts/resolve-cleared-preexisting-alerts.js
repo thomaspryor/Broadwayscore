@@ -7,6 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/resolve-cleared-preexisting-alerts.js [--apply]'); process.exit(0); }
 const { openKeysByFile } = require('./lib/preexisting-alert-resolve.js');
 const ROOT = path.resolve(__dirname, '..');
 // The router writes its own per-machine ledger off CI; this sweep owns the tracked one.
