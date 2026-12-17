@@ -1,49 +1,21 @@
 {
-  "updatedAt": "2026-12-17T23:49:48.735Z",
-  "processed": 211,
-  "failed": 117,
-  "successRate": "64.3%",
+  "updatedAt": "2026-12-18T00:28:04.640Z",
+  "processed": 239,
+  "failed": 128,
+  "successRate": "65.1%",
   "tierBreakdown": {
-    "playwright": 148,
+    "playwright": 163,
     "amp": 0,
     "browserbase": 5,
-    "directCookies": 0,
-    "scrapingdog": 12,
+    "directCookies": 5,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 6,
-    "archiveToday": 13,
-    "archive": 42
+    "archiveToday": 15,
+    "archive": 47
   },
   "browserbaseSessions": 0,
   "recentActivity": [
-    {
-      "t": "2026-12-17T22:26:04.732Z",
-      "event": "bb-session",
-      "session": "f845c0f3",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-17T23:02:35.122Z",
-      "event": "bb-session",
-      "session": "46fceb3f",
-      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
-    },
-    {
-      "t": "2026-12-17T23:02:36.135Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-17T23:10:51.066Z",
-      "event": "bb-session",
-      "session": "bf096f81",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-17T23:10:51.902Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
     {
       "t": "2026-12-17T23:12:48.557Z",
       "event": "bb-session",
@@ -83,6 +55,80 @@
       "t": "2026-12-17T23:40:38.014Z",
       "event": "bb-session",
       "session": "03da3f37",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-17T23:57:32.289Z",
+      "event": "bb-session",
+      "session": "0a590948",
+      "url": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/"
+    },
+    {
+      "t": "2026-12-18T00:05:58.351Z",
+      "event": "bb-session",
+      "session": "9e8308e0",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-jos"
+    },
+    {
+      "t": "2026-12-18T00:05:59.236Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T00:10:10.139Z",
+      "event": "bb-session",
+      "session": "7fc2d670",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-18T00:10:10.952Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-18T00:10:41.255Z",
+      "event": "bb-session",
+      "session": "1fe57aab",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-18T00:11:14.422Z",
+      "event": "bb-session",
+      "session": "3e7a02c9",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-18T00:12:40.872Z",
+      "event": "bb-session",
+      "session": "22bbc29d",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-18T00:14:05.186Z",
+      "event": "bb-session",
+      "session": "558b2aa1",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-18T00:14:05.965Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-18T00:14:22.913Z",
+      "event": "bb-session",
+      "session": "ca0cd479",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-18T00:14:23.738Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-18T00:18:04.060Z",
+      "event": "bb-session",
+      "session": "897bb9e1",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
