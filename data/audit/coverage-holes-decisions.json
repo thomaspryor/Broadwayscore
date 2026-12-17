@@ -3,15 +3,6 @@
   "decisions": [
     {
       "class": "B",
-      "file": "a-christmas-carol-regional-2026-olney-theatre-center/broadwayworld--jake-bridges.json",
-      "verdict": "other-show",
-      "reason": "The article reviews An Irish Carol at Keegan Theatre, not the Olney production; the misfiled record still needs repair.",
-      "card": "BRO-9070",
-      "date": "2026-12-12",
-      "recheckAfter": "2026-12-19"
-    },
-    {
-      "class": "B",
       "file": "les-miserables-west-end-2021/thestage--mert-dilek.json",
       "verdict": "roundup",
       "reason": "multi-show round-up page, not a single review",
@@ -79,14 +70,6 @@
       "file": "good-time-charlie-off-broadway-2026/nytimes--laura-collins-hughes.json",
       "verdict": "non-review",
       "reason": "profile feature, not a review",
-      "card": "BRO-4849",
-      "date": "2026-10-12"
-    },
-    {
-      "class": "B",
-      "file": "how-the-other-half-loves-west-end-2026/all-allam--margaux.json",
-      "verdict": "roundup",
-      "reason": "multi-show round-up post",
       "card": "BRO-4849",
       "date": "2026-10-12"
     },
@@ -258,14 +241,6 @@
       "card": "BRO-4849",
       "date": "2026-10-12",
       "recheckAfter": "2026-10-19"
-    },
-    {
-      "class": "A",
-      "file": "midnight-off-broadway-2026/chicagotribune--unknown.json",
-      "verdict": "url-other-show",
-      "reason": "stored URL is another show's article; no correct URL known, so it stays excluded",
-      "card": "BRO-4849",
-      "date": "2026-10-12"
     },
     {
       "class": "A",
@@ -570,14 +545,6 @@
     },
     {
       "class": "B",
-      "file": "la-llamada-off-broadway-2024/nytg--unknown.json",
-      "verdict": "non-review",
-      "reason": "stored URL is the New York Theatre Guide show listing page, not a review page",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "B",
       "file": "oh-mary-west-end-2025/theatrely--emily-wyrwa.json",
       "verdict": "non-review",
       "reason": "tour announcement news post, no review verdict",
@@ -812,37 +779,11 @@
     },
     {
       "class": "C",
-      "file": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json",
-      "verdict": "other-production",
-      "reason": "reviews the Glasgow Citizens production, not this West End show",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "C",
-      "file": "iphigenie-en-tauride-english-national-opera-west-end-2026/cherylmarkosky--cherylmarkosky.json",
-      "verdict": "text-too-short",
-      "reason": "short blog text the scorer's text gate refuses; no longer copy known",
-      "card": "BRO-5825",
-      "date": "2026-12-09",
-      "recheckAfter": "2027-01-09"
-    },
-    {
-      "class": "C",
       "file": "macbeth-off-broadway-2026/woman-around-town--maria-cristina-necula.json",
       "verdict": "non-review",
       "reason": "stored text is page chrome and an advert, no review body",
       "card": "BRO-5825",
       "date": "2026-12-09"
-    },
-    {
-      "class": "C",
-      "file": "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
-      "verdict": "text-too-short",
-      "reason": "short blog text the scorer's text gate refuses; no longer copy known",
-      "card": "BRO-5825",
-      "date": "2026-12-09",
-      "recheckAfter": "2027-01-09"
     },
     {
       "class": "C",
@@ -858,14 +799,6 @@
       "file": "rosie-revere-ada-twist-and-iggy-peck-off-broadway-2026/kidsoutandabout--unknown.json",
       "verdict": "non-review",
       "reason": "family-listings page, the scorer refuses it as mostly site chrome",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "C",
-      "file": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jamr--unknown.json",
-      "verdict": "non-review",
-      "reason": "event listing page, not a review",
       "card": "BRO-5825",
       "date": "2026-12-09"
     },
@@ -972,14 +905,6 @@
     },
     {
       "class": "A",
-      "file": "the-rocky-horror-show-2026/variety--unknown.json",
-      "verdict": "no-url",
-      "reason": "no URL was ever found for this review; it stays off the site until discovery finds one",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "A",
       "file": "oh-mary-2024/boston-globe--don-aucoin.json",
       "verdict": "url-content-mismatch",
       "reason": "stored URL is a different article (unrelated topic or another production); needs a corrected URL, none known",
@@ -1060,14 +985,6 @@
     },
     {
       "class": "A",
-      "file": "the-afronauts-west-end-2026/consequence--langdon-hickman.json",
-      "verdict": "url-non-review",
-      "reason": "stored URL is a listing, ticketing or archive page, not a review",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "A",
       "file": "in-the-heights-off-broadway-2026/nycitycenterorg--unknown.json",
       "verdict": "url-non-review",
       "reason": "stored URL is a listing, ticketing or archive page, not a review",
@@ -1101,14 +1018,6 @@
     {
       "class": "A",
       "file": "midnight-off-broadway-2026/wbur--sean-burns.json",
-      "verdict": "url-content-mismatch",
-      "reason": "stored URL is a different article (unrelated topic or another production); needs a corrected URL, none known",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "A",
-      "file": "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
       "verdict": "url-content-mismatch",
       "reason": "stored URL is a different article (unrelated topic or another production); needs a corrected URL, none known",
       "card": "BRO-5825",
@@ -1206,22 +1115,6 @@
     },
     {
       "class": "A",
-      "file": "stick-man-off-west-end-2026/consequence--liz-shannon-miller.json",
-      "verdict": "url-non-review",
-      "reason": "stored URL is a listing, ticketing or archive page, not a review",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "A",
-      "file": "the-notebook-tour-2025/newyorker--naomi-fry.json",
-      "verdict": "url-content-mismatch",
-      "reason": "stored URL is a different article (unrelated topic or another production); needs a corrected URL, none known",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "A",
       "file": "de-profundis-off-west-end-2026/uktw--unknown.json",
       "verdict": "url-non-review",
       "reason": "stored URL is a listing, ticketing or archive page, not a review",
@@ -1274,14 +1167,6 @@
       "file": "little-shop-of-horrors-biograph-regional-2026/chicagotribune--unknown.json",
       "verdict": "url-content-mismatch",
       "reason": "stored URL is a different article (unrelated topic or another production); needs a corrected URL, none known",
-      "card": "BRO-5825",
-      "date": "2026-12-09"
-    },
-    {
-      "class": "A",
-      "file": "a-clockwork-orange-a-play-with-music-regional-2026/chicagotribune--unknown.json",
-      "verdict": "url-non-review",
-      "reason": "stored URL is a date index page, not an article; no correct URL known",
       "card": "BRO-5825",
       "date": "2026-12-09"
     },
@@ -1358,15 +1243,6 @@
       "reason": "stored URL does not follow the outlet's article address format (guessed by discovery); needs a real URL",
       "card": "BRO-5825",
       "date": "2026-12-09"
-    },
-    {
-      "class": "A",
-      "file": "maria-stuarda-off-broadway-2026/bachtrack--susan-stempleski.json",
-      "verdict": "extractor-gap",
-      "reason": "page loads but the extractor returns almost nothing for this outlet; needs an extractor pattern",
-      "card": "BRO-5825",
-      "date": "2026-12-09",
-      "recheckAfter": "2027-01-09"
     },
     {
       "class": "A",
