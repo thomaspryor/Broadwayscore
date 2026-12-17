@@ -57,6 +57,7 @@ Launch a single Claude agent (subagent_type "review-panelist") with this prompt:
 > 0a. **State the plan's first real execution step in units** (N shows/files/records/users/dollars). Could 1-2 units run mostly by hand, before any tooling or automation is built, and validate the riskiest assumption for pennies? If yes, say so explicitly as a **DESIGN BLOCKER**, not a suggestion — "first gate should be 1-2 by hand, not N through new tooling."
 > 0b. Is there a simpler approach, or existing infrastructure, the plan is ignoring entirely?
 > 0c. What breaks if this is done at half the scope, or deferred? If "nothing, it's just not ideal," say that plainly — it's a real answer, not a non-answer.
+> 0d. Does the plan state an expected count or effect (N gaps, N files, N dollars)? Find the command that produced it and re-run it. If it does not reproduce, or no re-runnable command exists, report `UNVERIFIED: <number> — <why>` as a **CORRECTNESS BLOCKER** (BRO-9490: a plan once expected ~431 and real data gave 0).
 >
 > ---
 >
