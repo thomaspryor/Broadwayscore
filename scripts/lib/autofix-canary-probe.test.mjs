@@ -22,7 +22,20 @@ function runOfflineProbe() {
   // 45MB reviews.json ~7x and shows.json ~13x (~5s idle). Under land-floor
   // load that hit the spawn timeout twice and refused good landings. None of
   // this test's assertions read the corpus, so serve empty stand-ins for it.
+  // BRO-9501: the Mac main checkout has the full review-texts corpus, and the
+  // health checks walk/read every file (~30s) and spawn corpus-audit children
+  // via spawnSync (~38s): 83s idle, past the 120s timeout under any load.
+  // Serve an empty review-texts tree and a no-op spawnSync/spawn/execFile.
+  cp.spawnSync = () => ({ status: 0, stdout: '', stderr: '', output: [] });
+  cp.spawn = () => { throw new Error('offline probe'); };
+  cp.execFile = () => { throw new Error('offline probe'); };
   const fs = require('node:fs');
+  const REVIEW_TEXTS_TREE = /review-texts(?:[\\/]|$)/;
+  const realReaddirSync = fs.readdirSync;
+  fs.readdirSync = function readdirSyncWithReviewTextsStandin(dir, ...rest) {
+    if (typeof dir === 'string' && REVIEW_TEXTS_TREE.test(dir)) return [];
+    return realReaddirSync.call(fs, dir, ...rest);
+  };
   const CORPUS_STANDIN = /(?:^|[\\/])(reviews|shows)\.json$/;
   const realReadFileSync = fs.readFileSync;
   const corpusStandinReads = [];
