@@ -351,6 +351,7 @@ on:
       - 'scripts/enrich-tour-dates.js'
       # tests/unit/next-lives.test.mjs requires announcedTour from this CLI (BRO-9171).
       - 'scripts/discover-running-tours.js'
+      - 'scripts/discover-mailplus-reviews.js'
       # tests/unit/html-publish-date.test.mjs names this CLI (audit-toplevel-script-test-yml-coverage).
       - 'scripts/backfill-network-tier-dates.js'
       - 'scripts/backfill-roundup-pull-quote-compilation.js'
