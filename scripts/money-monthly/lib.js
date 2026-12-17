@@ -315,11 +315,11 @@ function isLimitedRun(show) {
 }
 // Which season a show opened in, counted back from the season starting at seasonStart: 0 this season,
 // 1 last season, 2 the season before, 3 anything older. null with no date.
-function seasonsAgo(show, seasonStart) {
+function seasonsAgo(show, seasonStart, cap = 3) {
   const opened = show && (show.openingDate || show.previewsStartDate);
   if (!opened) return null;
-  for (let n = 0; n < 3; n++) if (opened >= seasonBack(seasonStart, n)) return n;
-  return 3;
+  for (let n = 0; n < cap; n++) if (opened >= seasonBack(seasonStart, n)) return n;
+  return cap;
 }
 // Round each value to the unit so the rounded values add up to total exactly (largest remainder).
 function roundToTotal(values, total, unit) {
@@ -337,15 +337,19 @@ function roundToTotal(values, total, unit) {
 // Owner (Dec 17): "Why is there no comp for this?" Every row compares shows of the same age with the
 // same age group last season: long runners (third season or later), second-season shows, and this
 // season's new open-ended shows and new limited runs against last season's at the same point.
-const GROUP_ORDER = ['older', 'second', 'newOpen', 'newLimited', 'other'];
+// Owner (Dec 17): "Should we split this group out further? If the really long runners are DOWN this
+// year, but the newly added long runners are up a lot?": long runners split into the fourth season or
+// later and the third season, each against the same age last season.
+const GROUP_ORDER = ['older', 'third', 'second', 'newOpen', 'newLimited', 'other'];
 function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
   const pct = (x, y) => (y ? Math.round(((x - y) / y) * 1000) / 10 : null);
   const slugs = [...new Set([...Object.keys(a.bySlug), ...Object.keys(b.bySlug)])];
-  const ago = new Map(slugs.map((sl) => [sl, seasonsAgo(showOf(sl), seasonStart)]));
+  const ago = new Map(slugs.map((sl) => [sl, seasonsAgo(showOf(sl), seasonStart, 4)]));
   const lim = (sl) => isLimitedRun(showOf(sl));
   const pick = (f) => slugs.filter(f);
   const sets = {
-    older: { now: pick((sl) => ago.get(sl) >= 2), then: pick((sl) => ago.get(sl) === 3) },
+    older: { now: pick((sl) => ago.get(sl) >= 3), then: pick((sl) => ago.get(sl) === 4) },
+    third: { now: pick((sl) => ago.get(sl) === 2), then: pick((sl) => ago.get(sl) === 3) },
     second: { now: pick((sl) => ago.get(sl) === 1), then: pick((sl) => ago.get(sl) === 2) },
     newOpen: { now: pick((sl) => ago.get(sl) === 0 && !lim(sl)), then: pick((sl) => ago.get(sl) === 1 && !lim(sl)) },
     newLimited: { now: pick((sl) => ago.get(sl) === 0 && lim(sl)), then: pick((sl) => ago.get(sl) === 1 && lim(sl)) },
@@ -370,11 +374,11 @@ function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
     // Long runners: the shows in the group both seasons (the like-for-like change), and the ones that joined it.
     const sameSet = key === 'older' ? inThen : key === 'other' ? inNow.filter((sl) => inThen.includes(sl)) : [];
     const per = sameSet.map(item).filter((x) => x.title);
-    const joined = key === 'older' ? inNow.filter((sl) => ago.get(sl) === 2) : [];
+    const joined = key === 'older' ? inNow.filter((sl) => ago.get(sl) === 3) : [];
     const movers = per.filter((x) => x.then > 0 && Math.abs(x.delta) >= Math.min(5e6, 0.02 * then));
     const named = (arr, f) => arr.map(item).filter((x) => x.title && x[f] > 0).sort((x, y) => y[f] - x[f]);
     out.push({
-      key, season: seasonName(seasonStart), lastSeason: seasonName(seasonBack(seasonStart, 1)), seasonBefore: seasonName(seasonBack(seasonStart, 2)),
+      key, season: seasonName(seasonStart), lastSeason: seasonName(seasonBack(seasonStart, 1)), seasonBefore: seasonName(seasonBack(seasonStart, 2)), seasonEarlier: seasonName(seasonBack(seasonStart, 3)),
       showsNow: inNow.length, showsThen: inThen.length,
       now, then, delta: now - then, pct: then ? pct(now, then) : null,
       tickets: tixNow && tixThen ? pct(tixNow, tixThen) : null,
@@ -385,7 +389,7 @@ function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
       topNow: named(inNow, 'now').slice(0, 3),
       topThen: named(inThen, 'then').slice(0, 3),
       same: sameSet.length ? { shows: sameSet.filter((sl) => a.bySlug[sl] > 0).length, showsThen: sameSet.length, now: sum(a, sameSet), then: sum(b, sameSet), pct: pct(sum(a, sameSet), sum(b, sameSet)) } : null,
-      joined: joined.length ? { shows: joined.length, gross: sum(a, joined), top: named(joined, 'now').slice(0, 2) } : null,
+      joined: joined.length ? { shows: joined.length, gross: sum(a, joined), top: named(joined, 'now').slice(0, 3) } : null,
     });
   }
   const sumNow = out.reduce((t, g) => t + g.now, 0); const sumThen = out.reduce((t, g) => t + g.then, 0);

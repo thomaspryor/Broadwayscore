@@ -66,7 +66,7 @@ const RULES = [
       if (!/Why gross is (?:down|up|level)/.test(t)) return [];
       const out = [];
       if (/Shows running in both|New shows \d|Shows that closed|Shows with a partial run|still running/.test(t)) out.push('old breakdown (new / closed / both, or a row with no comparison)');
-      if (!/By how long shows have been running/.test(t) || !/Long runners \(third season|Shows in their second season|New shows with no set closing date|New limited runs/.test(t)) out.push('no rows by kind of show');
+      if (!/By how long shows have been running/.test(t) || !/Long runners \((?:third|fourth) season|Shows in their second season|New shows with no set closing date|New limited runs/.test(t)) out.push('no rows by kind of show');
       const finds = [...html.matchAll(/&bull;<\/td><td[^>]*>([\s\S]*?)<\/td><\/tr>/g)].map((m) => text(m[1]).trim());
       if (/Why gross is (?:down|up)/.test(t) && !finds.length) out.push('no findings above the rows');
       if (finds.length > 4) out.push(`${finds.length} findings (4 at most)`);

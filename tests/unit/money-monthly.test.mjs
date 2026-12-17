@@ -571,12 +571,28 @@ test('seasons ago and limited runs: the grouping behind why gross moved', () => 
   assert.equal(L.isLimitedRun(show({ limitedRun: true, previewsStartDate: '2025-09-26', closingDate: '2026-08-16' })), true);
 });
 
+test('long runners split: fourth season or later, and third season, each against the same age last season (owner, Dec 17)', () => {
+  const wk = (gross) => ({ gross, attendance: 10, seatsOffered: 20, performances: 8 });
+  const weeks = { '2025-10-05': { old: wk(100), c23: wk(50) }, '2026-10-04': { old: wk(90), c23: wk(60), c24: wk(70) } };
+  const shows = [show({ slug: 'old', title: 'Old', openingDate: '2010-01-01' }), show({ slug: 'c23', title: 'C23', openingDate: '2023-09-01' }), show({ slug: 'c24', title: 'C24', openingDate: '2024-09-01' })];
+  const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
+  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now]), [['older', 100, 150], ['third', 50, 70]]);
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
+  assert.match(html, />Shows in their third season<div[^>]*><b[^>]*>\S+ last season, \S+ now\.<\/b> This season: 1 show that opened in 2024-25 \(<a[^>]*>C24<\/a>\)\. Last season: 1 show that opened in 2023-24 \(<a[^>]*>C23<\/a>\)\./);
+  assert.match(html, /The 1 show that was in this group last season grossed <b[^>]*>\S+ less \(&minus;10%\)<\/b>\. 1 show that opened in 2023-24 moved up into this group \(<a[^>]*>C23<\/a>\)/);
+});
+
 test('each row gives its show count and how many are not named (owner, Dec 17)', () => {
   const wk = (gross) => ({ gross, attendance: 10, seatsOffered: 20, performances: 8 });
   const weeks = { '2025-10-05': { a: wk(100) }, '2026-10-04': { a: wk(50), b: wk(400), c: wk(300), d: wk(200), e: wk(100) } };
   const shows = [show({ slug: 'a', title: 'A', openingDate: '2025-09-01' }), ...['b', 'c', 'd', 'e'].map((x) => show({ slug: x, title: x.toUpperCase(), openingDate: '2026-09-01' }))];
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
   assert.match(html, /This season: 4 shows \(<a[^>]*>B<\/a>, <a[^>]*>C<\/a> and 2 more\)\./);
+  // Three or fewer: every name, never "and 1 more" (owner, Dec 17).
+  const three = { ...weeks, '2026-10-04': { a: wk(50), b: wk(400), c: wk(300), d: wk(200) } };
+  const h3 = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: three }));
+  assert.match(h3, /This season: 3 shows \(<a[^>]*>B<\/a>, <a[^>]*>C<\/a>, <a[^>]*>D<\/a>\)\./);
+  assert.doesNotMatch(h3, /and 1 more/);
   assert.match(html, /Last season: 1 show \(<a[^>]*>A<\/a>\)\./);
 });
 
@@ -687,7 +703,7 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now, g.delta]), [['older', 1000, 800, -200], ['second', 500, 600, 100]]);
   assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then, 'rows add up to the change');
   assert.match(html, />By how long shows have been running</);
-  assert.match(html, />Long runners \(third season or later\)<div[^>]*><b[^>]*>\S+ last season, \S+ now\.<\/b> The 1 show that was already a long runner last season grossed <b[^>]*>\S+ less \(&minus;20%\)<\/b>\./);
+  assert.match(html, />Long runners \(fourth season or later\)<div[^>]*><b[^>]*>\S+ last season, \S+ now\.<\/b> The 1 show that was in this group last season grossed <b[^>]*>\S+ less \(&minus;20%\)<\/b>\./);
   // Owner (Dec 17): "were there really only two shows in the second season?": every row gives its count.
   assert.match(html, />Shows in their second season<div[^>]*><b[^>]*>[^<]*<\/b> This season: 1 show that opened in 2025-26 \(<a[^>]*>Fresh<\/a>\)\. Last season: 1 show that opened in 2024-25 \(<a[^>]*>Gone<\/a>\)\./);
   // Owner (Dec 17): "You are a Broadway analyst ... BE BETTER": findings with numbers above the rows.
