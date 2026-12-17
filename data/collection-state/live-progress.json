@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-17T17:28:12.551Z",
-  "processed": 53,
-  "failed": 2,
-  "successRate": "96.4%",
+  "updatedAt": "2026-12-17T17:41:36.270Z",
+  "processed": 88,
+  "failed": 62,
+  "successRate": "58.7%",
   "tierBreakdown": {
-    "playwright": 38,
+    "playwright": 55,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 4,
-    "archive": 5
+    "brightdata": 7,
+    "archiveToday": 7,
+    "archive": 16
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-17T16:39:52.837Z",
@@ -29,10 +29,26 @@
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-17T17:24:06.576Z",
+      "t": "2026-12-17T17:24:30.552Z",
       "event": "bb-session",
-      "session": "242baf4a",
-      "url": "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
+      "session": "b5fb2644",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-17T17:24:30.910Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-17T17:34:25.156Z",
+      "event": "bb-session",
+      "session": "342f2ec7",
+      "url": "https://www.nytimes.com/2026/02/03/theater/sean-hayes-david-cale-unknown.html"
+    },
+    {
+      "t": "2026-12-17T17:34:25.496Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
