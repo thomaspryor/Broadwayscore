@@ -8420,25 +8420,25 @@
       "confidence": "low",
       "sources": [
         {
-          "url": "https://broadwayjournal.substack.com/p/broadways-missing-mojo",
+          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
           "type": "trade",
           "date": "2026-05-06"
         }
       ],
       "requiresHumanReview": true,
       "capitalization": 15000000,
-      "capitalizationSource": "BROADWAY'S MISSING MOJO: \"Schmigadoon!, about a couple trapped in a Golden Age musical, was capitalized for as much as $15 million, according to an SEC filing.\" https://broadwayjournal.substack.com/p/broadways-missing-mojo",
+      "capitalizationSource": "BROADWAY'S MISSING MOJO: \"Schmigadoon!, about a couple trapped in a Golden Age musical, was capitalized for as much as $15 million, according to an SEC filing.\" https://www.broadwayjournal.com/p/broadways-missing-mojo",
       "noData": false,
       "slug": "schmigadoon",
       "title": "Schmigadoon!",
       "openingDate": "2026-04-20",
       "status": "open",
-      "researchTrigger": "closing-announcement:2027-04-04",
-      "researchedAt": "2026-12-16T02:32:48.672Z",
+      "researchTrigger": "closing-announcement:2027-06-13",
+      "researchedAt": "2026-12-17T13:33:29.650Z",
       "model": "gemini-3.8-flash",
       "researchAttempts": 1,
       "pendingKey": "schmigadoon",
-      "archivedAt": "2026-12-16T02:49:26.845Z",
+      "archivedAt": "2026-12-17T13:51:53.848Z",
       "archivedReason": "no-new-figures",
       "archivedDetail": "backfill row released automatically: no figure the record lacks"
     },
@@ -8557,7 +8557,34 @@
       "archivedAt": "2026-12-16T17:47:12.152Z",
       "archivedReason": "no-new-figures",
       "archivedDetail": "the record carries a human-reviewed designation and this research row found no figures to add"
+    },
+    "superseded:galileo": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://deadline.com/2026/12/galileo-musical-broadway-closing-1237251144/",
+          "type": "trade",
+          "date": "2026-12-15"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 23000000,
+      "capitalizationSource": "Broadway's $23 Million 'Galileo' Musical To Close As Major Flop: \"The musical, reportedly capitalized at $23 million, stars Raúl Esparza in the title role\" https://deadline.com/2026/12/galileo-musical-broadway-closing-1237251144/",
+      "noData": false,
+      "slug": "galileo",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-01-10",
+      "researchedAt": "2026-12-17T13:34:10.678Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1,
+      "pendingKey": "galileo",
+      "archivedAt": "2026-12-17T13:51:53.848Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "backfill row released automatically: no figure the record lacks"
     }
   },
-  "lastUpdated": "2026-12-16T19:31:36.876Z"
+  "lastUpdated": "2026-12-17T13:51:53.848Z"
 }
