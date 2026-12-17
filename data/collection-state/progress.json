@@ -1,23 +1,27 @@
 {
   "processed": [
-    "a-christmas-carol-off-broadway-2026/dc-theater-arts--unknown.json"
+    "one-day-the-musical-west-end-2026/matineemouse--unknown.json"
+  ],
+  "failed": [
+    "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
+    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "a-christmas-carol-off-broadway-2026/dc-theater-arts--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "one-day-the-musical-west-end-2026/matineemouse--unknown.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-17T18:31:40.337Z",
-  "lastProcessed": "a-christmas-carol-off-broadway-2026/dc-theater-arts--unknown.json",
+  "startTime": "2026-12-17T18:31:21.084Z",
+  "lastProcessed": "one-day-the-musical-west-end-2026/matineemouse--unknown.json",
   "log": []
 }
