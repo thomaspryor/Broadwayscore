@@ -61806,7 +61806,7 @@
       "title": "Test red on main: Palladium Cinderella row does not record the English National Ballet art as its source [testCodeFailure]",
       "firstSeen": "2026-12-17T10:01:57.692Z",
       "incidentOpenedAt": "2026-12-17T10:01:57.692Z",
-      "lastSeen": "2026-12-17T16:03:24.382Z",
+      "lastSeen": "2026-12-17T16:04:23.030Z",
       "lastNotifiedAt": "2026-12-17T10:01:57.692Z",
       "lastSurfacedAt": "2026-12-17T10:01:57.692Z",
       "notifyCount": 1,
@@ -61820,7 +61820,7 @@
       "title": "Test red on main: Palladium Cinderella poster and thumbnail files are not the English National Ballet art [testCodeFailure]",
       "firstSeen": "2026-12-17T10:01:57.731Z",
       "incidentOpenedAt": "2026-12-17T10:01:57.731Z",
-      "lastSeen": "2026-12-17T16:03:24.420Z",
+      "lastSeen": "2026-12-17T16:04:23.053Z",
       "lastNotifiedAt": "2026-12-17T10:01:57.731Z",
       "lastSurfacedAt": "2026-12-17T10:01:57.731Z",
       "notifyCount": 1,
@@ -61946,6 +61946,19 @@
       "linearIdentifier": null,
       "silentRefires": 1
     },
+    "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#907ce28a89": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure]",
+      "firstSeen": "2026-12-17T16:04:23.005Z",
+      "incidentOpenedAt": "2026-12-17T16:04:23.005Z",
+      "lastSeen": "2026-12-17T16:04:23.005Z",
+      "lastNotifiedAt": "2026-12-17T16:04:23.005Z",
+      "lastSurfacedAt": "2026-12-17T16:04:23.005Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
     "land:land/bro-9519-ft-rss": {
       "status": "open",
       "disposition": "digest",
@@ -61955,19 +61968,6 @@
       "lastSeen": "2026-12-17T16:03:24.182Z",
       "lastNotifiedAt": "2026-12-17T16:03:24.182Z",
       "lastSurfacedAt": "2026-12-17T16:03:24.182Z",
-      "notifyCount": 1,
-      "cardId": null,
-      "linearIdentifier": null
-    },
-    "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#907ce28a89": {
-      "status": "open",
-      "disposition": "digest",
-      "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure]",
-      "firstSeen": "2026-12-17T16:03:24.333Z",
-      "incidentOpenedAt": "2026-12-17T16:03:24.333Z",
-      "lastSeen": "2026-12-17T16:03:24.333Z",
-      "lastNotifiedAt": "2026-12-17T16:03:24.333Z",
-      "lastSurfacedAt": "2026-12-17T16:03:24.333Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
