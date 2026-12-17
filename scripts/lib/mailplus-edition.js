@@ -153,6 +153,19 @@ function parseReviewHeading(line) {
   if (m && !/^verdict\b/i.test(m[1])) return { title: m[1].trim(), venue: m[2].trim(), stars };
   m = noStars.match(/^(.{2,80}?)\s+at\s+(?:the\s+)?([A-Z@][^.!?]{3,80}?)\s*[.:]?$/);
   if (m && stars != null) return { title: m[1].trim(), venue: m[2].trim(), stars };
+  // The e-edition's own h3 (seen signed in, Dec 17): "GOLDEN BOY<br>Almeida Theatre,
+  // London<br>★★★★☆", flattened to one line, or a column's "THE JUNGLE BOOK ★★★☆☆"
+  // with no venue. The capitals run is the title; any rest is the venue.
+  if (stars != null) {
+    const words = noStars.split(' ');
+    let n = 0;
+    while (n < words.length && !/[a-z]/.test(words[n])) n++;
+    const title = words.slice(0, n).join(' ').replace(/[\s,:;–-]+$/, '').trim();
+    if (/[A-Z]{2}/.test(title)) {
+      const venue = words.slice(n).join(' ').replace(/^[\s,:;–-]+|[\s.,:;–-]+$/g, '').trim();
+      return { title, venue: venue || null, stars };
+    }
+  }
   return null;
 }
 

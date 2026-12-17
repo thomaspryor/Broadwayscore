@@ -123,3 +123,34 @@ test('both pollers run the reader with =-style flags, a quoted if, and no paid s
     assert.doesNotMatch(block, /SCRAPINGBEE|SCRAPINGDOG|BRIGHTDATA/, `${f}: the reader must stay free`);
   }
 });
+
+// Layout read from a signed-in Editions account (Dec 17): a single review's h3 is
+// "TITLE<br>Venue<br>★★★★☆"; a Friday column is div.gc-row > div.gc-col-12 blocks,
+// each an h3 "TITLE ★★★☆☆" (no venue) and its paragraphs. Prose here is synthetic.
+test('signed-in layout: br-split single heading and venue-less column headings', () => {
+  assert.deepEqual(mp.parseReviewHeading('GOLDEN BOY Almeida Theatre, London ★★★★☆'), { title: 'GOLDEN BOY', venue: 'Almeida Theatre, London', stars: 4 });
+  assert.deepEqual(mp.parseReviewHeading('THE JUNGLE BOOK ★★★☆☆'), { title: 'THE JUNGLE BOOK', venue: null, stars: 3 });
+  assert.equal(mp.parseReviewHeading('Verdict: Naughty but nice ★★★★☆'), null);
+  assert.equal(mp.parseReviewHeading('A lovely night out ★★★★☆'), null);
+
+  const single = `<html><div class="kiosk-authenticator" data-user-is-authorised="true" data-is-logged-in="true"></div>
+<div class="article-body"><div><a class="offset-anchor"></a><h3>NINE NIGHT<br>Kiln Theatre, London<br>★★★★☆</h3><p>${filler}</p><div class="newsletter-signup"><p>Sign up</p></div><p>${filler}</p></div>
+<div class="tracking-helper" data-id="900002" data-headline="x" data-author="Patrick Marmion" data-byline="by Patrick Marmion" data-publication="2026-12-04" data-pubdate="2026-12-04"></div></div></html>`;
+  const item = { ...mp.parseEditionIndex(index)[0], standfirst: '' };
+  const secs = articleSections(mp.parseEditionArticle(single), item, shows, deps);
+  assert.equal(secs.length, 1);
+  const pick = (sec) => { const h = mp.matchSectionToShow({ title: sec.title, venue: sec.venue, date: '2026-12-04' }, shows, deps); return h && h.show ? h.show.id : null; };
+  assert.equal(pick(secs[0]), 'nine-night-off-west-end-2026');
+
+  const col = (t, s) => `<div class="gc-row"><div class="gc-col-12"><h3>${t} ${s}</h3><p>${filler}</p><p>${filler}</p></div></div>`;
+  const column = `<html><div class="kiosk-authenticator" data-user-is-authorised="true" data-is-logged-in="true"></div>
+<div class="article-body"><div>${col('THE JUNGLE BOOK', '★★★☆☆')}${col('NINE NIGHT', '★★★★☆')}${col('UNLISTED PLAY', '★★☆☆☆')}</div>
+<div class="tracking-helper" data-id="900001" data-headline="Theatre" data-author="Patrick Marmion" data-byline="by Patrick Marmion" data-publication="2026-12-04" data-pubdate="2026-12-04"></div></div></html>`;
+  const csecs = articleSections(mp.parseEditionArticle(column), mp.parseEditionIndex(index)[0], shows, deps);
+  assert.deepEqual(csecs.map((s) => s.title), ['THE JUNGLE BOOK', 'NINE NIGHT', 'UNLISTED PLAY']);
+  assert.deepEqual(csecs.map(pick), ['the-jungle-book-west-end-2026', 'nine-night-off-west-end-2026', null]);
+  const text = extractDailyMailBody(column);
+  const iso = isolateMultiShowSection(item.url, text, 'Nine Night');
+  assert.equal(iso.action, 'isolated');
+  assert.ok(iso.text.startsWith('NINE NIGHT') && !iso.text.includes('JUNGLE') && !iso.text.includes('UNLISTED'));
+});
