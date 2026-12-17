@@ -278,7 +278,7 @@ async function runFallback(judgeReply) {
   return runReplies(['UNKNOWN', 'A teenage girl navigates grief and the emo scene of the mid-2000s after the loss of her father.', judgeReply]);
 }
 
-async function runReplies(replyList) {
+async function runReplies(replyList, extra = {}) {
   const https = require('https');
   const { EventEmitter } = require('events');
   const realRequest = https.request;
@@ -306,7 +306,7 @@ async function runReplies(replyList) {
   const snippets = [{ title: 'Instructions for a Teenage Armageddon review', snippet: 'Eileen, 15, is grieving her sister Olive, who died of anorexia.' }];
   try {
     const { generateSynopsisWithLLM } = loadWithMocks({ serpQueryImpl: async () => snippets, ibdbCreativeTeam: [] });
-    const out = await generateSynopsisWithLLM({ title: 'Instructions for a Teenage Armageddon', type: 'play', venue: 'Garrick Theatre', openingDate: '2024-03-14' });
+    const out = await generateSynopsisWithLLM({ title: 'Instructions for a Teenage Armageddon', type: 'play', venue: 'Garrick Theatre', openingDate: '2024-03-14' }, extra);
     return { out, invented, prompts, logs };
   } finally {
     https.request = realRequest;
@@ -604,4 +604,20 @@ test('generateSynopsisWithLLM writes from the production page text and grounds a
   assert.match(prompts[0], /own listing page[\s\S]*ever-shifting relationship/);
   // SERP returned nothing, yet the judge still saw the page as evidence (no NO_RESULTS drop)
   assert.match(prompts[1], /this production's own listing page[\s\S]*ever-shifting relationship/);
+});
+
+// BRO-9414: review excerpts reach the writer prompt and the judge; a synopsis repeating review wording is dropped.
+test('generateSynopsisWithLLM uses review excerpts as evidence for writer and judge', async () => {
+  const reviews = [{ title: 'r', snippet: 'REVIEWTEXT Eileen grieves her sister Olive.' }];
+  const { out, prompts } = await runReplies(['Eileen, a fifteen-year-old, grieves her older sister Olive after a long illness. Over one summer she learns to live with the loss and to speak about it with her family.', 'SUPPORTED: matches'], { loadReviews: () => reviews, copies: () => false });
+  assert.equal(out, 'Eileen, a fifteen-year-old, grieves her older sister Olive after a long illness. Over one summer she learns to live with the loss and to speak about it with her family.');
+  assert.match(prompts[0], /REVIEWTEXT/);
+  assert.match(prompts[1], /REVIEWTEXT/);
+});
+
+test('generateSynopsisWithLLM drops a synopsis that copies review wording', async () => {
+  const reviews = [{ title: 'r', snippet: 'REVIEWTEXT' }];
+  const { out, logs } = await runReplies(['A copied sentence here.', 'Another copied sentence.'], { loadReviews: () => reviews, copies: () => true });
+  assert.equal(out, null);
+  assert.ok(logs.some(l => /repeats review wording/.test(l)), logs.join('\n'));
 });
