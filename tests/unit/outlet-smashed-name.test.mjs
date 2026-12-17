@@ -7,8 +7,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { normalizeOutlet, buildSmashedNameIndex } = require('../../scripts/lib/review-normalization.js');
-const registry = require('../../data/outlet-registry.json');
+const { normalizeOutlet, smashedNameIndexFromRegistry } = require('../../scripts/lib/review-normalization.js');
 
 for (const [input, canonical] of [
   ['eveningstandard', 'standard'],
@@ -26,21 +25,23 @@ test('an unknown smashed name still falls back to its own slug', () => {
   assert.equal(normalizeOutlet('zzqqunregisteredtheatreblog'), 'zzqqunregisteredtheatreblog');
 });
 
-test('smashed index only maps a form to an outlet whose own names produce it, and drops shared forms', () => {
-  const index = buildSmashedNameIndex();
-  const owners = new Map();
-  for (const [id, data] of Object.entries(registry.outlets)) {
-    for (const name of [id, data.displayName, data.name, ...(data.aliases || [])]) {
-      const sm = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (sm.length < 6) continue;
-      if (!owners.has(sm)) owners.set(sm, new Set());
-      owners.get(sm).add(id);
-    }
-  }
-  for (const [sm, canonical] of index) {
-    const set = owners.get(sm);
-    assert.ok(set, `${sm} has no registry owner`);
-    if (set.size > 1) assert.equal(canonical, null, `${sm} is shared by ${[...set]} and must not resolve`);
-    else assert.equal(canonical, [...set][0]);
-  }
+test('a name with non-ASCII letters is never matched by its smashed form', () => {
+  assert.notEqual(normalizeOutlet('HoustónPress'), 'houston-press');
+});
+
+test('index: a form two outlets share resolves to neither; _aliasIndex names count; short forms skipped', () => {
+  const index = smashedNameIndexFromRegistry({
+    outlets: {
+      'stage-light': { displayName: 'Stage Light', aliases: ['stage light'] },
+      stagelightmag: { displayName: 'StageLight Mag', aliases: ['stage-light'] },
+      'river-review': { displayName: 'River Review', aliases: [] },
+      'ab-cd': { displayName: 'AB CD', aliases: [] },
+    },
+    _aliasIndex: { _note: 'x', 'the river reviewer': 'river-review' },
+  });
+  assert.equal(index.get('stagelight'), null);
+  assert.equal(index.get('stagelightmag'), 'stagelightmag');
+  assert.equal(index.get('riverreview'), 'river-review');
+  assert.equal(index.get('theriverreviewer'), 'river-review');
+  assert.equal(index.has('abcd'), false);
 });
