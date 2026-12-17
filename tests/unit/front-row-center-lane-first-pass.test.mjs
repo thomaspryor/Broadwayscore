@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
 const { setPressNameShows } = require('../../scripts/lib/show-names.js');
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 
 // Fields copied from the real shows.json records, status as on the night (all three have since closed).
 const LEFTY = { id: 'clifford-odets-waiting-for-lefty-off-broadway-2026', title: 'Clifford Odets’ Waiting for Lefty', status: 'open', category: 'off-broadway', market: 'broadway', openingDate: '2026-11-02', venue: 'Classic Stage Company', creativeTeam: [{ name: 'Clifford Odets', role: 'Playwright' }] };
@@ -20,6 +21,7 @@ const TRISTAN = { id: 'tristan-and-yseult-off-broadway-2026', title: 'Tristan & 
 // The regional namesake running at the same time (real record): a press name must not come from it.
 const TRISTAN_BATH = { id: 'tristan-and-yseult-royal-bath-regional-2026', title: 'Tristan & Yseult', status: 'open', category: 'regional', market: 'regional', openingDate: '2026-09-18', venue: 'Theatre Royal Bath, Bath' };
 const SHOWS = [LEFTY, PARCEL, TRISTAN, TRISTAN_BATH];
+process.on('exit', useShowsFixture([...SHOWS]));
 
 const FRC = 'https://thefrontrowcenter.com';
 const ITEMS = {
