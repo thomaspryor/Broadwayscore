@@ -36,6 +36,8 @@ test('discovery finds a Marmion review whose headline has no "review"/"theatre"'
   assert.ok(dailyMailHeadlineMatches('Paddington The Musical', 'Marmalade magic: Paddington The Musical has scale and cuteness', url));
   // without the critic slug the old behaviour still rejects (no false widening)
   assert.ok(!dailyMailHeadlineMatches('Paddington The Musical', 'Paddington Bear statue unveiled', 'https://www.dailymail.co.uk/news/article-1/Paddington-Bear-statue.html'));
+  // film/TV reviewer slugs are not widened (Viner/Stevens)
+  assert.ok(!dailyMailHeadlineMatches('Paddington', 'Paddington in Peru: charming', 'https://www.dailymail.co.uk/tvshowbiz/article-1/Brian-Viner-reviews-Paddington-in-Peru.html'));
   // celeb piece naming the show is not widened
   assert.ok(!dailyMailHeadlineMatches('A Christmas Carol', 'Ellie Bamber hits red carpet at A Christmas Carol', junk[0]));
 });

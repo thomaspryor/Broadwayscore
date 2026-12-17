@@ -381,7 +381,7 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // slug rule hits 2 non-reviews (a premiere party, a "joins" gala), 0 of the real reviews (the "opening night" hit
   // 'Opening-Night-review...' and Paddington 'PATRICK-MARMION-reviews' carry review signals and are excluded).
   { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(crime-desk|femail|sport|health|money|sciencetech|travel|wires|lifestyle)\//i, reason: 'non-theatre-section', allSources: true },
-  { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(?:tvshowbiz|tv|home\/event)\/article-\d+\/(?![^/]*(?:review|marmion|georgina|gore-langton|letts))[^/]*(?:red-carpet|premiere|after-?party|opening-night|turns-heads|steps-out|catsuit|plunging|gown|surgery|nepo|stuns|dazzles|flaunts|braless|bikini)/i, reason: 'celebrity-gossip', allSources: true },
+  { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(?:tvshowbiz|tv|home\/event)\/article-\d+\/(?![^/]*(?:review|marmion|georgina|gore-langton|letts|theatre|musical|west-end|stage))[^/]*(?:red-carpet|premiere|after-?party|opening-night|turns-heads|steps-out|catsuit|plunging|gown|surgery|nepo|stuns|dazzles|flaunts|braless|bikini)/i, reason: 'celebrity-gossip', allSources: true },
   // Cast announcements live under /news/ beside real reviews (/news/review-...),
   // so only the announcement slug is blocked. One submitted via the review form
   // held The Body of Mary's TheaterMania slot and blocked the real review

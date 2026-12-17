@@ -1943,7 +1943,7 @@ function selectApplicableSiteSearchOutlets(market, show, alreadyFoundIds = new S
 // BRO-4053: DM theatre-review headlines are punchy ("Marmalade magic...") and often carry neither "review" nor
 // "theatre"; the critic's name is in the URL slug ("...PATRICK-MARMION-reviews-...") instead. 0 of 14 big Nov-Dec
 // 2026 West End openings were found while the headline word was required.
-const DM_THEATRE_CRITIC_SLUG = /patrick-marmion|georgina-brown|quentin-letts|gore-langton|-marmion-|-reviews?-/i;
+const DM_THEATRE_CRITIC_SLUG = /patrick-marmion|georgina-brown|quentin-letts|gore-langton|-marmion-/i;
 function dailyMailHeadlineMatches(showTitle, headline, url) {
   if (!showTitle || !headline) return false;
   const titleLower = headline.toLowerCase();
@@ -1955,8 +1955,7 @@ function dailyMailHeadlineMatches(showTitle, headline, url) {
   return passesGenericTitleIdentity(headline, showTitle) &&
     matchCount >= Math.ceil(showWords.length * 0.5) &&
     (titleLower.includes('review') || titleLower.includes('theatre') || titleLower.includes('west end')
-      || (!!url && DM_THEATRE_CRITIC_SLUG.test(String(url).split('/').slice(5).join('/'))
-        && /^\/(?:tvshowbiz|tv|home\/event)\//.test(safePath(url))));
+      || (!!url && /^\/(?:tvshowbiz|tv|home\/event)\//.test(safePath(url)) && DM_THEATRE_CRITIC_SLUG.test(safePath(url))));
 }
 function safePath(u) { try { return new URL(u).pathname; } catch { return ''; } }
 
