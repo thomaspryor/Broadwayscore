@@ -1,21 +1,27 @@
 {
-  "updatedAt": "2026-12-17T15:31:37.670Z",
-  "processed": 101,
-  "failed": 49,
-  "successRate": "67.3%",
+  "updatedAt": "2026-12-17T15:44:23.529Z",
+  "processed": 327,
+  "failed": 147,
+  "successRate": "69.0%",
   "tierBreakdown": {
-    "playwright": 63,
+    "playwright": 217,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 11,
+    "scrapingdog": 32,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 5,
-    "archive": 22
+    "brightdata": 16,
+    "archiveToday": 23,
+    "archive": 74
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 0,
   "recentActivity": [
+    {
+      "t": "2026-12-17T12:29:59.363Z",
+      "event": "bb-session",
+      "session": "8545516b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
     {
       "t": "2026-12-17T12:31:08.383Z",
       "event": "bb-session",
@@ -120,37 +126,10 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-17T15:24:43.337Z",
+      "t": "2026-12-17T14:27:32.250Z",
       "event": "bb-session",
-      "session": "9fa68fca",
-      "url": "https://www.nytimes.com/2026/03/26/theater/public-charge-review-julissa-reynoso."
-    },
-    {
-      "t": "2026-12-17T15:24:44.224Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-17T15:25:36.631Z",
-      "event": "bb-session",
-      "session": "3fdba85d",
-      "url": "https://www.nytimes.com/2026/04/01/arts/dance/hubbard-street-dance-chicago-gotta"
-    },
-    {
-      "t": "2026-12-17T15:25:37.465Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-17T15:28:01.855Z",
-      "event": "bb-session",
-      "session": "8e3a98e3",
-      "url": "https://www.nytimes.com/2026/02/03/theater/sean-hayes-david-cale-unknown.html"
-    },
-    {
-      "t": "2026-12-17T15:28:02.727Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "session": "fc980743",
+      "url": "https://www.radiotimes.com/tv/drama/tom-ellis-cia-heartbreaking-truth-exclusive-"
     }
   ]
 }
