@@ -62,11 +62,64 @@ test('findings older than 36h are not shown as current', () => {
   assert.doesNotMatch(html, /Nut\/Cracked/);
 });
 
-test('isRecent: one panel a morning', () => {
+test('ranToday: one panel per ET day; an afternoon manual run never silences the next morning', () => {
+  const d = run(); // 6:20 AM ET Dec 17
+  assert.equal(H.ranToday(d, { now: new Date('2026-12-17T16:00:00Z') }), true);
+  assert.equal(H.ranToday(d, { now: new Date('2026-12-18T09:45:00Z') }), false, 'next morning 4:45 AM ET runs');
+  const afternoon = { ...d, at: '2026-12-17T19:00:00Z' }; // 2 PM ET manual run
+  assert.equal(H.ranToday(afternoon, { now: new Date('2026-12-18T09:45:00Z') }), false);
+  assert.equal(H.ranToday({ ...d, at: '2026-12-18T04:30:00Z' }, { now: new Date('2026-12-18T04:00:00Z') }), false, 'future time never counts');
+  assert.equal(H.ranToday(null, { now: MORNING }), false);
+});
+
+test('a run the digest never showed is kept as "earlier", once, and rendered', () => {
+  const prev = run(); // 6:20 AM Dec 17
+  const next = H.buildHandoff({ now: new Date('2026-12-18T09:50:00Z'), checked: { reports: 3 }, problems: [], fixed: [], waiting: [], drafts: [] });
+  assert.equal(H.carryUnshown(next, prev, Date.parse('2026-12-17T12:50:00Z')).earlier, undefined, 'digest went out after it');
+  const kept = H.carryUnshown(next, { ...prev, earlier: prev }, Date.parse('2026-12-17T10:00:00Z'));
+  assert.equal(kept.earlier.problems.length, 3);
+  assert.equal(kept.earlier.earlier, undefined, 'one level only');
+  assert.ok(H.validHandoff(kept));
+  assert.ok(H.fromDocContent(H.toDocContent(kept)).earlier);
+  const html = H.renderInboxCheckBlock(kept, { esc, now: new Date('2026-12-18T12:50:00Z') });
+  assert.match(html, /From the check on/);
+  assert.match(html, /Nut\/Cracked/);
+  assert.equal(H.carryUnshown(next, { v: 1, at: 'x' }, null), next, 'a broken previous doc is dropped');
+  const late = { ...next, at: '2026-12-20T09:50:00Z' };
+  assert.equal(H.carryUnshown(late, prev, null).earlier, undefined, 'no digest seen and the old run is days old: dropped');
+});
+
+test('validHandoff rejects partial or wrong-version data', () => {
   const d = run();
-  assert.equal(H.isRecent(d, { now: new Date('2026-12-17T13:15:00Z'), hours: 16 }), true);
-  assert.equal(H.isRecent(d, { now: new Date('2026-12-18T06:15:00Z'), hours: 16 }), false);
-  assert.equal(H.isRecent(null, { now: MORNING }), false);
+  assert.ok(H.validHandoff(d));
+  assert.equal(H.validHandoff({ ...d, v: 99 }), null);
+  assert.equal(H.validHandoff({ ...d, problems: 'x' }), null);
+  assert.equal(H.validHandoff({ ...d, problems: [{}] }), null);
+  assert.equal(H.validHandoff({ ...d, earlier: { at: 'nope' } }), null);
+});
+
+test('Linear round trip: create on first run, update after, newest wins on duplicate titles', async () => {
+  const docs = [];
+  const calls = [];
+  const graphql = async (q, vars) => {
+    calls.push(q.trim().split(/[\s(]/)[0] + ':' + (q.match(/document\w+|documents/) || [''])[0]);
+    if (/documents\(/.test(q)) return { documents: { nodes: docs.filter((x) => x.title === vars.title) } };
+    if (/documentCreate/.test(q)) { docs.push({ id: 'd' + docs.length, title: vars.input.title, content: vars.input.content, updatedAt: '2026-12-17T11:00:00Z' }); return { documentCreate: { success: true } }; }
+    if (/documentUpdate/.test(q)) { const x = docs.find((y) => y.id === vars.id); x.content = vars.input.content; x.updatedAt = '2026-12-18T11:00:00Z'; return { documentUpdate: { success: true } }; }
+    throw new Error('unexpected query');
+  };
+  const getTeam = async () => ({ id: 't1' });
+  assert.equal(await H.readHandoff({ graphql }), null);
+  await H.writeHandoff(run(), { graphql, getTeam });
+  assert.equal(docs.length, 1);
+  assert.equal((await H.readHandoff({ graphql })).problems.length, 3);
+  const second = { ...run(), at: '2026-12-18T11:20:00Z' };
+  await H.writeHandoff(second, { graphql, getTeam });
+  assert.equal(docs.length, 1, 'updated, not created again');
+  assert.equal((await H.readHandoff({ graphql })).at, '2026-12-18T11:20:00Z');
+  docs.push({ id: 'old', title: H.DOC_TITLE, content: H.toDocContent(run()), updatedAt: '2026-12-01T00:00:00Z' });
+  assert.equal((await H.readHandoff({ graphql })).at, '2026-12-18T11:20:00Z', 'duplicate title: newest doc, no throw');
+  await assert.rejects(H.writeHandoff(run(), { graphql: async () => ({ documentUpdate: { success: false }, documents: { nodes: [docs[0]] } }), getTeam }), /documentUpdate failed/);
 });
 
 test('isVague: counts without names are vague; named lines are not', () => {
@@ -90,12 +143,21 @@ test('the reviewer never re-reads its own section in the next digest (markers ke
   const digest = `<p>Morning digest</p>\n${section}\n<p>Last night's openings</p>`;
   const enc = (s) => Buffer.from(s).toString('base64url');
   const msg = (html) => ({ internalDate: '0', payload: { mimeType: 'text/html', body: { data: enc(html) } } });
+  const subj = (m, subject) => ({ ...m, payload: { ...m.payload, headers: [{ name: 'Subject', value: subject }] } });
   for (const html of [digest, digest.split(H.START).join('').split(H.END).join('')]) {
-    const text = bodyOf(msg(html));
+    const text = bodyOf(subj(msg(html), 'Morning digest: Thu Dec 17'));
     assert.match(text, /Morning digest/);
     assert.match(text, /Last night's openings/);
     assert.doesNotMatch(text, /Nut\/Cracked|Inbox check ran/);
   }
+  // Another report with a bare "Inbox check" line keeps all of its text.
+  const other = '<p>Inbox check</p><p>Real problem: the scraper failed on 4 shows.</p><p>Inbox check ran fine yesterday</p>';
+  assert.match(bodyOf(subj(msg(other), 'Scraper health')), /scraper failed on 4 shows/);
+  // In the digest, an "Inbox check" line with no footer within 60 lines is never cut.
+  const empty = H.renderInboxCheckBlock(null, { esc, now: MORNING, readFailed: true }).split(H.START).join('').split(H.END).join('');
+  assert.doesNotMatch(bodyOf(subj(msg(`<p>Morning digest</p>${empty}`), 'Morning digest')), /couldn't load|no record yet/);
+  const open = '<p>Inbox check</p><p>Real problem here</p>';
+  assert.match(bodyOf(subj(msg(open), 'Morning digest')), /Real problem here/);
 });
 
 test('every owner email names its own sender; there is no shared "BWSC Growth" default', async () => {

@@ -66,7 +66,9 @@ const bodyOf = (m) => {
   // BRO-9530: the morning digest carries this reviewer's own "Inbox check" section; cut it out so
   // yesterday's findings are never re-read as a new problem in the digest.
   if (n.html && n.html.includes(HANDOFF.START)) return HANDOFF.stripOwnText(R.htmlToLines(HANDOFF.stripOwnSection(n.html)));
-  return HANDOFF.stripOwnText(n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text);
+  const body = n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text;
+  // Markers lost (a forward, a client rewrite): the text cut, for the digest only.
+  return /^(?:(?:Re|Fwd?):\s*)*Morning digest\b/i.test(header(m, 'Subject') || '') ? HANDOFF.stripOwnText(body) : body;
 };
 
 const header = (m, name) => {
@@ -279,7 +281,7 @@ const age = (ms) => { const h = Math.round((Date.now() - ms) / 3600e3); return h
  * the private Linear document the morning digest reads, not to a separate email. Only when that
  * write fails does a standalone note go out, so a day's findings are never lost.
  */
-async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, capped, inboxChecked }) {
+async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, capped, inboxChecked, digestSentAt = null }) {
   const fixed = prior.filter(R.isIssueCard)
     .filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3)
     .map((i) => String(i.title || '').replace(/^From the inbox:\s*/, '').replace(/\bBRO-\d+\b/g, '').trim());
@@ -287,7 +289,10 @@ async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, c
   const draftRows = drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') }));
   try {
     const { graphql, getTeam } = require('./lib/linear-client');
-    await HANDOFF.writeHandoff(HANDOFF.buildHandoff({ problems, fixed, waiting: waitingRows, drafts: draftRows, checked, unjudged, capped, inboxChecked }), { graphql, getTeam });
+    let next = HANDOFF.buildHandoff({ problems, fixed, waiting: waitingRows, drafts: draftRows, checked, unjudged, capped, inboxChecked });
+    const prev = await HANDOFF.readHandoff({ graphql }).catch(() => null);
+    next = HANDOFF.carryUnshown(next, prev, digestSentAt);
+    await HANDOFF.writeHandoff(next, { graphql, getTeam });
     log('findings saved for the morning digest');
     return 'digest';
   } catch (err) {
@@ -322,12 +327,13 @@ async function main() {
   }
 
   // BRO-9530: the schedule fires several times a morning so the check lands before the digest;
-  // only the first run of the day pays for the model panel.
-  if (args['skip-if-recent'] && !DRY) {
-    const hours = Number(args['skip-if-recent']) || 16;
+  // only the first run of the day (ET) pays for the model panel. If the save to Linear failed and
+  // the note went by email, later crons run again (bounded by the per-run spend cap) and the
+  // email's same-day idempotency key keeps Tom to one note.
+  if (args['skip-if-ran-today'] && !DRY) {
     try {
       const last = await HANDOFF.readHandoff({ graphql: require('./lib/linear-client').graphql });
-      if (HANDOFF.isRecent(last, { hours })) { log(`already ran in the last ${hours}h; nothing to do`); return; }
+      if (HANDOFF.ranToday(last)) { log('already ran today; nothing to do'); return; }
     } catch { log('could not read the last run time; running anyway'); }
   }
   const tok = await accessToken(process.env, fetch);
@@ -382,7 +388,9 @@ async function main() {
 
   const filed = await fileCards(problems, prior || [], { workKnown: work !== null && prior !== null });
   log(`filed ${filed.length} fix cards: ${filed.map((p) => p.filed).join(', ') || 'none'}`);
-  const sent = await sendNote({ prior: prior || [], problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
+  // When the newest morning digest went out: a previous run after it was never shown (carryUnshown).
+  const digestSentAt = automated.filter((e) => /^Morning digest\b/i.test(e.subject)).reduce((m, e) => Math.max(m, e.at), 0) || null;
+  const sent = await sendNote({ digestSentAt, prior: prior || [], problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
   log(sent === 'digest' ? 'findings will show in the next morning digest' : sent ? 'owner note emailed (digest handoff failed)' : 'no owner note sent');
 }
 

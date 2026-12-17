@@ -2006,14 +2006,13 @@ async function main() {
   const boardTable = await fetchBoardTable({ now });
   // BRO-9530: the inbox check's latest findings (inbox-review.js writes them to a private Linear
   // document). Fail-soft: a failed read is one plain line in the email, never a missing digest.
-  if (process.env.DIGEST_INBOX_CHECK_DISABLED !== '1') {
-    try {
-      sections.inboxCheck = await withTimeout(require('./lib/inbox-check-handoff.js').readHandoff({ graphql: require('./lib/linear-client.js').graphql }), 60_000, { message: 'timed out after 60000ms' });
-    } catch (err) {
-      sections.inboxCheck = null;
-      sections.inboxCheckReadFailed = true;
-      console.error(`[digest] WARN inbox check read failed: ${String(err.message).slice(0, 120)}`);
-    }
+  // No kill switch on purpose: inbox-review.js no longer emails, so hiding this would hide the findings.
+  try {
+    sections.inboxCheck = await withTimeout(require('./lib/inbox-check-handoff.js').readHandoff({ graphql: require('./lib/linear-client.js').graphql }), 60_000, { message: 'timed out after 60000ms' });
+  } catch (err) {
+    sections.inboxCheck = null;
+    sections.inboxCheckReadFailed = true;
+    console.error(`[digest] WARN inbox check read failed: ${String(err.message).slice(0, 120)}`);
   }
   // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
   let boardHealth = null;
