@@ -292,7 +292,7 @@ function boxOfficeSection(y, w, lw) {
   }
   const k = ins.kinds || {};
   if (k.musicals && k.plays && k.musicals.then && k.plays.then && Math.sign(k.musicals.now - k.musicals.then) * Math.sign(k.plays.now - k.plays.then) === -1) {
-    const one = (x, n) => { const d = rnd(x.now) - rnd(x.then); return `${n} grossed ${mUsd(Math.abs(d))} ${d < 0 ? 'less' : 'more'}, with ${x.showsNow} running${x.showsNow === x.showsThen ? ', the same as last season' : `, ${x.showsNow < x.showsThen ? 'down' : 'up'} from ${x.showsThen}`}.`; };
+    const one = (x, n) => { const d = rnd(x.now) - rnd(x.then); const wn = Math.round(x.weeklyNow); const wt = Math.round(x.weeklyThen); return `${n} grossed ${mUsd(Math.abs(d))} ${d < 0 ? 'less' : 'more'} (${wn} running${n === 'Musicals' ? ' in an average week' : ''}${wn === wt ? ', the same as last season' : `, ${wn < wt ? 'down' : 'up'} from ${wt}`}).`; };
     const musUp = k.musicals.now > k.musicals.then;
     const otherD = total - (rnd(k.musicals.now) - rnd(k.musicals.then)) - (rnd(k.plays.now) - rnd(k.plays.then));
     const otherTxt = Math.abs(otherD) >= rnd(1e6) && otherD ? ` Concerts and specials grossed ${mUsd(Math.abs(otherD))} ${otherD > 0 ? 'more' : 'less'}.` : '';

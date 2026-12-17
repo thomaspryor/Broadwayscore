@@ -432,8 +432,11 @@ function grossInsights(weeks, keys, cur, a, b, showOf) {
       const t = (showOf(sl) || {}).type;
       const k = t === 'musical' ? 'musicals' : t === 'play' ? 'plays' : null;
       if (!k) continue;
-      const x = kinds[k] || (kinds[k] = { now: 0, then: 0, showsNow: 0, showsThen: 0 });
+      const x = kinds[k] || (kinds[k] = { now: 0, then: 0, showsNow: 0, showsThen: 0, weeklyNow: 0, weeklyThen: 0 });
       x[side] += o.bySlug[sl]; x[side === 'now' ? 'showsNow' : 'showsThen']++;
+      // Owner (Dec 17): "30 musicals are running right now?": the count a reader means is how many run in
+      // a typical week, so keep the weekly average beside the count of every show that played.
+      x[side === 'now' ? 'weeklyNow' : 'weeklyThen'] += (o.weeksBySlug[sl] || 0) / n;
     }
   }
   return {

@@ -619,7 +619,7 @@ test('analyst findings: past seasons for the same weeks, musicals against plays,
   assert.equal(i.swing.title, 'M');
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: { start: '2026-05-26', end: '2026-06-01', label: 'June' }, grossesWeeks: weeks }));
   // Owner (Dec 17): "Jesus this is still so unclear": plain sentences, one fact each.
-  assert.match(html, /<b>Less from musicals, more from plays\.<\/b> <span[^>]*>Musicals grossed \S+ less, with 1 running, the same as last season\. Plays grossed \S+ more/);
+  assert.match(html, /<b>Less from musicals, more from plays\.<\/b> <span[^>]*>Musicals grossed \S+ less \(1 running in an average week, the same as last season\)\. Plays grossed \S+ more/);
   assert.match(html, /<b>Same crowds, cheaper tickets\.<\/b> <span[^>]*>The same number of tickets sold\. The average ticket fell from/, 'tickets flat (15 both seasons), average ticket down');
   // Owner (Dec 17): "I don't understand this sentence": one fact per sentence.
   // The season's standing is one plain line under the heading, never a bullet.
