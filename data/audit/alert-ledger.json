@@ -61814,13 +61814,13 @@
       "title": "Test red on main: Palladium Cinderella row does not record the English National Ballet art as its source [testCodeFailure]",
       "firstSeen": "2026-12-17T10:01:57.692Z",
       "incidentOpenedAt": "2026-12-17T10:01:57.692Z",
-      "lastSeen": "2026-12-17T18:28:22.169Z",
+      "lastSeen": "2026-12-17T18:41:37.529Z",
       "lastNotifiedAt": "2026-12-17T10:01:57.692Z",
       "lastSurfacedAt": "2026-12-17T10:01:57.692Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "land-preexisting:scripts/lib/cinderella-palladium-art.test.mjs::Palladium Cinderella poster and thumbnail files are n#e6e94257b3": {
       "status": "open",
@@ -61828,13 +61828,13 @@
       "title": "Test red on main: Palladium Cinderella poster and thumbnail files are not the English National Ballet art [testCodeFailure]",
       "firstSeen": "2026-12-17T10:01:57.731Z",
       "incidentOpenedAt": "2026-12-17T10:01:57.731Z",
-      "lastSeen": "2026-12-17T18:28:22.204Z",
+      "lastSeen": "2026-12-17T18:41:37.556Z",
       "lastNotifiedAt": "2026-12-17T10:01:57.731Z",
       "lastSurfacedAt": "2026-12-17T10:01:57.731Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "land:land/job/linear-BRO-9501-mxrey2nx": {
       "status": "resolved",
@@ -61960,13 +61960,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-17T16:04:23.005Z",
       "incidentOpenedAt": "2026-12-17T16:04:23.005Z",
-      "lastSeen": "2026-12-17T18:28:22.130Z",
+      "lastSeen": "2026-12-17T18:41:37.497Z",
       "lastNotifiedAt": "2026-12-17T16:04:23.005Z",
       "lastSurfacedAt": "2026-12-17T16:04:23.005Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "land:land/bro-9519-ft-rss": {
       "status": "resolved",
@@ -62011,7 +62011,7 @@
       "linearIdentifier": "BRO-9526"
     },
     "land:land/bro-9525-mailplus-reader": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9525-mailplus-reader",
       "firstSeen": "2026-12-17T17:32:20.222Z",
@@ -62022,7 +62022,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-17T18:41:37.379Z"
     },
     "cron-health-failed:Daily Inbox Review": {
       "status": "open",
