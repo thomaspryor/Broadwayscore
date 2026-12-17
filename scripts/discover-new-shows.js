@@ -846,6 +846,29 @@ function fetchTodayTixLondonPage(offset = 0, limit = 100) {
   });
 }
 
+// TodayTix id -> { accepted, category } from the last London API read.
+// LondonTheatre.co.uk is TodayTix's own listing site (its show URLs carry the
+// TodayTix id), so this lets the LT reader drop what TodayTix itself files
+// as a concert, exhibition or day out (BRO-9524).
+const todayTixLondonVerdicts = new Map();
+const LT_NON_THEATRE_TT_CATEGORIES = new Set([...NON_THEATRE_TODAYTIX_CATEGORIES, 'Events', 'Immersive Experiences']);
+
+/**
+ * Pure: drop LT rows that TodayTix rejected AND files under a non-theatre
+ * category (Disney On Ice, Lightroom exhibitions, theme parks, concerts).
+ * A row TodayTix doesn't list, or rejected only for its own subcategory
+ * rules, is kept.
+ */
+function dropTodayTixNonTheatreLtRows(ltShows, verdicts) {
+  return (ltShows || []).filter(s => {
+    const v = s && s.ltTodayTixId != null ? verdicts.get(String(s.ltTodayTixId)) : null;
+    if (!v || v.accepted) return true;
+    if (!LT_NON_THEATRE_TT_CATEGORIES.has(v.category)) return true;
+    if (verbose) console.log(`  [FILTERED] "${s.title}" — LT row is TodayTix ${s.ltTodayTixId}, a "${v.category}" listing TodayTix discovery rejects`);
+    return false;
+  });
+}
+
 async function fetchShowsFromTodayTixLondon() {
   console.log('Fetching West End shows from TodayTix London API...');
   const allShows = [];
@@ -897,6 +920,11 @@ async function fetchShowsFromTodayTixLondon() {
     // override (docs/show-inclusion-policy.md).
     return !isNonTheaterContent(s, { market: 'london' }) && !isOneNightShow(s);
   });
+  const accepted = new Set(westEndShows.map(s => s.id));
+  todayTixLondonVerdicts.clear();
+  for (const s of allShows) {
+    if (s && s.id != null) todayTixLondonVerdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null });
+  }
 
   const seen = new Set();
   const showsList = [];
@@ -1152,7 +1180,29 @@ async function fetchShowsFromOfficialLondonTheatre() {
   // the old inline skip.
   const { html, via } = await fetchLondonListingHtml(OLT_URL, { label: 'OLT', minBytes: 3000 });
   if (verbose) console.log(`  OLT: ${html.length} bytes via ${via}`);
+  const { shows, ldBlockCount } = oltShowsFromHtml(html);
 
+  if (shows.length < 5 && shows.length > 0) {
+    console.log(`  ⚠️  OLT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
+    return [];
+  }
+
+  console.log(`  OLT: ${ldBlockCount} JSON-LD blocks, ${shows.length} TheaterEvent shows parsed`);
+  return shows;
+}
+
+/**
+ * Pure: OLT listing HTML -> discovery rows. Every row is kept.
+ *
+ * BRO-9524: this used to cut the list at 100 rows ("expected ~75"). OLT
+ * lists its shows A to Z, and by autumn 2026 it carried ~150, so every
+ * title from about "R" on was dropped on every run: Sophie's Surprise
+ * Christmas Party (Underbelly Boulevard, listed on OLT before it opened
+ * Nov 18) only reached the site 12 days after opening, from its reviews.
+ * A long list is not a parsing fault; each row still passes the same
+ * title/venue gates and the dedup below. tests/unit/london-listing-no-truncation.test.mjs.
+ */
+function oltShowsFromHtml(html) {
   // Parse JSON-LD TheaterEvent blocks (each is a standalone <script type="application/ld+json">).
   // The reader lives in scripts/lib/olt-enrichment.js (audit S7-T10) so the
   // West End date/age backfill (scripts/enrich-west-end-dates.js) parses the
@@ -1208,41 +1258,79 @@ async function fetchShowsFromOfficialLondonTheatre() {
     });
   }
 
-  // Guards
-  if (shows.length > 100) {
-    console.log(`  ⚠️  OLT returned ${shows.length} shows (expected ~75). Possible data issue — capping at 100.`);
-    shows.length = 100;
+  if (shows.length > LONDON_LISTING_SANITY_ROWS) {
+    console.log(`  ⚠️  OLT returned ${shows.length} shows, far more than usual. All kept; check the parser if this persists.`);
   }
-  if (shows.length < 5 && shows.length > 0) {
-    console.log(`  ⚠️  OLT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
-    return [];
-  }
-
-  console.log(`  OLT: ${ldBlockCount} JSON-LD blocks, ${shows.length} TheaterEvent shows parsed`);
-  return shows;
+  return { shows, ldBlockCount };
 }
+
+// Every London listing row this run read, for the near-opening coverage
+// check that runs after discovery in the same job
+// (scripts/check-off-broadway-source-coverage.js, BRO-9524). Not committed.
+// Set by fetchShowsFromLondonTheatre when pagination stopped early.
+let londonTheatreListingPartial = false;
+const LONDON_LISTING_ROWS_PATH = path.join(__dirname, '..', 'data', 'audit', 'london-listing-rows.json');
+function writeLondonListingRows(rows) {
+  try {
+    const slim = rows.map(r => ({ title: r.title, venue: r.venue || null, previewsStartDate: r.previewsStartDate || null, closingDate: r.closingDate || null, source: r._discoverySource || null }));
+    // Per-source row counts: the guard treats a run where a source read 0
+    // rows as partial and keeps its first-seen ledger instead of pruning it.
+    const sources = {};
+    for (const r of slim) sources[r.source || 'unknown'] = (sources[r.source || 'unknown'] || 0) + 1;
+    fs.mkdirSync(path.dirname(LONDON_LISTING_ROWS_PATH), { recursive: true });
+    fs.writeFileSync(LONDON_LISTING_ROWS_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), count: slim.length, sources, partialSources: londonTheatreListingPartial ? ['londontheatre'] : [], rows: slim }, null, 1) + '\n');
+  } catch (e) {
+    console.log(`  ⚠️  could not write ${LONDON_LISTING_ROWS_PATH} (${e.message}); near-opening check will skip this run`);
+  }
+}
+
+// A listing this long is worth a log line, never a cut (BRO-9524).
+const LONDON_LISTING_SANITY_ROWS = 400;
 
 // ── LondonTheatre.co.uk — OWE discovery source (catches fringe venues TodayTix misses) ──
 
 const LT_OWE_URL = 'https://www.londontheatre.co.uk/whats-on/off-west-end';
 
-async function fetchShowsFromLondonTheatre() {
-  console.log('Fetching Off-West End shows from LondonTheatre.co.uk...');
+const LT_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml',
+  'Accept-Language': 'en-GB,en;q=0.9',
+};
 
+/** Pure: absolute redirect target, keeping the listing `page` the redirect dropped. */
+function ltRedirectTarget(fromUrl, location) {
+  const from = new URL(fromUrl);
+  const to = new URL(location, from);
+  if (to.protocol !== 'https:') throw new Error(`redirect to non-https ${to.protocol}`);
+  const page = from.searchParams.get('page');
+  if (page && !to.searchParams.has('page')) to.searchParams.set('page', page);
+  return to.toString();
+}
+
+async function fetchLondonTheatrePage(url) {
   // Plain HTTPS — site serves static HTML with JSON-LD, no scraping service needed
   const html = await new Promise((resolve, reject) => {
-    const req = https.get(LT_OWE_URL, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml',
-        'Accept-Language': 'en-GB,en;q=0.9',
-      },
+    const req = https.get(url, {
+      headers: LT_HEADERS,
       timeout: 20000,
     }, (res) => {
       // Follow one redirect (301/302/307/308)
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        const redirectReq = https.get(res.headers.location, {
-          headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html' },
+        // LT answers some requests with a RELATIVE redirect that drops the
+        // query (`/whats-on/off-west-end?viewport=desktop`, seen 2026-12-17
+        // on ?page=2). https.get() throws on a relative URL inside this
+        // callback, which crashed the whole discovery run (BRO-9524), so
+        // resolve it against the request URL and carry `page` across.
+        let next;
+        try {
+          next = ltRedirectTarget(url, res.headers.location);
+        } catch (e) {
+          res.resume();
+          reject(new Error(`bad redirect "${res.headers.location}": ${e.message}`));
+          return;
+        }
+        const redirectReq = https.get(next, {
+          headers: LT_HEADERS,
           timeout: 20000,
         }, (res2) => {
           if (res2.statusCode !== 200) { reject(new Error(`HTTP ${res2.statusCode} after redirect`)); res2.resume(); return; }
@@ -1263,15 +1351,87 @@ async function fetchShowsFromLondonTheatre() {
     req.on('timeout', () => { req.destroy(); reject(new Error('Timeout')); });
   });
 
-  if (html.length < 3000) {
-    console.log(`  LT: content suspiciously short (${html.length} bytes), skipping`);
+  return html;
+}
+
+// LT pages its Off-West End listing 54 shows at a time (about 3 pages in
+// Dec 2026); past the last page it serves page 1 again, so a page that adds
+// no new title is the end.
+const LT_MAX_PAGES = 10;
+
+async function fetchShowsFromLondonTheatre() {
+  console.log('Fetching Off-West End shows from LondonTheatre.co.uk...');
+
+  // BRO-9524: this read page 1 only (54 of ~131 shows). Royal Court,
+  // Barbican and most fringe houses sit on pages 2-3, so Monument (Royal
+  // Court) reached the site only from its reviews, after it opened.
+  const shows = [];
+  const seen = new Set();
+  let blocks = 0;
+  let pages = 0;
+  let firstPageRows = 0;
+  let lastPageRows = 0;
+  londonTheatreListingPartial = false;
+  // A page that fails after a FULL page means rows were lost; after a short
+  // page it is just the end of the listing (the site 301s past the last page).
+  const markPartialIfFull = (why) => {
+    if (lastPageRows > 0 && lastPageRows >= firstPageRows) {
+      londonTheatreListingPartial = true;
+      console.log(`  ⚠️  LT: ${why} after a full page; listing may be cut short (near-opening check keeps its ledger)`);
+    }
+  };
+  for (let page = 1; page <= LT_MAX_PAGES; page++) {
+    const url = page === 1 ? LT_OWE_URL : `${LT_OWE_URL}?page=${page}`;
+    let html;
+    try {
+      html = await fetchLondonTheatrePage(url);
+    } catch (e) {
+      if (page === 1) throw e;
+      console.log(`  LT: page ${page} failed (${e.message}); keeping ${shows.length} shows from earlier pages`);
+      markPartialIfFull(`page ${page} failed`);
+      break;
+    }
+    if (html.length < 3000) {
+      console.log(`  LT: page ${page} content suspiciously short (${html.length} bytes), stopping`);
+      markPartialIfFull(`page ${page} short`);
+      break;
+    }
+    const parsed = ltShowsFromHtml(html, seen);
+    pages = page;
+    blocks += parsed.ldBlockCount;
+    if (parsed.shows.length === 0) break;
+    if (page === 1) firstPageRows = parsed.shows.length;
+    lastPageRows = parsed.shows.length;
+    shows.push(...parsed.shows);
+  }
+  if (pages === LT_MAX_PAGES && lastPageRows > 0) markPartialIfFull(`page cap ${LT_MAX_PAGES} reached`);
+
+  if (shows.length < 5 && shows.length > 0) {
+    console.log(`  ⚠️  LT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
     return [];
   }
+  if (shows.length > LONDON_LISTING_SANITY_ROWS) {
+    console.log(`  ⚠️  LT returned ${shows.length} shows, far more than usual. All kept; check the parser if this persists.`);
+  }
 
+  console.log(`  LT: ${pages} page(s), ${blocks} JSON-LD blocks, ${shows.length} OWE shows parsed`);
+  return shows;
+}
+
+/**
+ * Pure: one LT listing page -> rows whose titles are not in `seen` (which
+ * it updates). No row cap (BRO-9524). Fixture-tested in
+ * tests/unit/london-listing-no-truncation.test.mjs.
+ */
+function ltTodayTixIdFromUrl(url) {
+  const m = String(url || '').match(/\/show\/(\d+)-/);
+  return m ? m[1] : null;
+}
+
+function ltShowsFromHtml(html, seen = new Set()) {
   const dom = new JSDOM(html);
   const ldScripts = dom.window.document.querySelectorAll('script[type="application/ld+json"]');
   const shows = [];
-  const seen = new Set();
 
   for (const script of ldScripts) {
     try {
@@ -1322,6 +1482,7 @@ async function fetchShowsFromLondonTheatre() {
           closingDate: endDate,
           category,
           description: (data.description || '').substring(0, 500),
+          ltTodayTixId: ltTodayTixIdFromUrl(data.url),
         });
       }
     } catch (e) {
@@ -1329,17 +1490,7 @@ async function fetchShowsFromLondonTheatre() {
     }
   }
 
-  if (shows.length > 150) {
-    console.log(`  ⚠️  LT returned ${shows.length} shows (expected ~75). Capping at 150.`);
-    shows.length = 150;
-  }
-  if (shows.length < 5 && shows.length > 0) {
-    console.log(`  ⚠️  LT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
-    return [];
-  }
-
-  console.log(`  LT: ${ldScripts.length} JSON-LD blocks, ${shows.length} OWE shows parsed`);
-  return shows;
+  return { shows, ldBlockCount: ldScripts.length };
 }
 
 // ── Venue Page Discovery ──
@@ -2464,7 +2615,11 @@ async function discoverShows() {
     const todayTixWEShows = todayTixResult.status === 'fulfilled' ? todayTixResult.value : [];
     const oltShows = oltResult.status === 'fulfilled' ? oltResult.value : [];
     const tmShows = tmResult.status === 'fulfilled' ? tmResult.value : [];
-    const ltShows = ltResult.status === 'fulfilled' ? ltResult.value : [];
+    // TodayTix's verdicts are only trusted when its read succeeded this run.
+    // ltTodayTixId is a reader-only field; it never reaches a show row.
+    const ltShows = (ltResult.status !== 'fulfilled' ? []
+      : todayTixResult.status === 'fulfilled' ? dropTodayTixNonTheatreLtRows(ltResult.value, todayTixLondonVerdicts)
+      : ltResult.value).map(({ ltTodayTixId, ...row }) => row);
     const venueShows = venueResult.status === 'fulfilled' ? venueResult.value : [];
 
     if (todayTixResult.status === 'rejected') {
@@ -2546,6 +2701,7 @@ async function discoverShows() {
     tagSource(tmShows, 'theatremonkey');
     tagSource(ltShows, 'londontheatre');
     discoveredShows.push(...todayTixWEShows, ...oltShows, ...tmShows, ...ltShows);
+    if (!dryRun) writeLondonListingRows([...todayTixWEShows, ...oltShows, ...tmShows, ...ltShows]);
     console.log('');
   }
 
@@ -3696,4 +3852,10 @@ module.exports = {
   shouldExcludeVenueShow,
   applyVerifiedIbdbCreativeTeam,
   mintCandidateId,
+  oltShowsFromHtml,
+  ltShowsFromHtml,
+  ltRedirectTarget,
+  dropTodayTixNonTheatreLtRows,
+  ltTodayTixIdFromUrl,
+  LT_MAX_PAGES,
 };

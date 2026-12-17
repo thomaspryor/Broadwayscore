@@ -52,6 +52,9 @@ Options:
   --audit-dir=<dir>    Write the gaps/state files here (default data/audit)
   --shows=<path>       Read this shows.json (default data/shows.json)
   --pending-dir=<dir>  Pending-fix plans (default data/pending-fixes)
+  --london-rows=<json> London listing rows for the near-opening check
+                       (default data/audit/london-listing-rows.json, written
+                       by discover-new-shows.js; BRO-9524)
   --help, -h           Show this help
 
 Exit codes: 0 = ran; 1 = TheaterMania feed failed or is blind (gaps file left
@@ -91,6 +94,7 @@ async function main(argv = process.argv.slice(2)) {
 
   await reportVenueReaderCoverage({ fs, showsPath, statePath, auditDir, todayIso, nowIso, dryRun });
   await reportVenueReaderCoverage({ fs, showsPath, statePath, auditDir, todayIso, nowIso, dryRun, market: 'london' });
+  await reportLondonNearOpening({ fs, path, showsPath, statePath, auditDir, pendingDir, todayIso, nowIso, dryRun, rowsPath: argValue(argv, '--london-rows') });
 
   let feed;
   try {
@@ -165,6 +169,78 @@ async function main(argv = process.argv.slice(2)) {
     });
   }
   return 0;
+}
+
+/**
+ * BRO-9524 London near-opening coverage. discover-new-shows.js (the step
+ * before this one) writes every London listing row it read to
+ * data/audit/london-listing-rows.json; a row whose first performance is
+ * within 14 days back / 28 days ahead and that shows.json lacks is a show
+ * whose reviews will arrive late. Discovery adds such a show on its own
+ * next run, so a gap that persists means that automatic path is broken:
+ * the alert names it the first time it is seen (ledger: `londonNearOpening`
+ * in the state file), and check-discovery-source-blind.js turns the run red
+ * once one has stayed listed-but-missing for 36 hours, so the failed-run
+ * path picks it up. Never throws; never writes shows.json.
+ */
+const LONDON_ROWS_MAX_AGE_MS = 6 * 3600 * 1000;
+const LONDON_EXPECTED_SOURCES = ['todaytix-we', 'olt', 'theatremonkey', 'londontheatre'];
+async function reportLondonNearOpening({ fs, path, showsPath, statePath, auditDir, pendingDir, todayIso, nowIso, dryRun, rowsPath }) {
+  try {
+    const { findNearOpeningGaps } = require('./lib/london-near-opening-gaps');
+    const { loadPendingAddShows } = require('./lib/pending-add-shows');
+    const file = rowsPath || path.join(auditDir, 'london-listing-rows.json');
+    const snap = readJsonOr(fs, file, null);
+    if (!snap || !Array.isArray(snap.rows)) {
+      console.log(`London near-opening coverage: no listing rows at ${file} (discovery did not run West End this time); skipped.`);
+      return;
+    }
+    const age = Date.parse(nowIso) - Date.parse(snap.generatedAt || 0);
+    if (!rowsPath && !(age <= LONDON_ROWS_MAX_AGE_MS)) {
+      console.log(`London near-opening coverage: listing rows are stale (${snap.generatedAt}); skipped.`);
+      return;
+    }
+    const shows = JSON.parse(fs.readFileSync(showsPath, 'utf8')).shows;
+    const retired = readJsonOr(fs, path.join(path.dirname(showsPath), 'retired-show-ids.json'), []);
+    const gaps = findNearOpeningGaps({ rows: snap.rows, shows, pendingShows: loadPendingAddShows(pendingDir), retired, todayIso });
+    console.log(`London near-opening coverage: ${snap.rows.length} listing rows; ${gaps.length} show(s) opening soon that shows.json lacks.`);
+    for (const g of gaps) console.log(`  "${g.title}" @ ${g.venue || '?'} — first performance ${g.start} (${g.sources.join(', ') || 'listing'})`);
+    if (dryRun) return;
+    const prev = readJsonOr(fs, statePath, {});
+    const ledger = { ...((prev.londonNearOpening && prev.londonNearOpening.seen) || {}) };
+    const fresh = [];
+    const live = new Set();
+    for (const g of gaps) {
+      const k = `${g.title.toLowerCase()}|${g.start}`;
+      live.add(k);
+      if (!ledger[k]) { ledger[k] = { firstSeen: nowIso, title: g.title, venue: g.venue, start: g.start }; fresh.push(g); }
+      ledger[k] = { ...ledger[k], lastSeen: nowIso };
+    }
+    // A run where a London source read nothing is partial: a gap missing from
+    // it may only be unread, so its first-seen date is kept. Entries go when
+    // a complete run no longer lists them as gaps, or their start has left
+    // the window.
+    const counts = (snap.sources && typeof snap.sources === 'object') ? snap.sources : {};
+    const partial = LONDON_EXPECTED_SOURCES.filter(src => !(counts[src] > 0) || (Array.isArray(snap.partialSources) && snap.partialSources.includes(src)));
+    const windowStart = new Date(Date.parse(`${todayIso}T00:00:00Z`) - 14 * 86400000).toISOString().slice(0, 10);
+    for (const k of Object.keys(ledger)) {
+      if (live.has(k)) continue;
+      if (partial.length === 0 || !(ledger[k].start >= windowStart)) delete ledger[k];
+    }
+    if (partial.length) console.log(`London near-opening coverage: partial run (no rows from ${partial.join(', ')}); first-seen dates kept.`);
+    fs.mkdirSync(auditDir, { recursive: true });
+    fs.writeFileSync(statePath, JSON.stringify({ ...prev, londonNearOpening: { at: nowIso, rows: snap.rows.length, gaps: gaps.length, partial, seen: ledger } }, null, 2) + '\n');
+    if (fresh.length > 0) {
+      const { sendAlert } = require('./lib/discord-notify');
+      await sendAlert({
+        severity: 'warning',
+        title: `West End coverage: ${fresh.length} show(s) opening soon are listed but not on the site`,
+        description: fresh.map(g => `**${g.title}** @ ${g.venue || '?'} — first performance ${g.start}; listed by ${g.sources.join(', ') || 'a London listing'} but shows.json has no row. Discovery read it this run and did not add it: check the dedup/gate reason in the "Discover new shows" step log (BRO-9524).`).join('\n\n').slice(0, 3500),
+      });
+    }
+  } catch (e) {
+    console.warn(`::warning::London near-opening coverage failed (${e.message}); TheaterMania guard continues`);
+  }
 }
 
 // venue-write-guard-ok: reportVenueReaderCoverage writes venue strings to an
