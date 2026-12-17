@@ -1240,6 +1240,7 @@ function judgedPaidRead(got) {
   return !!got && got.ok === true && got.via === 'brightdata';
 }
 async function fetchCandidateText(url, { allowBd = false, minChars = CANDIDATE_MIN_CHARS, onPaid = null, subscriberOutlet = false } = {}, deps = null) {
+  url = require('./wp-attachment-url').wpAttachmentParentUrl(url); // BRO-9521: photo-wrapper page -> the review post
   const S = require('./gap-strategies');
   const d = deps || S.defaultDeps();
   const tried = [];
