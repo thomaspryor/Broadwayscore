@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-17T22:02:46.802Z",
+  "generatedAt": "2026-12-17T22:53:53.114Z",
   "date": "2026-12-17",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 33309,
+  "entryCount": 33399,
   "shows": [
     {
       "showId": "hay-fever-west-end-2026",
@@ -3834,13 +3834,13 @@
     },
     {
       "showId": "cinderella-west-end-2026",
-      "reviewCount": 3,
+      "reviewCount": 4,
       "median_e2e_ms": 71341420,
       "p90_e2e_ms": 71341420,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 9926809,
-        "scored-to-rebuilt": 1272127,
+        "scored-to-rebuilt": 1211637,
         "rebuilt-to-deployed": 316241277
       },
       "reviews_over_15min": 1,
@@ -18618,13 +18618,13 @@
     },
     {
       "showId": "the-wind-in-the-willows-off-west-end-2026",
-      "reviewCount": 2,
+      "reviewCount": 7,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": 1180391,
+        "scored-to-rebuilt": 1124697,
         "rebuilt-to-deployed": 425704
       },
       "reviews_over_15min": 0,
