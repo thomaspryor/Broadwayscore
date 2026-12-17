@@ -953,5 +953,36 @@
       }
     ],
     "queuedAt": "2026-12-17T21:55:22.045Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9069-preexisting-resolve",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9069-preexisting-resolve",
+    "description": "land.yml did not land land/bro-9069-preexisting-resolve: the unit-tests-node gate went red at cb5633cb9d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50172786297",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9069-preexisting-resolve"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "cb5633cb9d02cc99a924023ab17dc70ea4b6bf46"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50172786297"
+      }
+    ],
+    "queuedAt": "2026-12-17T22:33:23.365Z"
   }
 ]
