@@ -25,7 +25,8 @@
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
-const { findOwnerDecisions, askableOwnerDecisions } = require('./lib/owner-decision-notify.js');
+const { findOwnerDecisions, askableOwnerDecisions, openOwnerDecisions } = require('./lib/owner-decision-notify.js');
+const { buildInReviewSection } = require('./lib/in-review-backlog.js');
 const { findAskingSessionUrl, resolveTalkUrl, talkSeedPrompt } = require('./lib/owner-decision-session-link.js');
 const { exitFlushed } = require('./lib/exit-flushed.js');
 const { holdReason } = require('./lib/owner-decision-quiet-period.js');
@@ -42,7 +43,7 @@ const QUERY = `query($teamKey: String!, $after: String) {
     state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } }
   }) {
     pageInfo { hasNextPage endCursor }
-    nodes { identifier title description priority url createdAt updatedAt labels { nodes { id name } }
+    nodes { identifier title description priority url createdAt updatedAt state { name type } labels { nodes { id name } }
             comments(first: ${COMMENTS_PER_ISSUE}) { nodes { id body createdAt } } }
   }
 }`;
@@ -96,10 +97,18 @@ function sinceMs(argv, now = Date.now()) {
   return Number.isFinite(t) ? t : NaN;
 }
 
-function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null } = {}) {
+/**
+ * Every ask the owner's emails can show (BRO-9470, Dec 17): the morning digest also lists decisions held
+ * as unclear and owner-marked "Review queue" cards, so the chat-first sweep (--not-in-chat) must see those
+ * too, or they reach Tom only by email. allSources adds both; each extra row says where it came from.
+ */
+function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null, allSources = false } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const rows = [];
-  for (const d of askableOwnerDecisions(issues, { secret, now })) {
+  const decisions = allSources
+    ? openOwnerDecisions(issues, { secret, now }).filter((d) => !d.notOwnersRefused)
+    : askableOwnerDecisions(issues, { secret, now });
+  for (const d of decisions) {
     const issue = byId.get(d.identifier) || {};
     const hold = holdReason(issue, d, { secret, now });
     const comments = (issue.comments && issue.comments.nodes) || [];
@@ -130,9 +139,38 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       emailedAt: emailedAt(comments),
       // BRO-9470: when this exact question went to the project chat as a decision card (ISO), or null.
       chatPostedAt: (() => { const t = chatFirst.postedAt(comments, chatFirst.revisionOf(d.question || d.title)); return t == null ? null : new Date(t).toISOString(); })(),
+      source: d.unclear ? 'decision-unclear' : 'decision',
     });
   }
+  if (allSources) rows.push(...reviewQueueRows(issues, new Set(rows.map((r) => r.card)), { now }));
   return rows;
+}
+
+/** The digest's owner "Review queue" (same builder, same owner-only filter), minus cards already listed. */
+function reviewQueueRows(issues, seen, { now = Date.now() } = {}) {
+  const withText = (issues || []).filter(Boolean).map((i) => ({
+    ...i, commentText: ((i.comments && i.comments.nodes) || []).map((c) => c.body || '').join('\n'),
+  }));
+  const section = buildInReviewSection(withText, { ownerOnly: true, now: new Date(now), maxRows: Infinity });
+  const byId = new Map(withText.map((i) => [i.identifier, i]));
+  return ((section && section.items) || []).filter((it) => it.identifier && !seen.has(it.identifier)).map((it) => {
+    const issue = byId.get(it.identifier) || {};
+    const comments = (issue.comments && issue.comments.nodes) || [];
+    const question = (it.decision && it.decision.question) || `Review finished work: ${issue.title || it.identifier}`;
+    const t = chatFirst.postedAt(comments, chatFirst.revisionOf(question));
+    return {
+      id: rowId(it.identifier), card: it.identifier, title: issue.title || null, question,
+      why: (it.decision && it.decision.why) || null,
+      options: ((it.decision && it.decision.options) || []).map((o) => ({ key: o.key, name: o.name || '', upside: o.upside || '', downside: o.downside || '' })),
+      recommendation: (it.decision && it.decision.recommendation) || null,
+      defaultLine: (it.decision && it.decision.defaultLine) || null,
+      cardUrl: it.url || issue.url || null, sessionUrl: it.sessionUrl || null,
+      priority: issue.priority, createdAt: issue.createdAt || null, updatedAt: issue.updatedAt || null,
+      emailedAt: emailedAt(comments),
+      chatPostedAt: t == null ? null : new Date(t).toISOString(),
+      source: 'review-queue',
+    };
+  });
 }
 
 /** Cards whose comment page was full: re-read them whole so an older asking-session comment is not missed. */
@@ -185,9 +223,10 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`[call-sheet-rows] could not read Linear: ${err.message}`);
     return 3;
   }
-  let rows = buildRows(issues, { talks });
+  const notInChat = argv.includes('--not-in-chat');
+  let rows = buildRows(issues, { talks, allSources: notInChat || argv.includes('--all-sources') });
   if (since != null) rows = rows.filter((r) => r.emailedAt && Date.parse(r.emailedAt) >= since);
-  if (argv.includes('--not-in-chat')) rows = rows.filter((r) => !r.chatPostedAt);
+  if (notInChat) rows = rows.filter((r) => !r.chatPostedAt);
   // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
   console.error(`[call-sheet-rows] ${rows.length} row(s) from ${issues.length} open card(s)`);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return 0; }
@@ -198,4 +237,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().then((code) => exitFlushed(code), (err) => { console.error(err); exitFlushed(1); });
 
-module.exports = { buildRows, emailedAt, sinceMs, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };
+module.exports = { buildRows, reviewQueueRows, emailedAt, sinceMs, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };

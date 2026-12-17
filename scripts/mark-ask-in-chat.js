@@ -33,11 +33,14 @@ async function main(argv = process.argv.slice(2)) {
   let opts;
   try { opts = parseArgs(argv); } catch (e) { console.error(`[mark-ask-in-chat] ${e.message}\n${USAGE}`); return 2; }
   const linear = require('./lib/linear-client');
-  const data = await linear.graphql(`query($id: String!) { issue(id: $id) { id identifier title description priority url createdAt
+  const data = await linear.graphql(`query($id: String!) { issue(id: $id) { id identifier title description priority url createdAt updatedAt state { name type }
     labels { nodes { id name } } comments(first: 100) { nodes { id body createdAt } } } }`, { id: opts.id });
   const issue = data && data.issue;
   if (!issue) { console.error(`[mark-ask-in-chat] ${opts.id} not found`); return 1; }
-  const d = findOwnerDecisions([issue])[0];
+  // The same row the sweep posted (BRO-9470, Dec 17): includes held-as-unclear asks and owner review-queue
+  // cards, so the mark's revision always matches the question that went to the chat.
+  const row = require('./call-sheet-rows.js').buildRows([issue], { allSources: true })[0];
+  const d = row || findOwnerDecisions([issue])[0];
   if (!d) { console.error(`[mark-ask-in-chat] ${opts.id} has no open owner ask (no decision line or awaiting-owner tag)`); return 1; }
   const rev = chatFirst.revisionOf(d.question || d.title);
   if (chatFirst.postedAt(issue.comments.nodes, rev) != null) { console.log(`[mark-ask-in-chat] ${opts.id}: already marked for this question (${rev})`); return 0; }
