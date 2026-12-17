@@ -158,7 +158,7 @@ async function main() {
   const indexFixture = arg('index-html');
   const articleDir = arg('article-html-dir');
 
-  const shows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+  const shows = JSON.parse(fs.readFileSync(require('./lib/shows-json-path').showsJsonPath(), 'utf8'));
   const showList = Array.isArray(shows) ? shows : (shows.shows || []);
   const deps = { titlesMatch, outsideWindow: (s, d) => isArticleOutsideProductionWindow(s, d) };
   const reviewTextsDir = process.env.REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
