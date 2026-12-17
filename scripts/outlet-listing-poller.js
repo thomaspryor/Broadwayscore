@@ -1552,7 +1552,10 @@ async function main() {
         try {
           switch (sc.strategy) {
             // BRO-9519: an rss config with perShowSerp also runs the per-show SERP beside the feed (financialtimes).
-            case 'rss':          articles = await fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, liveShows, undefined, undefined, () => fetchViaRss(outletId, sc, cutoff, { health: feedHealthFor(outletId, sc) })); break;
+            case 'rss':          articles = await fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, liveShows, undefined, undefined, async () => {
+              // A dead feed rescued by the per-show SERP is still a dead feed: record it for feed health.
+              try { return await fetchViaRss(outletId, sc, cutoff, { health: feedHealthFor(outletId, sc) }); } catch (e) { recordFeedFailure(feedHealth, outletId, e); throw e; }
+            }); break;
             case 'sitemap':      articles = await fetchViaSitemap(outletId, sc, cutoff, { health: feedHealthFor(outletId, sc) }); break;
             case 'listing-html': articles = await fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, liveShows); break;
             default: console.warn(`  Unknown strategy "${sc.strategy}" for ${outletId}`);
