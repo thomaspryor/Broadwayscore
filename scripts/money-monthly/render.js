@@ -316,9 +316,12 @@ function boxOfficeSection(y, w, lw) {
     const all = [...ins.history.map((h) => h.gross), g.now];
     const top = all.filter((v) => v > g.now).length === 0 && !ins.history.some((h) => h.gross === g.now);
     const since = ins.history[ins.history.length - 1].season.slice(0, 4);
-    if (top) context = `No season since records began in ${since} grossed more in these weeks.`;
-    else if (best === ins.history[0] && prev) context = `${LastP} grossed more in these weeks than any season since records began in ${since}. This season is ${Math.abs(pctOf(g.now, best.gross))}% below it, and ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'above' : 'below'} ${prev.season}.`;
-    else context = `The most any season grossed in these weeks, since records began in ${since}, was ${mUsd(rnd(best.gross))} in ${best.season}.`;
+    // Owner (Dec 17): "By these weeks, do you mean?": name the stretch (week count, late May to the latest
+    // week). No "Memorial Day": Tom cut that as caveat text on Dec 16.
+    const stretch = `In the ${y.weeks === 1 ? 'first week of the season' : `${y.weeks} weeks from late May`} to ${y.last ? esc(dayNoYear(y.last)) : 'now'}`;
+    if (top) context = `${stretch}, this season grossed ${mUsd(rnd(g.now))}, more than any season since records began in ${since}.`;
+    else if (best === ins.history[0] && prev) context = `${stretch}, ${lastP} grossed ${mUsd(rnd(best.gross))}, more than any season since records began in ${since}. This season grossed ${mUsd(rnd(g.now))} over the same stretch: ${Math.abs(pctOf(g.now, best.gross))}% less, but ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'more' : 'less'} than ${prev.season}.`;
+    else context = `${stretch}, this season grossed ${mUsd(rnd(g.now))}. The most for that stretch since records began in ${since} was ${mUsd(rnd(best.gross))}, in ${best.season}.`;
   }
   const head = total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`;
   parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${head}</div>${context ? `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">${context}</div>` : ''}${findHtml ? `<table width="100%" cellpadding="0" cellspacing="0">${findHtml}</table>` : ''}${finds.length > 1 ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:4px">These reasons overlap, so they do not add up to ${mUsd(Math.abs(total))}.</div>` : ''}`);
