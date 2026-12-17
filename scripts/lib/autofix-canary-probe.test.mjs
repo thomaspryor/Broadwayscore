@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
 
 // Use a fresh process so every module captures the subprocess spies before
 // loading. Run the real probe and assessments, with external transports offline.
@@ -109,7 +110,10 @@ test('BRO-3823: the real live probe assesses the autofix canary without git fetc
   // load-dependent timeout) silently comes back.
   assert.deepEqual(corpusStandinReads, ['reviews', 'shows'], 'both corpus files must be read through the stand-in');
   // BRO-9501: the review-texts stand-in must intercept, or ~30s/run returns on the Mac.
-  assert.ok(reviewTextsListings > 0, 'review-texts listings must go through the stand-in');
+  // CI and fresh worktrees have no review-texts corpus, so only assert where it exists.
+  if (existsSync(fileURLToPath(new URL('../../data/review-texts', import.meta.url)))) {
+    assert.ok(reviewTextsListings > 0, 'review-texts listings must go through the stand-in');
+  }
   assert.deepEqual(assessmentCalls, { assessCanaryRow: 1, assessThroughputRow: 1 });
   assert.ok(row.status, 'the real canary health row must be evaluated');
   t.diagnostic(JSON.stringify({ row, gitFetchCalls: gitFetchCalls.length, corpusStandinReads, ms }));
