@@ -867,5 +867,33 @@
       }
     ],
     "queuedAt": "2026-12-17T18:02:45.016Z"
+  },
+  {
+    "conditionKey": "opening-night-cv-wrongproduction-unhandled-bill-bailey-vaudevillean-off-west-end-2026",
+    "title": "Unhandled CV.wrongProduction on Bill Bailey: Vaudevillean",
+    "description": "standard/Bruce Dessau (standard--bruce-dessau.json) SHIPPED with CV.wrongProduction=true (undefined confidence) and no clear flag; reasoning: (none) — https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-17T18:33:59.400Z"
+  },
+  {
+    "conditionKey": "opening-night-fulltext-mentions-show:the-kings-ransom-off-west-end-2026",
+    "title": "Content mismatch on The King’s Ransom",
+    "description": "financialtimes/Tim Bano (financialtimes--tim-bano.json) SHIPPED but fullText never mentions 'The King’s Ransom' (3533 chars, textIssues flag set): https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4\nfinancialtimes/Tim Bano (financialtimes--unknown.json) SHIPPED but fullText never mentions 'The King’s Ransom' (3527 chars, textIssues flag set): https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-17T18:33:59.466Z"
   }
 ]
