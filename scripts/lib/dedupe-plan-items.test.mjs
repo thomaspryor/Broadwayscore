@@ -12,12 +12,12 @@ test('adjacent identical steps collapse; inner whitespace and non-adjacent repea
   assert.equal(dedupeSteps(['Rebuild', 'Edit', 'Rebuild']).length, 3);
 });
 
-test('adjacent identical data-edit actions collapse (key order irrelevant); a changed description keeps both', () => {
+test('adjacent identical data-edit actions collapse (key order irrelevant); a re-worded description still collapses', () => {
   const a = { type: 'data-edit', showId: 'x', field: 'closingDate', newValue: '2026-12-20', description: 'Set closing date' };
   const b = { description: 'Set closing date', newValue: '2026-12-20', field: 'closingDate', showId: 'x', type: 'data-edit' };
   const c = { ...a, showId: 'y' };
   assert.deepEqual(dedupeActions([a, b, c]), [a, c]);
-  assert.equal(dedupeActions([a, { ...a, description: 'other wording' }]).length, 2);
+  assert.equal(dedupeActions([a, { ...a, description: 'other wording' }]).length, 1);
 });
 
 test('run-script batches and non-adjacent repeats are never dropped', () => {
@@ -38,6 +38,13 @@ test('real saved plans: no run-script action is ever dropped', () => {
     const q = dedupePlan(JSON.parse(JSON.stringify(p)));
     assert.equal(q.actions.filter((a) => a && a.type === 'run-script').length, runs, f);
   }
+});
+
+test('plans with run-script batches keep their steps too (email must show every run)', () => {
+  const run = { type: 'run-script', script: 'x.js', args: '--apply', description: 'batch' };
+  const plan = dedupePlan({ steps: ['Run x', 'Run x'], actions: [run, { ...run }] });
+  assert.equal(plan.steps.length, 2);
+  assert.equal(plan.actions.length, 2);
 });
 
 test('non-arrays pass through', () => {
