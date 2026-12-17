@@ -268,7 +268,8 @@ test('replay: only exact opening-night-<check>-<show> keys of listed checks are 
   const { replayTarget } = require('../../scripts/check-alert-condition-absent.js');
   assert.deepEqual(replayTarget(REVIVAL_KEY) && replayTarget(REVIVAL_KEY).showId, 'ugly-2026');
   assert.equal(replayTarget('opening-night-fulltext-mentions-show:ugly-2026'), null);
-  assert.equal(replayTarget('opening-night-remediation-exhausted-empty-cast:ugly-2026'), null);
+  assert.equal(replayTarget('opening-night-remediation-exhausted-revival-unverified:ugly-2026'), null, 'only listed exhausted checks');
+  assert.equal(replayTarget('opening-night-remediation-exhausted-empty-cast:ugly-2026').showId, 'ugly-2026');
   assert.equal(replayTarget('opening-night-revival-unverified-'), null);
 });
 
@@ -283,4 +284,24 @@ test('replay: every listed check exists and emits exactly opening-night-<name>-<
     if (keyPrefix) { assert.ok(keys.includes(`${keyPrefix}\${show.id}`), `${name} emits ${keyPrefix}\${show.id}`); continue; }
     for (const k of keys) assert.ok(k.startsWith(`opening-night-${name}-$`), `${name} key "${k}" must be opening-night-${name}-\${show.id}`);
   }
+});
+
+// BRO-9068: a remediation-exhausted row is never resolved when the cast later lands, so five cards read
+// "still firing" for 168h after the casts were published. The row now replays the empty-cast check.
+test('replay: remediation-exhausted-empty-cast answers from the real check', () => {
+  const key = 'opening-night-remediation-exhausted-empty-cast:ugly-2026';
+  const ledger = writeLedger('exhausted-cast-ledger.json', { ...FRESH, [key]: { status: 'open', lastSeen: iso(6) } });
+  const tag = Math.random().toString(36).slice(2);
+  const run = (cast) => {
+    const showsPath = path.join(dir, `shows-c-${tag}.json`);
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [{ ...ugly(), cast }] }));
+    const reviewsPath = path.join(dir, `reviews-c-${tag}.json`);
+    fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews: [OTHER_REVIEW] }));
+    const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath }, encoding: 'utf8' });
+  };
+  assert.equal(run([]).status, 1, 'cast still empty: firing');
+  const ok = run([{ name: 'A Person', role: 'Sherlock' }]);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /re-ran the empty-cast check/);
 });

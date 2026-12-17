@@ -82,7 +82,21 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
     load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
 ];
 
+// Checks whose remediation key is `<check>:<showId>` (opening-night-remediation.js escalates with
+// `opening-night-remediation-exhausted-<check>:<showId>`). Same contract as the list above.
+const EXHAUSTED_REPLAYS = [
+  { name: 'empty-cast', load: () => require('./lib/opening-night-checks/empty-cast.check.js') },
+];
+
 function replayTarget(key) {
+  // BRO-9068: the remediation loop escalates a check that kept failing under
+  // `opening-night-remediation-exhausted-<check>:<showId>` (opening-night-remediation.js).
+  // Nothing resolves that row when the check later goes green (a cast gets published),
+  // so the card read "still firing" for 168h. The condition is the check itself: re-run it.
+  for (const c of EXHAUSTED_REPLAYS) {
+    const prefix = `opening-night-remediation-exhausted-${c.name}:`;
+    if (key.startsWith(prefix) && key.length > prefix.length) return { ...c, showId: key.slice(prefix.length), firing: r => !r.ok };
+  }
   for (const c of REPLAYABLE_OPENING_NIGHT_CHECKS) {
     const prefix = c.keyPrefix || `opening-night-${c.name}-`;
     if (key.startsWith(prefix) && key.length > prefix.length) return { ...c, showId: key.slice(prefix.length) };
@@ -306,4 +320,4 @@ if (require.main === module) {
     process.exit(3);
   }
 }
-module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
+module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
