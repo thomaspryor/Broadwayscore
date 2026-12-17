@@ -40,7 +40,7 @@ const DOING = {
   'gave-up': 'Fixed and came back more than twice, so it needs a different approach; flagged for a closer look.',
 };
 
-const clean = (s, max = 400) => String(s || '').replace(/\bBRO-\d+\b/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const clean = (s, max = 400) => String(s || '').replace(/\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 /**
  * The data the digest renders, from one inbox-review run. problems: inbox-review.js's found
@@ -96,9 +96,9 @@ function fromDocContent(content) {
  */
 function isVague(text) {
   const t = String(text || '');
-  if (!/\b(several|some|many|a few|various|multiple|a number of|\d+)\s+(?:[a-z-]+\s+){0,2}(shows?|items?|cards?|jobs?|reviews?|emails?|check-?ins?|things|tasks?|pages?|openings?)\b/i.test(t)) return false;
+  if (!/\b(several|some|many|a few|various|multiple|a number of|\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens of)\s+(?:[a-z-]+\s+){0,2}(shows?|items?|cards?|jobs?|reviews?|emails?|check-?ins?|things|tasks?|pages?|openings?)\b/i.test(t)) return false;
   if (/["“][^"”]{2,}["”]/.test(t)) return false;
-  const names = (t.replace(/^\W*\w+/, '').match(/\b[A-Z][\w’'/-]+/g) || [])
+  const names = (t.replace(/(^|[.!?]\s+)\W*\w+/g, ' ').match(/\b[A-Z][\w’'/-]+/g) || [])
     .filter((w) => !/^(I|The|A|An|It|This|These|West|End|Off|Broadway|London|New|York|Dec|December|Jan|January)$/.test(w));
   return names.length === 0;
 }
@@ -186,9 +186,13 @@ function renderInner(data, { esc, now, readFailed }) {
     ...data.drafts.map((d) => li(`Reply draft to read and send: <a href="${esc(d.url)}">to ${esc(d.to)}</a>`)),
   ];
   if (needs.length) out.push(P('<b>Needs you</b>'), ul(needs));
-  if (data.problems.length) {
-    out.push(P("<b>Problems your automated reports showed</b> (nothing for you to do)"));
-    out.push(ul(data.problems.map((p) => {
+  // Problems an open card already covers are one count line, not a list (Tom, Dec 16: no repeats
+  // of things already being handled); new ones are named with what is being done.
+  const inHand = data.problems.filter((p) => p.status === 'handled' || p.status === 'open');
+  const shown = data.problems.filter((p) => !inHand.includes(p));
+  if (shown.length) {
+    out.push(P("<b>New problems your automated reports showed</b> (nothing for you to do)"));
+    out.push(ul(shown.map((p) => {
       // Backstop only: the prompts ask for names; when a line still names nothing, show the report's words.
       const said = isVague(p.text) && p.evidence ? ` The report says: "${esc(p.evidence)}"` : '';
       const doing = esc(doingText(p.status, { ranToday, day }));
@@ -198,6 +202,7 @@ function renderInner(data, { esc, now, readFailed }) {
   } else if (!needs.length) {
     out.push(P(esc('Your automated reports showed nothing new that needs fixing.')));
   }
+  if (inHand.length) out.push(P(esc(`${shown.length ? `${inHand.length} more` : `${inHand.length} problems`} they showed ${inHand.length === 1 ? 'is' : 'are'} already being fixed.`), 'color:#555;'));
   if (data.fixed.length) out.push(P('<b>Fixed since the check before</b>'), ul(data.fixed.map((t) => li(esc(t)))));
   const gaps = [];
   if (data.unjudged) gaps.push(`${data.unjudged} report${data.unjudged === 1 ? '' : 's'} couldn't be read and will be tried again next run.`);

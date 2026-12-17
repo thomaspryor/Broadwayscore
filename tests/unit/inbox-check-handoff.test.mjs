@@ -39,7 +39,8 @@ test('digest section: names, what is being done, links to the card', () => {
   assert.match(html, /Nut\/Cracked, LifeView/);
   assert.match(html, /Fix started today\./);
   assert.match(html, /Queued: the fix starts when/);
-  assert.match(html, /Already being fixed/);
+  assert.match(html, /1 more they showed is already being fixed\./);
+  assert.doesNotMatch(html, /Sign-up totals disagree/);
   assert.match(html, /issue\/BRO-9529/);
   assert.match(html, /Fixed since the check before/);
   // The vague line gets the report's own words; the specific one does not.
@@ -71,6 +72,8 @@ test('isRecent: one panel a morning', () => {
 test('isVague: counts without names are vague; named lines are not', () => {
   assert.equal(H.isVague('Several shows that opened nearly a week ago have no reviews at all.'), true);
   assert.equal(H.isVague('11 scheduled check-ins are overdue.'), true);
+  assert.equal(H.isVague('Eleven items that were due for a scheduled review have passed their due date. They need to be picked up.'), true);
+  assert.equal(H.buildHandoff({ problems: [{ plain: 'Shows lag \u2014 That Tap Dance Show has 2 of 9.' }] }).problems[0].text, 'Shows lag, That Tap Dance Show has 2 of 9.');
   assert.equal(H.isVague('Nut/Cracked and LifeView have no reviews after 6 days.'), false);
   assert.equal(H.isVague('Affiliate earnings fell by almost half last week.'), false);
 });
