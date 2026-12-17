@@ -18,6 +18,9 @@
 
 'use strict';
 
+// venue-write-guard-ok: venue strings here go into an in-memory gap report and the
+// coverage state file's ledger, never into shows.json.
+
 const { normalizeTitle, foldDiacritics } = require('./title-match');
 
 const DAY_MS = 86400000;
