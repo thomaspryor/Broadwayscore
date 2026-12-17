@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T10:07:05.628Z",
+  "generatedAt": "2026-12-17T10:36:13.395Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -110,16 +110,12 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -140,7 +136,7 @@
   ],
   "itemsScanned": 1401,
   "matchedGaps": 7,
-  "possibleGaps": 2,
+  "possibleGaps": 3,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -222,6 +218,15 @@
       "url": "https://totaltheater1.wordpress.com/2026/12/14/joanna-castle-miller-offers-three-plays-in-bad-faith/",
       "headline": "Joanna Castle Miller Offers Three Plays in Bad Faith",
       "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "level": "possible",
+      "outletId": "standard",
+      "url": "https://standard.co.uk/culture/theatre/the-king-s-ransom-review-b1309372.html",
+      "headline": "The King’s Ransom: Woefully, face-achingly unfunny Elvis corpse comedy",
+      "publishDate": null
     }
   ]
 }

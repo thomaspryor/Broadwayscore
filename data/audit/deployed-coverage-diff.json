@@ -1,30 +1,69 @@
 {
-  "generatedAt": "2026-12-17T10:06:40.594Z",
+  "generatedAt": "2026-12-17T10:36:01.753Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 388,
-  "defective": 1,
+  "clean": 386,
+  "defective": 3,
   "byType": {
-    "score-drift": 1
+    "score-drift": 3,
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "the-devil-wears-prada-west-end-2024",
-      "title": "The Devil Wears Prada",
-      "openingDate": "2024-12-05",
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 54.71 vs local 54.79 (Δ0.08)"
+        }
+      ],
+      "missingFromProd": [
+        "theatreandtonic"
+      ],
+      "localCount": 14,
+      "deployedCount": 13,
+      "firstDefectAt": "2026-12-17T10:35:56.009Z"
+    },
+    {
+      "showId": "aladdin-2014",
+      "title": "Aladdin",
+      "openingDate": "2014-03-20",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 58.91 vs local 59.11 (Δ0.2)"
+          "detail": "deployed cs 69.89 vs local 69.95 (Δ0.06)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 31,
-      "deployedCount": 31,
-      "firstDefectAt": "2026-12-17T10:06:36.092Z"
+      "localCount": 40,
+      "deployedCount": 40,
+      "firstDefectAt": "2026-12-17T10:35:56.009Z"
+    },
+    {
+      "showId": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "openingDate": null,
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 55.25 vs local 54.02 (Δ1.23)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-17T10:35:56.009Z"
     }
   ],
   "persistentDefective": 0,
