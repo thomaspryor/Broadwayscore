@@ -1,576 +1,5 @@
 [
   {
-    "conditionKey": "guard-audit:bd-web_unlocker2",
-    "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift (still open — BRO-8305)",
-    "description": "Still firing after 10 notifications since it was filed. Tracked at BRO-8305.\n\nbd-circuit-breaker-web_unlocker2 ceiling 2450 (opening-window-reserve) is below 1.5x the 14-day median demand 2311. A guard that trips more than 2 days a week is mis-sized (or its provider needs an owner-accepted exemption in scripts/config/provider-spend-thresholds.json acceptedDailyTrip). Rerouted spend on trip days: $0.00.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-8305",
-    "fields": [],
-    "queuedAt": "2026-12-16T13:41:56.081Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9451-memorial-day-seasons",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9451-memorial-day-seasons",
-    "description": "land.yml did not land land/bro-9451-memorial-day-seasons: the unit-tests-node gate went red at c9bba44c14. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49818232016",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9451-memorial-day-seasons"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "c9bba44c14b2f30855ed3e84f6807f38d0680786"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49818232016"
-      }
-    ],
-    "queuedAt": "2026-12-16T14:29:15.942Z"
-  },
-  {
-    "conditionKey": "watchdog-park:linear:BRO-8913",
-    "title": "Watchdog parked #linear:BRO-8913 — dispatch guard refuses by construction",
-    "description": "Watchdog: card \"Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets\" cannot be redispatched by the watchdog's own argv — its dispatcher refuses: \"[linear-next] BRO-8913 is already in a terminal state (\"Done\") — refusing to re-dispatch. Re-run with --force if this is a deliberate re-open.\". This will NOT clear on retry. Re-arm with node scripts/linear-next.js --id BRO-8913 --force once you've confirmed it's safe (or fix the underlying cause).",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T14:31:58.748Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9470-asks-chat-first",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9470-asks-chat-first",
-    "description": "land.yml did not land land/bro-9470-asks-chat-first: the unit-tests-node gate went red at f9790e6623. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49826012475",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9470-asks-chat-first"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "f9790e66239fb37b5b09df6d434c00e8730658ae"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49826012475"
-      }
-    ],
-    "queuedAt": "2026-12-16T15:18:29.761Z"
-  },
-  {
-    "conditionKey": "land:land/bro-7696-follow-banner-signed-in",
-    "title": "Landing blocked: unit-tests-node red on land/bro-7696-follow-banner-signed-in",
-    "description": "land.yml did not land land/bro-7696-follow-banner-signed-in: the unit-tests-node gate went red at cce87e4a1e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49829566825",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-7696-follow-banner-signed-in"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "cce87e4a1e1cad0d72beaaa69559c20ef0a7d2b4"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49829566825"
-      }
-    ],
-    "queuedAt": "2026-12-16T15:36:36.846Z"
-  },
-  {
-    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
-    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"the-lion-king-1997/jasonraize--frank-scheck.json\",\n\"criticName\": \"Frank Scheck\",\n\"defaultCriticOf\": [\n\"scheckontheater\",\n\"reuters\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_spt112197.html\"\n},\n{\n\"file\": \"the-lion-king-1997/jasonraize--michael-sommers.json\",\n\"criticName\": \"Michael Sommers\",\n\"defaultCriticOf\": [\n\"the-kalamazoo-gazette\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_njsl111497.html\"\n}\n]\n\n2 !== 0\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
-    "fields": [],
-    "queuedAt": "2026-12-16T16:11:54.531Z"
-  },
-  {
-    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
-    "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs) — still happening after 3 days",
-    "description": "Filed BRO-9478: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-sibling-title-misroute.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-sibling-title-misroute.js --check-stale exited 1; prune with: node scripts/audit-sibling-title-misroute.js --prune-stale\n⚠️  sibling-title-misroute: 1 stale baseline entry (no live violation behind them):\n- reroute:little-shop-of-horrors-off-broadway-2019:theatermania--zachary-stewart.json:little-shop-of-horrors-regional-2022\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-sibling-title-misroute.js --prune-stale\n\n1 !== 0\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9478",
-    "fields": [],
-    "queuedAt": "2026-12-16T16:11:59.507Z"
-  },
-  {
-    "conditionKey": "live-data-test:tests/unit/bro-4919-revival-data.test.mjs::BRO-4919 unverified Variety article remains excluded",
-    "title": "Live-data test failing: BRO-4919 unverified Variety article remains excluded (tests/unit/bro-4919-revival-data.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-4919 unverified Variety article remains excluded\" in tests/unit/bro-4919-revival-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/bro-4919-revival-data.test.mjs::BRO-4919 unverified Variety article remains excluded",
-    "fields": [],
-    "queuedAt": "2026-12-16T16:11:59.584Z"
-  },
-  {
-    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages",
-    "title": "Live-data test failing: other productions' reviews and junk rows stay out of older pages (tests/unit/revival-promo-older-broadway.test.mjs) — still happening after 3 days",
-    "description": "Filed BRO-9479: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"other productions' reviews and junk rows stay out of older pages\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nENOENT: no such file or directory, open '<root>/data/review-texts/august-osage-county-national-theatre-west-end-2008/independent--michaelcoveney.json'",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9479",
-    "fields": [],
-    "queuedAt": "2026-12-16T16:12:02.749Z"
-  },
-  {
-    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers",
-    "title": "Live-data test failing: BRO-5839 rehomes exactly five National Theatre reviews through the real writers (tests/unit/revival-promo-older-broadway.test.mjs) — still happening after 3 days",
-    "description": "Filed BRO-9480: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-5839 rehomes exactly five National Theatre reviews through the real writers\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nENOENT: no such file or directory, open '<root>/data/review-texts/august-osage-county-2007/express-uk--markshenton.json'",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9480",
-    "fields": [],
-    "queuedAt": "2026-12-16T16:12:06.158Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9171-money-email-v8",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9171-money-email-v8",
-    "description": "land.yml did not land land/bro-9171-money-email-v8: the unit-tests-node gate went red at bbc36f976f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49837393463",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9171-money-email-v8"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "bbc36f976fa95e46bf5b7b2c9bab5a1cc2262b7b"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49837393463"
-      }
-    ],
-    "queuedAt": "2026-12-16T16:09:22.228Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9475-app-parity-watch",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9475-app-parity-watch",
-    "description": "land.yml did not land land/bro-9475-app-parity-watch: the scripts-lib-tests gate went red at e576f4d8e1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49843702959",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9475-app-parity-watch"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "e576f4d8e13177dd40c0d4a3f65719f5667cc11e"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49843702959"
-      }
-    ],
-    "queuedAt": "2026-12-16T16:24:09.838Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9171-estimate-guard",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9171-estimate-guard",
-    "description": "land.yml did not land land/bro-9171-estimate-guard: the scripts-lib-tests gate went red at b8be7d1487. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49845238655",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9171-estimate-guard"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "b8be7d14870e7db0ba1972304402882a74a177ba"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49845238655"
-      }
-    ],
-    "queuedAt": "2026-12-16T16:30:10.642Z"
-  },
-  {
-    "conditionKey": "test-yml:data-validation-red:run-data-validation",
-    "title": "Data audit failing: Run data validation",
-    "description": "The \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49850967018",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Job",
-        "value": "Data Validation"
-      },
-      {
-        "name": "Step",
-        "value": "Run data validation"
-      },
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49850967018)"
-      }
-    ],
-    "queuedAt": "2026-12-16T16:58:03.411Z"
-  },
-  {
-    "conditionKey": "opening-night-placeholder-synopsis-sherlocks-last-tape-off-west-end-2026",
-    "title": "Placeholder synopsis on Sherlock's Last Tape",
-    "description": "synopsis for sherlocks-last-tape-off-west-end-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T18:02:02.497Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9481-signup-notice-clumps",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9481-signup-notice-clumps",
-    "description": "land.yml did not land land/bro-9481-signup-notice-clumps: the unit-tests-node gate went red at 239ae2aa0c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49875038888",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9481-signup-notice-clumps"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "239ae2aa0c6e2e34e8ee8cd426137e8b25015a6f"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49875038888"
-      }
-    ],
-    "queuedAt": "2026-12-16T18:50:02.231Z"
-  },
-  {
-    "conditionKey": "pending-drain-growth",
-    "title": "_pending grew by 51 files over 4 sweeps",
-    "description": "The _pending backlog rose on every one of the last 4 sweeps (now 6357): intake is outrunning the drain, or a discovery path is writing junk.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T20:21:24.915Z"
-  },
-  {
-    "conditionKey": "opening-night-lane-summary:the-very-gay-christmas-prince-off-broadway-2026:2026-12-16",
-    "title": "Opening-night lane for the-very-gay-christmas-prince-off-broadway-2026: 0 unpublished, 0 failed, 1 errors",
-    "description": "passes 120, admitted 0\nerror: dtli: fetch timed out after 45000ms: https://didtheylikeit.com/",
-    "severity": "warn",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-17T05:54:29.911Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:money-signup-notify.yml",
-    "title": "money-signup-notify.yml is running 7% of the time it should",
-    "description": "In the last 14 days GitHub started 25 runs (scheduled or redispatched) of money-signup-notify.yml. Its cron (7,22,37,52 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "25 / 336 (7%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.252Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:process-feedback.yml",
-    "title": "process-feedback.yml is running 14% of the time it should",
-    "description": "In the last 14 days GitHub started 48 runs (scheduled or redispatched) of process-feedback.yml. Its cron (*/10 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "48 / 336 (14%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.288Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:discover-collection-lists.yml",
-    "title": "discover-collection-lists.yml is running 36% of the time it should",
-    "description": "In the last 14 days GitHub started 5 scheduled runs of discover-collection-lists.yml where its cron (23 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "5 / 14 (36%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.353Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:analyze-traffic-sources.yml",
-    "title": "analyze-traffic-sources.yml is running 50% of the time it should",
-    "description": "In the last 14 days GitHub started 2 scheduled runs of analyze-traffic-sources.yml where its cron (30 9 * * 1, 30 13 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "2 / 4 (50%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.408Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:collect-talkinbroadway-index.yml",
-    "title": "collect-talkinbroadway-index.yml is running 71% of the time it should",
-    "description": "In the last 14 days GitHub started 10 scheduled runs of collect-talkinbroadway-index.yml where its cron (17 15 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "10 / 14 (71%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.567Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:historical-backfill.yml",
-    "title": "historical-backfill.yml is running 71% of the time it should",
-    "description": "In the last 14 days GitHub started 20 scheduled runs of historical-backfill.yml where its cron (37 6 * * *, 17 7 * * *) calls for 28. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "20 / 28 (71%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.595Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:poll-loureviews.yml",
-    "title": "poll-loureviews.yml is running 71% of the time it should",
-    "description": "In the last 14 days GitHub started 10 scheduled runs of poll-loureviews.yml where its cron (0 7 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "10 / 14 (71%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.625Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:promote-we-aggregator.yml",
-    "title": "promote-we-aggregator.yml is running 71% of the time it should",
-    "description": "In the last 14 days GitHub started 10 scheduled runs of promote-we-aggregator.yml where its cron (30 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "10 / 14 (71%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.651Z"
-  },
-  {
-    "conditionKey": "cron-fire-rate:scrape-new-aggregators.yml",
-    "title": "scrape-new-aggregators.yml is running 71% of the time it should",
-    "description": "In the last 14 days GitHub started 10 scheduled runs of scrape-new-aggregators.yml where its cron (0 14 * * 1-6, 0 14 * * 0) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Fired / expected",
-        "value": "10 / 14 (71%)"
-      }
-    ],
-    "queuedAt": "2026-12-16T21:19:12.681Z"
-  },
-  {
-    "conditionKey": "express-retry-still-thin:how-to-write-a-holiday-regional-2026",
-    "title": "Opening Night Express retry still found thin review coverage for how-to-write-a-holiday-regional-2026",
-    "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
-    "severity": "warn",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-16T22:09:41.072Z"
-  },
-  {
     "conditionKey": "land:land/codex-bro-7560",
     "title": "Landing blocked: lint-workflows red on land/codex-bro-7560",
     "description": "land.yml did not land land/codex-bro-7560: the lint-workflows gate went red at 4c9c348452. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49911031954",
@@ -600,113 +29,6 @@
       }
     ],
     "queuedAt": "2026-12-16T22:03:52.712Z"
-  },
-  {
-    "conditionKey": "land:land/bro-2487-breaker-recheck",
-    "title": "Landing blocked: lint-workflows red on land/bro-2487-breaker-recheck",
-    "description": "land.yml did not land land/bro-2487-breaker-recheck: the lint-workflows gate went red at 9117794713. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49918497479",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-2487-breaker-recheck"
-      },
-      {
-        "name": "gate",
-        "value": "lint-workflows"
-      },
-      {
-        "name": "tip",
-        "value": "9117794713acc6061fa2bed0c7d9ac899153d0dd"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49918497479"
-      }
-    ],
-    "queuedAt": "2026-12-16T22:45:41.732Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9414-about-backfill",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9414-about-backfill",
-    "description": "land.yml did not land land/bro-9414-about-backfill: the scripts-lib-tests gate went red at 2d1d8b0535. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49959469092",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9414-about-backfill"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "2d1d8b0535613d4cb829ca888bc27e3c013a2d72"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49959469092"
-      }
-    ],
-    "queuedAt": "2026-12-17T02:34:17.048Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9485-ads-test-roster",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9485-ads-test-roster",
-    "description": "land.yml did not land land/bro-9485-ads-test-roster: the unit-tests-node gate went red at 4501dbf213. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49962298750",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9485-ads-test-roster"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "4501dbf213b691512f4bfbf862a6d3c72a90a509"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49962298750"
-      }
-    ],
-    "queuedAt": "2026-12-17T02:53:53.442Z"
-  },
-  {
-    "conditionKey": "opening-night-remediation-exhausted-empty-cast:sherlocks-last-tape-off-west-end-2026",
-    "title": "Auto-remediation gave up on sherlocks-last-tape-off-west-end-2026",
-    "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"sherlocks-last-tape-off-west-end-2026\",\"force\":\"true\"}",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-17T03:45:10.550Z"
   },
   {
     "conditionKey": "land:land/job/linear-BRO-9490-mxr32eoy",
@@ -740,31 +62,79 @@
     "queuedAt": "2026-12-17T06:21:08.873Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-17.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
+    "conditionKey": "health-check:Quality: outlet stub rate",
+    "title": "BSC Daily: Quality: outlet stub rate — still happening after 3 days",
+    "description": "Filed BRO-9495: this has been happening for 3+ days without clearing.\n\n1 outlet(s) show a broken-extractor signature (worst: new-york-city-theatre — 9/16 recent stubs, 56%)\n\nRun `node scripts/audit-outlet-stub-rate.js` — likely a redesigned article-extractor.js pattern no longer matching. See tests/unit/theatermania-extractor.test.mjs for the fix pattern (regression test + updated extraction pattern).",
+    "severity": "warning",
     "url": null,
     "decision": false,
-    "info": true,
+    "info": false,
     "decisionPrompt": null,
     "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-17T07:03:22.746Z"
+    "tracked": "BRO-9495",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Quality: outlet stub rate"
+      }
+    ],
+    "queuedAt": "2026-12-17T08:30:32.912Z"
   },
   {
-    "conditionKey": "express-retry-still-thin:the-very-gay-christmas-prince-off-broadway-2026",
-    "title": "Opening Night Express retry still found thin review coverage for the-very-gay-christmas-prince-off-broadway-2026",
-    "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
-    "severity": "warn",
+    "conditionKey": "health-check:Data quality: cv-wrongproduction lifetime sweep",
+    "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
+    "description": "1 NEW unhandled CV.wrongProduction review(s) since last run (1 total across 1 show(s), 19h ago)\n\nnode scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
+    "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
     "decisionPrompt": null,
     "model": null,
     "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-17T06:52:42.575Z"
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Data quality: cv-wrongproduction lifetime sweep"
+      }
+    ],
+    "queuedAt": "2026-12-17T08:30:33.434Z"
+  },
+  {
+    "conditionKey": "health-check:Data: BWW reverse-discovery audit stale",
+    "title": "BSC Daily: Data: BWW reverse-discovery audit stale",
+    "description": "reverse-discovery-candidates.json is 24.7h old (audit-reverse-discovery.yml runs every 6h) — a delayed/skipped run risks missing a BWW roundup that rotates out of its ~5-day window before ever being seen.\n\nCheck audit-reverse-discovery.yml run history; dispatch manually if the cron is stuck: gh workflow run audit-reverse-discovery.yml. See docs/bww-reverse-discovery-backfill-visibility.md.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Data: BWW reverse-discovery audit stale"
+      }
+    ],
+    "queuedAt": "2026-12-17T08:30:33.610Z"
+  },
+  {
+    "conditionKey": "health-check:Production page parity",
+    "title": "BSC Daily: Production page parity",
+    "description": "Deployment changed during probe; retry against a stable deployment",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Production page parity"
+      }
+    ],
+    "queuedAt": "2026-12-17T08:30:33.633Z"
   }
 ]

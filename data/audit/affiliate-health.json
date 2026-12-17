@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "shadow": false,
   "checks": [
     {
@@ -48,33 +48,33 @@
       "key": "affiliate:click-flow-collapse",
       "label": "Site ticket-click flow",
       "verdict": "pass",
-      "reason": "900/903 = 100% of peak, above the 20% floor"
+      "reason": "940/940 = 100% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:impact-click-collapse",
       "label": "Impact click ingestion",
       "verdict": "pass",
-      "reason": "1374/2141 = 64% of peak, above the 20% floor"
+      "reason": "1348/2141 = 63% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:handoff-break",
       "label": "Click → Impact handoff",
       "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 141% over 3d"
+      "reason": "Impact/PostHog click ratio 125% over 3d"
     },
     {
       "key": "affiliate:bot-divergence",
       "label": "Bot click divergence",
       "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 1.4x over 3d"
+      "reason": "Impact/PostHog click ratio 1.3x over 3d"
     },
     {
       "key": "affiliate:payout-anomaly",
       "label": "Payout economics",
       "verdict": "pass",
-      "reason": "take-rate 3.03%, 0 zero-payout; 2 promo-code order(s) at $0 by contract, not counted"
+      "reason": "take-rate 3.02%, 0 zero-payout; 2 promo-code order(s) at $0 by contract, not counted"
     }
   ],
   "failingCount": 0,
-  "updatedAt": "2026-12-16T13:29:11.599Z"
+  "updatedAt": "2026-12-17T08:24:46.449Z"
 }

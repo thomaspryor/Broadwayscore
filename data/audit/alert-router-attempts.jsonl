@@ -1,5 +1,3 @@
-{"ts":"2026-11-16T17:43:51.864Z","conditionKey":"corpus-drift:show-score-urls","title":"Corpus drift: one Show Score URL mapped to 2+ showIds (baseline-diff)","ok":true,"error":null}
-{"ts":"2026-11-16T19:35:34.957Z","conditionKey":"uncollected-blackout:the-fantasticks-2026","title":"Live show has ZERO critic reviews on site: The Fantasticks","ok":true,"error":null}
 {"ts":"2026-11-17T10:48:59.782Z","conditionKey":"health-check:Quality: outlet-heartbeat red flags","title":"BSC Daily: Quality: outlet-heartbeat red flags","ok":true,"error":null}
 {"ts":"2026-11-17T10:49:48.270Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-17T10:49:46.777Z","ok":true,"error":null}
 {"ts":"2026-11-17T10:49:50.178Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-11-17T10:49:48.468Z","ok":true,"error":null}
@@ -285,3 +283,4 @@
 {"ts":"2026-12-16T16:11:59.506Z","conditionKey":"live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries","title":"Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)","ok":true,"error":null}
 {"ts":"2026-12-16T16:12:02.748Z","conditionKey":"live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages","title":"Live-data test failing: other productions' reviews and junk rows stay out of older pages (tests/unit/revival-promo-older-broadway.test.mjs)","ok":true,"error":null}
 {"ts":"2026-12-16T16:12:06.157Z","conditionKey":"live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers","title":"Live-data test failing: BRO-5839 rehomes exactly five National Theatre reviews through the real writers (tests/unit/revival-promo-older-broadway.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-17T08:30:32.912Z","conditionKey":"health-check:Quality: outlet stub rate","title":"BSC Daily: Quality: outlet stub rate","ok":true,"error":null}
