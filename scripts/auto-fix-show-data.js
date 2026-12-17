@@ -995,7 +995,8 @@ async function main() {
 
     // 1. Fix synopsis
     const synopsisFix = await fixSynopsis(show, todayTixIds, { venuePages: !backfillHistorical });
-    if (backfillHistorical && !showIds && !synopsisFix) { show.synopsisBackfillAttemptAt = new Date().toISOString(); changesMade = true; }
+    if (backfillHistorical && !showIds && synopsisFix) delete show.synopsisBackfillAttemptAt;
+    else if (backfillHistorical && !showIds && ANTHROPIC_API_KEY) { show.synopsisBackfillAttemptAt = new Date().toISOString(); changesMade = true; }
     if (synopsisFix) {
       results.fixed.push(synopsisFix);
       console.log(`    ✓ ${synopsisFix}`);
