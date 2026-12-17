@@ -72,6 +72,28 @@ function filedArticleShows(reviewTextsDir) {
   return byId;
 }
 
+/**
+ * "<show>|<outlet>" for every Mail review file that already holds a Mail+ edition url.
+ * One file per outlet and critic: Marmion's It's a Wonderful Life printed both as a single
+ * review and in a festive column, and filing both made the file's url swap on every run.
+ */
+function filedShowOutlets(reviewTextsDir) {
+  const out = new Set();
+  if (!fs.existsSync(reviewTextsDir)) return out;
+  for (const show of fs.readdirSync(reviewTextsDir)) {
+    let files;
+    try { files = fs.readdirSync(path.join(reviewTextsDir, show)); } catch { continue; }
+    for (const f of files) {
+      const m = f.match(/^(daily-mail|mail-on-sunday)--.*\.json$/);
+      if (!m) continue;
+      let raw;
+      try { raw = fs.readFileSync(path.join(reviewTextsDir, show, f), 'utf8'); } catch { continue; }
+      if (/"url"\s*:\s*"https:\/\/(?:newspaper\.dailymail\.com|(?:www\.)?mailplus\.co\.uk)\/edition\//.test(raw)) out.add(`${show}|${m[1]}`);
+    }
+  }
+  return out;
+}
+
 /** A Friday "Theatre" column (several reviews on one page), by its index headline. */
 function isColumnItem(item) {
   return /^theatre$/i.test(String(item.headline || '').trim());
@@ -141,6 +163,7 @@ async function main() {
   const deps = { titlesMatch, outsideWindow: (s, d) => isArticleOutsideProductionWindow(s, d) };
   const reviewTextsDir = process.env.REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
   const filed = filedArticleShows(reviewTextsDir);
+  const filedOutlets = filedShowOutlets(reviewTextsDir);
 
   const indexHtml = indexFixture ? fs.readFileSync(indexFixture, 'utf8') : await fetchHtml(mp.THEATRE_INDEX_URL, { directOnly: true });
   const items = mp.parseEditionIndex(indexHtml);
@@ -202,8 +225,10 @@ async function main() {
         continue;
       }
       if ((filed.get(item.id) || new Set()).has(hit.show.id)) continue; // already on file
+      // This outlet's Mail+ review of the show is already filed (from another printing).
+      if (filedOutlets.has(`${hit.show.id}|${outlet}`)) continue;
       const list = (plan[hit.show.id] = plan[hit.show.id] || []);
-      if (list.some((e) => e.url === item.url)) continue;
+      if (list.some((e) => e.url === item.url || e.outlet === outlet)) continue;
       report.matched++;
       list.push({ url: item.url, outlet, critic: article.author || null });
       console.log(`  ${item.id}: ${sec.title}${sec.venue ? ` (${sec.venue})` : ''} -> ${hit.show.id} [${hit.how}, ${outlet}${sec.stars != null ? `, ${sec.stars}*` : ''}]`);
@@ -237,7 +262,7 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-module.exports = { articleSections, outletForArticle, filedArticleShows, isColumnItem };
+module.exports = { articleSections, outletForArticle, filedArticleShows, filedShowOutlets, isColumnItem };
 
 if (require.main === module) {
   // --help prints the header comment and exits before any fetch.

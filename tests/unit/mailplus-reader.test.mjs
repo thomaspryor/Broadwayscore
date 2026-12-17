@@ -213,3 +213,31 @@ test('a Mail+ headline slug is no evidence of a different show (a Theatre Record
   // Other hosts keep the slug guard.
   assert.equal(slugLooksLikeDifferentShow('https://www.dailymail.co.uk/tvshowbiz/article-1/hamlet-review-mighty.html', { showTitle: 'Lear' }), true);
 });
+
+test('one Mail+ review per show and outlet: a second printing never swaps the filed url', async () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const { spawnSync } = require('child_process');
+  const { filedShowOutlets } = require('../../scripts/discover-mailplus-reviews.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mailplus-'));
+  const rt = path.join(tmp, 'rt'); const art = path.join(tmp, 'art');
+  fs.mkdirSync(path.join(rt, 'nine-night-off-west-end-2026'), { recursive: true }); fs.mkdirSync(art);
+  // Theatre Record copy (no url) does not count as filed; a Mail+ url does.
+  fs.writeFileSync(path.join(rt, 'nine-night-off-west-end-2026', 'daily-mail--patrick-marmion.json'), JSON.stringify({ url: null, source: 'theatre-record' }));
+  assert.equal(filedShowOutlets(rt).size, 0);
+  fs.writeFileSync(path.join(rt, 'nine-night-off-west-end-2026', 'daily-mail--patrick-marmion.json'), JSON.stringify({ url: 'https://newspaper.dailymail.com/edition/showbiz/theatre/900009/earlier-printing' }));
+  assert.ok(filedShowOutlets(rt).has('nine-night-off-west-end-2026|daily-mail'));
+
+  const col = (t, s) => `<div class="gc-row"><div class="gc-col-12"><h3>${t} ${s}</h3><p>${filler}</p><p>${filler}</p></div></div>`;
+  const today = new Date().toISOString().slice(0, 10);
+  const idx = `<main><article><time datetime="${today}"></time><div class="article-preview-small" data-article-id="900001" data-headline="Theatre" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/900001/theatre"><h3>Theatre</h3></a></div></article></main>`;
+  fs.writeFileSync(path.join(tmp, 'index.html'), idx);
+  fs.writeFileSync(path.join(art, '900001.html'), `<html><div class="kiosk-authenticator" data-user-is-authorised="true" data-is-logged-in="true"></div>
+<div class="article-body"><div>${col('NINE NIGHT', '★★★★☆')}${col('UNLISTED PLAY', '★★☆☆☆')}</div>
+<div class="tracking-helper" data-id="900001" data-headline="Theatre" data-author="Patrick Marmion" data-byline="by Patrick Marmion" data-publication="${today}" data-pubdate="${today}"></div></div></html>`);
+  const planOut = path.join(tmp, 'plan.json');
+  const r = spawnSync(process.execPath, ['scripts/discover-mailplus-reviews.js', '--dry-run', `--index-html=${path.join(tmp, 'index.html')}`, `--article-html-dir=${art}`, `--plan-out=${planOut}`, '--lookback-days=3'],
+    { env: { ...process.env, REVIEW_TEXTS_DIR: rt }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const plan = JSON.parse(fs.readFileSync(planOut, 'utf8'));
+  assert.equal(plan['nine-night-off-west-end-2026'], undefined, 'already filed from another printing: not planned again');
+});
