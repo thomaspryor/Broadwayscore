@@ -32,7 +32,7 @@
 const { classifyIncompleteReason } = require('./incomplete-reason');
 const { effectiveFailureReason, isNonEvidenceFailure } = require('./failed-fetch-policy');
 const { hasExcerpt } = require('./excerpt-fields');
-const { stripKnownTrailers, TRAILER_ONLY_SIGNALS } = require('./trailer-signatures');
+const { stripKnownTrailers, TRAILER_ONLY_SIGNALS, PAYWALL_PROMPT_TAIL_RE } = require('./trailer-signatures');
 
 const GAP_CLASSES = Object.freeze([
   'EXCLUDED',
@@ -120,24 +120,54 @@ const SHORT_COMPLETE_END_MARKERS = Object.freeze([
 // The text must also END cleanly: a sentence end, or the listing's own last token (url, phone, date, number).
 const CLEAN_LISTING_END = /(?:[a-z0-9-]+\.(?:com|org|net|co\.uk|org\.uk|uk)\/?\S*|\d[\d\s-]{5,}\d|\d{1,4}|\))\s*[.)]?$/i;
 
+// BRO-9489: a WordPress taxonomy line after the review ("Filed Under: Theatre Reviews Tagged With:", "Tags: Angela
+// Allyn Porchlight ..."): never review prose, so the clean-end test reads the text before it. Short and sentence-free.
+const TAXONOMY_TAIL = /\s(?:Filed Under|Posted In|Categories|Tagged(?: With)?|Tags)\s*:[^.!?]{0,250}$/i;
+
+/** Signals the stored tier reason names ("Truncation detected: a, b"), beside the truncationSignals array. */
+function reasonSignals(review) {
+  const m = /^Truncation detected:\s*(.+)$/i.exec(review.contentTierReason || '');
+  return m ? m[1].split(/\s*,\s*/).filter(Boolean) : [];
+}
+
 /**
- * A "Short text" truncated review whose last lines carry the outlet's end-of-review line and that ends
- * cleanly (not mid-sentence). Pure.
+ * A truncated review (any tier reason) whose last lines carry the outlet's end-of-review line and that ends
+ * cleanly (not mid-sentence). The one end-marker test: shortCompleteMarker and the BRO-9489 branches
+ * (TRUNCATED_OTHER, GARBAGE_PAGE garbage_content, URL_WRONG_PAGE + show named) all call it. Pure.
  * @returns {string|null} the marker name, or null
  */
-function shortCompleteMarker(review) {
-  if (!review || review.contentTier !== 'truncated' || !/^Short text/i.test(review.contentTierReason || '')) return null;
+function endMarkerComplete(review) {
+  if (!review || review.contentTier !== 'truncated') return null;
   // any truncation signal beyond a page trailer (paywall prompt, mid-article cut) means it really is cut (ship-check)
-  const signals = Array.isArray(review.truncationSignals) ? review.truncationSignals : [];
+  const signals = [...(Array.isArray(review.truncationSignals) ? review.truncationSignals : []), ...reasonSignals(review)];
   if (signals.some((x) => !TRAILER_ONLY_SIGNALS.has(x))) return null;
-  const text = String(review.fullText || '').replace(/\s+/g, ' ').trim();
-  if (text.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
+  const raw = String(review.fullText || '').replace(/\s+/g, ' ').trim();
+  if (raw.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
+  // a "Read more" / "continue reading" prompt at the end is a cut preview, whatever the signals say
+  if (PAYWALL_PROMPT_TAIL_RE.test(raw.slice(-600))) return null;
+  const text = raw.replace(TAXONOMY_TAIL, '').trim();
   // the run-info line is itself a known trailer, so the marker is read on the raw tail; the clean end on either
   const stripped = stripKnownTrailers(text, review.outletId).trim();
   if (!endsLikeASentence(text) && !CLEAN_LISTING_END.test(text) && !(stripped !== text && endsLikeASentence(stripped))) return null;
   const tail = text.slice(-SHORT_COMPLETE_TAIL_CHARS);
   for (const [name, re] of SHORT_COMPLETE_END_MARKERS) if (re.test(tail)) return name;
   return null;
+}
+
+/** A "Short text" truncated review that passes endMarkerComplete (BRO-9446 R7). Pure. */
+function shortCompleteMarker(review) {
+  if (!review || !/^Short text/i.test(review.contentTierReason || '')) return null;
+  return endMarkerComplete(review);
+}
+
+/**
+ * BRO-9489: a URL_WRONG_PAGE row is parked as probably complete only when the text also names its own show: a
+ * genuinely wrong page can end with a run listing too (the other show's). Pure; no show title = no.
+ */
+function namesOwnShow(review, show) {
+  const title = show && show.title;
+  if (!title) return false;
+  return !!require('./show-title-variants').textMentionsTitle(String(review.fullText || ''), title);
 }
 
 /** A stored HTTP status that says the url's article is gone. */
@@ -299,9 +329,19 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // (404)", Newsday "The page you requested is not available"): the url is
   // dead, so archive + url finding, not another fetch of the same page.
   if (review.url && require('./soft-404-body').isSoft404Body(review.fullText)) return done('URL_DEAD', 'saved_error_page', reason);
-  if (reason === 'url_content_mismatch') return done('URL_WRONG_PAGE', null, reason);
+  // BRO-9489: the BRO-9446 audit found whole reviews in these three classes (a run listing, star rating or
+  // ticket line ends them): the end-marker test parks them as probably complete, URL_WRONG_PAGE only when the
+  // text also names its own show.
+  if (reason === 'url_content_mismatch') {
+    const marker = endMarkerComplete(review);
+    if (marker && namesOwnShow(review, ctx.show)) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
+    return done('URL_WRONG_PAGE', null, reason);
+  }
   if (ffReason === 'garbage_content') {
-    return reason === 'paywall' ? done('PAYWALL_PAGE', null, reason) : done('GARBAGE_PAGE', 'garbage_content', reason);
+    if (reason === 'paywall') return done('PAYWALL_PAGE', null, reason);
+    const marker = endMarkerComplete(review);
+    if (marker) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
+    return done('GARBAGE_PAGE', 'garbage_content', reason);
   }
   if (reason === 'no_url' || !review.url) return done('NO_URL', noUrlSubclass(review, ctx.outletInfo), reason);
   // Our own spend or code decision, not evidence about the URL.
@@ -324,6 +364,8 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
     // An excerpt/stub tier holds no fetched body (every such file in the corpus
     // has an empty fullText): the URL has a page nobody has read yet.
     if (tier !== 'truncated') return done('NEVER_FETCHED', reason === 'not_attempted' ? 'never_scraped' : 'no_text_after_fetch', reason);
+    const marker = endMarkerComplete(review);
+    if (marker) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
     return done('TRUNCATED_OTHER', tier, reason);
   }
 
@@ -333,6 +375,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
 
 module.exports = {
   shortCompleteMarker,
+  endMarkerComplete,
   classifyTextGap,
   canonicalExclusion,
   canonicalTextGapExclusion,
