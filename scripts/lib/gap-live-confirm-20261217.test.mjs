@@ -1,4 +1,5 @@
 // BRO-9514: live-use confirmation of BRO-9488/9489 against the committed 2026-12-17 nightly row.
+// LIVE-DATA-LANE: reads data/audit/gap-recovery-nightly.jsonl, which bot commits append to
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
