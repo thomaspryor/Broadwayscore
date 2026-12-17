@@ -1,26 +1,37 @@
 {
-  "updatedAt": "2026-12-17T17:51:40.813Z",
-  "processed": 0,
-  "failed": 4,
-  "successRate": "0%",
+  "updatedAt": "2026-12-17T18:04:28.326Z",
+  "processed": 21,
+  "failed": 7,
+  "successRate": "75.0%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 17,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 2,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 3,
-    "archive": 0
+    "archive": 1
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-17T17:43:22.259Z",
       "event": "bb-session",
       "session": "937480b5",
       "url": "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
+    },
+    {
+      "t": "2026-12-17T17:56:34.089Z",
+      "event": "bb-session",
+      "session": "6bcd45e2",
+      "url": "https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4"
+    },
+    {
+      "t": "2026-12-17T17:56:34.873Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
     }
   ]
 }
