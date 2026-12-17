@@ -623,8 +623,8 @@ test('analyst findings: past seasons for the same weeks, musicals against plays,
   assert.match(html, /<b>Same crowds, cheaper tickets\.<\/b> <span[^>]*>The same number of tickets sold\. The average ticket fell from/, 'tickets flat (15 both seasons), average ticket down');
   // Owner (Dec 17): "I don't understand this sentence": one fact per sentence.
   // The season's standing is one plain line under the heading, never a bullet.
-  assert.match(html, /<div[^>]*>Last season grossed more in these weeks than any season since records began in 2022\. This season is 5% below it, and \d+% above 2024-25\.<\/div>/);
-  assert.doesNotMatch(html, /the most for these weeks since at least|<b>Last season was a record/);
+  assert.match(html, /<div[^>]*>In the first week of the season to May 31, last season grossed \$1K, more than any season since records began in 2022\. This season grossed \$1K over the same stretch: 5% less, but \d+% more than 2024-25\.<\/div>/);
+  assert.doesNotMatch(html, /these weeks|<b>Last season was a record/);
 });
 
 test('analyst findings: a missing week drops that season, a tie is never a record, a swing bigger than the change says so', () => {
