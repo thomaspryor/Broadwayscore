@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { clipRect, cleanCut, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
+const { clipRect, cleanCut, pageFileName, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
 
 test('a short card is padded and kept whole', () => {
   const c = clipRect({ x: 16, y: 100, width: 398, height: 300 }, 430);
@@ -59,7 +59,7 @@ test('captureShowImages never throws: a broken browser gives no images', async (
 });
 
 // BRO-4613: a stand-in browser that records styles added/removed and screenshots taken.
-function fakeBrowser({ missing = [], failing = [] } = {}) {
+function fakeBrowser({ missing = [], failing = [], pages = null } = {}) {
   const styles = new Map();
   const shots = [];
   let n = 0;
@@ -68,10 +68,11 @@ function fakeBrowser({ missing = [], failing = [] } = {}) {
     count: async () => (missing.includes(sel) ? 0 : 1),
     waitFor: async () => { if (failing.includes(sel) || missing.includes(sel)) throw new Error(`waitFor timeout ${sel}`); },
     scrollIntoViewIfNeeded: async () => {},
-    evaluate: async () => ({ box: { x: 0, y: 0, width: 430, height: 300 }, blocks: [] }),
+    click: async () => {},
+    evaluate: async (fn) => (fn && fn.name === 'planRowPages' ? pages : fn && fn.name === 'showRowPage' ? undefined : { box: { x: 0, y: 0, width: 430, height: 300 }, blocks: [] }),
   });
   const page = {
-    goto: async () => {}, waitForTimeout: async () => {}, evaluate: async () => {},
+    goto: async () => {}, waitForTimeout: async () => {}, evaluate: async () => {}, waitForSelector: async () => {},
     locator: el,
     addStyleTag: async ({ content }) => { const id = n++; styles.set(id, content); return { evaluate: async () => styles.delete(id) }; },
     screenshot: async ({ path }) => { shots.push({ path, live: [...styles.values()] }); },
@@ -97,7 +98,9 @@ test('SHOTS: scorecard, compact review list, audience card (optional)', () => {
   }
   assert.match(reviews.css, /\[data-testid="review-quote-toggle"\]/, 'the "more" toggle is hidden');
   assert.match(reviews.css, /\[data-testid="review-quote"\]\.text-gray-400/, 'summary fallback text is hidden');
-  assert.match(reviews.css, /#critic-reviews:has\(article \[data-testid="review-quote"\]\.text-gray-300\) article:not\(:has\(\[data-testid="review-quote"\]\.text-gray-300\)\)/, 'rows without a real quote drop out when quoted rows exist');
+  // Owner 2026-12-17: the images must hold every review the "N reviews"
+  // count promises. No css may hide a whole review row.
+  for (const sel of hiddenSelectors) assert.doesNotMatch(sel, /article(:not\([^)]*\)+)?$/, `a whole review row is hidden: ${sel}`);
   assert.equal(SHOTS.find(s => s.name === 'audience.png').optional, true);
   // Placeholders ("Audience data will be added", "Reviews coming after press night") never match.
   assert.match(SHOTS.find(s => s.name === 'audience.png').selector, /audience-scorecard-heading/);
@@ -133,7 +136,10 @@ test('site markup still carries what the screenshot selectors rely on', () => {
   assert.match(list, /aria-expanded=\{isExpanded\}/);
   assert.match(page, /<Link href="\/methodology"[^>]*>\s*How this score works/);
   assert.match(reviewsCss(), /tier-scale/);
-  assert.equal(SHOTS.find(s => s.name === 'reviews.png').trimRows, 'article', 'whole rows only, never a sliced card');
+  assert.equal(SHOTS.find(s => s.name === 'reviews.png').pageRows, 'article', 'whole rows only, split across images, never a sliced card');
+  // "Show N more reviews" is the list's own aria-controls button; it is tapped first.
+  assert.match(list, /aria-expanded=\{isExpanded\}\s*aria-controls=\{listId\}/);
+  assert.match(SHOTS.find(s => s.name === 'reviews.png').expand, /aria-expanded="false"\]\[aria-controls\]/);
 });
 const reviewsCss = () => SHOTS.find(s => s.name === 'reviews.png').css;
 
@@ -237,4 +243,33 @@ test('parseRgb reads computed colours and rejects the rest', () => {
   assert.deepEqual(parseRgb('rgb(15, 15, 20)'), { r: 15, g: 15, b: 20 });
   assert.deepEqual(parseRgb('rgba(1, 2, 3, 0.5)'), { r: 1, g: 2, b: 3 });
   assert.equal(parseRgb(''), null);
+});
+
+// Owner 2026-12-17: "Why is this reddit post email image only showing three
+// reviews when there are six on the site??" Rows that don't fit one 4:5
+// image continue on more images instead of being dropped.
+test('reviews that do not fit one image continue on reviews-2.png, reviews-3.png', async () => {
+  const fb = fakeBrowser({ pages: [[0, 1, 2], [3, 4], [5]] });
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  assert.deepEqual(out.map(o => o.name), ['scorecard.png', 'reviews.png', 'reviews-2.png', 'reviews-3.png', 'audience.png']);
+  assert.deepEqual(out.filter(o => o.name.startsWith('reviews')).map(o => o.label), ['Critic reviews (1 of 3)', 'Critic reviews (2 of 3)', 'Critic reviews (3 of 3)']);
+});
+
+test('a short review list stays one image with its plain label', async () => {
+  const fb = fakeBrowser({ pages: [[0, 1]] });
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  assert.deepEqual(out.map(o => [o.name, o.label]), [['scorecard.png', 'Score card'], ['reviews.png', 'Critic reviews'], ['audience.png', 'Audience grade']]);
+});
+
+test('a huge review list stops at the Reddit gallery limit', async () => {
+  const fb = fakeBrowser({ pages: Array.from({ length: 40 }, (_, i) => [i]) });
+  const logs = [];
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: m => logs.push(m) });
+  assert.equal(out.length, MAX_GALLERY);
+  assert.match(logs.join('\n'), /Reddit gallery limit/);
+});
+
+test('pageFileName numbers the extra pages', () => {
+  assert.equal(pageFileName('reviews.png', 2), 'reviews-2.png');
+  assert.equal(pageFileName('reviews.png', 12), 'reviews-12.png');
 });

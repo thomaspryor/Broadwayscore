@@ -16,8 +16,11 @@
  * narrower than the first 430px ones.
  *
  *   scorecard.png  the top card: title, critic score, breakdown, audience grade
- *   reviews.png    the Critic Scorecard bar plus a compact list of reviews
- *                  (quotes and bylines hidden: score, outlet, date per row)
+ *   reviews.png    the Critic Scorecard bar plus the reviews, each with the
+ *                  critic's own pull quote. Every review is included: when
+ *                  they don't fit one 4:5 image they continue on
+ *                  reviews-2.png, reviews-3.png... (owner 2026-12-17: "only
+ *                  showing three reviews when there are six on the site")
  *   audience.png   the Audience Scorecard: grade plus every audience source
  *                  (skipped when the show has no audience card yet)
  *
@@ -51,6 +54,7 @@ const HIDE_ALWAYS = [
   '[data-testid="your-rating"]',
 ];
 const PAD = 12; // breathing room around the card, CSS px
+const MAX_GALLERY = 20; // Reddit's gallery limit; review pages stop before it
 
 // css: injected for that shot only, removed before the next one.
 // optional: the card is often absent (previews, too few audience reviews), so
@@ -70,20 +74,20 @@ const SHOTS = [
     // quote), and the arrow link in the header row. The "earlier run" tag is a
     // sibling <span> outside that block and stays, so an old review never
     // reads as current. The Sort row is a page control, not content.
-    // Whole rows only: rows that would not fit in 4:5 are hidden so the card
-    // closes with its own bottom edge instead of being sliced (trimRows).
-    trimRows: 'article',
+    // Whole rows only, and every row: the rows are split into pages that
+    // each fit 4:5, one image per page, so a card is never sliced and no
+    // review is left out (pageRows). The list is expanded first, since the
+    // site shows only the first few rows until "Show N more" is tapped.
+    pageRows: 'article',
+    expand: '#critic-reviews button[aria-expanded="false"][aria-controls]:not([data-testid="review-quote-toggle"])',
     css: '#critic-reviews article [data-testid="review-quote"].text-gray-400, #critic-reviews article [data-testid="review-quote-toggle"], #critic-reviews article a[aria-label^="Read full review"], #critic-reviews div:has(> button):not(:has(article)):not(article *), '
       // Page furniture under the rows: "Show N more reviews", the tier key and
       // "How this score works" pushed rows out of the 4:5 frame.
       + '#critic-reviews button[aria-expanded]:not([data-testid="review-quote-toggle"]), #critic-reviews [data-testid="tier-scale"], #critic-reviews > p:has(> a[href="/methodology"]) { display: none !important; }'
-      + ' #critic-reviews [data-testid="review-quote"] { -webkit-mask-image: none !important; mask-image: none !important; }'
-      // A row without a real quote (summary-only, whose <p> also holds the
-      // critic name, or one with no text at all) would show only outlet and
-      // score. When any row has a real quote, every row without one drops
-      // out, so each row shown leads with its critic and their quote. With
-      // no real quotes at all, rows stay as outlet + score (the old look).
-      + ' #critic-reviews:has(article [data-testid="review-quote"].text-gray-300) article:not(:has([data-testid="review-quote"].text-gray-300)) { display: none !important; }',
+      + ' #critic-reviews [data-testid="review-quote"] { -webkit-mask-image: none !important; mask-image: none !important; }',
+      // A row without a real quote (summary-only, or no text) stays, as
+      // outlet + score + date: dropping it made the images show fewer
+      // reviews than the "N reviews" count above them (owner 2026-12-17).
   },
   // The real card only (AudienceBuzzCard). In previews the same slot holds an
   // "Audience data will be added" placeholder, which is not worth posting.
@@ -179,31 +183,31 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
           log(`  screenshot ${shot.name} skipped (not on this page)`);
           continue;
         }
+        // Before the shot's css hides it: open every row ("Show N more").
+        if (shot.expand) await expandAll(page, shot.expand, log);
         if (shot.css) style = await page.addStyleTag({ content: shot.css });
         await el.waitFor({ state: 'visible', timeout: 15_000 });
         await el.scrollIntoViewIfNeeded();
         await page.waitForTimeout(400);
         await page.evaluate(tidyForScreenshot);
         if (shot.name === 'scorecard.png') await page.evaluate(fitPillRow);
-        if (shot.trimRows) await el.evaluate(trimRowsToFit, { rows: shot.trimRows, pad: PAD, maxAspect: MAX_ASPECT, pageWidth: VIEWPORT.width });
-        // Page coordinates, so the clip works however far down the card sits.
-        const { box, blocks } = await el.evaluate(n => {
-          const abs = r => ({ top: r.top + scrollY, bottom: r.bottom + scrollY });
-          const r = n.getBoundingClientRect();
-          // Text-bearing and image elements: a cut through one shows half a line.
-          const leaves = [...n.querySelectorAll('*')].filter(e => {
-            const cr = e.getBoundingClientRect();
-            if (!cr.height || !cr.width) return false;
-            if (/^(IMG|SVG|PICTURE|VIDEO|CANVAS|BUTTON)$/i.test(e.tagName)) return true;
-            return [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
-          });
-          return { box: { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }, blocks: leaves.map(e => abs(e.getBoundingClientRect())) };
-        });
-        const file = path.join(outDir, shot.name);
-        await page.screenshot({ path: file, clip: clipRect(box, VIEWPORT.width, { blocks }), fullPage: true });
-        // Same shape for every image, or the Reddit gallery crops the rest.
-        await padFileToAspect(file, { background: pageBg }).catch(e => log(`  screenshot ${shot.name} kept unpadded (${e.message.split('\n')[0]})`));
-        out.push({ file, name: shot.name, label: shot.label });
+        // One image per page of rows; a shot without pages is one image.
+        let pages = [null];
+        if (shot.pageRows) {
+          const planned = await el.evaluate(planRowPages, { rows: shot.pageRows, pad: PAD, maxAspect: MAX_ASPECT, pageWidth: VIEWPORT.width });
+          if (Array.isArray(planned) && planned.length) pages = planned;
+        }
+        const room = Math.max(1, MAX_GALLERY - (SHOTS.length - 1));
+        if (pages.length > room) {
+          log(`  screenshot ${shot.name}: ${pages.length} pages, keeping the first ${room} (Reddit gallery limit)`);
+          pages = pages.slice(0, room);
+        }
+        for (let p = 0; p < pages.length; p++) {
+          if (pages[p]) await el.evaluate(showRowPage, { keep: pages[p] });
+          const name = p === 0 ? shot.name : pageFileName(shot.name, p + 1);
+          const label = pages.length > 1 ? `${shot.label} (${p + 1} of ${pages.length})` : shot.label;
+          out.push(await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log));
+        }
       } catch (e) {
         log(`  screenshot ${shot.name} skipped (${e.message.split('\n')[0]})`);
       } finally {
@@ -219,21 +223,88 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
   }
 }
 
-// Runs in the page, on the card: hide its last rows until the padded card is
-// no taller than maxAspect, keeping at least one row. The card then ends with
-// its own border, so nothing is cut mid-row.
+// reviews.png, page 2 -> reviews-2.png
+function pageFileName(name, n) {
+  return name.replace(/(\.[a-z]+)$/i, `-${n}$1`);
+}
+
+// Tap "Show N more" and wait for the extra rows (fetched after hydration).
+// Never throws: on a miss the first rows are still captured.
+async function expandAll(page, selector, log) {
+  try {
+    const btn = page.locator(selector).first();
+    if ((await btn.count()) === 0) return false;
+    await btn.click({ timeout: 5_000 });
+    await page.waitForSelector(selector.replace('aria-expanded="false"', 'aria-expanded="true"'), { timeout: 10_000 });
+    return true;
+  } catch (e) {
+    log(`  could not open every review (${e.message.split('\n')[0]}); capturing the rows shown`);
+    return false;
+  }
+}
+
+async function shootOne(page, el, file, name, label, pageBg, log) {
+        // Page coordinates, so the clip works however far down the card sits.
+        const { box, blocks } = await el.evaluate(n => {
+          const abs = r => ({ top: r.top + scrollY, bottom: r.bottom + scrollY });
+          const r = n.getBoundingClientRect();
+          // Text-bearing and image elements: a cut through one shows half a line.
+          const leaves = [...n.querySelectorAll('*')].filter(e => {
+            const cr = e.getBoundingClientRect();
+            if (!cr.height || !cr.width) return false;
+            if (/^(IMG|SVG|PICTURE|VIDEO|CANVAS|BUTTON)$/i.test(e.tagName)) return true;
+            return [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
+          });
+          return { box: { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }, blocks: leaves.map(e => abs(e.getBoundingClientRect())) };
+        });
+  await page.screenshot({ path: file, clip: clipRect(box, VIEWPORT.width, { blocks }), fullPage: true });
+  // Same shape for every image, or the Reddit gallery crops the rest.
+  await padFileToAspect(file, { background: pageBg }).catch(e => log(`  screenshot ${name} kept unpadded (${e.message.split('\n')[0]})`));
+  return { file, name, label };
+}
+
+// Runs in the page, on the card: split its rows into pages, in order, each
+// as many whole rows as fit with the card's header in a padded 4:5 frame
+// (at least one row per page). Returns the row indexes of each page; rows
+// are left shown. Every row lands on some page, so none is dropped.
 /* istanbul ignore next */
-function trimRowsToFit(card, { rows, pad, maxAspect, pageWidth }) {
+function planRowPages(card, { rows, pad, maxAspect, pageWidth }) {
   const list = [...card.querySelectorAll(rows)].filter(r => r.getBoundingClientRect().height > 0);
+  if (!list.length) return [];
   // Same width clipRect will use (padded, clamped to the page).
   const tooTall = () => {
     const r = card.getBoundingClientRect();
     const width = Math.min(pageWidth, Math.ceil(r.right + pad)) - Math.max(0, Math.floor(r.left - pad));
     return Math.ceil(r.height + 2 * pad) > Math.floor(width * maxAspect);
   };
-  let hidden = 0;
-  while (list.length > 1 && tooTall()) { list.pop().style.setProperty('display', 'none', 'important'); hidden++; }
-  return hidden;
+  const hide = r => r.style.setProperty('display', 'none', 'important');
+  list.forEach(hide);
+  const pages = [];
+  let cur = [];
+  list.forEach((r, i) => {
+    r.style.removeProperty('display');
+    if (cur.length && tooTall()) {
+      hide(r);
+      pages.push(cur);
+      for (const j of cur) hide(list[j]);
+      r.style.removeProperty('display');
+      cur = [];
+    }
+    cur.push(i);
+  });
+  if (cur.length) pages.push(cur);
+  list.forEach((r, i) => { r.style.removeProperty('display'); r.dataset.pageRow = String(i); });
+  return pages;
+}
+
+// Runs in the page: show only the rows of one page (indexes from planRowPages).
+/* istanbul ignore next */
+function showRowPage(card, { keep }) {
+  const want = new Set(keep);
+  for (const r of card.querySelectorAll('[data-page-row]')) {
+    if (want.has(Number(r.dataset.pageRow))) r.style.removeProperty('display');
+    else r.style.setProperty('display', 'none', 'important');
+  }
 }
 
 // Runs in the page: shrink the hero's pill row until it fits on one line.
@@ -297,4 +368,4 @@ async function padFileToAspect(file, { background = null, sharpLib = null } = {}
   fs.renameSync(tmp, file);
 }
 
-module.exports = { clipRect, cleanCut, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
+module.exports = { clipRect, cleanCut, pageFileName, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
