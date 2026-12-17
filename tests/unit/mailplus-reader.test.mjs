@@ -1,0 +1,100 @@
+// BRO-9525: the Mail+ e-edition reader. Synthetic pages shaped like the measured markup
+// (no review text from the paper); drives the real modules (CLAUDE.md §15).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const mp = require('../../scripts/lib/mailplus-edition.js');
+const { extractDailyMailBody, dailyMailVerdictValues, extractArticleText } = require('../../scripts/lib/article-extractor.js');
+const { isolateMultiShowSection } = require('../../scripts/lib/multi-show-section-extract.js');
+const { articleSections, outletForArticle } = require('../../scripts/discover-mailplus-reviews.js');
+const { titlesMatch } = require('../../scripts/lib/title-normalization.js');
+
+const index = `<main>
+<article><time datetime="Friday 4 December, 2026"></time><div class="article-preview-small" data-article-id="900001" data-headline="Theatre" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/900001/theatre"><h3>Theatre</h3><div class="standfirst">THE big show opens.</div></a></div></article>
+<article><time datetime="Sunday 6 December, 2026"></time><div class="article-preview-small" data-article-id="900002" data-headline="A punning headline" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/900002/a-punning-headline"><div class="standfirst">Kiln Theatre, London</div></a></div></article>
+<article><time datetime="Sunday 13 December, 2026"></time><div class="article-preview-small" data-article-id="900003" data-headline="Festive Panto" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/900003/festive"><div class="standfirst">Snow White at York Theatre Royal (★★★★☆) is a hoot</div></a></div></article>
+<article><a class="content" href="/edition/showbiz/theatre/900003/festive">dup</a></article>
+</main>`;
+
+const page = ({ id, auth, author, pub, paras, headingTag = 'p' }) => `<html>
+<div class="kiosk-authenticator" data-user-is-authorised="${auth}" data-is-logged-in="${auth}"></div>
+<div class="article-body-copy"><div class="article-body"><div>${paras.map((p, i) => (/★/.test(p) ? `<${headingTag}>${p}</${headingTag}>` : `<p id="p${i}">${p}</p>`)).join('')}<div class="article-fade"></div></div>
+<div class="tracking-helper" data-id="${id}" data-headline="x" data-author="${author}" data-byline="by ${author}" data-publication="${pub}" data-pubdate="${pub}"></div></div></div>
+<div class="dmg-registration__wrapper"><p>Subscribe to read the full article</p></div></html>`;
+
+const filler = 'A synthetic paragraph that stands in for the critic\u2019s prose in this fixture page. '.repeat(3);
+const shows = [
+  { id: 'the-jungle-book-west-end-2026', title: 'The Jungle Book', venue: 'National Theatre (Olivier)', market: 'west-end', openingDate: '2026-12-01' },
+  { id: 'nine-night-off-west-end-2026', title: 'Nine Night', venue: 'Kiln Theatre', market: 'west-end', openingDate: '2026-11-25' },
+  { id: 'king-lear-royal-exchange-regional-2026', title: 'King Lear', venue: 'Royal Exchange Theatre', market: 'regional', city: 'manchester-uk', openingDate: '2026-11-20' },
+  { id: 'lear-off-west-end-2026', title: 'Lear', venue: 'The Yard Theatre', market: 'west-end', openingDate: '2026-12-02' },
+  { id: 'king-lear-broadway-2026', title: 'King Lear', venue: 'Lyceum Theatre', market: 'broadway', openingDate: '2026-11-20' },
+];
+const deps = { titlesMatch, outsideWindow: () => false };
+
+test('index: items with id, url, date, standfirst; duplicates dropped', () => {
+  const items = mp.parseEditionIndex(index);
+  assert.deepEqual(items.map((i) => i.id), ['900001', '900002', '900003']);
+  assert.equal(items[0].url, 'https://newspaper.dailymail.com/edition/showbiz/theatre/900001/theatre');
+  assert.equal(items[1].date, '2026-12-06');
+  assert.ok(mp.isSundayEdition(items[1].date));
+  assert.equal(items[2].standfirst.startsWith('Snow White'), true);
+});
+
+test('article: logged-out page is flagged, registration prompt never read as body', () => {
+  const html = page({ id: '900002', auth: 'false', author: 'Georgina Brown', pub: '2026-12-06', paras: ['Teaser only.'] });
+  const a = mp.parseEditionArticle(html);
+  assert.equal(a.authorised, false);
+  assert.deepEqual(a.paras, ['Teaser only.']);
+  assert.equal(a.author, 'Georgina Brown');
+  assert.equal(a.printDate, '2026-12-06');
+  assert.ok(!extractDailyMailBody(html).includes('Subscribe'));
+});
+
+test('headings: both printed forms, stars read, a verdict line is not a heading', () => {
+  assert.deepEqual(mp.parseReviewHeading('NINE NIGHT (Kiln Theatre, London) ★★★★☆'), { title: 'NINE NIGHT', venue: 'Kiln Theatre, London', stars: 4 });
+  assert.deepEqual(mp.parseReviewHeading('Snow White at York Theatre Royal (★★★☆☆)'), { title: 'Snow White', venue: 'York Theatre Royal', stars: 3 });
+  assert.equal(mp.parseReviewHeading('Verdict: Naughty but nice ★★★★☆'), null);
+});
+
+test('matching: the house decides between same-title productions; another house is no match', () => {
+  const m = (title, venue) => mp.matchSectionToShow({ title, venue, date: '2026-12-04' }, shows, deps);
+  assert.equal(m('LEAR', 'Yard Theatre, Hackney').show.id, 'lear-off-west-end-2026');
+  assert.equal(m('KING LEAR', 'Royal Exchange, Manchester').show.id, 'king-lear-royal-exchange-regional-2026');
+  assert.equal(m('KING LEAR', 'Old Vic'), null); // not the Broadway one either
+  assert.equal(m('THE JUNGLE BOOK', 'National Theatre').show.id, 'the-jungle-book-west-end-2026');
+});
+
+test('bundle column: each heading becomes a section, extractor keeps heading tags, isolation cuts one show', () => {
+  const html = page({ id: '900001', auth: 'true', author: 'Patrick Marmion', pub: '2026-12-04', headingTag: 'h3',
+    paras: ['THE JUNGLE BOOK (National Theatre) ★★★★☆', filler, 'NINE NIGHT (Kiln Theatre, London) ★★★☆☆', filler, 'UNLISTED PLAY (Old Vic) ★★☆☆☆', filler] });
+  const article = mp.parseEditionArticle(html);
+  const item = mp.parseEditionIndex(index)[0];
+  const secs = articleSections(article, item, shows, deps);
+  assert.deepEqual(secs.map((s) => s.title), ['THE JUNGLE BOOK', 'NINE NIGHT', 'UNLISTED PLAY']);
+  const text = extractDailyMailBody(html);
+  assert.ok(text.startsWith('THE JUNGLE BOOK (National Theatre) ★★★★☆'));
+  assert.deepEqual(dailyMailVerdictValues(html).sort(), [2, 3, 4]);
+  assert.ok(extractArticleText(html, item.url).startsWith('THE JUNGLE BOOK'));
+  const iso = isolateMultiShowSection(item.url, text, 'Nine Night');
+  assert.equal(iso.action, 'isolated');
+  assert.ok(iso.text.startsWith('NINE NIGHT') && !iso.text.includes('JUNGLE'));
+  assert.equal(isolateMultiShowSection(item.url, text, 'Hamlet').action, 'refuse');
+  assert.equal(outletForArticle(article, item), 'daily-mail');
+});
+
+test('single review with a punning headline: matched by the show title in the body, venue-checked; Sunday files under mail-on-sunday', () => {
+  const html = page({ id: '900002', auth: 'true', author: 'Georgina Brown', pub: '2026-12-06', paras: ['Opening line.', `In Nine Night a family gathers. ${filler}`] });
+  const article = mp.parseEditionArticle(html);
+  const item = mp.parseEditionIndex(index)[1];
+  const secs = articleSections(article, item, shows, deps);
+  assert.equal(secs.length, 1);
+  assert.equal(secs[0].showId, 'nine-night-off-west-end-2026');
+  assert.equal(outletForArticle(article, item), 'mail-on-sunday');
+  // Same text, but the standfirst names a different house: no match.
+  assert.deepEqual(articleSections(article, { ...item, standfirst: 'Almeida Theatre, London' }, shows, deps), []);
+  // A one-review page is left whole by the section gate.
+  assert.equal(isolateMultiShowSection(item.url, extractDailyMailBody(html), 'Nine Night').action, 'single-section');
+});

@@ -119,6 +119,29 @@ jobs:
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
           node scripts/outlet-listing-poller.js $ARGS
 
+      # BRO-9525: Daily Mail / Mail on Sunday reviews now print only in the Mail+ e-edition. Reads the
+      # theatre section with the owner's Mail+ sign-in (MAILPLUS_COOKIES in the bundles above) and files new
+      # reviews through ingest-urls.js (which pushes review-texts and dispatches scoring). Free: a plain index
+      # fetch plus cookie-plain article reads. With no sign-in it only reports how many articles wait; every
+      # article logged out (expired sign-in) fails the step. Kill switch: repo variable MAILPLUS_READER_DISABLED=1.
+      - name: Read Mail+ e-edition theatre reviews
+        if: !cancelled() && github.event.inputs.dry_run != 'true' && vars.MAILPLUS_READER_DISABLED != '1'
+        env:
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INPUT_LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days }}
+        run: |
+          # Lookback follows the dispatch input (a long one backfills), else 4 days.
+          DAYS="${INPUT_LOOKBACK_DAYS:-4}"
+          case "$DAYS" in ''|*[!0-9]*) echo "::error::lookback_days must be a whole number"; exit 1;; esac
+          node scripts/discover-mailplus-reviews.js --ingest --lookback-days "$DAYS" --max-articles 60
+
       - name: Push review-texts to private repo
         if: always() && github.event.inputs.dry_run != 'true'
         uses: ./.github/actions/push-review-texts

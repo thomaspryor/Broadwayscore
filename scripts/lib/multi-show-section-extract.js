@@ -170,6 +170,24 @@ function nineWrapSectionByline(sectionText) {
   return m ? m[1].trim() : null;
 }
 
+/**
+ * Mail+ e-edition theatre columns (BRO-9525): a Friday "Theatre" page prints several
+ * short reviews, each opened by a "TITLE (Venue) ★★★★☆" line. Headings are read per line
+ * of the extracted text (paragraphs are kept on their own lines); a one-review page has
+ * fewer than 2 and is left whole.
+ */
+function findMailPlusHeadings(text) {
+  const { parseReviewHeading } = require('./mailplus-edition');
+  const out = [];
+  const re = /[^\n]+/g;
+  let m;
+  while ((m = re.exec(String(text || ''))) !== null) {
+    const h = parseReviewHeading(m[0]);
+    if (h && h.stars != null) out.push({ start: m.index, title: h.title });
+  }
+  return out;
+}
+
 // Hosts that publish several shows' reviews in ONE post, with the heading
 // detector for each. Every text path (collector, manual ingest) must isolate
 // the show's section before the text is stored or scored, or other shows'
@@ -177,6 +195,7 @@ function nineWrapSectionByline(sectionText) {
 // www.interestedbystander.com; accept both forms.
 const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'interestedbystander', host: /(^|\.)(the)?interestedbystander\.com$/i, path: null, findHeadings: findSectionHeadings, sectionByline: null },
+  { name: 'mailplus-theatre-column', host: /^newspaper\.dailymail\.com$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null },
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
 ];
 

@@ -790,7 +790,10 @@ function extractTheatreWeeklyBody(html) {
 
 /** The articleBody div of a Daily Mail page (balanced), or null. */
 function dailyMailArticleBody(html) {
-  const open = /<div[^>]*itemprop="articleBody"[^>]*>/.exec(String(html || ''));
+  // The Mail+ e-edition (newspaper.dailymail.com, BRO-9525) prints the review in
+  // <div class="article-body"> with plain <p id> paragraphs, no articleBody itemprop.
+  const open = /<div[^>]*itemprop="articleBody"[^>]*>/.exec(String(html || '')) ||
+    /<div class="article-body"[^>]*>/.exec(String(html || ''));
   if (!open) return null;
   const start = open.index + open[0].length;
   const tagRe = /<div\b[^>]*>|<\/div>/g;
@@ -822,7 +825,12 @@ function extractDailyMailBody(html) {
   // Pre-2014 articles (BRO-6448: a 2013 Quentin Letts review) print plain <p> tags
   // in the articleBody div, no mol-para class. Returning '' there sent the caller to
   // the generic fallbacks, which read the page's anti-adblock script as the text.
-  return [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(clean).filter(Boolean).join('\n\n');
+  // Mail+ (no articleBody itemprop): a bundle may set a review's "TITLE (Venue) ★★★★☆" line
+  // as a heading tag; keep it, the star and the section split both read it.
+  if (/itemprop="articleBody"/.test(html)) {
+    return [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(clean).filter(Boolean).join('\n\n');
+  }
+  return [...body.matchAll(/<(p|h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => clean([m[0], m[2]])).filter(Boolean).join('\n\n');
 }
 
 const DM_WORD_STARS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
