@@ -1,19 +1,136 @@
 {
-  "updatedAt": "2026-12-17T12:35:16.961Z",
-  "processed": 2,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-17T12:49:05.446Z",
+  "processed": 170,
+  "failed": 121,
+  "successRate": "58.4%",
   "tierBreakdown": {
-    "playwright": 2,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 112,
+    "amp": 1,
+    "browserbase": 7,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 6,
+    "archiveToday": 11,
+    "archive": 40
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 16,
+  "recentActivity": [
+    {
+      "t": "2026-12-17T11:15:51.824Z",
+      "event": "bb-session",
+      "session": "4dc93753",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656976"
+    },
+    {
+      "t": "2026-12-17T11:15:52.134Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-17T11:19:45.557Z",
+      "event": "bb-session",
+      "session": "ff4bfa85",
+      "url": "https://www.chicagotribune.com/2026/12/09"
+    },
+    {
+      "t": "2026-12-17T11:19:56.197Z",
+      "event": "bb-session",
+      "session": "b46211fa",
+      "url": "https://www.chicagotribune.com/2026/12/09"
+    },
+    {
+      "t": "2026-12-17T11:20:34.035Z",
+      "event": "bb-session",
+      "session": "0fda073e",
+      "url": "https://www.wbez.org/flying-monkeys-chicago-theater-bob-falls-red-twist-review"
+    },
+    {
+      "t": "2026-12-17T11:23:06.027Z",
+      "event": "bb-session",
+      "session": "1dfa6338",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-17T12:09:28.141Z",
+      "event": "bb-session",
+      "session": "e020a367",
+      "url": "https://parterre.com/broadcast/109261/la-boheme/"
+    },
+    {
+      "t": "2026-12-17T12:14:44.173Z",
+      "event": "bb-session",
+      "session": "da9ba362",
+      "url": "https://deadline.com/schmigadoon-broadway-closing-date-2-1237244140"
+    },
+    {
+      "t": "2026-12-17T12:24:03.599Z",
+      "event": "bb-session",
+      "session": "6f5de517",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-17T12:24:03.919Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-17T12:26:06.163Z",
+      "event": "bb-session",
+      "session": "9b1c44c5",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-17T12:26:34.116Z",
+      "event": "bb-session",
+      "session": "2b693a07",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-17T12:27:20.764Z",
+      "event": "bb-session",
+      "session": "81833e47",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-17T12:29:59.363Z",
+      "event": "bb-session",
+      "session": "8545516b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-17T12:31:08.383Z",
+      "event": "bb-session",
+      "session": "5c3fdbd1",
+      "url": "https://www.express.co.uk/entertainment/theatre/1537631/cabaret-kit-kat-club-edd"
+    },
+    {
+      "t": "2026-12-17T12:35:03.653Z",
+      "event": "bb-session",
+      "session": "d644d4d5",
+      "url": "http://www.hollywoodreporter.com/review/disneys-aladdin-theater-review-690038"
+    },
+    {
+      "t": "2026-12-17T12:36:03.699Z",
+      "event": "bb-session",
+      "session": "9abda35f",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-17T12:36:03.946Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-17T12:36:20.190Z",
+      "event": "bb-session",
+      "session": "55f26cb6",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-17T12:36:20.402Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
