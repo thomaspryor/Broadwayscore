@@ -1,12 +1,18 @@
 {
   "processed": [
-    "the-choir-of-man-marble-arch-off-west-end-2026/readaboutstuff--unknown.json"
+    "the-choir-of-man-marble-arch-off-west-end-2026/readaboutstuff--unknown.json",
+    "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
   ],
-  "failed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--unknown.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-choir-of-man-marble-arch-off-west-end-2026/readaboutstuff--unknown.json"
+      "the-choir-of-man-marble-arch-off-west-end-2026/readaboutstuff--unknown.json",
+      "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +20,13 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
   "startTime": "2026-12-17T07:25:05.005Z",
-  "lastProcessed": "the-choir-of-man-marble-arch-off-west-end-2026/readaboutstuff--unknown.json",
+  "lastProcessed": "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
   "log": []
 }
