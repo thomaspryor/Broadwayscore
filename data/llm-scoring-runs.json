@@ -1011325,41 +1011325,47 @@
     "logKeepsSince": "2026-12-16T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-17T23:38:27.858Z",
-    "completedAt": "2026-12-17T23:38:33.534Z",
-    "totalReviews": 55,
-    "processed": 1,
-    "skipped": 54,
-    "errors": 0,
+    "startedAt": "2026-12-17T23:39:14.006Z",
+    "completedAt": "2026-12-17T23:39:18.083Z",
+    "totalReviews": 38,
+    "processed": 0,
+    "skipped": 36,
+    "errors": 1,
     "tokensUsed": {
-      "input": 4003,
-      "output": 310,
-      "cacheRead": 3762,
-      "cacheWrite": 0,
-      "total": 12038
+      "input": 6551,
+      "output": 159,
+      "cacheRead": 0,
+      "cacheWrite": 3762,
+      "total": 15539
     },
-    "costUsd": 0.0072823,
-    "runId": "50184369377",
+    "costUsd": 0.023375,
+    "runId": "50184308953",
     "source": "index",
-    "errorDetails": [],
+    "errorDetails": [
+      {
+        "showId": "its-a-wonderful-life-off-west-end-2026",
+        "outletId": "daily-mail",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
     "logKeepsSince": "2026-12-16T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-17T23:43:30.462Z",
-    "completedAt": "2026-12-17T23:43:43.072Z",
-    "totalReviews": 5,
-    "processed": 5,
+    "startedAt": "2026-12-17T23:44:17.115Z",
+    "completedAt": "2026-12-17T23:44:17.166Z",
+    "totalReviews": 0,
+    "processed": 0,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 10751,
-      "output": 1123,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 11874
+      "total": 0
     },
-    "costUsd": 0.0222855,
-    "runId": "50184369377",
+    "costUsd": 0,
+    "runId": "50184308953",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-16T00:00:00.000Z"
