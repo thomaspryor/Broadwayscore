@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T23:50:28.528Z",
+  "generatedAt": "2026-12-17T01:19:10.757Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -12,11 +12,6 @@
       "id": "cinderella-west-end-2026",
       "title": "Cinderella",
       "openingDate": "2026-12-17"
-    },
-    {
-      "id": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "title": "The Rise and Fall of Little Voice",
-      "openingDate": "2026-12-10"
     },
     {
       "id": "one-day-the-musical-west-end-2026",
@@ -49,16 +44,6 @@
       "openingDate": "2026-12-16"
     },
     {
-      "id": "that-tap-dance-show-off-broadway-2026",
-      "title": "That Tap Dance Show",
-      "openingDate": "2026-12-10"
-    },
-    {
-      "id": "mexodus-regional-2026",
-      "title": "Mexodus",
-      "openingDate": "2026-12-10"
-    },
-    {
       "id": "charles-dickens-a-christmas-carol-regional-2026",
       "title": "Charles Dickens’ “A Christmas Carol”",
       "openingDate": "2026-12-13"
@@ -89,19 +74,9 @@
       "openingDate": "2026-12-11"
     },
     {
-      "id": "a-wonderful-life-regional-2026",
-      "title": "A Wonderful Life",
-      "openingDate": "2026-12-10"
-    },
-    {
       "id": "nut-cracked-off-broadway-2026",
       "title": "Nut/Cracked",
       "openingDate": "2026-12-12"
-    },
-    {
-      "id": "the-little-mermaid-regional-2026",
-      "title": "The Little Mermaid",
-      "openingDate": "2026-12-10"
     }
   ],
   "skipped": [
@@ -122,14 +97,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "monument-upstairs-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "impossible-holiday-wonders-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -141,16 +108,12 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+      "outletId": "this-week-in-new-york",
+      "error": "Timeout fetching https://twi-ny.com/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -163,23 +126,11 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "onin",
-      "error": "Timeout fetching https://onin.london/feed/"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1338,
-  "matchedGaps": 3,
-  "possibleGaps": 8,
+  "itemsScanned": 1386,
+  "matchedGaps": 4,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -200,6 +151,15 @@
       "publishDate": "2026-12-11"
     },
     {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
+    },
+    {
       "showId": "tituba-regional-2026-court-theatre",
       "title": "Tituba",
       "level": "matched",
@@ -209,49 +169,13 @@
       "publishDate": "2026-12-14"
     },
     {
-      "showId": "a-wonderful-life-regional-2026",
-      "title": "A Wonderful Life",
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
       "level": "possible",
-      "outletId": "fairypoweredproductions",
-      "url": "https://fairypoweredproductions.com/its-a-wonderful-life-review/",
-      "headline": "It’s A Wonderful Life Review",
-      "publishDate": "2026-12-14"
-    },
-    {
-      "showId": "a-wonderful-life-regional-2026",
-      "title": "A Wonderful Life",
-      "level": "possible",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/its-a-wonderful-life-a-live-radio-play-broadhurst-theatre/",
-      "headline": "It’s A Wonderful Life: A Live Radio Play – Broadhurst Theatre ★★★",
-      "publishDate": "2026-12-15"
-    },
-    {
-      "showId": "a-wonderful-life-regional-2026",
-      "title": "A Wonderful Life",
-      "level": "possible",
-      "outletId": "londonlivinglarge",
-      "url": "https://www.londonlivinglarge.com/2026/12/its-wonderful-life-jermyn-street.html",
-      "headline": "It’s a Wonderful Life! ★★★★★ Jermyn Street Theatre | Nov 19 2026 - Jan 10, 2027",
-      "publishDate": "2026-12-12"
-    },
-    {
-      "showId": "a-wonderful-life-regional-2026",
-      "title": "A Wonderful Life",
-      "level": "possible",
-      "outletId": "theatre-reviews-limited",
-      "url": "https://www.theatrereviews.com/broadway-review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre-through-sunday-january-3-2027/",
-      "headline": "Broadway Review: “It’s A Wonderful Life: A Live Radio Play” at the Broadhurst Theatre (Through Sunday, January 3, 2027)",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
       "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "a-wonderful-life-regional-2026",
-      "title": "A Wonderful Life",
-      "level": "possible",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-its-a-wonderful-life-theatre41",
-      "headline": "Review: IT’S A WONDERFUL LIFE, Theatre@41",
-      "publishDate": "2026-12-12"
     },
     {
       "showId": "one-day-the-musical-west-end-2026",

@@ -55261,13 +55261,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-16T18:10:25.510Z",
+      "lastSeen": "2026-12-17T01:17:42.483Z",
       "lastNotifiedAt": "2026-12-11T13:36:06.151Z",
       "lastSurfacedAt": "2026-12-11T13:36:06.151Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "resolved",
@@ -59524,7 +59524,7 @@
       "silentRefires": 4
     },
     "review-gap:opening-window:a-christmas-carol-regional-2026-paramount-theatre": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-12T12:27:53.216Z",
@@ -59535,7 +59535,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-17T01:12:37.733Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-remediation-exhausted-t1-missing:the-rise-and-fall-of-little-voice-west-end-2026": {
       "status": "open",
@@ -61388,13 +61390,13 @@
       "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-16T05:01:24.302Z",
       "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
-      "lastSeen": "2026-12-16T18:10:25.533Z",
+      "lastSeen": "2026-12-17T01:17:42.532Z",
       "lastNotifiedAt": "2026-12-16T05:01:24.302Z",
       "lastSurfacedAt": "2026-12-16T05:01:24.302Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "dependabot-pr:1247": {
       "status": "open",
