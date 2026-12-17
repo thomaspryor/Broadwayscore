@@ -88,16 +88,16 @@ function isStrictGoogleShow(show) {
  * on its merits, never failed for verifier/search reasons, and nothing at all
  * was accepted from any tier.
  */
-const ZERO_CANDIDATE_MIN_FAILURES = 3; // BRO-9491: failed attempts (this one included) before zero candidates is evidence
+const ZERO_CANDIDATE_MIN_FAILURES = 3; // BRO-9491: consecutive zero-candidate attempts (this one included) before it is evidence
 
-function shouldMarkNoReliableArt({ strict, strictRejected = 0, strictErrored = 0, searchErrored = false, accepted = false, zeroSearch = false, priorFailures = 0 } = {}) {
+function shouldMarkNoReliableArt({ strict, strictRejected = 0, strictErrored = 0, searchErrored = false, accepted = false, zeroSearch = false, zeroResults = 0 } = {}) {
   if (!strict || accepted || searchErrored) return false;
   if (strictErrored > 0) return false;
   if (strictRejected > 0) return true;
   // BRO-9491: the search itself answered and found nothing to judge, on enough
   // separate attempts (each one spaced by the BRO-4243 backoff), is the same
   // positive evidence as rejecting every candidate.
-  return !!zeroSearch && priorFailures >= ZERO_CANDIDATE_MIN_FAILURES;
+  return !!zeroSearch && zeroResults >= ZERO_CANDIDATE_MIN_FAILURES;
 }
 
 // What one fetch run means for the row's marker: 'clear' (art found, old
@@ -116,7 +116,7 @@ function noArtOutcome(show, images, tally, attempts) {
     searchErrored: tally.searchErrored,
     accepted: tally.accepted > 0,
     zeroSearch: !!tally.zeroSearch,
-    priorFailures: Number((attempts && attempts.failures) || 0),
+    zeroResults: Number((attempts && attempts.zeroResults) || 0),
   }) ? 'mark' : null;
 }
 
