@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// Point data/shows.json at a temp fixture so this test never reads live data (blocking batch).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const helpers = require('./outlet-listing-helpers.js');
 const poller = require('../outlet-listing-poller.js');
 
