@@ -12,14 +12,25 @@
  */
 'use strict';
 
-const isoDay = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
+function isoDay(v) {
+  if (typeof v !== 'string') return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
+  const t = Date.parse(`${v} 12:00:00 UTC`); // "January 10, 2027"
+  return Number.isNaN(t) ? null : new Date(t).toISOString().slice(0, 10);
+}
 const showsEdit = (a) => a && a.type === 'data-edit' && a.file === 'shows.json';
 
+const isClose = (a) => showsEdit(a) && a.field === 'status' && String(a.newValue).trim().toLowerCase() === 'closed';
+
+// shows === null means the shows file could not be read: a close cannot be checked, so it is refused.
 function dropPrematureClose(plan, shows, today = new Date().toISOString().slice(0, 10)) {
   const dropped = [];
   if (!plan || !Array.isArray(plan.actions)) return { plan, dropped };
-  const list = Array.isArray(shows) ? shows : [];
-  const byId = new Map(list.map((s) => [s.id, s]));
+  const refuse = (reason) => { plan.canCreatePlan = false; plan.reason = reason; return { plan, dropped }; };
+  if (shows === null || shows === undefined) {
+    return plan.actions.some(isClose) ? refuse('A show status change to closed could not be checked against its closing date (shows data unreadable); needs a manual look.') : { plan, dropped };
+  }
+  const byId = new Map((Array.isArray(shows) ? shows : []).map((s) => [s.id, s]));
   const closingFor = (showId) => {
     let d = null;
     for (const a of plan.actions) {
@@ -27,27 +38,25 @@ function dropPrematureClose(plan, shows, today = new Date().toISOString().slice(
     }
     return d || isoDay(byId.get(showId)?.closingDate);
   };
-  plan.actions = plan.actions.filter((a) => {
-    if (!showsEdit(a) || a.field !== 'status' || String(a.newValue).trim().toLowerCase() !== 'closed') return true;
-    const closing = closingFor(a.showId);
-    if (closing && closing > today) { dropped.push({ showId: a.showId, closingDate: closing }); return false; }
-    return true;
-  });
-  if (dropped.length && Array.isArray(plan.steps)) {
-    // Drop a status->closed step unless it names a different show that the plan still edits.
-    const ids = dropped.map((d) => d.showId);
-    const others = plan.actions.map((a) => a && a.showId).filter((id) => id && !ids.includes(id));
-    plan.steps = plan.steps.filter((s) => !(typeof s === 'string' && /\bstatus\b/i.test(s) && /\bclosed\b/i.test(s)
-      && !others.some((id) => s.includes(id))));
+  const keep = [];
+  for (const a of plan.actions) {
+    const closing = isClose(a) ? closingFor(a.showId) : null;
+    // The status pipeline closes a show only once its closing date has passed, so the closing day itself is still open.
+    if (closing && closing >= today) dropped.push({ showId: a.showId, closingDate: closing });
+    else keep.push(a);
   }
-  if (dropped.length && typeof plan.summary === 'string') {
+  if (!dropped.length) return { plan, dropped };
+  plan.actions = keep;
+  if (keep.length === 0) return refuse('The only change was marking a show closed before its future closing date; needs a manual look.');
+  // The approval text is free prose: with another status->closed in the plan we cannot tell which sentence is which, so refuse.
+  if (keep.some(isClose)) return refuse('The plan closes more than one show and one close is before its closing date; needs a manual look.');
+  if (Array.isArray(plan.steps)) {
+    plan.steps = plan.steps.filter((s) => !(typeof s === 'string' && /\bclosed?\b/i.test(s) && !/\bclosing\b/i.test(s)));
+  }
+  if (typeof plan.summary === 'string') {
     plan.summary = plan.summary
-      .replace(/,?\s*(and\s+)?(update|set|change)s?\s+(the\s+show['’]?s?\s+)?status[^.,]*closed['’]?/i, '')
+      .replace(/,?\s*(and\s+)?(update|set|change|mark|flip)s?\s+[^.,]*?\b(status|closed)\b[^.,]*?closed['’]?/i, '')
       .replace(/\s+,/g, ',').trim();
-  }
-  if (dropped.length && plan.actions.length === 0) {
-    plan.canCreatePlan = false;
-    plan.reason = 'The only change was marking a show closed before its future closing date; needs a manual look.';
   }
   return { plan, dropped };
 }

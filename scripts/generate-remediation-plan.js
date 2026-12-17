@@ -456,7 +456,7 @@ async function main() {
     dedupePlan(plan); // BRO-9457: no identical steps/actions in the approval email
     // BRO-9458: a closing announcement sets closingDate, never status=closed before that date.
     const showsFile = loadJsonSafe('data/shows.json');
-    const closeGuard = dropPrematureClose(plan, showsFile?.shows || showsFile);
+    const closeGuard = dropPrematureClose(plan, showsFile ? (showsFile.shows || showsFile) : null);
     if (closeGuard.dropped.length) console.log(`Dropped premature status=closed: ${JSON.stringify(closeGuard.dropped)}`);
   } catch (err) {
     console.error('Claude API error:', err.message);

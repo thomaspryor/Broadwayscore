@@ -46,8 +46,17 @@ test('a plan whose only action was the early close becomes a refusal; steps of o
   const only = { canCreatePlan: true, actions: [edit('x', 'status', ' Closed ')], steps: [] };
   const r = dropPrematureClose(only, [{ id: 'x', closingDate: '2027-02-01' }], TODAY);
   assert.equal(r.plan.canCreatePlan, false);
-  const multi = { actions: [edit('a', 'closingDate', '2027-01-10'), edit('a', 'status', 'closed'), edit('b', 'status', 'closed')], steps: ["Update status of b to 'closed'", "Update status of a to 'closed'"] };
-  assert.deepEqual(dropPrematureClose(multi, [], TODAY).plan.steps, ["Update status of b to 'closed'"]);
+  const multi = { canCreatePlan: true, actions: [edit('a', 'status', 'closed'), edit('a', 'closingDate', '2027-01-10'), edit('b', 'status', 'closed')], steps: [] };
+  assert.equal(dropPrematureClose(multi, [{ id: 'b', closingDate: '2026-01-01' }], TODAY).plan.canCreatePlan, false);
+});
+
+test('closing day itself stays open; non-ISO dates parse; unreadable shows file refuses a close', () => {
+  assert.equal(dropPrematureClose({ actions: [edit('x', 'status', 'closed')] }, [{ id: 'x', closingDate: TODAY }], TODAY).plan.actions.length, 0);
+  const p = { actions: [edit('x', 'closingDate', 'January 10, 2027'), edit('x', 'status', 'closed')] };
+  assert.equal(dropPrematureClose(p, [], TODAY).dropped.length, 1);
+  const n = dropPrematureClose({ canCreatePlan: true, actions: [edit('x', 'status', 'closed')] }, null, TODAY);
+  assert.equal(n.plan.canCreatePlan, false);
+  assert.equal(dropPrematureClose({ actions: [edit('x', 'title', 'T')] }, null, TODAY).plan.actions.length, 1);
 });
 
 test('class guard: generate-remediation-plan.js runs the guard on every plan; planner prompt states the rule', () => {
