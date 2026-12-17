@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T04:56:48.069Z",
+  "generatedAt": "2026-12-17T07:04:40.619Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -37,6 +37,11 @@
       "id": "wild-rose-off-broadway-2026",
       "title": "Wild Rose",
       "openingDate": "2026-12-14"
+    },
+    {
+      "id": "the-very-gay-christmas-prince-off-broadway-2026",
+      "title": "The (Very Gay) Christmas Prince",
+      "openingDate": "2026-12-16"
     },
     {
       "id": "sherlocks-last-tape-off-west-end-2026",
@@ -85,10 +90,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "the-very-gay-christmas-prince-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "how-to-write-a-holiday-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -108,10 +109,6 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -126,9 +123,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1395,
+  "itemsScanned": 1388,
   "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
