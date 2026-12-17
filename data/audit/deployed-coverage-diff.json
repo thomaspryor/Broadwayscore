@@ -1,37 +1,142 @@
 {
-  "generatedAt": "2026-12-17T16:16:16.525Z",
+  "generatedAt": "2026-12-17T18:51:19.874Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 388,
-  "clean": 387,
-  "defective": 1,
+  "clean": 380,
+  "defective": 8,
   "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
+    "score-drift": 8
   },
   "shows": [
     {
-      "showId": "the-lives-of-others-west-end-2026",
-      "title": "The Lives of Others",
-      "openingDate": "2026-10-29",
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: daily-mail"
-        },
-        {
           "type": "score-drift",
-          "detail": "deployed cs 76.46 vs local 76.93 (Δ0.47)"
+          "detail": "deployed cs 53.01 vs local 55.19 (Δ2.18)"
         }
       ],
-      "missingFromProd": [
-        "daily-mail"
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.51 vs local 64.39 (Δ0.12)"
+        }
       ],
+      "missingFromProd": [],
       "localCount": 36,
-      "deployedCount": 35,
-      "firstDefectAt": "2026-12-17T16:16:11.270Z"
+      "deployedCount": 37,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.97 vs local 85.72 (Δ0.25)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 30,
+      "deployedCount": 31,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "monument-west-end-2026",
+      "title": "Monument",
+      "openingDate": "2026-12-09",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.41 vs local 82.91 (Δ0.5)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet: Christmas at Pemberley",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.53 vs local 80.99 (Δ0.46)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.85 vs local 80.42 (Δ0.43)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.78 vs local 79.61 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 17,
+      "deployedCount": 17,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
+    },
+    {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82.27 vs local 82.37 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-17T18:51:12.066Z"
     }
   ],
   "persistentDefective": 0,

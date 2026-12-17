@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T16:16:38.012Z",
+  "generatedAt": "2026-12-17T18:51:41.377Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -112,8 +112,12 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 103,
+  "feedsChecked": 104,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -133,10 +137,14 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1424,
-  "matchedGaps": 6,
+  "itemsScanned": 1409,
+  "matchedGaps": 5,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -168,15 +176,6 @@
     },
     {
       "showId": "tituba-regional-2026",
-      "title": "Tituba",
-      "level": "matched",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
-      "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
-      "publishDate": "2026-12-15"
-    },
-    {
-      "showId": "tituba-regional-2026-court-theatre",
       "title": "Tituba",
       "level": "matched",
       "outletId": "stageandcinema",
