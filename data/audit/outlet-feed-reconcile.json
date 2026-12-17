@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T08:57:30.640Z",
+  "generatedAt": "2026-12-17T10:07:05.628Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -22,6 +22,11 @@
       "id": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
       "openingDate": "2026-12-13"
+    },
+    {
+      "id": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16"
     },
     {
       "id": "penelope-an-epic-new-musical-off-broadway-2026",
@@ -86,10 +91,6 @@
   ],
   "skipped": [
     {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "how-to-write-a-holiday-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -113,6 +114,14 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -126,11 +135,11 @@
     },
     {
       "outletId": "onin",
-      "error": "HTTP 502 for https://onin.london/feed/"
+      "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1389,
-  "matchedGaps": 6,
+  "itemsScanned": 1401,
+  "matchedGaps": 7,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -159,6 +168,15 @@
       "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
       "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "nytimes",
+      "url": "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review.html",
+      "headline": "‘Spring Awakening’ Review: A Revival That’s More Elegy Than Rebellion",
+      "publishDate": "2026-12-17"
     },
     {
       "showId": "tituba-regional-2026",
