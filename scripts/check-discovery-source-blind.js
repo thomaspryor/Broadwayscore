@@ -78,6 +78,8 @@ const WATCHED_SOURCES = ['playbillBroadway', 'olt', 'theatremonkey', 'theaterman
  * @param {{ threshold?: number, watched?: string[] }} [opts]
  * @returns {{ blind: boolean, reasons: string[] }}
  */
+const LONDON_GAP_PERSIST_HOURS = 36;
+
 function evaluateDiscoveryBlindness({ coverage, guardState, obGuardState = null }, opts = {}) {
   const threshold = opts.threshold ?? ZERO_STREAK_ALERT_THRESHOLD;
   const watched = opts.watched ?? WATCHED_SOURCES;
@@ -104,6 +106,22 @@ function evaluateDiscoveryBlindness({ coverage, guardState, obGuardState = null 
   const obGuard = obGuardState && typeof obGuardState === 'object' ? obGuardState.guard : null;
   if (obGuard && obGuard.blind === true) {
     reasons.push(`Off-Broadway source-coverage guard is blind (${obGuard.reason || 'unknown'} at ${obGuard.at || 'unknown time'}) — TheaterMania OB feed failed or changed shape`);
+  }
+
+  // BRO-9524: a London show listed with its first performance near, missing
+  // from shows.json through discovery runs for 36h+. Discovery adds a listed
+  // show on its next run, so one that stays missing means the automatic path
+  // is broken (a dedup false positive, a gate, a parser) and reviews will be
+  // late. Only gaps seen on the latest run count.
+  const lno = obGuardState && typeof obGuardState === 'object' ? obGuardState.londonNearOpening : null;
+  if (lno && lno.seen && typeof lno.seen === 'object' && lno.at) {
+    const atMs = Date.parse(lno.at);
+    const persistMs = (opts.londonPersistHours ?? LONDON_GAP_PERSIST_HOURS) * 3600 * 1000;
+    for (const e of Object.values(lno.seen)) {
+      if (!e || e.lastSeen !== lno.at) continue;
+      if (!(atMs - Date.parse(e.firstSeen) >= persistMs)) continue;
+      reasons.push(`West End: "${e.title}" @ ${e.venue || '?'} (first performance ${e.start}) is listed but still not in shows.json since ${e.firstSeen}: discovery is not adding it (check the dedup/gate reason in the "Discover new shows" log)`);
+    }
   }
 
   return { blind: reasons.length > 0, reasons };
@@ -147,4 +165,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exit(main());
 
-module.exports = { evaluateDiscoveryBlindness, main, WATCHED_SOURCES, USAGE };
+module.exports = { evaluateDiscoveryBlindness, main, WATCHED_SOURCES, USAGE, LONDON_GAP_PERSIST_HOURS };

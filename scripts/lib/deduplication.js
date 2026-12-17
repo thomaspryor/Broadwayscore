@@ -23,7 +23,7 @@ const { VENUE_ALIASES } = require('./title-match');
 const { decodeHtmlEntities } = require('./text-cleaning');
 // transferOf/transferredTo half of isCrossLinked(); show-duplicate-detection
 // requires only ./title-match, so there is no cycle back into this module.
-const { isDeclaredTransferPair, canonicalVenue, sameVenueOrRoom, isSameRunLeadingTitle } = require('./show-duplicate-detection');
+const { isDeclaredTransferPair, canonicalVenue, sameVenueOrRoom, isSameRunLeadingTitle, isSameRunTrailingTitle } = require('./show-duplicate-detection');
 // Shared id-base rule for Check 3 (S5-T3) — market-slug has no requires of
 // its own, so no cycle. validate-shows-prebuild.js uses the same helper.
 const { stripIdSuffix: stripIdSuffixUncached } = require('./market-slug');
@@ -1069,8 +1069,15 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
     if (newPool !== getMarketPool(existing.category)) continue;
 
     // Skip opera vs non-opera comparisons — similar-sounding titles are different works
-    // (e.g., Verdi's "Otello" should never match Shakespeare's "Othello")
-    if (newIsOpera !== (existing.type === 'opera')) continue;
+    // (e.g., Verdi's "Otello" should never match Shakespeare's "Othello").
+    // An untyped candidate is still compared with an opera row at the SAME
+    // venue: listing rows reach dedup untyped, so "Trial By Jury & The Zoo"
+    // from OLT skipped the existing ENO opera row (London Coliseum) and would
+    // have been minted again as a play (BRO-9524). At another venue the skip
+    // stands, so an untyped "Othello" never matches an opera "Otello".
+    if (newIsOpera !== (existing.type === 'opera')) {
+      if (newShow.type || !newVenue || !sameHouseVenue(newShow, existing)) continue;
+    }
 
     const prof = showProfile(existing);
     const existingTitleLower = prof.titleLower;
@@ -1236,6 +1243,17 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
       return {
         isDuplicate: true,
         reason: `Same venue + same run + leading-title match: "${newShow.title}" vs "${existing.title}"`,
+        existingShow: existing
+      };
+    }
+
+    // Check 7f: Same house + same run + one title is the other's trailing
+    // words: a company prefix ("Ballet de Santiago Swan Lake" / "Swan Lake",
+    // BRO-9524). See isSameRunTrailingTitle.
+    if (isSameRunTrailingTitle(newShow, existing) && !isMultiProduction(newShow, existing)) {
+      return {
+        isDuplicate: true,
+        reason: `Same venue + same run + trailing-title match: "${newShow.title}" vs "${existing.title}"`,
         existingShow: existing
       };
     }

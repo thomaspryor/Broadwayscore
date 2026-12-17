@@ -206,3 +206,18 @@ test('update-show-status.yml: nothing depends on discovery-source-blind, and the
   assert.deepEqual(needsOf(alert), ['update-shows']);
   assert.equal(String(alert.if).trim(), 'failure()', 'alert-on-failure semantics unchanged');
 });
+
+// BRO-9524: a London near-opening gap that persists 36h+ turns the run red.
+test('London near-opening gap listed-but-missing for 36h+ on the latest run is a blindness signal', () => {
+  const coverage = { sources: {} };
+  const at = '2026-11-12T08:30:00Z';
+  const ob = (seen) => ({ londonNearOpening: { at, seen } });
+  const old = { title: "Sophie's Surprise Christmas Party", venue: 'Underbelly Boulevard', start: '2026-11-13', firstSeen: '2026-11-10T08:30:00Z', lastSeen: at };
+  const young = { ...old, title: 'Young', firstSeen: '2026-11-11T08:30:00Z' };
+  const gone = { ...old, title: 'Gone', lastSeen: '2026-11-11T08:30:00Z' };
+  const v = evaluateDiscoveryBlindness({ coverage, guardState: null, obGuardState: ob({ a: old, b: young, c: gone }) });
+  assert.equal(v.blind, true);
+  assert.equal(v.reasons.length, 1);
+  assert.match(v.reasons[0], /Sophie's Surprise Christmas Party/);
+  assert.equal(evaluateDiscoveryBlindness({ coverage, guardState: null, obGuardState: ob({ b: young, c: gone }) }).blind, false);
+});

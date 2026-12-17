@@ -18,7 +18,8 @@ const src = readFileSync(join(ROOT, 'scripts', 'discover-new-shows.js'), 'utf8')
 // Body of a top-level function with `//` comment lines removed, so a comment
 // that NAMES the old https.get() cannot satisfy or trip the code checks.
 function functionBody(name) {
-  const start = src.indexOf(`async function ${name}(`);
+  let start = src.indexOf(`async function ${name}(`);
+  if (start < 0) start = src.indexOf(`\nfunction ${name}(`) + 1;
   assert.ok(start > 0, `${name} must exist in discover-new-shows.js`);
   const next = src.slice(start + 1).search(/\n(?:async )?function \w+\(/);
   const raw = next === -1 ? src.slice(start) : src.slice(start, start + 1 + next);
@@ -30,9 +31,12 @@ test('fetchShowsFromOfficialLondonTheatre fetches via the fetchPage()-first Lond
   assert.match(body, /fetchLondonListingHtml\(OLT_URL/, 'OLT goes through fetchLondonListingHtml → fetchPage()');
   assert.doesNotMatch(body, /https\.get\(/, 'no raw https.get() left in the OLT fetcher');
   assert.doesNotMatch(body, /new Promise\(\(resolve, reject\)/, 'the hand-rolled redirect-following promise is gone');
-  assert.match(body, /parseOltTheaterEvents\(html\)/, 'JSON-LD TheaterEvent parse unchanged (scripts/lib/olt-enrichment.js)');
-  assert.match(body, /sanitizeVenueForWrite\(event\.venue\)/, 'venue guard unchanged');
-  assert.match(body, /isNonTheatreVenue\(venue\) \|\| isLondonReceivingHouse\(venue\)/, 'non-theatre / receiving-house gate unchanged');
+  // BRO-9524 moved the parse into the pure oltShowsFromHtml() (row cap removed).
+  assert.match(body, /oltShowsFromHtml\(html\)/, 'the fetcher parses through oltShowsFromHtml()');
+  const parse = functionBody('oltShowsFromHtml');
+  assert.match(parse, /parseOltTheaterEvents\(html\)/, 'JSON-LD TheaterEvent parse unchanged (scripts/lib/olt-enrichment.js)');
+  assert.match(parse, /sanitizeVenueForWrite\(event\.venue\)/, 'venue guard unchanged');
+  assert.match(parse, /isNonTheatreVenue\(venue\) \|\| isLondonReceivingHouse\(venue\)/, 'non-theatre / receiving-house gate unchanged');
 });
 
 test('fetchLondonListingHtml: fetchPage() first, plain undici fetch() only as the provider-less fallback, with a timeout', () => {

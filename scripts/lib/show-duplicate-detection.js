@@ -160,6 +160,29 @@ function isSameRunLeadingTitle(a, b) {
   return true;
 }
 
+// BRO-9524: a company or presenter prefix on one listing of the same run
+// ("Ballet de Santiago Swan Lake" from TodayTix vs "Swan Lake" from Official
+// London Theatre, both London Coliseum, both closing 2027-09-25). The short
+// title is the long one's trailing words. Both rows must close on the same
+// date at the same house, and start on the same day (a row whose start was
+// held back as unconfirmedStartDate uses that date).
+function isSameRunTrailingTitle(a, b) {
+  const day = (v) => (v ? String(v).slice(0, 10) : null);
+  if (!a || !b || !day(a.closingDate) || day(a.closingDate) !== day(b.closingDate)) return false;
+  const startDay = (s) => day(runStart(s) || s.unconfirmedStartDate);
+  const as = startDay(a);
+  if (!as || as !== startDay(b)) return false;
+  if (!sameVenueOrRoom(canonicalVenue(a), canonicalVenue(b))) return false;
+  const wa = orderedTitleWords(a.title);
+  const wb = orderedTitleWords(b.title);
+  const [shorter, longer] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
+  if (shorter.length === 0 || shorter.length === longer.length) return false;
+  // One short word ("Hamlet" / "Young Hamlet") is too little to go on.
+  if (shorter.length < 2 && shorter.join(' ').length < 8) return false;
+  const off = longer.length - shorter.length;
+  return shorter.every((w, i) => longer[off + i] === w);
+}
+
 // BRO-8454: the duplicate audit groups rows by normalized title, so a run listed as
 // "Iceboy!" and as "Iceboy! or, The Completely Untrue Story of..." never lands in one
 // group. Leading-title variants share their first word, so bucket on it and pair with
@@ -584,6 +607,7 @@ module.exports = {
   isColonSegmentTitle,
   isStrictTitleSubset,
   isSameRunLeadingTitle,
+  isSameRunTrailingTitle,
   findSameRunLeadingTitleDupes,
   auditVenueTokens,
   datesOverlap,
