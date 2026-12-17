@@ -537,6 +537,21 @@ function ownerAlertLine(row, nowMs = Date.now()) {
   return `Needs you: ${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
 }
 
+/**
+ * BRO-9488: say what holds the backlog back when it is not capacity. The owner learned the real
+ * brake (retry spacing) only by asking: the 2026-12-16 run tried all 349 actionable rows, hit no
+ * ceiling or time cap, while 2,698 open gaps waited for their next try. No next-try date: the
+ * driver keeps only the skip reason (gap-recovery-driver.js backoffGate call), and "waiting" also
+ * covers cooldowns and outages, so the clause says "next scheduled try", not "retry timers". Pure.
+ * @returns {string|null}
+ */
+function throttleClause(row) {
+  const r = row || {};
+  if (r.status !== 'ran' || r.ceilingHit || r.timeBudgetHit) return null;
+  if (!Number.isFinite(r.openWaiting) || r.openWaiting <= 0 || !Number.isFinite(r.openTotal) || r.openTotal <= 0) return null;
+  return `${fmt(r.openWaiting)} of the ${fmt(r.openTotal)} still open are only waiting for their next scheduled try (last night tried everything it was allowed to, so spacing between tries is the brake, not capacity)`;
+}
+
 function renderDigestLine(rows, nowMs = Date.now()) {
   const real = (rows || []).filter((r) => r.status !== 'dry_run');
   if (!real.length) return null;
@@ -571,6 +586,8 @@ function renderDigestLine(rows, nowMs = Date.now()) {
   }
   // BRO-9446 R6: owner A (2026-12-16) parks older closed-show gaps whose full text cannot change the score.
   if (Number.isFinite(last.openParkedLowImpact) && last.openParkedLowImpact > 0) bits.push(`${fmt(last.openParkedLowImpact)} older ${last.openParkedLowImpact === 1 ? 'one is' : 'ones are'} parked because ${last.openParkedLowImpact === 1 ? 'its' : 'their'} full text could not change the show's score`);
+  const tc = throttleClause(last);
+  if (tc) bits.push(tc);
   let line = `Review texts: ${bits.join('; ')}.`;
   if (last.status === 'failed' && !(last.alerts || []).some((a) => a.key === 'run_failed')) line += ' The nightly run stopped with an error.';
   const alerts = (last.alerts || []).map((a) => a.text).filter(Boolean);
@@ -701,4 +718,5 @@ module.exports = {
   OWNER_ALERT_KEYS,
   buildNightlyRow,
   renderDigestLine,
+  throttleClause,
 };
