@@ -2934,6 +2934,9 @@ function _showSlugTokens(url) {
     const { ARTICLE_ID_QUERY_KEY } = require('./review-url-clusters');
     const u = new URL(url);
     if ([...u.searchParams.keys()].some((k) => ARTICLE_ID_QUERY_KEY.test(k))) return [];
+    // BRO-9525: a Mail+ e-edition slug is the print headline ("long-live-the-king" for Lear,
+    // "theatre" for a column): it never names the show, so it is no evidence either way.
+    if (/^(?:newspaper\.dailymail\.com|(?:www\.)?mailplus\.co\.uk)$/i.test(u.hostname) && /^\/edition\//i.test(u.pathname)) return [];
   } catch { /* not a URL: fall through */ }
   const { urlSlugTokens } = require('./show-match-verifier');
   return urlSlugTokens(url).filter(

@@ -204,3 +204,12 @@ test('column isolation: a possessive-titled show finds its bare heading ("Matthe
   const { extractShowSection } = require('../../scripts/lib/multi-show-section-extract.js');
   assert.equal(extractShowSection('Cinderella at X (c) A: one. Nine Night at Y (c) B: two.', 'Matthew Bourne\u2019s Cinderella'), null);
 });
+
+test('a Mail+ headline slug is no evidence of a different show (a Theatre Record copy can take the real url)', () => {
+  const { slugLooksLikeDifferentShow } = require('../../scripts/lib/review-normalization.js');
+  const edition = 'https://newspaper.dailymail.com/edition/showbiz/theatre/482369/long-live-the-king';
+  assert.equal(slugLooksLikeDifferentShow(edition, { showTitle: 'Lear' }), false);
+  assert.equal(slugLooksLikeDifferentShow(edition.replace('newspaper.dailymail.com', 'www.mailplus.co.uk'), { showTitle: 'Lear' }), false);
+  // Other hosts keep the slug guard.
+  assert.equal(slugLooksLikeDifferentShow('https://www.dailymail.co.uk/tvshowbiz/article-1/hamlet-review-mighty.html', { showTitle: 'Lear' }), true);
+});
