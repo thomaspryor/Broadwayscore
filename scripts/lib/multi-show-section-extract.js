@@ -73,10 +73,6 @@ function sectionTitleVariants(showTitle, aliases = []) {
     const m = v.match(/^\S+ (\S+s .+)$/);
     if (m && /['’]s\b/i.test(showTitle)) out.add(m[1]);
   }
-  // BRO-9525: "Matthew Bourne's Cinderella" is headed just "CINDERELLA" in a Mail+ column:
-  // also the title minus a possessive author prefix (the heading side already does this).
-  const poss = String(showTitle || '').match(/^(?:\S+\s){0,2}\S+['’]s\s(.+)$/);
-  if (poss) out.add(norm(poss[1]));
   // Derived short forms must be >= 4 chars; the real title always counts ("Bug").
   // BRO-6716: a concert-series prefix our titles carry but posts drop
   // ("Encores! La Cage Aux Folles" is headed "La Cage aux Folles At Encores!").
@@ -88,7 +84,7 @@ function sectionTitleVariants(showTitle, aliases = []) {
   return [...out].filter(v => v === own || v.length >= 4);
 }
 
-function extractShowSection(text, showTitle, aliases = [], findHeadings = findSectionHeadings) {
+function extractShowSection(text, showTitle, aliases = [], findHeadings = findSectionHeadings, opts = {}) {
   if (!text || !showTitle) return null;
   const heads = findHeadings(text);
   if (heads.length < 2) return null; // not a multi-show post of this shape
@@ -109,6 +105,17 @@ function extractShowSection(text, showTitle, aliases = [], findHeadings = findSe
   // ("Try/Step/Trip Under the Radar at A.R.T."), still requiring exactly one.
   let hits = matchWith((a, v) => headingShowName(a) === v || a === v);
   if (hits.length === 0) hits = matchWith((a, v) => a.startsWith(v + ' '));
+  // BRO-9525: a Mail+ column heads "Matthew Bourne's Cinderella" just "CINDERELLA". Hosts that
+  // opt in (bareOfPossessive) also accept the title minus its possessive prefix, only as the
+  // whole RAW heading (never a stripped heading form or a prefix), so a different author's
+  // Cinderella heading or "Kitchen Sink" for "Hell's Kitchen" never matches.
+  if (hits.length === 0 && opts.bareOfPossessive) {
+    const poss = String(showTitle).match(/^(?:\S+\s){0,2}\S+['’]s\s(.+)$/);
+    const bare = poss ? norm(poss[1]) : '';
+    if (bare.length >= 4) {
+      hits = heads.map((h, i) => ({ h, i })).filter(({ h }) => !/['’]s\s/.test(h.title) && norm(h.title) === bare);
+    }
+  }
   if (hits.length !== 1) return null; // absent or ambiguous: never guess
   const { h, i } = hits[0];
   const end = i + 1 < heads.length ? heads[i + 1].start : text.length;
@@ -199,7 +206,7 @@ function findMailPlusHeadings(text) {
 // www.interestedbystander.com; accept both forms.
 const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'interestedbystander', host: /(^|\.)(the)?interestedbystander\.com$/i, path: null, findHeadings: findSectionHeadings, sectionByline: null },
-  { name: 'mailplus-theatre-column', host: /^(?:newspaper\.dailymail\.com|mailplus\.co\.uk)$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null },
+  { name: 'mailplus-theatre-column', host: /^(?:newspaper\.dailymail\.com|mailplus\.co\.uk)$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null, bareOfPossessive: true },
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
 ];
 
@@ -306,7 +313,7 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
   const st = text ? multiShowStrategyFor(url) : null;
   if (!st) return { action: 'not-multi-show', text };
   if (st.findHeadings(text).length < 2) return { action: 'single-section', text };
-  const sec = extractShowSection(text, showTitle, aliases, st.findHeadings);
+  const sec = extractShowSection(text, showTitle, aliases, st.findHeadings, { bareOfPossessive: !!st.bareOfPossessive });
   if (!sec) return { action: 'refuse', text: null };
   return { action: 'isolated', text: sec.text };
 }

@@ -187,4 +187,12 @@ test('column isolation: a possessive-titled show finds its bare heading ("Matthe
   const iso = isolateMultiShowSection(url, extractDailyMailBody(column), 'Matthew Bourne\u2019s Cinderella');
   assert.equal(iso.action, 'isolated');
   assert.ok(iso.text.startsWith('CINDERELLA') && !iso.text.includes('NINE NIGHT'));
+  // Another author's Cinderella is not this show's section, and the bare form is never a prefix.
+  const other = column.replace('<h3>CINDERELLA ', '<h3>ANDREW LLOYD WEBBER\u2019S CINDERELLA ');
+  assert.equal(isolateMultiShowSection(url, extractDailyMailBody(other), 'Matthew Bourne\u2019s Cinderella').action, 'refuse');
+  const prefix = column.replace('<h3>CINDERELLA ', '<h3>CINDERELLA ROCKEFELLA ');
+  assert.equal(isolateMultiShowSection(url, extractDailyMailBody(prefix), 'Matthew Bourne\u2019s Cinderella').action, 'refuse');
+  // Other hosts keep the full-title rule.
+  const { extractShowSection } = require('../../scripts/lib/multi-show-section-extract.js');
+  assert.equal(extractShowSection('Cinderella at X (c) A: one. Nine Night at Y (c) B: two.', 'Matthew Bourne\u2019s Cinderella'), null);
 });
