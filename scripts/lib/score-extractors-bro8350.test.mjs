@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: known-show-titles.js reads data/shows.json directly (no fixture hook); the roundup case needs real titles to abstain.
 // BRO-8350: class guard for "star-vs-score mismatch" cards. BRO-8320's two cases were fixed in
 // data only, so the extractors kept misreading the same page shapes. Pinned here on the real shapes.
 import { test } from 'node:test';
