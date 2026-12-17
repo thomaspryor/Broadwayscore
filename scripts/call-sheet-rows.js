@@ -159,6 +159,7 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
  * reads the card, settles what it can and asks the owner one real question about the rest.
  * The revision is the park text, so a card comes back only when its park reason changes.
  */
+const HELD_CLEARED_MS = 30 * 86400000;
 function heldRows(issues, seen, { now = Date.now(), secret = null } = {}) {
   const sweep = require('./lib/owner-hold-sweep.js');
   const { cardTraits, CATEGORIES } = require('./lib/board-categories.js');
@@ -177,6 +178,8 @@ function heldRows(issues, seen, { now = Date.now(), secret = null } = {}) {
     if (seen.has(id)) continue;
     const issue = byId.get(id) || {};
     const comments = (issue.comments && issue.comments.nodes) || [];
+    // A recent OWNER-CLEARED note (a model or Tom settled the hold) keeps it off for 30 days, then it is re-checked.
+    if (comments.some((c) => /^\s*OWNER-CLEARED\s*:/m.test(String(c.body || '')) && Number(now) - (Date.parse(c.createdAt) || 0) < HELD_CLEARED_MS)) continue;
     const park = [...String(issue.description || '').matchAll(/^\s*PARKED\s*:(.*)$/gim)].map((m) => m[1].trim()).filter(Boolean).join(' ; ');
     const question = `Still waiting on you? ${issue.title || id}${park ? ` (parked: ${park.replace(/\s+/g, ' ').slice(0, 200)})` : ''}`;
     const t = chatFirst.postedAt(comments, chatFirst.revisionOf(question));

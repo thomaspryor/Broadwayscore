@@ -78,6 +78,9 @@ test('allSources lists owner-held cards with no question and real-block parks, o
   assert.equal(buildRows([held, block], { now }).length, 0, 'the email list stays as it was');
   const marked = { ...block, comments: { nodes: [{ body: postedComment(by['BRO-771'].chatRevision, 'https://claude.ai/t'), createdAt: '2026-12-17T12:00:00Z' }] } };
   assert.ok(buildRows([marked], { now, allSources: true })[0].chatPostedAt, 'a chat mark for this park reason hides it');
+  const cleared = (at) => ({ ...block, comments: { nodes: [{ body: 'OWNER-CLEARED: Tom said ask at launch.', createdAt: at }] } });
+  assert.equal(buildRows([cleared('2026-12-17T12:00:00Z')], { now, allSources: true }).length, 0, 'a fresh OWNER-CLEARED settles it');
+  assert.equal(buildRows([cleared('2026-10-01T00:00:00Z')], { now, allSources: true }).length, 1, 'an old one is re-checked');
 });
 
 test('a chat-recorded owner answer counts as answered, so the sweep releases the card instead of holding it', () => {
