@@ -554,13 +554,43 @@ test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out 
   assert.deepEqual(plan.toUnsubscribe.map((c) => c.id).sort(), ['c1', 'g1']);
 });
 
+test('show groups: long runners, by opening season, limited runs (about six months)', () => {
+  const ss = '2026-05-25';
+  assert.equal(L.showGroup(show({ openingDate: '2024-05-01' }), ss), 'long');
+  assert.equal(L.showGroup(show({ openingDate: '2024-06-26' }), ss), 'prev2');
+  assert.equal(L.showGroup(show({ openingDate: '2026-04-01' }), ss), 'prev1');
+  assert.equal(L.showGroup(show({ openingDate: '2026-10-15' }), ss), 'new');
+  assert.equal(L.showGroup(show({ previewsStartDate: '2026-08-14', openingDate: '2026-09-10', closingDate: '2027-02-28' }), ss), 'limited', '198 days is a limited run');
+  assert.equal(L.showGroup(show({ previewsStartDate: '2025-08-01', closingDate: '2026-02-01' }), ss), 'limited', 'last season\'s limited runs too');
+  assert.equal(L.showGroup(show({ previewsStartDate: '2024-03-01', openingDate: '2024-04-20', closingDate: '2024-08-01' }), ss), 'long', 'age first: an old show is never this season\'s limited run');
+  assert.equal(L.showGroup(show({}), ss), 'other');
+  assert.equal(L.showGroup(show({ openingDate: '2024-05-26' }), ss), 'long', 'the 2024-25 season began May 27, 2024 (its own Memorial Day)');
+  assert.equal(L.showGroup(show({ openingDate: '2025-05-27' }), ss), 'prev1', 'the 2025-26 season began May 26, 2025');
+  // Exactly on each season's start (its Memorial Day) counts in that season, as seasonOf does.
+  assert.equal(L.showGroup(show({ openingDate: '2026-05-25' }), ss), 'new');
+  assert.equal(L.showGroup(show({ openingDate: '2026-05-24' }), ss), 'prev1');
+  assert.equal(L.showGroup(show({ openingDate: '2025-05-26' }), ss), 'prev1');
+  assert.equal(L.showGroup(show({ openingDate: '2025-05-25' }), ss), 'prev2');
+  assert.equal(L.showGroup(show({ openingDate: '2024-05-27' }), ss), 'prev2');
+  assert.equal(L.showGroup(null, ss), 'other');
+});
+
+test('roundToTotal: rounded rows add up to the rounded total', () => {
+  const v = [-75.6e6, -104.8e6, 95.4e6, 7.3e6, 15.6e6];
+  const r = L.roundToTotal(v, -63e6, 1e6);
+  assert.equal(r.reduce((a, b) => a + b, 0), -63e6);
+  assert.deepEqual(r, [-76e6, -105e6, 95e6, 7e6, 16e6]);
+  assert.equal(L.roundToTotal([1e6, 1e6, 1e6], 2e6, 1e6).reduce((a, b) => a + b, 0), 2e6);
+  assert.deepEqual(L.roundToTotal([5, 7], 12, 0), [5, 7]);
+});
+
 test('BRO-9171 box office: explains the move (tickets, price, shows in both years, arrivals, departures)', () => {
   const wk = (gross, attendance) => ({ gross, attendance, seatsOffered: attendance + 100, performances: 8 });
   const weeks = {
     '2025-10-05': { stay: wk(1000, 10), gone: wk(500, 5) },
     '2026-10-04': { stay: wk(800, 10), fresh: wk(600, 6) },
   };
-  const shows = [show({ slug: 'stay', title: 'Stay' }), show({ slug: 'gone', title: 'Gone', status: 'closed', closingDate: '2026-01-01' }), show({ slug: 'fresh', title: 'Fresh', openingDate: '2026-04-01' })];
+  const shows = [show({ slug: 'stay', title: 'Stay', openingDate: '2015-07-13' }), show({ slug: 'gone', title: 'Gone', status: 'closed', openingDate: '2024-10-01', closingDate: '2026-01-01' }), show({ slug: 'fresh', title: 'Fresh', openingDate: '2026-04-01' })];
   const issue = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks });
   const y = issue.why;
   assert.deepEqual([y.gross.pct, y.tickets.pct, Math.round(y.price.now), Math.round(y.price.then)], [-6.7, 6.7, 88, 100]);
@@ -569,8 +599,18 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   const html = renderHtml(issue);
   // Owner (Dec 16): "This section is very confusing": plain row names, counts underneath.
   assert.match(html, /Why gross is down \$\S+ from last season/);
-  assert.match(html, />New shows<div[^>]*>1 show not running at this point last season\./);
-  assert.match(html, />Shows that closed<div[^>]*>1 show running at this point last season, closed since\./);
+  // Owner (Dec 17): "a more thoughtful comparison": rows by kind of show, each with dollars and percent, adding up to the total.
+  assert.deepEqual(y.groups.map((g) => [g.key, g.delta, g.pct]), [['long', -200, -20], ['prev2', -500, -100], ['prev1', 600, null]]);
+  assert.match(html, />Running 2\+ years<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 show last season, 1 now\./);
+  assert.match(html, /Down most: <a[^>]*>Stay<\/a>/);
+  assert.match(html, />Opened 2 seasons ago \(2024-25\)<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 show last season, 0 now\./);
+  assert.match(html, /Gone<\/a> <span[^>]*>\(&minus;\$\S+, closed Jan 2026\)/);
+  assert.match(html, />Opened last season \(2025-26\)</);
+  // The answer line sums the same rounded rows.
+  assert.match(html, />Long runners and 2024-25 shows lost \$\S+; 2025-26 shows made back \$\S+\.</);
+  assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then, 'rows add up to the change');
+  assert.match(html, /&minus;20%<\/div>/);
+  assert.doesNotMatch(html, />New shows<|>Shows that closed<|Shows running in both/);
   assert.doesNotMatch(html, /opened since then added|Where the change came from/);
   assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 last season/);
   // Owner (Dec 16): the block is the season to date, from the week after Memorial Day, against last season.
@@ -612,7 +652,11 @@ test('BRO-9171 box office review fixes: a break is not a closing, missing attend
   assert.equal(y.apart, 2);
   assert.equal(Math.round(y.price.now), 100, 'the gross with no attendance is left out of the average ticket');
   assert.equal(y.full.now, 50);
-  assert.match(renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks })), /played only some of these weeks/);
+  // Shows with no dates sit in their own row; a break is never shown as a closing.
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
+  assert.match(html, />Other shows</);
+  assert.doesNotMatch(html, /\(closed /);
+  assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then, 'the groups add up to the change');
 });
 
 test('BRO-9171 review fixes: absolute thumbnails pass through; revival tag counts; a closed show is never "none closed"', () => {

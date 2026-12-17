@@ -19,6 +19,7 @@ When Tom gives a new note, add it here and as a rule in `owner-rules.js` (with a
 - Recoupment time reads "after 21 mos". (Dec 16)
 - Brand is "Profitability Scorecard", Broadway Scorecard wordmark at the top, a button to the scorecard near the top (no scrolling to the bottom to click through). (Dec 15)
 - "not recouped" is bold in the running list. (Dec 15)
+- "Why gross moved" compares kinds of show: long runners, shows by the season they opened, limited runs, each with dollars and percent, the biggest movers named, and one line naming the biggest drag and lift. Never just new / closed / running in both. (Dec 17: "a more thoughtful comparison")
 
 ## Enforced elsewhere
 - Weekly costs from Tom's private sources show only as ranges: `tests/unit/bro-9171-private-cost-range.test.mjs`.

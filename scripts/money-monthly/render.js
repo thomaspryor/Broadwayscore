@@ -4,7 +4,8 @@
 // ~/.claude/anti-slop-rules.md: no em dashes, no filler openers.
 const { TOKENS, esc, sitePill, thumbImg, wordmark, button, sectionHeading, sectionCard, sectionWrap } = require('../lib/email-components');
 const { applyUtm } = require('../lib/email-utm');
-const { usd, fmtDay } = require('./lib');
+const L = require('./lib');
+const { usd, fmtDay } = L;
 const { costRangeText } = require('../lib/cost-range');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 
@@ -205,25 +206,56 @@ function boxOfficeSection(y, w, lw) {
   const rows = [];
   // Season scale: whole millions (owner, Dec 16), rounded before the sum so the rows still add up.
   const rnd = (v) => (isSeason && Math.min(g.now, g.then) >= 1e8 ? Math.round(v / 1e6) * 1e6 : v);
-  const change = rnd(g.now) - rnd(g.then);
-  let explained = 0;
-  // Owner (Dec 16): "This section is very confusing". Plain row names; the counts and names go underneath.
-  const then_ = isSeason ? 'at this point last season' : 'a year ago';
-  if (y.stayed.count && y.stayed.then) {
-    const d = rnd(y.stayed.now) - rnd(y.stayed.then); explained += d;
-    rows.push(tr(`Shows running in both ${isSeason ? 'seasons' : 'years'}`, signedUsd(d),
-      [`${shows_(y.stayed.count)}: ${mUsd(rnd(y.stayed.now))} now, ${mUsd(rnd(y.stayed.then))} ${then_}.`, y.stayed.down.length ? `Down most: ${moverList(y.stayed.down)}.` : '', y.stayed.up.length ? `Up most: ${moverList(y.stayed.up)}.` : ''].filter(Boolean).join(' ')));
-  }
-  if (y.arrivals.count) { explained += rnd(y.arrivals.gross); rows.push(tr('New shows', signedUsd(rnd(y.arrivals.gross)), `${shows_(y.arrivals.count)} not running ${then_}.${y.arrivals.top.length ? ` Biggest: ${titles(y.arrivals.top.slice(0, 3))}.` : ''}`)); }
-  if (y.departures.count) { explained -= rnd(y.departures.gross); rows.push(tr('Shows that closed', signedUsd(-rnd(y.departures.gross)), `${shows_(y.departures.count)} running ${then_}, closed since.${y.departures.top.length ? ` Biggest: ${titles(y.departures.top.slice(0, 3))}.` : ''}`)); }
-  // Whatever the rows above leave out, so the rows always add up to the total.
-  let rest = change - explained;
-  // Whole-million rounding alone can leave $1M over; that is no real "other change": the total is then the sum of the rows.
-  let total = change;
-  if (!y.apart && Math.abs(rest) <= 1e6 && rnd(1.5e6) !== 1.5e6) { total = explained; rest = 0; }
-  if (Math.round(rest) !== 0) rows.push(y.apart ? tr('Shows with a partial run', signedUsd(rest), `${shows_(y.apart)} that played only some of these weeks, in one ${isSeason ? 'season' : 'year'} or both.`) : tr('Other changes', signedUsd(rest), ''));
+  const total = rnd(g.now) - rnd(g.then);
+  // Owner (Dec 17): "a more thoughtful comparison, like the shows that have been running for more than
+  // 2 years are grossing less this year by X% and X amount of dollars, and the limited runs from last
+  // year ...". One row per kind of show, each with its dollars and percent; the rows add up to the total.
+  const groups = y.groups || [];
+  const shares = L.roundToTotal(groups.map((x) => x.delta), total, rnd(1.5e6) !== 1.5e6 ? 1e6 : 0);
+  const wholePct = (p) => { const r = Math.round(p); return `${r > 0 ? '+' : r < 0 ? '&minus;' : ''}${Math.abs(r)}%`; };
+  const monYear = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const link = (x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`;
+  const movers = (arr) => arr.map((x) => `${link(x)} <span style="white-space:nowrap">(${signedUsd(x.delta)}${x.closed ? `, closed ${esc(monYear(x.closed))}` : ''})</span>`).join(', ');
+  const biggest = (arr, f) => arr.slice(0, 2).map((x) => `${link(x)} <span style="white-space:nowrap">(${mUsd(Math.abs(x[f]) >= 1e7 ? Math.round(x[f] / 1e6) * 1e6 : x[f])})</span>`).join(', ');
+  const ticketsTxt = (x) => {
+    if (x.tickets == null || !x.price) return '';
+    const p = Math.abs(x.price.pct) < 1.5 ? `average ticket flat at ${price(x.price.now)}` : `average ticket ${wholePct(x.price.pct)} to ${price(x.price.now)}`;
+    return `Tickets ${wholePct(x.tickets)}, ${p}.`;
+  };
+  // Owner (Dec 17) used "running more than 2 years"; seasons are named by how long ago, with the years after.
+  const LABEL = {
+    long: () => 'Running 2+ years',
+    prev2: (x) => `Opened 2 seasons ago (${x.season})`,
+    prev1: (x) => `Opened last season (${x.season})`,
+    new: () => 'Opened this season',
+    limited: () => 'Limited runs',
+    other: () => 'Other shows',
+  };
+  const lastP = isSeason ? 'last season' : 'a year ago';
+  const counts = (x) => `${x.showsThen} show${x.showsThen === 1 ? '' : 's'} ${lastP}, ${x.showsNow} now.`;
+  groups.forEach((x, i) => {
+    const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.then))} &rarr; ${mUsd(rnd(x.now))}</b>.`;
+    let note;
+    if (x.key === 'limited') note = [wasNow, counts(x), ticketsTxt(x), x.topNow.length ? `Biggest now: ${biggest(x.topNow, 'now')}.` : '', x.topThen.length ? `${isSeason ? 'Last season' : 'A year ago'}: ${biggest(x.topThen, 'then')}.` : ''];
+    else if (x.key === 'new' || x.key === 'other') note = [x.then > 0 ? wasNow : '', `${shows_(x.showsNow)}${x.topNow.length ? `: ${titles(x.topNow)}` : ''}.`];
+    else if (x.key === 'prev1') note = [wasNow, counts(x), x.topNow.length ? `Biggest now: ${titles(x.topNow)}.` : ''];
+    else note = [wasNow, counts(x), ticketsTxt(x), x.down.length ? `Down most: ${movers(x.down)}.` : '', x.up.length ? `Up most: ${movers(x.up)}.` : ''];
+    const pctLine = x.pct != null && Math.abs(x.pct) <= 100 ? `<div style="color:${T.textMuted};font-size:12px;font-weight:400;margin-top:2px">${wholePct(x.pct)}</div>` : '';
+    rows.push(tr(LABEL[x.key](x), `${signedUsd(shares[i])}${pctLine}`, note.filter(Boolean).join(' ')));
+  });
   rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(total)}</td></tr>`);
-  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`}</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
+  // One line with the answer: which kinds of show lost money and which made some back (raw sums, so rounding never picks a side).
+  const NAME = { long: 'long runners', prev2: (x) => `${x.season} shows`, prev1: (x) => `${x.season} shows`, new: 'new shows', limited: 'limited runs', other: 'other shows' };
+  const nameOf = (x) => (typeof NAME[x.key] === 'function' ? NAME[x.key](x) : NAME[x.key]);
+  const andList = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`);
+  // Sums of the rounded row figures, so the line always matches the rows below it.
+  const byRow = groups.map((x, i) => ({ x, d: shares[i] }));
+  const lost = byRow.filter((r) => r.d < 0); const gained = byRow.filter((r) => r.d > 0);
+  const side = (arr, verb) => (arr.length ? `${andList(arr.map((r) => nameOf(r.x)))} ${verb} ${mUsd(Math.abs(arr.reduce((t, r) => t + r.d, 0)))}` : '');
+  const sumUp = [side(lost, 'lost'), side(gained, 'made back')].filter(Boolean).join('; ');
+  const sumUpTxt = sumUp ? `${sumUp.charAt(0).toUpperCase()}${sumUp.slice(1)}.` : '';
+  const sumLine = sumUpTxt ? `<div style="color:${T.text};font-size:14px;line-height:1.5;margin-bottom:4px">${sumUpTxt}</div>` : '';
+  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`}</div>${sumLine}<table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   return section('Box office', parts.join(''), `${SITE}/box-office`);
 }
 

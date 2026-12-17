@@ -229,13 +229,14 @@ function boxOffice(weeks, w, titleOf) {
 function sumPeriod(weeks, keys) {
   // Price and fullness only from rows that report the numbers they divide, so a show with a gross but
   // no attendance (or no seats) never inflates the average ticket or pushes houses over 100% (review, Dec 14).
-  const o = { gross: 0, pricedGross: 0, attendance: 0, fillAttendance: 0, seats: 0, perfs: 0, showWeeks: 0, bySlug: {}, weeksBySlug: {} };
+  const o = { gross: 0, pricedGross: 0, attendance: 0, fillAttendance: 0, seats: 0, perfs: 0, showWeeks: 0, bySlug: {}, weeksBySlug: {}, pricedBySlug: {}, attBySlug: {} };
   for (const k of keys) {
     for (const [slug, v] of Object.entries(weeks[k] || {})) {
       if (!v || typeof v.gross !== 'number') continue;
       o.gross += v.gross; o.showWeeks++;
       if (Number.isFinite(v.attendance) && v.attendance > 0) {
         o.pricedGross += v.gross; o.attendance += v.attendance;
+        o.pricedBySlug[slug] = (o.pricedBySlug[slug] || 0) + v.gross; o.attBySlug[slug] = (o.attBySlug[slug] || 0) + v.attendance;
         if (Number.isFinite(v.seatsOffered) && v.seatsOffered > 0) { o.fillAttendance += v.attendance; o.seats += v.seatsOffered; }
       }
       if (Number.isFinite(v.performances)) o.perfs += v.performances;
@@ -287,8 +288,73 @@ function boxOfficeWhy(weeks, w, showOf) {
     arrivals: { count: arrived.length, gross: sum(arrived, a), top: named(arrived, a) },
     departures: { count: departed.length, gross: sum(departed, b), top: named(departed, b) },
     apart,
+    groups: groupBreakdown(a, b, showOf, grossesSeasonStart(cur[n - 1]), cur[n - 1]),
     stayed: { count: both.length, now: sum(both, a), then: bothThen, pct: bothThen ? pct(sum(both, a), bothThen) : null, up: movers.filter((m) => m.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2), down: movers.filter((m) => m.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2) },
   };
+}
+
+// Owner (Dec 17): "the shows that have been running for more than 2 years are grossing less this year
+// by X% and X amount of dollars, and the limited runs from last year ... by Y% and Y dollars". So the
+// change is split by kind of show, each group the same shows in both periods (a show is in one group
+// only, so the groups add up to the total). Age is counted from the season the newer period sits in.
+const LIMITED_RUN_DAYS = 200; // about six months (Paranormal Activity, 198 days, is a limited engagement), first preview to closing (planned or actual)
+// The start of the season n seasons before the one starting at seasonStart (each season starts at its own Memorial Day).
+const seasonBack = (seasonStart, n) => memorialDay(Number(seasonStart.slice(0, 4)) - n);
+const seasonName = (start) => `${start.slice(0, 4)}-${String(Number(start.slice(0, 4)) + 1).slice(2)}`;
+function showGroup(show, seasonStart) {
+  if (!show) return 'other';
+  const opened = show.openingDate || show.previewsStartDate;
+  const first = show.previewsStartDate || show.openingDate;
+  if (!opened) return 'other';
+  if (opened < seasonBack(seasonStart, 2)) return 'long';
+  const days = first && show.closingDate ? (Date.parse(show.closingDate) - Date.parse(first)) / 864e5 : null;
+  if (days != null && days >= 0 && days <= LIMITED_RUN_DAYS) return 'limited';
+  if (opened >= seasonStart) return 'new';
+  if (opened >= seasonBack(seasonStart, 1)) return 'prev1';
+  return 'prev2';
+}
+// Round each value to the unit so the rounded values add up to total exactly (largest remainder).
+function roundToTotal(values, total, unit) {
+  if (!unit) return values.slice();
+  const base = values.map((v) => Math.floor(v / unit));
+  let diff = Math.round(total / unit) - base.reduce((t, v) => t + v, 0);
+  const order = values.map((v, i) => [v / unit - base[i], i]).sort((x, y) => (diff > 0 ? y[0] - x[0] : x[0] - y[0])).map((x) => x[1]);
+  for (let k = 0; diff !== 0 && order.length; k++) { const i = order[k % order.length]; base[i] += diff > 0 ? 1 : -1; diff += diff > 0 ? -1 : 1; }
+  return base.map((v) => v * unit);
+}
+const GROUP_ORDER = ['long', 'prev2', 'prev1', 'new', 'limited', 'other'];
+function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
+  const pct = (x, y) => (y ? Math.round(((x - y) / y) * 1000) / 10 : null);
+  const groups = new Map(GROUP_ORDER.map((k) => [k, { key: k, slugs: [] }]));
+  for (const slug of new Set([...Object.keys(a.bySlug), ...Object.keys(b.bySlug)])) groups.get(showGroup(showOf(slug), seasonStart)).slugs.push(slug);
+  const sum = (o, arr, f = 'bySlug') => arr.reduce((t, s) => t + (o[f][s] || 0), 0);
+  const out = [];
+  for (const g of groups.values()) {
+    if (!g.slugs.length) continue;
+    const now = sum(a, g.slugs); const then = sum(b, g.slugs);
+    const per = g.slugs.map((slug) => {
+      const s = showOf(slug);
+      const closed = s && s.closingDate && s.closingDate <= lastWeek ? s.closingDate : null;
+      return { slug, title: s ? s.title : null, now: a.bySlug[slug] || 0, then: b.bySlug[slug] || 0, delta: (a.bySlug[slug] || 0) - (b.bySlug[slug] || 0), closed, url: `${SITE}/show/${slug}` };
+    }).filter((x) => x.title);
+    const tixNow = sum(a, g.slugs, 'attBySlug'); const tixThen = sum(b, g.slugs, 'attBySlug');
+    const pNow = tixNow ? sum(a, g.slugs, 'pricedBySlug') / tixNow : null; const pThen = tixThen ? sum(b, g.slugs, 'pricedBySlug') / tixThen : null;
+    // Movers only among shows that played in both periods or closed in between; a show that had not opened yet is no "mover".
+    const movers = per.filter((x) => x.then > 0 && Math.abs(x.delta) >= Math.min(5e6, 0.02 * then));
+    out.push({
+      key: g.key,
+      season: g.key === 'prev2' ? seasonName(seasonBack(seasonStart, 2)) : g.key === 'prev1' ? seasonName(seasonBack(seasonStart, 1)) : g.key === 'long' ? seasonName(seasonBack(seasonStart, 2)) : seasonName(seasonStart),
+      showsNow: g.slugs.filter((x) => a.bySlug[x] > 0).length, showsThen: g.slugs.filter((x) => b.bySlug[x] > 0).length,
+      now, then, delta: now - then, pct: then ? pct(now, then) : null,
+      tickets: tixNow && tixThen ? pct(tixNow, tixThen) : null,
+      price: pNow && pThen ? { now: pNow, then: pThen, pct: pct(pNow, pThen) } : null,
+      down: movers.filter((x) => x.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2),
+      up: movers.filter((x) => x.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2),
+      topNow: per.filter((x) => x.now > 0).sort((x, y) => y.now - x.now).slice(0, 3),
+      topThen: per.filter((x) => x.then > 0).sort((x, y) => y.then - x.then).slice(0, 3),
+    });
+  }
+  return out;
 }
 
 // Owner (Dec 16): Broadway compares by season, and the Broadway League's season starts the week after
@@ -776,4 +842,4 @@ function makeCapitalOf(sp, estimator) {
   };
 }
 
-module.exports = { makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { roundToTotal, showGroup, groupBreakdown, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

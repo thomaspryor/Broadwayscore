@@ -22,6 +22,7 @@ test('red: each note Tom gave is caught', () => {
     ['square-thumbnails', '<img src="https://broadwayscorecard.com/images/shows/x/poster.webp" width="48" height="72">'],
     ['months-short', 'Dec 2026 after 21 months'],
     ['running-not-recouped-bold', 'Every other running show ... Still running and not recouped.'],
+    ['why-by-show-group', '<div>Why gross is down $63M from last season</div><td>Shows running in both seasons</td><td>New shows</td><td>Shows that closed</td>'],
   ];
   for (const [id, html] of cases) assert.ok(ids(html).has(id), `${id} should fire on: ${html}`);
   const twice = '<a href="https://broadwayscorecard.com/show/x?u=1" style="color:#f5e6d3;text-decoration:none;font-weight:600;font-size:16px">X</a>';
@@ -32,7 +33,8 @@ test('red: each note Tom gave is caught', () => {
 test('green: allowed figures pass', () => {
   const ok = '<div>$981M</div><div>$85.1M</div><div>7,792,000</div><div>Weekly cost ~$1.1M</div><div>$45.7M</div>'
     + '<img src="https://broadwayscorecard.com/images/shows/x/thumbnail.webp" width="56" height="56">Likely outcome: <b>Flop</b>';
-  const got = ids(ok);
+  const got = ids(ok + '<div>Why gross is down $63M from last season</div><td>Running 2+ years</td><td>Opened last season (2025-26)</td><td>Limited runs</td>');
+  assert.ok(!got.has('why-by-show-group'), 'show-group breakdown passes');
   for (const id of ['whole-big-numbers', 'square-thumbnails', 'capitalized-designations', 'no-caveats']) assert.ok(!got.has(id), `${id} fired on allowed copy`);
 });
 
