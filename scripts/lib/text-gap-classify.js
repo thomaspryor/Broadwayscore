@@ -142,10 +142,12 @@ function endMarkerComplete(review) {
   const signals = [...(Array.isArray(review.truncationSignals) ? review.truncationSignals : []), ...reasonSignals(review)];
   if (signals.some((x) => !TRAILER_ONLY_SIGNALS.has(x))) return null;
   const raw = String(review.fullText || '').replace(/\s+/g, ' ').trim();
-  if (raw.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
-  // a "Read more" / "continue reading" prompt at the end is a cut preview, whatever the signals say
-  if (PAYWALL_PROMPT_TAIL_RE.test(raw.slice(-600))) return null;
   const text = raw.replace(TAXONOMY_TAIL, '').trim();
+  // taxonomy words do not count toward the review's length (ship-check)
+  if (text.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
+  // a "Read more" / "continue reading" prompt at the end is a cut preview, whatever the signals say; checked before
+  // and after the taxonomy strip so "Read more. Filed Under: Reviews" cannot hide it (ship-check)
+  if (PAYWALL_PROMPT_TAIL_RE.test(raw.slice(-600)) || PAYWALL_PROMPT_TAIL_RE.test(text.slice(-600))) return null;
   // the run-info line is itself a known trailer, so the marker is read on the raw tail; the clean end on either
   const stripped = stripKnownTrailers(text, review.outletId).trim();
   if (!endsLikeASentence(text) && !CLEAN_LISTING_END.test(text) && !(stripped !== text && endsLikeASentence(stripped))) return null;
@@ -161,13 +163,21 @@ function shortCompleteMarker(review) {
 }
 
 /**
- * BRO-9489: a URL_WRONG_PAGE row is parked as probably complete only when the text also names its own show: a
- * genuinely wrong page can end with a run listing too (the other show's). Pure; no show title = no.
+ * BRO-9489: a URL_WRONG_PAGE or GARBAGE_PAGE row is parked as probably complete only when the text is ABOUT its own
+ * show: a genuinely wrong page can end with a run listing too (the other show's). One passing mention is not enough
+ * (another show's review that compares it once): the title must be in the opening (headline, first lines) or in
+ * both halves of the body. Uses the one identity predicate (textMentionsShowTitle: full, short and numeric titles).
+ * Pure; no show title = no.
  */
+const OWN_SHOW_HEAD_CHARS = 400;
 function namesOwnShow(review, show) {
   const title = show && show.title;
   if (!title) return false;
-  return !!require('./show-title-variants').textMentionsTitle(String(review.fullText || ''), title);
+  const { textMentionsShowTitle } = require('./show-title-variants');
+  const text = String(review.fullText || '').replace(/\s+/g, ' ').trim();
+  if (textMentionsShowTitle(text.slice(0, OWN_SHOW_HEAD_CHARS), title, { shortMinHits: 1 })) return true;
+  const mid = Math.floor(text.length / 2);
+  return !!(textMentionsShowTitle(text.slice(0, mid), title, { shortMinHits: 1 }) && textMentionsShowTitle(text.slice(mid), title, { shortMinHits: 1 }));
 }
 
 /** A stored HTTP status that says the url's article is gone. */
@@ -330,8 +340,8 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // dead, so archive + url finding, not another fetch of the same page.
   if (review.url && require('./soft-404-body').isSoft404Body(review.fullText)) return done('URL_DEAD', 'saved_error_page', reason);
   // BRO-9489: the BRO-9446 audit found whole reviews in these three classes (a run listing, star rating or
-  // ticket line ends them): the end-marker test parks them as probably complete, URL_WRONG_PAGE only when the
-  // text also names its own show.
+  // ticket line ends them): the end-marker test parks them as probably complete; URL_WRONG_PAGE and GARBAGE_PAGE
+  // only when the text is also about its own show (namesOwnShow).
   if (reason === 'url_content_mismatch') {
     const marker = endMarkerComplete(review);
     if (marker && namesOwnShow(review, ctx.show)) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
@@ -340,7 +350,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   if (ffReason === 'garbage_content') {
     if (reason === 'paywall') return done('PAYWALL_PAGE', null, reason);
     const marker = endMarkerComplete(review);
-    if (marker) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
+    if (marker && namesOwnShow(review, ctx.show)) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
     return done('GARBAGE_PAGE', 'garbage_content', reason);
   }
   if (reason === 'no_url' || !review.url) return done('NO_URL', noUrlSubclass(review, ctx.outletInfo), reason);

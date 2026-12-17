@@ -1,17 +1,18 @@
 {
  "card": "BRO-9489",
  "date": "2026-12-17",
- "method": "classifyTextGap over the full corpus before vs after the change (scanCorpus, nowMs 2026-12-16); every newly parked row read by hand (head + last ~260 chars, full text where doubtful)",
+ "method": "classifyTextGap over the full corpus before vs after the change (scanCorpus, nowMs 2026-12-16); every newly parked row read by hand (head + last ~260 chars, full text where doubtful); final guards after ship-check",
  "summary": {
-  "newlyParked": 62,
-  "wholeReview": 60,
+  "newlyParked": 59,
+  "wholeReview": 57,
   "doubtful": 2,
   "bar": ">=14/15 (93%)"
  },
  "notCovered": {
   "rows 5, 26": "whole short blog reviews with a prose-only ending; a prose-only rule parked Newsday/AP ledes, cookie banners and a fabricated body in the read (29 candidates), so not shipped",
   "rows 19, 25": "URL_WRONG_PAGE whole reviews ending in a cast list / author sidebar: no clean end, left open",
-  "3 URL_WRONG_PAGE marker hits": "whole reviews that never spell the show title; held back by the show-named guard by design"
+  "3 URL_WRONG_PAGE marker hits": "whole reviews that never spell the show title; held back by the show-named guard by design",
+  "row 6 and 2 other marker hits": "GARBAGE_PAGE/URL_WRONG_PAGE rows whose text never names the show in its opening or in both halves (The Stage keeps the title in the headline): held back by the namesOwnShow wrong-page guard added at ship-check"
  },
  "rows": [
   {
@@ -22,16 +23,6 @@
   {
    "reviewKey": "a-day-in-the-death-of-joe-egg-west-end-2019/islingtontribune--catherine-usher.json",
    "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
-   "verdict": "whole_review"
-  },
-  {
-   "reviewKey": "a-midsummer-nights-dream-off-west-end-2026/telegraph--claire-allfree.json",
-   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
-   "verdict": "whole_review"
-  },
-  {
-   "reviewKey": "allegiance-2015/timeout--david-cote.json",
-   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
    "verdict": "whole_review"
   },
   {
@@ -235,11 +226,6 @@
    "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
    "verdict": "doubtful",
    "note": "may be cut: names two standout performers, describes one, then the Details line"
-  },
-  {
-   "reviewKey": "roost-oran-mor-regional-2024/thestage--fergus-morgan.json",
-   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
-   "verdict": "whole_review"
   },
   {
    "reviewKey": "sherlock-holmes-off-west-end-2026/north-west-end--michelle-knight.json",

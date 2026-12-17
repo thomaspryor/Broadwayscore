@@ -27,12 +27,16 @@ const classify = (r, entry = null, show = SHOW) => classifyTextGap(r, entry, { n
 
 // ---- positives: audit false gaps now parked as probably complete --------------------------------------------
 
-test('row 6 (thestage, GARBAGE_PAGE garbage_content): whole review ending with a run listing is probably complete', () => {
-  const r = review({ outletId: 'thestage', fullText: `${body(400)} Until May 19, then at Dumfries and Galloway Arts Festival May 28-June 1 dgartsfestival.org.uk` });
+test('row 6 shape (thestage, GARBAGE_PAGE garbage_content): whole review that names its show and ends with a run listing is probably complete', () => {
+  const r = review({ outletId: 'thestage', fullText: `The Lantern Keeper: compelling drama. ${body(400)} Until May 19, then at Dumfries and Galloway Arts Festival May 28-June 1 dgartsfestival.org.uk` });
   const g = classify(r, ff('garbage_content'));
   assert.equal(g.gapClass, 'FALSE_TRUNCATION_SUSPECT', JSON.stringify(g));
   assert.equal(g.subclass, 'end_marker:run_dates');
   assert.equal(g.open, true); // parked (probably_complete), still counted open
+  // the real row 6 never names its show (The Stage keeps the title in the headline, not the body): a garbage page
+  // that does not name its show cannot be told from another show's review, so it stays open by design (ship-check)
+  const unnamed = { ...r, fullText: r.fullText.replace('The Lantern Keeper: compelling drama. ', '') };
+  assert.equal(classify(unnamed, ff('garbage_content')).gapClass, 'GARBAGE_PAGE');
 });
 
 test('row 17 (media-mikes, TRUNCATED_OTHER): star-rating + ticket ending behind a WordPress "Filed Under" line', () => {
@@ -104,4 +108,38 @@ test('rows 5/26 (whole short blog reviews with no end-of-review line) are NOT co
   // BRO-9489 precision read, so these two stay GARBAGE_PAGE by design.
   const r = review({ contentTierReason: 'Short text (161 words)', fullText: `${body(160)} Go see it. Be enchanted, moved and uplifted.` });
   assert.equal(classify(r, ff('garbage_content')).gapClass, 'GARBAGE_PAGE');
+});
+
+// ---- guards in isolation (ship-check: each must fail on its own, not only alongside another) -------------------
+
+const LISTING = '★★★★☆ To January 26, nationaltheatre.org.uk';
+const named = (tail, over = {}) => review({ fullText: `The Lantern Keeper opens. ${body(300)} ${tail}`, ...over });
+
+test('a non-trailer signal named only in the tier reason vetoes the marker (empty truncationSignals)', () => {
+  const r = named(LISTING, { contentTierReason: 'Truncation detected: mid_sentence_cut', truncationSignals: [] });
+  assert.equal(endMarkerComplete(r), null);
+  assert.equal(endMarkerComplete(named(LISTING)), 'run_dates'); // same text without the reason signal
+});
+
+test('a "Read more" prompt vetoes the marker on its own, also when a taxonomy line follows it', () => {
+  assert.equal(endMarkerComplete(named(`Until May 9. Read more`)), null);
+  assert.equal(endMarkerComplete(named(`Until May 9, example.co.uk Read more. Filed Under: Reviews`)), null);
+});
+
+test('taxonomy strip: does not rescue a mid-sentence cut, and its words do not count toward 150', () => {
+  assert.equal(endMarkerComplete(named(`Until May 9 at the Almeida, and the second act Tags: Reviews, Almeida`)), null);
+  const thin = review({ fullText: `${body(140)} Until May 9, example.co.uk Tags: ${'Theatre Reviews London Almeida '.repeat(5).trim()}` });
+  assert.equal(endMarkerComplete(thin), null);
+  assert.equal(endMarkerComplete(named(`Until May 9, example.co.uk Tags: Reviews, Almeida`)), 'run_dates');
+});
+
+test('GARBAGE_PAGE and URL_WRONG_PAGE: one passing mention of the show is not enough (another show reviewed)', () => {
+  // another show's review comparing it once, mid-body, ending with ITS listing
+  const half = body(200);
+  const passing = review({ fullText: `${half} Unlike The Lantern Keeper, it never sags. ${half} ${LISTING}` });
+  assert.equal(classify(passing, ff('garbage_content')).gapClass, 'GARBAGE_PAGE');
+  assert.equal(classify(passing, ff('url_content_mismatch')).gapClass, 'URL_WRONG_PAGE');
+  // named in both halves: about this show
+  const about = review({ fullText: `${half} The Lantern Keeper never sags. ${half} The Lantern Keeper lands. ${LISTING}` });
+  assert.equal(classify(about, ff('garbage_content')).gapClass, 'FALSE_TRUNCATION_SUSPECT');
 });
