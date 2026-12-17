@@ -160,20 +160,27 @@ async function main() {
   }
 
   const plan = {};
-  const report = { read: 0, walled: 0, matched: 0, unmatched: [], ambiguous: [] };
+  const report = { read: 0, walled: 0, failed: 0, unreadable: 0, matched: 0, unmatched: [], ambiguous: [] };
   for (const item of fresh) {
     let html = '';
     try {
       html = articleDir ? fs.readFileSync(path.join(articleDir, `${item.id}.html`), 'utf8') : await fetchHtml(item.url, { directOnly: false });
     } catch (e) {
+      report.failed++;
       console.log(`  ${item.id}: fetch failed (${e.message})`);
       continue;
     }
     const article = mp.parseEditionArticle(html);
     report.read++;
-    if (article.authorised !== true) {
+    if (article.authorised === false) {
       report.walled++;
       console.log(`  ${item.id}: logged-out page (${item.headline})`);
+      continue;
+    }
+    if (article.authorised !== true) {
+      // No sign-in flag at all: a changed page or an error page, not an expired sign-in.
+      report.unreadable++;
+      console.log(`  ${item.id}: page without the Mail+ reader markup (${item.headline})`);
       continue;
     }
     const outlet = outletForArticle(article, item);
@@ -203,13 +210,17 @@ async function main() {
   }
   for (const u of report.unmatched) console.log(`  unmatched ${u.id}: ${u.section || u.headline}${u.venue ? ` (${u.venue})` : ''}${u.why ? ` - ${u.why}` : ''}`);
   for (const a of report.ambiguous) console.log(`  ambiguous ${a.id}: ${a.section} -> ${a.shows.join(', ')}`);
-  console.log(`Read ${report.read}, logged out ${report.walled}, matched ${report.matched} section(s) to ${Object.keys(plan).length} show(s).`);
+  console.log(`Read ${report.read}, logged out ${report.walled}, unreadable ${report.unreadable}, fetch failed ${report.failed}, matched ${report.matched} section(s) to ${Object.keys(plan).length} show(s).`);
 
   const planOut = arg('plan-out');
   if (planOut) fs.writeFileSync(planOut, JSON.stringify(plan, null, 2) + '\n');
 
   if (report.read > 0 && report.walled === report.read) {
     console.log('::error::Every Mail+ article came back logged out: the Mail+ sign-in has expired. Renew it on the Mac (renew-cookies.js --outlet=mailplus --manual).');
+    process.exitCode = 1;
+  } else if (fresh.length > 0 && report.read === report.unreadable) {
+    // Nothing came back as a Mail+ article page at all: every fetch failed or the markup changed.
+    console.log(`::error::No Mail+ article could be read (${report.failed} fetch failure(s), ${report.unreadable} page(s) without the reader markup).`);
     process.exitCode = 1;
   }
 

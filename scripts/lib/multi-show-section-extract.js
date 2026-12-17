@@ -195,7 +195,7 @@ function findMailPlusHeadings(text) {
 // www.interestedbystander.com; accept both forms.
 const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'interestedbystander', host: /(^|\.)(the)?interestedbystander\.com$/i, path: null, findHeadings: findSectionHeadings, sectionByline: null },
-  { name: 'mailplus-theatre-column', host: /^newspaper\.dailymail\.com$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null },
+  { name: 'mailplus-theatre-column', host: /^(?:newspaper\.dailymail\.com|mailplus\.co\.uk)$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null },
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
 ];
 

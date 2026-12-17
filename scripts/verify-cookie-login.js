@@ -213,8 +213,11 @@ async function main() {
     if (bad.length) {
       console.log(`❌ ${bad.length} outlet(s) not returning full text: ${bad.map((r) => r.outlet).join(', ')}`);
       const { RENEW_OUTLETS } = require('./lib/cookie-renew');
-      const auto = bad.filter((r) => RENEW_OUTLETS[r.outlet]).map((r) => r.outlet);
+      const auto = bad.filter((r) => RENEW_OUTLETS[r.outlet] && !RENEW_OUTLETS[r.outlet].manualOnly).map((r) => r.outlet);
       const manualOnes = bad.filter((r) => !RENEW_OUTLETS[r.outlet]).map((r) => r.outlet);
+      // BRO-9525: a manual-only outlet (no login adapter) needs a person at the Mac's browser.
+      const signIns = bad.filter((r) => RENEW_OUTLETS[r.outlet] && RENEW_OUTLETS[r.outlet].manualOnly).map((r) => r.outlet);
+      for (const o of signIns) console.log(`   → ${o}: sign in by hand at the Mac: node scripts/renew-cookies.js --outlet=${o} --manual`);
       if (auto.length) {
         console.log('   → Automatic renewal handles these (launchd com.broadwayscore.cookie-renew). Run it now with:');
         console.log(`     node scripts/renew-cookies.js --outlets=${auto.join(',')}`);
