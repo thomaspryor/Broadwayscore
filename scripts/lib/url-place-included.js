@@ -90,8 +90,8 @@ function shouldStampUrlPlaceHeld({ data, result }) {
  * The grace is measured from the freshest ingest stamp; a row with no stamp gets no grace.
  */
 const GRACE_HOURS = 48;
-// First-ingest stamps only: a re-fetch (textFetchedAt) must not give an old row a new grace window.
-// textFetchedAt is the fallback for rows that carry neither.
+// First-ingest stamps only: a re-fetch (textFetchedAt) must not give an old row a new grace window,
+// and a row with neither stamp gets no grace at all (Codex review: a daily re-fetch would hide it forever).
 const INGEST_STAMPS = ['addedAt', 'firstSeenAt'];
 function ingestedAt(d) {
   const first = (keys) => {
@@ -102,8 +102,7 @@ function ingestedAt(d) {
     }
     return best;
   };
-  const t = first(INGEST_STAMPS);
-  return t !== null ? t : first(['textFetchedAt']);
+  return first(INGEST_STAMPS);
 }
 function withinGrace(d, now) {
   const t = ingestedAt(d);

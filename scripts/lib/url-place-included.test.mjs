@@ -170,6 +170,7 @@ test('BRO-9323: row ingested <48h ago is pending (still drained), older is unjud
   assert.equal(classifyUrlPlaceFile(fresh, SHOW, now).state, 'pending');
   assert.equal(classifyUrlPlaceFile(old, SHOW, now).state, 'unjudged');
   assert.equal(classifyUrlPlaceFile(base, SHOW, now).state, 'unjudged', 'no stamp, no grace');
+  assert.equal(classifyUrlPlaceFile({ ...base, textFetchedAt: '2026-12-16T00:00:00Z' }, SHOW, now).state, 'unjudged', 're-fetch stamp alone gives no grace');
   const refetched = { ...base, addedAt: '2026-12-01T00:00:00Z', textFetchedAt: '2026-12-16T00:00:00Z' };
   assert.equal(classifyUrlPlaceFile(refetched, SHOW, now).state, 'unjudged', 're-fetch does not reset grace');
   assert.equal(withinGrace({ addedAt: '2026-12-20T00:00:00Z' }, now), false, 'future stamp gets no grace');
@@ -191,5 +192,16 @@ test('BRO-9323: a daily url-place-only drain is scheduled', () => {
   assert.match(y, /cron: '23 1 \* \* \*'/, 'daily cron');
   assert.match(y, /github\.event\.schedule/, 'weekly-only steps are skipped on the daily firing');
   assert.match(y, /--url-place --limit=100/);
-  assert.match(y, /SCHEDULE:\s*\$\{\{\s*github\.event\.schedule/, 'SCHEDULE env wired');
+  assert.match(y, /DAILY_URLPLACE_ONLY:\s*\$\{\{\s*github\.event\.schedule == '23 1 \* \* \*'/, 'gate keyed to the same cron string');
+  assert.match(y, /if \[ "\$DAILY_URLPLACE_ONLY" != "true" \]; then/, 'weekly steps guarded');
+});
+
+test('BRO-9323: only-pending rows never resolve an open unjudged card', () => {
+  const { decideUrlPlaceAlerts, UNJUDGED_KEY } = require('./url-place-included-alert.js');
+  const keys = (o) => decideUrlPlaceAlerts(o).map((a) => a.conditionKey || a.key);
+  const pendingOnly = decideUrlPlaceAlerts({ unjudged: [], contradicted: [], pending: 2 });
+  assert.equal(pendingOnly.length, 1, 'unjudged decision withheld while rows are pending');
+  assert.equal(decideUrlPlaceAlerts({ unjudged: [], contradicted: [], pending: 0 }).length, 2, 'clean resolves as before');
+  assert.equal(decideUrlPlaceAlerts({ unjudged: [{ showId: 's', file: 'f', place: 'x-y' }], contradicted: [], pending: 2 }).length, 2);
+  void keys; void UNJUDGED_KEY;
 });
