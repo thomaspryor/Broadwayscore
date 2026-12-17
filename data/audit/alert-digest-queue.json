@@ -678,6 +678,37 @@
     "queuedAt": "2026-12-17T16:42:24.661Z"
   },
   {
+    "conditionKey": "land:land/bro-9525-mailplus-reader",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9525-mailplus-reader",
+    "description": "land.yml did not land land/bro-9525-mailplus-reader: the unit-tests-node gate went red at e4d0db3632. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50112151669",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9525-mailplus-reader"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "e4d0db36329238a5ac0530d270b0333c1ab14bed"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50112151669"
+      }
+    ],
+    "queuedAt": "2026-12-17T17:32:20.223Z"
+  },
+  {
     "conditionKey": "cron-health-failed:Daily Inbox Review",
     "title": "Cron's latest run failed (not yet stale): Daily Inbox Review",
     "description": "Daily Inbox Review: Latest run failed (last success 26h ago). Not stale yet; fix it before it is.",
