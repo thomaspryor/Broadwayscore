@@ -63,14 +63,15 @@ test('closure-eligible URL_FIND / PAID_FETCH / BROWSER_SESSION: fixed 120h', () 
   assert.equal(gate('REFETCH_FREE', 3, 37, true).ok, true);
 });
 
-test('bound: fixed gap through streak 6, legacy capped doubling from 7', () => {
-  assert.equal(SR.FIXED_GAP_MAX_STREAK, 6);
-  assert.equal(gate('PAID_FETCH', 6, 121, true).waitH, 120);
-  assert.equal(gate('PAID_FETCH', 6, 121, true).ok, true);
-  const r7 = gate('PAID_FETCH', 7, 121, true);
-  assert.equal(r7.waitH, 504);
-  assert.equal(r7.ok, false);
-  assert.equal(gate('BROWSER_SESSION', 9, 505, true).ok, true);
+test('no streak bound: a long streak on a settled show stays at the fixed gap', () => {
+  assert.equal(SR.FIXED_GAP_MAX_STREAK, undefined);
+  for (const n of [6, 7, 12]) {
+    const r = gate('URL_FIND', n, 121, true);
+    assert.equal(r.waitH, 120, `n=${n}`);
+    assert.equal(r.ok, true, `n=${n}`);
+  }
+  // the same streak on a running show is at the 21-day cap
+  assert.equal(gate('URL_FIND', 7, 121, false).waitH, 504);
 });
 
 test('explicit GAP_BACKOFF_BASE_H (sweep) keeps legacy doubling; 0/empty does not count', () => {

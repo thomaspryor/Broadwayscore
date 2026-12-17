@@ -10,11 +10,16 @@
  * Evidence (attempts.jsonl, card): no retry hit-rate benefit past ~5 days; the old
  * doubling took an older review 4-6 weeks to reach the standing write-off.
  *
- * Bound (second opinion): the fixed gap holds for the first FIXED_GAP_MAX_STREAK
- * consecutive no-gain tries. Past that the row falls back to the legacy doubling
- * (which is at its 21-day cap by then), so a route that never produces clean
- * passes (BROWSER_SESSION is not tracked by route exhaustion; refused PAID_FETCH)
- * does not retry every 5 days forever. Paid spend per try is unchanged.
+ * No streak bound on purpose: every route already has its own try ceiling, so a
+ * fixed gap never means "retry every few days forever":
+ *   REFETCH_FREE / ARCHIVE / PAID_FETCH / BROWSER_SESSION  review-guards.shouldRetryFetch
+ *     (via gap-recovery-ledger.strategyEligibility): max_retries_reached / abandoned
+ *   URL_FIND  gap-url-find.urlFindEligibility: URL_FIND_MAX_COMPLETE_PASSES evidence passes
+ * plus route exhaustion (gap-route-exhaustion.js, K clean tries). Nightly paid spend is
+ * capped per run (GAP_URL_FIND_MAX_PER_RUN, Bright Data budgets), unchanged here: more
+ * eligible rows change which rows fill the paid slots, not how many are bought.
+ * (A first draft fell back to doubling after 6 no-gain tries; the dry run showed most
+ * waiting settled URL_FIND rows are past 6, so that bound undid the owner's decision.)
  *
  * Running / recent / unsettled shows (closureEligible !== true) keep the backoff.
  * An explicit GAP_BACKOFF_BASE_H (gap-url-find-sweep.js shardEnv sets it) keeps the
@@ -31,7 +36,6 @@ const SETTLED_RETRY_GAP_H = Object.freeze({
   BROWSER_SESSION: 120,
 });
 const SETTLED_UNREADABLE_COOLDOWN_H = 120;
-const FIXED_GAP_MAX_STREAK = 6;
 
 /** Fixed retry gap (hours) for a strategy on a settled show, or null (no fixed gap). */
 function settledRetryGapH(strategy) {
@@ -60,5 +64,5 @@ function retryGapOpts({ closureEligible, strategy, env = process.env } = {}) {
 
 module.exports = {
   settledRetryGapH, retryGapOpts, backoffBaseOverride,
-  SETTLED_RETRY_GAP_H, SETTLED_UNREADABLE_COOLDOWN_H, FIXED_GAP_MAX_STREAK,
+  SETTLED_RETRY_GAP_H, SETTLED_UNREADABLE_COOLDOWN_H,
 };
