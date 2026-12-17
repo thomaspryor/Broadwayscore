@@ -10003,16 +10003,15 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 20 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-16T13:38:10.678Z",
-      "lastNotifiedAt": "2026-12-15T19:57:25.075Z",
-      "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
-      "notifyCount": 72,
+      "lastSeen": "2026-12-17T08:33:07.898Z",
+      "lastNotifiedAt": "2026-12-17T08:33:07.898Z",
+      "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
+      "notifyCount": 73,
       "cardId": null,
-      "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-5613"
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -17867,12 +17866,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-16T13:41:56.080Z",
+      "lastSeen": "2026-12-17T08:35:36.141Z",
       "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
       "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-8305"
+      "linearIdentifier": "BRO-8305",
+      "silentRefires": 1
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -40425,16 +40425,15 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 15 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 18 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-16T13:38:33.537Z",
-      "lastNotifiedAt": "2026-12-15T19:57:47.411Z",
+      "lastSeen": "2026-12-17T08:33:22.556Z",
+      "lastNotifiedAt": "2026-12-17T08:33:22.556Z",
       "lastSurfacedAt": null,
-      "notifyCount": 34,
+      "notifyCount": 35,
       "cardId": null,
-      "linearIdentifier": "BRO-9183",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -49535,19 +49534,18 @@
     "step-timeout-headroom:near-cap": {
       "status": "open",
       "disposition": "auto",
-      "title": "Opening-night timeout headroom: 1 step near its timeout cap",
+      "title": "Opening-night timeout headroom: 2 steps near their timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-12-12T17:04:46.850Z",
-      "lastSeen": "2026-12-16T13:39:11.252Z",
-      "lastNotifiedAt": "2026-12-15T19:58:29.331Z",
+      "lastSeen": "2026-12-17T08:33:59.334Z",
+      "lastNotifiedAt": "2026-12-17T08:33:59.334Z",
       "lastSurfacedAt": null,
-      "notifyCount": 14,
+      "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": "BRO-9251",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-9251"
     },
     "provider-spend:attribution-gap:scrapingbee": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Untracked scrapingbee spend: ledger explains only 0%, 0% of billed",
       "firstSeen": "2026-11-23T11:26:03.656Z",
@@ -49559,7 +49557,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-9184",
       "notifyCountAtRelease": 1,
-      "sweptTracker": "BRO-8131"
+      "sweptTracker": "BRO-8131",
+      "resolvedAt": "2026-12-17T08:35:37.747Z",
+      "resolveReason": "attributedPct 100%, 100% through 2026-12-16"
     },
     "land:land/bro-8125-nyt": {
       "status": "resolved",
@@ -61255,13 +61255,12 @@
       "title": "Gemini shutdown check could not read the deprecations page (input missing)",
       "firstSeen": "2026-12-15T19:57:50.216Z",
       "incidentOpenedAt": "2026-12-15T19:57:50.216Z",
-      "lastSeen": "2026-12-16T13:38:35.589Z",
-      "lastNotifiedAt": "2026-12-15T19:57:50.216Z",
+      "lastSeen": "2026-12-17T08:33:24.396Z",
+      "lastNotifiedAt": "2026-12-17T08:33:24.396Z",
       "lastSurfacedAt": null,
-      "notifyCount": 1,
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-9426",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-9426"
     },
     "land:land/bro-9400-guard": {
       "status": "resolved",

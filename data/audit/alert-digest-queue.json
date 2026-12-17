@@ -136,5 +136,19 @@
       }
     ],
     "queuedAt": "2026-12-17T08:30:33.633Z"
+  },
+  {
+    "conditionKey": "priority-queue:overdue",
+    "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 20 P1 older than 7d (still open — BRO-5613)",
+    "description": "Still firing after 73 notifications since it was filed. Tracked at BRO-5613.\n\n5 P0 open (3 older than 24h, oldest 39d); 156 P1 open (20 older than 7d); 320 open issues of any priority. 94 old paused P0/P1 cards are waiting on a future RECHECK-AFTER date and are not counted as overdue.\n\nOldest overdue P0s:\n- BRO-7312 (37d): Expected-critics gaps: auto-search and fix before ever telling the owner\n- BRO-8739 (13d): P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)\n- BRO-8949 (9d): P1: missing-review backlog closes ~72/day (4602 open, ~64 days); continue the batch from the 2026-12-07 handover",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5613",
+    "fields": [],
+    "queuedAt": "2026-12-17T08:33:07.979Z"
   }
 ]
