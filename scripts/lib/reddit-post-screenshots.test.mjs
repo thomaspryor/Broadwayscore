@@ -178,7 +178,9 @@ test('padToAspect brings a short image to exactly 4:5, centered', () => {
 
 test('every image comes out padded to the same shape', () => {
   const src = fs.readFileSync(new URL('./reddit-post-screenshots.js', import.meta.url), 'utf8');
-  assert.match(src, /await page\.screenshot\([^\n]*\n(\s*(\/\/|if \(pageWidth)[^\n]*\n)*\s*await padFileToAspect\(file, \{ background: pageBg, width: OUT_WIDTH \}\)/, 'padFileToAspect runs right after each screenshot, to one output size');
+  const body = src.slice(src.indexOf('async function shootOne('), src.indexOf('async function shootAt('));
+  assert.match(body, /await shootAt\([\s\S]*await padFileToAspect\(file, \{ background: pageBg, width: OUT_WIDTH \}\)/, 'padFileToAspect runs after each screenshot, to one output size');
+  assert.match(body, /finally \{[\s\S]*setViewportSize\(VIEWPORT\)/, 'the standard width comes back even when a shot fails');
 });
 
 test('narrower than the old 430px shots (owner 2026-12-15)', () => {
@@ -331,4 +333,38 @@ test('every image is scaled to the same output size', async (t) => {
   await padFileToAspect(wide, { width: OUT_WIDTH });
   const m = await sharp(wide).metadata();
   assert.deepEqual([m.width, m.height], [OUT_WIDTH, Math.round(OUT_WIDTH * MAX_ASPECT)]);
+});
+
+test('padFileToAspect: a short image laid out narrow is padded, then scaled to the output size', async (t) => {
+  let sharp;
+  try { sharp = require('sharp'); } catch { t.skip('sharp not installed here'); return; }
+  const path = await import('node:path');
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'fit2-');
+  const f = path.join(dir, 'short.png');
+  await sharp({ create: { width: 1200, height: 900, channels: 3, background: { r: 9, g: 9, b: 9 } } }).png().toFile(f);
+  await padFileToAspect(f, { width: OUT_WIDTH });
+  const m = await sharp(f).metadata();
+  assert.deepEqual([m.width, m.height], [OUT_WIDTH, Math.round(OUT_WIDTH * MAX_ASPECT)]);
+  const over = path.join(dir, 'over.png');
+  await sharp({ create: { width: 1600, height: 2400, channels: 3, background: { r: 9, g: 9, b: 9 } } }).png().toFile(over);
+  await padFileToAspect(over, { width: OUT_WIDTH });
+  assert.equal((await sharp(over).metadata()).width, OUT_WIDTH, 'an overshoot keeps its shape but still comes out at the output width');
+});
+
+test('a failed shot still puts the page back to the standard width', async () => {
+  const fb = fakeBrowser();
+  const sizes = [];
+  const launch = fb.chromium.launch;
+  fb.chromium.launch = async () => {
+    const b = await launch(); const page = await (await b.newContext()).newPage();
+    page.setViewportSize = async (v) => { sizes.push(v.width); };
+    const shot = page.screenshot;
+    page.screenshot = async (o) => { if (o.path.endsWith('scorecard.png')) throw new Error('boom'); return shot(o); };
+    return { newContext: async () => ({ newPage: async () => page }), close: async () => {} };
+  };
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  assert.deepEqual(out.map(o => o.name), ['reviews.png', 'audience.png']);
+  // Every shot ends on the standard width, the failed first one included.
+  assert.equal(sizes.filter(w => w === VIEWPORT.width).length >= 3, true);
 });

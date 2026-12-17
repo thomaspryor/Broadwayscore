@@ -35,7 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const VIEWPORT = { width: 390, height: 844 }; // standard iPhone CSS pixels (owner: narrower than 430)
-const SCALE = 3; // 1170px-wide PNGs, the iPhone's own screenshot width
+const SCALE = 4; // captured sharp enough that a 300px-wide layout still scales DOWN to OUT_WIDTH, never up (no blur)
 const MAX_ASPECT = 1.25; // height / width; Reddit's feed shows up to 4:5 uncropped, and every image is made exactly this
 
 // Hidden in every shot. AI-written summaries never go on Reddit (owner
@@ -61,7 +61,7 @@ const MAX_GALLERY = 20; // Reddit's gallery limit; review pages stop before it
 // 4:5 at 390px). Narrower makes a card taller, wider makes it shorter; the
 // result is scaled to OUT_WIDTH so every image comes out the same size.
 const FIT_WIDTHS = { min: 300, max: 460 }; // 300: the narrowest phone-like layout (short cards like the audience one fill more)
-const OUT_WIDTH = VIEWPORT.width * SCALE;
+const OUT_WIDTH = 1170; // the iPhone's own screenshot width
 
 // css: injected for that shot only, removed before the next one.
 // optional: the card is often absent (previews, too few audience reviews), so
@@ -221,7 +221,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
           if (pages[p]) await el.evaluate(showRowPage, { keep: pages[p] });
           const name = p === 0 ? shot.name : pageFileName(shot.name, p + 1);
           const label = pages.length > 1 ? `${shot.label} (${p + 1} of ${pages.length})` : shot.label;
-          const one = await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log);
+          const one = await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log, { prepare: shot.name === 'scorecard.png' ? fitPillRow : null });
           if (note) one.note = note;
           taken.push(one);
         }
@@ -253,6 +253,9 @@ async function expandAll(page, selector, log) {
     const btn = page.locator(selector).first();
     if ((await btn.count()) === 0) return false;
     await btn.click({ timeout: 5_000 });
+    // The pointer stays where it clicked; once the rows move it would rest on
+    // one and paint it in its hover colour (an orange outlet name).
+    await page.mouse?.move(0, 0).catch(() => {});
     await page.waitForSelector(selector.replace('aria-expanded="false"', 'aria-expanded="true"'), { timeout: 10_000 });
     return true;
   } catch (e) {
@@ -283,27 +286,51 @@ function cardRatio(n, { pad }) {
 
 // Lay the page out at the width that makes this card fill 4:5. Returns the
 // width used; a browser without setViewportSize keeps the standard one.
-async function fitViewport(page, el) {
+async function fitViewport(page, el, { prepare = null } = {}) {
   if (typeof page.setViewportSize !== 'function') return VIEWPORT.width;
+  const layout = async (width, wait) => {
+    await page.setViewportSize({ width, height: VIEWPORT.height });
+    await page.waitForTimeout(wait);
+    if (prepare) await page.evaluate(prepare);
+  };
   const samples = [];
   const at = async (width) => {
     if (samples.some(s => s.width === width)) return;
-    await page.setViewportSize({ width, height: VIEWPORT.height });
-    await page.waitForTimeout(120);
+    await layout(width, 120);
     samples.push({ width, ratio: await el.evaluate(cardRatio, { pad: PAD }) });
   };
   for (let w = FIT_WIDTHS.min; w <= FIT_WIDTHS.max; w += 20) await at(w);
   const coarse = pickFitWidth(samples);
   for (let w = Math.max(FIT_WIDTHS.min, coarse - 16); w < coarse; w += 4) await at(w);
-  const width = pickFitWidth(samples);
-  await page.setViewportSize({ width, height: VIEWPORT.height });
-  await page.waitForTimeout(250);
+  let width = pickFitWidth(samples);
+  await layout(width, 250);
   await page.evaluate(tidyForScreenshot);
+  // Settled (late images, fonts) taller than sampled: step wider until it fits.
+  while (width < FIT_WIDTHS.max && (await el.evaluate(cardRatio, { pad: PAD })) > MAX_ASPECT + 1e-9) {
+    width = Math.min(FIT_WIDTHS.max, width + 8);
+    await layout(width, 250);
+    await page.evaluate(tidyForScreenshot);
+  }
   return width;
 }
 
-async function shootOne(page, el, file, name, label, pageBg, log) {
-  const pageWidth = await fitViewport(page, el);
+async function shootOne(page, el, file, name, label, pageBg, log, { prepare = null } = {}) {
+  let pageWidth = VIEWPORT.width;
+  try {
+    pageWidth = await fitViewport(page, el, { prepare });
+    await shootAt(page, el, file, pageWidth);
+  } finally {
+    // Back to the standard width, where the next card (or page of rows) is
+    // planned, even when this shot failed.
+    if (typeof page.setViewportSize === 'function') await page.setViewportSize(VIEWPORT);
+    if (prepare) await page.evaluate(prepare).catch(() => {});
+  }
+  // Same shape and size for every image, or the Reddit gallery crops the rest.
+  await padFileToAspect(file, { background: pageBg, width: OUT_WIDTH }).catch(e => log(`  screenshot ${name} kept unpadded (${e.message.split('\n')[0]})`));
+  return { file, name, label };
+}
+
+async function shootAt(page, el, file, pageWidth) {
         // Page coordinates, so the clip works however far down the card sits.
         const { box, blocks } = await el.evaluate(n => {
           const abs = r => ({ top: r.top + scrollY, bottom: r.bottom + scrollY });
@@ -318,11 +345,6 @@ async function shootOne(page, el, file, name, label, pageBg, log) {
           return { box: { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }, blocks: leaves.map(e => abs(e.getBoundingClientRect())) };
         });
   await page.screenshot({ path: file, clip: clipRect(box, pageWidth, { blocks }), fullPage: true });
-  // Back to the standard width, where the next card (or page of rows) is planned.
-  if (pageWidth !== VIEWPORT.width) await page.setViewportSize(VIEWPORT);
-  // Same shape and size for every image, or the Reddit gallery crops the rest.
-  await padFileToAspect(file, { background: pageBg, width: OUT_WIDTH }).catch(e => log(`  screenshot ${name} kept unpadded (${e.message.split('\n')[0]})`));
-  return { file, name, label };
 }
 
 // Runs in the page, on the card: split its rows into pages, in order, each
@@ -375,6 +397,9 @@ function fitPillRow() {
   const row = document.querySelector('[data-testid="hero-pill-row"]');
   if (!row) return 1;
   row.style.removeProperty('zoom');
+  // Re-run at each layout width: undo what a narrower width needed.
+  const st = row.querySelector('[data-testid="hero-status-pill"]');
+  if (st) st.style.removeProperty('display');
   const fits = () => row.scrollWidth <= row.clientWidth || !row.clientWidth;
   if (fits()) return 1;
   // Too wide: the status pill (Now Playing, Closing Soon) goes first, since
@@ -413,21 +438,24 @@ async function padFileToAspect(file, { background = null, sharpLib = null, width
   const sharp = sharpLib || require('sharp');
   const { width, height } = await sharp(file).metadata();
   const { top, bottom, trim } = padToAspect(width, height);
-  let buf;
-  if (trim > 0) {
-    if (trim > 8) return; // a real overshoot is clipRect's job; leave it
-    buf = await sharp(file).extract({ left: 0, top: 0, width, height: height - trim }).png().toBuffer();
-  } else if (top || bottom) {
+  let buf = null;
+  let exact = true; // the buffer is exactly maxAspect, so it can be scaled to the output size as is
+  if (trim > 8) exact = false; // a real overshoot is clipRect's job; leave it uncut
+  else if (trim > 0) buf = await sharp(file).extract({ left: 0, top: 0, width, height: height - trim }).png().toBuffer();
+  else if (top || bottom) {
     let bg = background;
     if (!bg) {
       const { data, info } = await sharp(file).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
       bg = info.channels >= 3 ? { r: data[0], g: data[1], b: data[2] } : { r: data[0], g: data[0], b: data[0] };
     }
     buf = await sharp(file).extend({ top, bottom, left: 0, right: 0, background: { ...bg, alpha: 1 } }).png().toBuffer();
-  } else if (!outWidth || outWidth === width) return;
-  else buf = fs.readFileSync(file);
+  }
   // One output size, whatever width the card was laid out at.
-  if (outWidth && outWidth !== width) buf = await sharp(buf).resize({ width: outWidth, height: Math.round(outWidth * MAX_ASPECT), fit: 'fill' }).png().toBuffer();
+  if (outWidth && outWidth !== width) {
+    const src = buf || fs.readFileSync(file);
+    buf = await sharp(src).resize(exact ? { width: outWidth, height: Math.round(outWidth * MAX_ASPECT), fit: 'fill' } : { width: outWidth }).png().toBuffer();
+  }
+  if (!buf) return;
   const tmp = `${file}.tmp`;
   fs.writeFileSync(tmp, buf);
   fs.renameSync(tmp, file);
