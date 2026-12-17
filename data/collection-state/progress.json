@@ -2,7 +2,11 @@
   "processed": [
     "the-choir-of-man-marble-arch-off-west-end-2026/a-youngish-perspective--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--unknown.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -14,10 +18,13 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
   "startTime": "2026-12-17T20:01:07.844Z",
-  "lastProcessed": "the-choir-of-man-marble-arch-off-west-end-2026/a-youngish-perspective--unknown.json",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
