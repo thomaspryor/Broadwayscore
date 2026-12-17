@@ -28,18 +28,26 @@ function dropPrematureClose(plan, shows, today = new Date().toISOString().slice(
     return d || isoDay(byId.get(showId)?.closingDate);
   };
   plan.actions = plan.actions.filter((a) => {
-    if (!showsEdit(a) || a.field !== 'status' || String(a.newValue).toLowerCase() !== 'closed') return true;
+    if (!showsEdit(a) || a.field !== 'status' || String(a.newValue).trim().toLowerCase() !== 'closed') return true;
     const closing = closingFor(a.showId);
     if (closing && closing > today) { dropped.push({ showId: a.showId, closingDate: closing }); return false; }
     return true;
   });
   if (dropped.length && Array.isArray(plan.steps)) {
-    plan.steps = plan.steps.filter((s) => !(typeof s === 'string' && /\bstatus\b/i.test(s) && /\bclosed\b/i.test(s)));
+    // Drop a status->closed step unless it names a different show that the plan still edits.
+    const ids = dropped.map((d) => d.showId);
+    const others = plan.actions.map((a) => a && a.showId).filter((id) => id && !ids.includes(id));
+    plan.steps = plan.steps.filter((s) => !(typeof s === 'string' && /\bstatus\b/i.test(s) && /\bclosed\b/i.test(s)
+      && !others.some((id) => s.includes(id))));
   }
   if (dropped.length && typeof plan.summary === 'string') {
     plan.summary = plan.summary
       .replace(/,?\s*(and\s+)?(update|set|change)s?\s+(the\s+show['’]?s?\s+)?status[^.,]*closed['’]?/i, '')
       .replace(/\s+,/g, ',').trim();
+  }
+  if (dropped.length && plan.actions.length === 0) {
+    plan.canCreatePlan = false;
+    plan.reason = 'The only change was marking a show closed before its future closing date; needs a manual look.';
   }
   return { plan, dropped };
 }

@@ -42,6 +42,14 @@ test('other fields and other shows are untouched', () => {
   assert.equal(dropPrematureClose(p, [{ id: 'b', closingDate: '2026-06-01' }], TODAY).plan.actions.length, 2);
 });
 
+test('a plan whose only action was the early close becomes a refusal; steps of other shows survive', () => {
+  const only = { canCreatePlan: true, actions: [edit('x', 'status', ' Closed ')], steps: [] };
+  const r = dropPrematureClose(only, [{ id: 'x', closingDate: '2027-02-01' }], TODAY);
+  assert.equal(r.plan.canCreatePlan, false);
+  const multi = { actions: [edit('a', 'closingDate', '2027-01-10'), edit('a', 'status', 'closed'), edit('b', 'status', 'closed')], steps: ["Update status of b to 'closed'", "Update status of a to 'closed'"] };
+  assert.deepEqual(dropPrematureClose(multi, [], TODAY).plan.steps, ["Update status of b to 'closed'"]);
+});
+
 test('class guard: generate-remediation-plan.js runs the guard on every plan; planner prompt states the rule', () => {
   const gen = fs.readFileSync(new URL('../generate-remediation-plan.js', import.meta.url), 'utf8');
   assert.match(gen, /dropPrematureClose\(plan/);
