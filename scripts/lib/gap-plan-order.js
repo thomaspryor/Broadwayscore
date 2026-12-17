@@ -187,12 +187,16 @@ function backoffHours(n, { baseH = BACKOFF_BASE_H, capH = BACKOFF_CAP_H } = {}) 
 
 /**
  * Is (review, strategy) inside its backoff window?
+ * fixedGapH (BRO-9487): settled closed shows, from gap-settled-retry-gap.retryGapOpts.
  * @returns {{ok:boolean, reason:string, n:number, waitH:number}}
  */
-function backoffGate(liveRows, strategy, { nowMs = Date.now(), reviewUrl = null, baseH = BACKOFF_BASE_H } = {}) {
+function backoffGate(liveRows, strategy, { nowMs = Date.now(), reviewUrl = null, baseH = BACKOFF_BASE_H, fixedGapH = null } = {}) {
   const { n, lastTs } = noGainStreak(liveRows, strategy, { reviewUrl });
   if (!n) return { ok: true, reason: 'no_backoff', n: 0, waitH: 0 };
-  const waitH = backoffHours(n, { baseH });
+  // BRO-9487: a settled closed show's route waits a fixed gap (gap-settled-retry-gap.js) for its first
+  // FIXED_GAP_MAX_STREAK no-gain tries, then falls back to the capped doubling.
+  const fixed = Number(fixedGapH) > 0 && n <= require('./gap-settled-retry-gap').FIXED_GAP_MAX_STREAK;
+  const waitH = fixed ? Number(fixedGapH) : backoffHours(n, { baseH });
   if (nowMs - ms(lastTs) < waitH * 3600e3) return { ok: false, reason: 'retry_backoff', n, waitH };
   return { ok: true, reason: 'backoff_elapsed', n, waitH };
 }

@@ -48,6 +48,7 @@ const path = require('path');
 
 const L = require('./lib/gap-recovery-ledger');
 const PO = require('./lib/gap-plan-order');
+const SRG = require('./lib/gap-settled-retry-gap'); // BRO-9487
 const CC = require('./lib/gap-corroborated-complete');
 const RE = require('./lib/gap-route-exhaustion');
 const { PERMANENT_SKIPS } = require('./lib/gap-open-disposition');
@@ -136,7 +137,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     const facts = PO.attemptFacts(live, { review, reopenedAtMs: (ledgerIndex.get(reviewKey) || []).reduce((m, r) => (r.outcome === 'reopened' ? Math.max(m, Date.parse(r.ts) || 0) : m), 0) });
     const baseEligible = (strategy) => {
       // URL_FIND: per-method progress across nights (gap-url-find.urlFindEligibility).
-      if (strategy === 'URL_FIND') return require('./lib/gap-url-find').urlFindEligibility(live, { gapClass: row.gapClass, waybackLaneWaiting: waybackWaiting().has(`${row.showId}|${review.outletId}`), cooldownH: Number(process.env.GAP_URL_FIND_COOLDOWN_H || 20), loginReader: adapterUsable(review.outletId, { explicitOutlets: OPTS.outlets }) });
+      if (strategy === 'URL_FIND') return require('./lib/gap-url-find').urlFindEligibility(live, { unreadableCooldownH: SRG.retryGapOpts({ closureEligible: row.closureEligible, strategy }).unreadableCooldownH, gapClass: row.gapClass, waybackLaneWaiting: waybackWaiting().has(`${row.showId}|${review.outletId}`), cooldownH: Number(process.env.GAP_URL_FIND_COOLDOWN_H || 20), loginReader: adapterUsable(review.outletId, { explicitOutlets: OPTS.outlets }) });
       const e = L.strategyEligibility({ strategy, show, review, gapClass: row.gapClass, state: L.strategyState(ledgerIndex, reviewKey, strategy) });
       if (!e.ok) return e;
       // BRO-7944: a non-evidence outcome (soft 404, timeout) is retried, but not minutes later by the next batch round.
@@ -177,7 +178,8 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       if (!ex.ok) return ex;
       if (!e.ok) return e;
       // BRO-7942: per-review, per-strategy exponential backoff after no gain.
-      const bo = PO.backoffGate(live, strategy, { reviewUrl: review.url || null, baseH: Number(process.env.GAP_BACKOFF_BASE_H) || undefined });
+      // BRO-9487: settled closed shows wait a short fixed gap instead (gap-settled-retry-gap.js).
+      const bo = PO.backoffGate(live, strategy, { reviewUrl: review.url || null, baseH: SRG.backoffBaseOverride(), fixedGapH: SRG.retryGapOpts({ closureEligible: row.closureEligible, strategy }).fixedGapH });
       if (!bo.ok) return { ok: false, reason: bo.reason };
       return e;
     };

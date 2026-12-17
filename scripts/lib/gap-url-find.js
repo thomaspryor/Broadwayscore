@@ -1109,7 +1109,7 @@ function onlyWaybackLanePending(latest) {
   return METHODS.every((k) => k === 'WAYBACK_CDX' || (METHOD_DONE.has(m[k]) && !errs[k]));
 }
 
-function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null, waybackLaneWaiting = false } = {}) {
+function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null, waybackLaneWaiting = false, unreadableCooldownH = null } = {}) {
   const prog = urlFindProgress(tries);
   // BRO-8739: every method answering once is not enough. gap-terminal writes a review off only
   // when the route is exhausted (gap-route-exhaustion: K=2 clean passes); stopping at one
@@ -1125,7 +1125,9 @@ function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginRe
   if (uf.length) {
     const latest = uf.reduce((a, b) => (Date.parse(b.ts) >= Date.parse(a.ts) ? b : a));
     const unreadable = ((latest.detail && latest.detail.foundUnreadable) || []).length > 0;
-    const h = unreadable && cooldownH > 0 ? Math.max(cooldownH, UNREADABLE_COOLDOWN_H) : cooldownH; // 0 = manual override, no wait
+    // BRO-9487: a settled closed show waits 5 days (unreadableCooldownH from gap-settled-retry-gap), not 7.
+    const unreadableH = Number(unreadableCooldownH) > 0 ? Number(unreadableCooldownH) : UNREADABLE_COOLDOWN_H;
+    const h = unreadable && cooldownH > 0 ? Math.max(cooldownH, unreadableH) : cooldownH; // 0 = manual override, no wait
     if (nowMs - Date.parse(latest.ts) < h * 3600000) return { ok: false, reason: unreadable ? 'url_find_unreadable_cooldown' : 'url_find_cooldown' };
   }
   // BRO-8880: wait for the Wayback prefix lane (caller: the queue still holds a query this review waits on); eligible again once it answers.
