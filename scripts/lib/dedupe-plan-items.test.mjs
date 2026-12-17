@@ -28,16 +28,14 @@ test('run-script batches and non-adjacent repeats are never dropped', () => {
   assert.equal(dedupeActions([r, e, r]).length, 3);
 });
 
-test('real saved plans: no run-script action is ever dropped', () => {
-  const dir = new URL('../../data/pending-fixes/', import.meta.url);
-  if (!fs.existsSync(dir)) return;
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json'))) {
-    const p = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8')).plan;
-    if (!p || !Array.isArray(p.actions)) continue;
-    const runs = p.actions.filter((a) => a && a.type === 'run-script').length;
-    const q = dedupePlan(JSON.parse(JSON.stringify(p)));
-    assert.equal(q.actions.filter((a) => a && a.type === 'run-script').length, runs, f);
-  }
+test('plan shaped like saved batch plans (strip script in 3 batches) loses nothing', () => {
+  const batch = (n) => ({ type: 'run-script', script: 'strip.js', args: '--apply --limit=200', description: `batch ${n} of 3` });
+  const plan = dedupePlan({
+    steps: ['Run strip', 'Run strip', 'Run strip'],
+    actions: [{ type: 'run-script', script: 'strip.js', args: '--restore' }, batch(1), batch(2), batch(3)],
+  });
+  assert.equal(plan.actions.length, 4);
+  assert.equal(plan.steps.length, 3);
 });
 
 test('plans with run-script batches keep their steps too (email must show every run)', () => {
