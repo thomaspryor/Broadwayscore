@@ -707,5 +707,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-17T03:45:10.550Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-9490-mxr32eoy",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-9490-mxr32eoy",
+    "description": "land.yml did not land land/job/linear-BRO-9490-mxr32eoy: the rebase gate went red at 5611d9ed6c. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-9490-mxr32eoy @ 5611d9ed6c (origin/land/job/linear-BRO-9490-mxr32eoy) → origin/main @ ff8b484d21 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ ff8b484d21: Rebasing (1/4) error: could not apply 26ad3c4a6ad... WIP BRO-9490: plan-effect-probe lib, test, docs hint: Resolve all conflicts manually, mark them as resolved with hint: \"git add/rm <conflicted_ Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49988181783",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-9490-mxr32eoy"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "5611d9ed6cbc7fc41f2657b931e3b65a8a21855f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49988181783"
+      }
+    ],
+    "queuedAt": "2026-12-17T06:21:08.873Z"
   }
 ]
