@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-17T15:24:05.243Z",
-  "processed": 266,
-  "failed": 7,
-  "successRate": "97.4%",
+  "updatedAt": "2026-12-17T15:31:37.670Z",
+  "processed": 101,
+  "failed": 49,
+  "successRate": "67.3%",
   "tierBreakdown": {
-    "playwright": 181,
+    "playwright": 63,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
     "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 4,
-    "archive": 13
+    "brightdata": 4,
+    "archiveToday": 5,
+    "archive": 22
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 5,
   "recentActivity": [
     {
       "t": "2026-12-17T12:31:08.383Z",
@@ -120,16 +120,37 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-17T14:27:32.250Z",
+      "t": "2026-12-17T15:24:43.337Z",
       "event": "bb-session",
-      "session": "fc980743",
-      "url": "https://www.radiotimes.com/tv/drama/tom-ellis-cia-heartbreaking-truth-exclusive-"
+      "session": "9fa68fca",
+      "url": "https://www.nytimes.com/2026/03/26/theater/public-charge-review-julissa-reynoso."
     },
     {
-      "t": "2026-12-17T15:23:41.051Z",
+      "t": "2026-12-17T15:24:44.224Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-17T15:25:36.631Z",
       "event": "bb-session",
-      "session": "1c4b0491",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+      "session": "3fdba85d",
+      "url": "https://www.nytimes.com/2026/04/01/arts/dance/hubbard-street-dance-chicago-gotta"
+    },
+    {
+      "t": "2026-12-17T15:25:37.465Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-17T15:28:01.855Z",
+      "event": "bb-session",
+      "session": "8e3a98e3",
+      "url": "https://www.nytimes.com/2026/02/03/theater/sean-hayes-david-cale-unknown.html"
+    },
+    {
+      "t": "2026-12-17T15:28:02.727Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
