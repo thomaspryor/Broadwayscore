@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:29:32.689Z",
+  "generatedAt": "2026-12-17T04:02:17.095Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -108,12 +108,12 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "this-week-in-new-york",
+      "error": "Timeout fetching https://twi-ny.com/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -126,14 +126,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1377,
-  "matchedGaps": 4,
+  "itemsScanned": 1385,
+  "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -162,6 +158,24 @@
       "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
       "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "tituba-regional-2026",
+      "title": "Tituba",
+      "level": "matched",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
+      "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
+      "publishDate": "2026-12-15"
+    },
+    {
+      "showId": "tituba-regional-2026-court-theatre",
+      "title": "Tituba",
+      "level": "matched",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
+      "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
+      "publishDate": "2026-12-15"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",

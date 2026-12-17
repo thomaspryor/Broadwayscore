@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:28:39.458Z",
+  "generatedAt": "2026-12-17T04:00:43.846Z",
   "windowDays": 45,
   "showsScanned": 301,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 907.4415830555556,
+      "fileAgeHours": 908.975985,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 884.8930994444445,
+      "nonTerminalAgeHours": 886.4276516666666,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 876.67338,
+      "fileAgeHours": 878.207835,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 875.5286544444444,
+      "nonTerminalAgeHours": 877.0632066666667,
       "needsManualRecovery": true
     }
   ],

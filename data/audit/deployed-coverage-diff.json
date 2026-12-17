@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-17T02:29:21.640Z",
+  "generatedAt": "2026-12-17T04:01:55.690Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 387,
-  "clean": 387,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 385,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-2026",
+      "title": "It’s A Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.6 vs local 66.09 (Δ0.51)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 29,
+      "firstDefectAt": "2026-12-17T04:01:50.383Z"
+    },
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.43 vs local 73.59 (Δ0.16)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 20,
+      "deployedCount": 20,
+      "firstDefectAt": "2026-12-17T04:01:50.383Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
