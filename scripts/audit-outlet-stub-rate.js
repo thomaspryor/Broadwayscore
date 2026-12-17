@@ -330,6 +330,10 @@ function computeOutletTierRates(records, opts = {}) {
       baselineTotal,
       baselineTierCount,
       baselineTierRate: Number(baselineTierRate.toFixed(4)),
+      // Visibility for exclusions (isNonReview / wrongProduction): a spike here
+      // is itself a signal an extractor is feeding chrome to the classifier.
+      excludedCount: excludedReviews.length,
+      recentExcludedCount: excludedReviews.filter((r) => !isBaselineRecord(r) && Date.parse(r.textFetchedAt) <= nowMs).length,
       flagged,
     });
   }
@@ -373,6 +377,8 @@ function computeOutletStubRates(records, opts = {}) {
       recentTotal: o.recentTotal,
       recentStubCount: o.recentTierCount,
       recentStubRate: o.recentTierRate,
+      excludedCount: o.excludedCount,
+      recentExcludedCount: o.recentExcludedCount,
       flagged: o.flagged,
     })),
     flaggedOutletIds,

@@ -728,3 +728,17 @@ test('BRO-9495: isNonReview stubs are excluded from the stub-rate flag', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('BRO-9495: isNonReview exclusion is surfaced and applies to the invalid tier; real stubs still flag alongside it', () => {
+  const rows = [
+    ...Array.from({ length: 4 }, () => ({ ...rec('o', 'stub', daysAgo(1)), isNonReview: true })),
+    ...Array.from({ length: 4 }, () => rec('o', 'stub', daysAgo(2))),
+  ];
+  const stub = computeOutletStubRates(rows, { nowMs: NOW });
+  assert.deepEqual(stub.flaggedOutletIds, ['o']);
+  assert.equal(stub.outlets[0].excludedCount, 4);
+  assert.equal(stub.outlets[0].recentExcludedCount, 4);
+  const inv = computeOutletInvalidRates(
+    Array.from({ length: 5 }, () => ({ ...rec('o', 'invalid', daysAgo(1)), isNonReview: true })), { nowMs: NOW });
+  assert.deepEqual(inv.flaggedOutletIds, []);
+});
