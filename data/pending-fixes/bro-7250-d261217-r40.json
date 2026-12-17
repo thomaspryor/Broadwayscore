@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261217-r40",
   "planId": "fb7072dc-3641-4d16-aebe-6f48759feb5b",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-17T19:09:26.035Z",
   "submitter": {
     "name": null,
@@ -40,5 +40,15 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-17T19:14:38.786Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "august-rush-regional-2027",
+      "reason": "add-show: \"august-rush-a-new-musical-regional-2027\" duplicates existing \"august-rush-regional-2027\" (\"august-rush-a-new-musical-regional-2027\" and \"august-rush-regional-2027\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"august-rush-regional-2027\" in the action's distinctFrom"
+    }
+  ],
+  "executedIn": "ci"
 }
