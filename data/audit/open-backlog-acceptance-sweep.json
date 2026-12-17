@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-16T13:44:59.139Z",
+  "generatedAt": "2026-12-17T08:37:47.013Z",
   "shadow": true,
-  "checkoutSha": "b60251b50a392853958011ff23f2eb7f594354ce",
-  "totalCandidates": 326,
-  "eligibleCandidates": 164,
+  "checkoutSha": "0df1921748f4f240c414811994bd19dd8272a36f",
+  "totalCandidates": 319,
+  "eligibleCandidates": 172,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 6,
-    "fail": 14,
-    "unverifiable": 10,
+    "pass": 8,
+    "fail": 10,
+    "unverifiable": 12,
     "generic": 1,
-    "prepassed": 1
+    "prepassed": 4
   },
   "genericVerify": [
     {
@@ -24,6 +24,21 @@
   ],
   "prepassed": [
     {
+      "id": "BRO-9493",
+      "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
+      "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs"
+    },
+    {
+      "id": "BRO-9449",
+      "name": "Remove the remaining person-holds in scripts (phase 3 of BRO-9400)",
+      "verifyCmd": "node --test tests/unit/person-holds-guard.test.mjs"
+    },
+    {
+      "id": "BRO-9408",
+      "name": "Reddit resend: owner-requested resend should not die when the redraft fails its fact check",
+      "verifyCmd": "node --test scripts/lib/reddit-opening-post.test.mjs"
+    },
+    {
       "id": "BRO-9388",
       "name": "Owner emails: fix \"redundant\" in Opening-night newsletter drafts",
       "verifyCmd": "node --test scripts/send-opening-night-broadcast.test.mjs"
@@ -31,9 +46,27 @@
   ],
   "alreadyDone": [
     {
-      "id": "BRO-9443",
-      "name": "Theatre Record: trim review text that runs into the next show on the page",
-      "verifyCmd": "node --test scripts/lib/tr-repeat-title.test.mjs",
+      "id": "BRO-9493",
+      "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
+      "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9467",
+      "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class feedback-galileo --quiet",
+      "detail": null
+    },
+    {
+      "id": "BRO-9457",
+      "name": "From the inbox: Autofix report: closing-date fix listed twice, approval may apply change twice",
+      "verifyCmd": "node --test scripts/lib/owner-email-thread.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9449",
+      "name": "Remove the remaining person-holds in scripts (phase 3 of BRO-9400)",
+      "verifyCmd": "node --test tests/unit/person-holds-guard.test.mjs",
       "detail": null
     },
     {
@@ -43,15 +76,15 @@
       "detail": null
     },
     {
-      "id": "BRO-9388",
-      "name": "Owner emails: fix \"redundant\" in Opening-night newsletter drafts",
-      "verifyCmd": "node --test scripts/send-opening-night-broadcast.test.mjs",
+      "id": "BRO-9408",
+      "name": "Reddit resend: owner-requested resend should not die when the redraft fails its fact check",
+      "verifyCmd": "node --test scripts/lib/reddit-opening-post.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-9367",
-      "name": "Search returns zero results for 3% of queries — UX dead end",
-      "verifyCmd": "node --test tests/unit/zero-results-recovery.test.mjs",
+      "id": "BRO-9388",
+      "name": "Owner emails: fix \"redundant\" in Opening-night newsletter drafts",
+      "verifyCmd": "node --test scripts/send-opening-night-broadcast.test.mjs",
       "detail": null
     },
     {
@@ -59,26 +92,32 @@
       "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
       "verifyCmd": "node scripts/validate-data.js --strict",
       "detail": null
-    },
-    {
-      "id": "BRO-9180",
-      "name": "Root cause: \"Live show has ZERO critic reviews on site\" keeps coming back (8 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class live-show-zero-critic-reviews-site --quiet",
-      "detail": null
     }
   ],
   "failing": [
     {
+      "id": "BRO-9466",
+      "name": "Root cause: first pass keeps missing theatrely reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theatrely --quiet",
+      "detail": "FAIL: last case 3d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9465",
+      "name": "Root cause: first pass keeps missing theupcoming reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theupcoming --quiet",
+      "detail": "FAIL: last case 8d ago, needs 28\n"
+    },
+    {
       "id": "BRO-9430",
       "name": "Root cause: first pass keeps missing whatsonstage reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-whatsonstage --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-9429",
       "name": "Root cause: first pass keeps missing artsdesk reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-artsdesk --quiet",
-      "detail": "FAIL: last case 7d ago, needs 28\n"
+      "detail": "FAIL: last case 8d ago, needs 28\n"
     },
     {
       "id": "BRO-9421",
@@ -90,7 +129,7 @@
       "id": "BRO-9420",
       "name": "Root cause: first pass keeps missing nysr reviews (all markets, 4 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nysr --quiet",
-      "detail": "FAIL: last case 2d ago, needs 28\n"
+      "detail": "FAIL: last case 3d ago, needs 28\n"
     },
     {
       "id": "BRO-9369",
@@ -102,7 +141,7 @@
       "id": "BRO-9323",
       "name": "Root cause: \"included review whose url names another place have no fresh content verdict\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class included-review-whose-url-names-another-place-fresh --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
+      "detail": "FAIL: last case 3d ago, needs 21\n"
     },
     {
       "id": "BRO-9322",
@@ -115,42 +154,6 @@
       "name": "Opening-night audit 2026-12-14",
       "verifyCmd": "node scripts/press-night-record.js --show=a-view-from-the-bridge-off-broadway-2026 --night=2026-12-14 --check",
       "detail": "[press-night] no record: UNKNOWN\n  UNKNOWN record: no record for this show and night (probe did not run, or the file is not committed yet)\n"
-    },
-    {
-      "id": "BRO-9276",
-      "name": "Root cause: \"Commercial model: stored vs fresh run\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class stored-fresh-run --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9247",
-      "name": "Root cause: \"Sentry regression: UgcError: UGC insert watchlist failed\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class ugcerror-ugc-insert-watchlist-failed --quiet",
-      "detail": "FAIL: last case 4d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9246",
-      "name": "Root cause: first pass keeps missing the-100-word-review reviews (Off-Broadway, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-broadway-the-100-word-review --quiet",
-      "detail": "FAIL: last case 8d ago, needs 28\n"
-    },
-    {
-      "id": "BRO-9233",
-      "name": "Opening-night audit 2026-12-12",
-      "verifyCmd": "node scripts/press-night-record.js --show=penelope-an-epic-new-musical-off-broadway-2026 --night=2026-12-11 --check",
-      "detail": "[press-night] penelope-an-epic-new-musical-off-broadway-2026 2026-12-11: UNKNOWN\n  UNKNOWN first-live: first review of the night (Culture Sauce via probe) live 315 min after the embargo (bar 30); publish time is approx and no lane discovery bounds it, so the publish-to-live delay cannot be measured\n  UNKNOWN coverage-2h: no census (no-census-yet), cannot judge coverage\n  UNKNOWN same-night-complet"
-    },
-    {
-      "id": "BRO-9217",
-      "name": "Root cause: \"Opening night miss\" keeps coming back (5 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class opening-night-email-miss --quiet",
-      "detail": "FAIL: last case 20d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9215",
-      "name": "Root cause: first pass keeps missing londonbornandbred reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-londonbornandbred --quiet",
-      "detail": "FAIL: last case 9d ago, needs 28\n"
     }
   ],
   "unverifiable": [
@@ -161,10 +164,40 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/synopsis-gate-armed.test.mjs"
     },
     {
-      "id": "BRO-9459",
-      "name": "Local land floor misses tests/unit source-hash pins (text-selector)",
-      "verifyCmd": "node --test scripts/lib/land-fast-tests-pins.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/land-fast-tests-pins.test.mjs"
+      "id": "BRO-9454",
+      "name": "From the inbox: Sign-up running total contradicts itself: shows 129 then says 131",
+      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/money-signup-notify.test.mjs"
+    },
+    {
+      "id": "BRO-9453",
+      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
+      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/money-signup-notify.test.mjs"
+    },
+    {
+      "id": "BRO-9393",
+      "name": "Owner emails: fix \"stale-or-wrong\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-reddit-post-email.test.mjs"
+    },
+    {
+      "id": "BRO-9392",
+      "name": "Owner emails: fix \"jargon\" in Decision emails",
+      "verifyCmd": "node --test scripts/send-owner-decision-emails.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-owner-decision-emails.test.mjs"
+    },
+    {
+      "id": "BRO-9391",
+      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
+      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/money-signup-notify.test.mjs"
+    },
+    {
+      "id": "BRO-9390",
+      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-reddit-post-email.test.mjs"
     },
     {
       "id": "BRO-9389",
@@ -176,7 +209,7 @@
       "id": "BRO-9376",
       "name": "Dead todaytixId on shows whose TodayTix ticket link points at a newer listing (Wild Rose 46615 404s, link uses 48493)",
       "verifyCmd": "node scripts/validate-todaytix-urls.js",
-      "detail": "the check is not read-only (sandbox denied it): Fatal error: Error: read-only check sandbox refused: https request"
+      "detail": "the check is not read-only (sandbox denied it): Fatal error: Error: Access to this API has been restricted. Use --allow-fs-write to manage permissions."
     },
     {
       "id": "BRO-9368",
@@ -185,43 +218,32 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/show-page-cta-placement.test.mjs"
     },
     {
-      "id": "BRO-9319",
-      "name": "Land runs slow: full re-check on generated/ledger files, serial bundle-size step",
-      "verifyCmd": "node --test scripts/tests/landing-duration-check.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/tests/landing-duration-check.test.mjs"
-    },
-    {
       "id": "BRO-9318",
       "name": "Rebuild show follow emails as one weekly news digest (follows + Want to See)",
       "verifyCmd": "node --test tests/unit/weekly-show-follow-digest.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/weekly-show-follow-digest.test.mjs"
     },
     {
-      "id": "BRO-9316",
-      "name": "Welcome email series for new accounts: research + proposals",
-      "verifyCmd": "test -f docs/email-series-proposals.md",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: docs/email-series-proposals.md"
-    },
-    {
       "id": "BRO-9309",
       "name": "Audit every reader-facing email (volume, deliverability, opens, design)",
       "verifyCmd": "test -f docs/email-audit-report.md",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: docs/email-audit-report.md"
-    },
-    {
-      "id": "BRO-9187",
-      "name": "Check whether social posts get real views and drive site traffic",
-      "verifyCmd": "node --test scripts/social-traffic-analysis.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/social-traffic-analysis.test.mjs"
     }
   ],
   "landedButOpen": [
     {
-      "id": "BRO-9443",
-      "name": "Theatre Record: trim review text that runs into the next show on the page",
-      "branch": "land/codex-bro-9443",
-      "sha": "5f9b1abf0147936e0ca35e09d15b12c3d6276c60",
-      "landedAt": "2026-12-16T12:31:05.913Z"
+      "id": "BRO-9467",
+      "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
+      "branch": "land/job/linear-BRO-9467-mxq6fzpp",
+      "sha": "8d0f0089f7a33cf0f6150a01977b2c2e8c51540c",
+      "landedAt": "2026-12-16T15:23:26.639Z"
+    },
+    {
+      "id": "BRO-9457",
+      "name": "From the inbox: Autofix report: closing-date fix listed twice, approval may apply change twice",
+      "branch": "land/codex-bro-9457",
+      "sha": "8a02b1406b3f427095f595b2a857a31eb3d7febf",
+      "landedAt": "2026-12-17T04:21:13.125Z"
     },
     {
       "id": "BRO-9427",
@@ -231,25 +253,11 @@
       "landedAt": "2026-12-16T00:05:59.069Z"
     },
     {
-      "id": "BRO-9367",
-      "name": "Search returns zero results for 3% of queries — UX dead end",
-      "branch": "land/codex-bro-9367",
-      "sha": "cc023149148332bc05655e02483230244770dded",
-      "landedAt": "2026-12-16T10:33:15.715Z"
-    },
-    {
       "id": "BRO-9312",
       "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
       "branch": "land/retro-bro-9312",
       "sha": "873d4331ad31520292724e42214024570f5b4b98",
       "landedAt": "2026-12-15T11:59:23.656Z"
-    },
-    {
-      "id": "BRO-9180",
-      "name": "Root cause: \"Live show has ZERO critic reviews on site\" keeps coming back (8 cards in 30 days)",
-      "branch": "land/job/linear-BRO-9180-mxihxlf4",
-      "sha": "a41fda5ceca5885851d3b24637d65f3c5b4816a4",
-      "landedAt": "2026-12-11T06:06:19.624Z"
     }
   ]
 }
