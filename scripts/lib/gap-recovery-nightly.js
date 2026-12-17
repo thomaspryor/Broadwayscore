@@ -482,6 +482,7 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
   };
   if (busyHolder) row.busyHolder = busyHolder;
   if (plistDrift && plistDrift.length) row.plistDrift = plistDrift;
+  if (status === 'ran' && s.killSwitchStop) row.killSwitchStop = true; // BRO-9488: the digest must not call a stopped run uncapped
   if (row.trigger === null) delete row.trigger; // legacy callers: rowTrigger infers it from the runId
   row.zeroYieldStrategies = status === 'ran' ? zeroYieldStrategies(prevRows, row.byStrategy) : [];
   row.urlFindMethodErrors = status === 'ran' ? require('./url-find-method-health').urlFindMethodErrorRates(ledgerRows, { nowMs }) : [];
@@ -538,19 +539,31 @@ function ownerAlertLine(row, nowMs = Date.now()) {
 }
 
 /**
- * BRO-9488: say what holds the backlog back when it is not capacity. The owner learned the real
- * brake (retry spacing) only by asking: the 2026-12-16 run tried all 349 actionable rows, hit no
- * ceiling or time cap, while 2,698 open gaps waited for their next try. No next-try date: the
- * driver keeps only the skip reason (gap-recovery-driver.js backoffGate call), and "waiting" also
- * covers cooldowns and outages, so the clause says "next scheduled try", not "retry timers". Pure.
+ * BRO-9488: say how much of the open backlog is only waiting, and when the run positively shows it
+ * was not capacity-bound, say capacity is not the brake. The owner learned the real brake (retry
+ * spacing) only by asking: the 2026-12-16 run tried all 349 actionable rows while 2,698 open gaps
+ * waited. "Waiting" also covers cooldowns and blocked routes (gap-open-disposition), so the count is
+ * worded neutrally; no next-try date (the driver keeps only the skip reason). Pure.
  * @returns {string|null}
  */
 function throttleClause(row) {
   const r = row || {};
-  // any cap that left work untried (ceiling, time budget, a skipped URL_FIND slice) voids the claim; a kill switch writes status 'disabled'
-  if (r.status !== 'ran' || r.ceilingHit || r.timeBudgetHit || r.urlFindSliceSkipped > 0) return null;
+  if (r.status !== 'ran') return null;
   if (!Number.isFinite(r.openWaiting) || r.openWaiting <= 0 || !Number.isFinite(r.openTotal) || r.openTotal <= 0 || r.openWaiting > r.openTotal) return null;
-  return `${fmt(r.openWaiting)} of the ${fmt(r.openTotal)} still open are only waiting for their next scheduled try (last night tried everything it was allowed to, so spacing between tries is the brake, not capacity)`;
+  const base = `${fmt(r.openWaiting)} of the ${fmt(r.openTotal)} still open are waiting for a later try (a gap between retries, a cooldown or a blocked route), not something tried last night`;
+  return noCapacityLimitEvidence(r) ? `${base}; last night hit no nightly limit, so those waits, not capacity, hold the backlog back` : base;
+}
+
+/** True only on affirmative evidence that nothing capped the run (ship-check: absent fields never count). Pure. */
+function noCapacityLimitEvidence(r) {
+  if (r.ceilingHit !== false || r.timeBudgetHit !== false || r.urlFindSliceSkipped !== 0) return false;
+  if (r.killSwitchStop || r.browserGate || r.pushFailed) return false;
+  if ((r.alerts || []).some((a) => a && a.key === 'url_find_starved')) return false;
+  // a spent paid/request budget turns tries into cooldowns ("waiting"), so it is a capacity limit
+  for (const b of Object.values(r.byStrategy || {})) {
+    if (Object.keys((b && b.outcomes) || {}).some((k) => /budget_capped/.test(k))) return false;
+  }
+  return true;
 }
 
 function renderDigestLine(rows, nowMs = Date.now()) {
