@@ -806,3 +806,16 @@ test('failed forced redraft may reuse only a draft with current score and review
   assert.equal(lib.retainedDraftMatchesFacts({ score: 70 }, { score: 70 }), false);
   assert.equal(lib.retainedDraftMatchesFacts(null, { score: 70, reviewCount: 12 }), false);
 });
+
+// BRO-9408 class guard: the resend_shows input text must describe the real
+// failed-redraft behaviour (reuse the kept draft when numbers match), not the
+// old "always fails before any email" rule.
+test('resend_shows workflow description matches the failed-redraft behaviour (BRO-9408)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const yaml = require('js-yaml');
+  const wf = yaml.load(readFileSync(new URL('../../.github/workflows/reddit-engagement-digest.yml', import.meta.url), 'utf8'));
+  const d = wf.on.workflow_dispatch.inputs.resend_shows.description;
+  assert.ok(d, 'resend_shows description exists');
+  assert.ok(!/a failed redraft fails the run before any email/.test(d), 'stale always-fails wording is gone');
+  assert.match(d, /reuses/);
+});

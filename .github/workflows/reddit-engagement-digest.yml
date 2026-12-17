@@ -15,7 +15,7 @@ on:
         default: 'false'
         type: boolean
       resend_shows:
-        description: 'Comma-separated show ids, no spaces: redraft these and email them again with screenshots. Skips the digest and all other drafts; posted ones are never resent; a failed redraft fails the run before any email. With dry_run, the email preview shows the old drafts. Empty = normal run.'
+        description: 'Comma-separated show ids, no spaces: redraft these and email them again with screenshots. Skips the digest and all other drafts; posted ones are never resent; a failed redraft reuses the earlier voiced draft (with a warning) when its score and review count still match public data, and fails the run before any email when they have moved or the kept draft has no usable numbers. With dry_run, the email preview shows the old drafts. Empty = normal run.'
         required: false
         default: ''
         type: string
