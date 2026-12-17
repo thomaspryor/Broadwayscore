@@ -15,6 +15,25 @@ const normalize = (shows, options = {}) => normalizeImageAuditInputs(
   { shows }, { reviews: shows.map(s => ({ showId: s.id })) }, { nowMs, ...options },
 );
 
+test('Absolutely Science Fiction marker settles its reviewed gap without hiding other gaps', () => {
+  // Fixture copy of the marker in data/pending-fixes/bro-7560-asf.json. Inlined, not
+  // read from the plan file, so this test never depends on live data (live-data-lane).
+  const marker = {
+    at: '2026-12-16',
+    reason: 'No verified art after six image fetch attempts through 2026-12-16',
+    key: 'absolutely science fiction!|z space, san francisco, ca|2026-06-27',
+  };
+  const show = regional('absolutely-science-fiction-regional-2026', 'san-francisco-ca', {
+    title: 'Absolutely Science Fiction!', venue: 'Z Space, San Francisco, CA',
+    status: 'closed', openingDate: '2026-06-27', noReliableArt: marker,
+  });
+  const other = regional('other', 'san-francisco-ca', { openingDate: '2026-06-27' });
+  const normalized = normalize([show, other]);
+  assert.equal(normalized[0].noReliableArt, true);
+  assert.deepEqual(findImagelessScoredShows(normalized.filter(s => !s.noReliableArt), { nowMs }).map(s => s.id), ['other']);
+  assert.equal(normalize([{ ...show, venue: 'A different venue' }])[0].noReliableArt, false);
+});
+
 test('regional acceptance catches closed, fresh and undated scored gaps in all three markets', () => {
   const shows = [
     regional('uk', 'glasgow-uk', { status: 'closed', openingDate: '2026-10-07' }),
