@@ -922,5 +922,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-17T21:43:34.630Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-9533-mxs10njl",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-9533-mxs10njl",
+    "description": "land.yml did not land land/job/linear-BRO-9533-mxs10njl: the rebase gate went red at 7341e586f1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-9533-mxs10njl @ 7341e586f1 (origin/land/job/linear-BRO-9533-mxs10njl) → origin/main @ 2bb41d800f REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 2bb41d800f: warning: skipped previously applied commit 9df1d230698 warning: skipped previously applied commit 57b48ddc0ff hint: use --reapply-cherry-picks to include skipped commits hint: Disable this message Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50162472725",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-9533-mxs10njl"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "7341e586f1bf050d58021aa0511436a87a60fe61"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50162472725"
+      }
+    ],
+    "queuedAt": "2026-12-17T21:55:22.045Z"
   }
 ]
