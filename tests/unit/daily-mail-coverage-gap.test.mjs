@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: last test ratchets junk DM files in the live review-texts corpus (data/review-texts); skipped when absent
 // BRO-4053: Daily Mail discovery + coverage status for West End 2026 openings.
 // Decision (2026-12-17): NEITHER Mail+ login (A) nor accepting the gap (B) outright. DM article pages fetch full
 // text without login (measured BRO-9470); the gap was DISCOVERY. Fix discovery, reject junk, re-evaluate Mail+
