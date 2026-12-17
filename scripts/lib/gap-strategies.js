@@ -449,8 +449,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // night is a real refusal that the multi-night 'unavailable' rule (gap-route-exhaustion indexLookupFailed) may count.
     if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = r.pending === UF.PREFIX_REFUSED ? UF.PREFIX_REFUSED : 'pending_index'; if (m === 'WAYBACK_CDX' && status[m] === 'pending_index' && r.pendingParts) waybackQueue = r.pendingParts; continue; }
     if (r.error && !r.candidates.length) { status[m] = /no_serp_key/.test(r.error) ? 'skipped_paid' : 'error'; continue; }
+    // BRO-8741: Wayback finished except scans too heavy to ever answer: typed and listed (waybackQueue), never a silent no_candidates.
+    if (m === 'WAYBACK_CDX' && r.scanInfeasible && r.scanInfeasible.length && r.pendingParts) waybackQueue = r.pendingParts;
     if (!r.candidates.length) {
-      status[m] = UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
+      status[m] = m === 'WAYBACK_CDX' && r.scanInfeasible && r.scanInfeasible.length ? UF.SCAN_INFEASIBLE : UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
       continue;
     }
     // Links refused on earlier nights do not use up this night's slots.
@@ -524,6 +526,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (blockedSeen && st === 'candidates_refused') st = SUPERSEDED_ONLY;
     // BRO-8827: refusing what the exact lookups found does not finish Wayback while prefix work is pending.
     if (r.pending && st === 'candidates_refused') st = 'pending_index';
+    // BRO-8741: refusing what Wayback found does not hide its infeasible scans: the status stays typed.
+    if (m === 'WAYBACK_CDX' && r.scanInfeasible && r.scanInfeasible.length && st === 'candidates_refused') st = UF.SCAN_INFEASIBLE;
     if (r.error) open.push('query_error');
     if (r.pending) open.push('pending_index');
     if (walledSeen) methodsIfWalledRefused[m] = st;

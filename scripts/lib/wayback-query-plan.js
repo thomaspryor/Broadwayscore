@@ -231,8 +231,9 @@ function commitGroup(x, answered, patch = {}) {
   const left = base.filter((m) => !answered.has(m.q));
   if (!left.length) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return left; }
   const tries = { ...((cur && cur.tries) || x.tries || {}), ...(patch.tries || {}) };
-  for (const q of answered) delete tries[q];
-  writeGroup(x.queuePath, { ...(cur && cur.q ? cur : x), ...patch, tries, attempts: Math.max(0, ...left.map((m) => tries[m.q] || 0)), members: left });
+  const heavy504 = { ...((cur && cur.heavy504) || x.heavy504 || {}), ...(patch.heavy504 || {}) }; // BRO-8741: trailing 504 run per query
+  for (const q of answered) { delete tries[q]; delete heavy504[q]; }
+  writeGroup(x.queuePath, { ...(cur && cur.q ? cur : x), ...patch, tries, heavy504, attempts: Math.max(0, ...left.map((m) => tries[m.q] || 0)), members: left });
   return left;
 }
 /**
@@ -282,6 +283,7 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
     // Per-query failure counts survive the fold (max per query; a legacy file's attempts count for its one query), or a
     // query that keeps failing would never reach MAX_LANE_ATTEMPTS and be parked (BRO-8949 review).
     for (const m of live) { const n = ((x.tries || {})[m.q]) || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0; if (n) g.rec.tries[m.q] = Math.max(g.rec.tries[m.q] || 0, n); }
+    for (const m of live) { const h = (x.heavy504 || {})[m.q] || 0; if (h) { g.rec.heavy504 = g.rec.heavy504 || {}; g.rec.heavy504[m.q] = Math.max(g.rec.heavy504[m.q] || 0, h); } } // BRO-8741
     g.rec.attempts = Math.max(0, ...Object.values(g.rec.tries));
     for (const m of live) if (!g.rec.members.some((y) => y.q === m.q && y.showId === m.showId && y.outletId === m.outletId)) g.rec.members.push(m);
   }
@@ -341,11 +343,14 @@ function listQueue({ dir = laneDir() } = {}) {
 
 /**
  * Plan one review's Wayback lookups (pure apart from the cache/queue reads it is handed).
- * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[], notApplicable: string[]}}
- *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet; refused = hosts that 403 prefix.
+ * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[], notApplicable: string[], scanInfeasible: string[]}}
+ *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet; refused = hosts that 403 prefix;
+ *   scanInfeasible = parked scans that 504'd on their last HEAVY_SCAN_TRIES tries while a sibling query of this review
+ *   answered (BRO-8741, wayback-scan-infeasible.js): typed as searched-but-infeasible, never parked-open.
  */
 function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead }) {
-  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [], notApplicable: [] };
+  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [], notApplicable: [], scanInfeasible: [] };
+  const heavyParked = new Map(); // parked query -> its trailing 504 run
   for (const q of prefixQueries || []) {
     const h = queryHost(q);
     if (isOverBroadPrefix(q)) { out.notApplicable.push(q); continue; } // BRO-8866: never queued; exact lookups cover it
@@ -353,8 +358,16 @@ function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead 
     const c = cacheRead(q);
     if (c && c.status === 'refused' && Date.now() - (c.ts || 0) < REFUSED_HOST_TTL_MS) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     if (c && c.status === 'ok') out.cached.push(String(c.body || ''));
-    else if (c && c.status === 'failed' && Date.now() - (c.ts || 0) < FAILED_COOLDOWN_MS) out.parked.push(q); // the lane gave up on it for now: open, not re-queued
+    else if (c && c.status === 'failed' && Date.now() - (c.ts || 0) < FAILED_COOLDOWN_MS) { out.parked.push(q); heavyParked.set(q, c.heavy504 || 0); } // the lane gave up on it for now: open, not re-queued
     else out.pending.push(q);
+  }
+  // BRO-8741: siblings answered = another prefix query of THIS review has a cached answer (the archive answered us).
+  const SI = require('./wayback-scan-infeasible');
+  const siblingsAnswered = out.cached.length > 0;
+  for (const [q, heavy504] of heavyParked) {
+    if (SI.classifyPrefixScan({ heavy504, siblingsAnswered }) !== SI.SCAN_INFEASIBLE) continue;
+    out.parked.splice(out.parked.indexOf(q), 1);
+    out.scanInfeasible.push(q);
   }
   return out;
 }
@@ -452,8 +465,11 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       else {
         const q1 = asked[0];
         const n = ((x.tries || {})[q1] || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0) + (outage ? 0 : 1);
-        if (n >= MAX_LANE_ATTEMPTS) { writePrefixCache(q1, { status: 'failed', lastError: err(e) }, { dir, now: now() }); commitGroup(x, new Set([q1]), { lastError: err(e), lastTriedAt: now() }); stats.dropped++; }
-        else commitGroup(x, new Set(), { tries: { [q1]: n }, lastError: err(e), lastTriedAt: now() });
+        // BRO-8741: the query's run of consecutive 504 tries (an outage keeps the run, any other failure resets it).
+        const prevHeavy = (x.heavy504 || {})[q1] || 0;
+        const heavy = outage ? prevHeavy : require('./wayback-scan-infeasible').nextHeavyRun(prevHeavy, e);
+        if (n >= MAX_LANE_ATTEMPTS) { writePrefixCache(q1, { status: 'failed', lastError: err(e), heavy504: heavy }, { dir, now: now() }); commitGroup(x, new Set([q1]), { lastError: err(e), lastTriedAt: now() }); stats.dropped++; }
+        else commitGroup(x, new Set(), { tries: { [q1]: n }, heavy504: { [q1]: heavy }, lastError: err(e), lastTriedAt: now() });
       }
       log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
       // the shared limiter's backoff paces the next request (acquire waits it out): carry on with the next query

@@ -539,9 +539,13 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || PREFIX_REFUSED; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
       if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
+      // BRO-8741: scans too heavy to ever answer (504 on every try while a sibling query answered): typed and listed,
+      // never pending and never a silent "no candidates" (gap-strategies writes WAYBACK_CDX 'scan_infeasible').
+      const infeasible = plan.scanInfeasible || [];
+      if (infeasible.length) { res.scanInfeasible = infeasible.map((q) => WQ.queryTarget(q)); res.tried.push(`${infeasible.length} prefix scan(s) scan_infeasible (HTTP 504 on every try while sibling queries answered): ${res.scanInfeasible.join(', ')}`); }
       // BRO-9097: what the open Wayback work is. Only an all-queued pass (the lane will ask every query) may count as
       // Wayback's answer (gap-route-exhaustion archiveAnswered); parked / over-cap / refused queries are never asked.
-      if (res.pending) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap: Math.max(0, overCap) };
+      if (res.pending || infeasible.length) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap: Math.max(0, overCap), ...(infeasible.length ? { scanInfeasible: infeasible.length, scanInfeasibleTargets: res.scanInfeasible } : {}) };
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
       if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'COMMON_CRAWL') {
@@ -887,6 +891,9 @@ function teaserWait(outletId, code, accessModel = outletAccessModel) {
 // (methodAnswered false); gap-route-exhaustion counts each such night as a refusal toward 'unavailable' (>= 4 nights
 // over >= 14 days, never answered), the same rule a long-failing index already has.
 const PREFIX_REFUSED = 'prefix_refused';
+// BRO-8741: WAYBACK_CDX status when the only Wayback work left is scans too heavy to answer (wayback-scan-infeasible).
+// Not METHOD_DONE: only gap-route-exhaustion (archiveAnswered) counts it as searched, and only with the row's breakdown.
+const SCAN_INFEASIBLE = require('./wayback-scan-infeasible').SCAN_INFEASIBLE;
 function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN; }
 
 /**
@@ -1439,7 +1446,7 @@ function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.
   return { multiplier, why, slots: base.slots * multiplier, serpInvocations: base.serpInvocations * multiplier, serpQueries: base.serpQueries * multiplier };
 }
 
-module.exports = { PREFIX_REFUSED, onlyWaybackLanePending,
+module.exports = { PREFIX_REFUSED, SCAN_INFEASIBLE, onlyWaybackLanePending,
   stripDefaultPort, urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
   urlFindPriority, serpQueryVariants,
   planUrlFindWork,
