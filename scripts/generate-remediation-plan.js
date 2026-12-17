@@ -687,7 +687,7 @@ ${diagnosis.originalMessage
 
   // 8. Systematic issue detection — scan for similar patterns across the dataset
   try {
-    const systematic = detectSystematicIssue(plan, shows);
+    const systematic = dedupePlan(detectSystematicIssue(plan, shows));
     if (systematic && systematic.totalMatches > 0) {
       console.log(`\nSystematic issue detected: ${systematic.totalMatches} similar entries across ${systematic.showCount} shows`);
 
