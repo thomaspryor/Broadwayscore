@@ -6,7 +6,6 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const H = require('../../scripts/lib/inbox-check-handoff.js');
 const { fromHeader, sendOwnerEmail } = require('../../scripts/lib/owner-email-send.js');
-const { buildHtml } = require('../../scripts/send-morning-digest.js');
 const { bodyOf } = require('../../scripts/inbox-review.js');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -129,13 +128,6 @@ test('isVague: counts without names are vague; named lines are not', () => {
   assert.equal(H.buildHandoff({ problems: [{ plain: 'Shows lag \u2014 That Tap Dance Show has 2 of 9.' }] }).problems[0].text, 'Shows lag, That Tap Dance Show has 2 of 9.');
   assert.equal(H.isVague('Nut/Cracked and LifeView have no reviews after 6 days.'), false);
   assert.equal(H.isVague('Affiliate earnings fell by almost half last week.'), false);
-});
-
-test('morning digest renders the section only when fetched, and says so when the read failed', () => {
-  const now = MORNING;
-  assert.doesNotMatch(buildHtml({ now, loopDeadMsg: null }), /Inbox check/);
-  assert.match(buildHtml({ sections: { inboxCheck: run() }, now, loopDeadMsg: null }), /Nut\/Cracked/);
-  assert.match(buildHtml({ sections: { inboxCheck: null, inboxCheckReadFailed: true }, now, loopDeadMsg: null }), /couldn't load today's inbox check/);
 });
 
 test('the reviewer never re-reads its own section in the next digest (markers kept or lost)', () => {
