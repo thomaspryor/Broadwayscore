@@ -631,5 +631,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-17T02:28:39.459Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9414-about-backfill",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9414-about-backfill",
+    "description": "land.yml did not land land/bro-9414-about-backfill: the scripts-lib-tests gate went red at 2d1d8b0535. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49959469092",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9414-about-backfill"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "2d1d8b0535613d4cb829ca888bc27e3c013a2d72"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49959469092"
+      }
+    ],
+    "queuedAt": "2026-12-17T02:34:17.048Z"
   }
 ]
