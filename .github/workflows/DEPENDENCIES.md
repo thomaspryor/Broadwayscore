@@ -384,7 +384,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
 | `GEMINI_API_KEY` | 37 cross-repo writers (of 58 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
-| `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
+| `GH_DISPATCH_TOKEN` | 4 cross-repo writers (of 5 workflows using it) |
 | `GITHUB_TOKEN` | 102 cross-repo writers (of 160 workflows using it) |
 | `GMAIL_CLIENT_ID` | 3 cross-repo writers (of 8 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GMAIL_CLIENT_SECRET` | 3 cross-repo writers (of 7 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |

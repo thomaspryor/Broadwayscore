@@ -214,7 +214,12 @@ function closeIssue() {
     }, (res) => {
       res.on('data', () => {});
       // A refused close must fail loudly: the issue would otherwise sit open with no label anything reads.
-      res.on('end', () => (res.statusCode >= 300 ? reject(new Error(`closing the issue failed (HTTP ${res.statusCode})`)) : resolve()));
+      res.on('end', () => {
+        if (res.statusCode < 300) return resolve();
+        const err = new Error(`closing the issue failed (HTTP ${res.statusCode})`);
+        err.closeFailed = true; // main()'s catch rethrows it instead of posting a second, contradicting comment
+        reject(err);
+      });
     });
     req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
     req.on('error', reject);
@@ -397,6 +402,7 @@ Thanks for sending this in. Our automatic check could not apply it, so nothing w
       console.log(`Tip closed with no change: ${reason}`);
     }
   } catch (err) {
+    if (err && err.closeFailed) throw err;
     console.error('Error processing tip:', err.message);
     if (GITHUB_TOKEN && ISSUE_NUMBER) {
       await postGitHubComment(`Thanks for the tip. Our automatic check hit an error this time, so nothing was changed and this is closed. Please send it again if it still matters.`);
