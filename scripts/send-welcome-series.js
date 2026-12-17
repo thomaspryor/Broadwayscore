@@ -139,10 +139,21 @@ async function loadCatalog() {
       category: row.category, status: row.status, audienceGrade: row.audienceGrade,
     };
   }
-  const openingDays = new Set(
-    Object.values(byId).filter(s => s.opening).map(s => s.opening.slice(0, 10)),
-  );
-  return { byId, criticIndex, critics, openingDays };
+  return { byId, criticIndex, critics, openingDays: broadwayOpeningDays(byId) };
+}
+
+/**
+ * Evenings an opening-night email goes to the General list: Broadway openings
+ * only (send-opening-night-broadcast.js requires category === 'broadway').
+ * Counting every market's openings made half of all evenings quiet and held
+ * the next-evening welcomes by days (Dec 16 2026: off-Broadway and regional).
+ */
+function broadwayOpeningDays(byId) {
+  // Intentionally NOT isBroadwayCategory: loadCatalog already maps a missing `cat`
+  // to 'broadway', and this mirrors the broadcast's own exact category check.
+  return new Set(Object.values(byId)
+    .filter(s => s.opening && s.category === 'broadway')
+    .map(s => s.opening.slice(0, 10)));
 }
 
 // ── Accounts and activity ─────────────────────────────────────────────────
@@ -583,7 +594,9 @@ async function run({ dryRun }) {
   }
   if (!missingAssets.length && !dryRun) resolveCondition('welcome-series:assets-missing', { reason: 'every email image is live' });
   const catalog = await loadCatalog();
-  const users = (await listAccounts(since)).filter(u => dryRun || series.seriesEligible({ userId: u.id, createdAt: u.created_at }).eligible);
+  // A dry run before switch-on previews every recent account; once on, it shows
+  // what a live run would do (the control group never appears as "would send").
+  const users = (await listAccounts(since)).filter(u => (dryRun && !sendFrom) || series.seriesEligible({ userId: u.id, createdAt: u.created_at }).eligible);
   if (!users.length) {
     console.log('No accounts in the series window.');
     if (!dryRun) await reportRun({ failures: 0, missed: 0 });
@@ -736,4 +749,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { factsFor, buildFor, newsFor, scorecardFor, checkStopped, RESEND_GAP_MS, missingEmailAssets, EMAIL_ASSETS };
+module.exports = { broadwayOpeningDays, factsFor, buildFor, newsFor, scorecardFor, checkStopped, RESEND_GAP_MS, missingEmailAssets, EMAIL_ASSETS };

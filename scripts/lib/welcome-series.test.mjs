@@ -462,3 +462,21 @@ test('day 10 counts every show rated since the welcome, not just the rows shown'
   const none = t.day10Scorecard({ ...base, ratedCount: 3, addedRated: [], added: [] });
   assert.ok(!/logged \./.test(none.text), 'no empty title list');
 });
+
+test('only Broadway openings quiet an evening (other markets get no opening-night email to General)', () => {
+  const { broadwayOpeningDays } = require('../send-welcome-series.js');
+  const days = broadwayOpeningDays({
+    a: { opening: '2026-12-16', category: 'off-broadway' },
+    b: { opening: '2026-12-16T19:00:00', category: 'regional' },
+    c: { opening: '2026-12-17', category: 'west-end' },
+    d: { opening: '2027-01-07T19:00:00', category: 'broadway' },
+    e: { opening: null, category: 'broadway' },
+  });
+  assert.deepEqual([...days], ['2027-01-07']);
+  // Wednesday Dec 16 2026 had only off-Broadway/regional openings: a next-evening welcome is not held.
+  const a = s.nextAction({ now: new Date('2026-12-16T23:30:00Z'), createdAt: '2026-12-15T18:31:35Z', path: 'B', tz: NY, history: {}, openingDays: days });
+  assert.equal(a.action, 'send');
+  // A Broadway opening that evening still holds it.
+  const held = s.nextAction({ now: new Date('2026-12-16T23:30:00Z'), createdAt: '2026-12-15T18:31:35Z', path: 'B', tz: NY, history: {}, openingDays: broadwayOpeningDays({ x: { opening: '2026-12-16', category: 'broadway' } }) });
+  assert.equal(held.action, 'wait');
+});
