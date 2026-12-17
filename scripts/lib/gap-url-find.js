@@ -995,7 +995,7 @@ function walledHandoffLink(got, { browserGateOpen, browserEnabled, hasAdapter, o
  */
 /** outcome + reason of a failed URL_FIND from its method statuses. Pure (one definition, BRO-7962). */
 function urlFindOutcome(status, foundUnreadable) {
-  const complete = METHODS.every((m) => METHOD_DONE.has(status[m]));
+  const complete = METHODS.every((m) => (METHOD_DONE.has(status[m]) || status[m] === SCAN_INFEASIBLE));
   return { outcome: Object.values(status).some((s) => METHOD_DONE.has(s)) ? 'no_evidence' : 'non_evidence', reason: complete ? 'url_not_found_all_methods' : ((foundUnreadable || []).length ? 'url_found_unreadable' : 'url_not_found') };
 }
 
@@ -1031,6 +1031,11 @@ function walledSightings(tries) {
   return n;
 }
 
+/** BRO-8741: WAYBACK_CDX scan_infeasible counts as searched only on the archiveAnswered rule (no error, nothing else left). Pure. */
+function scanInfeasibleDone(m, status, row) {
+  const d = (row && row.detail) || {};
+  return m === 'WAYBACK_CDX' && status === SCAN_INFEASIBLE && !((d.methodErrors || {})[m]) && require('./wayback-scan-infeasible').onlyScanInfeasibleLeft(d.waybackQueue);
+}
 function urlFindProgress(tries, methods = METHODS) {
   const done = new Map();
   for (const t of tries || []) {
@@ -1038,7 +1043,7 @@ function urlFindProgress(tries, methods = METHODS) {
     const ms = urlFindRowMethods(t); // BRO-8950: a found link with no better text is an answer
     for (const [m, status] of Object.entries(ms)) {
       if (METHOD_FOUND.has(status)) done.delete(m);
-      else if (methodAnswered(status) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
+      else if ((methodAnswered(status) || scanInfeasibleDone(m, status, t)) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
         && (status !== 'candidates_refused' || refusalTrusted(t))
         && (m !== 'SERP' || serpEvidenceTrusted(t))) done.set(m, { status, ts: t.ts, runId: t.runId });
     }

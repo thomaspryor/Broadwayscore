@@ -526,8 +526,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (blockedSeen && st === 'candidates_refused') st = SUPERSEDED_ONLY;
     // BRO-8827: refusing what the exact lookups found does not finish Wayback while prefix work is pending.
     if (r.pending && st === 'candidates_refused') st = 'pending_index';
-    // BRO-8741: refusing what Wayback found does not hide its infeasible scans: the status stays typed.
-    if (m === 'WAYBACK_CDX' && r.scanInfeasible && r.scanInfeasible.length && st === 'candidates_refused') st = UF.SCAN_INFEASIBLE;
+    // BRO-8741: a refusal keeps its 'candidates_refused' status (refusalTrusted gates read it); the infeasible scans
+    // are still listed in waybackQueue (set above).
     if (r.error) open.push('query_error');
     if (r.pending) open.push('pending_index');
     if (walledSeen) methodsIfWalledRefused[m] = st;

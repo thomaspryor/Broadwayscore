@@ -348,23 +348,28 @@ function listQueue({ dir = laneDir() } = {}) {
  *   scanInfeasible = parked scans that 504'd on their last HEAVY_SCAN_TRIES tries while a sibling query of this review
  *   answered (BRO-8741, wayback-scan-infeasible.js): typed as searched-but-infeasible, never parked-open.
  */
+const SIBLING_WINDOW_MS = 24 * 3600000; // BRO-8741: a sibling answer counts only if it is this fresh relative to the failure
 function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead }) {
   const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [], notApplicable: [], scanInfeasible: [] };
   const heavyParked = new Map(); // parked query -> its trailing 504 run
+  const heavyTs = new Map(); // parked query -> when the lane gave up on it
+  const okTs = []; // timestamps of the answered sibling queries
   for (const q of prefixQueries || []) {
     const h = queryHost(q);
     if (isOverBroadPrefix(q)) { out.notApplicable.push(q); continue; } // BRO-8866: never queued; exact lookups cover it
     if (refused.has(h)) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     const c = cacheRead(q);
     if (c && c.status === 'refused' && Date.now() - (c.ts || 0) < REFUSED_HOST_TTL_MS) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
-    if (c && c.status === 'ok') out.cached.push(String(c.body || ''));
-    else if (c && c.status === 'failed' && Date.now() - (c.ts || 0) < FAILED_COOLDOWN_MS) { out.parked.push(q); heavyParked.set(q, c.heavy504 || 0); } // the lane gave up on it for now: open, not re-queued
+    if (c && c.status === 'ok') { out.cached.push(String(c.body || '')); okTs.push(c.ts || 0); }
+    else if (c && c.status === 'failed' && Date.now() - (c.ts || 0) < FAILED_COOLDOWN_MS) { out.parked.push(q); heavyParked.set(q, c.heavy504 || 0); heavyTs.set(q, c.ts || 0); } // the lane gave up on it for now: open, not re-queued
     else out.pending.push(q);
   }
   // BRO-8741: siblings answered = another prefix query of THIS review has a cached answer (the archive answered us).
   const SI = require('./wayback-scan-infeasible');
-  const siblingsAnswered = out.cached.length > 0;
+  // The sibling must have answered around the time the scan failed (within SIBLING_WINDOW_MS), else a 30-day-old
+  // cache hit would make a real outage look like an infeasible scan.
   for (const [q, heavy504] of heavyParked) {
+    const siblingsAnswered = okTs.some((t) => Math.abs(t - (heavyTs.get(q) || 0)) <= SIBLING_WINDOW_MS);
     if (SI.classifyPrefixScan({ heavy504, siblingsAnswered }) !== SI.SCAN_INFEASIBLE) continue;
     out.parked.splice(out.parked.indexOf(q), 1);
     out.scanInfeasible.push(q);

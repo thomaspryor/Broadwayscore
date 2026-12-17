@@ -85,6 +85,18 @@ test('planReview: parked heavy scan + sibling answered => scanInfeasible (not pa
   assert.deepEqual(p.parked, []);
 });
 
+test('planReview: a stale (30-day-old) sibling answer does not make an outage infeasible', () => {
+  const stale = now - 20 * 86400000;
+  const p = plan({ [heavyQ]: { status: 'failed', ts: now, heavy504: 6 }, [siblingQ]: { status: 'ok', ts: stale, body: '' } });
+  assert.deepEqual(p.scanInfeasible, []);
+  assert.ok(p.parked.includes(heavyQ));
+});
+
+test('planReview: a sibling answer days AFTER the failure is not "around" it either', () => {
+  const p = plan({ [heavyQ]: { status: 'failed', ts: now - 5 * 86400000, heavy504: 6 }, [siblingQ]: { status: 'ok', ts: now, body: '' } });
+  assert.deepEqual(p.scanInfeasible, []);
+});
+
 test('planReview: parked heavy scan + sibling failed or not answered yet => still parked (open), never infeasible', () => {
   for (const sib of [{ status: 'failed', ts: now, heavy504: 6 }, { status: 'failed', ts: now, heavy504: 0 }, null]) {
     const p = plan({ [heavyQ]: { status: 'failed', ts: now, heavy504: 6 }, ...(sib ? { [siblingQ]: sib } : {}) });
@@ -178,4 +190,16 @@ test('route exhaustion: an outage (parked / error / no breakdown) never counts',
     assert.equal(RE.routeExhaustion([{ ...row, ts: new Date(NOW - 30 * 3600e3).toISOString(), runId: 'a' }, row], 'URL_FIND').exhausted, false, why);
   }
   assert.equal(RE.archiveAnswered('COMMON_CRAWL', SI.SCAN_INFEASIBLE, null, wqSI), false, 'only Wayback has prefix scans');
+});
+
+test('urlFindProgress: scan_infeasible marks WAYBACK_CDX done only under the same rule (review finding)', () => {
+  assert.deepEqual(UF.urlFindProgress([pass(2, si, { waybackQueue: wqSI })]).missing, []);
+  assert.deepEqual(UF.urlFindProgress([pass(2, si)]).missing, ['WAYBACK_CDX'], 'no breakdown');
+  assert.deepEqual(UF.urlFindProgress([pass(2, si, { waybackQueue: { ...wqSI, parked: 1 } })]).missing, ['WAYBACK_CDX'], 'parked left');
+  assert.deepEqual(UF.urlFindProgress([pass(2, si, { waybackQueue: wqSI, methodErrors: { WAYBACK_CDX: 'x' } })]).missing, ['WAYBACK_CDX'], 'method error');
+});
+
+test('urlFind: refused Wayback candidates keep candidates_refused (refusalTrusted still applies); infeasible scans stay listed', async () => {
+  const src = fs.readFileSync(new URL('./gap-strategies.js', import.meta.url), 'utf8');
+  assert.ok(!/st = UF\.SCAN_INFEASIBLE/.test(src), 'a refusal must never be rewritten to scan_infeasible');
 });
