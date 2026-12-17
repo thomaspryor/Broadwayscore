@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-16T23:51:01.554Z"
+    "lastRun": "2026-12-17T00:55:49.879Z"
   },
   "drafts": {
     "memoirs-of-amorous-gentlemen-off-broadway-2026": {
@@ -4295,36 +4295,64 @@
       "showTitle": "Penelope: An Epic New Musical",
       "market": "off-broadway",
       "subreddit": "offbroadwayNYC",
-      "score": 86,
-      "reviewCount": 5,
+      "score": 85,
+      "reviewCount": 6,
       "url": "https://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway",
       "notability": 31,
       "createdAt": "2026-12-16T06:28:42.006Z",
       "status": "ready",
-      "source": "template",
-      "lintProblems": [
-        "body says 16 reviews, fact sheet says 5",
-        "body uses a pronoun for a critic (\"Austin Fimmano at New York Theatre Guide wrote, \"I\"); use their name or \"the review\""
-      ],
-      "title": "5 reviews are in for Penelope: An Epic New Musical. 86/100",
-      "body": "It opened at Classic Stage Company, and I found 5 reviews: 4 raves, 1 positive. That works out to an 86/100.\n\nCritics embrace this intimate chamber musical, praising Grace McLean's extraordinary performance and its clever cabaret framing of Penelope's untold story. A valiant, sophisticated retelling that earns its place among the season's most adventurous new musicals.\n\nAudiences are at an A+ (across Show Score and Theatr).\n\nI haven't seen it yet. Anyone been?\n\nhttps://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway",
-      "why": "Template fallback: plain roundup with the score, breakdown and critic consensus.",
-      "expectedPushback": "Someone may say numbers can't capture theater.",
-      "suggestedReply": "Totally fair, the number is just a quick way to see where critics landed. Which review do you think got it most right?",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "Reviews are in for Penelope at Classic Stage. 85/100 from 6 critics, and audiences are at an A+",
+      "body": "I found 6 reviews: 4 raves and 2 positive. Audiences are at an A+ (across Show Score and Theatr).\n\nhttps://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway\n\nAustin Fimmano at New York Theatre Guide wrote that Grace McLean tells Penelope's story with \"resonating power the armies in the Trojan War could only dream of.\" Helen Shaw at the NYT called Alex Bechtel's score a \"hauntingly gorgeous song cycle.\"\n\nI haven't seen this one yet, but a 75 minute musical with reviews like these sounds like an easy yes to me. Anyone caught it?",
+      "why": "Leads with the show, the 85, and an A+ audience grade, then lets two short critic quotes about Grace McLean carry it, ending on a real question for a sub that likely has people who've seen it.",
+      "expectedPushback": "Six reviews is a tiny sample, and a score off that few critics doesn't mean much.",
+      "suggestedReply": "Totally fair, six isn't a lot. I just wanted to share what's in so far, and I'm curious if it matches what people who've seen it think.",
       "personalLines": [
-        "I haven't seen it yet, and now I really want to.",
-        "Still undecided on going to this one."
+        "I haven't seen this one yet, but I'm already looking at my calendar for it.",
+        "Haven't seen it yet. A Penelope musical told through cabaret has me curious, so it's moving up my list.",
+        "I haven't seen it yet. Would you go in cold, or read up on the Odyssey first?"
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=5+reviews+are+in+for+Penelope%3A+An+Epic+New+Musical.+86%2F100&text=It+opened+at+Classic+Stage+Company%2C+and+I+found+5+reviews%3A+4+raves%2C+1+positive.+That+works+out+to+an+86%2F100.%0A%0ACritics+embrace+this+intimate+chamber+musical%2C+praising+Grace+McLean%27s+extraordinary+performance+and+its+clever+cabaret+framing+of+Penelope%27s+untold+story.+A+valiant%2C+sophisticated+retelling+that+earns+its+place+among+the+season%27s+most+adventurous+new+musicals.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=5+reviews+are+in+for+Penelope%3A+An+Epic+New+Musical.+86%2F100&text=It+opened+at+Classic+Stage+Company%2C+and+I+found+5+reviews%3A+4+raves%2C+1+positive.+That+works+out+to+an+86%2F100.%0A%0ACritics+embrace+this+intimate+chamber+musical%2C+praising+Grace+McLean%27s+extraordinary+performance+and+its+clever+cabaret+framing+of+Penelope%27s+untold+story.+A+valiant%2C+sophisticated+retelling+that+earns+its+place+among+the+season%27s+most+adventurous+new+musicals.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Penelope+at+Classic+Stage.+85%2F100+from+6+critics%2C+and+audiences+are+at+an+A%2B&text=I+found+6+reviews%3A+4+raves+and+2+positive.+Audiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+Grace+McLean+tells+Penelope%27s+story+with+%22resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+Helen+Shaw+at+the+NYT+called+Alex+Bechtel%27s+score+a+%22hauntingly+gorgeous+song+cycle.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+75+minute+musical+with+reviews+like+these+sounds+like+an+easy+yes+to+me.+Anyone+caught+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Penelope+at+Classic+Stage.+85%2F100+from+6+critics%2C+and+audiences+are+at+an+A%2B&text=I+found+6+reviews%3A+4+raves+and+2+positive.+Audiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+Grace+McLean+tells+Penelope%27s+story+with+%22resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+Helen+Shaw+at+the+NYT+called+Alex+Bechtel%27s+score+a+%22hauntingly+gorgeous+song+cycle.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+75+minute+musical+with+reviews+like+these+sounds+like+an+easy+yes+to+me.+Anyone+caught+it%3F",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=5+reviews+are+in+for+Penelope%3A+An+Epic+New+Musical.+86%2F100&text=It+opened+at+Classic+Stage+Company%2C+and+I+found+5+reviews%3A+4+raves%2C+1+positive.+That+works+out+to+an+86%2F100.%0A%0ACritics+embrace+this+intimate+chamber+musical%2C+praising+Grace+McLean%27s+extraordinary+performance+and+its+clever+cabaret+framing+of+Penelope%27s+untold+story.+A+valiant%2C+sophisticated+retelling+that+earns+its+place+among+the+season%27s+most+adventurous+new+musicals.%0A%0AAudiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway",
-      "emailedAt": "2026-12-16T06:29:57.005Z",
-      "emailedScore": 86,
-      "emailedReviewCount": 5,
-      "refreshedAt": "2026-12-16T07:07:19.512Z",
-      "previousScore": 86,
-      "previousReviewCount": 5
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Penelope+at+Classic+Stage.+85%2F100+from+6+critics%2C+and+audiences+are+at+an+A%2B&text=I+found+6+reviews%3A+4+raves+and+2+positive.+Audiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+Grace+McLean+tells+Penelope%27s+story+with+%22resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+Helen+Shaw+at+the+NYT+called+Alex+Bechtel%27s+score+a+%22hauntingly+gorgeous+song+cycle.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+75+minute+musical+with+reviews+like+these+sounds+like+an+easy+yes+to+me.+Anyone+caught+it%3F",
+      "emailedAt": "2026-12-17T00:57:36.287Z",
+      "emailedScore": 85,
+      "emailedReviewCount": 6,
+      "reminderAt": "2026-12-17T00:57:36.287Z",
+      "updateCount": 1
+    },
+    "sherlocks-last-tape-off-west-end-2026": {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "showTitle": "Sherlock's Last Tape",
+      "market": "off-west-end",
+      "subreddit": "TheWestEnd",
+      "score": 54,
+      "reviewCount": 12,
+      "url": "https://westendscorecard.com/show/sherlocks-last-tape-off-west-end",
+      "notability": 33,
+      "createdAt": "2026-12-17T00:55:36.074Z",
+      "status": "ready",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "Reviews are in for Sherlock's Last Tape. 54/100 from 12 critics, and the premise is getting more love than the payoff",
+      "body": "It opened at Southwark Playhouse, and I found 12 reviews: 0 raves, 3 positive, 4 mixed, 5 negative. No audience grade yet, since there aren't enough audience reviews on the sites.\n\nhttps://westendscorecard.com/show/sherlocks-last-tape-off-west-end\n\nEve Jawara at London Box Office said the play \"cleverly relies on the use of prerecorded tape and video.\" Scott Matthewman at The Reviews Hub wrote that it \"ultimately frustrates more than it scares.\"\n\nI haven't seen this one yet. A Sherlock cybercrime thriller sounds like fun to me, but I'm not rushing. Anyone been?",
+      "why": "It leads with the show, the score and the critic count, then uses the 'good idea, shaky payoff' split that shows up in the quotes, without leaning on the rank or calling the show bad because of a number.",
+      "expectedPushback": "\"12 reviews and a number is hardly a verdict, immersive shows like this always split critics, so who cares about 54?\"",
+      "suggestedReply": "Fair, 12 reviews is a small pile and a number only tells you so much. I mostly like having everyone's actual words in one place, and the quotes are the part I'd trust more.",
+      "personalLines": [
+        "I haven't seen it yet. The tape-and-video gimmick has me curious, but the reviews make me think I'd wait for a few audience reactions first.",
+        "Haven't seen this one. I'm intrigued by the setup, though I'd want to hear from someone who's actually sat through it before booking.",
+        "Haven't been yet. Sounds like a neat idea that may not land every night, so it's on my maybe list rather than my must-book list."
+      ],
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Sherlock%27s+Last+Tape.+54%2F100+from+12+critics%2C+and+the+premise+is+getting+more+love+than+the+payoff&text=It+opened+at+Southwark+Playhouse%2C+and+I+found+12+reviews%3A+0+raves%2C+3+positive%2C+4+mixed%2C+5+negative.+No+audience+grade+yet%2C+since+there+aren%27t+enough+audience+reviews+on+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fsherlocks-last-tape-off-west-end%0A%0AEve+Jawara+at+London+Box+Office+said+the+play+%22cleverly+relies+on+the+use+of+prerecorded+tape+and+video.%22+Scott+Matthewman+at+The+Reviews+Hub+wrote+that+it+%22ultimately+frustrates+more+than+it+scares.%22%0A%0AI+haven%27t+seen+this+one+yet.+A+Sherlock+cybercrime+thriller+sounds+like+fun+to+me%2C+but+I%27m+not+rushing.+Anyone+been%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Sherlock%27s+Last+Tape.+54%2F100+from+12+critics%2C+and+the+premise+is+getting+more+love+than+the+payoff&text=It+opened+at+Southwark+Playhouse%2C+and+I+found+12+reviews%3A+0+raves%2C+3+positive%2C+4+mixed%2C+5+negative.+No+audience+grade+yet%2C+since+there+aren%27t+enough+audience+reviews+on+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fsherlocks-last-tape-off-west-end%0A%0AEve+Jawara+at+London+Box+Office+said+the+play+%22cleverly+relies+on+the+use+of+prerecorded+tape+and+video.%22+Scott+Matthewman+at+The+Reviews+Hub+wrote+that+it+%22ultimately+frustrates+more+than+it+scares.%22%0A%0AI+haven%27t+seen+this+one+yet.+A+Sherlock+cybercrime+thriller+sounds+like+fun+to+me%2C+but+I%27m+not+rushing.+Anyone+been%3F",
+      "crosspostSubreddit": null,
+      "crosspostSubmitUrl": null,
+      "emailedAt": "2026-12-17T00:57:31.737Z",
+      "emailedScore": 54,
+      "emailedReviewCount": 12
     }
   }
 }
