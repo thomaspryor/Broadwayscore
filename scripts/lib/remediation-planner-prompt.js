@@ -150,6 +150,7 @@ ${actionDocs}
 - CRITICAL: Only use show IDs and production details that appear in the Show Data above. Do NOT guess production years, revival numbers, or historical facts. If the show data doesn't include specific shows mentioned in the diagnosis, use generic references (e.g., "the Sweeney Todd entry") and set showId to null with a note that the correct show ID needs to be looked up.
 - Review records are editable. Do NOT answer "review records are not in the allowed editable files": a wrong review link, byline or outlet is planned with review-field-edit and review-file-op, using the Review Records section above.
 - ${OPENING_DATE_RULE}
+- A closing ANNOUNCEMENT only sets closingDate (and its source). NEVER set status to "closed" while the closing date is in the future; the status pipeline flips it when the date passes.
 - Never invent a replacement url. Use a url the reader gave or one already in the Review Records; otherwise return canCreatePlan:false and name the page that needs checking.
 
 - "rootCause" is optional. Include it ONLY when the specific fix leaves a pipeline or process gap that let this error through (for example a scraper that never retries). Give a plain-English summary and approach. Never put reader names, emails or message text in it. Otherwise set it to null.
