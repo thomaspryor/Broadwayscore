@@ -58,7 +58,6 @@ const LONDON_NO_READER_REASONS = [
   ['globe', "Shakespeare's Globe site has no dated listing or public feed in its HTML (probed 2026-09-30)"],
   ['sam wanamaker', "Shakespeare's Globe's indoor house; same site as the Globe"],
   ['open air', "Regent's Park Open Air Theatre site renders its listing in JavaScript"],
-  ['jermyn street', 'no ticketing feed or dated listing on the homepage (probed 2026-09-30)'],
   ['southbank', 'Southbank Centre halls are concert venues'],
   ['festival hall', 'Southbank Centre concert hall'],
   ['queen elizabeth hall', 'Southbank Centre concert hall'],

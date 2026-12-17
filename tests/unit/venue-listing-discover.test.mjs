@@ -199,6 +199,9 @@ const EXPECTED_OWE = {
   'Rose Theatre Kingston': { min: 2, max: 6, mustInclude: ['jane-eyre', 'frankenstein', 'three-men-in-a-boat'], mustExclude: ['play-in-a-week', 'test', 'tribute', 'dinosaur', 'secure-my-booking', 'touch-tour'] },
   "Wilton's Music Hall": { min: 10, max: 30, mustInclude: ['the-little-match-girl', 'not-the-benny-hill-show', 'romeo-and-juliet', 'wolf-country'], mustExclude: ['live-score', 'guided-tours', 'the-marriage-of-figaro', 'oct26', 'apr27', 'jan-27', 'cally-beaton'] },
   'Waterloo East Theatre': { min: 1, max: 5, mustInclude: ['jerker', 'a-train-to-woking'], mustExclude: ['standby-please'] },
+  // BRO-9524: captured live 2026-12-17 (Ticketsolve XML / Spektrix events + instances).
+  'Jermyn Street Theatre': { min: 1, max: 6, mustInclude: ['its-a-wonderful-life', 'everybody'] },
+  'The Yard Theatre': { min: 3, max: 10, mustInclude: ['lear', 'mrs-dalloway'], mustExclude: ['live-drafts', 'gala', 'film-club', 'name-a-seat', 'nuff'] },
 };
 
 test('OWE_VENUE_CONFIGS: every reader is off-west-end and has an EXPECTED_OWE band', () => {
