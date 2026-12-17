@@ -197,10 +197,10 @@ function boxOfficeSection(y, w, lw) {
   parts.push(tiles([
     [mUsd(g.now), 'Total gross', `${pctTxt(g.pct)} from ${mUsd(g.then)} ${ago}`],
     [tTix(t.now), 'Tickets sold', `${pctTxt(t.pct)} from ${tTix(t.then)} ${ago}`],
-    [price(pr.now), 'Average ticket', `${pctTxt(pr.pct)} from ${price(pr.then)} ${ago}`],
+    [price(pr.now), 'Average ticket price', `${pctTxt(pr.pct)} from ${price(pr.then)} ${ago}`],
     // Owner (Dec 17, analyst's read): more shows splitting less money says more than the show count alone.
     y.insights && y.insights.perShowWeek && isSeason
-      ? [`$${(y.insights.perShowWeek.now / 1e6).toFixed(2)}M`, 'Gross per show, per week', `${pctTxt(Math.round((y.insights.perShowWeek.now / y.insights.perShowWeek.then - 1) * 1000) / 10)} from $${(y.insights.perShowWeek.then / 1e6).toFixed(2)}M; ${y.showsPerWeek.now} shows a week, against ${y.showsPerWeek.then}`]
+      ? [`$${(y.insights.perShowWeek.now / 1e6).toFixed(2)}M`, 'Gross per show, per week', `${pctTxt(Math.round((y.insights.perShowWeek.now / y.insights.perShowWeek.then - 1) * 1000) / 10)} from $${(y.insights.perShowWeek.then / 1e6).toFixed(2)}M. An average of ${y.showsPerWeek.now} shows ran each week, ${y.showsPerWeek.now > y.showsPerWeek.then ? 'up' : y.showsPerWeek.now < y.showsPerWeek.then ? 'down' : 'the same as'} ${y.showsPerWeek.now === y.showsPerWeek.then ? 'last season' : `from ${y.showsPerWeek.then}`}.`]
       : [String(y.showsPerWeek.now), 'Shows running, weekly average', `against ${y.showsPerWeek.then} ${ago}`],
   ]));
   // Where the change came from, in plain dollars: the same shows, shows that are new, shows that have closed.
@@ -218,82 +218,111 @@ function boxOfficeSection(y, w, lw) {
   const own = groups.map((x) => rnd(x.now) - rnd(x.then));
   const shares = own.reduce((p, v) => p + v, 0) === total ? own : L.roundToTotal(groups.map((x) => x.delta), total, rnd(1.5e6) !== 1.5e6 ? 1e6 : 0);
   const wholePct = (p) => { const r = Math.round(p); return `${r > 0 ? '+' : r < 0 ? '&minus;' : ''}${Math.abs(r)}%`; };
-  const link = (x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`;
+  // A subtitle in brackets is dropped in lists, so brackets never nest (fresh-eyes review, Dec 17).
+  const link = (x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(String(x.title).replace(/\s*\([^)]*\)\s*$/, ''))}</a>`;
   // Owner (Dec 17): "Why is there no comp for this?": every row is shows of one age against the same
   // age group last season, so each has its own comparison. Names only, one short line each.
   const LABEL = {
     older: () => 'Long runners (third season or later)',
     second: () => 'Shows in their second season',
-    newOpen: () => 'New open-ended plays and musicals',
+    newOpen: () => 'New shows with no set closing date',
     newLimited: () => 'New limited runs',
     other: () => 'Other shows',
   };
   const lastP = isSeason ? 'last season' : 'a year ago';
   const LastP = isSeason ? 'Last season' : 'A year ago';
-  const names = (arr) => arr.slice(0, 2).map(link).join(', ');
+  // Owner (Dec 17): "were there really only two shows in the second season?": the count always comes
+  // first, then the two biggest names, then how many more.
+  const names = (arr, count) => {
+    const shown = arr.slice(0, 2).map(link).join(', ');
+    const more = (count || arr.length) - Math.min(2, arr.length);
+    return more > 0 ? `${shown} and ${more} more` : shown;
+  };
+  const nShows = (k) => `${k} show${k === 1 ? '' : 's'}`;
+  // Owner (Dec 17): "Jesus this is still so unclear in general". Every note is short sentences, one fact
+  // each, in words a theatre fan reads once: "$X last season, $Y now", then who is in the group.
+  const thisP = isSeason ? 'This season' : 'Now';
   groups.forEach((x, i) => {
-    // When rounding had to move a row's amount, its "was" figure moves with it, so was -> now always
-    // matches the amount beside it.
-    const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.now) - shares[i])} &rarr; ${mUsd(rnd(x.now))}</b>.`;
+    // When rounding had to move a row's amount, its "last season" figure moves with it, so the two
+    // figures always match the amount beside them.
+    const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.now) - shares[i])} ${lastP}, ${mUsd(rnd(x.now))} now.</b>`;
     let note;
     if (x.key === 'older') {
-      note = [wasNow, x.joined ? `${x.delta > 0 ? 'Up because' : 'Includes'} ${x.joined.shows} shows from ${x.seasonBefore} ${x.delta > 0 ? 'joined' : 'that joined'} (${mUsd(rnd(x.joined.gross))}: ${names(x.joined.top)}).` : '',
-        x.same ? `The ${x.same.showsThen} long runner${x.same.showsThen === 1 ? '' : 's'} from ${lastP}: <b style="color:${T.text}">${signedUsd(rnd(x.same.now) - rnd(x.same.then))} (${wholePct(x.same.pct)})</b>.` : ''];
+      note = [wasNow,
+        x.joined ? `${x.joined.shows} show${x.joined.shows === 1 ? '' : 's'} that opened in ${x.seasonBefore} joined this group this season (${names(x.joined.top, x.joined.shows)}). Together they grossed ${mUsd(rnd(x.joined.gross))}.` : '',
+        x.same ? `The ${nShows(x.same.showsThen)} that ${x.same.showsThen === 1 ? 'was already a long runner' : 'were already long runners'} ${lastP} grossed <b style="color:${T.text}">${mUsd(Math.abs(rnd(x.same.now) - rnd(x.same.then)))} ${x.same.now < x.same.then ? 'less' : 'more'} (${wholePct(x.same.pct)})</b>.` : ''];
     } else if (x.key === 'other') {
       note = [wasNow];
     } else {
-      const who = x.key === 'second' ? [`${x.lastSeason} shows now`, `${x.seasonBefore} shows ${lastP}`] : ['Now', LastP];
-      note = [wasNow, x.topNow.length ? `${who[0]}: ${names(x.topNow)}.` : '', x.topThen.length ? `${who[1]}: ${names(x.topThen)}.` : ''];
+      const opened = (season) => (x.key === 'second' && season ? ` that opened in ${season}` : '');
+      note = [wasNow,
+        x.topNow.length ? `${thisP}: ${nShows(x.showsNow)}${opened(x.lastSeason)} (${names(x.topNow, x.showsNow)}).` : '',
+        x.topThen.length ? `${LastP}: ${nShows(x.showsThen)}${opened(x.seasonBefore)} (${names(x.topThen, x.showsThen)}).` : ''];
     }
-    const pctLine = x.pct != null && Math.abs(x.pct) <= 100 ? `<div style="color:${T.textMuted};font-size:12px;font-weight:400;margin-top:2px">${wholePct(x.pct)}</div>` : '';
+    const shownPct = rnd(x.now) - shares[i] ? (shares[i] / (rnd(x.now) - shares[i])) * 100 : null;
+    const pctLine = shownPct != null && Math.abs(shownPct) <= 100 ? `<div style="color:${T.textMuted};font-size:12px;font-weight:400;margin-top:2px">${wholePct(shownPct)}</div>` : '';
     rows.push(tr(LABEL[x.key](x), `${signedUsd(shares[i])}${pctLine}`, note.filter(Boolean).join(' ')));
   });
   rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(total)}</td></tr>`);
-  // Owner (Dec 17): "You are a Broadway analyst ... BE BETTER", "lacking any new real insight", and
-  // "a wall of text again": up to four findings, each a bold lead and one short sentence of numbers.
+  // Owner (Dec 17): an analyst's read ("BE BETTER"), led by "2 shows over 200/ticket vs 7 is really the
+  // lead insight", in plain sentences ("this is still so unclear"). Up to four findings, each a short
+  // bold lead and two or three short sentences with their numbers.
   const ins = y.insights || {};
   const finds = [];
-  const ordinal = (k) => ['', 'highest', 'second highest', 'third highest', 'fourth highest', 'fifth highest'][k] || null;
   const pctOf = (x, y0) => Math.round(((x - y0) / y0) * 100);
-  if (isSeason && ins.history && ins.history.length >= 3) {
-    const best = ins.history.reduce((m, h) => (h.gross > m.gross ? h : m));
-    const prev = ins.history[1];
-    const all = [...ins.history.map((h) => h.gross), g.now].sort((p, q) => q - p);
-    // A tie is never a record: rank counts only seasons strictly above.
-    const rank = all.filter((v) => v > g.now).length + 1 + (ins.history.some((h) => h.gross === g.now) ? 1 : 0);
-    const since = ins.history[ins.history.length - 1].season.slice(0, 4);
-    if (rank === 1) finds.push(['A record start.', `${mUsd(rnd(g.now))} is the most for these weeks since at least ${since}; ${lastP} took in ${mUsd(rnd(ins.history[0].gross))}.`]);
-    else if (best === ins.history[0] && prev) finds.push(['Down from a record.', `${mUsd(rnd(g.now))} is ${Math.abs(pctOf(g.now, best.gross))}% under ${lastP}'s ${mUsd(rnd(best.gross))}, the most for these weeks since at least ${since}, and ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'above' : 'below'} ${prev.season} (${mUsd(rnd(prev.gross))}).`]);
-    else finds.push([`${rank <= 3 ? 'Still a strong start.' : 'Below recent seasons.'}`, `${mUsd(rnd(g.now))} against a best of ${mUsd(rnd(best.gross))} for these weeks (${best.season}).`]);
+  const went = (from, to) => (Math.abs(to - from) / from < 0.015 ? `stayed about ${price(to)}` : `${to < from ? 'fell' : 'rose'} from ${price(from)} to ${price(to)}`);
+  const pm = ins.premium;
+  if (pm && pm.then.count !== pm.now.count) {
+    const fewer = pm.now.count < pm.then.count;
+    const big = fewer ? pm.then : pm.now; const small = fewer ? pm.now : pm.then;
+    const lead = big.shows.slice().sort((p1, p2) => p2.price - p1.price)[0];
+    // The analyst's takeaway (owner, Dec 17: "MAKE THESE CLEAR AND INSIGHTFUL"): set the $200+ shows
+    // aside and say what the rest of Broadway did.
+    const rest = (rnd(g.now) - rnd(pm.now.gross)) - (rnd(g.then) - rnd(pm.then.gross));
+    const restTxt = Math.sign(rest) !== Math.sign(total) && total ? ` Without them, the rest of Broadway is ${rest > 0 ? 'up' : 'down'} ${mUsd(Math.abs(rest))}.` : '';
+    const bigWhen = fewer ? LastP : thisP; const smallWhen = fewer ? thisP.toLowerCase() : lastP;
+    finds.push([fewer ? `Fewer shows charging ${price(L.PREMIUM_PRICE)}+.` : `More shows charging ${price(L.PREMIUM_PRICE)}+.`,
+      `${bigWhen} ${nShows(big.count)} ${fewer ? 'averaged' : 'average'} ${price(L.PREMIUM_PRICE)}+ a ticket${lead ? `, led by ${esc(lead.title)} at ${price(lead.price)}` : ''}. They grossed ${mUsd(rnd(big.gross))}. ${smallWhen[0].toUpperCase()}${smallWhen.slice(1)} ${small.count ? `${small.count} ${fewer ? 'do' : 'did'}, grossing ${mUsd(rnd(small.gross))}` : `none ${fewer ? 'do' : 'did'}`}.${restTxt}`]);
   }
   if (t.pct != null && pr.pct != null) {
-    const fullTxt = y.full ? `, houses ${y.full.now}% full against ${y.full.then}%` : '';
-    const pm = ins.premium;
-    const prem = pm && pm.then.count !== pm.now.count ? ` ${pm.now.count} show${pm.now.count === 1 ? '' : 's'} average ${price(L.PREMIUM_PRICE)} or more, against ${pm.then.count} ${lastP}.` : '';
-    // "Held" only when tickets barely moved, so the lead never contradicts the number beside it.
-    const crowd = Math.abs(t.pct) < 2 ? 'Crowds held' : t.pct < 0 ? 'Fewer tickets sold' : 'More tickets sold';
-    const cost = Math.abs(pr.pct) < 1.5 ? 'prices flat' : pr.pct < 0 ? 'prices fell' : 'prices rose';
-    const lead = `${crowd}, ${cost}.`;
-    finds.push([lead, `Tickets ${wholePct(t.pct)}${fullTxt}; the average ticket went from ${price(pr.then)} to ${price(pr.now)}.${prem}`]);
+    const crowd = Math.abs(t.pct) < 2 ? 'Same crowds' : t.pct < 0 ? 'Smaller crowds' : 'Bigger crowds';
+    const cost = Math.abs(pr.pct) < 1.5 ? 'same prices' : pr.pct < 0 ? 'cheaper tickets' : 'pricier tickets';
+    const tixLine = Math.abs(t.pct) < 0.05 ? 'The same number of tickets sold.' : Math.abs(t.pct) < 2 ? `About as many tickets sold (${pctTxt(t.pct)}).` : `Tickets sold ${pctTxt(t.pct)}.`;
+    finds.push([`${crowd}, ${cost}.`, `${tixLine} The average ticket ${went(pr.then, pr.now)}.`]);
   }
   const k = ins.kinds || {};
   if (k.musicals && k.plays && k.musicals.then && k.plays.then && Math.sign(k.musicals.now - k.musicals.then) * Math.sign(k.plays.now - k.plays.then) === -1) {
-    const one = (x, n) => `${n} ${signedUsd(rnd(x.now) - rnd(x.then))} (${mUsd(rnd(x.now))} from ${x.showsNow} shows, against ${x.showsThen})`;
+    const one = (x, n) => { const d = rnd(x.now) - rnd(x.then); return `${n} grossed ${mUsd(Math.abs(d))} ${d < 0 ? 'less' : 'more'}, with ${x.showsNow} running${x.showsNow === x.showsThen ? ', the same as last season' : `, ${x.showsNow < x.showsThen ? 'down' : 'up'} from ${x.showsThen}`}.`; };
     const musUp = k.musicals.now > k.musicals.then;
-    finds.push([musUp ? 'Musicals up, plays down.' : 'Musicals down, plays up.', `${one(k.musicals, 'Musicals')}; ${one(k.plays, 'plays')}.`]);
+    const otherD = total - (rnd(k.musicals.now) - rnd(k.musicals.then)) - (rnd(k.plays.now) - rnd(k.plays.then));
+    const otherTxt = Math.abs(otherD) >= rnd(1e6) && otherD ? ` Concerts and specials grossed ${mUsd(Math.abs(otherD))} ${otherD > 0 ? 'more' : 'less'}.` : '';
+    finds.push([musUp ? 'More from musicals, less from plays.' : 'Less from musicals, more from plays.', `${one(k.musicals, 'Musicals')} ${one(k.plays, 'Plays')}${otherTxt}`]);
   }
   const sw = ins.swing;
   if (sw && total && Math.abs(sw.delta) >= 0.2 * Math.abs(total)) {
     // Share of the unrounded change; more than the whole change means other shows offset it.
     const share = Math.abs(sw.delta) / Math.abs(g.now - g.then);
     const same = Math.sign(sw.delta) === Math.sign(total);
-    const part = !same ? '' : share > 1 ? ', more than the whole change' : share >= 0.6 ? ', most of the change' : share >= 0.4 ? ', almost half the change' : '';
-    finds.push([`${esc(sw.title)}: ${signedUsd(rnd(sw.delta))}${part}.`, sw.priceThen && sw.priceNow ? `Same weeks played; its average ticket went from ${price(sw.priceThen)} to ${price(sw.priceNow)}.` : 'Same weeks played.']);
+    const word = total < 0 ? 'drop' : 'rise';
+    const part = !same ? '' : share > 1 ? ` That is more than the whole ${word}.` : share >= 0.6 ? ` That is most of the ${word}.` : share >= 0.4 ? ` That is almost half the ${word}.` : '';
+    finds.push([`${esc(sw.title)} alone ${sw.delta < 0 ? 'fell' : 'rose'} ${mUsd(Math.abs(rnd(sw.delta)))}.`, `${part.trim()} It played every week of both seasons${sw.priceThen && sw.priceNow ? `, so the change is price: its average ticket ${went(sw.priceThen, sw.priceNow)}` : ''}.`.trim()]);
   }
   const findHtml = finds.slice(0, 4).map(([lead, body]) => `<tr><td valign="top" style="padding:4px 8px 4px 0;color:${T.brand};font-size:14px;line-height:1.5">&bull;</td><td style="padding:4px 0;color:${T.text};font-size:14px;line-height:1.5"><b>${lead}</b> <span style="color:${T.textMuted}">${body}</span></td></tr>`).join('');
+  // Where this season stands against past seasons: one plain line under the heading, never a bullet.
+  let context = '';
+  if (isSeason && ins.history && ins.history.length >= 3) {
+    const best = ins.history.reduce((m, h) => (h.gross > m.gross ? h : m));
+    const prev = ins.history[1];
+    const all = [...ins.history.map((h) => h.gross), g.now];
+    const top = all.filter((v) => v > g.now).length === 0 && !ins.history.some((h) => h.gross === g.now);
+    const since = ins.history[ins.history.length - 1].season.slice(0, 4);
+    if (top) context = `No season since records began in ${since} grossed more in these weeks.`;
+    else if (best === ins.history[0] && prev) context = `${LastP} grossed more in these weeks than any season since records began in ${since}. This season is ${Math.abs(pctOf(g.now, best.gross))}% below it, and ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'above' : 'below'} ${prev.season}.`;
+    else context = `The most any season grossed in these weeks, since records began in ${since}, was ${mUsd(rnd(best.gross))} in ${best.season}.`;
+  }
   const head = total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`;
-  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${head}</div>${findHtml ? `<table width="100%" cellpadding="0" cellspacing="0">${findHtml}</table>` : ''}`);
-  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">Each kind of show against ${isSeason ? 'last season&rsquo;s' : 'a year earlier'}</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
+  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${head}</div>${context ? `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">${context}</div>` : ''}${findHtml ? `<table width="100%" cellpadding="0" cellspacing="0">${findHtml}</table>` : ''}${finds.length > 1 ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:4px">These reasons overlap, so they do not add up to ${mUsd(Math.abs(total))}.</div>` : ''}`);
+  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">By how long shows have been running</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   if (lw) parts.push(`<div style="margin-top:18px">${latestWeekBlock(lw)}</div>`);
   return section('Box office', parts.join(''), `${SITE}/box-office`);
 }
