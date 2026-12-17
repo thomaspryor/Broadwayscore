@@ -46,3 +46,13 @@ test('a review-queue card already posted to the chat is marked, so --not-in-chat
   const [again] = buildRows([posted], { now, allSources: true });
   assert.ok(again.chatPostedAt);
 });
+
+test('chatRevision is the hash the sweep checks, even for a question longer than the 220-char cap', () => {
+  const chatFirst = require('../../scripts/lib/owner-ask-chat-first.js');
+  const long = 'Should we ' + 'really '.repeat(50) + 'do it?';
+  const issue = { ...reviewQueue, identifier: 'BRO-1', state: { name: 'Todo', type: 'unstarted' },
+    description: `DECISION NEEDED: ${long}\nOption A - yes: it happens.\nOption B - no: it does not.\nMy recommendation: A.\nDefault: nothing.` };
+  const [row] = buildRows([issue], { now, allSources: true });
+  const posted = { ...issue, comments: { nodes: [{ createdAt: '2026-12-17T12:00:00Z', body: chatFirst.postedComment(row.chatRevision, 'https://claude.ai/x') }] } };
+  assert.ok(buildRows([posted], { now, allSources: true })[0].chatPostedAt, 'a mark written with row.chatRevision must be seen by the sweep');
+});

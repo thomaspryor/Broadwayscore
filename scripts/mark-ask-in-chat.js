@@ -39,10 +39,11 @@ async function main(argv = process.argv.slice(2)) {
   if (!issue) { console.error(`[mark-ask-in-chat] ${opts.id} not found`); return 1; }
   // The same row the sweep posted (BRO-9470, Dec 17): includes held-as-unclear asks and owner review-queue
   // cards, so the mark's revision always matches the question that went to the chat.
-  const row = require('./call-sheet-rows.js').buildRows([issue], { allSources: true })[0];
-  const d = row || findOwnerDecisions([issue])[0];
-  if (!d) { console.error(`[mark-ask-in-chat] ${opts.id} has no open owner ask (no decision line or awaiting-owner tag)`); return 1; }
-  const rev = chatFirst.revisionOf(d.question || d.title);
+  // reviewIdleAfterMs 0: a comment between the sweep and this mark must not drop the review-queue row.
+  const row = require('./call-sheet-rows.js').buildRows([issue], { allSources: true, reviewIdleAfterMs: 0 })[0];
+  const d = row ? null : findOwnerDecisions([issue])[0];
+  if (!row && !d) { console.error(`[mark-ask-in-chat] ${opts.id} has no open owner ask (no decision line or awaiting-owner tag)`); return 1; }
+  const rev = row ? row.chatRevision : chatFirst.revisionOf(d.question || d.title);
   if (chatFirst.postedAt(issue.comments.nodes, rev) != null) { console.log(`[mark-ask-in-chat] ${opts.id}: already marked for this question (${rev})`); return 0; }
   if (opts.dryRun) { console.log(`[mark-ask-in-chat] would mark ${opts.id} (${rev}) with ${opts.thread}`); return 0; }
   const w = await linear.graphql('mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success } }',

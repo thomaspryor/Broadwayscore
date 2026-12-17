@@ -102,7 +102,7 @@ function sinceMs(argv, now = Date.now()) {
  * as unclear and owner-marked "Review queue" cards, so the chat-first sweep (--not-in-chat) must see those
  * too, or they reach Tom only by email. allSources adds both; each extra row says where it came from.
  */
-function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null, allSources = false } = {}) {
+function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null, allSources = false, reviewIdleAfterMs } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const rows = [];
   const decisions = allSources
@@ -138,20 +138,22 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       maybeAnswered: Boolean(hold && hold.reason === 'maybe-answered'),
       emailedAt: emailedAt(comments),
       // BRO-9470: when this exact question went to the project chat as a decision card (ISO), or null.
+      // chatRevision: the exact hash the chat marks use; mark-ask-in-chat.js writes this one (never row.question).
+      chatRevision: chatFirst.revisionOf(d.question || d.title),
       chatPostedAt: (() => { const t = chatFirst.postedAt(comments, chatFirst.revisionOf(d.question || d.title)); return t == null ? null : new Date(t).toISOString(); })(),
       source: d.unclear ? 'decision-unclear' : 'decision',
     });
   }
-  if (allSources) rows.push(...reviewQueueRows(issues, new Set(rows.map((r) => r.card)), { now }));
+  if (allSources) rows.push(...reviewQueueRows(issues, new Set(rows.map((r) => r.card)), { now, idleAfterMs: reviewIdleAfterMs }));
   return rows;
 }
 
 /** The digest's owner "Review queue" (same builder, same owner-only filter), minus cards already listed. */
-function reviewQueueRows(issues, seen, { now = Date.now() } = {}) {
+function reviewQueueRows(issues, seen, { now = Date.now(), idleAfterMs } = {}) {
   const withText = (issues || []).filter(Boolean).map((i) => ({
     ...i, commentText: ((i.comments && i.comments.nodes) || []).map((c) => c.body || '').join('\n'),
   }));
-  const section = buildInReviewSection(withText, { ownerOnly: true, now: new Date(now), maxRows: Infinity });
+  const section = buildInReviewSection(withText, { ownerOnly: true, now: new Date(now), maxRows: Infinity, ...(idleAfterMs != null ? { idleAfterMs } : {}) });
   const byId = new Map(withText.map((i) => [i.identifier, i]));
   return ((section && section.items) || []).filter((it) => it.identifier && !seen.has(it.identifier)).map((it) => {
     const issue = byId.get(it.identifier) || {};
@@ -167,6 +169,7 @@ function reviewQueueRows(issues, seen, { now = Date.now() } = {}) {
       cardUrl: it.url || issue.url || null, sessionUrl: it.sessionUrl || null,
       priority: issue.priority, createdAt: issue.createdAt || null, updatedAt: issue.updatedAt || null,
       emailedAt: emailedAt(comments),
+      chatRevision: chatFirst.revisionOf(question),
       chatPostedAt: t == null ? null : new Date(t).toISOString(),
       source: 'review-queue',
     };
