@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-17T13:39:38.822Z",
-  "processed": 227,
-  "failed": 121,
-  "successRate": "65.2%",
+  "updatedAt": "2026-12-17T14:14:49.634Z",
+  "processed": 313,
+  "failed": 135,
+  "successRate": "69.9%",
   "tierBreakdown": {
-    "playwright": 154,
+    "playwright": 209,
     "amp": 1,
     "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 22,
+    "scrapingdog": 28,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 14,
-    "archive": 48
+    "brightdata": 12,
+    "archiveToday": 19,
+    "archive": 69
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2026-12-17T12:24:03.599Z",
-      "event": "bb-session",
-      "session": "6f5de517",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
     {
       "t": "2026-12-17T12:24:03.919Z",
       "event": "bb-cookie-inject",
@@ -130,6 +124,12 @@
       "event": "bb-session",
       "session": "7220d26f",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-17T14:12:20.466Z",
+      "event": "bb-session",
+      "session": "b83a013c",
+      "url": "http://www.publictheater.org/"
     }
   ]
 }
