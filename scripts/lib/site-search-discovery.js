@@ -551,21 +551,50 @@ const SITE_SEARCH_ENDPOINTS = {
     name: 'Daily Mail',
     domain: 'dailymail.co.uk',
     requiresJs: false,
+    // The arm checks show identity itself (below), so the slug-title URL filter
+    // must not run: DM slugs are puns ("Ill-Seeing-You", "Stasi-surveillance").
+    skipUrlFilter: true,
     // No working search endpoint — Google News sitemap has ~1000 recent articles
-    // with <news:title> tags. Match show title against headlines.
-    fetchAndParse: async (showTitle) => {
-      const xml = await fetchSSR('https://www.dailymail.co.uk/google-news-sitemap1.xml');
+    // with <news:title> tags. Two routes in:
+    //   1. headline names the show (and so does the slug), as before;
+    //   2. BRO-9516: a DM theatre critic's own review (byline in the slug) whose
+    //      page heading names the show. Headlines are puns and usually don't,
+    //      so 5 of 16 free reviews Aug-Nov 2026 never reached their show.
+    fetchAndParse: async (showTitle, _market, openingDate, _showId, show) => {
+      const now = Date.now();
+      const fresh = e => e && now - e.at < 120000;
+      const hit = _sectionCache.get('dm-news-sitemap');
+      const xml = fresh(hit) ? hit.html : await fetchSSR('https://www.dailymail.co.uk/google-news-sitemap1.xml');
+      if (!xml) return []; // fetch failed: a failure, never a cached empty answer
+      if (!fresh(hit)) _sectionCache.set('dm-news-sitemap', { at: now, html: xml });
+      const DM = require('./dailymail-url-discovery');
       const urls = [];
-      // Extract <url> blocks with <loc> and <news:title>
+      const criticCandidates = [];
       const blocks = xml.match(/<url>[\s\S]*?<\/url>/g) || [];
       for (const block of blocks) {
         const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
         const title = block.match(/<news:title>([^<]+)<\/news:title>/)?.[1];
-        if (loc && title) {
-          if (dailyMailHeadlineMatches(showTitle, title, loc)) urls.push(loc);
-        }
+        const pub = block.match(/<news:publication_date>([^<]+)<\/news:publication_date>/)?.[1] || null;
+        if (!loc) continue;
+        if (title && dailyMailHeadlineMatches(showTitle, title, loc)) urls.push(loc);
+        // Another production's window: skip before paying for a fetch.
+        else if (DM.isDailyMailCriticReviewUrl(loc) && DM.dailyMailDateFitsOpening(pub, openingDate)) criticCandidates.push(loc);
       }
-      return urls;
+      const CAP = 30;
+      if (criticCandidates.length > CAP) console.warn(`    Site search [Daily Mail]: ${criticCandidates.length} critic pages, checking the newest ${CAP}`);
+      for (const loc of criticCandidates.slice(0, CAP)) {
+        const key = `dm-article:${loc}`;
+        const cached = _sectionCache.get(key);
+        let html = fresh(cached) ? cached.html : null;
+        if (!html) {
+          try { html = await fetchSSR(loc); } catch { html = null; }
+          if (html) _sectionCache.set(key, { at: now, html }); // a failed fetch is retried next call
+        }
+        if (!html) continue;
+        const verdict = DM.dailyMailReviewNamesShow(html, showTitle);
+        if (DM.dailyMailReviewFitsShow(verdict, show, openingDate)) urls.push(loc);
+      }
+      return [...new Set(urls)];
     },
   },
 
@@ -1950,6 +1979,9 @@ function dailyMailHeadlineMatches(showTitle, headline, url) {
   // Join-aware words (BRO-3399): the old strip glued "Pre-Existing" into
   // "preexisting", which never matched a headline that keeps its hyphen.
   const showWords = titleMatchWords(showTitle);
+  // BRO-9516: no distinctive word ("ha ha ha ha ha ha ha") made 0 >= 0 true, so
+  // every "review" headline matched and filed The Lives of Others under it.
+  if (showWords.length === 0) return false;
   const matchCount = showWords.filter(w => textHasWord(titleLower, w)).length;
   // BRO-2760: "The Story"-style titles need the full phrase, not substring "story".
   return passesGenericTitleIdentity(headline, showTitle) &&

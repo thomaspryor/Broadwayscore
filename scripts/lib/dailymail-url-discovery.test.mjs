@@ -139,3 +139,86 @@ test('review-field-edit accepts the url clear on the TR print row only (BRO-7869
   const sameTime = applyReviewFieldEdit({ ...base, source: 'theatre-record', url: AMERICAN_PSYCHO }, { ...action, oldValue: AMERICAN_PSYCHO }, stamp, {});
   assert.equal(sameTime.ok, false);
 });
+
+// BRO-9516: show identity from the review's own heading, not the pun headline.
+// Page shapes mirror real DM reviews (Aug-Nov 2026); body text is placeholder.
+const page = ({ title, paras = [], subhead = '' }) => `<html><head><title>${title} | Daily Mail Online</title></head><body>`
+  + (subhead ? `<h2 class="mol-para-with-font mol-style-subhead">${subhead}</h2>` : '')
+  + paras.map(p => `<p class="mol-para-with-font">${p}</p>`).join('') + '</body></html>';
+const BODY = 'A long placeholder body paragraph that talks about the acting and the staging at some length, as a review would.';
+
+test('dailyMailReviewNamesShow: heading "Title (Venue)" names the show though the headline does not', () => {
+  const html = page({ title: 'first night review by PATRICK MARMION: Keira Knightley is a beautiful enigma', paras: ['The Lives of Others (Adelphi Theatre, London)', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(html, 'The Lives of Others').ok, true);
+  assert.equal(L.dailyMailReviewNamesShow(html, 'The Cherry Orchard').ok, false);
+});
+
+test('dailyMailReviewNamesShow: bare heading + rating line, and short heading for a subtitled show', () => {
+  const html = page({ title: 'PATRICK MARMION: Michelle Dockery commands the stage', paras: ['Bloodsport', 'Rating: Four stars', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(html, 'BLOODSPORT: After Helen of Troy').ok, true);
+  const venueLine = page({ title: 'Kristin misses the mark: PATRICK MARMION', paras: ['The Cherry Orchard', 'Harold Pinter Theatre, London', 'Rating: Two stars', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(venueLine, 'The Cherry Orchard').ok, true);
+});
+
+test('dailyMailReviewNamesShow: "Title at Venue" subhead, and page-title fallback', () => {
+  const sub = page({ title: 'GEORGINA BROWN reviews the first night', subhead: 'Game of Thrones: The Mad King at Royal Shakespeare Theatre, Stratford-upon-Avon', paras: ['Rating: Four out of five stars', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(sub, 'Game of Thrones: The Mad King').ok, true);
+  const byTitle = page({ title: 'PATRICK MARMION reviews Man To Man at the Royal Court Theatre', paras: ['Rating: Four out of five stars', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(byTitle, 'Man to Man').ok, true);
+  assert.equal(L.dailyMailReviewNamesShow(byTitle, 'Man of La Mancha').ok, false);
+});
+
+test('dailyMailReviewNamesShow: a title with no distinctive word never matches (ha ha ha misfile)', () => {
+  const html = page({ title: 'The Lives of Others first night review by PATRICK MARMION', paras: ['The Lives of Others (Adelphi Theatre, London)', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(html, 'ha ha ha ha ha ha ha').ok, false);
+});
+
+test('isDailyMailCriticReviewUrl: critic byline slugs in, red-carpet and politics sketches out', () => {
+  assert.equal(L.isDailyMailCriticReviewUrl('https://www.dailymail.co.uk/tvshowbiz/article-16257405/review-PATRICK-MARMION-Keira-Knightley-Stasi-surveillance.html'), true);
+  assert.equal(L.isDailyMailCriticReviewUrl('https://www.dailymail.co.uk/tvshowbiz/article-16040425/GEORGINA-BROWN-reviews-Game-Thrones-Mad-King.html'), true);
+  assert.equal(L.isDailyMailCriticReviewUrl('https://www.dailymail.com/tvshowbiz/article-16279383/Ellie-Bamber-hits-red-carpet-Ebenezer-Christmas-Carol-premiere-London.html'), false);
+  assert.equal(L.isDailyMailCriticReviewUrl('https://www.dailymail.co.uk/news/article-16303593/QUENTIN-LETTS-Burnham-testy-Kemis-taunts.html'), false);
+});
+
+test('dailyMailReviewNamesShow: a heading naming another show vetoes a headline that names this one', () => {
+  const html = page({ title: 'PATRICK MARMION: a fine company of actors in a purring revival', paras: ['Cats (London Palladium)', BODY] });
+  assert.equal(L.dailyMailReviewNamesShow(html, 'Company').ok, false);
+  assert.equal(L.dailyMailReviewNamesShow(html, 'Cats').ok, true);
+});
+
+test('dailyMailDateFitsOpening: press-night window, other productions out, unknown dates pass', () => {
+  assert.equal(L.dailyMailDateFitsOpening('2026-11-02T01:29:57+0000', '2026-10-29'), true);
+  assert.equal(L.dailyMailDateFitsOpening('2026-11-02', '2024-04-21'), false); // same title, earlier production
+  assert.equal(L.dailyMailDateFitsOpening('2026-08-01', '2026-11-20'), false);
+  assert.equal(L.dailyMailDateFitsOpening(null, '2026-10-29'), true);
+  assert.equal(L.dailyMailDateFitsOpening('2026-11-02', null), true);
+});
+
+test('dailyMailReviewFitsShow: same-title productions are told apart by date window and London venue', () => {
+  const html = page({ title: 'Kristin misses the mark: PATRICK MARMION', paras: ['The Cherry Orchard', 'Harold Pinter Theatre, London', 'Rating: Two stars', BODY] })
+    .replace('</head>', '<script>{"datePublished":"2026-10-14T22:00:00+0100"}</script></head>');
+  const v = L.dailyMailReviewNamesShow(html, 'The Cherry Orchard');
+  assert.equal(v.ok, true);
+  assert.equal(v.placeLine, 'Harold Pinter Theatre, London');
+  const we = { id: 'the-cherry-orchard-west-end-2026', market: 'west-end', openingDate: '2026-10-13', status: 'open' };
+  const rsc = { id: 'the-cherry-orchard-royal-shakespeare-regional-2026', market: 'regional', openingDate: '2026-07-22', status: 'closed' };
+  const ended = { id: 'the-cherry-orchard-riverside-studios-off-west-end-2026', market: 'west-end', openingDate: '2026-09-08', closingDate: '2026-09-12', status: 'closed' };
+  assert.equal(L.dailyMailReviewFitsShow(v, we), true);
+  assert.equal(L.dailyMailReviewFitsShow(v, rsc), false); // London venue, regional show
+  assert.equal(L.dailyMailReviewFitsShow(v, ended), false); // run closed a month earlier
+});
+
+test('dailyMailReviewNamesShow: Verdict/By lines are not headings; venue never carries the title', () => {
+  const verdictFirst = page({ title: 'PATRICK MARMION reviews', paras: ['Verdict: Brassy and caustic', 'Rating: Four stars', BODY] });
+  assert.equal(L.dailyMailReviewHeading(L.extractArticle(verdictFirst).paras), null);
+  const byFirst = page({ title: 'x', paras: ['By PATRICK MARMION', 'London Assurance', 'Rating: Four stars', BODY] });
+  const v = L.dailyMailReviewNamesShow(byFirst, 'London Assurance');
+  assert.equal(v.ok, true);
+  assert.equal(v.heading, 'London Assurance');
+  assert.equal(L.dailyMailReviewFitsShow(v, { id: 'london-assurance-regional-2026', market: 'regional', openingDate: '2026-01-01' }), true);
+  const sub = page({ title: 'GEORGINA BROWN reviews', subhead: 'Some pull quote with no venue', paras: ['Rating: Four out of five stars', BODY] })
+    .replace('<h2', '<h2 class="mol-style-subhead">Man To Man - Royal Court Theatre, London</h2><h2');
+  const w = L.dailyMailReviewNamesShow(sub, 'Man to Man');
+  assert.equal(w.ok, true);
+  assert.equal(w.placeLine, 'Royal Court Theatre, London');
+});

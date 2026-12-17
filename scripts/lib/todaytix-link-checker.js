@@ -96,7 +96,8 @@ async function searchTodayTixApi(showTitle, location = 1) {
 
     // Fuzzy match: check if significant words from our title appear in the API result
     const ourWords = normalizedTitle.split(' ').filter(w => w.length > 2);
-    for (const show of json.data) {
+    // BRO-9516 cousin: no word over 2 chars made 0 >= 0 true for the FIRST result.
+    for (const show of ourWords.length ? json.data : []) {
       const apiName = normalizeShowName(show.displayName);
       const matchCount = ourWords.filter(w => apiName.includes(w)).length;
       if (matchCount >= Math.ceil(ourWords.length * 0.6)) {

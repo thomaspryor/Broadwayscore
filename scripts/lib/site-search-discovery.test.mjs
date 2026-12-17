@@ -468,3 +468,32 @@ test('BRO-8330: keyless rescue falls through to Scrapingdog render+wait, and a 2
   assert.deepEqual(seen, [url]);
   assert.equal(await rescueJsSearchHtml(dl, url, { pwFetch: async () => null, sdRenderFetch: async () => ({ content: shell }) }), '', 'large 200 shell with no result links is rejected');
 });
+
+test('dailyMailHeadlineMatches: a title with no distinctive word matches nothing (BRO-9516)', () => {
+  const { dailyMailHeadlineMatches } = require('./site-search-discovery.js');
+  // titleMatchWords('ha ha ha ha ha ha ha') is empty; 0 >= 0 used to accept every review headline.
+  assert.equal(dailyMailHeadlineMatches('ha ha ha ha ha ha ha', 'The Lives of Others first night review by PATRICK MARMION'), false);
+  assert.equal(dailyMailHeadlineMatches('The Lives of Others', 'The Lives of Others first night review by PATRICK MARMION'), true);
+});
+
+test('daily-mail arm: critic review found by its heading, red carpet and empty titles rejected (BRO-9516)', async () => {
+  const m = require('./site-search-discovery.js');
+  const lo = 'https://www.dailymail.co.uk/tvshowbiz/article-16257405/review-PATRICK-MARMION-Keira-Knightley-Stasi-surveillance.html';
+  const rc = 'https://www.dailymail.co.uk/tvshowbiz/article-16279383/Ellie-Bamber-hits-red-carpet-Christmas-Carol-premiere-London.html';
+  const xml = `<urlset><url><loc>${lo}</loc><news:publication_date>2026-11-02T01:29:57+00:00</news:publication_date><news:title>First night review by PATRICK MARMION: Keira Knightley is a beautiful enigma</news:title></url>`
+    + `<url><loc>${rc}</loc><news:title>Ellie Bamber dazzles at A Christmas Carol premiere in London</news:title></url></urlset>`;
+  const html = '<html><head><title>review by PATRICK MARMION | Daily Mail Online</title><script>{"datePublished":"2026-11-02T01:29:57+0000"}</script></head><body><p class="mol-para-with-font">The Lives of Others (Adelphi Theatre, London)</p><p class="mol-para-with-font">Body.</p></body></html>';
+  m._sectionCache.set('dm-news-sitemap', { at: Date.now(), html: xml });
+  m._sectionCache.set(`dm-article:${lo}`, { at: Date.now(), html });
+  try {
+    const got = async t => (await m.searchOutletSite('daily-mail', t, { market: 'west-end' })).map(r => r.url);
+    assert.deepEqual(await got('The Lives of Others'), [lo]);
+    assert.deepEqual(await got('ha ha ha ha ha ha ha'), []);
+    assert.deepEqual(await got('A Christmas Carol'), []);
+    // Same title, another production years earlier: outside the opening window.
+    assert.deepEqual((await m.searchOutletSite('daily-mail', 'The Lives of Others', { market: 'west-end', openingDate: '2019-03-01' })).map(r => r.url), []);
+  } finally {
+    m._sectionCache.delete('dm-news-sitemap');
+    m._sectionCache.delete(`dm-article:${lo}`);
+  }
+});
