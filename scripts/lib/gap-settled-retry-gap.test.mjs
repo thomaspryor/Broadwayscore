@@ -106,3 +106,11 @@ test('URL_FIND unreadable cooldown: 5 days for eligible, 7 days otherwise, 0 = n
   assert.notEqual(UF.urlFindEligibility(recent, { nowMs: NOW, cooldownH: 0, unreadableCooldownH: 120 }).reason, 'url_find_unreadable_cooldown');
   assert.equal(SR.retryGapOpts({ closureEligible: false, strategy: 'URL_FIND', env: ENV }).unreadableCooldownH, null);
 });
+
+test('driver wiring: both gates get the row\'s closureEligible (source pin)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'gap-recovery-driver.js'), 'utf8');
+  assert.match(src, /urlFindEligibility\(live, \{ unreadableCooldownH: SRG\.retryGapOpts\(\{ closureEligible: row\.closureEligible, strategy \}\)\.unreadableCooldownH,/);
+  assert.match(src, /PO\.backoffGate\(live, strategy, \{[^}]*baseH: SRG\.backoffBaseOverride\(\), fixedGapH: SRG\.retryGapOpts\(\{ closureEligible: row\.closureEligible, strategy \}\)\.fixedGapH \}\)/);
+});

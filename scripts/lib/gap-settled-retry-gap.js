@@ -10,14 +10,17 @@
  * Evidence (attempts.jsonl, card): no retry hit-rate benefit past ~5 days; the old
  * doubling took an older review 4-6 weeks to reach the standing write-off.
  *
- * No streak bound on purpose: every route already has its own try ceiling, so a
- * fixed gap never means "retry every few days forever":
- *   REFETCH_FREE / ARCHIVE / PAID_FETCH / BROWSER_SESSION  review-guards.shouldRetryFetch
- *     (via gap-recovery-ledger.strategyEligibility): max_retries_reached / abandoned
- *   URL_FIND  gap-url-find.urlFindEligibility: URL_FIND_MAX_COMPLETE_PASSES evidence passes
- * plus route exhaustion (gap-route-exhaustion.js, K clean tries). Nightly paid spend is
- * capped per run (GAP_URL_FIND_MAX_PER_RUN, Bright Data budgets), unchanged here: more
- * eligible rows change which rows fill the paid slots, not how many are bought.
+ * The first two URL_FIND / PAID_FETCH retries now wait 120h where the doubling gave
+ * 36h / 72h: deliberate (owner's "fixed 5 days"; the card's hit rates are higher at
+ * 2-5d than under 2d: URL_FIND 1.5% vs 0.7%, PAID_FETCH 6.7% vs 1.3%).
+ *
+ * No streak bound. Most routes have their own try ceiling: the fetch strategies stop at
+ * review-guards.shouldRetryFetch max_retries_reached / abandoned (via
+ * gap-recovery-ledger.strategyEligibility); URL_FIND at URL_FIND_MAX_COMPLETE_PASSES or
+ * route exhaustion. A URL_FIND row whose passes keep finding a link it cannot read (or
+ * never complete) has no ceiling: it retried every 21 days before and every 5 days now.
+ * Nightly spend stays capped per run (GAP_URL_FIND_MAX_PER_RUN paid slots, Bright Data
+ * budgets): more eligible rows change which rows fill the slots, not how many are bought.
  * (A first draft fell back to doubling after 6 no-gain tries; the dry run showed most
  * waiting settled URL_FIND rows are past 6, so that bound undid the owner's decision.)
  *
