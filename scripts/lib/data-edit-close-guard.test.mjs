@@ -37,3 +37,23 @@ test('already-closed replay is not refused', () => {
 test('other status changes unaffected', () => {
   assert.equal(run({ status: 'previews', closingDate: '2027-01-10' }, 'open').res.ok, true);
 });
+
+const runField = (show, field, newValue, oldValue) => {
+  const data = { shows: [{ id: 'x', ...show }] };
+  return applyDataEdit(data, { type: 'data-edit', file: 'shows.json', showId: 'x', field, oldValue, newValue }, { today: TODAY });
+};
+test('plan order close-then-future-closingDate: the date write is refused', () => {
+  const data = { shows: [{ id: 'x', status: 'open', closingDate: null }] };
+  const base = { type: 'data-edit', file: 'shows.json', showId: 'x' };
+  const a = applyDataEdit(data, { ...base, field: 'status', oldValue: 'open', newValue: 'closed' }, { today: TODAY });
+  const b = applyDataEdit(data, { ...base, field: 'closingDate', oldValue: null, newValue: '2027-01-10' }, { today: TODAY });
+  assert.equal(a.ok && b.ok, false, 'one of the two must be refused');
+  assert.equal(data.shows[0].status === 'closed' && data.shows[0].closingDate === '2027-01-10', false);
+});
+test('closingDate edits on open or already-past-closed shows are unaffected', () => {
+  assert.equal(runField({ status: 'open', closingDate: null }, 'closingDate', '2027-01-10', null).ok, true);
+  assert.equal(runField({ status: 'closed', closingDate: '2026-01-01' }, 'closingDate', '2026-02-01', '2026-01-01').ok, true);
+});
+test('case-variant stored status "Closed " counts as already closed (replay not refused)', () => {
+  assert.equal(run({ status: 'Closed ', closingDate: '2027-01-10' }, 'closed', 'open').res.ok, true);
+});

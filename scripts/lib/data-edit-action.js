@@ -320,11 +320,19 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
     // premature-close-guard (BRO-9458), re-checked here because plans saved before the
     // guard, or whose closingDate moved since, still reach apply. Closing day stays open.
     // An already-closed row is a replay, not a new close.
-    if (field === 'status' && !already && currentVal !== 'closed') {
-      const { isoDay, isClose } = require('./premature-close-guard.js');
+    const { isoDay, isClose } = require('./premature-close-guard.js');
+    const isClosedNow = String(shows[idx].status ?? '').trim().toLowerCase() === 'closed';
+    if (field === 'status' && !already && !isClosedNow) {
       const closing = isClose({ type: 'data-edit', file, field, newValue }) ? isoDay(shows[idx].closingDate) : null;
       if (closing && closing >= today) {
         return { ok: false, reason: `status: ${showId} closes ${closing}, not before ${today}; the status pipeline closes it once the date has passed` };
+      }
+    }
+    // The reverse order (close first, future closingDate second) ends in the same state: refuse the date.
+    if (field === 'closingDate' && !already && isClosedNow) {
+      const closing = isoDay(newValue);
+      if (closing && closing >= today) {
+        return { ok: false, reason: `closingDate: ${showId} is already closed; ${closing} is not before ${today}, so the show would be closed ahead of its closing date` };
       }
     }
 
