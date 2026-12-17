@@ -1272,7 +1272,7 @@ let londonTheatreListingPartial = false;
 const LONDON_LISTING_ROWS_PATH = path.join(__dirname, '..', 'data', 'audit', 'london-listing-rows.json');
 function writeLondonListingRows(rows) {
   try {
-    const slim = rows.map(r => ({ title: r.title, venue: r.venue || null, previewsStartDate: r.previewsStartDate || null, closingDate: r.closingDate || null, source: r._discoverySource || null }));
+    const slim = rows.map(r => ({ title: r.title, venue: sanitizeVenueForWrite(r.venue) || null, previewsStartDate: r.previewsStartDate || null, closingDate: r.closingDate || null, source: r._discoverySource || null }));
     // Per-source row counts: the guard treats a run where a source read 0
     // rows as partial and keeps its first-seen ledger instead of pruning it.
     const sources = {};

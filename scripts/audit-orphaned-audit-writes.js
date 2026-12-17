@@ -25,6 +25,10 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 // workflow for each exemption. Retained gaps and evidence are documented in
 // scripts/orphaned-audit-writes-triage.md. Do not exempt an unstaged durable write.
 const EXEMPT = {
+  "scripts/discover-new-shows.js|data/audit/london-listing-rows.json":
+    "per-run handoff (gitignored on purpose, BRO-9524): discovery writes the London listing rows and the next step of the same job (check-off-broadway-source-coverage.js) reads them; it skips a file older than 6h, so a committed copy would only go stale",
+  "scripts/check-off-broadway-source-coverage.js|data/audit/london-listing-rows.json":
+    "read-only: reads the same-job London listing rows discover-new-shows.js wrote (BRO-9524); its own writes go to off-broadway-source-coverage-state.json, which the workflow stages",
   "scripts/discover-collection-lists.js|data/audit/url-mismatch-suspects.json":
     "read-only: movedTo reads the scraper's mismatch audit to follow a moved roundup page (BRO-9357); the script writes only collections.json and collection-discovery-state.json",
   "scripts/recurrence-detector.js|data/audit/opening-grades.json":
