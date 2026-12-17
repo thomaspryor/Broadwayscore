@@ -192,6 +192,9 @@ test('column isolation: a possessive-titled show finds its bare heading ("Matthe
   assert.equal(isolateMultiShowSection(url, extractDailyMailBody(other), 'Matthew Bourne\u2019s Cinderella').action, 'refuse');
   const prefix = column.replace('<h3>CINDERELLA ', '<h3>CINDERELLA ROCKEFELLA ');
   assert.equal(isolateMultiShowSection(url, extractDailyMailBody(prefix), 'Matthew Bourne\u2019s Cinderella').action, 'refuse');
+  // A non-author possessive ("A Doll's House") never shrinks to its last word.
+  const house = column.replace('<h3>CINDERELLA ', '<h3>HOUSE ');
+  assert.equal(isolateMultiShowSection(url, extractDailyMailBody(house), 'A Doll\u2019s House').action, 'refuse');
   // Other hosts keep the full-title rule.
   const { extractShowSection } = require('../../scripts/lib/multi-show-section-extract.js');
   assert.equal(extractShowSection('Cinderella at X (c) A: one. Nine Night at Y (c) B: two.', 'Matthew Bourne\u2019s Cinderella'), null);
