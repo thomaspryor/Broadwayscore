@@ -86,8 +86,9 @@ const SHOTS = [
       + '#critic-reviews button[aria-expanded]:not([data-testid="review-quote-toggle"]), #critic-reviews [data-testid="tier-scale"], #critic-reviews > p:has(> a[href="/methodology"]) { display: none !important; }'
       + ' #critic-reviews [data-testid="review-quote"] { -webkit-mask-image: none !important; mask-image: none !important; }',
       // A row without a real quote (summary-only, or no text) stays, as
-      // outlet + score + date: dropping it made the images show fewer
-      // reviews than the "N reviews" count above them (owner 2026-12-17).
+      // outlet + score (its summary block, which also holds the byline on
+      // phones, is hidden): dropping it made the images show fewer reviews
+      // than the "N reviews" count above them (owner 2026-12-17).
   },
   // The real card only (AudienceBuzzCard). In previews the same slot holds an
   // "Audience data will be added" placeholder, which is not worth posting.
@@ -183,8 +184,11 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
           log(`  screenshot ${shot.name} skipped (not on this page)`);
           continue;
         }
+        await el.waitFor({ state: 'visible', timeout: 15_000 });
         // Before the shot's css hides it: open every row ("Show N more").
-        if (shot.expand) await expandAll(page, shot.expand, log);
+        // A miss is said in the email, so a partial set never reads as all.
+        let note = '';
+        if (shot.expand && !(await expandAll(page, shot.expand, log))) note = 'Only the first few reviews made it into these pictures (the rest did not load). Open the show page for the full list.';
         if (shot.css) style = await page.addStyleTag({ content: shot.css });
         await el.waitFor({ state: 'visible', timeout: 15_000 });
         await el.scrollIntoViewIfNeeded();
@@ -200,14 +204,21 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
         const room = Math.max(1, MAX_GALLERY - (SHOTS.length - 1));
         if (pages.length > room) {
           log(`  screenshot ${shot.name}: ${pages.length} pages, keeping the first ${room} (Reddit gallery limit)`);
+          note = note || `Reddit allows ${MAX_GALLERY} pictures per post, so the review pictures stop after ${room} pages; the lowest-scored reviews are left out.`;
           pages = pages.slice(0, room);
         }
+        // Pages are kept only together: a failure part way through drops the
+        // shot's pages already taken, so labels never promise a missing one.
+        const taken = [];
         for (let p = 0; p < pages.length; p++) {
           if (pages[p]) await el.evaluate(showRowPage, { keep: pages[p] });
           const name = p === 0 ? shot.name : pageFileName(shot.name, p + 1);
           const label = pages.length > 1 ? `${shot.label} (${p + 1} of ${pages.length})` : shot.label;
-          out.push(await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log));
+          const one = await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log);
+          if (note) one.note = note;
+          taken.push(one);
         }
+        out.push(...taken);
       } catch (e) {
         log(`  screenshot ${shot.name} skipped (${e.message.split('\n')[0]})`);
       } finally {

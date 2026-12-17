@@ -140,7 +140,7 @@ async function main() {
     let images = [];
     let attachments = [];
     try {
-      images = shots.map((sh, i) => ({ cid: `shot${i + 1}`, label: sh.label, filename: `${draft.showId}-${sh.name}`, file: sh.file }));
+      images = shots.map((sh, i) => ({ cid: `shot${i + 1}`, label: sh.label, filename: `${draft.showId}-${sh.name}`, file: sh.file, ...(sh.note ? { note: sh.note } : {}) }));
       attachments = images.map(im => ({ filename: im.filename, content: fs.readFileSync(im.file).toString('base64'), content_id: im.cid }));
     } catch (e) {
       console.log(`  screenshots dropped for ${draft.showId} (${e.message})`);

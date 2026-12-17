@@ -59,7 +59,7 @@ test('captureShowImages never throws: a broken browser gives no images', async (
 });
 
 // BRO-4613: a stand-in browser that records styles added/removed and screenshots taken.
-function fakeBrowser({ missing = [], failing = [], pages = null } = {}) {
+function fakeBrowser({ missing = [], failing = [], pages = null, expandFails = false } = {}) {
   const styles = new Map();
   const shots = [];
   let n = 0;
@@ -72,7 +72,7 @@ function fakeBrowser({ missing = [], failing = [], pages = null } = {}) {
     evaluate: async (fn) => (fn && fn.name === 'planRowPages' ? pages : fn && fn.name === 'showRowPage' ? undefined : { box: { x: 0, y: 0, width: 430, height: 300 }, blocks: [] }),
   });
   const page = {
-    goto: async () => {}, waitForTimeout: async () => {}, evaluate: async () => {}, waitForSelector: async () => {},
+    goto: async () => {}, waitForTimeout: async () => {}, evaluate: async () => {}, waitForSelector: async () => { if (expandFails) throw new Error('reviews.json did not load'); },
     locator: el,
     addStyleTag: async ({ content }) => { const id = n++; styles.set(id, content); return { evaluate: async () => styles.delete(id) }; },
     screenshot: async ({ path }) => { shots.push({ path, live: [...styles.values()] }); },
@@ -272,4 +272,37 @@ test('a huge review list stops at the Reddit gallery limit', async () => {
 test('pageFileName numbers the extra pages', () => {
   assert.equal(pageFileName('reviews.png', 2), 'reviews-2.png');
   assert.equal(pageFileName('reviews.png', 12), 'reviews-12.png');
+});
+
+test('a list that would not open says so in the email instead of passing as complete', async () => {
+  const fb = fakeBrowser({ pages: [[0, 1, 2]], expandFails: true });
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  const reviews = out.find(o => o.name === 'reviews.png');
+  assert.match(reviews.note, /Only the first few reviews/);
+  assert.equal(out.find(o => o.name === 'scorecard.png').note, undefined);
+  const { buildHtml } = require('./reddit-post-email.js');
+  const html = buildHtml({ showTitle: 'X', url: 'https://x' }, 'first', out.map((o, i) => ({ cid: `shot${i + 1}`, label: o.label, note: o.note })));
+  assert.match(html, /Heads up:<\/strong> Only the first few reviews/);
+  assert.equal(html.match(/Heads up:/g).length, 1, 'one note per problem, not one per image');
+});
+
+test('the gallery cap is said in the email', async () => {
+  const fb = fakeBrowser({ pages: Array.from({ length: 30 }, (_, i) => [i]) });
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  assert.match(out.find(o => o.name === 'reviews.png').note, /Reddit allows 20 pictures/);
+});
+
+test('a page that fails part way drops that shot whole, never a "1 of 3" alone', async () => {
+  const fb = fakeBrowser({ pages: [[0], [1], [2]] });
+  let n = 0;
+  const realLaunch = fb.chromium.launch;
+  fb.chromium.launch = async () => {
+    const b = await realLaunch();
+    const ctx = await b.newContext(); const page = await ctx.newPage();
+    const shot = page.screenshot;
+    page.screenshot = async (o) => { if (o.path.endsWith('reviews-2.png')) throw new Error('boom'); n++; return shot(o); };
+    return { newContext: async () => ({ newPage: async () => page }), close: async () => {} };
+  };
+  const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
+  assert.deepEqual(out.map(o => o.name), ['scorecard.png', 'audience.png']);
 });

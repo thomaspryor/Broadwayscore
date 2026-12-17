@@ -129,7 +129,7 @@ function textBlock(s) {
 }
 
 /**
- * images: [{ cid, label }] already attached to the email (see
+ * images: [{ cid, label, note? }] already attached to the email (see
  * send-reddit-post-email.js). Shown inline so they can be long-pressed and
  * saved straight to Photos for the Reddit post.
  */
@@ -149,6 +149,7 @@ function buildHtml(d, kind, images = [], { siteBehind = false } = {}) {
     ? `<div style="margin-top:18px;">
       <div style="color:${TOKENS.text};font-size:14px;font-weight:700;">Screenshots for the post</div>
       <div style="color:${TOKENS.textMuted};font-size:13px;line-height:1.5;margin:4px 0 10px 0;">Taken at phone width, all the same shape, so the Reddit app won't crop them. No AI-written text in them. Press and hold to save, then add them as images in the post. They're attached too.</div>
+      ${[...new Set(images.map(im => im.note).filter(Boolean))].map(n => `<div style="color:${TOKENS.text};font-size:13px;line-height:1.5;margin:0 0 10px 0;"><strong>Heads up:</strong> ${esc(n)}</div>`).join('')}
       ${images.map(im => `<div style="margin:0 0 12px 0;"><img src="cid:${esc(im.cid)}" alt="${esc(im.label)}" width="320" style="display:block;width:320px;max-width:100%;height:auto;border-radius:8px;border:1px solid ${TOKENS.borderSubtle};"></div>`).join('\n      ')}
     </div>`
     : siteBehind
