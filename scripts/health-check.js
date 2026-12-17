@@ -1403,8 +1403,8 @@ function checkQuality() {
       const rtSkip = reviewTextsSkipReason();
       if (rtSkip) return { name, status: 'pass', message: `Skipped (${rtSkip})` };
       const { listDisagreements } = require('./lib/vetted-rating-extractor-agreement');
-      const { checked, disagreements } = listDisagreements(path.join(DATA_DIR, 'review-texts'));
-      if (disagreements.length === 0) return { name, status: 'pass', message: `Extractor agrees with all ${checked} hand-corrected ratings` };
+      const { checked, abstained, errors, disagreements } = listDisagreements(path.join(DATA_DIR, 'review-texts'));
+      if (disagreements.length === 0) return { name, status: 'pass', message: `Extractor never contradicts the ${checked} hand-corrected ratings (${abstained} abstain, ${errors} unreadable)` };
       const w = disagreements[0];
       return {
         name, status: 'warn',

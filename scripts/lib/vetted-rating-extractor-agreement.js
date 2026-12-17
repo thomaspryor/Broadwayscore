@@ -14,12 +14,14 @@ const path = require('path');
 const { parseRating } = require('./score-conversion-rules');
 
 const VETTED_SOURCES = new Set(['manual-verified', 'manual', 'human', 'text-footer-corrected', 'human-verified']);
-const GAP = 20; // one star
+const GAP = 15; // under one star step (20), over rounding noise
 
 function listDisagreements(rootDir, { extractScore, gap = GAP } = {}) {
   const extract = extractScore || require('./score-extractors').extractScore;
   const out = [];
   let checked = 0;
+  let abstained = 0;
+  let errors = 0;
   for (const showId of fs.readdirSync(rootDir)) {
     if (showId.startsWith('_')) continue;
     const dir = path.join(rootDir, showId);
@@ -33,14 +35,15 @@ function listDisagreements(rootDir, { extractScore, gap = GAP } = {}) {
       const p = parseRating(r.originalScore);
       if (p.expected == null || p.unparseable || p.isDesignation) continue;
       let x;
-      try { x = extract('', r.fullText, String(r.outletId || '').toLowerCase(), r.showTitle || r.show); } catch { continue; }
+      try { x = extract('', r.fullText, String(r.outletId || '').toLowerCase(), r.showTitle || r.show); } catch { errors++; continue; }
       checked++;
+      if (!x || x.normalizedScore == null) { abstained++; continue; }
       if (x && x.normalizedScore != null && Math.abs(x.normalizedScore - p.expected) >= gap) {
         out.push({ key: `${showId}/${f}`, vetted: r.originalScore, extractor: x.originalScore, source: x.source });
       }
     }
   }
-  return { checked, disagreements: out };
+  return { checked, abstained, errors, disagreements: out };
 }
 
 module.exports = { listDisagreements, VETTED_SOURCES };

@@ -15,9 +15,20 @@ test('spaced fraction "3 / 5 stars" is 3, never its denominator read as "5 stars
   assert.equal(r.originalScore, '3/5 stars');
 });
 
-test('"N / 5 stars" in the middle of the page is still read (no position anchor needed, it names stars)', () => {
-  const r = extractScore('', `${PAD}\n\n2 / 5 stars\n\n${PAD}${PAD}`, 'express-uk', 'Hex');
-  assert.equal(r && r.originalScore, '2/5 stars');
+test('own-line "2 / 5 stars" verdict mid-page is read; mid-prose "1/5 stars" is not (anchor kept)', () => {
+  assert.equal(extractScore('', `${PAD}\n\n2 / 5 stars\n\n${PAD}${PAD}`, 'express-uk', 'Hex').originalScore, '2/5 stars');
+  assert.equal(extractScore('', `${PAD}${PAD} we gave Cats 1/5 stars ${PAD}${PAD}`, 'express-uk', 'Hex'), null);
+});
+test('a verdict "4/5" is not displaced by a later attributed "2/5 stars" in the body', () => {
+  const r = extractScore('', `Our verdict: 4/5\n\n${PAD}Other critics gave this 2/5 stars. ${PAD}`, 'express-uk', 'Hex');
+  assert.equal(r.normalizedScore, 80);
+});
+test('a stray decorative glyph does not make a single Times review abstain', () => {
+  const r = extractScore('', `Rated ★ by nobody.\nA fine night out. ★★★★☆ Runs to March. ${PAD}`, 'sunday-times', 'Hamilton');
+  assert.equal(r && r.normalizedScore, 80);
+});
+test('letter grade: an explicit "Grade: A Title..." label still reads A', () => {
+  assert.equal(extractScore('', 'Grade: A Raisin In The Sun is excellent and long enough text', 'huffpost', 'x').originalScore, 'A');
 });
 
 test('roundup: the show with a lone ☆ must not take the next item\'s ★★★★ (Sunday Times / Tortured Each Other)', () => {
