@@ -1,19 +1,55 @@
 {
-  "updatedAt": "2026-12-17T11:17:54.823Z",
-  "processed": 4,
-  "failed": 3,
-  "successRate": "57.1%",
+  "updatedAt": "2026-12-17T11:43:06.912Z",
+  "processed": 47,
+  "failed": 44,
+  "successRate": "51.6%",
   "tierBreakdown": {
-    "playwright": 4,
+    "playwright": 31,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 8,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 2,
-    "archive": 0
+    "archive": 12
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 5,
+  "recentActivity": [
+    {
+      "t": "2026-12-17T11:15:51.824Z",
+      "event": "bb-session",
+      "session": "4dc93753",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656976"
+    },
+    {
+      "t": "2026-12-17T11:15:52.134Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-17T11:19:45.557Z",
+      "event": "bb-session",
+      "session": "ff4bfa85",
+      "url": "https://www.chicagotribune.com/2026/12/09"
+    },
+    {
+      "t": "2026-12-17T11:19:56.197Z",
+      "event": "bb-session",
+      "session": "b46211fa",
+      "url": "https://www.chicagotribune.com/2026/12/09"
+    },
+    {
+      "t": "2026-12-17T11:20:34.035Z",
+      "event": "bb-session",
+      "session": "0fda073e",
+      "url": "https://www.wbez.org/flying-monkeys-chicago-theater-bob-falls-red-twist-review"
+    },
+    {
+      "t": "2026-12-17T11:23:06.027Z",
+      "event": "bb-session",
+      "session": "1dfa6338",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
