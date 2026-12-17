@@ -27,6 +27,7 @@
  */
 
 'use strict';
+// venue-write-guard-ok: section venues are matched against shows.json, never written to it (BRO-9525).
 
 const fs = require('fs');
 const os = require('os');

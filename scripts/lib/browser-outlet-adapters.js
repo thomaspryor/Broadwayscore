@@ -393,6 +393,27 @@ const ADAPTERS = Object.freeze({
       contentTierReasonFallback: 'Recovered via authenticated Telegraph browser session (gap-recovery driver)',
     },
   }),
+  mailplus: Object.freeze({
+    // BRO-9525: the Mail+ e-edition (Daily Mail print reviews since ~Nov 2026),
+    // logged in with the owner's Editions account. Its reviews come in through
+    // discover-mailplus-reviews.js, so no gap outlet routes here yet (outletIds
+    // empty): daily-mail / mail-on-sunday gaps are mostly free dailymail.co.uk
+    // URLs this session cannot help with. Kept so the renew-cookies login has
+    // a session probe and a route can name it later. Not measured: nightly off.
+    nightly: false,
+    outletIds: [],
+    cookieDomain: 'dailymail.com',
+    // Logged out or on a plan without the e-paper: a 132-char teaser; signed in
+    // with Editions: ~2,200 chars (Dec 17 2026).
+    testUrl: 'https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-josh-swaps-the-crown-for-swing-at-boxing',
+    minAuthChars: 1500,
+    extract: htmlExtractor({ host: 'newspaper.dailymail.com', label: 'extractDailyMailBody', wallRe: /data-user-is-authorised="false"|dmg-registration__wrapper/ }),
+    labels: {
+      fetchMethod: 'mailplus-subscriber-browser-session',
+      sourceMethod: 'mailplus-subscriber-recovery-login',
+      contentTierReasonFallback: 'Recovered via authenticated Mail+ e-edition browser session',
+    },
+  }),
 });
 
 function adapterFor(outletId) {

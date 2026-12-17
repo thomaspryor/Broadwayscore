@@ -19,6 +19,7 @@
  */
 
 'use strict';
+// venue-write-guard-ok: venues parsed from Mail+ headings are only compared with shows.json venues, never written (BRO-9525).
 
 const EDITION_ORIGIN = 'https://newspaper.dailymail.com';
 const THEATRE_INDEX_URL = `${EDITION_ORIGIN}/edition/showbiz/theatre`;
