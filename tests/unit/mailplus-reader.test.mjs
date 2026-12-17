@@ -244,3 +244,18 @@ test('one Mail+ review per show and outlet: a second printing never swaps the fi
   const plan = JSON.parse(fs.readFileSync(planOut, 'utf8'));
   assert.equal(plan['nine-night-off-west-end-2026'], undefined, 'already filed from another printing: not planned again');
 });
+
+test('backfill pages back through the archive until the window is covered', async () => {
+  const { addOlderIndexPages } = require('../../scripts/discover-mailplus-reviews.js');
+  const pageOf = (ids, date) => `<main>${ids.map((id) => `<article><time datetime="${date}"></time><div class="article-preview-small" data-article-id="${id}" data-headline="h${id}" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/${id}/h"></a></div></article>`).join('')}</main>`;
+  const pages = { 2: pageOf([3, 4], '2026-06-01'), 3: pageOf([5, 6], '2026-01-10'), 4: pageOf([7], '2025-09-01') };
+  const asked = [];
+  const fetchPage = async (p) => { asked.push(p); return pages[p] || ''; };
+  const first = () => mp.parseEditionIndex(pageOf([1, 2], '2026-12-01'));
+  const items = await addOlderIndexPages(first(), '2026-03-01', fetchPage);
+  assert.deepEqual(items.map((i) => i.id), ['1', '2', '3', '4', '5', '6']);
+  assert.deepEqual(asked, [2, 3], 'stops once the oldest item is before the window');
+  asked.length = 0;
+  const recent = await addOlderIndexPages(first(), '2026-12-05', fetchPage);
+  assert.equal(recent.length, 2); assert.deepEqual(asked, [], 'a normal 4-day run reads page 1 only');
+});

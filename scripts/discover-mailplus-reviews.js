@@ -143,6 +143,26 @@ function outletForArticle(article, item) {
 
 // Free reads only: the index is public (plain fetch); an article is read with the Mail+
 // cookies and nothing else, so a dead sign-in never falls through to a paid scraper.
+const MAX_INDEX_PAGES = 25;
+const ARTICLE_GAP_MS = 3000;
+
+/**
+ * Append index pages 2.. to `items` (page 1) while the oldest listed item is still on or
+ * after `since`. Stops at a page that adds nothing new or at MAX_INDEX_PAGES.
+ * @param {object[]} items parsed page 1, extended in place
+ * @param {string} since YYYY-MM-DD
+ * @param {(page:number)=>Promise<string>} pageHtml
+ */
+async function addOlderIndexPages(items, since, pageHtml) {
+  for (let page = 2; page <= MAX_INDEX_PAGES && items.length && items[items.length - 1].date >= since; page++) {
+    const seen = new Set(items.map((i) => i.id));
+    const add = mp.parseEditionIndex(await pageHtml(page)).filter((i) => !seen.has(i.id));
+    if (!add.length) break;
+    items.push(...add);
+  }
+  return items;
+}
+
 async function fetchHtml(url, { directOnly }) {
   const { fetchPage } = require('./lib/scraper');
   const r = await fetchPage(url, directOnly ? { directOnly: true } : { tiers: ['cookies-plain'] });
@@ -167,6 +187,14 @@ async function main() {
 
   const indexHtml = indexFixture ? fs.readFileSync(indexFixture, 'utf8') : await fetchHtml(mp.THEATRE_INDEX_URL, { directOnly: true });
   const items = mp.parseEditionIndex(indexHtml);
+  // A backfill reaches past page 1 (50 items, ~4 months): the archive pages back to 2023
+  // with ?page=N. Read pages while the oldest item listed is still inside the window.
+  if (!indexFixture) {
+    await addOlderIndexPages(items, since, async (page) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      return fetchHtml(`${mp.THEATRE_INDEX_URL}?page=${page}`, { directOnly: true }).catch(() => '');
+    });
+  }
   if (!items.length) {
     console.log('::error::Mail+ theatre index listed no articles (page changed or fetch blocked).');
     process.exitCode = 1;
@@ -174,7 +202,10 @@ async function main() {
   }
   // A single review is done once filed; a column is read again (within the lookback) until
   // every section it names is filed, so one failed section is retried.
-  const fresh = items.filter((i) => i.date && i.date >= since && (!filed.has(i.id) || isColumnItem(i))).slice(0, maxArticles);
+  // Never-read articles first: a column already partly filed is read again only with budget
+  // left, so a long backfill is not spent re-reading the same columns every run.
+  const inWindow = items.filter((i) => i.date && i.date >= since && (!filed.has(i.id) || isColumnItem(i)));
+  const fresh = [...inWindow.filter((i) => !filed.has(i.id)), ...inWindow.filter((i) => filed.has(i.id))].slice(0, maxArticles);
   console.log(`Mail+ index: ${items.length} items, ${fresh.length} to read since ${since} (${filed.size} article ids already filed).`);
 
   const signedIn = !!hasCookiesForUrl(mp.THEATRE_INDEX_URL) || !!articleDir;
@@ -185,7 +216,9 @@ async function main() {
 
   const plan = {};
   const report = { read: 0, walled: 0, failed: 0, unreadable: 0, matched: 0, unmatched: [], ambiguous: [] };
-  for (const item of fresh) {
+  for (const [n, item] of fresh.entries()) {
+    // Space out a long read so the subscriber account is not read like a bot.
+    if (n > 0 && fresh.length > 10 && !articleDir) await new Promise((r) => setTimeout(r, ARTICLE_GAP_MS));
     let html = '';
     try {
       html = articleDir ? fs.readFileSync(path.join(articleDir, `${item.id}.html`), 'utf8') : await fetchHtml(item.url, { directOnly: false });
@@ -262,7 +295,7 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-module.exports = { articleSections, outletForArticle, filedArticleShows, filedShowOutlets, isColumnItem };
+module.exports = { articleSections, outletForArticle, filedArticleShows, filedShowOutlets, isColumnItem, addOlderIndexPages };
 
 if (require.main === module) {
   // --help prints the header comment and exits before any fetch.
