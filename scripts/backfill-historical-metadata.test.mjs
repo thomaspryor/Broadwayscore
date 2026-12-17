@@ -1,5 +1,5 @@
 // BRO-9414: historical synopsis backfill grounds on review texts, runs reviews-first, and is scheduled daily.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,9 +8,12 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { loadReviewEvidence, copiesReviewText, sortReviewsFirst } = require('./lib/review-text-evidence.js');
 
+const made = [];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 const words = n => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');
 function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rt-'));
+  made.push(dir);
   const put = (show, name, obj) => {
     fs.mkdirSync(path.join(dir, show), { recursive: true });
     fs.writeFileSync(path.join(dir, show, name + '.json'), JSON.stringify(obj));
