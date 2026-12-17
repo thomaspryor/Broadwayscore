@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T13:34:02.713Z",
+  "generatedAt": "2026-12-17T14:33:11.858Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -760,27 +760,25 @@
       "status": "open",
       "slug": "the-kings-ransom-west-end",
       "thumbnail": "/images/shows/the-kings-ransom-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 47.9,
-      "liveScore": 48,
-      "scoreDrift": 0.10000000000000142,
+      "siteScore": 49.8,
+      "liveScore": 50,
+      "scoreDrift": 0.20000000000000284,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 5,
-      "t1": 2,
+      "total": 7,
+      "t1": 4,
       "t2": 2,
       "t3": 1,
       "positive": 0,
-      "mixed": 3,
-      "negative": 2,
+      "mixed": 4,
+      "negative": 3,
       "readiness": {
         "ready": false,
         "reasons": [
-          "5/8 total",
-          "T1:2/3",
-          "hi-conf:5/6"
+          "7/8 total"
         ],
-        "highConfidence": 5,
+        "highConfidence": 7,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -794,10 +792,6 @@
       },
       "missingT1": [
         {
-          "name": "The Guardian",
-          "isDualMarket": true
-        },
-        {
           "name": "Observer",
           "isDualMarket": true
         },
@@ -807,10 +801,6 @@
         },
         {
           "name": "The Telegraph",
-          "isDualMarket": true
-        },
-        {
-          "name": "The Times (UK)",
           "isDualMarket": true
         },
         {
@@ -943,6 +933,18 @@
           "p": 0,
           "m": 3,
           "n": 2,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-17T14:33:11.858Z",
+          "rc": 7,
+          "s": 49.8,
+          "t1": 4,
+          "t2": 2,
+          "t3": 1,
+          "p": 0,
+          "m": 4,
+          "n": 3,
           "bc": "waiting"
         }
       ]
