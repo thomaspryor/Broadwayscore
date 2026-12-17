@@ -2,26 +2,73 @@
   "processed": [
     "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
     "the-kings-ransom-off-west-end-2026/1883magazine--nick-barr.json",
-    "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json"
+    "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json"
   ],
-  "failed": [],
+  "failed": [
+    "jacob-mosley-one-night-off-broadway-2026/theater-scene--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
       "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
       "the-kings-ransom-off-west-end-2026/1883magazine--nick-barr.json",
-      "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json"
+      "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+      "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
-    "archive": []
+    "archiveToday": [
+      "data/review-texts/jacob-mosley-one-night-off-broadway-2026/theater-scene--unknown.json"
+    ],
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
+    ]
   },
   "startTime": "2026-12-17T18:42:56.974Z",
-  "lastProcessed": "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
-  "log": []
+  "lastProcessed": "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
+  "log": [
+    {
+      "t": "2026-12-17T18:50:46.257Z",
+      "event": "bb-session",
+      "session": "bb584ea3",
+      "url": "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
+    },
+    {
+      "t": "2026-12-17T18:52:07.507Z",
+      "event": "bb-session",
+      "session": "14256613",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
