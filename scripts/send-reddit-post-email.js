@@ -69,7 +69,7 @@ function postJSON(url, body, headers = {}) {
       path: u.pathname + u.search,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data), ...headers },
-      timeout: 45000, // two inline screenshots ride along (~350KB)
+      timeout: 120000, // idle timeout; up to 20 inline screenshots ride along (a 43-review show is ~8MB as base64, under Resend's 40MB cap)
     }, res => {
       let chunks = '';
       res.on('data', c => chunks += c);
@@ -78,7 +78,7 @@ function postJSON(url, body, headers = {}) {
         try { resolve(JSON.parse(chunks)); } catch { resolve(chunks); }
       });
     });
-    req.on('timeout', () => { req.destroy(new Error('Resend request timed out after 45s')); });
+    req.on('timeout', () => { req.destroy(new Error('Resend request timed out after 120s')); });
     req.on('error', reject);
     req.write(data);
     req.end();
