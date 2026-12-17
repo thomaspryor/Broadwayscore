@@ -33,6 +33,13 @@ async function main(argv = process.argv.slice(2)) {
   // per-machine file outside CI). Children get the environment as it was.
   const childEnv = { ...process.env };
   if (!process.env.ALERT_LEDGER_PATH) process.env.ALERT_LEDGER_PATH = LEDGER;
+  // BRO-9069: land-preexisting alerts never resolved themselves when the test was
+  // fixed, so their cards could not close. Resolve those whose test file passes now.
+  if (apply && !process.env.SWEEP_SKIP_PREEXISTING_RESOLVE) {
+    const r = spawnSync('node', [path.join(__dirname, 'resolve-cleared-preexisting-alerts.js'), '--apply'], { encoding: 'utf8', timeout: 20 * 60 * 1000, killSignal: 'SIGKILL', env: process.env });
+    if (r.status !== 0 && r.stderr) console.log(String(r.stderr).slice(-300));
+    console.log(String(r.stdout || '').trim().split('\n').pop() || `[sweep] preexisting resolve exit ${r.status}`);
+  }
   const { releaseSweptTracker } = require('./lib/owner-alert-router');
   let released = 0;
   const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));

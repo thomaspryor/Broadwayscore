@@ -48688,7 +48688,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.867Z",
@@ -48699,10 +48699,12 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 16,
+      "resolvedAt": "2026-12-17T21:54:54.222Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::broadway edition persists every opening it#31ea20cf8f": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: broadway edition persists every opening it rendered into featuredShowIds (state write stays below markFeatured) [testCod",
       "firstSeen": "2026-11-22T09:41:14.898Z",
@@ -48713,10 +48715,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 22,
+      "resolvedAt": "2026-12-17T21:55:01.680Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::west-end edition persists every opening it#7eb2367617": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: west-end edition persists every opening it rendered into featuredShowIds (state write stays below markFeatured) [testCod",
       "firstSeen": "2026-11-22T09:41:14.924Z",
@@ -48727,10 +48731,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 22,
+      "resolvedAt": "2026-12-17T21:55:01.721Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/newsletter/lastfeatured-inweek.test.mjs::west-end edition run records only the Broadway ids #492686bd24": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: west-end edition run records only the Broadway ids it actually rendered — never bwO/obO pollution [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.949Z",
@@ -48741,7 +48747,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 21,
+      "resolvedAt": "2026-12-17T21:55:04.986Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "express-retry-still-thin:club-nvrlnd-off-west-end-2026": {
       "status": "resolved",
@@ -48988,7 +48996,7 @@
       "resolvedAt": "2026-11-22T16:37:49.017Z"
     },
     "land-preexisting:scripts/lib/opening-date-required.test.mjs::real corpus: no offender outside the frozen baseline [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real corpus: no offender outside the frozen baseline [testCodeFailure]",
       "firstSeen": "2026-11-22T16:37:49.210Z",
@@ -48999,7 +49007,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-17T21:55:05.099Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-8054-title-byline-sticks": {
       "status": "resolved",
@@ -49158,7 +49168,7 @@
       "resolvedAt": "2026-11-22T22:32:48.992Z"
     },
     "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: open hub shows are not past a sourced closing date [testCodeFailure]",
       "firstSeen": "2026-11-23T00:31:00.296Z",
@@ -49169,7 +49179,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 54
+      "silentRefires": 54,
+      "resolvedAt": "2026-12-17T21:55:05.297Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-8065-takeover": {
       "status": "resolved",
@@ -49898,7 +49910,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:scripts/tests/research-prompts.test.mjs::live build yields season and deep-dive prompts with shows [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: live build yields season and deep-dive prompts with shows [testCodeFailure]",
       "firstSeen": "2026-11-23T17:11:27.296Z",
@@ -49909,10 +49921,12 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 44
+      "silentRefires": 44,
+      "resolvedAt": "2026-12-17T21:55:09.340Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/tests/research-prompts.test.mjs::build refuses to splice without Form D files unless --no-fo#bc2635ad4c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: build refuses to splice without Form D files unless --no-formd [testCodeFailure]",
       "firstSeen": "2026-11-23T17:11:27.324Z",
@@ -49923,7 +49937,9 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 44
+      "silentRefires": 44,
+      "resolvedAt": "2026-12-17T21:55:09.375Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/job/linear-BRO-8167-mwtgpag4": {
       "status": "resolved",
@@ -51066,7 +51082,7 @@
       "resolvedAt": "2026-11-25T05:45:30.768Z"
     },
     "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is#4468752443": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
@@ -51077,7 +51093,9 @@
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 59
+      "silentRefires": 59,
+      "resolvedAt": "2026-12-17T21:55:16.292Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -51452,7 +51470,7 @@
       "resolvedAt": "2026-11-25T16:00:34.075Z"
     },
     "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::allowlist has no stale entries (a fixed default must #9a73db8fc2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowlist has no stale entries (a fixed default must be removed from KNOWN_HOMELESS) [testCodeFailure]",
       "firstSeen": "2026-11-25T15:34:42.083Z",
@@ -51463,7 +51481,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 17,
+      "resolvedAt": "2026-12-17T21:55:16.832Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-remediation-exhausted-explicit-ratings:the-dead-1904-off-broadway-2026:timeout": {
       "status": "resolved",
@@ -51584,7 +51604,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "land-preexisting:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers #759a229310": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
       "firstSeen": "2026-11-25T21:15:32.320Z",
@@ -51595,7 +51615,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 29
+      "silentRefires": 29,
+      "resolvedAt": "2026-12-17T21:55:17.363Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
       "status": "resolved",
@@ -52076,7 +52098,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::real shows.json: zero un-reviewed hits [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
@@ -52087,10 +52109,12 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 47
+      "silentRefires": 47,
+      "resolvedAt": "2026-12-17T21:55:18.201Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
@@ -52101,7 +52125,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-17T21:55:18.231Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52835,7 +52861,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
@@ -52846,7 +52872,9 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 39
+      "silentRefires": 39,
+      "resolvedAt": "2026-12-17T21:55:05.323Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -52895,7 +52923,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/outlet-listing-per-show-serp.test.mjs::per-show query carries the quoted title; targets #68c1f4fd4d": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: per-show query carries the quoted title; targets are newest-opening first and capped [testCodeFailure]",
       "firstSeen": "2026-11-29T00:37:42.488Z",
@@ -52906,7 +52934,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 20,
+      "resolvedAt": "2026-12-17T21:55:18.572Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-8468-fanout-guards": {
       "status": "resolved",
@@ -53210,7 +53240,7 @@
       "resolvedAt": "2026-11-29T20:29:51.508Z"
     },
     "land-preexisting:tests/unit/mobile-show-score-url.test.mjs::once generated per-show JSON carries au.sources.ss.u, eve#80ce0632e2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: once generated per-show JSON carries au.sources.ss.u, every tile with a known URL has it [testCodeFailure]",
       "firstSeen": "2026-11-29T23:12:32.220Z",
@@ -53220,7 +53250,9 @@
       "lastSurfacedAt": "2026-12-16T01:38:17.523Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-17T21:55:19.283Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "tour-candidate:a-christmas-carol-2022:2026-11-29": {
       "status": "resolved",
@@ -53785,7 +53817,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
@@ -53796,10 +53828,12 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 58
+      "silentRefires": 58,
+      "resolvedAt": "2026-12-17T21:55:20.054Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
@@ -53810,7 +53844,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 58
+      "silentRefires": 58,
+      "resolvedAt": "2026-12-17T21:55:20.084Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/codex-bro-8568": {
       "status": "resolved",
@@ -54525,7 +54561,7 @@
       "resolveReason": "Verified landing receipt b9c47ae2c80f414799c739a6ddc634a786a76a86 is an ancestor of main; later missing-ref refusal was a duplicate queued run"
     },
     "land-preexisting:scripts/gap-recovery-batch-freeonly-dryrun.test.mjs::real dry-run: --bd-cap=0 --serp-cap=0 --rounds=#341cfa0fa5": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
       "firstSeen": "2026-12-02T17:09:46.968Z",
@@ -54536,7 +54572,9 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 19,
+      "resolvedAt": "2026-12-17T21:55:49.616Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/review-md": {
       "status": "resolved",
@@ -54888,7 +54926,7 @@
       "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
@@ -54899,7 +54937,9 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 96
+      "silentRefires": 96,
+      "resolvedAt": "2026-12-17T21:55:50.015Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -55022,7 +55062,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale ent#0a7028e22c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: every reviewed-art entry still points at a real file (stale entries must not linger) [testCodeFailure]",
       "firstSeen": "2026-12-03T09:54:04.110Z",
@@ -55033,7 +55073,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-17T21:55:50.160Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-remediation-exhausted-empty-cast:the-extraordinary-nutcracker-regional-2026": {
       "status": "resolved",
@@ -56251,7 +56293,7 @@
       "notifyCountAtRelease": 1
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::real shows.json: every accepted id still exists (a healed entry o#5dde11a064": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real shows.json: every accepted id still exists (a healed entry only warns) [testCodeFailure]",
       "firstSeen": "2026-12-07T06:12:21.549Z",
@@ -56262,7 +56304,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-17T21:55:18.256Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-lane-auto-fallback:galileo-2026:2026-12-06": {
       "status": "resolved",
@@ -56615,7 +56659,7 @@
       "resolvedAt": "2026-12-07T19:28:21.013Z"
     },
     "land-preexisting:tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Gri#e100017dbc": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
@@ -56626,7 +56670,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 107
+      "silentRefires": 107,
+      "resolvedAt": "2026-12-17T21:55:50.834Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-8920": {
       "status": "resolved",
@@ -56810,7 +56856,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its ra#fde783d6bd": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
       "firstSeen": "2026-12-07T23:08:49.860Z",
@@ -56821,7 +56867,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-17T21:55:51.093Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/scraper-email-sd-total": {
       "status": "resolved",
@@ -59937,7 +59985,7 @@
       "silentRefires": 33
     },
     "land-preexisting:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page#1b9c708a3d": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real active target-outlet critics have author-page overrides [testCodeFailure]",
       "firstSeen": "2026-12-14T00:58:43.146Z",
@@ -59948,7 +59996,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 12,
+      "resolvedAt": "2026-12-17T21:55:51.628Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
       "status": "open",
@@ -59985,7 +60035,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/llm-triage-acceptance.test.mjs::main reads the committed ledger paths and exits 1 until #1279963f01": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: main reads the committed ledger paths and exits 1 until the bar is met [testCodeFailure]",
       "firstSeen": "2026-12-14T02:58:06.439Z",
@@ -59996,7 +60046,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-17T21:55:51.804Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "arm-yield:workflow:scrape-wp-blogs": {
       "status": "open",
@@ -60310,7 +60362,7 @@
       "silentRefires": 1
     },
     "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has nev#4a1eec4bbc": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure]",
       "firstSeen": "2026-12-14T16:13:42.368Z",
@@ -60321,7 +60373,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 13,
+      "resolvedAt": "2026-12-17T21:55:16.860Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/we-rootcause": {
       "status": "resolved",
@@ -60676,7 +60730,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: regression guard: current mobile-shows.json + reviews.json stay within threshold [testCodeFailure]",
       "firstSeen": "2026-12-14T23:48:08.212Z",
@@ -60686,7 +60740,9 @@
       "lastSurfacedAt": "2026-12-14T23:48:08.212Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-17T21:55:53.325Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9347-email-link-redact": {
       "status": "resolved",
@@ -60734,7 +60790,7 @@
       "resolvedAt": "2026-12-15T02:56:20.679Z"
     },
     "land-preexisting:tests/unit/audit-orphaned-audit-writes.test.mjs::repo has no orphaned audit writes beyond the review#b6cb755447": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: repo has no orphaned audit writes beyond the reviewed baseline [testCodeFailure]",
       "firstSeen": "2026-12-15T01:05:00.794Z",
@@ -60745,7 +60801,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-17T21:56:05.195Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-lane-arm-refused:wild-rose-off-broadway-2026:2026-12-14": {
       "status": "open",
@@ -60778,7 +60836,7 @@
       "resolveReason": "no unrecoverable _pending stubs on a complete scan"
     },
     "land-preexisting:scripts/lib/tb-direct-url.test.mjs::every TB OB url shape in reviews.json is one the builder can pro#6ea78b7856": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: every TB OB url shape in reviews.json is one the builder can produce [testCodeFailure]",
       "firstSeen": "2026-12-15T02:56:31.790Z",
@@ -60789,7 +60847,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-17T21:56:05.546Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9316-welcome-series-2": {
       "status": "open",
@@ -61197,7 +61257,7 @@
       "resolvedAt": "2026-12-15T19:35:35.672Z"
     },
     "land-preexisting:tests/unit/cherry-orchard-2026-reviews.test.mjs::WE: Time Out London (Andrzej Lukowski) has the 2026#1418682f04": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: WE: Time Out London (Andrzej Lukowski) has the 2026 url [testCodeFailure]",
       "firstSeen": "2026-12-15T19:35:35.815Z",
@@ -61208,7 +61268,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 12,
+      "resolvedAt": "2026-12-17T21:56:06.080Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9400-missing-shows": {
       "status": "resolved",

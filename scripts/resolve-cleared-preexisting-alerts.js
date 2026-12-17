@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+'use strict';
+// BRO-9069: resolve land-preexisting alerts whose whole test file now passes on
+// this checkout (run it on fresh origin/main). Default is a dry run; --apply
+// resolves through owner-alert-router.resolveCondition.
+//   node scripts/resolve-cleared-preexisting-alerts.js [--apply]
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { openKeysByFile } = require('./lib/preexisting-alert-resolve.js');
+const ROOT = path.resolve(__dirname, '..');
+// The router writes its own per-machine ledger off CI; this sweep owns the tracked one.
+if (!process.env.ALERT_LEDGER_PATH) process.env.ALERT_LEDGER_PATH = path.join(ROOT, 'data/audit/alert-ledger.json');
+const apply = process.argv.includes('--apply');
+const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/audit/alert-ledger.json'), 'utf8'));
+const groups = openKeysByFile(ledger.conditions);
+const { resolveCondition } = apply ? require('./lib/owner-alert-router.js') : {};
+const DEADLINE = Date.now() + 15 * 60 * 1000; // total budget: runs inside the daily health job
+let resolved = 0, red = 0, gone = 0, late = 0;
+for (const [file, keys] of Object.entries(groups)) {
+  if (!fs.existsSync(path.join(ROOT, file))) { gone++; console.log(`missing file, left open: ${file}`); continue; }
+  if (Date.now() > DEADLINE) { late++; continue; }
+  const r = spawnSync('node', ['--test', '--test-timeout=120000', `./${file}`], { cwd: ROOT, encoding: 'utf8', timeout: 180000, killSignal: 'SIGKILL' });
+  if (r.status !== 0) { red++; console.log(`still red or timed out (exit ${r.status}): ${file}`); continue; }
+  // A file that exits 0 with skipped/todo tests proves nothing about those tests: leave open.
+  const cnt = n => Number((String(r.stdout).match(new RegExp(`^# ${n} (\\d+)`, 'm')) || [0, 0])[1]);
+  if (cnt('skipped') > 0 || cnt('todo') > 0) { red++; console.log(`has skipped/todo tests, left open: ${file}`); continue; }
+  for (const k of keys) {
+    if (apply) resolveCondition(k, { reason: 'test file passes on main (BRO-9069)' });
+    resolved++;
+    console.log(`${apply ? 'resolved' : 'would resolve'}: ${k}`);
+  }
+}
+console.log(`resolve-cleared-preexisting-alerts: ${resolved} ${apply ? 'resolved' : 'resolvable'}, ${red} file(s) still red, ${gone} missing, ${late} not reached (deadline)`);
