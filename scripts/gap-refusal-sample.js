@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // BRO-9521: seeded stratified sample of gap-recovery REFUSALS (false-refusal audit).
 // Usage: node scripts/gap-refusal-sample.js [--attempts=path] [--out=path] [--seed=9521]
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs'), os = require('os'), path = require('path');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').slice(k.length + 3) || d;
 const ATT = arg('attempts', path.join(os.homedir(), '.broadwayscore-state/gap-recovery/attempts.jsonl'));
