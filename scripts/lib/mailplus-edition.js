@@ -231,7 +231,10 @@ function startedNear(show, date) {
 function pickRecent(cands, date, how) {
   if (cands.length < 2 || !date) return null;
   const near = cands.filter((s) => startedNear(s, date));
-  return near.length === 1 ? { show: near[0], how } : null;
+  // Only when every other candidate is over: a still-running (or undated) production could be
+  // the one reviewed, so that stays ambiguous.
+  if (near.length !== 1) return null;
+  return cands.every((s) => s === near[0] || s.status === 'closed') ? { show: near[0], how } : null;
 }
 
 function matchSectionToShow(section, shows, deps) {

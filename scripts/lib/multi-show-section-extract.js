@@ -110,7 +110,8 @@ function extractShowSection(text, showTitle, aliases = [], findHeadings = findSe
   // whole RAW heading (never a stripped heading form or a prefix), so a different author's
   // Cinderella heading or "Kitchen Sink" for "Hell's Kitchen" never matches.
   if (hits.length === 0 && opts.bareOfPossessive) {
-    const poss = String(showTitle).match(/^(?:\S+\s){0,2}\S+['’]s\s(.+)$/);
+    // A person's name (two or three words: "Matthew Bourne's"), never "Hell's Kitchen".
+    const poss = String(showTitle).match(/^(?:\S+\s){1,2}\S+['’]s\s(.+)$/);
     // An author prefix names a person: "A Doll's House", "The Winter's Tale", "No Man's Land" do not.
     const bare = poss && !/^(?:a|an|the|no|my|our|your|his|her|their)\s/i.test(showTitle) ? norm(poss[1]) : '';
     if (bare.length >= 4) {

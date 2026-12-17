@@ -167,12 +167,15 @@ test('fetch check: a Mail+ page naming www.mailplus.co.uk as canonical is the sa
 test('same-title productions years apart: a review printed now goes to the one that started near now', () => {
   const pool = [
     { id: 'the-jungle-book-west-end-2026', title: 'The Jungle Book', venue: 'National Theatre (Olivier)', market: 'west-end', previewsStartDate: '2026-11-13', openingDate: '2026-11-30' },
-    { id: 'jungle-book-aviva-studios-regional-2024', title: 'Jungle Book', venue: 'Aviva Studios, Manchester', market: 'west-end', openingDate: '2024-03-29' },
-    { id: 'the-jungle-book-octagon-regional-2024', title: 'The Jungle Book', venue: 'Octagon Theatre, Bolton', market: 'west-end', openingDate: '2024-11-27' },
+    { id: 'jungle-book-aviva-studios-regional-2024', title: 'Jungle Book', venue: 'Aviva Studios, Manchester', market: 'west-end', status: 'closed', openingDate: '2024-03-29' },
+    { id: 'the-jungle-book-octagon-regional-2024', title: 'The Jungle Book', venue: 'Octagon Theatre, Bolton', market: 'west-end', status: 'closed', openingDate: '2024-11-27' },
   ];
   const deps = { titlesMatch, outsideWindow: () => false };
   const hit = mp.matchSectionToShow({ title: 'THE JUNGLE BOOK', venue: null, date: '2026-12-11' }, pool, deps);
   assert.equal(hit.show && hit.show.id, 'the-jungle-book-west-end-2026');
+  // An older production still running could be the one reviewed: ambiguous.
+  const running = pool.map((s) => (s.id.includes('octagon') ? { ...s, status: 'open' } : s));
+  assert.ok(mp.matchSectionToShow({ title: 'THE JUNGLE BOOK', venue: null, date: '2026-12-11' }, running, deps).ambiguous);
   // Two productions both starting near the print date stay ambiguous: never guess.
   const both = [...pool, { id: 'jungle-book-tour-2026', title: 'The Jungle Book', venue: 'Theatre Royal, Bath', market: 'west-end', openingDate: '2026-10-20' }];
   assert.ok(mp.matchSectionToShow({ title: 'THE JUNGLE BOOK', venue: null, date: '2026-12-11' }, both, deps).ambiguous);
@@ -192,6 +195,8 @@ test('column isolation: a possessive-titled show finds its bare heading ("Matthe
   assert.equal(isolateMultiShowSection(url, extractDailyMailBody(other), 'Matthew Bourne\u2019s Cinderella').action, 'refuse');
   const prefix = column.replace('<h3>CINDERELLA ', '<h3>CINDERELLA ROCKEFELLA ');
   assert.equal(isolateMultiShowSection(url, extractDailyMailBody(prefix), 'Matthew Bourne\u2019s Cinderella').action, 'refuse');
+  const kitchen = column.replace('<h3>CINDERELLA ', '<h3>KITCHEN ');
+  assert.equal(isolateMultiShowSection(url, extractDailyMailBody(kitchen), 'Hell\u2019s Kitchen').action, 'refuse');
   // A non-author possessive ("A Doll's House") never shrinks to its last word.
   const house = column.replace('<h3>CINDERELLA ', '<h3>HOUSE ');
   assert.equal(isolateMultiShowSection(url, extractDailyMailBody(house), 'A Doll\u2019s House').action, 'refuse');
