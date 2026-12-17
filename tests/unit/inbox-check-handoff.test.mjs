@@ -39,13 +39,13 @@ test('digest section: names, what is being done, links to the card', () => {
   assert.match(html, /Nut\/Cracked, LifeView/);
   assert.match(html, /Fix started today\./);
   assert.match(html, /Queued: the fix starts when/);
-  assert.match(html, /1 more they showed is already being fixed\./);
+  assert.match(html, /1 other problem in those reports already had a fix under way\./);
   assert.doesNotMatch(html, /Sign-up totals disagree/);
   assert.match(html, /issue\/BRO-9529/);
   assert.match(html, /Fixed since the check before/);
   // The vague line gets the report's own words; the specific one does not.
-  assert.match(html, /overdue and nobody is working on them\. The report says: "171 waiting/);
-  assert.doesNotMatch(html, /no reviews\. The report says/);
+  assert.match(html, /overdue and nobody is working on them\. \(The report it came from does not name them\.\)/);
+  assert.doesNotMatch(html, /no reviews\. \(The report/);
   assert.equal(html.split(H.START).length, 2);
   assert.doesNotMatch(html, /—/);
 });

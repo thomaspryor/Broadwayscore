@@ -167,13 +167,13 @@ function renderInner(data, { esc, now, readFailed }) {
     return [H, P(esc(readFailed
       ? "I couldn't load today's inbox check. Fixes it finds still start on their own."
       : 'The inbox check has not run yet. Its findings will show here.'), 'color:#666;'),
-    P(esc('Inbox check ran: no record yet.'), 'color:#888;font-size:12px;')].join('\n');
+    P(esc('Inbox check ran: no record yet.'), 'color:#666;font-size:13px;')].join('\n');
   }
   const at = new Date(data.at);
   const ageH = (now.getTime() - at.getTime()) / 3600e3;
   const ranToday = etDay(at) === etDay(now);
   const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(at);
-  const footer = P(esc(`Inbox check ran ${etWhen(at)} ET and read ${data.checked.reports} automated reports from the day before.`), 'color:#888;font-size:12px;');
+  const footer = P(esc(`Inbox check ran ${etWhen(at)} ET and read ${data.checked.reports} automated reports from the day before.`), 'color:#666;font-size:13px;');
   if (ageH > STALE_HOURS) {
     // Old findings are not shown as current: say when it last ran and stop.
     return [H, P(esc(`The inbox check hasn't run since ${etWhen(at)} ET, so there is nothing new to show. Fixes it started then are still on the board.`), 'color:#666;'), footer].join('\n');
@@ -194,15 +194,16 @@ function renderInner(data, { esc, now, readFailed }) {
     out.push(P("<b>New problems your automated reports showed</b> (nothing for you to do)"));
     out.push(ul(shown.map((p) => {
       // Backstop only: the prompts ask for names; when a line still names nothing, show the report's words.
-      const said = isVague(p.text) && p.evidence ? ` The report says: "${esc(p.evidence)}"` : '';
+      // Backstop: when a line still names nothing, say so plainly instead of pasting report figures.
+      const said = isVague(p.text) ? ' (The report it came from does not name them.)' : '';
       const doing = esc(doingText(p.status, { ranToday, day }));
-      const doingHtml = p.card ? `<a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#555;">${doing}</a>` : doing;
-      return li(`${esc(p.text)}${said}<br><span style="color:#555;">${doingHtml}</span>`);
+      const link = p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : '';
+      return li(`${esc(p.text)}${esc(said)}<br><span style="color:#444;">${doing}</span>${link}`);
     })));
   } else if (!needs.length) {
     out.push(P(esc('Your automated reports showed nothing new that needs fixing.')));
   }
-  if (inHand.length) out.push(P(esc(`${shown.length ? `${inHand.length} more` : `${inHand.length} problems`} they showed ${inHand.length === 1 ? 'is' : 'are'} already being fixed.`), 'color:#555;'));
+  if (inHand.length) out.push(P(esc(`${inHand.length} ${shown.length ? 'other ' : ''}problem${inHand.length === 1 ? '' : 's'} in those reports already had a fix under way.`), 'color:#444;'));
   if (data.fixed.length) out.push(P('<b>Fixed since the check before</b>'), ul(data.fixed.map((t) => li(esc(t)))));
   const gaps = [];
   if (data.unjudged) gaps.push(`${data.unjudged} report${data.unjudged === 1 ? '' : 's'} couldn't be read and will be tried again next run.`);
