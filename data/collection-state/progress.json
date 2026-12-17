@@ -169,7 +169,9 @@
     "the-phantom-of-the-opera-west-end-1986/theatre-news--unknown.json",
     "the-mousetrap-west-end-2021/standard--jessie-thompson.json",
     "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
-    "she-se-puede-regional-2026/san-jose-mercury-news--charles-lewis-iii.json"
+    "she-se-puede-regional-2026/san-jose-mercury-news--charles-lewis-iii.json",
+    "the-jungle-book-west-end-2026/telegraph--unknown.json",
+    "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json"
   ],
   "failed": [
     "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
@@ -372,7 +374,8 @@
       "the-phantom-of-the-opera-west-end-1986/theatre-news--unknown.json",
       "the-mousetrap-west-end-2021/standard--jessie-thompson.json",
       "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
-      "she-se-puede-regional-2026/san-jose-mercury-news--charles-lewis-iii.json"
+      "she-se-puede-regional-2026/san-jose-mercury-news--charles-lewis-iii.json",
+      "the-jungle-book-west-end-2026/telegraph--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -448,10 +451,13 @@
       "book-of-mormon-2011/slate--jeremy-stahl.json",
       "wicked-west-end-2021/standard--jessie-thompson.json",
       "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json"
+    ],
+    "directCookies": [
+      "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json"
     ]
   },
   "startTime": "2026-12-17T21:24:43.233Z",
-  "lastProcessed": "she-se-puede-regional-2026/san-jose-mercury-news--charles-lewis-iii.json",
+  "lastProcessed": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
   "log": [
     {
       "t": "2026-12-17T22:26:04.732Z",
@@ -515,6 +521,28 @@
       "t": "2026-12-17T23:22:03.780Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-17T23:44:14.894Z",
+      "event": "bb-session",
+      "session": "7b7a4123",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-17T23:44:15.442Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-17T23:44:41.522Z",
+      "event": "bb-session",
+      "session": "fb3cac70",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-17T23:44:41.999Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
     }
   ]
 }
