@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: resolves real outlet names against the live outlet registry (BRO-5823), so it runs in check-corpus-drift.yml
 // BRO-5823: an outlet name with its spaces or punctuation dropped ("EveningStandard",
 // read off a Theatre Record page) must resolve to the registered outlet, not mint an
 // unregistered id that the corpus-drift identity audit then flags. Earlier passes on
