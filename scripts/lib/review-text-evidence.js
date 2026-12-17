@@ -69,7 +69,7 @@ function usableReviews(showId, { dir = DEFAULT_DIR, title } = {}) {
  */
 function loadReviewEvidence(showId, { dir = DEFAULT_DIR, max = 3, chars = 1200, title } = {}) {
   return usableReviews(showId, { dir, title }).slice(0, max).map(r => {
-    const key = norm(title).split(' ')[0];
+    const key = norm(title).split(' ').sort((a, b) => b.length - a.length)[0];
     const at = key ? r.text.toLowerCase().indexOf(key) : -1;
     const start = at > 200 ? at - 200 : 0;
     return { title: `${showId}: ${r.outlet} review of this production`, snippet: r.text.slice(start, start + chars) };
