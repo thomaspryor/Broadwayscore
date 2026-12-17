@@ -42,7 +42,7 @@ test('other fields and other shows are untouched', () => {
   assert.equal(dropPrematureClose(p, [{ id: 'b', closingDate: '2026-06-01' }], TODAY).plan.actions.length, 2);
 });
 
-test('a plan whose only action was the early close becomes a refusal; steps of other shows survive', () => {
+test('a plan whose only action was the early close becomes a refusal; ambiguous shows plan refuses', () => {
   const only = { canCreatePlan: true, actions: [edit('x', 'status', ' Closed ')], steps: [] };
   const r = dropPrematureClose(only, [{ id: 'x', closingDate: '2027-02-01' }], TODAY);
   assert.equal(r.plan.canCreatePlan, false);
@@ -50,7 +50,7 @@ test('a plan whose only action was the early close becomes a refusal; steps of o
   assert.equal(dropPrematureClose(multi, [{ id: 'b', closingDate: '2026-01-01' }], TODAY).plan.canCreatePlan, false);
 });
 
-test('closing day itself stays open; non-ISO dates parse; unreadable shows file refuses a close', () => {
+test('closing day itself stays open; non-ISO dates parse; missing shows file refuses a close', () => {
   assert.equal(dropPrematureClose({ actions: [edit('x', 'status', 'closed')] }, [{ id: 'x', closingDate: TODAY }], TODAY).plan.actions.length, 0);
   const p = { actions: [edit('x', 'closingDate', 'January 10, 2027'), edit('x', 'status', 'closed')] };
   assert.equal(dropPrematureClose(p, [], TODAY).dropped.length, 1);
