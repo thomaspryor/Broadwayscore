@@ -146,6 +146,130 @@ function titleNamesShow(pageTitle, showTitle) {
 }
 
 /**
+ * The show a DM review page is about, from its own heading (BRO-9516). Every
+ * DM theatre review opens with a short heading paragraph naming the show:
+ * "The Lives of Others (Adelphi Theatre, London)", or "Bloodsport" followed by
+ * "Rating: Four stars". Headlines are puns ("Sexy Sophie fails to rev...") and
+ * often never name the show, so this heading is the reliable identity signal.
+ * Returns the heading's show title (venue stripped), or null.
+ */
+const NOT_A_HEADING = /^(?:verdict|by|rating|star rating|reviewed by)\b/i;
+
+function dailyMailReviewVenue(paras) {
+  const list = (paras || []).map(p => String(p || '').trim());
+  for (let k = 0; k < Math.min(3, list.length); k++) {
+    if (!list[k] || NOT_A_HEADING.test(list[k])) continue;
+    const m = list[k].length <= 120 && list[k].match(/\(([^)]{3,})\)?\s*$/);
+    if (m) return m[1];
+    // "The Cherry Orchard" / "Harold Pinter Theatre, London" / "Rating: Two stars"
+    if (list[k].length <= 80 && list[k + 1] && list[k + 1].length <= 80 && !parseRatingLine(list[k + 1]) && parseRatingLine(list[k + 2])) return list[k + 1];
+  }
+  return null;
+}
+
+function dailyMailReviewHeading(paras) {
+  const list = (paras || []).map(p => String(p || '').trim());
+  for (let k = 0; k < Math.min(3, list.length); k++) {
+    let p = list[k];
+    if (!p || p.length > 120 || NOT_A_HEADING.test(p)) continue;
+    // "BloodsportRating: Four stars" when the rating span shares the paragraph.
+    const inlineRating = p.match(/^(.*?)\s*(?:Star\s+)?Rating\s*:/i);
+    const hasVenue = /\([^)]{3,}\)\s*$/.test(p);
+    // Rating line right below, or below a one-line venue ("Harold Pinter Theatre, London").
+    const ratingNext = !!parseRatingLine(list[k + 1]) || (String(list[k + 1] || '').length <= 80 && !!parseRatingLine(list[k + 2]));
+    if (!(inlineRating && inlineRating[1]) && !hasVenue && !ratingNext) continue;
+    if (inlineRating && inlineRating[1]) p = inlineRating[1];
+    p = p.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    if (p && !/[.!?]$/.test(p)) return p;
+  }
+  return null;
+}
+
+/** Does a review heading ("Bloodsport") name this show ("BLOODSPORT: After Helen of Troy")? */
+function reviewHeadingNamesShow(heading, showTitle) {
+  const words = t => normWords(t).map(w => w.replace(/'/g, '')).filter(w => w.length >= 3 && !TITLE_STOP.has(w));
+  const have = new Set(words(heading));
+  if (!have.size) return false;
+  const full = words(showTitle);
+  const main = words(String(showTitle || '').split(/:\s/)[0]);
+  const covers = want => want.length > 0 && want.every(w => have.has(w)) && [...have].every(w => want.includes(w) || full.includes(w));
+  return covers(full) || covers(main);
+}
+
+/**
+ * Does this DM review page name the show? Its heading paragraph, a "Title at
+ * Venue" subhead, or (as the page title is the headline) every distinctive word
+ * of the show title in the page title. A title with no distinctive word never
+ * matches (BRO-9516: an all-short title, "ha ha ha ha ha ha ha", matched every
+ * review headline and filed The Lives of Others under it).
+ */
+function dailyMailReviewNamesShow(html, showTitle) {
+  const art = extractArticle(html);
+  const heading = dailyMailReviewHeading(art.paras);
+  const venue = dailyMailReviewVenue(art.paras);
+  if (heading) {
+    // The heading is the page's own identity: one naming another show is a veto,
+    // whatever the pun headline says ("a fine company of actors" is not Company).
+    return reviewHeadingNamesShow(heading, showTitle)
+      ? { ok: true, via: 'heading', heading, venue, datePublished: art.datePublished }
+      : { ok: false, via: null, heading, venue, datePublished: art.datePublished };
+  }
+  const subheads = [...String(html || '').matchAll(/<h2[^>]*mol-style-subhead[^>]*>([\s\S]*?)<\/h2>/g)]
+    .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 3);
+  let lastSub = null;
+  for (const sh of subheads) {
+    // "Title at Venue", "Title - Venue", "Title (Venue)"; a title can hold " at " itself, so try each cut.
+    const base = sh.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    const cuts = [base, base.replace(/\s+[-–—]\s+.*$/, ''), base.replace(/\s+at\s+(?!.*\s+at\s+).*$/i, '')].map(x => x.trim()).filter(Boolean);
+    const t = cuts.find(c => reviewHeadingNamesShow(c, showTitle));
+    if (t) return { ok: true, via: 'subhead', heading: t, venue: sh.slice(t.length).replace(/^\s*(?:at|[-–—(])\s*/i, '').replace(/\)\s*$/, '').trim() || null, datePublished: art.datePublished };
+    // Only a "Title <sep> Venue" subhead is a review heading; other subheads say nothing.
+    if (/\(|\s[-–—]\s|\sat\s/i.test(sh)) lastSub = lastSub || cuts[cuts.length - 1];
+  }
+  // A review subhead naming another show vetoes; with none, fall through to the page title.
+  if (lastSub) return { ok: false, via: null, heading: lastSub, venue: null, datePublished: art.datePublished };
+  // No heading or subhead at all: the page title is the last resort.
+  if (titleNamesShow(art.title.replace(/\|\s*Daily Mail Online\s*$/i, ''), showTitle)) return { ok: true, via: 'page-title', heading: null, venue: null, datePublished: art.datePublished };
+  return { ok: false, via: null, heading: null, datePublished: art.datePublished };
+}
+
+/**
+ * Is a DM review date plausible for a production opening on openingDate? DM
+ * reviews run on press night or within days; a much earlier or later date is
+ * another production of the same title (a Broadway "Cabaret" vs a London one).
+ * Unknown dates pass: the heading check still applies.
+ */
+function dailyMailDateFitsOpening(published, openingDate, { daysBefore = 21, daysAfter = 150 } = {}) {
+  const p = Date.parse(String(published || '').slice(0, 10));
+  const o = Date.parse(String(openingDate || '').slice(0, 10));
+  if (!Number.isFinite(p) || !Number.isFinite(o)) return true;
+  const day = 86400000;
+  return p >= o - daysBefore * day && p <= o + daysAfter * day;
+}
+
+/**
+ * Is this matched DM review about THIS production? Same-title productions are
+ * common (four Cherry Orchards in 2026), so the review's date must sit in the
+ * show's production window (the canonical date guard), and a London venue
+ * line rules out Broadway/regional entries.
+ */
+function dailyMailReviewFitsShow(verdict, show, openingDate) {
+  if (!verdict || !verdict.ok) return false;
+  if (show) {
+    if (verdict.venue && /\bLondon\b/i.test(verdict.venue) && show.market && show.market !== 'west-end') return false;
+    if (verdict.datePublished && require('./date-guard').isArticleOutsideProductionWindow(show, verdict.datePublished)) return false;
+    return true;
+  }
+  return dailyMailDateFitsOpening(verdict.datePublished, openingDate);
+}
+
+/** A DM theatre critic's own review URL (byline in the slug), any headline. */
+const DM_CRITIC_REVIEW_PATH = /dailymail\.(?:co\.uk|com)\/(?:tvshowbiz|tv|home\/event)\/(?:reviews\/)?article-\d+\/(?:amp\/)?[^/?#]*(?:PATRICK-MARMION|GEORGINA-BROWN|GORE-LANGTON|LIBBY-PURVES)/i;
+function isDailyMailCriticReviewUrl(url) {
+  return DM_CRITIC_REVIEW_PATH.test(String(url || ''));
+}
+
+/**
  * lead = the page's main review, so the page-level extractor would read the
  * right stars. secondary = a bundled review further down the page. Lead needs
  * the page title to name the show, or the match to start at the top with no
@@ -241,6 +365,12 @@ module.exports = {
   parseSectionRating,
   classifyPlacement,
   titleNamesShow,
+  dailyMailReviewHeading,
+  reviewHeadingNamesShow,
+  isDailyMailCriticReviewUrl,
+  dailyMailReviewNamesShow,
+  dailyMailDateFitsOpening,
+  dailyMailReviewFitsShow,
   shouldWriteUrl,
   MIN_OVERLAP,
 };
