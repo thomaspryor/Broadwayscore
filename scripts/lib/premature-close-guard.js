@@ -61,4 +61,4 @@ function dropPrematureClose(plan, shows, today = new Date().toISOString().slice(
   return { plan, dropped };
 }
 
-module.exports = { dropPrematureClose };
+module.exports = { dropPrematureClose, isoDay, isClose };

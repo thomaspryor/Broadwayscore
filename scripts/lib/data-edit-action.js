@@ -123,7 +123,7 @@ function planExtensionCountProblems(actions, shows) {
   return out;
 }
 
-function applyDataEdit(data, action, { root = ROOT } = {}) {
+function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOString().slice(0, 10) } = {}) {
   const { file, showId, field, oldValue, newValue, unreject } = action;
   const notAllowed = dataEditAllowProblem(action);
   if (notAllowed) return { ok: false, reason: notAllowed };
@@ -314,6 +314,18 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       const { validateNoReliableArtValue } = require('./no-reliable-art.js');
       const problem = validateNoReliableArtValue(newValue, shows[idx]);
       if (problem) return { ok: false, reason: problem };
+    }
+
+    // BRO-9532: a closing ANNOUNCEMENT is not a closing. Same rule as the plan-time
+    // premature-close-guard (BRO-9458), re-checked here because plans saved before the
+    // guard, or whose closingDate moved since, still reach apply. Closing day stays open.
+    // An already-closed row is a replay, not a new close.
+    if (field === 'status' && !already && currentVal !== 'closed') {
+      const { isoDay, isClose } = require('./premature-close-guard.js');
+      const closing = isClose({ type: 'data-edit', file, field, newValue }) ? isoDay(shows[idx].closingDate) : null;
+      if (closing && closing >= today) {
+        return { ok: false, reason: `status: ${showId} closes ${closing}, not before ${today}; the status pipeline closes it once the date has passed` };
+      }
     }
 
     // An absent field that is already null stays absent (no new null key).
