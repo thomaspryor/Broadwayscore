@@ -584,7 +584,7 @@ const OWE_VENUE_CONFIGS = [
   // opening, by hand. Jermyn Street sells through Ticketsolve; The Yard's
   // Spektrix account mixes runs with one-night Live Drafts and galas.
   { name: 'Jermyn Street Theatre', url: 'https://www.jermynstreettheatre.co.uk/', ticketsolveUrl: 'https://jermynstreettheatre.ticketsolve.com/shows.xml', ticketsolveExcludeCategory: /showcase|workshop|class|course/i, strategy: 'ticketsolve', excludeTitlePatterns: LONDON_OWE_EXCLUDE_PATTERNS, category: 'off-west-end' },
-  { name: 'The Yard Theatre', url: 'https://theyardtheatre.co.uk/', spektrixUrl: 'https://tickets.theyardtheatre.co.uk/theyard/api/v3/events', spektrixInstances: true, strategy: 'spektrix', excludeTitlePatterns: [...LONDON_OWE_EXCLUDE_PATTERNS, /^live drafts:/i, /\bgala\b/i, /\bfilm club\b/i, /^name a seat$/i], category: 'off-west-end' },
+  { name: 'The Yard Theatre', url: 'https://www.theyardtheatre.co.uk/', spektrixUrl: 'https://tickets.theyardtheatre.co.uk/theyard/api/v3/events', spektrixInstances: true, strategy: 'spektrix', excludeTitlePatterns: [...LONDON_OWE_EXCLUDE_PATTERNS, /^live drafts:/i, /\bgala\b/i, /\bfilm club\b/i, /^name a seat$/i], category: 'off-west-end' },
   { name: 'Waterloo East Theatre', url: 'https://www.waterlooeast.co.uk/', ticketsolveUrl: 'https://waterlooeast.ticketsolve.com/shows.xml', ticketsolveExcludeCategory: /showcase|workshop|class|course/i, strategy: 'ticketsolve', excludeTitlePatterns: LONDON_OWE_EXCLUDE_PATTERNS, category: 'off-west-end' },
   // ── JSON-LD ──
   // Menier: Event nodes in the homepage @graph, one per run.
