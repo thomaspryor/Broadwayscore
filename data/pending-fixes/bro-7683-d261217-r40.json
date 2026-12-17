@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261217-r40",
   "planId": "333454ad-5042-4001-ad92-27ba8112d76e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-17T19:10:31.656Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-17T19:17:06.556Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-santa-switch-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
