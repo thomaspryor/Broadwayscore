@@ -68,13 +68,15 @@ function shouldSkipGoogleImages(entry, nowMs = Date.now(), show = null) {
  * Pure: next attempts map after one Google Images attempt for showId.
  * Success clears the show; failure bumps its count and stamps the time.
  */
-function recordGoogleImagesAttempt(attempts, showId, success, nowMs = Date.now()) {
+function recordGoogleImagesAttempt(attempts, showId, success, nowMs = Date.now(), { zeroResult = false } = {}) {
   const next = { ...(attempts || {}) };
   if (success) {
     delete next[showId];
   } else {
     const prev = next[showId] || { failures: 0 };
-    next[showId] = { failures: (prev.failures || 0) + 1, lastAttempt: new Date(nowMs).toISOString() };
+    // BRO-9491: zeroResults counts consecutive attempts whose search returned no candidate at all (rejected or
+    // undownloadable candidates reset it), the evidence the noReliableArt marker needs.
+    next[showId] = { failures: (prev.failures || 0) + 1, lastAttempt: new Date(nowMs).toISOString(), zeroResults: zeroResult ? (prev.zeroResults || 0) + 1 : 0 };
   }
   return next;
 }

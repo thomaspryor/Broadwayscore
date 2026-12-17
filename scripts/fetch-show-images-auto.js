@@ -1566,6 +1566,8 @@ async function searchGoogleImagesSB(query) {
 async function searchGoogleImagesBD(query) {
   const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch&num=20`;
   const html = await fetchPageWithFallback(googleUrl);
+  // BRO-9491: a consent/captcha page has no results: that is an outage, not "zero results".
+  if (isGoogleBlockPage(html)) throw new Error('Google served a block/consent page');
   const results = [];
   // Google embeds image metadata as JSON arrays: ["URL", width, height]
   const imgRegex = /\["(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)",\s*(\d+),\s*(\d+)\]/gi;
@@ -1654,15 +1656,15 @@ function filterGoogleCandidates(results, maxCount = 10, show = null) {
 
 // Record one Google Images tier outcome for the BRO-4243 backoff and persist it
 // immediately (runs can time out at --max-runtime). No writes in dry-run.
-function noteGoogleAttempt(showId, success) {
-  noteSearchAttempt(showId, success);
+function noteGoogleAttempt(showId, success, opts) {
+  noteSearchAttempt(showId, success, opts);
 }
 
 // key = bare showId (Google Images) or attemptKey(tier, showId).
-function noteSearchAttempt(key, success) {
+function noteSearchAttempt(key, success, opts) {
   if (dryRunMode) return;
   if (googleAttempts === null) googleAttempts = loadImageSearchAttempts();
-  googleAttempts = recordGoogleImagesAttempt(googleAttempts, key, success);
+  googleAttempts = recordGoogleImagesAttempt(googleAttempts, key, success, Date.now(), opts);
   try { saveImageSearchAttempts(googleAttempts); } catch (e) { console.warn(`   ⚠ could not save image-search-attempts.json: ${e.message}`); }
 }
 
@@ -1676,7 +1678,12 @@ function discoverySerpGate(tier, show, label) {
   return gate;
 }
 
+// BRO-9491: showId -> true when the last Google Images search returned no candidate at all (both queries answered
+// with nothing to judge), as opposed to candidates that failed to download or verify. Read by the caller.
+const googleZeroCandidates = new Map();
+
 async function fetchFromGoogleImages(show) {
+  googleZeroCandidates.delete(show.id);
   const year = show.openingDate ? show.openingDate.substring(0, 4) : '';
   const safeTitle = show.title.replace(/"/g, '');
   // Query keyword must match the show's market — searching "Broadway" for an
@@ -1810,6 +1817,7 @@ async function fetchFromGoogleImages(show) {
     // BRO-4243: a search THREW (provider outage/exhaustion) — not evidence
     // the show has no findable art, so the caller must not back it off.
     if (squareErrored || posterErrored) return { searchErrored: true };
+    if (squareCandidates.length === 0 && posterCandidates.length === 0) googleZeroCandidates.set(show.id, true);
     return null;
   }
 
@@ -2278,7 +2286,10 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
     }
     if (!verifyCtx) { noteGoogleAttempt(show.id, true); return googleCandidate.images; }
   }
-  if (!googleGate.skip && !googleErrored) noteGoogleAttempt(show.id, googleAccepted);
+  // BRO-9491: the Google search answered and returned no candidate at all (not rejected, not errored, not undownloadable).
+  const googleZero = !googleGate.skip && !googleErrored && !googleImages && googleZeroCandidates.get(show.id) === true;
+  if (!googleGate.skip && !googleErrored) noteGoogleAttempt(show.id, googleAccepted, { zeroResult: googleZero });
+  if (googleZero && verifyCtx) strictTallyFor(verifyCtx, show.id).zeroSearch = true;
 
   // Step 5 (was Step 4): Playbill fallback (landscape OG image only)
   // NEEDS VERIFICATION — last resort
@@ -2506,7 +2517,7 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
 // wrong hit. A run that finds accepted art clears an old marker.
 function noteNoReliableArtOutcome(show, images, verifyCtx) {
   const tally = verifyCtx?.strictTally?.[show.id];
-  const outcome = noArtOutcome(show, images, tally);
+  const outcome = noArtOutcome(show, images, tally, googleAttempts && googleAttempts[show.id]);
   if (!outcome) return;
   // Counted so the run saves shows.json even when no show got art.
   if (verifyCtx) verifyCtx.noArtChanged = (verifyCtx.noArtChanged || 0) + 1;
@@ -2515,8 +2526,8 @@ function noteNoReliableArtOutcome(show, images, verifyCtx) {
     console.log(`   ✓ Cleared noReliableArt for ${show.id}`);
     return;
   }
-  show.noReliableArt = buildNoReliableArtMarker(show, { reason: `${tally.rejected} Google Images candidate(s) failed the work/production check` });
-  console.log(`   ⊘ Marked ${show.id} noReliableArt (${tally.rejected} candidate(s) rejected); sweeps skip it until title/venue/date change or --retry-no-art`);
+  show.noReliableArt = buildNoReliableArtMarker(show, { reason: tally.rejected > 0 ? `${tally.rejected} Google Images candidate(s) failed the work/production check` : `Google Images returned no candidate on ${(googleAttempts && googleAttempts[show.id] && googleAttempts[show.id].zeroResults) || 0} consecutive attempts` });
+  console.log(`   ⊘ Marked ${show.id} noReliableArt (${tally.rejected > 0 ? `${tally.rejected} candidate(s) rejected` : 'zero-result search'}); sweeps skip it until title/venue/date change or --retry-no-art`);
 }
 
 // Process shows in batches with concurrency.
