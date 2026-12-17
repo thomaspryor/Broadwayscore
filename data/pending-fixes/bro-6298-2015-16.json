@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6298-2015-16",
   "planId": "ae5e25ad-ba5c-44c8-9621-8a4a1cbf6bc4",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-17T20:58:58.722Z",
   "submitter": {
     "name": null,
@@ -156,5 +156,34 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-17T21:54:58.836Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-eyolf-off-west-end-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added medea-off-west-end-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added teddy-ferrara-off-west-end-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added people-places-and-things-west-end-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added here-we-go-west-end-2015"
+    }
+  ],
+  "executedIn": "ci"
 }
