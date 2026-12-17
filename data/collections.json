@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-16"
+    "lastUpdated": "2026-12-17"
   },
   "collections": {
     "best-of-2026": {
@@ -792,6 +792,41 @@
             {
               "title": "Can I Be Frank?",
               "showId": null
+            }
+          ]
+        },
+        {
+          "id": "tman-pete-hempstead",
+          "outlet": "TheaterMania",
+          "outletShort": "TMAN",
+          "critic": "Pete Hempstead",
+          "url": "https://www.theatermania.com/news/the-5-best-off-broadway-shows-of-2026_1862306/",
+          "publishedDate": "2026-12-17",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-17",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "The Curious Case of Benjamin Button",
+              "showId": "the-curious-case-of-benjamin-button-off-broadway-2026"
+            },
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "The Heart",
+              "showId": "the-heart-off-broadway-2026"
+            },
+            {
+              "title": "Seven Guitars",
+              "showId": "seven-guitars-off-broadway-2026"
+            },
+            {
+              "title": "The Hairy Ape",
+              "showId": "the-hairy-ape-irish-repertory-theatre-off-broadway-2026"
             }
           ]
         }
