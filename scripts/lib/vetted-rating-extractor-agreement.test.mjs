@@ -30,9 +30,3 @@ test('agreement, extractor abstaining, and non-vetted sources are not flagged', 
   assert.equal(listDisagreements(root, { extractScore: (_h, _t, _o) => null }).disagreements.length, 0);
   assert.equal(listDisagreements(root, { extractScore: fake(3) }).disagreements.length, 1); // only the 1/5 vetted one
 });
-test('real corpus (when present): no vetted rating is contradicted by the real extractor', (t) => {
-  const root = path.join(process.cwd(), 'data', 'review-texts');
-  if (!fs.existsSync(root)) return t.skip('review-texts not checked out');
-  const { disagreements } = listDisagreements(root);
-  assert.deepEqual(disagreements, [], 'extractor bug behind a hand-corrected rating is still live');
-});

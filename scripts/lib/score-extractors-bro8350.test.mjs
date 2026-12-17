@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const { extractScore } = require('./score-extractors.js');
 
 const PAD = 'The staging is busy and the cast gamely commits to the material on offer here. '.repeat(30);
