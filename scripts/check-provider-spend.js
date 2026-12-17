@@ -350,7 +350,7 @@ async function main() {
       // branch stays a normal auto-fix candidate (its hint is literally
       // "check the provider key/status" — a real technical investigation).
       ...(over ? {
-        decision: true,
+        decision: true, // person-hold-ok: buying credits or raising the scraping budget is a money decision
         decisionPrompt: `Scraping spend over budget: ${breaches.overspend.join('; ')}. Should I buy more credits (or raise the Bright Data line), or do you want scraping volume cut to stay within it?`,
       } : {}),
     });
@@ -376,7 +376,7 @@ async function main() {
         severity: 'warning',
         disposition: 'digest',
         cooldownHours: 20,
-        decision: true,
+        decision: true, // person-hold-ok: raising the scoring budget is a money decision
         decisionPrompt: `${title}: about $${llmVerdict.avg}/day for the last ${llmVerdict.days} days against a $${llmVerdict.threshold}/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?`,
       });
     } else if (llmVerdict) {
@@ -402,7 +402,7 @@ async function main() {
         severity: 'warning',
         disposition: 'digest',
         cooldownHours: 20,
-        decision: true,
+        decision: true, // person-hold-ok: changing the session spending budget is a money decision
         decisionPrompt: `${title}: an estimated $${sessionVerdict.worstUsd} (list prices, not the invoice) on ${sessionVerdict.worstDay} against a $${sessionVerdict.threshold}/day line. Raise the line, or switch the reviewers to a cheaper model?`,
       });
     } else if (require('./lib/provider-spend-core').sessionAlertClears(sessionVerdict)) {

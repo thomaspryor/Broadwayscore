@@ -78,7 +78,7 @@ async function main() {
         // closing issues or paying for Linear, not something a dispatched
         // worker can do. decision:true keeps digest-autofix from spawning a
         // doomed auto-fix job against it.
-        decision: true,
+        decision: true, // person-hold-ok: upgrading Linear commits money and archiving open work needs owner judgment
         decisionPrompt: `Linear board near its free-plan issue cap (${count} of 250 slots used). Should I aggressively close and archive old open items, or do you want to upgrade Linear to the paid plan?`,
       });
     }

@@ -31,3 +31,9 @@ test('only growth past the baseline counts as new', () => {
 test('no NEW person-hold sites in scripts/ beyond the 2026-12-15 baseline', () => {
   assert.deepEqual(freshSites(collect(), loadBaseline()), []);
 });
+
+test('budget decisions are explicitly identified as owner spending calls', () => {
+  const counts = collect();
+  assert.equal(counts['owner-decision|scripts/check-provider-spend.js'] || 0, 0);
+  assert.equal(counts['owner-decision|scripts/check-linear-cap.js'] || 0, 0);
+});
