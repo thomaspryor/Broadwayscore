@@ -141,6 +141,7 @@ function decisionBlock({ url, exp, problem }) {
   const until = new Date(exp * 1000).toISOString().slice(0, 10);
   return [
     // The reason rides line 2: a long one would push the link past the cap.
+    // person-hold-ok: a Mezzanine login only the owner can redo on his phone
     `DECISION NEEDED: Reconnect Mezzanine ratings: when you have 10 minutes on your iPhone, tap ${url} and follow the steps there.`,
     `(Mezzanine renewal link, valid until ${until}.${problem ? ` ${problem}` : ''} The page walks you through copying one code from the Mezzanine app with the free Proxyman app, pasting it, and switching Proxyman off again. After Save, the site stores it and refreshes the ratings by itself. Nothing else is needed.)`,
   ].join('\n');

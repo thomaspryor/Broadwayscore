@@ -22,6 +22,17 @@ test('each machine route to a person is found; comments and annotated owner call
   assert.deepEqual(sitesIn(src).map((s) => `${s.kind}:${s.line}`), ['human-review-flag:1', 'manual-review-label:2', 'owner-decision:3', 'decision-needed:4']);
 });
 
+test('a file-level annotation covers only its own kind, inside prompt text', () => {
+  const src = [
+    "// person-hold-ok-file manual-review-label: a classifier label the model vote settles",
+    "const prompt = `pick one:",
+    "- \"needs-manual-review\" when unsure`;",
+    "row.requiresHumanReview = true;",
+  ].join('\n');
+  assert.deepEqual(sitesIn(src).map((s) => `${s.kind}:${s.line}`), ['human-review-flag:4']);
+  assert.deepEqual(sitesIn("// person-hold-ok-file manual-review-label: short\nx = 'needs-manual-review';").length, 1);
+});
+
 test('only growth past the baseline counts as new', () => {
   assert.deepEqual(freshSites({ 'owner-decision|a.js': 2, 'decision-needed|b.js': 1 }, { 'owner-decision|a.js': 2 }), ['decision-needed|b.js (+1)']);
   assert.deepEqual(freshSites({ 'owner-decision|a.js': 3 }, { 'owner-decision|a.js': 2 }), ['owner-decision|a.js (+1)']);

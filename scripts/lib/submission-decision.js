@@ -40,6 +40,7 @@ function finalizeLlmRecommendation(llm, matchedOutlet) {
   if (!llm || llm.recommendation !== 'reject' || !matchedOutlet) return llm;
   return {
     ...llm,
+    // person-hold-ok: classifier fallback; settle-review-submissions.js settles it by a three-model vote within 6h (BRO-9449)
     recommendation: 'needs-manual-review',
     reasoning: `Automatic check doubted this review, but ${matchedOutlet.displayName || matchedOutlet.id} is an outlet we track, so a person decides. Classifier said: ${llm.reasoning || '(no reason given)'}`,
   };
@@ -143,7 +144,30 @@ function alreadyListedEmailText(reviewUrl, showUrl) {
   return `Thanks for sending me this review:\n\n${reviewUrl}\n\nGood news: it's already on Broadway Scorecard${showUrl ? `, here:\n\n${showUrl}` : '.'}\n\n${SIGN_OFF}`;
 }
 
+
+// BRO-9449: scripts/settle-review-submissions.js re-runs a parked submission with the production three models
+// agreed on (process-review-submission.yml input show_id). That vote already settled the two questions the classifier
+// could not (is it a review we list, and of which production), so the run approves against that show. The ingest's
+// own content checks still run on the fetched text.
+function votedShow(showId, shows) {
+  if (!showId) return null;
+  return (shows || []).find((s) => s && s.id === showId) || null;
+}
+
+function applyVotedShow(llm, show) {
+  if (!show) return llm;
+  return {
+    ...(llm || {}),
+    recommendation: 'approve',
+    votedShow: true,
+    extractedData: { ...((llm && llm.extractedData) || {}), showId: show.id, showTitle: show.title },
+    reasoning: `Three AI models agreed this is a review of ${show.title} (BRO-9449).${llm && llm.reasoning ? ` Classifier said: ${llm.reasoning}` : ''}`,
+  };
+}
+
 module.exports = {
+  votedShow,
+  applyVotedShow,
   ALREADY_LISTED,
   alreadyListedResult,
   finalizeLlmRecommendation,

@@ -74,6 +74,7 @@ function checkHiddenOwnerQuestion({ status, summary, verification, description }
   return {
     hidden: true,
     reason:
+      // person-hold-ok: guard message that refuses an unwritten owner ask; asks nothing itself
       'This report says the owner must decide, but neither it nor the card has a "DECISION NEEDED:" block, ' +
       `so the question would never reach the owner email or list. Add to --summary, on separate lines:\n${TEMPLATE}` +
       'If no owner decision is really needed, reword the report (e.g. "no owner decision needed").',

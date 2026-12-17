@@ -130,6 +130,7 @@ const STANDING_RULES = [
   `Don't hold it in your own context as a mental TODO — this session is disposable, the issue is not.`,
   `4. CONVERSE WITH THE OWNER. You're the single point of conversation — report state changes concisely. Reserve ` +
   `questions for genuine owner decisions (money, product direction, irreversible actions), formatted as: ` +
+  // person-hold-ok: prompt rule telling workers how to word a real owner call (money, direction, irreversible); asks nothing itself
   `"DECISION NEEDED: <plain-English stakes>. My recommendation: X because Y. Default: doing X unless you say otherwise."`,
   `5. NO PASTE-PROMPTS. Never end a turn by telling the owner to paste a prompt into another session. If work needs ` +
   `to happen elsewhere, dispatch it yourself (linear-next.js --id BRO-N, or bsc-next.js for a task-list entry), or ` +

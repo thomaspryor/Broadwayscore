@@ -147,6 +147,7 @@ function tripAlert({ dailyClaims, config }) {
       // BRO-5371: only an enforced trip is an owner call (money); the line below is what emails them. The advisory
       // trip is information, so it carries no marker and falls back to the router's condition-absent check.
       ...(enforce ? [
+        // person-hold-ok: paid worker sessions over the daily cap; spending money is the owner's call
         `DECISION NEEDED: The automatic card worker has used ${dailyClaims} sessions in 24 hours, over its limit of ${config.dailyCap}, so it now only takes the most urgent cards. Should it keep that limit, or be allowed more?`,
         `Option A: Keep the limit. Spending stays capped, and non-urgent cards wait until the count drops.`,
         `Option B: Raise the limit. Cards keep moving, and the extra sessions cost more.`,

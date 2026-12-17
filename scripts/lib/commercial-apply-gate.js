@@ -180,6 +180,7 @@ function keepExistingPublicText(entry, existing) {
 // pending row (backfill shows have no commercial.json record to count on).
 // `reset` mirrors --force, which restarts the count like the non-backfill path.
 function holdForBackfill(entry, prior, { reset = false } = {}) {
+  // person-hold-ok: a money label hold the verified pass in apply-commercial-pending releases or archives (BRO-9400)
   entry.requiresHumanReview = true;
   entry.backfill = BACKFILL_TAG;
   entry.researchAttempts = reset ? 1 : nextResearchAttempts(prior, new Date().toISOString());
@@ -224,6 +225,7 @@ function figuresOnlyInVerifiedPass(row, minConfidence) {
 
 function carryHumanReviewHold(prev, next) {
   if (prev && prev.requiresHumanReview === true && !holdCameOnlyFromSelfReference(prev) && next.requiresHumanReview !== true) {
+    // person-hold-ok: a money label hold the verified pass in apply-commercial-pending releases or archives (BRO-9400)
     next.requiresHumanReview = true;
     if (prev.backfill && !next.backfill) next.backfill = prev.backfill;
     if (prev.researchAttempts && !next.researchAttempts) next.researchAttempts = prev.researchAttempts;

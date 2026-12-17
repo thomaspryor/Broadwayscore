@@ -10,6 +10,7 @@ const { lastJsonBlock, isRedirectUrl } = require('./commercial-gemini-gap-resear
 function lifecyclePendingRow(analysis, show, trigger, prior, at) {
   return carryHumanReviewHold(prior, { ...analysis, slug: show.slug || show.id, title: show.title,
     openingDate: show.openingDate, status: show.status, researchTrigger: trigger,
+    // person-hold-ok: research rows held until the verified pass confirms a public source (BRO-9400); no person releases them
     researchedAt: at, model: GEMINI_PRO, requiresHumanReview: true,
     researchAttempts: (prior?.researchAttempts || 0) + 1 });
 }
@@ -21,6 +22,7 @@ function lifecyclePendingRow(analysis, show, trigger, prior, at) {
 // returns chunk URIs as vertexaisearch redirect links, so requiring an exact match dropped every real figure and
 // every call ended "invalid" (BRO-9171, 2026-12-14). The held row is page-checked before release.
 function citedAnalysis(answer, groundedUrls, { searched = false } = {}) {
+  // person-hold-ok: research rows held until the verified pass confirms a public source (BRO-9400); no person releases them
   const out = { designation: 'TBD', confidence: 'low', sources: [], requiresHumanReview: true };
   for (const field of ['capitalization', 'weeklyRunningCost']) {
     const figure = answer?.[field];

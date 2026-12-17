@@ -9,10 +9,12 @@ const {
 // Every label that parks a submission waiting on its review to land.
 // `scraping-failed` alone (older runs, or a manual label edit) must be swept
 // too, or the issue stays open forever after the review lands (BRO-7614, #1062).
+// person-hold-ok: queue labels; a needs-manual-review issue is settled by the three-model vote in settle-review-submissions.js (BRO-9449)
 const QUEUE_LABELS = ['awaiting-score', 'needs-manual-review', 'scraping-failed'];
 // Issues a run left with no queue label (died after validated+approved, BRO-7625)
 // are only swept once older than this, so in-flight runs are never touched.
 const UNLABELED_MIN_HOURS = 6;
+// person-hold-ok: queue labels; a needs-manual-review issue is settled by the three-model vote in settle-review-submissions.js (BRO-9449)
 const MANUAL_LABELS = ['needs-manual-review', 'scraping-failed'];
 
 function gh(args) {
@@ -81,7 +83,8 @@ function sweepSubmissions({ runGh = gh, closeCard = null, dryRun = false, root =
         const labels = issue.labels.filter(l => QUEUE_LABELS.includes(l.name));
         if (labels.length) runGh(['issue', 'edit', n, ...labels.flatMap(l => ['--remove-label', l.name])]);
       } else {
-        runGh(['issue', 'comment', n, '--body', `Still not on the site after ${AWAITING_SCORE_MAX_HOURS}h: the review was never scored. Flagged for a maintainer.`]);
+        runGh(['issue', 'comment', n, '--body', `Still not on the site after ${AWAITING_SCORE_MAX_HOURS}h: the review was never scored. Three AI models check it again within about six hours.`]);
+        // person-hold-ok: queue labels; a needs-manual-review issue is settled by the three-model vote in settle-review-submissions.js (BRO-9449)
         runGh(['issue', 'edit', n, '--remove-label', 'awaiting-score', '--add-label', 'needs-manual-review']);
       }
     } catch (e) {

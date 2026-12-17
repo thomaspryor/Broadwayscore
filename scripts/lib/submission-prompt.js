@@ -1,3 +1,4 @@
+// person-hold-ok-file manual-review-label: classifier label inside the prompt text; settle-review-submissions.js settles it by a three-model vote (BRO-9449)
 // Shared prompt for production and local submission validation.
 const { declaredRunsNote } = require('./submission-decision.js');
 

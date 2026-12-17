@@ -243,6 +243,7 @@ function realBlockQuestion(issue, { env = process.env } = {}) {
   if (!category && gate.enforced(env) && env.OWNER_ESCALATION_GATE_DISABLED !== '1') return null;
   const title = String(issue.title || issue.identifier).replace(/["\n]/g, ' ').trim().slice(0, 90);
   const text = [
+    // person-hold-ok: sweeps holds already gated to owner categories (owner-escalation-gate) and asks to close them
     `DECISION NEEDED: Keep "${title}" waiting for you, or close it?`,
     `Why this is your call: it waits on something only you can give${reason ? ` (${reason})` : ''}.`,
     'Option A - keep it: it stays parked until you do that step / it keeps sitting on the board.',

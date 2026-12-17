@@ -81,6 +81,7 @@ function extractDecisionBlock(body) {
 /** PURE. The block as lines in the shape the board and the owner email read (one DECISION NEEDED: line first). */
 function formatDecisionBlock(block) {
   const c = (x, n = 400) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  // person-hold-ok: reformats an existing ask only after isOwnerOnlyQuestion passes (money, secret, real-person message, irreversible)
   const lines = [`DECISION NEEDED: ${c(block.question, 300)}`];
   if (block.why) lines.push(`Why this is your call: ${c(block.why)}`);
   for (const o of block.options) lines.push(`Option ${o.key}: ${c(o.text)}`);

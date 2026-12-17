@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file decision-needed: usage text describing the ask format; asks nothing itself
 /**
  * linear-session.js — session-level Linear reporting CLI (BRO-387 Phase 1).
  *

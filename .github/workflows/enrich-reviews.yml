@@ -85,6 +85,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write  # BRO-9449: settle-review-submissions.js comments on and closes parked submissions
 
 # BRO-9001: saved paywall logins. cookie-loader reads every COOKIES_BUNDLE_*;
 # bundles are bin-packed by size, so wire all of them (cookie-bundle-wiring.test.mjs).
@@ -270,6 +271,25 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
         run: node scripts/settle-rating-disputes.js --apply 2>&1 | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 8
+
+      # BRO-9449 (owner 2026-12-15: nothing waits for a person): reader review submissions the
+      # validator parked (needs-manual-review alone) are settled by the same three-model vote:
+      # a review of a listed show is re-run with that show, anything else is closed with a plain
+      # comment. Edits use GH_DISPATCH_TOKEN so the owner is not emailed for bot comments.
+      # Logs issue numbers and verdicts only, never submitter text.
+      - name: Settle parked review submissions (cross-model vote)
+        id: settle-review-submissions
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN || secrets.GITHUB_TOKEN }}
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-review-submissions.js --apply --max=5 --max-usd=1 --time-budget-min=5 2>&1 | tee -a /tmp/locked-skip.log
         continue-on-error: true
         timeout-minutes: 8
 
@@ -527,6 +547,7 @@ jobs:
             settle-held-out=${{ steps.settle-held-out.outcome }}
             settle-live-wrong-production=${{ steps.settle-live-wrong-production.outcome }}
             settle-rating-disputes=${{ steps.settle-rating-disputes.outcome }}
+            settle-review-submissions=${{ steps.settle-review-submissions.outcome }}
             settle-unnamed-show=${{ steps.settle-unnamed-show.outcome }}
         run: |
           crashed=""

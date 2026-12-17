@@ -27,6 +27,7 @@ on:
       - 'scripts/backtest-held-out-settler.js' # BRO-9281: replays the vote on past human rulings (manual)
       - 'scripts/settle-live-wrong-production.js' # BRO-9286: tests/unit/settle-live-wrong-production.test.mjs covers it
       - 'scripts/settle-unnamed-show-reviews.js' # BRO-9409: tests/unit/settle-unnamed-show-reviews.test.mjs covers it
+      - 'scripts/settle-review-submissions.js' # BRO-9449: tests/unit/settle-review-submissions.test.mjs covers it
       - 'scripts/add-requested-show.js' # BRO-5678: tests/unit/playbill-add-show-plan.test.mjs covers it
       - 'scripts/owner-voice-capture.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/owner-voice-sink.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it

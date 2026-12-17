@@ -81,6 +81,7 @@ function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now(), { include
     // own reviews-added draft (verify-feedback-requests-live.js).
     && !(i.labels || []).some((l) => SKIP_LABELS.has(l.name || l))
     && !(i.labels || []).some((l) => (l.name || l) === DRAFTED_LABEL)
+    // person-hold-ok: only reads the label; reader reply drafts are an email to real people Tom sends himself
     && (!has(i, 'needs-manual-review') || Date.parse(i.closed_at) >= reviewedFrom));
 }
 

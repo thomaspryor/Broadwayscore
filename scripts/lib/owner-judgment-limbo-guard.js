@@ -1,4 +1,5 @@
 'use strict';
+// person-hold-ok-file decision-needed: guard messages that refuse vague owner holds; they ask nothing themselves
 
 // BRO-5371: "armed for a person" is not a runnable check or an owner notification.
 // This is a report-only bucket, independent of the dispatch gate's armed/refused count.

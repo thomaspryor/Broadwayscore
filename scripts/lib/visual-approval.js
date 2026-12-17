@@ -234,6 +234,7 @@ function buildBlock({ what, patch, verdict, hold, evidence, summary }) {
   const tag = link.visualBinding(patch, verdict);
   const checked = String(summary || 'the automatic visual check passed at phone, tablet and desktop widths').replace(/[\r\n]+/g, ' ').slice(0, 160);
   return [
+    // person-hold-ok: a visual design change; taste is the owner's call
     `DECISION NEEDED: Does the change to ${clean} look right? (ref ${tag})`,
     'Why this is your call: It changes how the website looks, and only you can judge that. The automatic checks already ran.',
     'Option A — Approve: the change goes live by itself in about 20 minutes / if something looks off, it stays live until it is fixed',

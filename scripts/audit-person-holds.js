@@ -7,11 +7,13 @@
  *   human-review-flag   requiresHumanReview set to true (a row held until someone releases it)
  *   manual-review-label the needs-manual-review GitHub label
  *   owner-decision      routeAlert({ decision: true }) (an owner decision in the digest / Call Sheet)
- *   decision-needed     a generated "DECISION NEEDED" line (the owner is asked and emailed)
+ *   decision-needed     a string that starts a "DECISION NEEDED:" ask (the owner is asked and emailed)
  * The sites that existed on 2026-12-15 are in scripts/lib/person-holds-baseline.json; a NEW one (a new file, or more
  * of them in a file) fails tests/unit/person-holds-guard.test.mjs. Settle the case with a model vote instead, or, for a
- * genuine owner call (money, an irreversible step, an email to real people, taste), mark the line
- *   // person-hold-ok: <why the owner must decide>
+ * genuine owner call (money, a login, an irreversible step, an email to real people, taste), or for a line that only
+ * reads a hold to settle it automatically, mark the line
+ *   // person-hold-ok: <why the owner must decide, or what settles it>
+ * (a site inside prompt or usage text takes one file-level line instead: // person-hold-ok-file <kind>: <why>)
  * Rebaseline after removing holds: node scripts/audit-person-holds.js --write-baseline
  *
  * Usage: node scripts/audit-person-holds.js [--json] [--write-baseline]
@@ -25,9 +27,14 @@ const RULES = [
   { kind: 'human-review-flag', re: /requiresHumanReview\s*[:=]\s*true\b/ },
   { kind: 'manual-review-label', re: /['"`]needs-manual-review['"`]/ },
   { kind: 'owner-decision', re: /\bdecision\s*:\s*true\b/ },
-  { kind: 'decision-needed', re: /DECISION NEEDED/ },
+  // A string that starts an ask ("DECISION NEEDED: ..."). Regexes and prose that only read or route asks do not count
+  // (BRO-9449: 104 of 104 old sites were that machinery, which the owner-escalation gate keeps to real owner calls).
+  { kind: 'decision-needed', re: /[`'"](?:\*\*)?DECISION NEEDED(?:\*\*)?:/ },
 ];
 const ANNOTATION = /person-hold-ok:\s*\S.{9,}/;
+// For a site inside a prompt or usage text, where a comment line would change the text (BRO-9449):
+//   // person-hold-ok-file <kind>: <why>   covers every <kind> site in that file.
+const FILE_ANNOTATION = /person-hold-ok-file\s+([a-z-]+):\s*\S.{9,}/g;
 const SKIP_DIR = new Set(['node_modules', 'tests', '__tests__', 'fixtures']);
 
 function listScripts(dir, out = []) {
@@ -42,11 +49,12 @@ function listScripts(dir, out = []) {
 function sitesIn(text) {
   const out = [];
   const lines = String(text).split('\n');
+  const fileOk = new Set([...String(text).matchAll(FILE_ANNOTATION)].map((m) => m[1]));
   lines.forEach((line, i) => {
     const t = line.trim();
     if (!t || t.startsWith('//') || t.startsWith('*') || t.startsWith('/*') || t.startsWith('#')) return;
     if (ANNOTATION.test(line) || (i > 0 && ANNOTATION.test(lines[i - 1]) && lines[i - 1].trim().startsWith('//'))) return;
-    for (const r of RULES) if (r.re.test(line)) out.push({ kind: r.kind, line: i + 1 });
+    for (const r of RULES) if (!fileOk.has(r.kind) && r.re.test(line)) out.push({ kind: r.kind, line: i + 1 });
   });
   return out;
 }
@@ -77,7 +85,7 @@ function freshSites(counts, baseline) {
 
 function main() {
   const argv = process.argv.slice(2);
-  if (argv.includes('--help') || argv.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 18).join('\n')); return; }
+  if (argv.includes('--help') || argv.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 19).join('\n')); return; }
   const counts = collect();
   if (argv.includes('--write-baseline')) {
     const sorted = Object.fromEntries(Object.keys(counts).sort().map((k) => [k, counts[k]]));
