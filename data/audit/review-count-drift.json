@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-16T04:12:44.563Z",
+  "generatedAt": "2026-12-17T09:13:44.926Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-16T04:04:14.065Z",
+    "reviewsJsonLastUpdated": "2026-12-17T09:07:58.771Z",
     "reviewsJsonAgeHours": 0.1,
     "freshnessBreach": false,
-    "showsScanned": 19,
-    "allShowsScanned": 5220,
-    "filesScanned": 90095,
+    "showsScanned": 17,
+    "allShowsScanned": 5226,
+    "filesScanned": 90144,
     "showsOverThreshold": 0,
-    "newOffenders": 1,
-    "blindShows": 28,
+    "newOffenders": 0,
+    "blindShows": 29,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -18,19 +18,7 @@
     "maxAgeHours": 30
   },
   "showsOverThreshold": [],
-  "newOffenders": [
-    {
-      "showDir": "a-christmas-carol-regional-2026",
-      "suppressed": 1,
-      "actual": 0,
-      "files": [
-        "thestage--dave-fargnoli.json"
-      ],
-      "newFiles": [
-        "thestage--dave-fargnoli.json"
-      ]
-    }
-  ],
+  "newOffenders": [],
   "staleBaseline": [
     {
       "showDir": "china-doll-2015",
@@ -60,25 +48,9 @@
   ],
   "perShow": [
     {
-      "showDir": "a-christmas-carol-regional-2026",
-      "actual": 0,
-      "scanned": 22,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "thestage--dave-fargnoli.json",
-          "outletId": "thestage",
-          "criticName": "Dave Fargnoli",
-          "publishDate": "2026-12-14",
-          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
       "showDir": "a-midsummer-nights-dream-harman-regional-2026",
-      "actual": 4,
-      "scanned": 4,
+      "actual": 5,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -92,41 +64,33 @@
       "overThreshold": false
     },
     {
-      "showDir": "a-wonderful-life-regional-2026",
-      "actual": 2,
-      "scanned": 2,
+      "showDir": "bill-bailey-vaudevillean-off-west-end-2026",
+      "actual": 1,
+      "scanned": 4,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "cinderella-west-end-2026",
-      "actual": 2,
-      "scanned": 54,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "mexodus-regional-2026",
-      "actual": 2,
-      "scanned": 7,
+      "actual": 3,
+      "scanned": 59,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "one-day-the-musical-west-end-2026",
-      "actual": 34,
-      "scanned": 51,
+      "actual": 36,
+      "scanned": 53,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "penelope-an-epic-new-musical-off-broadway-2026",
-      "actual": 4,
-      "scanned": 5,
+      "actual": 6,
+      "scanned": 7,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -140,9 +104,17 @@
       "overThreshold": false
     },
     {
+      "showDir": "sherlocks-last-tape-off-west-end-2026",
+      "actual": 13,
+      "scanned": 14,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
       "showDir": "spring-awakening-off-broadway-2026",
       "actual": 14,
-      "scanned": 18,
+      "scanned": 19,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -156,41 +128,25 @@
       "overThreshold": false
     },
     {
-      "showDir": "that-tap-dance-show-off-broadway-2026",
-      "actual": 2,
-      "scanned": 2,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "actual": 28,
-      "scanned": 43,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "tituba-regional-2026",
-      "actual": 3,
-      "scanned": 5,
+      "actual": 5,
+      "scanned": 9,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "tituba-regional-2026-court-theatre",
-      "actual": 2,
-      "scanned": 2,
+      "actual": 4,
+      "scanned": 4,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "wild-rose-off-broadway-2026",
-      "actual": 13,
-      "scanned": 14,
+      "actual": 15,
+      "scanned": 17,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
