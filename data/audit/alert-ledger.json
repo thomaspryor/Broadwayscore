@@ -24205,18 +24205,17 @@
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.385Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.599Z",
-      "lastNotifiedAt": "2026-12-16T00:51:32.588Z",
-      "lastSurfacedAt": "2026-12-16T00:51:32.588Z",
-      "notifyCount": 14,
+      "lastSeen": "2026-12-17T12:02:50.788Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.788Z",
+      "lastSurfacedAt": "2026-12-17T12:02:50.788Z",
+      "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": "BRO-9499"
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -38158,13 +38157,12 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.624Z",
-      "lastNotifiedAt": "2026-12-16T00:51:32.607Z",
+      "lastSeen": "2026-12-17T12:02:50.949Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.949Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
-      "notifyCount": 24,
+      "notifyCount": 25,
       "cardId": null,
-      "linearIdentifier": "BRO-9034",
-      "silentRefires": 7
+      "linearIdentifier": "BRO-9034"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39426,22 +39424,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-16T16:11:54.530Z",
+      "incidentOpenedAt": "2026-12-17T12:02:50.358Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T16:11:54.530Z",
-      "lastNotifiedAt": "2026-12-16T16:11:54.530Z",
-      "lastSurfacedAt": "2026-12-16T16:11:54.530Z",
-      "notifyCount": 20,
+      "lastSeen": "2026-12-17T12:02:50.358Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.358Z",
+      "lastSurfacedAt": "2026-12-17T12:02:50.358Z",
+      "notifyCount": 21,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "resolvedAt": "2026-12-16T18:23:26.743Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -45872,20 +45868,18 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
-      "incidentOpenedAt": "2026-12-03T10:50:27.062Z",
+      "incidentOpenedAt": "2026-12-17T12:02:50.395Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T10:50:27.062Z",
-      "lastNotifiedAt": "2026-12-03T10:50:27.062Z",
-      "lastSurfacedAt": "2026-12-03T10:50:27.062Z",
-      "notifyCount": 10,
+      "lastSeen": "2026-12-17T12:02:50.395Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.395Z",
+      "lastSurfacedAt": "2026-12-17T12:02:50.395Z",
+      "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-03T15:08:32.651Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -47094,13 +47088,12 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.544Z",
-      "lastNotifiedAt": "2026-12-15T23:12:23.812Z",
-      "lastSurfacedAt": "2026-12-15T23:12:23.812Z",
-      "notifyCount": 9,
+      "lastSeen": "2026-12-17T12:02:50.728Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.728Z",
+      "lastSurfacedAt": "2026-12-17T12:02:50.728Z",
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 8
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53554,7 +53547,7 @@
       "resolveReason": "latest run no longer failing"
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
       "firstSeen": "2026-11-30T21:59:24.931Z",
@@ -53566,7 +53559,9 @@
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-17T12:02:51.335Z",
+      "resolveReason": "live-data test green"
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -56156,13 +56151,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-14T00:22:27.155Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.512Z",
+      "lastSeen": "2026-12-17T12:02:50.486Z",
       "lastNotifiedAt": "2026-12-16T16:11:54.570Z",
       "lastSurfacedAt": "2026-12-16T16:11:54.570Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9478",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -59852,13 +59847,13 @@
       "firstSeen": "2026-12-13T20:58:19.898Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.898Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.690Z",
+      "lastSeen": "2026-12-17T12:02:50.981Z",
       "lastNotifiedAt": "2026-12-16T16:11:59.721Z",
       "lastSurfacedAt": "2026-12-16T16:11:59.721Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9479",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers": {
       "status": "open",
@@ -59867,13 +59862,13 @@
       "firstSeen": "2026-12-13T20:58:19.922Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.922Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.716Z",
+      "lastSeen": "2026-12-17T12:02:51.207Z",
       "lastNotifiedAt": "2026-12-16T16:12:02.789Z",
       "lastSurfacedAt": "2026-12-16T16:12:02.789Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9480",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/codex-bro-9034": {
       "status": "open",
@@ -61534,13 +61529,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T18:23:26.572Z",
+      "lastSeen": "2026-12-17T12:02:50.759Z",
       "lastNotifiedAt": "2026-12-16T16:11:59.583Z",
       "lastSurfacedAt": "2026-12-16T16:11:59.583Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "open",
@@ -61839,8 +61834,35 @@
       "lastSurfacedAt": "2026-12-17T11:10:08.931Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-17T11:50:08.096Z"
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/lib/cinderella-palladium-art.test.mjs::Palladium Cinderella row does not record the English National Ballet art as its source": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: Palladium Cinderella row does not record the English National Ballet art as its source (scripts/lib/cinderella-palladium-art.test.mjs)",
+      "firstSeen": "2026-12-17T12:02:50.428Z",
+      "incidentOpenedAt": "2026-12-17T12:02:50.428Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-17T12:02:50.428Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.428Z",
+      "lastSurfacedAt": "2026-12-17T12:02:50.428Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/lib/cinderella-palladium-art.test.mjs::Palladium Cinderella poster and thumbnail files are not the English National Ballet art": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: Palladium Cinderella poster and thumbnail files are not the English National Ballet art (scripts/lib/cinderella-palladium-art.test.mjs)",
+      "firstSeen": "2026-12-17T12:02:50.457Z",
+      "incidentOpenedAt": "2026-12-17T12:02:50.457Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-17T12:02:50.457Z",
+      "lastNotifiedAt": "2026-12-17T12:02:50.457Z",
+      "lastSurfacedAt": "2026-12-17T12:02:50.457Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
