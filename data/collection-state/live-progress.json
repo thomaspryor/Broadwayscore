@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-17T01:33:09.869Z",
-  "processed": 152,
-  "failed": 84,
-  "successRate": "64.4%",
+  "updatedAt": "2026-12-17T01:58:19.361Z",
+  "processed": 200,
+  "failed": 116,
+  "successRate": "63.3%",
   "tierBreakdown": {
-    "playwright": 111,
+    "playwright": 142,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 7,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 12,
-    "archive": 25
+    "brightdata": 9,
+    "archiveToday": 14,
+    "archive": 33
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 12,
   "recentActivity": [
     {
       "t": "2026-12-16T23:39:28.929Z",
@@ -96,6 +96,34 @@
       "event": "bb-session",
       "session": "6a646d91",
       "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-17T01:36:19.886Z",
+      "event": "bb-session",
+      "session": "7ab2446b",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-17T01:36:20.467Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-17T01:36:37.256Z",
+      "event": "bb-session",
+      "session": "34e8b084",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-17T01:36:37.727Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-17T01:56:24.515Z",
+      "event": "bb-session",
+      "session": "40432b40",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
