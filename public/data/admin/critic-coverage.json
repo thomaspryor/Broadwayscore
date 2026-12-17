@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T09:22:31.158Z",
+  "generatedAt": "2026-12-17T09:56:16.015Z",
   "current": {
     "totalCritics": 187,
     "totalGaps": 82,
@@ -15,29 +15,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-10-19",
-      "timestamp": "2026-10-19T16:34:56.472Z",
-      "totalCritics": 143,
-      "totalGaps": 104,
-      "gapsByBucket": {
-        "A": 4,
-        "B": 4,
-        "C": 95,
-        "D": 1,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 104
-      },
-      "perCritic": {
-        "Elysa Gardner": 84,
-        "Sara Holdren": 7,
-        "Helen Shaw": 5,
-        "Jackson McHenry": 4,
-        "Laura Collins Hughes": 4
-      }
-    },
     {
       "date": "2026-10-26",
       "timestamp": "2026-10-26T15:47:35.025Z",
@@ -290,6 +267,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-17",
+      "timestamp": "2026-12-17T09:24:00.620Z",
+      "totalCritics": 187,
+      "totalGaps": 82,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 79,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 82
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Sara Holdren": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -305,7 +304,7 @@
       "outlet": "nytimes",
       "tier": 1,
       "missingCount": 4,
-      "lastDate": "2026-12-14"
+      "lastDate": "2026-12-15"
     },
     {
       "name": "Jackson McHenry",
@@ -326,7 +325,14 @@
       "outlet": "lighting-and-sound-america",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-14"
+      "lastDate": "2026-12-16"
+    },
+    {
+      "name": "Charles Isherwood",
+      "outlet": "wsj",
+      "tier": 1,
+      "missingCount": 0,
+      "lastDate": "2026-12-15"
     },
     {
       "name": "Jonathan Mandell",
@@ -336,13 +342,6 @@
       "lastDate": "2026-12-13"
     },
     {
-      "name": "Charles Isherwood",
-      "outlet": "wsj",
-      "tier": 1,
-      "missingCount": 0,
-      "lastDate": "2026-12-14"
-    },
-    {
       "name": "Chris Jones",
       "outlet": "chicagotribune",
       "tier": 2,
@@ -350,15 +349,15 @@
       "lastDate": "2026-12-11"
     },
     {
-      "name": "Joe Dziemianowicz",
-      "outlet": "nydailynews",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-01"
-    },
-    {
       "name": "Matt Windman",
       "outlet": "amny",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-14"
+    },
+    {
+      "name": "Robert Hofler",
+      "outlet": "thewrap",
       "tier": 2,
       "missingCount": 0,
       "lastDate": "2026-12-14"
