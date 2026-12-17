@@ -42,6 +42,7 @@ const { buildEntry, mergeEntries } = require('./lib/feedback-request-ledger.js')
 const { loadIssueDiagnosis, loadStore } = require('./lib/feedback-submitter-store.js');
 const Proposal = require('./lib/feedback-proposal.js');
 const { sendOwnerThreadEmail, threadSubject } = require('./lib/owner-email-thread.js');
+const { dedupePlan } = require('./lib/dedupe-plan-items.js');
 const { showLinkFor } = require('./draft-fixed-replies.js');
 
 const __filename = fileURLToPath(import.meta.url);
@@ -451,6 +452,7 @@ async function main() {
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('No JSON in Claude response');
     plan = JSON.parse(jsonMatch[0]);
+    dedupePlan(plan); // BRO-9457: no identical steps/actions in the approval email
   } catch (err) {
     console.error('Claude API error:', err.message);
     output('plan_created', 'false');
