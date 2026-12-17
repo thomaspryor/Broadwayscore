@@ -786285,61 +786285,41 @@
     "logKeepsSince": "2026-12-16T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-17T12:55:10.613Z",
-    "completedAt": "2026-12-17T12:55:10.660Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
+    "startedAt": "2026-12-17T12:55:52.734Z",
+    "completedAt": "2026-12-17T12:55:57.668Z",
+    "totalReviews": 6,
+    "processed": 1,
+    "skipped": 5,
     "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 5173,
+      "output": 321,
       "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
+      "cacheWrite": 3762,
+      "total": 13766
     },
-    "costUsd": 0,
-    "runId": "50057131843",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-16T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-17T12:54:37.472Z",
-    "completedAt": "2026-12-17T12:54:46.323Z",
-    "totalReviews": 17,
-    "processed": 2,
-    "skipped": 15,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 10376,
-      "output": 611,
-      "cacheRead": 3807,
-      "cacheWrite": 3807,
-      "total": 27747
-    },
-    "costUsd": 0.03145855,
-    "runId": "50057110011",
+    "costUsd": 0.022383100000000003,
+    "runId": "50057134636",
     "source": "index",
     "errorDetails": [],
     "logKeepsSince": "2026-12-16T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-17T12:59:43.929Z",
-    "completedAt": "2026-12-17T12:59:43.964Z",
-    "totalReviews": 0,
-    "processed": 0,
+    "startedAt": "2026-12-17T13:00:54.882Z",
+    "completedAt": "2026-12-17T13:01:02.216Z",
+    "totalReviews": 3,
+    "processed": 3,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 8950,
+      "output": 742,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0
+      "total": 9692
     },
-    "costUsd": 0,
-    "runId": "50057110011",
+    "costUsd": 0.0166375,
+    "runId": "50057134636",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-16T00:00:00.000Z"
