@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T13:02:39.577Z",
+  "generatedAt": "2026-12-17T13:34:02.713Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -760,9 +760,9 @@
       "status": "open",
       "slug": "the-kings-ransom-west-end",
       "thumbnail": "/images/shows/the-kings-ransom-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 46.99,
-      "liveScore": 47,
-      "scoreDrift": 0.00999999999999801,
+      "siteScore": 47.9,
+      "liveScore": 48,
+      "scoreDrift": 0.10000000000000142,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -778,9 +778,9 @@
         "reasons": [
           "5/8 total",
           "T1:2/3",
-          "hi-conf:4/6"
+          "hi-conf:5/6"
         ],
-        "highConfidence": 4,
+        "highConfidence": 5,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -925,6 +925,18 @@
           "t": "2026-12-17T13:02:39.577Z",
           "rc": 5,
           "s": 46.99,
+          "t1": 2,
+          "t2": 2,
+          "t3": 1,
+          "p": 0,
+          "m": 3,
+          "n": 2,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-17T13:34:02.713Z",
+          "rc": 5,
+          "s": 47.9,
           "t1": 2,
           "t2": 2,
           "t3": 1,
@@ -1345,17 +1357,17 @@
       "status": "open",
       "slug": "sherlocks-last-tape-off-west-end",
       "thumbnail": "/images/shows/sherlocks-last-tape-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 54.79,
-      "liveScore": 55,
-      "scoreDrift": 0.21000000000000085,
+      "siteScore": 57.3,
+      "liveScore": 57,
+      "scoreDrift": -0.29999999999999716,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 14,
+      "total": 16,
       "t1": 0,
       "t2": 4,
-      "t3": 10,
-      "positive": 3,
+      "t3": 12,
+      "positive": 5,
       "mixed": 6,
       "negative": 5,
       "readiness": {
@@ -1363,7 +1375,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 14,
+        "highConfidence": 16,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1548,6 +1560,18 @@
           "t2": 4,
           "t3": 10,
           "p": 3,
+          "m": 6,
+          "n": 5,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-17T13:34:02.713Z",
+          "rc": 16,
+          "s": 57.3,
+          "t1": 0,
+          "t2": 4,
+          "t3": 12,
+          "p": 5,
           "m": 6,
           "n": 5,
           "bc": "waiting"
