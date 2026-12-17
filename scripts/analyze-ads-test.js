@@ -19,6 +19,9 @@
  * Never change the flag from this output without the owner's go.
  */
 
+require('./lib/refuse-under-bare-node-test.js'); // BRO-7984: exits 0 if the node --test runner picked this file up
+require('./lib/cli-help').exitOnHelp(module);
+
 const { phQuery } = require('./lib/posthog-query');
 const {
   summarizeArms, sampleRatioP, clusteredRate, rateRatio, variantConfigProblems, ARMS, NO_AD_COUNTRIES,
