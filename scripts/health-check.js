@@ -1630,7 +1630,7 @@ function checkQuality() {
       if (!files.every((f) => fs.existsSync(f))) {
         return { name, status: 'pass', message: 'Skipped (shows, show-score-urls or audience-buzz not present)' };
       }
-      const { findUnmappedShows, findScorelessClosedShows } = require('./lib/showscore-gap-detector');
+      const { findUnmappedShows, findScorelessClosedShows, findStalledUnmapped } = require('./lib/showscore-gap-detector');
       let shows, urlFile, buzz;
       try {
         shows = readJSON(files[0])?.shows;
@@ -1642,10 +1642,13 @@ function checkQuality() {
       const hits = findUnmappedShows(shows, urlFile?.shows, buzz, urlFile?._discoveryAttempts);
       const scoreless = findScorelessClosedShows(shows, urlFile?.shows, buzz).length;
       const { isBroadwayCategory } = require('./lib/venue-classification');
-      const bway = hits.filter((h) => isBroadwayCategory(h));
-      const ob = hits.length - bway.length;
+      // BRO-9273: only open / never-tried / stalled-retry Broadway shows warn; closed ones the monthly backfill is working are counted.
+      const allBway = hits.filter((h) => isBroadwayCategory(h));
+      const bway = findStalledUnmapped(allBway);
+      const worked = allBway.length - bway.length;
+      const ob = hits.length - allBway.length;
       if (bway.length === 0) {
-        return { name, status: 'pass', message: `Every Show Score era Broadway show has a Show Score page or score (${ob} off-Broadway still unmapped and ${scoreless} closed shows mapped but scoreless; the weekly run works through them, each retried monthly)` };
+        return { name, status: 'pass', message: `No Show Score era Broadway show is stalled (${worked} closed Broadway show(s) have no page yet but the monthly retry is working them; ${ob} off-Broadway still unmapped and ${scoreless} closed shows mapped but scoreless; the weekly run works through them, each retried monthly)` };
       }
       const ids = bway.slice(0, 5).map((h) => h.id).join(', ');
       return {

@@ -135,6 +135,24 @@ const { isBroadwayCategory } = require('./venue-classification');
 
 // A closed show with no page stays closed: retry its discovery monthly, not weekly.
 const CLOSED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
+// BRO-9273: a closed show the monthly backfill has tried recently is being worked, not stalled.
+// 45 days = one monthly retry plus a missed-week cushion.
+const CLOSED_WORKED_MS = 45 * 24 * 60 * 60 * 1000;
+
+/**
+ * BRO-9273: the unmapped hits that deserve a daily-health warning. A closed show whose
+ * discovery ran within CLOSED_WORKED_MS and found no page (Doctor Zhivago 2015, Side Show
+ * 2014: no Show Score page exists) is the pipeline doing its job; warning on it every day
+ * until the end of time made the row permanent. Open shows, never-tried shows and shows
+ * whose monthly retry has stalled still warn.
+ */
+function findStalledUnmapped(hits, now = Date.now()) {
+  return (hits || []).filter((h) => {
+    if (h.status !== 'closed') return true;
+    const t = Date.parse(h.lastAttempt);
+    return !Number.isFinite(t) || now - t > CLOSED_WORKED_MS;
+  });
+}
 
 /**
  * BRO-9165: which unmapped CLOSED shows the weekly Show Score run should also
@@ -176,4 +194,4 @@ function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetc
   return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
 }
 
-module.exports = { findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+module.exports = { findStalledUnmapped, CLOSED_WORKED_MS, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
