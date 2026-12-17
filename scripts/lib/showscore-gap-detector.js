@@ -137,7 +137,10 @@ const { isBroadwayCategory } = require('./venue-classification');
 const CLOSED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 // BRO-9273: a closed show the monthly backfill has tried recently is being worked, not stalled.
 // 45 days = one monthly retry plus a missed-week cushion.
-const CLOSED_WORKED_MS = 45 * 24 * 60 * 60 * 1000;
+const CLOSED_WORKED_MS = Math.round(CLOSED_RETRY_MS * 1.5);
+// Backstop for a scraper regression that stamps attempts but finds nothing: if the worked pile
+// grows past this many Broadway shows (8 at filing), the row warns again.
+const MAX_WORKED_BROADWAY = 20;
 
 /**
  * BRO-9273: the unmapped hits that deserve a daily-health warning. A closed show whose
@@ -147,11 +150,14 @@ const CLOSED_WORKED_MS = 45 * 24 * 60 * 60 * 1000;
  * whose monthly retry has stalled still warn.
  */
 function findStalledUnmapped(hits, now = Date.now()) {
-  return (hits || []).filter((h) => {
+  const all = hits || [];
+  const stalled = all.filter((h) => {
     if (h.status !== 'closed') return true;
     const t = Date.parse(h.lastAttempt);
-    return !Number.isFinite(t) || now - t > CLOSED_WORKED_MS;
+    // A future stamp (clock skew) is not evidence of work.
+    return !Number.isFinite(t) || t > now + 864e5 || now - t > CLOSED_WORKED_MS;
   });
+  return all.length - stalled.length > MAX_WORKED_BROADWAY ? all : stalled;
 }
 
 /**
@@ -194,4 +200,4 @@ function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetc
   return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
 }
 
-module.exports = { findStalledUnmapped, CLOSED_WORKED_MS, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+module.exports = { findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
