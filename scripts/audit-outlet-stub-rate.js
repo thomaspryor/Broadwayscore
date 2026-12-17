@@ -150,6 +150,7 @@ function collectReviewRecords(reviewTextsDir) {
         contentTier: data.contentTier || null,
         contentTierReason: data.contentTierReason || null,
         textFetchedAt: data.textFetchedAt || null,
+        isNonReview: data.isNonReview === true,
       };
       // Raw wrongProduction/wrongShow flags (card #1266 follow-up) — kept in sync
       // with content-quality.js via the shared field list rather than hand-copied,
@@ -224,6 +225,11 @@ function computeOutletTierRates(records, opts = {}) {
     WRONG_PRODUCTION_OR_SHOW_FIELDS.some((f) => r[f] !== undefined);
 
   const isRecordExcluded = (r) => {
+    // BRO-9495: a page content-verification classified as a non-review (e.g.
+    // newyorkcitytheatre.com /shows/ ticket-listing promo copy) is stub-tier
+    // because the NON-REVIEW text is nulled, not because the extractor broke —
+    // the extractor DID return text. Not extractor-health evidence.
+    if (r.isNonReview === true) return true;
     if (excludePredicate && hasRawWrongProductionFlags(r)) return excludePredicate(r);
     return excludeTierReasons.size > 0 && excludeTierReasons.has(r.contentTierReason);
   };

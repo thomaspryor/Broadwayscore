@@ -703,3 +703,28 @@ test('WRONG_PRODUCTION_OR_SHOW_FIELDS (content-quality.js) matches what collectR
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+// BRO-9495: newyorkcitytheatre.com /shows/ ticket-listing pages are stub-tier
+// because content verification flagged them isNonReview (text nulled), not
+// because the extractor broke. They must not trip the broken-extractor flag.
+test('BRO-9495: isNonReview stubs are excluded from the stub-rate flag', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stub-rate-nonreview-'));
+  try {
+    for (let i = 0; i < 6; i++) {
+      const showDir = path.join(tmpDir, `show-${i}`);
+      fs.mkdirSync(showDir);
+      fs.writeFileSync(
+        path.join(showDir, 'nyct--unknown.json'),
+        JSON.stringify({ outletId: 'nyct', contentTier: 'stub', isNonReview: true, textFetchedAt: daysAgo(1) }),
+      );
+    }
+    const records = collectReviewRecords(tmpDir);
+    assert.equal(records.length, 6);
+    assert.deepEqual(computeOutletStubRates(records, { nowMs: NOW }).flaggedOutletIds, []);
+    // Control: the same stubs WITHOUT the non-review flag still flag the outlet.
+    const control = records.map((r) => ({ ...r, isNonReview: false }));
+    assert.deepEqual(computeOutletStubRates(control, { nowMs: NOW }).flaggedOutletIds, ['nyct']);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
