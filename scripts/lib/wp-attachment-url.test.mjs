@@ -13,3 +13,12 @@ test('post URL, other hosts and non-strings untouched', () => {
   assert.equal(wpAttachmentParentUrl(np), np);
   assert.equal(wpAttachmentParentUrl(null), null);
 });
+test('paged, feed and amp routes of a post are not attachments', () => {
+  for (const x of ['2', 'feed', 'amp', 'comment-page-2', 'embed']) {
+    const u = `https://newyorktheater.me/2017/03/12/post-slug-here/${x}/`;
+    assert.equal(wpAttachmentParentUrl(u), u, x);
+  }
+});
+test('underscore and www hosts handled', () => {
+  assert.equal(wpAttachmentParentUrl('https://www.newyorktheater.me/2017/03/12/post-slug/img_1234'), 'https://www.newyorktheater.me/2017/03/12/post-slug/');
+});

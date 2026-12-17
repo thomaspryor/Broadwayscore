@@ -6,7 +6,9 @@
  * use /YYYY/MM/DD/<section>/<slug>/ and must not be rewritten).
  */
 const ATTACHMENT_HOSTS = new Set(['newyorktheater.me', 'www.newyorktheater.me']);
-const RE = /^(https?:\/\/[^/]+\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+)\/[a-z0-9-]+\/?$/i;
+const RE = /^(https?:\/\/[^/]+\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9_-]+)\/([a-z0-9_.-]+)\/?$/i;
+// WordPress routes that share the /<post>/<x>/ shape but are the post itself or another page of it
+const NOT_ATTACHMENT = /^(\d+|feed|amp|embed|trackback|page|comment-page-\d+|print)$/i;
 
 /** @returns {string} the parent post URL for an attachment URL, else the input unchanged. */
 function wpAttachmentParentUrl(url) {
@@ -16,6 +18,6 @@ function wpAttachmentParentUrl(url) {
   try { host = new URL(bare).hostname.toLowerCase(); } catch { return url; }
   if (!ATTACHMENT_HOSTS.has(host)) return url;
   const m = bare.match(RE);
-  return m ? m[1] + '/' : url;
+  return m && !NOT_ATTACHMENT.test(m[2]) ? m[1] + '/' : url;
 }
 module.exports = { wpAttachmentParentUrl, ATTACHMENT_HOSTS };
