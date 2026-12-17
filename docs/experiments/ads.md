@@ -15,7 +15,7 @@ commission?
   visitors, so the test is anonymous-only)
 - **State today**: **live at 50% `ads` / 50% `no-ads` since 2026-12-14 13:11 UTC**
   (owner's go on the project-thread decision card). The 4 weeks run to
-  2026-01-11; readout then. Before launch it sat at 0% `ads`. `ADSENSE_CLIENT`
+  2027-01-11; readout then. Before launch it sat at 0% `ads`. `ADSENSE_CLIENT`
   and the `showInline` slot id are committed in `src/lib/ads.ts`, so the flag
   is the only switch: nobody sees an ad or loads the Google script until it
   moves off 0%.
@@ -46,7 +46,7 @@ minus a Vercel Pro upgrade if one was needed) is higher in `ads` than in
 
 - **Primary (owner-agreed)**: total revenue per 1,000 real pageviews, per arm.
   AdSense earnings are entered by hand from the dashboard
-  (`--adsense=<dollars>`); Impact uses tracked actions joined by
+  (`--adsense <dollars>`); Impact uses tracked actions joined by
   `subId1`/distinct_id (not paid commission, which lags ~2 months; `subId2` is
   taken by the ticket-button test).
 - **Secondary**: `ticket_click` per 1,000 show-page pageviews per arm, with a
@@ -55,11 +55,37 @@ minus a Vercel Pro upgrade if one was needed) is higher in `ads` than in
 - **Guardrail**: CLS p75 from `check-cwv-health`; AdSense impressions vs
   PostHog `ad_slot_rendered` (a large gap suggests invalid traffic).
 
+## Who counts in which arm (BRO-9485, Dec 17 audit)
+
+Do **not** build the arms from post-launch `$feature_flag_called` events or
+from `$feature/ads` on events. posthog-js reports an exposure once per value
+and answers a returning visitor's first page from flags cached on their last
+visit, and before launch every visitor had cached `no-ads`. An exposure-only
+roster drops returning `no-ads` readers (217 vs 17 in the first 2.5 days) and
+misfiles returning `ads` readers whose first page back still said `no-ads`.
+The readout takes each eligible person (any `ads` exposure, ever, plus a show
+pageview since launch while signed out and outside UK/EEA/CH), and gives them
+the arm PostHog's own hash gives their distinct_id (`scripts/lib/ads-test-roster.js`,
+checked against 1,533 of 1,538 real exposures; the 5 misses are stale-cache
+reports). Side effect worth knowing: a returning `ads` reader's first page back
+after launch showed no ad, which slightly dilutes the ads arm (intent to treat).
+
+Audit on Dec 17 (2.5 days in): ads served only in `ads` (1,158 filled units, 0
+in `no-ads`), arms 870 vs 911 people (split check p=0.33), no UK/EEA, members,
+crawler or headless exposures, `ticket_click` joins by person (it carries no
+flag property), Impact actions join by subId1. Expect ~19k people and ~1,700
+ticket clicks by Jan 11. Clicks bunch by reader, so the readout's interval is
+per person (wider than a naive one): expect to resolve only a ~20-25% change in
+ticket-click rate;
+Impact commission rests on only ~60 conversions, so treat it as noisy and read
+ticket clicks alongside it.
+
 ## Duration
 
-4 weeks at 50/50 from the owner's "go". Readout: `scripts/analyze-ads-test.js`
-(B-T8, one-off; written when the test ends). Decide these rules now, before
-looking at any data.
+4 weeks at 50/50 from the owner's "go". Readout: `node scripts/analyze-ads-test.js
+--end "2027-01-11 13:11:00" --adsense <AdSense dollars for the same window>`
+(UTC; it stops with a warning if the flag's variants or rollout changed). Decide these
+rules now, before looking at any data.
 
 ## End states
 
