@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-12-15T06:28:10.277Z",
+  "generatedAt": "2026-12-17T09:23:59.777Z",
   "rows": [
     {
       "outletId": "nytg",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 351,
+      "reviewCount": 352,
       "status": "green",
       "medianGapDays": 3,
       "thresholdDays": 45,
-      "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "silentDays": 1,
+      "lastReviewDate": "2026-12-15"
     },
     {
       "outletId": "theatermania",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 558,
+      "reviewCount": 560,
       "status": "green",
       "medianGapDays": 3,
       "thresholdDays": 45,
-      "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "silentDays": 1,
+      "lastReviewDate": "2026-12-15"
     },
     {
       "outletId": "newsday",
@@ -53,18 +53,18 @@
       "outletId": "theater-life",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 554,
+      "reviewCount": 556,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 6,
-      "lastReviewDate": "2026-12-04"
+      "silentDays": -5,
+      "lastReviewDate": "2026-12-15"
     },
     {
       "outletId": "variety",
       "market": "broadway",
       "tier": 1,
-      "reviewCount": 622,
+      "reviewCount": 623,
       "status": "green",
       "medianGapDays": 6,
       "thresholdDays": 45,
@@ -75,12 +75,23 @@
       "outletId": "london-box-office",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 579,
+      "reviewCount": 580,
       "status": "green",
       "medianGapDays": 3,
       "thresholdDays": 45,
-      "silentDays": 0,
-      "lastReviewDate": "2026-12-12"
+      "silentDays": 1,
+      "lastReviewDate": "2026-12-15"
+    },
+    {
+      "outletId": "london-theatre",
+      "market": "west-end",
+      "tier": 2,
+      "reviewCount": 587,
+      "status": "green",
+      "medianGapDays": 3,
+      "thresholdDays": 45,
+      "silentDays": 5,
+      "lastReviewDate": "2026-12-11"
     },
     {
       "outletId": "artsdesk",
@@ -90,85 +101,96 @@
       "status": "green",
       "medianGapDays": 4,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 4,
       "lastReviewDate": "2026-12-12"
     },
     {
       "outletId": "guardian",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 861,
+      "reviewCount": 869,
       "status": "green",
       "medianGapDays": 4,
       "thresholdDays": 45,
-      "silentDays": 0,
-      "lastReviewDate": "2026-12-12"
+      "silentDays": 1,
+      "lastReviewDate": "2026-12-15"
     },
     {
       "outletId": "independent",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 442,
+      "reviewCount": 472,
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 5,
       "lastReviewDate": "2026-12-11"
     },
     {
       "outletId": "thestage",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 761,
+      "reviewCount": 772,
       "status": "green",
       "medianGapDays": 3,
       "thresholdDays": 45,
-      "silentDays": 1,
-      "lastReviewDate": "2026-12-11"
+      "silentDays": 0,
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "telegraph",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 715,
+      "reviewCount": 761,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 5,
       "lastReviewDate": "2026-12-11"
+    },
+    {
+      "outletId": "times-uk",
+      "market": "west-end",
+      "tier": 1,
+      "reviewCount": 770,
+      "status": "green",
+      "medianGapDays": 3,
+      "thresholdDays": 45,
+      "silentDays": 0,
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "timeout-london",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 686,
+      "reviewCount": 747,
       "status": "green",
       "medianGapDays": 4,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 5,
       "lastReviewDate": "2026-12-11"
     },
     {
       "outletId": "whatsonstage",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 799,
+      "reviewCount": 800,
       "status": "green",
       "medianGapDays": 4,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 5,
       "lastReviewDate": "2026-12-11"
     },
     {
       "outletId": "british-theatre",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 355,
+      "reviewCount": 356,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
       "silentDays": 0,
-      "lastReviewDate": "2026-12-12"
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "britishtheatrecom",
@@ -178,33 +200,33 @@
       "status": "red",
       "medianGapDays": 26,
       "thresholdDays": 52,
-      "silentDays": 191,
+      "silentDays": 195,
       "lastReviewDate": "2026-06-04",
       "coverageRate": 0.047,
       "windowOpenings": 167,
-      "missedOpenings": 181,
+      "missedOpenings": 183,
       "missesNeeded": 95
     },
     {
       "outletId": "broadwayworld",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 479,
+      "reviewCount": 482,
       "status": "green",
       "medianGapDays": 2,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 5,
       "lastReviewDate": "2026-12-11"
     },
     {
       "outletId": "standard",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 740,
+      "reviewCount": 773,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 4,
       "lastReviewDate": "2026-12-12"
     },
     {
@@ -215,36 +237,25 @@
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
-      "silentDays": 6,
+      "silentDays": 10,
       "lastReviewDate": "2026-12-06"
     },
     {
       "outletId": "thereviewshub",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 445,
+      "reviewCount": 448,
       "status": "green",
       "medianGapDays": 2,
       "thresholdDays": 45,
       "silentDays": -1,
-      "lastReviewDate": "2026-12-13"
-    },
-    {
-      "outletId": "times-uk",
-      "market": "west-end",
-      "tier": 1,
-      "reviewCount": 717,
-      "status": "green",
-      "medianGapDays": 3,
-      "thresholdDays": 45,
-      "silentDays": 2,
-      "lastReviewDate": "2026-12-10"
+      "lastReviewDate": "2026-12-17"
     },
     {
       "outletId": "amny",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 366,
+      "reviewCount": 367,
       "status": "red",
       "medianGapDays": 6,
       "thresholdDays": 45,
@@ -259,9 +270,9 @@
       "outletId": "ap",
       "market": "broadway",
       "tier": 1,
-      "reviewCount": 181,
+      "reviewCount": 182,
       "status": "red",
-      "medianGapDays": 9.5,
+      "medianGapDays": 8,
       "thresholdDays": 45,
       "silentDays": 396,
       "lastReviewDate": "2025-11-09",
@@ -377,7 +388,7 @@
       "outletId": "talkinbroadway",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 416,
+      "reviewCount": 417,
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
@@ -447,7 +458,7 @@
       "outletId": "washpost",
       "market": "broadway",
       "tier": 1,
-      "reviewCount": 409,
+      "reviewCount": 410,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
@@ -469,7 +480,7 @@
       "outletId": "theatermania",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 457,
+      "reviewCount": 458,
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
@@ -528,7 +539,7 @@
       "outletId": "nbcny",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 277,
+      "reviewCount": 278,
       "status": "red",
       "medianGapDays": 4,
       "thresholdDays": 45,
@@ -588,122 +599,111 @@
       "outletId": "londontheatre1",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 356,
+      "reviewCount": 357,
       "status": "green",
       "medianGapDays": 4,
       "thresholdDays": 45,
-      "silentDays": 1,
-      "lastReviewDate": "2026-12-11"
+      "silentDays": 0,
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "daily-mail",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 436,
+      "reviewCount": 494,
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
-      "silentDays": 8,
+      "silentDays": 12,
       "lastReviewDate": "2026-12-04"
     },
     {
       "outletId": "financialtimes",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 498,
+      "reviewCount": 549,
       "status": "green",
-      "medianGapDays": 7,
+      "medianGapDays": 6,
       "thresholdDays": 45,
-      "silentDays": 1,
-      "lastReviewDate": "2026-12-11"
-    },
-    {
-      "outletId": "london-theatre",
-      "market": "west-end",
-      "tier": 2,
-      "reviewCount": 586,
-      "status": "green",
-      "medianGapDays": 3,
-      "thresholdDays": 45,
-      "silentDays": 1,
-      "lastReviewDate": "2026-12-11"
+      "silentDays": 2,
+      "lastReviewDate": "2026-12-14"
     },
     {
       "outletId": "lighting-and-sound-america",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 334,
+      "reviewCount": 338,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
       "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "nysr",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 517,
+      "reviewCount": 518,
       "status": "green",
       "medianGapDays": 1,
       "thresholdDays": 45,
       "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "talkinbroadway",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 329,
+      "reviewCount": 330,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
       "outletId": "new-york-sun",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 107,
+      "reviewCount": 109,
       "status": "green",
       "medianGapDays": 8,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
       "outletId": "nytimes",
       "market": "off-broadway",
       "tier": 1,
-      "reviewCount": 453,
+      "reviewCount": 455,
       "status": "green",
       "medianGapDays": 4,
       "thresholdDays": 45,
       "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "wsj",
       "market": "off-broadway",
       "tier": 1,
-      "reviewCount": 127,
+      "reviewCount": 128,
       "status": "green",
-      "medianGapDays": 10.5,
+      "medianGapDays": 10,
       "thresholdDays": 45,
-      "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "silentDays": 1,
+      "lastReviewDate": "2026-12-15"
     },
     {
       "outletId": "theater-scene",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 498,
+      "reviewCount": 501,
       "status": "green",
       "medianGapDays": 3,
       "thresholdDays": 45,
       "silentDays": 0,
-      "lastReviewDate": "2026-12-14"
+      "lastReviewDate": "2026-12-16"
     },
     {
       "outletId": "bloomberg",
@@ -735,44 +735,44 @@
       "outletId": "i-paper",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 212,
+      "reviewCount": 213,
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
-      "silentDays": 11,
-      "lastReviewDate": "2026-12-01"
+      "silentDays": 2,
+      "lastReviewDate": "2026-12-14"
     },
     {
       "outletId": "observer",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 427,
+      "reviewCount": 477,
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 5,
       "lastReviewDate": "2026-12-11"
     },
     {
       "outletId": "sunday-times",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 250,
+      "reviewCount": 312,
       "status": "green",
-      "medianGapDays": 14,
+      "medianGapDays": 13,
       "thresholdDays": 45,
-      "silentDays": 18,
+      "silentDays": 22,
       "lastReviewDate": "2026-11-24"
     },
     {
       "outletId": "nyt-theater",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 254,
+      "reviewCount": 255,
       "status": "green",
       "medianGapDays": 6,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 3,
       "lastReviewDate": "2026-12-13"
     },
     {
@@ -783,11 +783,11 @@
       "status": "red",
       "medianGapDays": 90.5,
       "thresholdDays": 181,
-      "silentDays": 389,
+      "silentDays": 391,
       "lastReviewDate": "2025-11-20",
       "coverageRate": 0.024,
       "windowOpenings": 83,
-      "missedOpenings": 152,
+      "missedOpenings": 153,
       "missesNeeded": 194
     },
     {
@@ -798,7 +798,7 @@
       "status": "green",
       "medianGapDays": 146,
       "thresholdDays": 292,
-      "silentDays": 258,
+      "silentDays": 260,
       "lastReviewDate": "2026-03-31"
     },
     {
@@ -809,7 +809,7 @@
       "status": "green",
       "medianGapDays": 7,
       "thresholdDays": 45,
-      "silentDays": 7,
+      "silentDays": 9,
       "lastReviewDate": "2026-12-07"
     },
     {
@@ -846,11 +846,11 @@
       "outletId": "exeunt-magazine",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 246,
+      "reviewCount": 248,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
@@ -898,29 +898,29 @@
       "status": "green",
       "medianGapDays": 9,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
       "outletId": "vulture",
       "market": "off-broadway",
       "tier": 1,
-      "reviewCount": 259,
+      "reviewCount": 258,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
       "outletId": "broadwayworld",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 96,
+      "reviewCount": 97,
       "status": "green",
-      "medianGapDays": 12,
+      "medianGapDays": 12.5,
       "thresholdDays": 45,
-      "silentDays": 7,
+      "silentDays": 9,
       "lastReviewDate": "2026-12-07"
     },
     {
@@ -931,11 +931,11 @@
       "status": "red",
       "medianGapDays": 10,
       "thresholdDays": 45,
-      "silentDays": 2555,
+      "silentDays": 2557,
       "lastReviewDate": "2019-12-16",
       "coverageRate": 0.481,
       "windowOpenings": 25,
-      "missedOpenings": 394,
+      "missedOpenings": 395,
       "missesNeeded": 8
     },
     {
@@ -953,7 +953,7 @@
       "outletId": "huffpost",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 306,
+      "reviewCount": 307,
       "status": "red",
       "medianGapDays": 3,
       "thresholdDays": 45,
@@ -972,11 +972,11 @@
       "status": "red",
       "medianGapDays": 33.5,
       "thresholdDays": 67,
-      "silentDays": 360,
+      "silentDays": 362,
       "lastReviewDate": "2025-12-19",
       "coverageRate": 0.186,
       "windowOpenings": 84,
-      "missedOpenings": 148,
+      "missedOpenings": 149,
       "missesNeeded": 23
     },
     {
@@ -987,18 +987,18 @@
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 24,
+      "silentDays": 26,
       "lastReviewDate": "2026-11-20"
     },
     {
       "outletId": "theatrely",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 95,
+      "reviewCount": 96,
       "status": "green",
-      "medianGapDays": 12.5,
+      "medianGapDays": 12,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
@@ -1009,11 +1009,11 @@
       "status": "red",
       "medianGapDays": 31,
       "thresholdDays": 62,
-      "silentDays": 255,
+      "silentDays": 259,
       "lastReviewDate": "2026-04-01",
       "coverageRate": 0.034,
       "windowOpenings": 145,
-      "missedOpenings": 230,
+      "missedOpenings": 232,
       "missesNeeded": 134
     },
     {
@@ -1035,18 +1035,18 @@
       "status": "green",
       "medianGapDays": 156,
       "thresholdDays": 312,
-      "silentDays": 40,
+      "silentDays": 44,
       "lastReviewDate": "2026-11-02"
     },
     {
       "outletId": "the-spectator-uk",
       "market": "west-end",
       "tier": 2,
-      "reviewCount": 252,
+      "reviewCount": 291,
       "status": "green",
-      "medianGapDays": 7,
+      "medianGapDays": 7.5,
       "thresholdDays": 45,
-      "silentDays": 9,
+      "silentDays": 13,
       "lastReviewDate": "2026-12-03"
     },
     {
@@ -1165,10 +1165,10 @@
       "outletId": "independent",
       "market": "broadway",
       "tier": 1,
-      "reviewCount": 13,
+      "reviewCount": 14,
       "status": "green",
-      "medianGapDays": 89.5,
-      "thresholdDays": 179,
+      "medianGapDays": 89,
+      "thresholdDays": 178,
       "silentDays": 17,
       "lastReviewDate": "2026-11-23"
     },
@@ -1180,7 +1180,7 @@
       "status": "green",
       "medianGapDays": 40.5,
       "thresholdDays": 81,
-      "silentDays": 60,
+      "silentDays": 62,
       "lastReviewDate": "2026-10-15"
     },
     {
@@ -1202,22 +1202,22 @@
       "outletId": "nytimes",
       "market": "west-end",
       "tier": 1,
-      "reviewCount": 116,
+      "reviewCount": 121,
       "status": "green",
-      "medianGapDays": 27,
-      "thresholdDays": 54,
-      "silentDays": 10,
+      "medianGapDays": 26,
+      "thresholdDays": 52,
+      "silentDays": 14,
       "lastReviewDate": "2026-12-02"
     },
     {
       "outletId": "amny",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 61,
+      "reviewCount": 62,
       "status": "green",
       "medianGapDays": 28,
       "thresholdDays": 56,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
@@ -1228,11 +1228,11 @@
       "status": "red",
       "medianGapDays": 22,
       "thresholdDays": 45,
-      "silentDays": 1504,
+      "silentDays": 1506,
       "lastReviewDate": "2022-11-01",
       "coverageRate": 0.121,
       "windowOpenings": 31,
-      "missedOpenings": 363,
+      "missedOpenings": 364,
       "missesNeeded": 36
     },
     {
@@ -1243,7 +1243,7 @@
       "status": "green",
       "medianGapDays": 17,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
@@ -1254,11 +1254,11 @@
       "status": "red",
       "medianGapDays": 21,
       "thresholdDays": 45,
-      "silentDays": 3425,
+      "silentDays": 3427,
       "lastReviewDate": "2017-07-29",
       "coverageRate": 0.212,
       "windowOpenings": 50,
-      "missedOpenings": 442,
+      "missedOpenings": 443,
       "missesNeeded": 20
     },
     {
@@ -1269,11 +1269,11 @@
       "status": "red",
       "medianGapDays": 28,
       "thresholdDays": 56,
-      "silentDays": 139,
+      "silentDays": 141,
       "lastReviewDate": "2026-07-28",
       "coverageRate": 0.023,
       "windowOpenings": 127,
-      "missedOpenings": 61,
+      "missedOpenings": 62,
       "missesNeeded": 196
     },
     {
@@ -1314,11 +1314,11 @@
       "status": "red",
       "medianGapDays": 82,
       "thresholdDays": 164,
-      "silentDays": 643,
+      "silentDays": 645,
       "lastReviewDate": "2025-03-11",
       "coverageRate": 0.043,
       "windowOpenings": 67,
-      "missedOpenings": 213,
+      "missedOpenings": 214,
       "missesNeeded": 104
     },
     {
@@ -1329,7 +1329,7 @@
       "status": "green",
       "medianGapDays": 274,
       "thresholdDays": 548,
-      "silentDays": 364,
+      "silentDays": 366,
       "lastReviewDate": "2025-12-15"
     },
     {
@@ -1340,7 +1340,7 @@
       "status": "green",
       "medianGapDays": 34,
       "thresholdDays": 68,
-      "silentDays": 39,
+      "silentDays": 41,
       "lastReviewDate": "2026-11-05"
     },
     {
@@ -1351,11 +1351,11 @@
       "status": "red",
       "medianGapDays": 16,
       "thresholdDays": 45,
-      "silentDays": 297,
+      "silentDays": 299,
       "lastReviewDate": "2026-02-20",
       "coverageRate": 0.031,
       "windowOpenings": 94,
-      "missedOpenings": 129,
+      "missedOpenings": 130,
       "missesNeeded": 146
     },
     {
@@ -1366,7 +1366,7 @@
       "status": "green",
       "medianGapDays": 70,
       "thresholdDays": 140,
-      "silentDays": 27,
+      "silentDays": 29,
       "lastReviewDate": "2026-11-17"
     },
     {
@@ -1407,11 +1407,11 @@
       "status": "red",
       "medianGapDays": 10,
       "thresholdDays": 45,
-      "silentDays": 2615,
+      "silentDays": 2617,
       "lastReviewDate": "2019-10-17",
       "coverageRate": 0.111,
       "windowOpenings": 16,
-      "missedOpenings": 404,
+      "missedOpenings": 405,
       "missesNeeded": 40
     },
     {
@@ -1422,11 +1422,11 @@
       "status": "red",
       "medianGapDays": 21,
       "thresholdDays": 45,
-      "silentDays": 3055,
+      "silentDays": 3057,
       "lastReviewDate": "2018-08-03",
       "coverageRate": 0.522,
       "windowOpenings": 21,
-      "missedOpenings": 421,
+      "missedOpenings": 422,
       "missesNeeded": 7
     },
     {
@@ -1437,7 +1437,7 @@
       "status": "green",
       "medianGapDays": 59,
       "thresholdDays": 118,
-      "silentDays": 40,
+      "silentDays": 42,
       "lastReviewDate": "2026-11-04"
     },
     {
@@ -1448,11 +1448,11 @@
       "status": "red",
       "medianGapDays": 15,
       "thresholdDays": 45,
-      "silentDays": 360,
+      "silentDays": 362,
       "lastReviewDate": "2025-12-19",
       "coverageRate": 0.256,
       "windowOpenings": 84,
-      "missedOpenings": 146,
+      "missedOpenings": 147,
       "missesNeeded": 16
     },
     {
@@ -1463,7 +1463,7 @@
       "status": "green",
       "medianGapDays": 56.5,
       "thresholdDays": 113,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
@@ -1474,7 +1474,7 @@
       "status": "green",
       "medianGapDays": 461,
       "thresholdDays": 922,
-      "silentDays": 90,
+      "silentDays": 92,
       "lastReviewDate": "2026-09-15"
     },
     {
@@ -1485,11 +1485,11 @@
       "status": "red",
       "medianGapDays": 9,
       "thresholdDays": 45,
-      "silentDays": 3269,
+      "silentDays": 3271,
       "lastReviewDate": "2018-01-01",
       "coverageRate": 0.457,
       "windowOpenings": 44,
-      "missedOpenings": 429,
+      "missedOpenings": 430,
       "missesNeeded": 8
     },
     {
@@ -1500,11 +1500,11 @@
       "status": "red",
       "medianGapDays": 41,
       "thresholdDays": 82,
-      "silentDays": 984,
+      "silentDays": 986,
       "lastReviewDate": "2024-04-04",
       "coverageRate": 0.029,
       "windowOpenings": 68,
-      "missedOpenings": 275,
+      "missedOpenings": 276,
       "missesNeeded": 159
     },
     {
@@ -1552,10 +1552,10 @@
       "outletId": "the-globe-and-mail",
       "market": "broadway",
       "tier": 2,
-      "reviewCount": 7,
+      "reviewCount": 8,
       "status": "green",
-      "medianGapDays": 898.5,
-      "thresholdDays": 1797,
+      "medianGapDays": 864,
+      "thresholdDays": 1728,
       "silentDays": 1712,
       "lastReviewDate": "2022-04-03"
     },
@@ -1567,11 +1567,11 @@
       "status": "red",
       "medianGapDays": 15,
       "thresholdDays": 45,
-      "silentDays": 142,
+      "silentDays": 144,
       "lastReviewDate": "2026-07-25",
       "coverageRate": 0.016,
       "windowOpenings": 125,
-      "missedOpenings": 63,
+      "missedOpenings": 64,
       "missesNeeded": 291
     },
     {
@@ -1593,11 +1593,11 @@
       "status": "red",
       "medianGapDays": 19,
       "thresholdDays": 45,
-      "silentDays": 3234,
+      "silentDays": 3236,
       "lastReviewDate": "2018-02-05",
       "coverageRate": 0.083,
       "windowOpenings": 46,
-      "missedOpenings": 426,
+      "missedOpenings": 427,
       "missesNeeded": 53
     },
     {
@@ -1608,11 +1608,11 @@
       "status": "red",
       "medianGapDays": 104,
       "thresholdDays": 208,
-      "silentDays": 2825,
+      "silentDays": 2827,
       "lastReviewDate": "2019-03-21",
       "coverageRate": 0.222,
       "windowOpenings": 7,
-      "missedOpenings": 417,
+      "missedOpenings": 418,
       "missesNeeded": 19
     },
     {
@@ -1623,18 +1623,18 @@
       "status": "green",
       "medianGapDays": 252,
       "thresholdDays": 504,
-      "silentDays": 139,
+      "silentDays": 141,
       "lastReviewDate": "2026-07-28"
     },
     {
       "outletId": "newsday",
       "market": "off-broadway",
       "tier": 1,
-      "reviewCount": 88,
+      "reviewCount": 89,
       "status": "green",
-      "medianGapDays": 16,
+      "medianGapDays": 15.5,
       "thresholdDays": 45,
-      "silentDays": 0,
+      "silentDays": 2,
       "lastReviewDate": "2026-12-14"
     },
     {
@@ -1645,18 +1645,18 @@
       "status": "green",
       "medianGapDays": 163.5,
       "thresholdDays": 327,
-      "silentDays": 55,
+      "silentDays": 57,
       "lastReviewDate": "2026-10-20"
     },
     {
       "outletId": "dctheatrescene",
       "market": "off-broadway",
       "tier": 2,
-      "reviewCount": 270,
+      "reviewCount": 271,
       "status": "green",
       "medianGapDays": 5,
       "thresholdDays": 45,
-      "silentDays": 1,
+      "silentDays": 3,
       "lastReviewDate": "2026-12-13"
     },
     {
@@ -1667,11 +1667,11 @@
       "status": "red",
       "medianGapDays": 63,
       "thresholdDays": 126,
-      "silentDays": 3229,
+      "silentDays": 3231,
       "lastReviewDate": "2018-02-10",
       "coverageRate": 0.104,
       "windowOpenings": 46,
-      "missedOpenings": 425,
+      "missedOpenings": 426,
       "missesNeeded": 42
     },
     {
@@ -1682,7 +1682,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2012-11-15",
-      "silentDays": 5142
+      "silentDays": 5144
     },
     {
       "outletId": "nyt-theater",
@@ -1692,7 +1692,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2017-12-22",
-      "silentDays": 3277
+      "silentDays": 3281
     },
     {
       "outletId": "slate",
@@ -1713,7 +1713,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2024-09-13",
-      "silentDays": 820
+      "silentDays": 824
     },
     {
       "outletId": "slate",
@@ -1723,11 +1723,11 @@
       "status": "red",
       "medianGapDays": 118,
       "thresholdDays": 236,
-      "silentDays": 4024,
+      "silentDays": 4026,
       "lastReviewDate": "2015-12-08",
       "coverageRate": 0.158,
       "windowOpenings": 17,
-      "missedOpenings": 509,
+      "missedOpenings": 510,
       "missesNeeded": 27
     },
     {
@@ -1738,7 +1738,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2025-06-13",
-      "silentDays": 547
+      "silentDays": 551
     },
     {
       "outletId": "ap",
@@ -1748,11 +1748,11 @@
       "status": "red",
       "medianGapDays": 273,
       "thresholdDays": 546,
-      "silentDays": 3681,
+      "silentDays": 3683,
       "lastReviewDate": "2016-11-15",
       "coverageRate": 0.097,
       "windowOpenings": 29,
-      "missedOpenings": 482,
+      "missedOpenings": 483,
       "missesNeeded": 46
     },
     {
@@ -1763,7 +1763,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2015-12-07",
-      "silentDays": 4025
+      "silentDays": 4027
     },
     {
       "outletId": "telegraph",
@@ -1773,11 +1773,11 @@
       "status": "red",
       "medianGapDays": 241,
       "thresholdDays": 482,
-      "silentDays": 3707,
+      "silentDays": 3709,
       "lastReviewDate": "2016-10-20",
       "coverageRate": 0.107,
       "windowOpenings": 26,
-      "missedOpenings": 488,
+      "missedOpenings": 489,
       "missesNeeded": 41
     },
     {
@@ -1788,7 +1788,7 @@
       "status": "green",
       "medianGapDays": 2327.5,
       "thresholdDays": 4655,
-      "silentDays": 358,
+      "silentDays": 362,
       "lastReviewDate": "2025-12-19"
     },
     {
@@ -1799,7 +1799,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2025-11-05",
-      "silentDays": 402
+      "silentDays": 406
     },
     {
       "outletId": "4columns",
@@ -1809,7 +1809,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2017-11-03",
-      "silentDays": 3328
+      "silentDays": 3330
     },
     {
       "outletId": "daily-mail",
@@ -1834,7 +1834,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2011-10-21",
-      "silentDays": 5533
+      "silentDays": 5535
     },
     {
       "outletId": "nypost",
@@ -1844,7 +1844,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2024-12-14",
-      "silentDays": 728
+      "silentDays": 732
     },
     {
       "outletId": "britishtheatrecom",
@@ -1864,7 +1864,7 @@
       "status": "unknown",
       "reason": "insufficient-history",
       "lastReviewDate": "2026-03-22",
-      "silentDays": 267
+      "silentDays": 269
     },
     {
       "outletId": "philadelphia-inquirer",
@@ -1874,11 +1874,11 @@
       "status": "red",
       "medianGapDays": 718,
       "thresholdDays": 1436,
-      "silentDays": 2822,
+      "silentDays": 2824,
       "lastReviewDate": "2019-03-24",
       "coverageRate": 0.222,
       "windowOpenings": 7,
-      "missedOpenings": 417,
+      "missedOpenings": 418,
       "missesNeeded": 19
     }
   ]
