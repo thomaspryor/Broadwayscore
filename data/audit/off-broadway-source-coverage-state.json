@@ -3,12 +3,12 @@
     "blind": false,
     "count": 1,
     "reason": "ok",
-    "at": "2026-12-17T14:53:36.564Z"
+    "at": "2026-12-17T19:01:43.763Z"
   },
   "venueReaders": {
-    "at": "2026-12-17T14:53:36.564Z",
+    "at": "2026-12-17T19:01:43.763Z",
     "readers": 54,
-    "active": 200,
+    "active": 201,
     "activeCovered": 108,
     "activeDated": 81,
     "uncovered": {
@@ -127,19 +127,19 @@
     ]
   },
   "venueReadersLondon": {
-    "at": "2026-12-17T14:53:36.564Z",
-    "readers": 23,
+    "at": "2026-12-17T19:01:43.763Z",
+    "readers": 25,
     "active": 102,
-    "activeCovered": 33,
-    "activeDated": 27,
+    "activeCovered": 35,
+    "activeDated": 29,
     "uncovered": {
       "royal opera house": {
         "firstSeen": "2026-11-02T12:40:14.355Z",
         "venue": "Royal Opera House"
       },
-      "yard": {
-        "firstSeen": "2026-09-30T17:53:29.256Z",
-        "venue": "The Yard Theatre"
+      "polka": {
+        "firstSeen": "2026-12-16T03:27:02.409Z",
+        "venue": "Polka Theatre"
       },
       "bloomsbury": {
         "firstSeen": "2026-12-07T21:14:08.488Z",
@@ -148,10 +148,6 @@
       "greenwich": {
         "firstSeen": "2026-10-27T13:47:25.490Z",
         "venue": "Greenwich Theatre"
-      },
-      "polka": {
-        "firstSeen": "2026-12-16T03:27:02.409Z",
-        "venue": "Polka Theatre"
       },
       "royal court theatre upstairs": {
         "firstSeen": "2026-11-12T16:31:58.693Z",
@@ -218,14 +214,14 @@
         "reason": "Regent's Park Open Air Theatre site renders its listing in JavaScript"
       },
       {
-        "venue": "Jermyn Street Theatre",
-        "recentShows": 4,
-        "reason": "no ticketing feed or dated listing on the homepage (probed 2026-09-30)"
-      },
-      {
         "venue": "Theatre on Kew",
         "recentShows": 3,
         "reason": "seasonal pop-up in Kew Gardens"
+      },
+      {
+        "venue": "Alexandra Palace",
+        "recentShows": 2,
+        "reason": "concert and events venue"
       },
       {
         "venue": "Hackney Empire",
@@ -273,5 +269,12 @@
   "theatermania-ob:heart of a dog": {
     "firstSeen": "2026-11-03T22:59:30.914Z",
     "title": "Heart of a Dog"
+  },
+  "londonNearOpening": {
+    "at": "2026-12-17T19:01:43.763Z",
+    "rows": 510,
+    "gaps": 0,
+    "partial": [],
+    "seen": {}
   }
 }
