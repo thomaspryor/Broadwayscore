@@ -5397,7 +5397,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     const cleanedWordCount = data.textWordCount || 0;
     // Plain check on purpose; see backfill-review-flags.js 1A (BRO-5395 rollback).
     const showCheck = validateShowMentioned(cleanedText, showTitle, showId);
-    const guard = evaluateShowMentionGuard(data, cleanedText, cleanedWordCount, showCheck);
+    const guard = evaluateShowMentionGuard(data, cleanedText, cleanedWordCount, showCheck, showMeta);
 
     if (guard.action === 'flag-needs-review') {
       // Already-scored review whose lede doesn't mention the title.

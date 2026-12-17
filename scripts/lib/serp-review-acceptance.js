@@ -64,6 +64,10 @@ function hasReviewPathToken(url) {
   try { return REVIEW_PATH_TOKEN_RE.test(new URL(url).pathname); } catch { return false; }
 }
 
+function pathOf(url) {
+  try { return new URL(url).pathname; } catch { return ''; }
+}
+
 function hostOf(url) {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
 }
@@ -93,6 +97,10 @@ function isReviewSlugDowngrade(url, previousUrl, title) {
   if (outletDomain(previousUrl) !== outletDomain(url)) return false;
   if (!hasReviewPathToken(previousUrl) || hasReviewPathToken(url)) return false;
   if (!classifyReviewUrl(previousUrl).ok) return false;
+  // BRO-9534: Vulture's /YYYY/MM/theater-<headline>.html is its theatre-review vertical, whose slugs never
+  // carry "review" (Once on This Island: theater-the-performances-that-carry-once-on-this-island). 34 of 846
+  // unverifiable web-search rows were real reviews reverted by this check.
+  if (outletDomain(url) === 'vulture.com' && /^\/\d{4}\/\d{2}\/theat(?:er|re)-[a-z0-9-]+\.html$/i.test(pathOf(url))) return false;
   return !REVIEW_TITLE_RE.test(String(title || ''));
 }
 

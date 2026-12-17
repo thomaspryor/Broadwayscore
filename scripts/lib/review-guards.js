@@ -334,12 +334,20 @@ function hasDifferentStateProductionSignal(cvIssues, cvReasoning, show) {
 
 const REGIONAL_VENUE_WORD_RE = /\b(?:Theat(?:re|er)s?|Playhouse|Rep(?:ertory)?|Stage|Center|Centre|Hall|Opera House|Arts|Players|Company|Productions|Amphitheat(?:re|er)|Auditorium)\b/i;
 
+// BRO-9534: "Critical excerpt '...' does not appear in scraped text" / "Critic name not found" are nits about
+// a stored quote or byline, not evidence the page is a different show (Variety Mrs Warren's 2010 Stasio:
+// Haiku said "clearly a review of Mrs. Warren's Profession" yet the excerpt nit read as a strong signal and
+// the review went contentTier invalid). A sentence whose SUBJECT is an excerpt/quote/byline/critic is skipped.
+const CV_NIT_SUBJECT_RE = /^[\s"'\u2018\u2019\u201C\u201D(\[]*(?:the\s+|a\s+)?(?:(?:critical|known|expected|provided|stored|supplied|review|pull)\s+)*(?:excerpt|quote|pull-?quote|byline|critic|reviewer|author|publish(?:ed)? date|date)\b/i;
+function cvSentences(text) {
+  return String(text).replace(/(\.['\u2019\u201D"]?)\s+(?=[A-Z\u201C"])/g, '$1\n').split('\n');
+}
 function hasStrongDifferentShowSignal(cvIssues, cvReasoning) {
   const texts = [];
   if (Array.isArray(cvIssues)) texts.push(...cvIssues.map(String));
   if (cvReasoning) texts.push(String(cvReasoning));
   if (texts.length === 0) return false;
-  return texts.some(t => STRONG_DIFFERENT_SHOW_MARKERS.some(re => re.test(t)));
+  return texts.flatMap(cvSentences).some(t => !CV_NIT_SUBJECT_RE.test(t) && STRONG_DIFFERENT_SHOW_MARKERS.some(re => re.test(t)));
 }
 
 /**
@@ -4120,7 +4128,7 @@ function isRevivalByCanonicalTitle(showId, shows) {
  *   - 'null-text': move fullText → wrongFullText and null fullText (legacy behavior,
  *     only applies to unscored reviews with substantive text)
  */
-function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showCheck) {
+function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showCheck, show) {
   // BRO-5395: a person checked this review against the production (url,
   // venue, dates) and recorded why in showNotMentionedManualClear. The body
   // describing the show without printing its title is then not evidence of a
@@ -4154,6 +4162,11 @@ function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showChe
     return { action: 'skip', repairStaleFlags: false };
   }
 
+  // BRO-9534: a body that names most of THIS show's listed cast is about this show even when only a pun
+  // headline carries the title (Theatrecat High Society, Chicago Reader Wolves/Once Upon a Mattress).
+  if (show && require('./own-show-text-evidence').ownShowTextEvidence(cleanedText, show).strong) {
+    return { action: 'skip', reason: 'body names the show cast', repairStaleFlags: false };
+  }
   // alreadyScored guard: never destroy a review that has a trusted aggregator score.
   // Also clear any stale damage from prior runs (before this guard existed).
   const alreadyScored = !!(review.assignedScore && review.assignedScore >= 1 && review.assignedScore <= 100);
@@ -6031,6 +6044,9 @@ function explainExclusion(data, show, filePath, opts) {
     return own !== null ? own : rebuildOnlyPassExclusion(filePath, rebuildExclusions);
   }
   if (!data) return 'no-data';
+  // BRO-9534: a per-show sidecar (_blocklist.json, _ingest-rejections.json) is not a review; without this the
+  // census read 42 _blocklist.json files as noTextOrScoreSignal reviews.
+  if (typeof filePath === 'string' && require('./review-text-sidecars').isReviewTextSidecar(require('path').basename(filePath))) return 'sidecar-not-review';
   // BRO-4890: show-level and unverifiable-row exclusions run first; the rebuild loop and
   // scoring-delta.js decideInclusion mirror them in the same order.
   const early = decideEarlyFileExclusion(data, show, { opts });

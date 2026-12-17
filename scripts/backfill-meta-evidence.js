@@ -49,6 +49,7 @@ const budget = createRunBudget(parseTimeBudgetMin(args));
 const { explainExclusion, isReviewWithinOwnProductionWindow } = require('./lib/review-guards');
 const { isMetaEvidenceCandidate, extractPageMeta, evaluatePageMeta, applyMetaEvidence, RULES_VERSION, stampIsCurrent, missingHtmlStamp } = require('./lib/page-meta-evidence');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { isReviewTextFile } = require('./lib/review-text-sidecars');
 
 const showsJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
 const showsById = Object.fromEntries((showsJson.shows || showsJson).map((s) => [s.id, s]));
@@ -68,7 +69,7 @@ function findCandidates() {
     let files;
     try { files = fs.readdirSync(full); } catch { continue; }
     for (const f of files) {
-      if (!f.endsWith('.json')) continue;
+      if (!isReviewTextFile(f)) continue; // BRO-9534: _blocklist.json etc. are sidecars, not reviews
       const fp = path.join(full, f);
       let d;
       try { d = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch { continue; }

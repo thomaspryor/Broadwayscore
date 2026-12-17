@@ -218,7 +218,10 @@ function storedUrlWorthRetry({ url, show, nowMs = Date.now() }) {
   const starts = [show.previewsStartDate, show.openingDate].map(ms).filter(Boolean);
   if (starts.length && Math.min(...starts) > nowMs) return { ok: false, reason: 'show_not_started' };
   const rg = require('./review-guards');
-  if (rg.isUrlTitleMismatch(url, show.title).isMismatch) return { ok: false, reason: 'url_names_other_show' };
+  // BRO-9534: "no title word in the slug" is not "names another show": a pun headline on a review path
+  // (chicagoreader.com/arts-culture/theater-review/lycan-it-rough/ for Wolves) was read as another show and
+  // stamped NOT_FINDABLE on a live page. A review-shaped path is retried; the page text is the judge.
+  if (rg.isUrlTitleMismatch(url, show.title).isMismatch && !/theat(?:er|re)-review|\/reviews?\/|-review\b/i.test(url)) return { ok: false, reason: 'url_names_other_show' };
   if (rg.isVenueMismatch(url, show.venue, show.category).isMismatch) return { ok: false, reason: 'url_names_other_venue' };
   return { ok: true, reason: 'url_not_contradicted' };
 }
