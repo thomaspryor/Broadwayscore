@@ -199,7 +199,7 @@ test('dailyMailReviewFitsShow: same-title productions are told apart by date win
     .replace('</head>', '<script>{"datePublished":"2026-10-14T22:00:00+0100"}</script></head>');
   const v = L.dailyMailReviewNamesShow(html, 'The Cherry Orchard');
   assert.equal(v.ok, true);
-  assert.equal(v.venue, 'Harold Pinter Theatre, London');
+  assert.equal(v.placeLine, 'Harold Pinter Theatre, London');
   const we = { id: 'the-cherry-orchard-west-end-2026', market: 'west-end', openingDate: '2026-10-13', status: 'open' };
   const rsc = { id: 'the-cherry-orchard-royal-shakespeare-regional-2026', market: 'regional', openingDate: '2026-07-22', status: 'closed' };
   const ended = { id: 'the-cherry-orchard-riverside-studios-off-west-end-2026', market: 'west-end', openingDate: '2026-09-08', closingDate: '2026-09-12', status: 'closed' };
@@ -220,5 +220,5 @@ test('dailyMailReviewNamesShow: Verdict/By lines are not headings; venue never c
     .replace('<h2', '<h2 class="mol-style-subhead">Man To Man - Royal Court Theatre, London</h2><h2');
   const w = L.dailyMailReviewNamesShow(sub, 'Man to Man');
   assert.equal(w.ok, true);
-  assert.equal(w.venue, 'Royal Court Theatre, London');
+  assert.equal(w.placeLine, 'Royal Court Theatre, London');
 });

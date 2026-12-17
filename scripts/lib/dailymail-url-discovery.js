@@ -206,13 +206,13 @@ function reviewHeadingNamesShow(heading, showTitle) {
 function dailyMailReviewNamesShow(html, showTitle) {
   const art = extractArticle(html);
   const heading = dailyMailReviewHeading(art.paras);
-  const venue = dailyMailReviewVenue(art.paras);
+  const placeLine = dailyMailReviewVenue(art.paras);
   if (heading) {
     // The heading is the page's own identity: one naming another show is a veto,
     // whatever the pun headline says ("a fine company of actors" is not Company).
     return reviewHeadingNamesShow(heading, showTitle)
-      ? { ok: true, via: 'heading', heading, venue, datePublished: art.datePublished }
-      : { ok: false, via: null, heading, venue, datePublished: art.datePublished };
+      ? { ok: true, via: 'heading', heading, placeLine, datePublished: art.datePublished }
+      : { ok: false, via: null, heading, placeLine, datePublished: art.datePublished };
   }
   const subheads = [...String(html || '').matchAll(/<h2[^>]*mol-style-subhead[^>]*>([\s\S]*?)<\/h2>/g)]
     .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 3);
@@ -222,14 +222,14 @@ function dailyMailReviewNamesShow(html, showTitle) {
     const base = sh.replace(/\s*\([^)]*\)\s*$/, '').trim();
     const cuts = [base, base.replace(/\s+[-–—]\s+.*$/, ''), base.replace(/\s+at\s+(?!.*\s+at\s+).*$/i, '')].map(x => x.trim()).filter(Boolean);
     const t = cuts.find(c => reviewHeadingNamesShow(c, showTitle));
-    if (t) return { ok: true, via: 'subhead', heading: t, venue: sh.slice(t.length).replace(/^\s*(?:at|[-–—(])\s*/i, '').replace(/\)\s*$/, '').trim() || null, datePublished: art.datePublished };
+    if (t) return { ok: true, via: 'subhead', heading: t, placeLine: sh.slice(t.length).replace(/^\s*(?:at|[-–—(])\s*/i, '').replace(/\)\s*$/, '').trim() || null, datePublished: art.datePublished };
     // Only a "Title <sep> Venue" subhead is a review heading; other subheads say nothing.
     if (/\(|\s[-–—]\s|\sat\s/i.test(sh)) lastSub = lastSub || cuts[cuts.length - 1];
   }
   // A review subhead naming another show vetoes; with none, fall through to the page title.
-  if (lastSub) return { ok: false, via: null, heading: lastSub, venue: null, datePublished: art.datePublished };
+  if (lastSub) return { ok: false, via: null, heading: lastSub, placeLine: null, datePublished: art.datePublished };
   // No heading or subhead at all: the page title is the last resort.
-  if (titleNamesShow(art.title.replace(/\|\s*Daily Mail Online\s*$/i, ''), showTitle)) return { ok: true, via: 'page-title', heading: null, venue: null, datePublished: art.datePublished };
+  if (titleNamesShow(art.title.replace(/\|\s*Daily Mail Online\s*$/i, ''), showTitle)) return { ok: true, via: 'page-title', heading: null, placeLine: null, datePublished: art.datePublished };
   return { ok: false, via: null, heading: null, datePublished: art.datePublished };
 }
 
@@ -256,7 +256,7 @@ function dailyMailDateFitsOpening(published, openingDate, { daysBefore = 21, day
 function dailyMailReviewFitsShow(verdict, show, openingDate) {
   if (!verdict || !verdict.ok) return false;
   if (show) {
-    if (verdict.venue && /\bLondon\b/i.test(verdict.venue) && show.market && show.market !== 'west-end') return false;
+    if (verdict.placeLine && /\bLondon\b/i.test(verdict.placeLine) && show.market && show.market !== 'west-end') return false;
     if (verdict.datePublished && require('./date-guard').isArticleOutsideProductionWindow(show, verdict.datePublished)) return false;
     return true;
   }
