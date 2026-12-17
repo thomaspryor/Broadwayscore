@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T15:10:07.918Z",
+  "generatedAt": "2026-12-17T16:16:38.012Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -52,6 +52,11 @@
       "id": "sherlocks-last-tape-off-west-end-2026",
       "title": "Sherlock's Last Tape",
       "openingDate": "2026-12-16"
+    },
+    {
+      "id": "jacob-mosley-one-night-off-broadway-2026",
+      "title": "Jacob Mosley: One Night",
+      "openingDate": "2026-12-17"
     },
     {
       "id": "charles-dickens-a-christmas-carol-regional-2026",
@@ -110,10 +115,6 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -134,8 +135,8 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1402,
-  "matchedGaps": 7,
+  "itemsScanned": 1424,
+  "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -146,15 +147,6 @@
       "url": "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
       "headline": "Northern Ballet presents Michael Pink’s Cinderella – Leeds Grand Theatre",
       "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
-      "headline": "Review: CINDERELLA, Orchard Theatre Dartford",
-      "publishDate": "2026-12-17"
     },
     {
       "showId": "one-day-the-musical-west-end-2026",
