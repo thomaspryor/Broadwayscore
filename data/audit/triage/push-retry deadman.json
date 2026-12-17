@@ -1,7 +1,7 @@
 {
   "system": "push-retry deadman",
   "status": "error",
-  "lastChecked": "2026-12-16T13:35:38.859Z",
+  "lastChecked": "2026-12-17T08:30:29.681Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Push-retry deadman",
       "status": "error",
-      "message": "20 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x5, Collect Review Texts x5, LLM Ensemble Score Reviews x3, unknown x3, Audit Aggregator Review Gap x1, Collect WE/OB Review Texts x1, Analyze Traffic Sources x1, Discover Collection Lists x1]. Most recent reason: retries-exhausted(deadline). 115 committed file(s) discarded across 18 run(s). 37 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line)."
+      "message": "13 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x4, unknown x3, Collect Review Texts x2, Audit Aggregator Review Gap x1, Collect WE/OB Review Texts x1, Analyze Traffic Sources x1, Discover Collection Lists x1]. Most recent reason: retries-exhausted(deadline). 77 committed file(s) discarded across 11 run(s). 37 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line)."
     }
   ]
 }

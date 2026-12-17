@@ -1,7 +1,7 @@
 {
   "system": "cron",
-  "status": "warn",
-  "lastChecked": "2026-12-16T13:35:38.858Z",
+  "status": "error",
+  "lastChecked": "2026-12-17T08:30:29.681Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "10h ago, success"
+      "message": "14h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
       "status": "pass",
-      "message": "1h ago, success (newest run in progress)"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Collect Review Texts",
@@ -39,32 +39,32 @@
     {
       "name": "Cron: Update Lottery/Rush",
       "status": "pass",
-      "message": "1d ago, success"
+      "message": "2d ago, success"
     },
     {
       "name": "Cron: Weekly Grosses",
       "status": "pass",
-      "message": "6h ago, success"
+      "message": "10h ago, success"
     },
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "3h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "3h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
       "status": "pass",
-      "message": "4d ago, success"
+      "message": "13h ago, success"
     },
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "13h ago, success"
+      "message": "17h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
@@ -74,37 +74,37 @@
     {
       "name": "Cron: Weekly Show Origins",
       "status": "pass",
-      "message": "1d ago, success"
+      "message": "2d ago, success"
     },
     {
       "name": "Cron: Reverse Discovery",
-      "status": "pass",
-      "message": "6h ago, success"
+      "status": "error",
+      "message": "Last run 1d ago (max 24h). Conclusion: success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "8h ago, ran (success; liveness-only check)"
+      "message": "12h ago, ran (success; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
       "status": "pass",
-      "message": "1d ago, success"
+      "message": "2d ago, success"
     },
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "8h ago, success"
+      "message": "15h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "12 of 144 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 738h ago, limit 192h); audit-time-bomb-tests.yml (no scheduled start in last 5 runs, limit 192h); clear-stale-suspected-misattribution-flags.yml (last start 315h ago, limit 192h); clear-stale-wrong-show-flags.yml (last start 284h ago, limit 192h); clear-wrong-show-blockers.yml (last start 295h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); enrich-ibdb-dates.yml (last start 317h ago, limit 192h); enrich-reviews.yml (last start 51h ago, limit 30h); fetch-guardian-reviews.yml (last start 316h ago, limit 192h); review-refresh.yml (last start 61h ago, limit 48h); scrape-new-aggregators.yml (last start 103h ago, limit 48h); send-follow-notifications.yml (last start 202h ago, limit 192h)."
+      "message": "1 of 144 exempt scheduled workflow(s) stopped starting: backfill-historical-metadata.yml (no scheduled start in last 5 runs, limit 48h). Disabled on purpose: audit-cross-production-weekly.yml, audit-time-bomb-tests.yml, clear-stale-suspected-misattribution-flags.yml, clear-stale-wrong-show-flags.yml, clear-wrong-show-blockers.yml, detect-revivals-ibdb.yml, fetch-guardian-reviews.yml, reverify-cv-promoted-weekly.yml, review-refresh.yml, scrape-new-aggregators.yml, send-follow-notifications.yml."
     },
     {
       "name": "Cron: failing every scheduled run",
       "status": "warn",
-      "message": "3 of 147 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): audit-provisional-venues.yml (5+ in a row, last 2026-12-16); check-corpus-drift.yml (5+ in a row, last 2026-12-16); lane-recording-import.yml (5+ in a row, last 2026-12-16)."
+      "message": "1 of 147 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): lane-recording-import.yml (5+ in a row, last 2026-12-16). 2 disabled on purpose, skipped: audit-provisional-venues.yml, check-corpus-drift.yml."
     }
   ]
 }

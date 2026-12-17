@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-16T13:35:38.856Z",
+  "lastChecked": "2026-12-17T08:30:29.680Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,12 +19,12 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.1% scored (57248/57775)"
+      "message": "99.1% scored (57277/57807)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (8h ago)"
+      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (14h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 543 unregistered host(s)"
+      "message": "No probable domain moves in 542 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,17 +49,17 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "warn",
-      "message": "8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 573 off-Broadway too, and 145 closed shows mapped but scoreless"
+      "message": "8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 575 off-Broadway too, and 145 closed shows mapped but scoreless"
     },
     {
       "name": "Quality: outlet stub rate",
-      "status": "pass",
-      "message": "No broken-extractor signature in 1970 outlet(s), 90089 review(s)"
+      "status": "warn",
+      "message": "1 outlet(s) show a broken-extractor signature (worst: new-york-city-theatre — 9/16 recent stubs, 56%)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1970 outlet(s), 90089 review(s)"
+      "message": "No broken-extractor signature in 1967 outlet(s), 90142 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -69,7 +69,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "warn",
-      "message": "1 usual-critic review(s) the automatic search could not settle (12 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it."
+      "message": "2 usual-critic review(s) the automatic search could not settle (11 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it. Talkin' Broadway on Galileo: no review on the site, and the automatic search has stopped running."
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -79,12 +79,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 30 dormant 1y+, 13 selective-coverage, 1d ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 30 dormant 1y+, 13 selective-coverage, 2d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "100 feed(s) checked, none stale or failing"
+      "message": "101 feed(s) checked, none stale or failing"
     }
   ]
 }

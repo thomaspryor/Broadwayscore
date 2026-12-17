@@ -1,7 +1,7 @@
 {
   "system": "backlog forecast",
   "status": "error",
-  "lastChecked": "2026-12-16T13:35:38.856Z",
+  "lastChecked": "2026-12-17T08:30:29.680Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -9,22 +9,22 @@
     {
       "name": "Backlog forecast: Wayback archive lookups queue",
       "status": "error",
-      "message": "FAIL: 658 left, about 50 days at the current pace, over the 14-day limit (nightly row 5h old)"
+      "message": "FAIL: 658 left, about 50 days at the current pace, over the 14-day limit (nightly row 24h old)"
     },
     {
       "name": "Backlog forecast: missing review texts",
       "status": "error",
-      "message": "FAIL: 3180 left, no progress in the last day, over the 14-day limit (nightly row 5h old)"
+      "message": "FAIL: 3180 left, no progress in the last day, over the 14-day limit (nightly row 24h old)"
     },
     {
       "name": "Backlog forecast: paid-fetch queue",
       "status": "pass",
-      "message": "76 left, finishes within the limit (about 2 days) (nightly row 5h old)"
+      "message": "76 left, finishes within the limit (about 2 days) (nightly row 24h old)"
     },
     {
       "name": "Backlog forecast: link-sweep search budget",
       "status": "pass",
-      "message": "finishes within the limit (nightly row 5h old)"
+      "message": "finishes within the limit (nightly row 24h old)"
     }
   ]
 }
