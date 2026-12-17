@@ -20,6 +20,12 @@ test('a run that tried everything says the rest are waiting on spacing', () => {
 test('a capacity-bound run (ceiling or time cap) does not claim spacing is the brake', () => {
   assert.doesNotMatch(line({ ...base, ceilingHit: true }), /waiting for their next scheduled try/);
   assert.doesNotMatch(line({ ...base, timeBudgetHit: true }), /waiting for their next scheduled try/);
+  // the real 2026-12-15 night: no ceiling hit, but 68 URL_FIND rows skipped for time
+  assert.doesNotMatch(line({ ...base, urlFindSliceSkipped: 68 }), /waiting for their next scheduled try/);
+});
+
+test('an impossible count (waiting > open) prints nothing', () => {
+  assert.equal(N.throttleClause({ ...base, openWaiting: 4000 }), null);
 });
 
 test('rows written before the field existed, or with nothing waiting, stay silent', () => {

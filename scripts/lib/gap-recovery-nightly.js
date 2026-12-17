@@ -547,8 +547,9 @@ function ownerAlertLine(row, nowMs = Date.now()) {
  */
 function throttleClause(row) {
   const r = row || {};
-  if (r.status !== 'ran' || r.ceilingHit || r.timeBudgetHit) return null;
-  if (!Number.isFinite(r.openWaiting) || r.openWaiting <= 0 || !Number.isFinite(r.openTotal) || r.openTotal <= 0) return null;
+  // any cap that left work untried (ceiling, time budget, a skipped URL_FIND slice) voids; a kill switch writes status 'disabled' the claim (ship-check)
+  if (r.status !== 'ran' || r.ceilingHit || r.timeBudgetHit || r.urlFindSliceSkipped > 0) return null;
+  if (!Number.isFinite(r.openWaiting) || r.openWaiting <= 0 || !Number.isFinite(r.openTotal) || r.openTotal <= 0 || r.openWaiting > r.openTotal) return null;
   return `${fmt(r.openWaiting)} of the ${fmt(r.openTotal)} still open are only waiting for their next scheduled try (last night tried everything it was allowed to, so spacing between tries is the brake, not capacity)`;
 }
 
