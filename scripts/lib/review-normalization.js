@@ -254,6 +254,37 @@ function buildAmbiguousSmashedPrefixSlugs() {
   return ambiguous;
 }
 
+// BRO-5823: a source that drops the spaces from an outlet name ("EveningStandard",
+// read off a Theatre Record page) slugged to an unregistered id ("eveningstandard")
+// instead of the registered outlet that lists "evening standard" as an alias. The
+// drift audit then flagged it as an undecided provisional outlet. Index every
+// registered name (id, displayName, aliases) by its letters-and-digits-only form;
+// a form shared by two different outlets maps to null and is never used.
+const SMASHED_NAME_MIN_LENGTH = 6;
+let _smashedNameIndex = null;
+function buildSmashedNameIndex() {
+  if (_smashedNameIndex) return _smashedNameIndex;
+  const registry = loadOutletRegistry();
+  const index = new Map();
+  for (const [canonical, data] of Object.entries((registry && registry.outlets) || {})) {
+    if (canonical === '_aliasIndex' || canonical === '_meta') continue;
+    if (isSentinelOutletId(canonical)) continue;
+    const names = [canonical, data.displayName, data.name, ...(data.aliases || [])];
+    for (const name of names) {
+      const sm = smashOutletName(name);
+      if (sm.length < SMASHED_NAME_MIN_LENGTH) continue;
+      if (!index.has(sm)) index.set(sm, canonical);
+      else if (index.get(sm) !== canonical) index.set(sm, null);
+    }
+  }
+  _smashedNameIndex = index;
+  return index;
+}
+
+function smashOutletName(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 /**
  * Known critic name variations and typos.
  * Maps variations to canonical names.
@@ -481,6 +512,11 @@ function normalizeOutlet(outletName) {
       return registryAliasMap.get(slugWithoutThe);
     }
   }
+
+  // BRO-5823: same name with the spaces or punctuation dropped ("EveningStandard"
+  // -> standard). Only an exact, unambiguous letters-only match counts.
+  const smashedHit = buildSmashedNameIndex().get(smashOutletName(outletName));
+  if (smashedHit) return smashedHit;
 
   // Not found in aliases - create a slug from the name
   return slug;
@@ -3317,6 +3353,7 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
 module.exports = {
   URL_HOST_ALIASES,
   normalizeOutlet,
+  buildSmashedNameIndex,
   normalizeOutletFull,
   isRegisteredOutlet,
   isJunkOutlet,
