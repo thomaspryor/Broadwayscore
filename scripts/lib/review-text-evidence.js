@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { foldDiacritics } = require('./title-match');
 
 const DEFAULT_DIR = path.join(__dirname, '..', '..', 'data', 'review-texts');
 const BAD_FLAGS = ['wrongProduction', 'wrongShow', 'isRoundupArticle'];
@@ -33,7 +34,7 @@ function countReviewFiles(showId, dir = DEFAULT_DIR) {
 }
 
 function norm(t) {
-  return String(t || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return foldDiacritics(String(t || '').toLowerCase()).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 // A review of a same-titled show filed under this id would pass the flags: require the title in the text.
