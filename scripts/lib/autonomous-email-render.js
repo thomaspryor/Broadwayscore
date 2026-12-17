@@ -237,6 +237,7 @@ const PLAIN_HEALTH = [
   [/^Sync: cast coverage/, () => 'Some shows are missing cast lists'],
   [/^Quality: opening date vs review dates/, () => 'Some shows have an opening date later than their reviews, hiding those reviews'],
   [/^Quality: star-vs-score mismatch/, () => 'A few review scores contradict the critic\u2019s own star rating'],
+  [/^Quality: extractor vs hand-corrected ratings/, () => 'Our star reader still misreads some pages a person already fixed by hand'],
   [/^Quality: corpus drift/, () => 'Some data-quality checks are drifting from their baselines'],
   [/^Commercial model drift/, () => 'The commercial (recoupment) model\u2019s estimates shifted'],
   [/^Commercial model: stored vs fresh run/, () => 'Some recoupment percentages are out of date until the model re-runs'],
