@@ -170,4 +170,10 @@ function discoveryTargetsWithBackfill(cooled, backfillIds, max) {
   return cooled.filter((s) => !isBackfill(s)).slice(0, max).concat(cooled.filter(isBackfill));
 }
 
-module.exports = { findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+// The weekly run has no freshness flag, but its closed backfill needs an
+// attempt stamp so a clean scoreless result rotates out of the monthly queue.
+function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetchFailed, score, closedBackfill }) {
+  return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
+}
+
+module.exports = { findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
