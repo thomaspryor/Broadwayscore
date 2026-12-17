@@ -84,9 +84,34 @@ function fromDocContent(content) {
   const m = FENCE.exec(String(content || ''));
   if (!m) return null;
   try {
-    const o = JSON.parse(m[1]);
-    return o && o.v === VERSION && typeof o.at === 'string' && Array.isArray(o.problems) ? o : null;
+    return validHandoff(JSON.parse(m[1]));
   } catch { return null; }
+}
+
+/** The handoff if every field the renderer reads has the right shape, else null. PURE. */
+function validHandoff(o) {
+  if (!o || o.v !== VERSION || typeof o.at !== 'string' || !Number.isFinite(Date.parse(o.at))) return null;
+  if (!o.checked || typeof o.checked !== 'object') return null;
+  if (!['problems', 'fixed', 'waiting', 'drafts'].every((k) => Array.isArray(o[k]))) return null;
+  if (o.problems.some((p) => !p || typeof p.text !== 'string')) return null;
+  if (o.earlier != null && !validHandoff({ ...o.earlier, v: VERSION })) return null;
+  return o;
+}
+
+/**
+ * Keep the previous run's findings when no morning digest went out after it (it ran after the
+ * digest, or the digest failed): otherwise the next run would overwrite them before Tom saw them.
+ * digestSentAt: when the newest morning digest was sent (ms), or null if none was seen. PURE.
+ */
+const CARRY_HOURS = 36;
+function carryUnshown(next, prev, digestSentAt) {
+  if (!prev || !validHandoff(prev)) return next;
+  const prevAt = Date.parse(prev.at);
+  if (digestSentAt && digestSentAt > prevAt) return next;
+  // No digest seen in the read window: only a recent run counts as unshown, never an old one.
+  if (Date.parse(next.at) - prevAt > CARRY_HOURS * 3600e3) return next;
+  const { earlier, ...shown } = prev; // one level only, never a chain
+  return { ...next, earlier: { ...shown, waiting: [], drafts: [] } };
 }
 
 /**
@@ -109,8 +134,9 @@ async function findDoc(graphql) {
     { title: DOC_TITLE },
   );
   const nodes = (d && d.documents && d.documents.nodes) || [];
-  if (nodes.length > 1) throw new Error(`${nodes.length} documents share the inbox-check title`);
-  return nodes[0] || null;
+  // Two docs with this title (a hand copy, a race on first create): use the newest rather than
+  // failing every day, which would send the email fallback and rerun the panel each cron.
+  return nodes.slice().sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] || null;
 }
 
 /** Save one run's findings (creates the document on first use). */
@@ -147,9 +173,13 @@ const etWhen = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_
 const STALE_HOURS = 36;
 
 /** True when the last run is recent enough that a scheduled run can skip (one panel a day). PURE. */
-function isRecent(data, { now = new Date(), hours = 16 } = {}) {
+/**
+ * True when the saved run is from today (ET) and not in the future. A calendar day, not a
+ * window of hours: a manual run in the afternoon must not silence the next morning's crons.
+ */
+function ranToday(data, { now = new Date() } = {}) {
   const t = data && Date.parse(data.at);
-  return Boolean(t) && now.getTime() - t >= 0 && now.getTime() - t < hours * 3600e3;
+  return Boolean(t) && t <= now.getTime() && etDay(new Date(t)) === etDay(now);
 }
 
 /** The status line, dated: "today" only when the run was today (ET). PURE. */
@@ -206,10 +236,21 @@ function renderInner(data, { esc, now, readFailed }) {
   if (inHand.length) out.push(P(esc(`${inHand.length} ${shown.length ? 'other ' : ''}problem${inHand.length === 1 ? '' : 's'} in those reports already had a fix under way.`), 'color:#444;'));
   if (data.fixed.length) out.push(P('<b>Fixed since the check before</b>'), ul(data.fixed.map((t) => li(esc(t)))));
   const gaps = [];
-  if (data.unjudged) gaps.push(`${data.unjudged} report${data.unjudged === 1 ? '' : 's'} couldn't be read and will be tried again next run.`);
+  if (data.unjudged) gaps.push(`${data.unjudged} report${data.unjudged === 1 ? '' : 's'} couldn't be read, so ${data.unjudged === 1 ? 'it was' : 'they were'} not checked.`);
   if (!data.inboxChecked) gaps.push("Gmail didn't let me check your inbox for unanswered mail.");
-  if (data.capped) gaps.push('There were more reports than one run reads; the rest are read next run.');
+  if (data.capped) gaps.push('There were more reports than one run reads, so the oldest were not checked.');
   if (gaps.length) out.push(P(esc(gaps.join(' ')), 'color:#666;'));
+  if (data.earlier && now.getTime() - Date.parse(data.earlier.at) <= 2 * STALE_HOURS * 3600e3) {
+    // A run the previous digest never showed (it ran after that digest went out).
+    const e = data.earlier;
+    const eDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(new Date(e.at));
+    const rows = e.problems.filter((p) => p.status !== 'handled' && p.status !== 'open');
+    if (rows.length || e.fixed.length) {
+      out.push(P(`<b>From the check on ${esc(etWhen(new Date(e.at)))} ET</b>, which no digest had shown yet`));
+      out.push(ul([...rows.map((p) => li(`${esc(p.text)}<br><span style="color:#444;">${esc(doingText(p.status, { ranToday: false, day: eDay }))}</span>${p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : ''}`)),
+        ...e.fixed.map((t) => li(`Fixed: ${esc(t)}`))]));
+    }
+  }
   out.push(footer);
   return out.join('\n');
 }
@@ -219,7 +260,9 @@ function renderInner(data, { esc, now, readFailed }) {
  * "Inbox check" heading line through its "Inbox check ran" footer line. PURE.
  */
 function stripOwnText(text) {
-  return String(text || '').replace(/(^|\n)Inbox check\n[\s\S]*?\nInbox check ran[^\n]*/g, '$1');
+  // Only a closed section (heading through its own footer) within 60 lines; anything else is
+  // real report text and stays.
+  return String(text || '').replace(/(^|\n)Inbox check\n((?:[^\n]*\n){0,60}?)Inbox check ran[: ][^\n]*/g, '$1');
 }
 
-module.exports = { DOC_TITLE, START, END, stripOwnSection, stripOwnText, isRecent, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
+module.exports = { validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };

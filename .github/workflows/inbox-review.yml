@@ -1,5 +1,5 @@
 name: Inbox Review
-# runs-budget: 5/day (four morning crons, all but the first exit early via --skip-if-recent, + rare manual)
+# runs-budget: 5/day (four morning crons, all but the first exit early via --skip-if-ran-today, + rare manual)
 # ledger-exempt: contents: read token cannot push the ledger; the review panel is capped at $3 a run (BRO-9308)
 
 # BRO-9308: read every automated email the owner got in the last day, and every reply
@@ -24,13 +24,15 @@ name: Inbox Review
 on:
   schedule:
     # BRO-9530: the findings now show inside the morning digest (07:45 ET at the earliest), so the
-    # run must land before it. GitHub delays and drops this repo's crons, so four tries fire each
-    # morning (01:15, 03:15, 05:15, 06:15 EST); --skip-if-recent makes every run after the first a
-    # one-read no-op, so the model panel still runs once a day.
-    - cron: '15 6 * * *'
-    - cron: '15 8 * * *'
-    - cron: '15 10 * * *'
+    # run must land before it but read as much of the night's mail as it can. GitHub delays and
+    # drops this repo's crons, so four tries fire (09:45 to 12:00 UTC: 4:45 to 7:00 AM EST, an hour
+    # later in summer); --skip-if-ran-today makes every run after the first a one-read no-op, so the
+    # model panel still runs once a day. A run that lands after the digest is carried into the
+    # next one (carryUnshown in scripts/lib/inbox-check-handoff.js).
+    - cron: '45 9 * * *'
+    - cron: '30 10 * * *'
     - cron: '15 11 * * *'
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -103,7 +105,7 @@ jobs:
           else
             ARGS=("--hours=$HOURS")
             # Scheduled and redispatched runs skip when today's check already ran (BRO-9530).
-            if [ "$EVENT" != "workflow_dispatch" ] || [ "$REDISPATCHED" = "true" ]; then ARGS+=("--skip-if-recent=16"); fi
+            if [ "$EVENT" != "workflow_dispatch" ] || [ "$REDISPATCHED" = "true" ]; then ARGS+=("--skip-if-ran-today"); fi
           fi
           status=0
           timeout 2400 node scripts/inbox-review.js "${ARGS[@]}" || status=$?
