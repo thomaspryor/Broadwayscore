@@ -169,7 +169,7 @@ describe('poller config (BRO-6921)', () => {
     assert.ok(!tm.urlFilter.test('https://www.theatermania.com/news/casting-announced_2/'));
   });
   test('NYTG also polls its off-Broadway list', () => {
-    assert.deepEqual(poller.OUTLET_STRATEGY_CONFIG.nytg.extraUrls, ['https://www.newyorktheatreguide.com/reviews/off-broadway']);
+    assert.ok(poller.OUTLET_STRATEGY_CONFIG.nytg.extraUrls.includes('https://www.newyorktheatreguide.com/reviews/off-broadway')); // BRO-9494 adds the second pages (tests/unit/nytg-first-pass.test.mjs)
   });
   test('former SERP-only outlets have feeds', () => {
     for (const id of ['totaltheater1', 'artsfuse', 'exeunt-magazine']) assert.equal(poller.OUTLET_STRATEGY_CONFIG[id].strategy, 'rss', id);
