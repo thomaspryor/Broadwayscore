@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T16:35:22.330Z",
+  "generatedAt": "2026-12-17T17:00:24.186Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -595,27 +595,27 @@
       "slug": "bill-bailey-vaudevillean-west-end",
       "thumbnail": "/images/shows/bill-bailey-vaudevillean-off-west-end-2026/thumbnail.webp",
       "siteScore": null,
-      "liveScore": 80,
+      "liveScore": 90,
       "scoreDrift": null,
       "belowThreshold": true,
-      "reviewsNeeded": 2,
+      "reviewsNeeded": 1,
       "siteFileExists": true,
-      "total": 1,
-      "t1": 0,
+      "total": 2,
+      "t1": 1,
       "t2": 1,
       "t3": 0,
-      "positive": 1,
+      "positive": 2,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "1/8 total",
-          "T1:0/3",
+          "2/8 total",
+          "T1:1/3",
           "T2:1/2",
-          "hi-conf:1/6"
+          "hi-conf:2/6"
         ],
-        "highConfidence": 1,
+        "highConfidence": 2,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -736,6 +736,18 @@
           "t2": 1,
           "t3": 0,
           "p": 1,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-17T17:00:24.186Z",
+          "rc": 2,
+          "s": 90,
+          "t1": 1,
+          "t2": 1,
+          "t3": 0,
+          "p": 2,
           "m": 0,
           "n": 0,
           "bc": "waiting"
