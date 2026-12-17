@@ -1,21 +1,15 @@
 {
   "version": 2,
-  "status": "released",
-  "frozenAt": "2026-12-16T18:03:26.381Z",
-  "expiresAt": "2026-12-17T09:00:00.000Z",
+  "status": "frozen",
+  "frozenAt": "2026-12-17T18:03:00.189Z",
+  "expiresAt": "2026-12-18T03:00:00.000Z",
   "by": "github-actions[bot]",
   "source": "clock",
   "showIds": [
-    "bill-bailey-vaudevillean-off-west-end-2026",
-    "sherlocks-last-tape-off-west-end-2026",
-    "the-kings-ransom-off-west-end-2026",
-    "the-very-gay-christmas-prince-off-broadway-2026"
+    "cinderella-west-end-2026"
   ],
-  "updatedAt": "2026-12-17T09:07:52.404Z",
-  "pending": [],
-  "disabled": [],
-  "releasedAt": "2026-12-17T09:07:52.404Z",
-  "releasedFiles": [
+  "updatedAt": "2026-12-17T18:03:00.189Z",
+  "pending": [
     "adjudicate-review-queue.yml",
     "aeo-visibility-weekly.yml",
     "affiliate-link-integrity.yml",
@@ -34,6 +28,7 @@
     "audit-touring-contamination.yml",
     "backfill-cast-web.yml",
     "backfill-cast.yml",
+    "backfill-historical-metadata.yml",
     "backfill-meta-evidence.yml",
     "backfill-review-dates.yml",
     "board-hygiene-report.yml",
@@ -91,7 +86,6 @@
     "mirror-data-to-gitlab.yml",
     "mirror-review-texts-to-gitlab.yml",
     "money-monthly-draft.yml",
-    "money-signup-notify.yml",
     "money-welcome.yml",
     "monitor-scheduled-email-count.yml",
     "newsletter-draft-refresh.yml",
@@ -148,5 +142,6 @@
     "weekly-geo-audit.yml",
     "weekly-integrity.yml",
     "weekly-stubhub-validate.yml"
-  ]
+  ],
+  "disabled": []
 }
