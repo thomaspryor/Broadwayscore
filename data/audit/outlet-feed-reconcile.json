@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T13:55:19.996Z",
+  "generatedAt": "2026-12-17T15:10:07.918Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -110,35 +110,31 @@
   "feedsChecked": 103,
   "feedsFailed": [
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1358,
+  "itemsScanned": 1402,
   "matchedGaps": 7,
   "possibleGaps": 2,
   "gaps": [
@@ -152,13 +148,13 @@
       "publishDate": "2026-12-16"
     },
     {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
       "level": "matched",
-      "outletId": "matineemouse",
-      "url": "https://matineemouse.substack.com/p/one-day-the-musical-review",
-      "headline": "One Day The Musical at Garrick Theatre Review",
-      "publishDate": "2026-12-16"
+      "outletId": "west-end-best-friend",
+      "url": "https://www.westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
+      "headline": "Review: CINDERELLA, Orchard Theatre Dartford",
+      "publishDate": "2026-12-17"
     },
     {
       "showId": "one-day-the-musical-west-end-2026",
@@ -173,10 +169,10 @@
       "showId": "spring-awakening-off-broadway-2026",
       "title": "Spring Awakening",
       "level": "matched",
-      "outletId": "nytimes",
-      "url": "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review.html",
-      "headline": "‘Spring Awakening’ Review: A Revival That’s More Elegy Than Rebellion",
-      "publishDate": "2026-12-17"
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
     },
     {
       "showId": "tituba-regional-2026",
