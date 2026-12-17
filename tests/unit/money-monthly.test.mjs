@@ -554,25 +554,44 @@ test('BRO-9315: a money unsubscribe also reaches General readers (topic opt-out 
   assert.deepEqual(plan.toUnsubscribe.map((c) => c.id).sort(), ['c1', 'g1']);
 });
 
-test('show groups: long runners, by opening season, limited runs (about six months)', () => {
+test('seasons ago and limited runs: the grouping behind why gross moved', () => {
   const ss = '2026-05-25';
-  assert.equal(L.showGroup(show({ openingDate: '2024-05-01' }), ss), 'long');
-  assert.equal(L.showGroup(show({ openingDate: '2024-06-26' }), ss), 'prev2');
-  assert.equal(L.showGroup(show({ openingDate: '2026-04-01' }), ss), 'prev1');
-  assert.equal(L.showGroup(show({ openingDate: '2026-10-15' }), ss), 'new');
-  assert.equal(L.showGroup(show({ previewsStartDate: '2026-08-14', openingDate: '2026-09-10', closingDate: '2027-02-28' }), ss), 'limited', '198 days is a limited run');
-  assert.equal(L.showGroup(show({ previewsStartDate: '2025-08-01', closingDate: '2026-02-01' }), ss), 'limited', 'last season\'s limited runs too');
-  assert.equal(L.showGroup(show({ previewsStartDate: '2024-03-01', openingDate: '2024-04-20', closingDate: '2024-08-01' }), ss), 'long', 'age first: an old show is never this season\'s limited run');
-  assert.equal(L.showGroup(show({}), ss), 'other');
-  assert.equal(L.showGroup(show({ openingDate: '2024-05-26' }), ss), 'long', 'the 2024-25 season began May 27, 2024 (its own Memorial Day)');
-  assert.equal(L.showGroup(show({ openingDate: '2025-05-27' }), ss), 'prev1', 'the 2025-26 season began May 26, 2025');
-  // Exactly on each season's start (its Memorial Day) counts in that season, as seasonOf does.
-  assert.equal(L.showGroup(show({ openingDate: '2026-05-25' }), ss), 'new');
-  assert.equal(L.showGroup(show({ openingDate: '2026-05-24' }), ss), 'prev1');
-  assert.equal(L.showGroup(show({ openingDate: '2025-05-26' }), ss), 'prev1');
-  assert.equal(L.showGroup(show({ openingDate: '2025-05-25' }), ss), 'prev2');
-  assert.equal(L.showGroup(show({ openingDate: '2024-05-27' }), ss), 'prev2');
-  assert.equal(L.showGroup(null, ss), 'other');
+  assert.equal(L.seasonsAgo(show({ openingDate: '2026-05-25' }), ss), 0, 'opening on the season start counts in that season');
+  assert.equal(L.seasonsAgo(show({ openingDate: '2026-05-24' }), ss), 1);
+  assert.equal(L.seasonsAgo(show({ openingDate: '2025-05-26' }), ss), 1);
+  assert.equal(L.seasonsAgo(show({ openingDate: '2025-05-25' }), ss), 2);
+  assert.equal(L.seasonsAgo(show({ openingDate: '2024-05-27' }), ss), 2);
+  assert.equal(L.seasonsAgo(show({ openingDate: '2024-05-26' }), ss), 3);
+  assert.equal(L.seasonsAgo(show({ openingDate: '2003-10-30' }), ss), 3);
+  assert.equal(L.seasonsAgo(show({}), ss), null);
+  // Owner (Dec 17): Galileo, an original musical closing early, is open-ended, never a limited run.
+  assert.equal(L.isLimitedRun(show({ previewsStartDate: '2026-11-10', openingDate: '2026-12-06', closingDate: '2027-01-10' })), false);
+  assert.equal(L.isLimitedRun(show({ type: 'play', previewsStartDate: '2026-09-29', closingDate: '2027-01-17' })), true);
+  assert.equal(L.isLimitedRun(show({ type: 'play', limitedRun: false, previewsStartDate: '2026-09-29', closingDate: '2027-01-17' })), false, 'the record wins: an extended limited run');
+  assert.equal(L.isLimitedRun(show({ limitedRun: true, previewsStartDate: '2025-09-26', closingDate: '2026-08-16' })), true);
+});
+
+test('why gross moved: new shows against last season\'s new shows, open-ended and limited apart', () => {
+  const wk = (gross) => ({ gross, attendance: 10, seatsOffered: 20, performances: 8 });
+  const weeks = { '2025-10-05': { o1: wk(200), l1: wk(150) }, '2026-10-04': { o1: wk(90), o2: wk(300), l2: wk(100) } };
+  const shows = [
+    show({ slug: 'o1', title: 'O1', openingDate: '2025-09-01' }),
+    show({ slug: 'l1', title: 'L1', type: 'play', limitedRun: true, status: 'closed', openingDate: '2025-09-20', closingDate: '2025-12-01' }),
+    show({ slug: 'o2', title: 'O2', openingDate: '2026-09-01' }),
+    show({ slug: 'l2', title: 'L2', type: 'play', limitedRun: true, openingDate: '2026-09-25', closingDate: '2027-01-10' }),
+  ];
+  const y = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }).why;
+  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now]), [['newOpen', 200, 300], ['newLimited', 150, 100], ['carry', 0, 90]]);
+  assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then);
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
+  assert.match(html, /1 of them was already running at this point last season \(\$\S+, in the new-show rows above\)\./);
+  assert.match(html, /Making up some of it, last season's new shows that are still running took in \$\S+ this season\.</);
+  // A show dated this season with grosses last season (a bad date, a transfer) lands in Other, never dropped.
+  const odd = { ...weeks, '2025-10-05': { ...weeks['2025-10-05'], o2: wk(40) } };
+  const z = L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: odd }).why;
+  assert.deepEqual(z.groups.find((g) => g.key === 'other') && [z.groups.find((g) => g.key === 'other').then], [40]);
+  assert.equal(z.groups.reduce((t, g) => t + g.delta, 0), z.gross.now - z.gross.then);
+  assert.equal(L.isLimitedRun(show({ type: 'play', previewsStartDate: 'soon', closingDate: '2027-01-17' })), false, 'a bad date is never a limited run');
 });
 
 test('roundToTotal: rounded rows add up to the rounded total', () => {
@@ -599,17 +618,16 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   const html = renderHtml(issue);
   // Owner (Dec 16): "This section is very confusing": plain row names, counts underneath.
   assert.match(html, /Why gross is down \$\S+ from last season/);
-  // Owner (Dec 17): "a more thoughtful comparison": rows by kind of show, each with dollars and percent, adding up to the total.
-  assert.deepEqual(y.groups.map((g) => [g.key, g.delta, g.pct]), [['long', -200, -20], ['prev2', -500, -100], ['prev1', 600, null]]);
-  assert.match(html, />Running 2\+ years<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 show last season, 1 now\./);
-  assert.match(html, /Down most: <a[^>]*>Stay<\/a>/);
-  assert.match(html, />Opened 2 seasons ago \(2024-25\)<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 show last season, 0 now\./);
-  assert.match(html, /Gone<\/a> <span[^>]*>\(&minus;\$\S+, closed Jan 2026\)/);
-  assert.match(html, />Opened last season \(2025-26\)</);
-  // The answer line sums the same rounded rows.
-  assert.match(html, />Long runners and 2024-25 shows lost \$\S+; 2025-26 shows made back \$\S+\.</);
+  // Owner (Dec 17): "a more thoughtful comparison": rows by kind of show, each with dollars and percent,
+  // adding up to the total. Long runners and the 2024-25 class compare the same shows; gone (opened
+  // 2024-25) has closed; fresh (opened 2025-26) is last season's show still running.
+  assert.deepEqual(y.groups.map((g) => [g.key, g.then, g.now, g.delta]), [['long', 1000, 800, -200], ['prev2', 500, 0, -500], ['carry', 0, 600, 600]]);
   assert.equal(y.groups.reduce((t, g) => t + g.delta, 0), y.gross.now - y.gross.then, 'rows add up to the change');
-  assert.match(html, /&minus;20%<\/div>/);
+  assert.match(html, />Long runners \(opened before 2024-25\)<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 playing at this point last season, 1 now\./);
+  assert.match(html, />Shows that opened in 2024-25<div[^>]*><b[^>]*>[^<]*<\/b>\. 1 playing at this point last season, 0 now\./);
+  assert.match(html, />Shows from last season \(2025-26\) still running<div[^>]*><b[^>]*>\$\S+ now<\/b> from 1 show\. Biggest: <a[^>]*>Fresh<\/a>/);
+  // The answer, biggest change first, in sentences with dollars and percent; last season's shows still running last.
+  assert.match(html, />Shows that opened in 2024-25 took in \$\S+ less \(&minus;100%\); 1 was playing at this point last season, 0 now\. Long runners took in \$\S+ less \(&minus;20%\)\. Making up some of it, last season's new shows that are still running took in \$\S+ this season\.</);
   assert.doesNotMatch(html, />New shows<|>Shows that closed<|Shows running in both/);
   assert.doesNotMatch(html, /opened since then added|Where the change came from/);
   assert.match(html, /Average ticket<\/div><div[^>]*>\$88<\/div><div[^>]*>&minus;12\.5% from \$100 last season/);

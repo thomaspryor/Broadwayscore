@@ -297,21 +297,28 @@ function boxOfficeWhy(weeks, w, showOf) {
 // by X% and X amount of dollars, and the limited runs from last year ... by Y% and Y dollars". So the
 // change is split by kind of show, each group the same shows in both periods (a show is in one group
 // only, so the groups add up to the total). Age is counted from the season the newer period sits in.
-const LIMITED_RUN_DAYS = 200; // about six months (Paranormal Activity, 198 days, is a limited engagement), first preview to closing (planned or actual)
+const LIMITED_RUN_DAYS = 200; // about six months, first preview to closing (planned or actual)
 // The start of the season n seasons before the one starting at seasonStart (each season starts at its own Memorial Day).
 const seasonBack = (seasonStart, n) => memorialDay(Number(seasonStart.slice(0, 4)) - n);
 const seasonName = (start) => `${start.slice(0, 4)}-${String(Number(start.slice(0, 4)) + 1).slice(2)}`;
-function showGroup(show, seasonStart) {
-  if (!show) return 'other';
-  const opened = show.openingDate || show.previewsStartDate;
+// A limited engagement: the show's own limitedRun flag when the record has one (set from what was announced);
+// otherwise a run of about six months or less, for plays, specials and revivals only. An original musical
+// that closes early is an open-ended show that closed, never a limited run (Galileo, owner Dec 17).
+function isLimitedRun(show) {
+  if (!show) return false;
+  if (typeof show.limitedRun === 'boolean') return show.limitedRun;
   const first = show.previewsStartDate || show.openingDate;
-  if (!opened) return 'other';
-  if (opened < seasonBack(seasonStart, 2)) return 'long';
   const days = first && show.closingDate ? (Date.parse(show.closingDate) - Date.parse(first)) / 864e5 : null;
-  if (days != null && days >= 0 && days <= LIMITED_RUN_DAYS) return 'limited';
-  if (opened >= seasonStart) return 'new';
-  if (opened >= seasonBack(seasonStart, 1)) return 'prev1';
-  return 'prev2';
+  if (!Number.isFinite(days) || days < 0 || days > LIMITED_RUN_DAYS) return false;
+  return show.type !== 'musical' || show.isRevival === true;
+}
+// Which season a show opened in, counted back from the season starting at seasonStart: 0 this season,
+// 1 last season, 2 the season before, 3 anything older. null with no date.
+function seasonsAgo(show, seasonStart) {
+  const opened = show && (show.openingDate || show.previewsStartDate);
+  if (!opened) return null;
+  for (let n = 0; n < 3; n++) if (opened >= seasonBack(seasonStart, n)) return n;
+  return 3;
 }
 // Round each value to the unit so the rounded values add up to total exactly (largest remainder).
 function roundToTotal(values, total, unit) {
@@ -322,38 +329,62 @@ function roundToTotal(values, total, unit) {
   for (let k = 0; diff !== 0 && order.length; k++) { const i = order[k % order.length]; base[i] += diff > 0 ? 1 : -1; diff += diff > 0 ? -1 : 1; }
   return base.map((v) => v * unit);
 }
-const GROUP_ORDER = ['long', 'prev2', 'prev1', 'new', 'limited', 'other'];
+// Owner (Dec 17): long runners down X% and $X (the same shows), last season's hits a year on (the same
+// shows), this season's new open-ended shows against last season's new ones at the same point, this
+// season's new limited runs against last season's. Last season's openings that still play add their
+// gross now (what they made last season is already in the new-show rows), so the rows add up to the change.
+const GROUP_ORDER = ['long', 'prev2', 'newOpen', 'newLimited', 'carry', 'other'];
 function groupBreakdown(a, b, showOf, seasonStart, lastWeek) {
   const pct = (x, y) => (y ? Math.round(((x - y) / y) * 1000) / 10 : null);
-  const groups = new Map(GROUP_ORDER.map((k) => [k, { key: k, slugs: [] }]));
-  for (const slug of new Set([...Object.keys(a.bySlug), ...Object.keys(b.bySlug)])) groups.get(showGroup(showOf(slug), seasonStart)).slugs.push(slug);
-  const sum = (o, arr, f = 'bySlug') => arr.reduce((t, s) => t + (o[f][s] || 0), 0);
+  const slugs = [...new Set([...Object.keys(a.bySlug), ...Object.keys(b.bySlug)])];
+  const ago = new Map(slugs.map((sl) => [sl, seasonsAgo(showOf(sl), seasonStart)]));
+  const lim = (sl) => isLimitedRun(showOf(sl));
+  const pick = (f) => slugs.filter(f);
+  const sets = {
+    long: { now: pick((sl) => ago.get(sl) === 3), then: pick((sl) => ago.get(sl) === 3), same: true },
+    prev2: { now: pick((sl) => ago.get(sl) === 2), then: pick((sl) => ago.get(sl) === 2), same: true },
+    newOpen: { now: pick((sl) => ago.get(sl) === 0 && !lim(sl)), then: pick((sl) => ago.get(sl) === 1 && !lim(sl)) },
+    newLimited: { now: pick((sl) => ago.get(sl) === 0 && lim(sl)), then: pick((sl) => ago.get(sl) === 1 && lim(sl)) },
+    carry: { now: pick((sl) => ago.get(sl) === 1), then: [] },
+    // Also catches last season's grosses of a show dated this season (a bad date, a transfer), so every
+    // dollar sits in exactly one row and the rows add up to the total.
+    other: { now: pick((sl) => ago.get(sl) == null), then: pick((sl) => ago.get(sl) == null || ago.get(sl) === 0), same: true },
+  };
+  const sum = (o, arr, f = 'bySlug') => arr.reduce((t, s) => t + ((o[f] || {})[s] || 0), 0);
+  const item = (slug) => {
+    const s = showOf(slug);
+    const closed = s && s.closingDate && s.closingDate <= lastWeek ? s.closingDate : null;
+    return { slug, title: s ? s.title : null, now: a.bySlug[slug] || 0, then: b.bySlug[slug] || 0, delta: (a.bySlug[slug] || 0) - (b.bySlug[slug] || 0), closed, url: `${SITE}/show/${slug}` };
+  };
   const out = [];
-  for (const g of groups.values()) {
-    if (!g.slugs.length) continue;
-    const now = sum(a, g.slugs); const then = sum(b, g.slugs);
-    const per = g.slugs.map((slug) => {
-      const s = showOf(slug);
-      const closed = s && s.closingDate && s.closingDate <= lastWeek ? s.closingDate : null;
-      return { slug, title: s ? s.title : null, now: a.bySlug[slug] || 0, then: b.bySlug[slug] || 0, delta: (a.bySlug[slug] || 0) - (b.bySlug[slug] || 0), closed, url: `${SITE}/show/${slug}` };
-    }).filter((x) => x.title);
-    const tixNow = sum(a, g.slugs, 'attBySlug'); const tixThen = sum(b, g.slugs, 'attBySlug');
-    const pNow = tixNow ? sum(a, g.slugs, 'pricedBySlug') / tixNow : null; const pThen = tixThen ? sum(b, g.slugs, 'pricedBySlug') / tixThen : null;
-    // Movers only among shows that played in both periods or closed in between; a show that had not opened yet is no "mover".
+  for (const key of GROUP_ORDER) {
+    const inNow = sets[key].now.filter((sl) => a.bySlug[sl] > 0);
+    const inThen = sets[key].then.filter((sl) => b.bySlug[sl] > 0);
+    if (!inNow.length && !inThen.length) continue;
+    const now = sum(a, inNow); const then = sum(b, inThen);
+    const tixNow = sum(a, inNow, 'attBySlug'); const tixThen = sum(b, inThen, 'attBySlug');
+    const pNow = tixNow ? sum(a, inNow, 'pricedBySlug') / tixNow : null; const pThen = tixThen ? sum(b, inThen, 'pricedBySlug') / tixThen : null;
+    const per = sets[key].same ? [...new Set([...inNow, ...inThen])].map(item).filter((x) => x.title) : [];
     const movers = per.filter((x) => x.then > 0 && Math.abs(x.delta) >= Math.min(5e6, 0.02 * then));
+    const named = (arr, f) => arr.map(item).filter((x) => x.title && x[f] > 0).sort((x, y) => y[f] - x[f]);
     out.push({
-      key: g.key,
-      season: g.key === 'prev2' ? seasonName(seasonBack(seasonStart, 2)) : g.key === 'prev1' ? seasonName(seasonBack(seasonStart, 1)) : g.key === 'long' ? seasonName(seasonBack(seasonStart, 2)) : seasonName(seasonStart),
-      showsNow: g.slugs.filter((x) => a.bySlug[x] > 0).length, showsThen: g.slugs.filter((x) => b.bySlug[x] > 0).length,
+      key, season: seasonName(seasonStart), lastSeason: seasonName(seasonBack(seasonStart, 1)), seasonBefore: seasonName(seasonBack(seasonStart, 2)),
+      showsNow: inNow.length, showsThen: inThen.length,
       now, then, delta: now - then, pct: then ? pct(now, then) : null,
       tickets: tixNow && tixThen ? pct(tixNow, tixThen) : null,
       price: pNow && pThen ? { now: pNow, then: pThen, pct: pct(pNow, pThen) } : null,
+      closed: per.filter((x) => x.closed && x.then > 0).length,
       down: movers.filter((x) => x.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 2),
       up: movers.filter((x) => x.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2),
-      topNow: per.filter((x) => x.now > 0).sort((x, y) => y.now - x.now).slice(0, 3),
-      topThen: per.filter((x) => x.then > 0).sort((x, y) => y.then - x.then).slice(0, 3),
+      topNow: named(inNow, 'now').slice(0, 3),
+      topThen: named(inThen, 'then').slice(0, 3),
+      // Last season's new shows still running: what the same shows took in at this point last season.
+      sameThen: key === 'carry' ? sum(b, inNow) : null,
+      sameThenShows: key === 'carry' ? inNow.filter((sl) => b.bySlug[sl] > 0).length : null,
     });
   }
+  const sumNow = out.reduce((t, g) => t + g.now, 0); const sumThen = out.reduce((t, g) => t + g.then, 0);
+  if (Math.abs(sumNow - a.gross) > 1 || Math.abs(sumThen - b.gross) > 1) throw new Error(`groupBreakdown: rows hold ${sumNow}/${sumThen}, totals are ${a.gross}/${b.gross}`);
   return out;
 }
 
@@ -842,4 +873,4 @@ function makeCapitalOf(sp, estimator) {
   };
 }
 
-module.exports = { roundToTotal, showGroup, groupBreakdown, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { seasonsAgo, isLimitedRun, roundToTotal, groupBreakdown, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };

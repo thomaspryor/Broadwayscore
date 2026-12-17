@@ -33,7 +33,7 @@ test('red: each note Tom gave is caught', () => {
 test('green: allowed figures pass', () => {
   const ok = '<div>$981M</div><div>$85.1M</div><div>7,792,000</div><div>Weekly cost ~$1.1M</div><div>$45.7M</div>'
     + '<img src="https://broadwayscorecard.com/images/shows/x/thumbnail.webp" width="56" height="56">Likely outcome: <b>Flop</b>';
-  const got = ids(ok + '<div>Why gross is down $63M from last season</div><td>Running 2+ years</td><td>Opened last season (2025-26)</td><td>Limited runs</td>');
+  const got = ids(ok + '<div>Why gross is down $63M from last season</div><div>Long runners took in $77M less (&minus;14%).</div><td>Long runners (opened before 2024-25)</td><td>New open-ended plays and musicals</td><td>New limited runs</td>');
   assert.ok(!got.has('why-by-show-group'), 'show-group breakdown passes');
   for (const id of ['whole-big-numbers', 'square-thumbnails', 'capitalized-designations', 'no-caveats']) assert.ok(!got.has(id), `${id} fired on allowed copy`);
 });

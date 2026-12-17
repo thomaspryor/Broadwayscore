@@ -222,38 +222,52 @@ function boxOfficeSection(y, w, lw) {
     const p = Math.abs(x.price.pct) < 1.5 ? `average ticket flat at ${price(x.price.now)}` : `average ticket ${wholePct(x.price.pct)} to ${price(x.price.now)}`;
     return `Tickets ${wholePct(x.tickets)}, ${p}.`;
   };
-  // Owner (Dec 17) used "running more than 2 years"; seasons are named by how long ago, with the years after.
+  // Owner (Dec 17): long runners down X% and $X; this season's new shows against last season's new
+  // shows; this season's limited runs against last season's. His name for the new-show row.
   const LABEL = {
-    long: () => 'Running 2+ years',
-    prev2: (x) => `Opened 2 seasons ago (${x.season})`,
-    prev1: (x) => `Opened last season (${x.season})`,
-    new: () => 'Opened this season',
-    limited: () => 'Limited runs',
+    long: (x) => `Long runners (opened before ${x.seasonBefore})`,
+    prev2: (x) => `Shows that opened in ${x.seasonBefore}`,
+    newOpen: () => 'New open-ended plays and musicals',
+    newLimited: () => 'New limited runs',
+    carry: (x) => `Shows from last season (${x.lastSeason}) still running`,
     other: () => 'Other shows',
   };
   const lastP = isSeason ? 'last season' : 'a year ago';
-  const counts = (x) => `${x.showsThen} show${x.showsThen === 1 ? '' : 's'} ${lastP}, ${x.showsNow} now.`;
+  const LastP = isSeason ? 'Last season' : 'A year ago';
+  const nowThen = (x) => [x.topNow.length ? `Now: ${biggest(x.topNow, 'now')}.` : '', x.topThen.length ? `${LastP}: ${biggest(x.topThen, 'then')}.` : ''];
   groups.forEach((x, i) => {
     const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.then))} &rarr; ${mUsd(rnd(x.now))}</b>.`;
     let note;
-    if (x.key === 'limited') note = [wasNow, counts(x), ticketsTxt(x), x.topNow.length ? `Biggest now: ${biggest(x.topNow, 'now')}.` : '', x.topThen.length ? `${isSeason ? 'Last season' : 'A year ago'}: ${biggest(x.topThen, 'then')}.` : ''];
-    else if (x.key === 'new' || x.key === 'other') note = [x.then > 0 ? wasNow : '', `${shows_(x.showsNow)}${x.topNow.length ? `: ${titles(x.topNow)}` : ''}.`];
-    else if (x.key === 'prev1') note = [wasNow, counts(x), x.topNow.length ? `Biggest now: ${titles(x.topNow)}.` : ''];
-    else note = [wasNow, counts(x), ticketsTxt(x), x.down.length ? `Down most: ${movers(x.down)}.` : '', x.up.length ? `Up most: ${movers(x.up)}.` : ''];
+    if (x.key === 'long' || x.key === 'prev2' || x.key === 'other') {
+      note = [wasNow, `${x.showsThen} playing at this point ${lastP}, ${x.showsNow} now.`, ticketsTxt(x),
+        x.down.length ? `Down most: ${movers(x.down)}.` : '', x.up.length ? `Up most: ${movers(x.up)}.` : ''];
+    } else if (x.key === 'carry') {
+      note = [`<b style="color:${T.text}">${mUsd(rnd(x.now))} now</b> from ${shows_(x.showsNow)}.`, x.sameThen ? `${x.sameThenShows} of them ${x.sameThenShows === 1 ? 'was' : 'were'} already running at this point ${lastP} (${mUsd(rnd(x.sameThen))}, in the new-show rows above).` : '', x.topNow.length ? `Biggest: ${biggest(x.topNow, 'now')}.` : ''];
+    } else {
+      note = [wasNow, `${x.showsNow} so far this ${isSeason ? 'season' : 'year'}, ${x.showsThen} at this point ${lastP}.`, ...nowThen(x)];
+    }
     const pctLine = x.pct != null && Math.abs(x.pct) <= 100 ? `<div style="color:${T.textMuted};font-size:12px;font-weight:400;margin-top:2px">${wholePct(x.pct)}</div>` : '';
     rows.push(tr(LABEL[x.key](x), `${signedUsd(shares[i])}${pctLine}`, note.filter(Boolean).join(' ')));
   });
   rows.push(`<tr><td style="padding:8px 0;color:${T.text};font-size:14px;font-weight:700">Total</td><td align="right" style="padding:8px 0 8px 8px;color:${T.text};font-size:14px;font-weight:700;white-space:nowrap">${signedUsd(total)}</td></tr>`);
-  // One line with the answer: which kinds of show lost money and which made some back (raw sums, so rounding never picks a side).
-  const NAME = { long: 'long runners', prev2: (x) => `${x.season} shows`, prev1: (x) => `${x.season} shows`, new: 'new shows', limited: 'limited runs', other: 'other shows' };
-  const nameOf = (x) => (typeof NAME[x.key] === 'function' ? NAME[x.key](x) : NAME[x.key]);
-  const andList = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`);
-  // Sums of the rounded row figures, so the line always matches the rows below it.
-  const byRow = groups.map((x, i) => ({ x, d: shares[i] }));
-  const lost = byRow.filter((r) => r.d < 0); const gained = byRow.filter((r) => r.d > 0);
-  const side = (arr, verb) => (arr.length ? `${andList(arr.map((r) => nameOf(r.x)))} ${verb} ${mUsd(Math.abs(arr.reduce((t, r) => t + r.d, 0)))}` : '');
-  const sumUp = [side(lost, 'lost'), side(gained, 'made back')].filter(Boolean).join('; ');
-  const sumUpTxt = sumUp ? `${sumUp.charAt(0).toUpperCase()}${sumUp.slice(1)}.` : '';
+  // The answer, in sentences (owner, Dec 17: "long runners are grossing less this year by X% and $X,
+  // the limited runs from last year grossed X% more than this year's"). Biggest change first, each with
+  // its dollars and percent; amounts are the rounded row figures, so the text always matches the rows.
+  const pctOf = (x) => (x.pct != null && Math.abs(x.pct) <= 100 ? ` (${wholePct(x.pct)})` : '');
+  const amt = (d) => mUsd(Math.abs(d));
+  const moreLess = (d) => (d < 0 ? 'less' : 'more');
+  const SAY = {
+    long: (x, d) => `Long runners took in ${amt(d)} ${moreLess(d)}${pctOf(x)}.`,
+    prev2: (x, d) => `Shows that opened in ${x.seasonBefore} took in ${amt(d)} ${moreLess(d)}${pctOf(x)}; ${x.showsThen} ${x.showsThen === 1 ? 'was' : 'were'} playing at this point ${lastP}, ${x.showsNow} now.`,
+    newOpen: (x, d) => `This season's new open-ended shows took in ${amt(d)} ${moreLess(d)} than ${lastP}'s${pctOf(x)}.`,
+    newLimited: (x, d) => `This season's new limited runs took in ${amt(d)} ${moreLess(d)} than ${lastP}'s${pctOf(x)}.`,
+    carry: (x, d) => `Making up some of it, ${lastP}'s new shows that are still running took in ${amt(d)} this season.`,
+    other: (x, d) => `Other shows took in ${amt(d)} ${moreLess(d)}.`,
+  };
+  const said = groups.map((x, i) => ({ x, d: shares[i] })).filter((r) => r.d !== 0)
+    .sort((p, q) => (p.x.key === 'carry') - (q.x.key === 'carry') || Math.abs(q.d) - Math.abs(p.d))
+    .map((r) => SAY[r.x.key](r.x, r.d));
+  const sumUpTxt = said.join(' ');
   const sumLine = sumUpTxt ? `<div style="color:${T.text};font-size:14px;line-height:1.5;margin-bottom:4px">${sumUpTxt}</div>` : '';
   parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`}</div>${sumLine}<table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   return section('Box office', parts.join(''), `${SITE}/box-office`);

@@ -19,7 +19,8 @@ When Tom gives a new note, add it here and as a rule in `owner-rules.js` (with a
 - Recoupment time reads "after 21 mos". (Dec 16)
 - Brand is "Profitability Scorecard", Broadway Scorecard wordmark at the top, a button to the scorecard near the top (no scrolling to the bottom to click through). (Dec 15)
 - "not recouped" is bold in the running list. (Dec 15)
-- "Why gross moved" compares kinds of show: long runners, shows by the season they opened, limited runs, each with dollars and percent, the biggest movers named, and one line naming the biggest drag and lift. Never just new / closed / running in both. (Dec 17: "a more thoughtful comparison")
+- "Why gross moved" opens with the answer in sentences, biggest change first, each with dollars and percent ("Long runners took in $77M less (-14%)"). Rows: long runners (same shows both seasons), shows from two seasons ago (same shows), this season's new open-ended plays and musicals against last season's new ones at the same point, this season's new limited runs against last season's, and last season's shows still running. Each row: last season to now, dollars and percent, names. Rows add up to the total. Never just new / closed / running in both. (Dec 17: "a more thoughtful comparison"; "the new ones for this season versus the new ones for last season")
+- Limited vs open-ended comes from each show's record (checked by two models with web search, Dec 17). An open-ended show that closes early (Galileo) is never a limited run; a limited run extended past a year counts as open-ended.
 
 ## Enforced elsewhere
 - Weekly costs from Tom's private sources show only as ranges: `tests/unit/bro-9171-private-cost-range.test.mjs`.

@@ -58,14 +58,15 @@ const RULES = [
   { id: 'months-short', rule: 'Recoupment time reads "after 21 mos".', check: (html) => (/after \d+ months/.test(text(html)) ? ['"after N months" should be "after N mos"'] : []) },
   { id: 'brand', rule: 'Brand is "Profitability Scorecard" with the Broadway Scorecard wordmark at the top, and a button to the scorecard near the top.',
     check: (html) => { const out = []; if (!/Profitability Scorecard/.test(html) || /Squad/.test(html)) out.push('brand name wrong'); if (!/>Broadway<\/span><span[^>]*>Scorecard</.test(html.slice(0, 6000))) out.push('wordmark missing at top'); if (!/Open the Profitability Scorecard/.test(html.slice(0, Math.floor(html.length * 0.3)))) out.push('no scorecard button near the top'); return out; } },
-  { id: 'why-by-show-group', rule: 'Why gross moved is explained by kind of show (long runners, shows by the season they opened, limited runs), each row with its dollars and percent; never just new / closed / running in both.',
+  { id: 'why-by-show-group', rule: 'Why gross moved compares each kind of show with last season\'s counterpart (long runners, the class from two seasons ago, this season\'s new open-ended shows and new limited runs against last season\'s, last season\'s shows still running), each row with its dollars and percent; never just new / closed / running in both.',
     // Owner (Dec 17): "This still isn't a good explanation of why it's down ... a more thoughtful comparison".
     check: (html) => {
       const t = text(html);
       if (!/Why gross is (?:down|up|level)/.test(t)) return [];
       const out = [];
       if (/Shows running in both|New shows \d|Shows that closed|Shows with a partial run/.test(t)) out.push('old new/closed/both breakdown');
-      if (!/Running 2\+ years|Opened (?:2 seasons ago|last season|this season)|Limited runs/.test(t)) out.push('no rows by kind of show');
+      if (!/Long runners \(opened before|Shows that opened in \d{4}-\d\d|New open-ended plays and musicals|New limited runs/.test(t)) out.push('no rows by kind of show');
+      if (/Why gross is (?:down|up)/.test(t) && !/took in \$[\d.,]+[KMB]?(?: less| more| this season)/.test(t)) out.push('no answer sentence with dollars');
       return out;
     } },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },

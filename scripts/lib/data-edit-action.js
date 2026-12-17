@@ -41,6 +41,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-6400: transfer links (a regional tryout, or a Broadway <-> West End
   // transfer). A plan sets both ends; validate-data checks they reciprocate.
   'transferOf', 'transferredTo',
+  // BRO-9171: announced as a limited engagement (and played one, under a year). Set by plans from a
+  // two-model web check; the money email's show groups and the site's Limited badge read it.
+  'limitedRun',
   // BRO-6725: a plan that moves a review-seeded date to an unconfirmed source clears the
   // human pin the openingDate edit stamps, so Playbill press-night dates can still refine it.
   'humanCorrectedOpeningDate',
@@ -216,7 +219,8 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       if (newValue !== true) return { ok: false, reason: `${field}: plans may only set true` };
     }
     // Read as a boolean by the site and syncRevivalTags; "true" would pass every other guard.
-    if ((field === 'isRevival' || field === 'revivalVerifiedNot' || field === 'localOnly') && typeof newValue !== 'boolean') {
+    if ((field === 'isRevival' || field === 'revivalVerifiedNot' || field === 'localOnly' || field === 'limitedRun') && typeof newValue !== 'boolean'
+        && !(field === 'limitedRun' && newValue === null)) {
       return { ok: false, reason: `${field}: must be true or false, got ${JSON.stringify(newValue)}` };
     }
     // BRO-6279: a wrong-production IBDB link (e.g. the 1964 page on a 2020 revival) is
