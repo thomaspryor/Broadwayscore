@@ -1181,6 +1181,12 @@ function keepPreviousDraft(prev, source) {
   return !!prev && prev.status === 'ready' && source === 'template' && !!prev.source && prev.source !== 'template';
 }
 
+/** A retained draft is safe to resend only when both stored numbers match the public facts. */
+function retainedDraftMatchesFacts(prev, facts) {
+  return !!prev && !!facts && [prev.score, prev.reviewCount, facts.score, facts.reviewCount].every(Number.isFinite)
+    && prev.score === facts.score && prev.reviewCount === facts.reviewCount;
+}
+
 /** Drafts the email should show today: ready, not posted, not stale. */
 function activeDrafts(drafts, nowMs) {
   return Object.values((drafts && drafts.drafts) || {})
@@ -1194,6 +1200,7 @@ module.exports = {
   namedCast,
   claimProblems,
   keepPreviousDraft,
+  retainedDraftMatchesFacts,
   updateAllowed,
   isRetryableDraft,
   CAPPED_UPDATE_GAP_HOURS,

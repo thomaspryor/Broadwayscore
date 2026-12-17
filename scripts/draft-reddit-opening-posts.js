@@ -229,8 +229,7 @@ async function main() {
   console.log(`${TODAY}: ${candidates.length} opening(s) to draft${FORCE_SHOW ? ` (forced ${FORCE_SHOW})` : ''}`);
 
   // --show is an owner request (a resend dispatch emails these right after):
-  // a show that could not be redrafted fails the step, so the email step
-  // never sends its old text as if it were fresh.
+  // A failed redraft can reuse a voiced draft only if its numbers are current.
   const forcedFailures = [];
   if (FORCE_SHOW) {
     const got = new Set(candidates.map(c => c.show.id));
@@ -264,7 +263,9 @@ async function main() {
     // Scheduled refreshes keep their old behavior (a template with fresh
     // numbers beats a reminder with stale ones, BRO-4597).
     if (FORCE_SHOW && lib.keepPreviousDraft(prevDraft, source)) {
-      forcedFailures.push(`${c.show.id}: LLM failed (${problems.join('; ').slice(0, 200) || 'no LLM run'}); kept the earlier ${prevDraft.source} draft`);
+      const message = `${c.show.id}: LLM failed (${problems.join('; ').slice(0, 200) || 'no LLM run'}); kept the earlier ${prevDraft.source} draft`;
+      if (lib.retainedDraftMatchesFacts(prevDraft, c.facts)) console.log(`::warning::${message}; numbers still match`);
+      else forcedFailures.push(`${message}; numbers differ or are missing`);
       continue;
     }
     const entry = {

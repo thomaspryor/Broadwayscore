@@ -797,3 +797,12 @@ test('numbersMovedSince compares against the emailed numbers even for unstamped 
   assert.equal(lib.numbersMovedSince(sent, { score: 68, reviewCount: 6 }), false);
   assert.equal(lib.numbersMovedSince(undefined, { score: 1, reviewCount: 1 }), false);
 });
+
+test('failed forced redraft may reuse only a draft with current score and review count (BRO-9408)', () => {
+  const draft = { score: 70, reviewCount: 12, emailedScore: 65, emailedReviewCount: 10 };
+  assert.equal(lib.retainedDraftMatchesFacts(draft, { score: 70, reviewCount: 12 }), true);
+  assert.equal(lib.retainedDraftMatchesFacts(draft, { score: 71, reviewCount: 12 }), false);
+  assert.equal(lib.retainedDraftMatchesFacts(draft, { score: 70, reviewCount: 13 }), false);
+  assert.equal(lib.retainedDraftMatchesFacts({ score: 70 }, { score: 70 }), false);
+  assert.equal(lib.retainedDraftMatchesFacts(null, { score: 70, reviewCount: 12 }), false);
+});
