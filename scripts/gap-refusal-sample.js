@@ -29,5 +29,6 @@ let left = short;
 for (const st of ['not_materially_longer', 'url_found_unreadable']) { const add = Math.min(Math.ceil(left / 2), pool[st].length - take[st]); take[st] += add; left -= add; }
 while (Object.values(take).reduce((a, b) => a + b, 0) < TOTAL && pool.url_found_unreadable.length > take.url_found_unreadable) take.url_found_unreadable++;
 const sample = []; for (const st of STRATA) sample.push(...shuffle(pool[st]).slice(0, take[st]));
+if (fs.existsSync(OUT) && !process.argv.includes('--force')) { console.error(`refusing to overwrite ${OUT} (it carries verdicts); pass --force`); process.exit(2); }
 fs.writeFileSync(OUT, JSON.stringify({ bro: 'BRO-9521', seed: Number(arg('seed', 9521)), since: SINCE, population: Object.fromEntries(STRATA.map(k => [k, pool[k].length])), taken: take, sample: sample.map(x => ({ ...x, verdict: null, evidence: null })) }, null, 1) + '\n');
 console.log(JSON.stringify({ population: Object.fromEntries(STRATA.map(k => [k, pool[k].length])), take, total: sample.length }));
