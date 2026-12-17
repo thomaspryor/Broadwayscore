@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads the committed audit sample under data/audit, which is data, not a code fixture
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
