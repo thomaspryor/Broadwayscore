@@ -278,7 +278,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // nytg: /reviews redirects to /reviews/broadway; plain fetch gets 12 review links per page.
   // urlFilter: keep only individual review slugs (they all end in -review, dropping category pages)
   // BRO-6921: off-Broadway reviews sit on their own list (The Ask, ANON were never on /broadway).
-  nytg:              { strategy: 'listing-html', url: 'https://www.newyorktheatreguide.com/reviews/broadway', extraUrls: ['https://www.newyorktheatreguide.com/reviews/off-broadway'], urlFilter: /\/reviews\/[^/]+-review/, usePlainFetch: true, reviewsOnly: true },
+  // BRO-9494: each list page holds only 10 reviews (page 0 = newest), so a busy opening week pushes a review off page 0;
+  // ?page=2 is the second page (?page=1 repeats page 0). Guard: tests/unit/nytg-first-pass.test.mjs.
+  nytg:              { strategy: 'listing-html', url: 'https://www.newyorktheatreguide.com/reviews/broadway', extraUrls: ['https://www.newyorktheatreguide.com/reviews/off-broadway', 'https://www.newyorktheatreguide.com/reviews/broadway?page=2', 'https://www.newyorktheatreguide.com/reviews/off-broadway?page=2'], urlFilter: /\/reviews\/[^/]+-review/, usePlainFetch: true, reviewsOnly: true },
   // BRO-9178: columbiaspectator has no feed (site RSS has no arts items; probed 2026-12-11) and was SERP-only, so
   // the opening-window runs skipped it and The Fantasticks, Much Ado and To the Playground were found days later.
   // The arts section is SSR (plain fetch 200); review slugs start with "review-".
