@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T17:29:33.161Z",
+  "generatedAt": "2026-12-17T13:34:10.678Z",
   "shows": {
     "a-few-good-men": {
       "capitalization": null,
@@ -45,6 +45,52 @@
         "reason": "no reported capitalization to compare the grosses with",
         "round": 1
       }
+    },
+    "schmigadoon": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+          "type": "trade",
+          "date": "2026-05-06"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 15000000,
+      "capitalizationSource": "BROADWAY'S MISSING MOJO: \"Schmigadoon!, about a couple trapped in a Golden Age musical, was capitalized for as much as $15 million, according to an SEC filing.\" https://www.broadwayjournal.com/p/broadways-missing-mojo",
+      "noData": false,
+      "slug": "schmigadoon",
+      "title": "Schmigadoon!",
+      "openingDate": "2026-04-20",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-06-13",
+      "researchedAt": "2026-12-17T13:33:29.650Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1
+    },
+    "galileo": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://deadline.com/2026/12/galileo-musical-broadway-closing-1237251144/",
+          "type": "trade",
+          "date": "2026-12-15"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 23000000,
+      "capitalizationSource": "Broadway's $23 Million 'Galileo' Musical To Close As Major Flop: \"The musical, reportedly capitalized at $23 million, stars Raúl Esparza in the title role\" https://deadline.com/2026/12/galileo-musical-broadway-closing-1237251144/",
+      "noData": false,
+      "slug": "galileo",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-01-10",
+      "researchedAt": "2026-12-17T13:34:10.678Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1
     }
   },
   "lastUpdated": "2026-12-16T19:31:36.878Z"
