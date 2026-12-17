@@ -24,7 +24,10 @@ function _enableScrapingBeeForTests(on = true) { globalThis[TEST_FLAG] = !!on; }
 
 // eslint-disable-next-line no-unused-vars
 function isScrapingBeeOff(env = process.env) {
-  if (globalThis[TEST_FLAG] === true && process.env.NODE_TEST_CONTEXT) return String((env && env.SCRAPINGBEE_DISABLED) ?? '') === '1';
+  // BRO-9492: in test mode the INHERITED process.env value is ignored: the owner's Mac shell exports
+  // SCRAPINGBEE_DISABLED=1 from .env, which failed every legacy SB test in the local land floor. An env
+  // object a test passes on purpose still decides.
+  if (globalThis[TEST_FLAG] === true && process.env.NODE_TEST_CONTEXT) return env === process.env ? false : String((env && env.SCRAPINGBEE_DISABLED) ?? '') === '1';
   return true; // BRO-9399: permanent, fail-closed. Do not read env here.
 }
 

@@ -263,3 +263,23 @@ test('sweep render fallback: always the default chain, never SB-only, whatever k
   assert.deepEqual(probe({ SCRAPINGBEE_API_KEY: 'k' }), { c: true, t: null });
   assert.deepEqual(probe({}), { c: true, t: null });
 });
+
+// BRO-9492: the owner's shell exports SCRAPINGBEE_DISABLED=1 (.env); legacy SB tests that enable SB for
+// their own process must not inherit it, while an explicitly passed env still decides.
+test('test mode ignores the inherited process.env off flag, honors an explicit env (BRO-9492)', () => {
+  const saved = process.env.SCRAPINGBEE_DISABLED;
+  const flag = Symbol.for('bro9399.scrapingBeeEnabledForTests');
+  const prev = globalThis[flag];
+  try {
+    process.env.SCRAPINGBEE_DISABLED = '1';
+    sw._enableScrapingBeeForTests(true);
+    assert.equal(sw.isScrapingBeeOff(), false);
+    assert.equal(sw.isScrapingBeeOff({ SCRAPINGBEE_DISABLED: '1' }), true);
+    assert.equal(sw.isScrapingBeeOff({}), false);
+    sw._enableScrapingBeeForTests(false);
+    assert.equal(sw.isScrapingBeeOff(), true, 'flag off: permanent off');
+  } finally {
+    globalThis[flag] = prev;
+    if (saved === undefined) delete process.env.SCRAPINGBEE_DISABLED; else process.env.SCRAPINGBEE_DISABLED = saved;
+  }
+});
