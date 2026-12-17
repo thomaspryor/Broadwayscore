@@ -232,7 +232,9 @@ function boxOfficeSection(y, w, lw) {
   const LastP = isSeason ? 'Last season' : 'A year ago';
   const names = (arr) => arr.slice(0, 2).map(link).join(', ');
   groups.forEach((x, i) => {
-    const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.then))} &rarr; ${mUsd(rnd(x.now))}</b>.`;
+    // When rounding had to move a row's amount, its "was" figure moves with it, so was -> now always
+    // matches the amount beside it.
+    const wasNow = `<b style="color:${T.text}">${mUsd(rnd(x.now) - shares[i])} &rarr; ${mUsd(rnd(x.now))}</b>.`;
     let note;
     if (x.key === 'older') {
       note = [wasNow, x.joined ? `${x.delta > 0 ? 'Up because' : 'Includes'} ${x.joined.shows} shows from ${x.seasonBefore} ${x.delta > 0 ? 'joined' : 'that joined'} (${mUsd(rnd(x.joined.gross))}: ${names(x.joined.top)}).` : '',
@@ -257,7 +259,8 @@ function boxOfficeSection(y, w, lw) {
     const best = ins.history.reduce((m, h) => (h.gross > m.gross ? h : m));
     const prev = ins.history[1];
     const all = [...ins.history.map((h) => h.gross), g.now].sort((p, q) => q - p);
-    const rank = all.indexOf(g.now) + 1;
+    // A tie is never a record: rank counts only seasons strictly above.
+    const rank = all.filter((v) => v > g.now).length + 1 + (ins.history.some((h) => h.gross === g.now) ? 1 : 0);
     const since = ins.history[ins.history.length - 1].season.slice(0, 4);
     if (rank === 1) finds.push(['A record start.', `${mUsd(rnd(g.now))} is the most for these weeks since at least ${since}; ${lastP} took in ${mUsd(rnd(ins.history[0].gross))}.`]);
     else if (best === ins.history[0] && prev) finds.push(['Down from a record.', `${mUsd(rnd(g.now))} is ${Math.abs(pctOf(g.now, best.gross))}% under ${lastP}'s ${mUsd(rnd(best.gross))}, the most for these weeks since at least ${since}, and ${Math.abs(pctOf(g.now, prev.gross))}% ${g.now >= prev.gross ? 'above' : 'below'} ${prev.season} (${mUsd(rnd(prev.gross))}).`]);
@@ -281,8 +284,10 @@ function boxOfficeSection(y, w, lw) {
   }
   const sw = ins.swing;
   if (sw && total && Math.abs(sw.delta) >= 0.2 * Math.abs(total)) {
-    const share = Math.abs(sw.delta) / Math.abs(total);
-    const part = share >= 0.4 && share < 0.6 && Math.sign(sw.delta) === Math.sign(total) ? ', almost half the change' : share >= 0.6 && Math.sign(sw.delta) === Math.sign(total) ? ', most of the change' : '';
+    // Share of the unrounded change; more than the whole change means other shows offset it.
+    const share = Math.abs(sw.delta) / Math.abs(g.now - g.then);
+    const same = Math.sign(sw.delta) === Math.sign(total);
+    const part = !same ? '' : share > 1 ? ', more than the whole change' : share >= 0.6 ? ', most of the change' : share >= 0.4 ? ', almost half the change' : '';
     finds.push([`${esc(sw.title)}: ${signedUsd(rnd(sw.delta))}${part}.`, sw.priceThen && sw.priceNow ? `Same weeks played; its average ticket went from ${price(sw.priceThen)} to ${price(sw.priceNow)}.` : 'Same weeks played.']);
   }
   const findHtml = finds.slice(0, 4).map(([lead, body]) => `<tr><td valign="top" style="padding:4px 8px 4px 0;color:${T.brand};font-size:14px;line-height:1.5">&bull;</td><td style="padding:4px 0;color:${T.text};font-size:14px;line-height:1.5"><b>${lead}</b> <span style="color:${T.textMuted}">${body}</span></td></tr>`).join('');

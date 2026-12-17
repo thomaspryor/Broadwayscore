@@ -615,6 +615,25 @@ test('analyst findings: past seasons for the same weeks, musicals against plays,
   assert.match(html, /<b>Down from a record\.<\/b> <span[^>]*>\$1K is 5% under last season's \$1K, the most for these weeks since at least 2022/);
 });
 
+test('analyst findings: a missing week drops that season, a tie is never a record, a swing bigger than the change says so', () => {
+  const wk = (gross, attendance) => ({ gross, attendance, seatsOffered: attendance + 10, performances: 8 });
+  // 2 weeks this season. 2023-24 lacks its week 1 (only a later week exists), so it must not count.
+  const weeks = {
+    '2024-06-02': { m: wk(700, 10) }, '2024-06-09': { m: wk(700, 10) },
+    '2023-06-11': { m: wk(9000, 10) }, '2023-06-18': { m: wk(9000, 10) },
+    '2022-06-05': { m: wk(500, 10) }, '2022-06-12': { m: wk(500, 10) },
+    '2025-06-01': { m: wk(600, 5), p: wk(100, 10) }, '2025-06-08': { m: wk(600, 5), p: wk(100, 10) },
+    '2026-05-31': { m: wk(500, 5), p: wk(150, 10) }, '2026-06-07': { m: wk(500, 5), p: wk(150, 10) },
+  };
+  const shows = [show({ slug: 'm', title: 'M', openingDate: '2010-01-01' }), show({ slug: 'p', title: 'P', type: 'play', openingDate: '2010-01-01' })];
+  const y = L.seasonToDate(weeks, { start: '2026-05-26', end: '2026-06-08' }, (sl) => shows.find((x) => x.slug === sl));
+  assert.deepEqual(y.insights.history.map((h) => h.season), ['2025-26', '2024-25', '2022-23'], '2023-24 has a gap at week 1');
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: { start: '2026-05-26', end: '2026-06-08', label: 'June' }, grossesWeeks: weeks }));
+  // This season $1,300 ties last season's $1,400? no: 1300 vs 1400. M fell 200 against a 100 net fall.
+  assert.match(html, /<b>M: [^<]*, more than the whole change\.<\/b>/);
+  assert.doesNotMatch(html, /A record start/);
+});
+
 test('roundToTotal: rounded rows add up to the rounded total', () => {
   const v = [-75.6e6, -104.8e6, 95.4e6, 7.3e6, 15.6e6];
   const r = L.roundToTotal(v, -63e6, 1e6);

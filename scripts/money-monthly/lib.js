@@ -402,15 +402,19 @@ function grossInsights(weeks, keys, cur, a, b, showOf) {
   const titleOf = (slug) => { const s = showOf(slug); return s ? s.title : null; };
   // The same stretch (week 1 of the season, n weeks) in every earlier season with all n weeks on file.
   const history = [];
-  for (let y = Number(cur[0].slice(0, 4)) - 1; y >= 2001; y--) {
+  // The season's year comes from its Memorial Day, so a first week in January can never shift it.
+  const y0 = cur[0] > memorialDay(Number(cur[0].slice(0, 4))) ? Number(cur[0].slice(0, 4)) : Number(cur[0].slice(0, 4)) - 1;
+  const plusDays = (d, k) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+  for (let y = y0 - 1; y >= 2001; y--) {
     const md = memorialDay(y);
-    const ks = keys.filter((k) => k > md).slice(0, n).filter((k) => weekTotal(weeks, k));
-    if (ks.length < n || ks[n - 1] > memorialDay(y + 1)) continue;
+    // Exactly weeks 1..n: every week in the window must be on file, so a gap never pulls in a later week.
+    const ks = keys.filter((k) => k > md && k <= plusDays(md, 7 * n)).filter((k) => weekTotal(weeks, k));
+    if (ks.length !== n) continue;
     history.push({ season: `${y}-${String(y + 1).slice(2)}`, gross: sumPeriod(weeks, ks).gross });
   }
   // Last season is the same weeks the tiles compare with (the week a year back), so the finding and the
   // tile never show two different "last season" totals.
-  const lastName = `${Number(cur[0].slice(0, 4)) - 1}-${String(Number(cur[0].slice(0, 4))).slice(2)}`;
+  const lastName = `${y0 - 1}-${String(y0).slice(2)}`;
   if (history[0] && history[0].season === lastName) history[0].gross = b.gross;
   else history.unshift({ season: lastName, gross: b.gross });
   const priceOf = (o, slug) => (o.attBySlug[slug] ? o.pricedBySlug[slug] / o.attBySlug[slug] : null);
