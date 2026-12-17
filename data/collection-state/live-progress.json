@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-17T14:17:22.435Z",
-  "processed": 222,
-  "failed": 97,
-  "successRate": "69.6%",
+  "updatedAt": "2026-12-17T14:27:54.206Z",
+  "processed": 337,
+  "failed": 151,
+  "successRate": "69.1%",
   "tierBreakdown": {
-    "playwright": 152,
-    "amp": 0,
-    "browserbase": 8,
+    "playwright": 221,
+    "amp": 1,
+    "browserbase": 11,
     "directCookies": 0,
-    "scrapingdog": 28,
+    "scrapingdog": 29,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 15,
-    "archive": 45
+    "brightdata": 13,
+    "archiveToday": 21,
+    "archive": 79
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-17T12:24:03.919Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-17T12:26:06.163Z",
-      "event": "bb-session",
-      "session": "9b1c44c5",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
-    {
-      "t": "2026-12-17T12:26:34.116Z",
-      "event": "bb-session",
-      "session": "2b693a07",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-17T12:27:20.764Z",
-      "event": "bb-session",
-      "session": "81833e47",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
     {
       "t": "2026-12-17T12:29:59.363Z",
       "event": "bb-session",
@@ -128,8 +105,31 @@
     {
       "t": "2026-12-17T14:15:31.574Z",
       "event": "bb-session",
-      "session": "3c4fc6db",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "b83a013c",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-17T14:17:42.184Z",
+      "event": "bb-session",
+      "session": "ba6de0f1",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-17T14:24:12.687Z",
+      "event": "bb-session",
+      "session": "2cad3462",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-17T14:24:13.592Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-17T14:27:32.250Z",
+      "event": "bb-session",
+      "session": "fc980743",
+      "url": "https://www.radiotimes.com/tv/drama/tom-ellis-cia-heartbreaking-truth-exclusive-"
     }
   ]
 }
