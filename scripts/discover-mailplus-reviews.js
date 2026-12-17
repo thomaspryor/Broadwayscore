@@ -240,7 +240,7 @@ module.exports = { articleSections, outletForArticle, filedArticleShows, isColum
 
 if (require.main === module) {
   // --help prints the header comment and exits before any fetch.
-  require('./lib/cli-help').exitOnHelp(module, process.argv.slice(2));
+  require('./lib/cli-help').exitOnHelp(module);
   // fetchPage may start a browser tier; close it so the process exits (BRO-4623).
   const { runMain } = require('./lib/run-main');
   runMain(main, { teardown: [() => require('./lib/scraper').cleanup()] });
