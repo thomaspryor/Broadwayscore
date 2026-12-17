@@ -419,3 +419,27 @@ test('TodayTix API: another show\'s recorded art is refused before verify, so th
   assert.match(src, /refusedSource: sharedSourceRefuser\(show\.id, sourceIndexForRun\(\), allShowsForImageGuard\)/);
   assert.equal((src.match(/sharedSourceRefuser\(show\.id, sourceIndexForRun\(\), allShowsForImageGuard\)/g) || []).length, 2);
 });
+
+// BRO-9491: Absolutely Science Fiction (closed regional, every image search returns zero results)
+// must get the noReliableArt marker after enough failed attempts, not only when candidates were rejected.
+test('zero search results after 3 failed attempts mark noReliableArt (Absolutely Science Fiction shape)', async () => {
+  const { noArtOutcome, buildNoReliableArtMarker, ZERO_CANDIDATE_MIN_FAILURES } = await import('./lib/no-reliable-art.js').then((m) => m.default || m);
+  const asf = { id: 'absolutely-science-fiction-regional-2026', title: 'Absolutely Science Fiction!', status: 'closed', market: 'regional', venue: 'Z Space, San Francisco, CA', openingDate: '2026-06-27', closingDate: '2026-07-19', images: {} };
+  const zero = { rejected: 0, errored: 0, accepted: 0, searchErrored: false, zeroSearch: true };
+  assert.equal(ZERO_CANDIDATE_MIN_FAILURES, 3);
+  assert.equal(noArtOutcome(asf, null, zero, { failures: 3 }), 'mark');
+  assert.equal(noArtOutcome(asf, null, zero, { failures: 6 }), 'mark');
+  assert.equal(noArtOutcome(asf, null, zero, { failures: 2 }), null, 'too few attempts: not evidence yet');
+  assert.equal(noArtOutcome(asf, null, zero, undefined), null);
+  assert.equal(noArtOutcome(asf, null, { ...zero, searchErrored: true }, { failures: 6 }), null, 'a provider outage is never evidence');
+  assert.equal(noArtOutcome(asf, null, { ...zero, zeroSearch: false }, { failures: 6 }), null);
+  assert.equal(noArtOutcome({ ...asf, status: 'open' }, null, zero, { failures: 6 }), null, 'open shows keep searching');
+  assert.equal(noArtOutcome({ ...asf, images: { poster: '/images/shows/x/poster.jpg' } }, null, zero, { failures: 6 }), null);
+  assert.ok(buildNoReliableArtMarker(asf, { reason: 'x' }).key);
+});
+
+test('wiring: the fetch records zeroSearch and passes the attempt count to noArtOutcome (BRO-9491)', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('./fetch-show-images-auto.js', import.meta.url), 'utf8');
+  assert.match(src, /strictTallyFor\(verifyCtx, show\.id\)\.zeroSearch = true/);
+  assert.match(src, /noArtOutcome\(show, images, tally, googleAttempts && googleAttempts\[show\.id\]\)/);
+});

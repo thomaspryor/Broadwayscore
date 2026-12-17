@@ -2279,6 +2279,8 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
     if (!verifyCtx) { noteGoogleAttempt(show.id, true); return googleCandidate.images; }
   }
   if (!googleGate.skip && !googleErrored) noteGoogleAttempt(show.id, googleAccepted);
+  // BRO-9491: the Google search answered and returned no candidate at all (not rejected, not errored).
+  if (!googleGate.skip && !googleErrored && !googleImages && verifyCtx) strictTallyFor(verifyCtx, show.id).zeroSearch = true;
 
   // Step 5 (was Step 4): Playbill fallback (landscape OG image only)
   // NEEDS VERIFICATION — last resort
@@ -2506,7 +2508,7 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
 // wrong hit. A run that finds accepted art clears an old marker.
 function noteNoReliableArtOutcome(show, images, verifyCtx) {
   const tally = verifyCtx?.strictTally?.[show.id];
-  const outcome = noArtOutcome(show, images, tally);
+  const outcome = noArtOutcome(show, images, tally, googleAttempts && googleAttempts[show.id]);
   if (!outcome) return;
   // Counted so the run saves shows.json even when no show got art.
   if (verifyCtx) verifyCtx.noArtChanged = (verifyCtx.noArtChanged || 0) + 1;
@@ -2515,8 +2517,8 @@ function noteNoReliableArtOutcome(show, images, verifyCtx) {
     console.log(`   ✓ Cleared noReliableArt for ${show.id}`);
     return;
   }
-  show.noReliableArt = buildNoReliableArtMarker(show, { reason: `${tally.rejected} Google Images candidate(s) failed the work/production check` });
-  console.log(`   ⊘ Marked ${show.id} noReliableArt (${tally.rejected} candidate(s) rejected); sweeps skip it until title/venue/date change or --retry-no-art`);
+  show.noReliableArt = buildNoReliableArtMarker(show, { reason: tally.rejected > 0 ? `${tally.rejected} Google Images candidate(s) failed the work/production check` : `Google Images found no candidate on ${(googleAttempts && googleAttempts[show.id] && googleAttempts[show.id].failures) || 0} attempts` });
+  console.log(`   ⊘ Marked ${show.id} noReliableArt (${tally.rejected} candidate(s) rejected, ${tally.zeroSearch ? 'zero-result search' : 'search returned results'}); sweeps skip it until title/venue/date change or --retry-no-art`);
 }
 
 // Process shows in batches with concurrency.
