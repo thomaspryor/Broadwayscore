@@ -154,3 +154,37 @@ test('signed-in layout: br-split single heading and venue-less column headings',
   assert.equal(iso.action, 'isolated');
   assert.ok(iso.text.startsWith('NINE NIGHT') && !iso.text.includes('JUNGLE') && !iso.text.includes('UNLISTED'));
 });
+
+test('fetch check: a Mail+ page naming www.mailplus.co.uk as canonical is the same article only on the same path', async () => {
+  const { verifyFetchedUrl } = await import('../../scripts/lib/scraper.js').then((m) => m.default || m);
+  const url = 'https://newspaper.dailymail.com/edition/showbiz/theatre/900002/a-punning-headline';
+  const html = (canon) => `<html><head><link rel="canonical" href="${canon}"><meta property="og:url" content="${canon}"></head><body></body></html>`;
+  assert.equal(verifyFetchedUrl(html('https://www.mailplus.co.uk/edition/showbiz/theatre/900002/a-punning-headline'), url).verified, true);
+  assert.equal(verifyFetchedUrl(html('https://www.mailplus.co.uk/edition/showbiz/theatre/900003/another'), url).verified, false);
+  assert.equal(verifyFetchedUrl(html('https://www.dailymail.co.uk/edition/showbiz/theatre/900002/a-punning-headline'), url).verified, false);
+});
+
+test('same-title productions years apart: a review printed now goes to the one that started near now', () => {
+  const pool = [
+    { id: 'the-jungle-book-west-end-2026', title: 'The Jungle Book', venue: 'National Theatre (Olivier)', market: 'west-end', previewsStartDate: '2026-11-13', openingDate: '2026-11-30' },
+    { id: 'jungle-book-aviva-studios-regional-2024', title: 'Jungle Book', venue: 'Aviva Studios, Manchester', market: 'west-end', openingDate: '2024-03-29' },
+    { id: 'the-jungle-book-octagon-regional-2024', title: 'The Jungle Book', venue: 'Octagon Theatre, Bolton', market: 'west-end', openingDate: '2024-11-27' },
+  ];
+  const deps = { titlesMatch, outsideWindow: () => false };
+  const hit = mp.matchSectionToShow({ title: 'THE JUNGLE BOOK', venue: null, date: '2026-12-11' }, pool, deps);
+  assert.equal(hit.show && hit.show.id, 'the-jungle-book-west-end-2026');
+  // Two productions both starting near the print date stay ambiguous: never guess.
+  const both = [...pool, { id: 'jungle-book-tour-2026', title: 'The Jungle Book', venue: 'Theatre Royal, Bath', market: 'west-end', openingDate: '2026-10-20' }];
+  assert.ok(mp.matchSectionToShow({ title: 'THE JUNGLE BOOK', venue: null, date: '2026-12-11' }, both, deps).ambiguous);
+});
+
+test('column isolation: a possessive-titled show finds its bare heading ("Matthew Bourne\u2019s Cinderella" under CINDERELLA)', () => {
+  const col = (t, s) => `<div class="gc-row"><div class="gc-col-12"><h3>${t} ${s}</h3><p>${filler}</p><p>${filler}</p></div></div>`;
+  const column = `<html><div class="kiosk-authenticator" data-user-is-authorised="true" data-is-logged-in="true"></div>
+<div class="article-body"><div>${col('CINDERELLA', '★★★★☆')}${col('NINE NIGHT', '★★★☆☆')}</div>
+<div class="tracking-helper" data-id="900001" data-headline="Theatre" data-author="Patrick Marmion" data-byline="by Patrick Marmion" data-publication="2026-12-11" data-pubdate="2026-12-11"></div></div></html>`;
+  const url = 'https://newspaper.dailymail.com/edition/showbiz/theatre/900001/theatre';
+  const iso = isolateMultiShowSection(url, extractDailyMailBody(column), 'Matthew Bourne\u2019s Cinderella');
+  assert.equal(iso.action, 'isolated');
+  assert.ok(iso.text.startsWith('CINDERELLA') && !iso.text.includes('NINE NIGHT'));
+});

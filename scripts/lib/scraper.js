@@ -2486,6 +2486,17 @@ function verifyFetchedUrl(html, expectedUrl) {
     if (sw && sa && sw[1].toLowerCase() === sa[1].toLowerCase()) return { verified: true, reason: 'stage_west_blog_alias' };
   }
 
+  // BRO-9525: the Mail+ e-edition is served at newspaper.dailymail.com but some
+  // articles name www.mailplus.co.uk (its other address) as canonical/og:url.
+  // Same article only when the path is identical.
+  {
+    const EDITION = /^(?:newspaper\.dailymail\.com|(?:www\.)?mailplus\.co\.uk)\//i;
+    if (EDITION.test(normExpected) && EDITION.test(normActual)
+      && normExpected.replace(EDITION, '/').toLowerCase() === normActual.replace(EDITION, '/').toLowerCase()) {
+      return { verified: true, reason: 'mailplus_edition_alias' };
+    }
+  }
+
   // Allow if actual is a subdomain/alias of expected (e.g., amp. prefix) but only
   // when the domains actually differ — same-domain path differences are still mismatches.
   try {

@@ -216,6 +216,24 @@ function titleWords(t) {
  * @param {{titlesMatch:(a:string,b:string)=>boolean, outsideWindow:(show:object,date:string)=>boolean}} deps
  * @returns {{show:object, how:string}|{ambiguous:object[]}|null}
  */
+// Same-title productions years apart (a 2024 regional Jungle Book with no closing date and
+// the 2026 National Theatre one): a review printed now is of the one that started near now.
+const RECENT_BEFORE_DAYS = 180;
+const RECENT_AFTER_DAYS = 45;
+function startedNear(show, date) {
+  const t = Date.parse(date);
+  if (Number.isNaN(t)) return false;
+  return [show.previewsStartDate, show.openingDate].some((d) => {
+    const s = Date.parse(d || '');
+    return !Number.isNaN(s) && s <= t + RECENT_AFTER_DAYS * 86400000 && s >= t - RECENT_BEFORE_DAYS * 86400000;
+  });
+}
+function pickRecent(cands, date, how) {
+  if (cands.length < 2 || !date) return null;
+  const near = cands.filter((s) => startedNear(s, date));
+  return near.length === 1 ? { show: near[0], how } : null;
+}
+
 function matchSectionToShow(section, shows, deps) {
   const { title, venue, date } = section || {};
   if (!title) return null;
@@ -230,14 +248,14 @@ function matchSectionToShow(section, shows, deps) {
   if (venue && venueTokens(venue).size) {
     const ev = exact.filter((s) => venuesMatch(venue, s.venue));
     if (ev.length === 1) return { show: ev[0], how: 'title+venue' };
-    if (ev.length > 1) return { ambiguous: ev };
+    if (ev.length > 1) return pickRecent(ev, date, 'title+venue+date') || { ambiguous: ev };
     const lv = loose.filter((s) => venuesMatch(venue, s.venue));
     if (lv.length === 1) return { show: lv[0], how: 'loose-title+venue' };
-    if (lv.length > 1) return { ambiguous: lv };
+    if (lv.length > 1) return pickRecent(lv, date, 'loose-title+venue+date') || { ambiguous: lv };
     return null;
   }
   if (exact.length === 1) return { show: exact[0], how: 'title' };
-  return exact.length > 1 ? { ambiguous: exact } : null;
+  return exact.length > 1 ? (pickRecent(exact, date, 'title+date') || { ambiguous: exact }) : null;
 }
 
 module.exports = {

@@ -73,6 +73,10 @@ function sectionTitleVariants(showTitle, aliases = []) {
     const m = v.match(/^\S+ (\S+s .+)$/);
     if (m && /['’]s\b/i.test(showTitle)) out.add(m[1]);
   }
+  // BRO-9525: "Matthew Bourne's Cinderella" is headed just "CINDERELLA" in a Mail+ column:
+  // also the title minus a possessive author prefix (the heading side already does this).
+  const poss = String(showTitle || '').match(/^(?:\S+\s){0,2}\S+['’]s\s(.+)$/);
+  if (poss) out.add(norm(poss[1]));
   // Derived short forms must be >= 4 chars; the real title always counts ("Bug").
   // BRO-6716: a concert-series prefix our titles carry but posts drop
   // ("Encores! La Cage Aux Folles" is headed "La Cage aux Folles At Encores!").
