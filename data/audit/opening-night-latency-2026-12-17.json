@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-17T12:51:49.789Z",
+  "generatedAt": "2026-12-17T13:18:08.408Z",
   "date": "2026-12-17",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 31594,
+  "entryCount": 31782,
   "shows": [
     {
       "showId": "hay-fever-west-end-2026",
@@ -3248,6 +3248,21 @@
       "slowest_reviews": []
     },
     {
+      "showId": "adia-and-clora-snatch-joy-regional-2026",
+      "reviewCount": 6,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": 987493,
+        "scored-to-rebuilt": 529130,
+        "rebuilt-to-deployed": 538334804
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
       "showId": "the-last-victorian-regional-2026",
       "reviewCount": 1,
       "median_e2e_ms": null,
@@ -4231,20 +4246,25 @@
     {
       "showId": "the-conversation-off-broadway-2026",
       "reviewCount": 18,
-      "median_e2e_ms": 801290364,
-      "p90_e2e_ms": 806971657,
+      "median_e2e_ms": 801290854,
+      "p90_e2e_ms": 890120293,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 312080,
         "scored-to-rebuilt": 395315,
-        "rebuilt-to-deployed": 796843611
+        "rebuilt-to-deployed": 798901628
       },
-      "reviews_over_15min": 13,
-      "reviews_over_60min": 13,
+      "reviews_over_15min": 14,
+      "reviews_over_60min": 14,
       "slowest_reviews": [
         {
           "reviewKey": "theconversation:hm-dika-sembiring:https://theconversation.com/soon-the-tax-office-will-have-to-tell-businesses-more-about-how-it-uses-ai-but-theres-a-catch-296679",
           "e2e_ms": 893367494,
+          "stuck_at_stage": "rebuilt"
+        },
+        {
+          "reviewKey": "smh:callum-godde:https://www.smh.com.au/sport/tennis/kyrgios-claps-back-at-misogynistic-abuse-claim-20261207-p61kha.html",
+          "e2e_ms": 890120293,
           "stuck_at_stage": "rebuilt"
         },
         {
@@ -4260,11 +4280,6 @@
         {
           "reviewKey": "nytg:amelia-merrill:https://www.newyorktheatreguide.com/reviews/the-conversation-off-broadway-review-joshua-henry-julia-harriman",
           "e2e_ms": 806947074,
-          "stuck_at_stage": "rebuilt"
-        },
-        {
-          "reviewKey": "culturesauce:thom-geier:https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review/",
-          "e2e_ms": 806946607,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -4690,6 +4705,21 @@
       "slowest_reviews": []
     },
     {
+      "showId": "to-the-playground-off-broadway-2026",
+      "reviewCount": 3,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": 512840,
+        "scored-to-rebuilt": 529711,
+        "rebuilt-to-deployed": 376356048
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
       "showId": "a-kidman-carol-off-broadway-2026",
       "reviewCount": 15,
       "median_e2e_ms": null,
@@ -4707,17 +4737,22 @@
     {
       "showId": "galileo-2026",
       "reviewCount": 31,
-      "median_e2e_ms": 408641710,
-      "p90_e2e_ms": 408641710,
+      "median_e2e_ms": 578396070,
+      "p90_e2e_ms": 748150429,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
-        "collected-to-scored": 322620,
-        "scored-to-rebuilt": 676245,
-        "rebuilt-to-deployed": 510967090
+        "collected-to-scored": 326071,
+        "scored-to-rebuilt": 658141,
+        "rebuilt-to-deployed": 636777121
       },
-      "reviews_over_15min": 1,
-      "reviews_over_60min": 1,
+      "reviews_over_15min": 2,
+      "reviews_over_60min": 2,
       "slowest_reviews": [
+        {
+          "reviewKey": "onstage-blog:chris-peterson:https://www.onstageblog.com/broadway/2026/12/8/would-you-buy-a-ticket-to-galileo-if-ral-esparza-werent-in-it",
+          "e2e_ms": 748150429,
+          "stuck_at_stage": "rebuilt"
+        },
         {
           "reviewKey": "talkinbroadway:unknown:https://www.talkinbroadway.com/page/world/Galileo.html",
           "e2e_ms": 408641710,
@@ -4810,6 +4845,51 @@
         "collected-to-scored": null,
         "scored-to-rebuilt": 390620,
         "rebuilt-to-deployed": 736944124
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
+      "reviewCount": 3,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 999274,
+        "rebuilt-to-deployed": 857138397
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "13-going-on-30-toronto-regional-2026",
+      "reviewCount": 5,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": 1421806,
+        "scored-to-rebuilt": 854743,
+        "rebuilt-to-deployed": 583686136
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "she-loves-me-regional-2026",
+      "reviewCount": 2,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": null,
+        "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6895,36 +6975,6 @@
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
         "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "adia-and-clora-snatch-joy-regional-2026",
-      "reviewCount": 6,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": 987493,
-        "scored-to-rebuilt": 529130,
-        "rebuilt-to-deployed": 538334804
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "13-going-on-30-toronto-regional-2026",
-      "reviewCount": 5,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": 1421806,
-        "scored-to-rebuilt": 854743,
-        "rebuilt-to-deployed": 583686136
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9042,7 +9092,7 @@
     {
       "showId": "monument-west-end-2026",
       "reviewCount": 19,
-      "median_e2e_ms": 602854050,
+      "median_e2e_ms": 602841851,
       "p90_e2e_ms": 644420297,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
@@ -9050,8 +9100,8 @@
         "scored-to-rebuilt": 619113,
         "rebuilt-to-deployed": 563719372
       },
-      "reviews_over_15min": 7,
-      "reviews_over_60min": 7,
+      "reviews_over_15min": 8,
+      "reviews_over_60min": 8,
       "slowest_reviews": [
         {
           "reviewKey": "timeout-london:tim-bano:https://www.timeout.com/london/theatre/monument-1-review",
@@ -9180,21 +9230,6 @@
         "collected-to-scored": 10318997,
         "scored-to-rebuilt": 1239093,
         "rebuilt-to-deployed": 617157258
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "to-the-playground-off-broadway-2026",
-      "reviewCount": 3,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": 512840,
-        "scored-to-rebuilt": 529711,
-        "rebuilt-to-deployed": 376356048
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9404,16 +9439,16 @@
     {
       "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
       "reviewCount": 30,
-      "median_e2e_ms": 490388254,
+      "median_e2e_ms": 490388008,
       "p90_e2e_ms": 522296925,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 427410,
         "scored-to-rebuilt": 725255,
-        "rebuilt-to-deployed": 455055180
+        "rebuilt-to-deployed": 428110592
       },
-      "reviews_over_15min": 5,
-      "reviews_over_60min": 5,
+      "reviews_over_15min": 6,
+      "reviews_over_60min": 6,
       "slowest_reviews": [
         {
           "reviewKey": "london-box-office:stuart-king:https://www.londonboxoffice.co.uk/news/post/the-rise-and-fall-of-little-voice-dorfman-national-theatre-review",
@@ -10281,8 +10316,8 @@
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": 1207785,
-        "rebuilt-to-deployed": 265265698
+        "scored-to-rebuilt": 1025209,
+        "rebuilt-to-deployed": 522343099
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -12265,6 +12300,21 @@
       "slowest_reviews": []
     },
     {
+      "showId": "hamilton-2015",
+      "reviewCount": 47,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": null,
+        "rebuilt-to-deployed": null
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
       "showId": "marie-and-rosetta-west-end-2026",
       "reviewCount": 11,
       "median_e2e_ms": null,
@@ -13213,7 +13263,7 @@
     {
       "showId": "spring-awakening-off-broadway-2026",
       "reviewCount": 14,
-      "median_e2e_ms": 241741239,
+      "median_e2e_ms": 194135876,
       "p90_e2e_ms": 241741239,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
@@ -13221,12 +13271,17 @@
         "scored-to-rebuilt": 851145,
         "rebuilt-to-deployed": 243749354
       },
-      "reviews_over_15min": 1,
-      "reviews_over_60min": 1,
+      "reviews_over_15min": 2,
+      "reviews_over_60min": 2,
       "slowest_reviews": [
         {
           "reviewKey": "vulture:jackson-mchenry:https://www.vulture.com/article/review-spring-awakening-revived-theater-studio-seaview.html",
           "e2e_ms": 241741239,
+          "stuck_at_stage": "rebuilt"
+        },
+        {
+          "reviewKey": "broadwayworld:chloe-rabinowitz:https://www.broadwayworld.com/article/Video-Steven-Sater-Pays-Tribute-to-Duncan-Sheik-at-SPRING-AWAKENING-Opening-Night-20261214",
+          "e2e_ms": 146530512,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -17354,13 +17409,13 @@
     },
     {
       "showId": "sherlocks-last-tape-off-west-end-2026",
-      "reviewCount": 14,
+      "reviewCount": 16,
       "median_e2e_ms": 100442168,
       "p90_e2e_ms": 134210630,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 272620,
-        "scored-to-rebuilt": 627304,
+        "scored-to-rebuilt": 641575,
         "rebuilt-to-deployed": 72393889
       },
       "reviews_over_15min": 2,
@@ -18385,13 +18440,13 @@
     },
     {
       "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "reviewCount": 5,
+      "reviewCount": 8,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 323911,
-        "scored-to-rebuilt": 759039,
+        "scored-to-rebuilt": 652669,
         "rebuilt-to-deployed": 7603090
       },
       "reviews_over_15min": 0,
@@ -18400,12 +18455,12 @@
     },
     {
       "showId": "the-kings-ransom-off-west-end-2026",
-      "reviewCount": 4,
+      "reviewCount": 5,
       "median_e2e_ms": 6713877,
       "p90_e2e_ms": 8186197,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
-        "collected-to-scored": 522009,
+        "collected-to-scored": 782043,
         "scored-to-rebuilt": 912946,
         "rebuilt-to-deployed": 5719145
       },
