@@ -1,7 +1,6 @@
 {
-  "processed": [],
-  "failed": [
-    "nutcracker-west-end-2026/thestage--siobhan-murphy.json"
+  "processed": [
+    "tim-and-scrooge-off-broadway-2026/theater-scene--unknown.json"
   ],
   "failed": [],
   "skipped": [],
@@ -10,13 +9,22 @@
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "tim-and-scrooge-off-broadway-2026/theater-scene--unknown.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-17T22:50:43.961Z",
-  "lastProcessed": "nutcracker-west-end-2026/thestage--siobhan-murphy.json",
-  "log": []
+  "startTime": "2026-12-17T22:50:43.938Z",
+  "lastProcessed": "tim-and-scrooge-off-broadway-2026/theater-scene--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-17T22:51:33.308Z",
+      "event": "bb-session",
+      "session": "1b4e0167",
+      "url": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/"
+    }
+  ]
 }
