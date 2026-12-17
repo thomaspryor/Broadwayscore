@@ -14,7 +14,7 @@ function stableKey(value) {
 }
 
 function normalize(item) {
-  if (typeof item === 'string') return item.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (typeof item === 'string') return item.replace(/\s+/g, ' ').trim();
   return stableKey(item);
 }
 

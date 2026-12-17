@@ -7,7 +7,7 @@ const { dedupeItems, dedupePlan } = require('./dedupe-plan-items.js');
 
 test('identical closing-date steps collapse to one', () => {
   const s = 'Set closingDate to 2026-12-20 for show-x';
-  assert.deepEqual(dedupeItems([s, ` ${s.toUpperCase()}  `, 'Rebuild']), [s, 'Rebuild']);
+  assert.deepEqual(dedupeItems([s, `  ${s} `, 'Rebuild']), [s, 'Rebuild']);
 });
 
 test('identical actions collapse regardless of key order; distinct ones stay', () => {
