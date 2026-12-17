@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:40:01.323Z",
+  "generatedAt": "2026-12-17T13:02:39.577Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -760,23 +760,23 @@
       "status": "open",
       "slug": "the-kings-ransom-west-end",
       "thumbnail": "/images/shows/the-kings-ransom-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 45.5,
-      "liveScore": 46,
-      "scoreDrift": 0.5,
+      "siteScore": 46.99,
+      "liveScore": 47,
+      "scoreDrift": 0.00999999999999801,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 4,
+      "total": 5,
       "t1": 2,
       "t2": 2,
-      "t3": 0,
+      "t3": 1,
       "positive": 0,
-      "mixed": 2,
+      "mixed": 3,
       "negative": 2,
       "readiness": {
         "ready": false,
         "reasons": [
-          "4/8 total",
+          "5/8 total",
           "T1:2/3",
           "hi-conf:4/6"
         ],
@@ -918,6 +918,18 @@
           "t3": 0,
           "p": 0,
           "m": 2,
+          "n": 2,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-17T13:02:39.577Z",
+          "rc": 5,
+          "s": 46.99,
+          "t1": 2,
+          "t2": 2,
+          "t3": 1,
+          "p": 0,
+          "m": 3,
           "n": 2,
           "bc": "waiting"
         }
