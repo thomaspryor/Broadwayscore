@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9292",
   "planId": "f102a223-a5e0-4359-bb84-ca3368d95086",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-17T03:01:47.833Z",
   "submitter": {
     "name": null,
@@ -61,5 +61,19 @@
         "description": "commercial.json: schmigadoon.sources"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-17T04:03:47.649Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for schmigadoon"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for schmigadoon"
+    }
+  ],
+  "executedIn": "ci"
 }
