@@ -710,6 +710,13 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     console.error(`[digest] WARN opening-grades block failed: ${String(err.message).slice(0, 120)}`);
   }
   head.push(renderOwnerTopBlock(view, { decisionBlocksHtml, overnightLine, lastNightHtml, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed) }));
+  // BRO-9530 (Tom, Dec 17): the daily inbox check is a section here, not its own email.
+  // sections.inboxCheck undefined = not fetched (tests, kill switch): nothing renders.
+  try {
+    head.push(require('./lib/inbox-check-handoff.js').renderInboxCheckBlock(sections.inboxCheck, { esc, now, readFailed: !!sections.inboxCheckReadFailed }));
+  } catch (err) {
+    console.error(`[digest] WARN inbox check block failed: ${String(err.message).slice(0, 120)}`);
+  }
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
@@ -1997,6 +2004,17 @@ async function main() {
   }
   // BRO-6442: the board category table, fail-soft. DIGEST_BOARD_TABLE_DISABLED=1 drops the block.
   const boardTable = await fetchBoardTable({ now });
+  // BRO-9530: the inbox check's latest findings (inbox-review.js writes them to a private Linear
+  // document). Fail-soft: a failed read is one plain line in the email, never a missing digest.
+  if (process.env.DIGEST_INBOX_CHECK_DISABLED !== '1') {
+    try {
+      sections.inboxCheck = await withTimeout(require('./lib/inbox-check-handoff.js').readHandoff({ graphql: require('./lib/linear-client.js').graphql }), 60_000, { message: 'timed out after 60000ms' });
+    } catch (err) {
+      sections.inboxCheck = null;
+      sections.inboxCheckReadFailed = true;
+      console.error(`[digest] WARN inbox check read failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
   let boardHealth = null;
   if (boardTable.report) {

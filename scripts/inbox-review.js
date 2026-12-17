@@ -60,7 +60,14 @@ async function gget(token, url) {
 // our sends) keep their line breaks, since the newsletter reader's htmlToText flattens them to one line
 // and that hid signatures and made every email look like a wall of prose (dry run, Dec 14).
 const { normalizeGmailMessage } = require('./read-theater-newsletters');
-const bodyOf = (m) => { const n = normalizeGmailMessage(m); return n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text; };
+const HANDOFF = require('./lib/inbox-check-handoff');
+const bodyOf = (m) => {
+  const n = normalizeGmailMessage(m);
+  // BRO-9530: the morning digest carries this reviewer's own "Inbox check" section; cut it out so
+  // yesterday's findings are never re-read as a new problem in the digest.
+  if (n.html && n.html.includes(HANDOFF.START)) return HANDOFF.stripOwnText(R.htmlToLines(HANDOFF.stripOwnSection(n.html)));
+  return HANDOFF.stripOwnText(n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text);
+};
 
 const header = (m, name) => {
   const h = ((m.payload && m.payload.headers) || []).find((x) => x.name.toLowerCase() === name.toLowerCase());
@@ -267,19 +274,30 @@ async function fileCards(problems, prior, { workKnown = true } = {}) {
 
 const age = (ms) => { const h = Math.round((Date.now() - ms) / 3600e3); return h < 48 ? `${h} hours` : `${Math.round(h / 24)} days`; };
 
+/**
+ * BRO-9530 (Tom, Dec 17: "Can it just be part of my other morning digest?"): the findings go to
+ * the private Linear document the morning digest reads, not to a separate email. Only when that
+ * write fails does a standalone note go out, so a day's findings are never lost.
+ */
 async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, capped, inboxChecked }) {
   const fixed = prior.filter(R.isIssueCard)
     .filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3)
     .map((i) => String(i.title || '').replace(/^From the inbox:\s*/, '').replace(/\bBRO-\d+\b/g, '').trim());
-  const note = R.reportNote({
-    checked, unjudged, capped, inboxChecked, problems, fixed,
-    waiting: waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) })),
-    drafts: drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') })),
-  });
+  const waitingRows = waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) }));
+  const draftRows = drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') }));
+  try {
+    const { graphql, getTeam } = require('./lib/linear-client');
+    await HANDOFF.writeHandoff(HANDOFF.buildHandoff({ problems, fixed, waiting: waitingRows, drafts: draftRows, checked, unjudged, capped, inboxChecked }), { graphql, getTeam });
+    log('findings saved for the morning digest');
+    return 'digest';
+  } catch (err) {
+    log(`could not save findings for the digest (${(err && err.name) || 'error'}); sending the note by email instead`);
+  }
+  const note = R.reportNote({ checked, unjudged, capped, inboxChecked, problems, fixed, waiting: waitingRows, drafts: draftRows });
   if (!process.env.OWNER_EMAIL) { log('OWNER_EMAIL missing, no note'); return false; }
   const { sendOwnerEmail } = require('./lib/owner-email-send');
-  await sendOwnerEmail({ subject: note.subject, html: note.html, to: process.env.OWNER_EMAIL, keyPrefix: 'inbox-review', weekKey: new Date().toISOString().slice(0, 10) });
-  return true;
+  await sendOwnerEmail({ fromName: 'BWSC Inbox Check', subject: note.subject, html: note.html, to: process.env.OWNER_EMAIL, keyPrefix: 'inbox-review', weekKey: new Date().toISOString().slice(0, 10) });
+  return 'email';
 }
 
 // ── Main ────────────────────────────────────────────────────────────────────
@@ -303,6 +321,15 @@ async function main() {
     return;
   }
 
+  // BRO-9530: the schedule fires several times a morning so the check lands before the digest;
+  // only the first run of the day pays for the model panel.
+  if (args['skip-if-recent'] && !DRY) {
+    const hours = Number(args['skip-if-recent']) || 16;
+    try {
+      const last = await HANDOFF.readHandoff({ graphql: require('./lib/linear-client').graphql });
+      if (HANDOFF.isRecent(last, { hours })) { log(`already ran in the last ${hours}h; nothing to do`); return; }
+    } catch { log('could not read the last run time; running anyway'); }
+  }
   const tok = await accessToken(process.env, fetch);
   if (!tok.token) { log(`no Gmail access (${tok.reason})`); process.exit(1); }
   const ownerAddrs = new Set([process.env.OWNER_EMAIL, ...(process.env.OWNER_EXTRA_EMAILS || '').split(',')].filter(Boolean).map((s) => s.trim().toLowerCase()));
@@ -356,7 +383,7 @@ async function main() {
   const filed = await fileCards(problems, prior || [], { workKnown: work !== null && prior !== null });
   log(`filed ${filed.length} fix cards: ${filed.map((p) => p.filed).join(', ') || 'none'}`);
   const sent = await sendNote({ prior: prior || [], problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
-  log(sent ? 'owner note sent' : 'no owner note sent');
+  log(sent === 'digest' ? 'findings will show in the next morning digest' : sent ? 'owner note emailed (digest handoff failed)' : 'no owner note sent');
 }
 
 if (require.main === module) {

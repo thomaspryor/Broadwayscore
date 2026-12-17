@@ -608,7 +608,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     `Subject: ${scrubForModels(email.subject)}`,
     clip(scrubForModels(email.body)),
     '',
-    `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
+    `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big, naming the shows, jobs or items the report lists (up to 4 names, then \"and N more\")>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
     'A report with nothing wrong gets {"issues":[]}. At most 4 issues, most important first.',
   ].filter((x) => x !== '').join('\n');
 }
@@ -648,7 +648,7 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     '4. title: a short title for a fix card, plain words, under 80 characters.',
     '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
     knownTopics.length ? `If it is the same thing as one of these earlier topics, give that topic exactly: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
-    '6. plain: one short sentence for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off."',
+    '6. plain: one or two short sentences for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). Be specific: name the shows, jobs or items involved, up to 4 names then "and N more" (for example "Nut/Cracked, LifeView and I\'mPossible Holiday Wonders opened 5 to 7 days ago and still have no reviews."). Never write "several", "some" or a bare count without naming what it counts; if the report gives no names, say what kind of thing it is and where Tom would see it. No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off."',
     '',
     'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"...","plain":"..."}',
   ].filter((x) => x !== '').join('\n');
@@ -665,7 +665,7 @@ function parseVerify(text) {
   if (!o || !/^(yes|no)$/i.test(String(o.real || ''))) return null;
   const id = /^[A-Z]+-\d+$/.test(String(o.handledBy || '')) ? String(o.handledBy) : null;
   const dup = Number.isInteger(o.duplicateOf) ? o.duplicateOf : (/^\d+$/.test(String(o.duplicateOf || '')) ? Number(o.duplicateOf) : null);
-  return { real: String(o.real).toLowerCase() === 'yes', handledBy: id, duplicateOf: dup, title: String(o.title || '').slice(0, 100), topic: String(o.topic || '').slice(0, 60), plain: String(o.plain || '').slice(0, 200) };
+  return { real: String(o.real).toLowerCase() === 'yes', handledBy: id, duplicateOf: dup, title: String(o.title || '').slice(0, 100), topic: String(o.topic || '').slice(0, 60), plain: String(o.plain || '').slice(0, 320) };
 }
 
 /**

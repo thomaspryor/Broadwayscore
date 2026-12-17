@@ -66,6 +66,6 @@ const argVal = (name) => { const a = process.argv.find((x) => x.startsWith(`--${
     const earlier = await findEarlierSend({ subjectNeedle: needle, to });
     if (earlier) { console.log(`Already sent this week (${earlier.id}); skipping.`); return; }
   }
-  const r = await sendOwnerEmail({ subject, html: enforceTypeFloor(email.html), to, keyPrefix: 'scraper-cost', weekKey: wk, payloadHash: String(Math.round(email.totalMonthly)) });
+  const r = await sendOwnerEmail({ fromName: 'BWSC Scraper Costs', subject, html: enforceTypeFloor(email.html), to, keyPrefix: 'scraper-cost', weekKey: wk, payloadHash: String(Math.round(email.totalMonthly)) });
   console.log(`Sent weekly scraper cost email for ${wk} (id ${r.id})`);
 })().catch((e) => { console.error(`Send failed: ${e.message}`); process.exit(1); });
