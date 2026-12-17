@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildRows } = require('../../scripts/call-sheet-rows.js');
 const { openOwnerDecisions } = require('../../scripts/lib/owner-decision-notify.js');
+const { postedComment } = require('../../scripts/lib/owner-ask-chat-first.js');
 
 const now = Date.parse('2026-12-17T13:00:00Z');
 const old = '2026-12-10T00:00:00Z';
@@ -55,4 +56,36 @@ test('chatRevision is the hash the sweep checks, even for a question longer than
   const [row] = buildRows([issue], { now, allSources: true });
   const posted = { ...issue, comments: { nodes: [{ createdAt: '2026-12-17T12:00:00Z', body: chatFirst.postedComment(row.chatRevision, 'https://claude.ai/x') }] } };
   assert.ok(buildRows([posted], { now, allSources: true })[0].chatPostedAt, 'a mark written with row.chatRevision must be seen by the sweep');
+});
+
+// BRO-9470 (Dec 17, second pass): cards parked "for the owner" with no question never reached Tom. The
+// owner-hold sweep only logged them. Real shapes: BRO-8769 (answered in chat, still parked) and BRO-771
+// (a password/money/accounts park).
+const parked = (n, park, over = {}) => ({
+  identifier: `BRO-${n}`, title: `Card ${n}`, priority: 3, url: `https://linear.app/x/BRO-${n}`,
+  createdAt: '2026-10-01T00:00:00Z', updatedAt: old, state: { name: 'Backlog', type: 'backlog' }, labels: { nodes: [] },
+  description: `PARKED: ${park}\n\n## Acceptance criteria\nVERIFY: node --test scripts/lib/foo.test.mjs`, comments: { nodes: [] }, ...over,
+});
+
+test('allSources lists owner-held cards with no question and real-block parks, once per park reason', () => {
+  const held = parked(81, 'needs the owner to run the iPhone simulator on the Mac and pick a design');
+  const block = parked(771, "needs StubHub Catalog API credentials; StubHub's developer portal signup is broken");
+  const rows = buildRows([held, block], { now, allSources: true });
+  const by = Object.fromEntries(rows.map((r) => [r.card, r]));
+  assert.equal(by['BRO-81'].source, 'held-no-question');
+  assert.equal(by['BRO-771'].source, 'held-real-block');
+  assert.match(by['BRO-771'].question, /^Still waiting on you\? Card 771 \(parked: needs StubHub/);
+  assert.equal(buildRows([held, block], { now }).length, 0, 'the email list stays as it was');
+  const marked = { ...block, comments: { nodes: [{ body: postedComment(by['BRO-771'].chatRevision, 'https://claude.ai/t'), createdAt: '2026-12-17T12:00:00Z' }] } };
+  assert.ok(buildRows([marked], { now, allSources: true })[0].chatPostedAt, 'a chat mark for this park reason hides it');
+});
+
+test('a chat-recorded owner answer counts as answered, so the sweep releases the card instead of holding it', () => {
+  const { classifyHold } = require('../../scripts/lib/owner-hold-sweep.js');
+  const answered = parked(8769, 'Owner call: lower the billed-Mac monthly cap to stay inside the free minutes, or keep the $40/month allowance', {
+    comments: { nodes: [{ createdAt: '2026-12-14T14:13:00Z', body: 'Owner decision (Dec 14, in chat with Claude): iOS tests run only on the Mac Studio.' }] },
+  });
+  assert.notEqual(classifyHold(answered, { now: new Date(now) }).action, 'owner-question');
+  const unanswered = { ...answered, comments: { nodes: [] } };
+  assert.equal(classifyHold(unanswered, { now: new Date(now) }).action, 'owner-question');
 });

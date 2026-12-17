@@ -36,7 +36,9 @@ const DEFAULT_QUESTION_CAP = 5;
 // re-gates a card whose newest comment re-asserts an owner pattern.
 const SWEPT_COMMENT_RE = /OWNER-CLEARED\s*:[^\n]*BRO-6852 owner-hold sweep/i;
 const PARK_LINES_RE = /^\s*PARKED\s*:(.*)$/gim;
-const ANSWERED_RE = /^\s*(?:[-*]\s+)?(?:\*\*)?(?:ANSWERED by the owner|owner decision(?:\*\*)?\s*\(answered by the owner)/im;
+// BRO-9470: also a session's own record of an answer given in chat ("Owner decision (Dec 14, in chat with Claude): ...",
+// BRO-8769), which left the card parked "for the owner" three days after he had decided.
+const ANSWERED_RE = /^\s*(?:[-*]\s+)?(?:\*\*)?(?:ANSWERED by the owner|owner decision(?:\*\*)?\s*\((?:answered by the owner|(?:[A-Z][a-z]{2,8}\.? \d{1,2}|\d{4}-\d{2}-\d{2})[^)\n]{0,80}\)\s*:))/im;
 const OWNER_WORDS_RE = /\b(?:owner'?s?|human|manual\w*|by hand)\b/gi;
 // A wait on an event or date the park line names ("blocked until the first import has run"): not the owner's, not a worker's yet.
 const EVENT_WAIT_RE = /\b(?:blocked|waits?|waiting|held|hold)\b[^.;]{0,40}\b(?:until|on|for)\b|\buntil\b/i;

@@ -144,8 +144,52 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       source: d.unclear ? 'decision-unclear' : 'decision',
     });
   }
-  if (allSources) rows.push(...reviewQueueRows(issues, new Set(rows.map((r) => r.card)), { now, idleAfterMs: reviewIdleAfterMs }));
+  if (allSources) {
+    rows.push(...reviewQueueRows(issues, new Set(rows.map((r) => r.card)), { now, idleAfterMs: reviewIdleAfterMs }));
+    rows.push(...heldRows(issues, new Set(rows.map((r) => r.card)), { now, secret }));
+  }
   return rows;
+}
+
+/**
+ * BRO-9470 (Dec 17): cards parked "for the owner" that carry no question. The owner-hold sweep
+ * finds them every day but, when it cannot release them, only logs them ("needs a written
+ * question", or the password/money/devices row whose templated ask is off since BRO-9096), so
+ * they sat for months. Listing them here hands each one to the hourly chat sweep, where a model
+ * reads the card, settles what it can and asks the owner one real question about the rest.
+ * The revision is the park text, so a card comes back only when its park reason changes.
+ */
+function heldRows(issues, seen, { now = Date.now(), secret = null } = {}) {
+  const sweep = require('./lib/owner-hold-sweep.js');
+  const { cardTraits, CATEGORIES } = require('./lib/board-categories.js');
+  const nowDate = new Date(now);
+  const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
+  const picked = new Map();
+  for (const r of sweep.planSweep(issues, { now: nowDate, secret, releaseCap: 0, questionCap: 0 }).needsQuestion) picked.set(r.identifier, 'held-no-question');
+  for (const issue of byId.values()) {
+    let res;
+    try { res = cardTraits(issue, { nowMs: nowDate.getTime(), secret }); } catch { continue; }
+    const row = CATEGORIES.find((c) => res.traits.has(c.key));
+    if (row && row.key === 'parked-real-block' && !picked.has(issue.identifier)) picked.set(issue.identifier, 'held-real-block');
+  }
+  const out = [];
+  for (const [id, source] of picked) {
+    if (seen.has(id)) continue;
+    const issue = byId.get(id) || {};
+    const comments = (issue.comments && issue.comments.nodes) || [];
+    const park = [...String(issue.description || '').matchAll(/^\s*PARKED\s*:(.*)$/gim)].map((m) => m[1].trim()).filter(Boolean).join(' ; ');
+    const question = `Still waiting on you? ${issue.title || id}${park ? ` (parked: ${park.replace(/\s+/g, ' ').slice(0, 200)})` : ''}`;
+    const t = chatFirst.postedAt(comments, chatFirst.revisionOf(question));
+    out.push({
+      id: rowId(id), card: id, title: issue.title || null, question, why: null, options: [], recommendation: null, defaultLine: null,
+      cardUrl: issue.url || null, sessionUrl: null, priority: issue.priority, createdAt: issue.createdAt || null, updatedAt: issue.updatedAt || null,
+      emailedAt: emailedAt(comments),
+      chatRevision: chatFirst.revisionOf(question),
+      chatPostedAt: t == null ? null : new Date(t).toISOString(),
+      source,
+    });
+  }
+  return out;
 }
 
 /** The digest's owner "Review queue" (same builder, same owner-only filter), minus cards already listed. */
@@ -240,4 +284,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().then((code) => exitFlushed(code), (err) => { console.error(err); exitFlushed(1); });
 
-module.exports = { buildRows, reviewQueueRows, emailedAt, sinceMs, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };
+module.exports = { heldRows, buildRows, reviewQueueRows, emailedAt, sinceMs, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };
