@@ -1,23 +1,73 @@
 {
   "processed": [
-    "the-santa-switch-regional-2026/broadwayworld--unknown.json"
+    "the-santa-switch-regional-2026/broadwayworld--unknown.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json"
   ],
-  "failed": [],
+  "failed": [
+    "jacob-mosley-one-night-off-broadway-2026/theater-scene--unknown.json",
+    "wild-rose-off-broadway-2026/vulture--helen-shaw.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json"
+    ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    ],
     "scrapingbee": [],
     "brightdata": [
       "the-santa-switch-regional-2026/broadwayworld--unknown.json"
     ],
-    "archiveToday": [],
-    "archive": []
+    "archiveToday": [
+      "data/review-texts/jacob-mosley-one-night-off-broadway-2026/theater-scene--unknown.json",
+      "data/review-texts/wild-rose-off-broadway-2026/vulture--helen-shaw.json"
+    ],
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
+    ]
   },
   "startTime": "2026-12-17T20:16:53.225Z",
-  "lastProcessed": "the-santa-switch-regional-2026/broadwayworld--unknown.json",
-  "log": []
+  "lastProcessed": "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
+  "log": [
+    {
+      "t": "2026-12-17T20:26:37.226Z",
+      "event": "bb-session",
+      "session": "f497421e",
+      "url": "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
+    },
+    {
+      "t": "2026-12-17T20:28:38.910Z",
+      "event": "bb-session",
+      "session": "33c20061",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
