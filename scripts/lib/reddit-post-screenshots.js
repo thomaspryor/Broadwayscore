@@ -55,6 +55,13 @@ const HIDE_ALWAYS = [
 ];
 const PAD = 12; // breathing room around the card, CSS px
 const MAX_GALLERY = 20; // Reddit's gallery limit; review pages stop before it
+// Each card is laid out at the page width that makes it fill the 4:5 frame
+// (owner 2026-12-17: padding wasted space at the top and bottom, and the
+// header card was cut above the Audience Grade because it was too tall for
+// 4:5 at 390px). Narrower makes a card taller, wider makes it shorter; the
+// result is scaled to OUT_WIDTH so every image comes out the same size.
+const FIT_WIDTHS = { min: 300, max: 460 }; // 300: the narrowest phone-like layout (short cards like the audience one fill more)
+const OUT_WIDTH = VIEWPORT.width * SCALE;
 
 // css: injected for that shot only, removed before the next one.
 // optional: the card is often absent (previews, too few audience reviews), so
@@ -254,7 +261,49 @@ async function expandAll(page, selector, log) {
   }
 }
 
+/**
+ * The page width to lay a card out at: the narrowest whose padded card fits
+ * in maxAspect (so it fills the frame with the least padding), or the widest
+ * tried when none fits (clipRect then ends it at a clean gap). samples are
+ * [{ width, ratio }], ratio = padded height / padded width.
+ */
+function pickFitWidth(samples, maxAspect = MAX_ASPECT) {
+  const ok = samples.filter(s => s.ratio <= maxAspect + 1e-9);
+  if (ok.length) return Math.min(...ok.map(s => s.width));
+  return samples.length ? Math.max(...samples.map(s => s.width)) : VIEWPORT.width;
+}
+
+// Runs in the page: the card's padded height over its padded width, as clipRect will cut it.
+/* istanbul ignore next */
+function cardRatio(n, { pad }) {
+  const r = n.getBoundingClientRect();
+  const width = Math.min(innerWidth, Math.ceil(r.right + pad)) - Math.max(0, Math.floor(r.left - pad));
+  return Math.ceil(r.height + 2 * pad) / width;
+}
+
+// Lay the page out at the width that makes this card fill 4:5. Returns the
+// width used; a browser without setViewportSize keeps the standard one.
+async function fitViewport(page, el) {
+  if (typeof page.setViewportSize !== 'function') return VIEWPORT.width;
+  const samples = [];
+  const at = async (width) => {
+    if (samples.some(s => s.width === width)) return;
+    await page.setViewportSize({ width, height: VIEWPORT.height });
+    await page.waitForTimeout(120);
+    samples.push({ width, ratio: await el.evaluate(cardRatio, { pad: PAD }) });
+  };
+  for (let w = FIT_WIDTHS.min; w <= FIT_WIDTHS.max; w += 20) await at(w);
+  const coarse = pickFitWidth(samples);
+  for (let w = Math.max(FIT_WIDTHS.min, coarse - 16); w < coarse; w += 4) await at(w);
+  const width = pickFitWidth(samples);
+  await page.setViewportSize({ width, height: VIEWPORT.height });
+  await page.waitForTimeout(250);
+  await page.evaluate(tidyForScreenshot);
+  return width;
+}
+
 async function shootOne(page, el, file, name, label, pageBg, log) {
+  const pageWidth = await fitViewport(page, el);
         // Page coordinates, so the clip works however far down the card sits.
         const { box, blocks } = await el.evaluate(n => {
           const abs = r => ({ top: r.top + scrollY, bottom: r.bottom + scrollY });
@@ -268,9 +317,11 @@ async function shootOne(page, el, file, name, label, pageBg, log) {
           });
           return { box: { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }, blocks: leaves.map(e => abs(e.getBoundingClientRect())) };
         });
-  await page.screenshot({ path: file, clip: clipRect(box, VIEWPORT.width, { blocks }), fullPage: true });
-  // Same shape for every image, or the Reddit gallery crops the rest.
-  await padFileToAspect(file, { background: pageBg }).catch(e => log(`  screenshot ${name} kept unpadded (${e.message.split('\n')[0]})`));
+  await page.screenshot({ path: file, clip: clipRect(box, pageWidth, { blocks }), fullPage: true });
+  // Back to the standard width, where the next card (or page of rows) is planned.
+  if (pageWidth !== VIEWPORT.width) await page.setViewportSize(VIEWPORT);
+  // Same shape and size for every image, or the Reddit gallery crops the rest.
+  await padFileToAspect(file, { background: pageBg, width: OUT_WIDTH }).catch(e => log(`  screenshot ${name} kept unpadded (${e.message.split('\n')[0]})`));
   return { file, name, label };
 }
 
@@ -358,7 +409,7 @@ function parseRgb(css) {
 // background (falls back to its top-left pixel), and trims the few pixels a
 // clipped tall one can run over (CSS rounding times SCALE), so every image in
 // a post has the same pixel size.
-async function padFileToAspect(file, { background = null, sharpLib = null } = {}) {
+async function padFileToAspect(file, { background = null, sharpLib = null, width: outWidth = null } = {}) {
   const sharp = sharpLib || require('sharp');
   const { width, height } = await sharp(file).metadata();
   const { top, bottom, trim } = padToAspect(width, height);
@@ -373,10 +424,13 @@ async function padFileToAspect(file, { background = null, sharpLib = null } = {}
       bg = info.channels >= 3 ? { r: data[0], g: data[1], b: data[2] } : { r: data[0], g: data[0], b: data[0] };
     }
     buf = await sharp(file).extend({ top, bottom, left: 0, right: 0, background: { ...bg, alpha: 1 } }).png().toBuffer();
-  } else return;
+  } else if (!outWidth || outWidth === width) return;
+  else buf = fs.readFileSync(file);
+  // One output size, whatever width the card was laid out at.
+  if (outWidth && outWidth !== width) buf = await sharp(buf).resize({ width: outWidth, height: Math.round(outWidth * MAX_ASPECT), fit: 'fill' }).png().toBuffer();
   const tmp = `${file}.tmp`;
   fs.writeFileSync(tmp, buf);
   fs.renameSync(tmp, file);
 }
 
-module.exports = { clipRect, cleanCut, pageFileName, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
+module.exports = { clipRect, cleanCut, pageFileName, pickFitWidth, FIT_WIDTHS, OUT_WIDTH, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { clipRect, cleanCut, pageFileName, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
+const { clipRect, cleanCut, pageFileName, pickFitWidth, FIT_WIDTHS, OUT_WIDTH, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
 
 test('a short card is padded and kept whole', () => {
   const c = clipRect({ x: 16, y: 100, width: 398, height: 300 }, 430);
@@ -178,7 +178,7 @@ test('padToAspect brings a short image to exactly 4:5, centered', () => {
 
 test('every image comes out padded to the same shape', () => {
   const src = fs.readFileSync(new URL('./reddit-post-screenshots.js', import.meta.url), 'utf8');
-  assert.match(src, /await page\.screenshot\([^\n]*\n\s*\/\/[^\n]*\n\s*await padFileToAspect\(file, \{ background: pageBg \}\)/, 'padFileToAspect runs right after each screenshot');
+  assert.match(src, /await page\.screenshot\([^\n]*\n(\s*(\/\/|if \(pageWidth)[^\n]*\n)*\s*await padFileToAspect\(file, \{ background: pageBg, width: OUT_WIDTH \}\)/, 'padFileToAspect runs right after each screenshot, to one output size');
 });
 
 test('narrower than the old 430px shots (owner 2026-12-15)', () => {
@@ -305,4 +305,30 @@ test('a page that fails part way drops that shot whole, never a "1 of 3" alone',
   };
   const out = await captureShowImages('http://x', '/tmp/x-shots', { chromium: fb.chromium, log: () => {} });
   assert.deepEqual(out.map(o => o.name), ['scorecard.png', 'audience.png']);
+});
+
+// Owner 2026-12-17: "These are wasting space at the top and bottom of the
+// image. And why is the Audience Grade cut off on the top image?" A card is
+// laid out at the width that fills 4:5 instead of being padded or cut.
+test('pickFitWidth: the narrowest width whose card fits 4:5', () => {
+  // Penelope's header card: too tall at 390 (the grade was cut), fits wider.
+  assert.equal(pickFitWidth([{ width: 360, ratio: 1.57 }, { width: 390, ratio: 1.45 }, { width: 420, ratio: 1.18 }, { width: 412, ratio: 1.22 }, { width: 408, ratio: 1.27 }]), 412);
+  // A short card (audience): the narrowest tried, so it is padded least.
+  assert.equal(pickFitWidth([{ width: 320, ratio: 1.12 }, { width: 390, ratio: 0.86 }]), 320);
+  // Nothing fits: the widest, then clipRect ends it at a clean gap.
+  assert.equal(pickFitWidth([{ width: 400, ratio: 1.6 }, { width: 460, ratio: 1.4 }]), 460);
+  assert.ok(FIT_WIDTHS.min >= 300 && FIT_WIDTHS.max <= 480, 'stays phone-like, so text keeps its size');
+});
+
+test('every image is scaled to the same output size', async (t) => {
+  let sharp;
+  try { sharp = require('sharp'); } catch { t.skip('sharp not installed here'); return; }
+  const path = await import('node:path');
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'fit-');
+  const wide = path.join(dir, 'wide.png');
+  await sharp({ create: { width: 1236, height: 1545, channels: 3, background: { r: 1, g: 2, b: 3 } } }).png().toFile(wide);
+  await padFileToAspect(wide, { width: OUT_WIDTH });
+  const m = await sharp(wide).metadata();
+  assert.deepEqual([m.width, m.height], [OUT_WIDTH, Math.round(OUT_WIDTH * MAX_ASPECT)]);
 });
