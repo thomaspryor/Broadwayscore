@@ -1,86 +1,13 @@
 {
-  "generatedAt": "2026-12-16T16:14:39.787Z",
-  "total": 328,
-  "armedCount": 305,
-  "refusedCount": 23,
+  "generatedAt": "2026-12-17T11:52:32.357Z",
+  "total": 318,
+  "armedCount": 304,
+  "refusedCount": 14,
   "byKind": {
-    "no-section": 7,
-    "shape": 14,
-    "no-command": 2
+    "shape": 13,
+    "no-command": 1
   },
   "refused": [
-    {
-      "id": "BRO-9477",
-      "name": "scrape-new-aggregators rebuild job times out at 15 min every day since Dec 13",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9477/scrape-new-aggregators-rebuild-job-times-out-at-15-min-every-day-since",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-16T16:05:46.819Z"
-    },
-    {
-      "id": "BRO-9476",
-      "name": "Evita 2027 listed twice in shows.json (evita at Winter Garden, evita-2027 at Gerald Schoenfeld)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9476/evita-2027-listed-twice-in-showsjson-evita-at-winter-garden-evita-2027",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-16T15:50:50.650Z"
-    },
-    {
-      "id": "BRO-9475",
-      "name": "App show page: bring the web score panels and A+ shimmer to the iPhone app, and stop web hero changes skipping the app",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9475/app-show-page-bring-the-web-score-panels-and-a-shimmer-to-the-iphone",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-16T15:46:20.402Z"
-    },
-    {
-      "id": "BRO-9474",
-      "name": "Audit Dec 13-16 shipped work against Tom's decisions",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9474/audit-dec-13-16-shipped-work-against-toms-decisions",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-16T15:43:51.004Z"
-    },
-    {
-      "id": "BRO-9471",
-      "name": "Best of 2026: duplicate New York Theater list and AV Club list missed by finder",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9471/best-of-2026-duplicate-new-york-theater-list-and-av-club-list-missed",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-16T14:26:46.377Z"
-    },
-    {
-      "id": "BRO-9470",
-      "name": "Act on Tom's Dec 16 board answers + send board asks to the project chat as one-tap cards",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9470/act-on-toms-dec-16-board-answers-send-board-asks-to-the-project-chat",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-16T14:20:00.191Z"
-    },
-    {
-      "id": "BRO-9461",
-      "name": "Declare esbuild as a devDependency (used by show-follow-banner-auth.test.mjs)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9461/declare-esbuild-as-a-devdependency-used-by-show-follow-banner",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const p=require('./package.json');process.exit((p.devDependencies||{}).esbuild?0:1)\")",
-      "kind": "shape",
-      "createdAt": "2026-12-16T10:46:47.877Z"
-    },
-    {
-      "id": "BRO-9458",
-      "name": "From the inbox: Show marked closed weeks before its actual closing date",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9458/from-the-inbox-show-marked-closed-weeks-before-its-actual-closing-date",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-16T06:38:43.489Z"
-    },
     {
       "id": "BRO-9442",
       "name": "City hub audit san-francisco-ca 2026-W51: 2 new finding(s)",
@@ -145,15 +72,6 @@
       "createdAt": "2026-12-15T18:15:41.031Z"
     },
     {
-      "id": "BRO-9370",
-      "name": "Missing show: Love Never Dies",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9370/missing-show-love-never-dies",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-15T04:53:28.400Z"
-    },
-    {
       "id": "BRO-9366",
       "name": "Email gate 71% dismissal rate — 2.5% conversion",
       "priority": null,
@@ -194,7 +112,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=e7d080fe70,c64074ec11,e5c639ca98,fa483414c3,8873c3da98,dda6fe5)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=1ae795472a,84d201bb99,4b887df7d3,0c03f39e61,5e0b256bfa,57ac22e)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
     },
@@ -240,12 +158,30 @@
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-9473",
-      "name": "record-owner-answer approve fails for a visual hold forked before the shallow window (CI too)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9473/record-owner-answer-approve-fails-for-a-visual-hold-forked-before-the",
-      "cmd": "node --test tests/unit/record-owner-answer-approve-old-hold.test.mjs",
+      "id": "BRO-9483",
+      "name": "From the inbox: Broadway opening automation failed: 1 of 1 shows needed manual help",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9483/from-the-inbox-broadway-opening-automation-failed-1-of-1-shows-needed",
+      "cmd": "node --test scripts/inbox-review.test.mjs",
       "missingPaths": [
-        "tests/unit/record-owner-answer-approve-old-hold.test.mjs"
+        "scripts/inbox-review.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9482",
+      "name": "From the inbox: Expo Free plan risks build queue delays and hitting 15-build monthly cap",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9482/from-the-inbox-expo-free-plan-risks-build-queue-delays-and-hitting-15",
+      "cmd": "node --test scripts/inbox-review.test.mjs",
+      "missingPaths": [
+        "scripts/inbox-review.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9476",
+      "name": "Evita 2027 listed twice in shows.json (evita at Winter Garden, evita-2027 at Gerald Schoenfeld)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9476/evita-2027-listed-twice-in-showsjson-evita-at-winter-garden-evita-2027",
+      "cmd": "node --test scripts/shows-duplicates.test.mjs",
+      "missingPaths": [
+        "scripts/shows-duplicates.test.mjs"
       ]
     },
     {
@@ -255,24 +191,6 @@
       "cmd": "node --test scripts/lib/synopsis-gate-armed.test.mjs",
       "missingPaths": [
         "scripts/lib/synopsis-gate-armed.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9459",
-      "name": "Local land floor misses tests/unit source-hash pins (text-selector)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9459/local-land-floor-misses-testsunit-source-hash-pins-text-selector",
-      "cmd": "node --test scripts/lib/land-fast-tests-pins.test.mjs",
-      "missingPaths": [
-        "scripts/lib/land-fast-tests-pins.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9457",
-      "name": "From the inbox: Autofix report: closing-date fix listed twice, approval may apply change twice",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9457/from-the-inbox-autofix-report-closing-date-fix-listed-twice-approval",
-      "cmd": "node --test scripts/lib/owner-email-thread.test.mjs",
-      "missingPaths": [
-        "scripts/lib/owner-email-thread.test.mjs"
       ]
     },
     {
@@ -291,15 +209,6 @@
       "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
       "missingPaths": [
         "scripts/lib/money-signup-notify.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9414",
-      "name": "Fill About sections for non-listing regional, Off-Broadway and Off-West End shows",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9414/fill-about-sections-for-non-listing-regional-off-broadway-and-off-west",
-      "cmd": "node --test scripts/backfill-historical-metadata.test.mjs",
-      "missingPaths": [
-        "scripts/backfill-historical-metadata.test.mjs"
       ]
     },
     {
@@ -384,15 +293,6 @@
       ]
     },
     {
-      "id": "BRO-9319",
-      "name": "Land runs slow: full re-check on generated/ledger files, serial bundle-size step",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9319/land-runs-slow-full-re-check-on-generatedledger-files-serial-bundle",
-      "cmd": "node --test scripts/tests/landing-duration-check.test.mjs",
-      "missingPaths": [
-        "scripts/tests/landing-duration-check.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-9318",
       "name": "Rebuild show follow emails as one weekly news digest (follows + Want to See)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9318/rebuild-show-follow-emails-as-one-weekly-news-digest-follows-want-to",
@@ -402,30 +302,12 @@
       ]
     },
     {
-      "id": "BRO-9316",
-      "name": "Welcome email series for new accounts: research + proposals",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9316/welcome-email-series-for-new-accounts-research-proposals",
-      "cmd": "test -f docs/email-series-proposals.md",
-      "missingPaths": [
-        "docs/email-series-proposals.md"
-      ]
-    },
-    {
       "id": "BRO-9309",
       "name": "Audit every reader-facing email (volume, deliverability, opens, design)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9309/audit-every-reader-facing-email-volume-deliverability-opens-design",
       "cmd": "test -f docs/email-audit-report.md",
       "missingPaths": [
         "docs/email-audit-report.md"
-      ]
-    },
-    {
-      "id": "BRO-9187",
-      "name": "Check whether social posts get real views and drive site traffic",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9187/check-whether-social-posts-get-real-views-and-drive-site-traffic",
-      "cmd": "node --test scripts/social-traffic-analysis.test.mjs",
-      "missingPaths": [
-        "scripts/social-traffic-analysis.test.mjs"
       ]
     },
     {
