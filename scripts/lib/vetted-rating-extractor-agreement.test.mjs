@@ -1,28 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { listDisagreements } = require('./vetted-rating-extractor-agreement.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
-function corpus(records) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vetted-'));
+function corpus(t, records) {
+  const root = makeTmpDir(t, 'vetted-');
   fs.mkdirSync(path.join(root, 'show-a'));
   records.forEach((r, i) => fs.writeFileSync(path.join(root, 'show-a', `r${i}.json`), JSON.stringify(r)));
   return root;
 }
 const fake = (score) => () => ({ originalScore: score + '/5 stars', normalizedScore: score * 20, source: 'x' });
 
-test('flags a vetted rating the extractor still contradicts', () => {
-  const root = corpus([{ originalScore: '3/5 stars', originalScoreSource: 'manual-verified', fullText: 'x', outletId: 'o' }]);
+test('flags a vetted rating the extractor still contradicts', (t) => {
+  const root = corpus(t, [{ originalScore: '3/5 stars', originalScoreSource: 'manual-verified', fullText: 'x', outletId: 'o' }]);
   const r = listDisagreements(root, { extractScore: fake(5) });
   assert.equal(r.checked, 1);
   assert.equal(r.disagreements.length, 1);
 });
-test('agreement, extractor abstaining, and non-vetted sources are not flagged', () => {
-  const root = corpus([
+test('agreement, extractor abstaining, and non-vetted sources are not flagged', (t) => {
+  const root = corpus(t, [
     { originalScore: '3/5 stars', originalScoreSource: 'manual-verified', fullText: 'x' },
     { originalScore: '1/5 stars', originalScoreSource: 'json-ld', fullText: 'x' },
     { originalScore: '1/5 stars', originalScoreSource: 'manual-verified', fullText: 'x' },
