@@ -197,5 +197,19 @@
     "tracked": "BRO-7661",
     "fields": [],
     "queuedAt": "2026-12-17T08:49:02.488Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site — still happening after 7 days",
+    "description": "Filed BRO-9498: this has been happening for 7+ days without clearing.\n\n/critics/[slug]: 78 different missing addresses (e.g. /critics/laurence-connor, /critics/ap-drama-writer, /critics/lucy-c)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50017663996",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9498",
+    "fields": [],
+    "queuedAt": "2026-12-17T09:13:45.050Z"
   }
 ]
