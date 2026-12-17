@@ -210,6 +210,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // dropped off it between daily polls (Fish, The Ask) was never seen.
   // Variety theater-specific RSS — /v/theater/ path is review-only, no filter needed
   variety:             { strategy: 'rss', url: 'https://variety.com/v/theater/feed/' },
+  // BRO-9519: FT's theatre and dance streams have free RSS whose headlines name the show ("Jumpers — moral
+  // philosophy meets..."). The per-show SERP alone (BRO-8034) still missed Jumpers (2026-12-08), and the feed is
+  // free, so it also runs in opening-window mode. perShowSerp keeps the SERP for opera, which has no feed.
+  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss'], urlFilter: /ft\.com\/content\//, perShowSerp: true },
   // TheWrap theater section RSS (the old /tag/theater/feed/ froze in June 2026, BRO-6340).
   // urlFilter keeps "-review/" and "-broadway-review-<names>/" slugs, drops news, ticket and roundup pieces.
   thewrap:             { strategy: 'rss', url: 'https://www.thewrap.com/creative-content/theater/feed/', urlFilter: /-review(?:\/|-(?!roundup|bomb))/ },
@@ -1156,11 +1160,11 @@ async function fetchViaListingConfig(outletId, sc) {
 // BRO-8189: a listing-html config with perShowSerp also runs the per-show SERP (never in
 // opening-window mode, which is free-only) and merges by URL. A failing listing no longer
 // loses the outlet: the SERP half still returns its results.
-async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, shows, serp = serpQuery, now = Date.now()) {
-  if (!sc.perShowSerp || win || !domain) return fetchViaListingConfig(outletId, sc);
+async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, shows, serp = serpQuery, now = Date.now(), primary = () => fetchViaListingConfig(outletId, sc)) {
+  if (!sc.perShowSerp || win || !domain) return primary();
   let listing = [];
   let listingErr = null;
-  try { listing = await fetchViaListingConfig(outletId, sc); } catch (err) { listingErr = err; console.warn(`  ⚠ listing failed (${err.message}); per-show SERP still runs`); }
+  try { listing = await primary(); } catch (err) { listingErr = err; console.warn(`  ⚠ listing failed (${err.message}); per-show SERP still runs`); }
   const scoped = opts.market ? shows.filter(s => s.category === opts.market || s.market === opts.market) : shows;
   let perShow = [];
   try { perShow = await fetchViaSerpPerShow(outletId, domain, cutoff, opts, scoped, serp, now); } catch (err) { if (listingErr) throw listingErr; console.warn(`  ⚠ per-show SERP failed: ${err.message}`); }
@@ -1545,7 +1549,8 @@ async function main() {
         // Try the outlet-specific strategy; fall back to SERP on any thrown error
         try {
           switch (sc.strategy) {
-            case 'rss':          articles = await fetchViaRss(outletId, sc, cutoff, { health: feedHealthFor(outletId, sc) }); break;
+            // BRO-9519: an rss config with perShowSerp also runs the per-show SERP beside the feed (financialtimes).
+            case 'rss':          articles = await fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, liveShows, undefined, undefined, () => fetchViaRss(outletId, sc, cutoff, { health: feedHealthFor(outletId, sc) })); break;
             case 'sitemap':      articles = await fetchViaSitemap(outletId, sc, cutoff, { health: feedHealthFor(outletId, sc) }); break;
             case 'listing-html': articles = await fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, liveShows); break;
             default: console.warn(`  Unknown strategy "${sc.strategy}" for ${outletId}`);
