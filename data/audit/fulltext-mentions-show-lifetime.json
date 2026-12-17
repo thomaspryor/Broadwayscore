@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-16T13:55:18.270Z",
-  "scanned": 5227,
-  "showsWithViolations": 508,
-  "totalViolations": 686,
+  "updatedAt": "2026-12-17T08:45:53.452Z",
+  "scanned": 5229,
+  "showsWithViolations": 507,
+  "totalViolations": 685,
   "newSinceLastRun": 1,
   "newViolationKeys": [
-    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json"
+    "tinderella-off-west-end-2026::thestage--paul-vale.json"
   ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
@@ -319,7 +319,6 @@
     "dog-mom-off-west-end-2026::thestage--neil-norman.json",
     "barcelona-west-end-2024::times-uk--clive-davis.json",
     "high-society-off-west-end-2026::guardian--arifa-akbar.json",
-    "fly-you-fools-off-west-end-2026::reviewsgate--william-russell.json",
     "guess-how-much-i-love-you-west-end-2026::i-paper--fiona-mountford.json",
     "american-psycho-off-west-end-2026::thestage--sam-marlowe.json",
     "ballad-lines-off-west-end-2026::guardian--emma-john.json",
@@ -334,6 +333,7 @@
     "a-world-elsewhere-off-west-end-2026::guardian--miriam-gillinson.json",
     "youre-so-special-off-west-end-2026::thestage--holly-omahony.json",
     "palesteenian-off-west-end-2026::guardian--arifa-akbar.json",
+    "tinderella-off-west-end-2026::thestage--paul-vale.json",
     "the-legends-of-them-west-end-2024::guardian--arifa-akbar.json",
     "here-we-are-west-end-2025::times-uk--clive-davis.json",
     "waiting-for-godot-west-end-2024::times-uk--clive-davis.json",
@@ -684,7 +684,6 @@
     "painted-ponies-regional-2026::stage-raw--steven-morris.json",
     "green-corridors-regional-2026-city-garage-theatre::stage-raw--lovell-estell-iii.json",
     "a-number-regional-2026::stage-raw--lovell-estell-iii.json",
-    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json",
     "the-difficulty-adjustment-regional-2026::stage-raw--steven-morris.json",
     "a-moon-for-the-misbegotten-off-west-end-2025::guardian--arifa-akbar.json",
     "cat-on-a-hot-tin-roof-off-west-end-2024::guardian--arifa-akbar.json",
@@ -7185,30 +7184,6 @@
       ]
     },
     {
-      "showId": "fly-you-fools-off-west-end-2026",
-      "title": "Fly, You Fools!",
-      "openingDate": "2026-11-28",
-      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'Fly, You Fools!' (1636 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
-      "violations": [
-        {
-          "filename": "reviewsgate--william-russell.json",
-          "url": "https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
-          "outletId": "reviewsgate",
-          "criticName": "William Russell",
-          "haystackLength": 1636,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "guess-how-much-i-love-you-west-end-2026",
       "title": "Guess How Much I Love You?",
       "openingDate": "2026-01-22",
@@ -7300,14 +7275,14 @@
       "showId": "children-of-the-night-off-west-end-2026",
       "title": "Children of the Night",
       "openingDate": "2026-03-11",
-      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2234 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
+      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2008 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
       "violations": [
         {
           "filename": "londonpubtheatres--chris-lilly.json",
           "url": "https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
           "outletId": "londonpubtheatres",
           "criticName": "Chris Lilly",
-          "haystackLength": 2234,
+          "haystackLength": 2008,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "truncated",
@@ -7531,6 +7506,30 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "openingDate": null,
+      "message": "thestage/Paul Vale (thestage--paul-vale.json) SHIPPED but fullText never mentions 'Tinderella' (1652 chars, textIssues flag set): https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
+      "violations": [
+        {
+          "filename": "thestage--paul-vale.json",
+          "url": "https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
+          "outletId": "thestage",
+          "criticName": "Paul Vale",
+          "haystackLength": 1652,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -15201,30 +15200,6 @@
       ]
     },
     {
-      "showId": "a-christmas-carol-regional-2026",
-      "title": "A Christmas Carol",
-      "openingDate": null,
-      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'A Christmas Carol' (3352 chars): https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
-      "violations": [
-        {
-          "filename": "thestage--dave-fargnoli.json",
-          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
-          "outletId": "thestage",
-          "criticName": "Dave Fargnoli",
-          "haystackLength": 3352,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "the-difficulty-adjustment-regional-2026",
       "title": "The Difficulty Adjustment",
       "openingDate": "2026-11-10",
@@ -15754,11 +15729,11 @@
     }
   ],
   "triage": {
-    "total": 686,
+    "total": 685,
     "counts": {
       "excerpt": 114,
       "wrong-production": 9,
-      "unresolved": 529,
+      "unresolved": 528,
       "truncated": 34
     },
     "outletPlans": [
@@ -19809,21 +19784,12 @@
       },
       {
         "outletId": "reviewsgate",
-        "total": 2,
+        "total": 1,
         "counts": {
-          "truncated": 2
+          "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "what-the-animals-say-off-west-end-2026/reviewsgate--william-russell.json",
             "bucket": "truncated",
@@ -20855,8 +20821,8 @@
         "outletId": "thestage",
         "total": 118,
         "counts": {
-          "unresolved": 110,
-          "truncated": 3,
+          "unresolved": 109,
+          "truncated": 4,
           "excerpt": 5
         },
         "requiresArticleReview": true,
@@ -20872,15 +20838,6 @@
           },
           {
             "file": "1984-citizens-regional-2026/thestage--fergus-morgan.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "a-christmas-carol-regional-2026/thestage--dave-fargnoli.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -21829,6 +21786,15 @@
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "tinderella-off-west-end-2026/thestage--paul-vale.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true

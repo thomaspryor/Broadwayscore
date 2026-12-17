@@ -1,43 +1,66 @@
 {
-  "updatedAt": "2026-12-16T13:54:35.529Z",
-  "scanned": 5227,
-  "showsWithViolations": 1,
-  "totalViolations": 1,
-  "newSinceLastRun": 1,
+  "updatedAt": "2026-12-17T08:45:14.486Z",
+  "scanned": 5229,
+  "showsWithViolations": 2,
+  "totalViolations": 2,
+  "newSinceLastRun": 2,
   "handled": {
     "not-shipped": 74,
-    "temporal-override-low-confidence": 1023,
+    "temporal-override-low-confidence": 1026,
     "duplicate-not-shipped": 68,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 11,
     "self-healed": 77,
-    "prior-run-or-tour-leg": 49,
+    "prior-run-or-tour-leg": 47,
     "rebuild-declined:own-cast-evidence": 1
   },
   "newViolationKeys": [
-    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json"
+    "the-choir-of-man-marble-arch-off-west-end-2026::readaboutstuff--dan-english.json",
+    "tinderella-off-west-end-2026::thestage--paul-vale.json"
   ],
   "violationKeys": [
-    "a-christmas-carol-regional-2026::thestage--dave-fargnoli.json"
+    "the-choir-of-man-marble-arch-off-west-end-2026::readaboutstuff--dan-english.json",
+    "tinderella-off-west-end-2026::thestage--paul-vale.json"
   ],
   "hits": [
     {
-      "showId": "a-christmas-carol-regional-2026",
-      "title": "A Christmas Carol",
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
       "openingDate": null,
-      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a review of 'A Christmas Carol: Part Two,' a sequel adaptation by Donahoe and O'Toole, not a regional (Broadway- — https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
+      "message": "readaboutstuff/Dan English (readaboutstuff--dan-english.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of The Choir of Man with strong critical assessment, but it fails to name The Arts at Marble Arch — https://readaboutstuff.com/2026/12/17/review-the-choir-of-man-the-arts-at-marble-arch-london/",
       "violations": [
         {
-          "filename": "thestage--dave-fargnoli.json",
-          "url": "https://thestage.co.uk/reviews/a-christmas-carol-continues-review",
-          "outletId": "thestage",
-          "criticName": "Dave Fargnoli",
+          "filename": "readaboutstuff--dan-english.json",
+          "url": "https://readaboutstuff.com/2026/12/17/review-the-choir-of-man-the-arts-at-marble-arch-london/",
+          "outletId": "readaboutstuff",
+          "criticName": "Dan English",
           "matchedBy": "url",
           "cvConfidence": "low",
-          "cvReasoning": "This is a review of 'A Christmas Carol: Part Two,' a sequel adaptation by Donahoe and O'Toole, not a regional (Broadway-",
+          "cvReasoning": "This is a valid review of The Choir of Man with strong critical assessment, but it fails to name The Arts at Marble Arch",
           "cvIssues": [
-            "Review is of a different production: the scraped text reviews 'A Christmas Carol: Part Two' (a sequel by Jonny Donahoe and Conor O'Toole), not the original 'A Christmas Carol' by Charles Dickens.",
-            "No venue name appears in the scraped text; Cygnet Theatre is not mentioned."
+            "Review describes a production at a venue called 'The Jungle' (a pub setting within the show), not The Arts at Marble Arch as expected",
+            "No mention of The Arts at Marble Arch anywhere in the scraped text"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "openingDate": null,
+      "message": "thestage/Paul Vale (thestage--paul-vale.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid theater review with critical assessment, but it reviews a touring production by Happy Ending Pantomimes  — https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
+      "violations": [
+        {
+          "filename": "thestage--paul-vale.json",
+          "url": "https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
+          "outletId": "thestage",
+          "criticName": "Paul Vale",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a valid theater review with critical assessment, but it reviews a touring production by Happy Ending Pantomimes ",
+          "cvIssues": [
+            "Review evaluates a UK touring production by Happy Ending Pantomimes, not an Off-West End venue production",
+            "Text explicitly states 'Happy Ending Pantomimes has been successfully touring its adult shows around the UK since 2023' and 'This revival of its first production already seems dated'"
           ]
         }
       ]
