@@ -1088,6 +1088,21 @@ async function verifyMovedReview({ filePath, show, showId, cleanedText, newUrl, 
 }
 
 /**
+ * Step 9 of the gate (novel prose over the stored text) evaluated early, so a paid identity
+ * call is never spent on a candidate the gain check would refuse anyway. Mirrors the gate: it
+ * only applies to a stored review that already holds text and a url (a first url is exempt).
+ * @returns {{reason:string}|null}
+ */
+function noNewProseRefusal(filePath, cleanedText) {
+  let existing;
+  try { existing = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return null; }
+  if (!existing || !existing.url || !existing.fullText || !String(existing.fullText).length) return null;
+  const v = novelProseVerdict(existing.fullText, cleanedText);
+  if (v.ok) return null;
+  return { reason: `no material new prose (${v.novel} chars of new prose, need ${v.need}); the page adds only chrome or a teaser of the text already held` };
+}
+
+/**
  * recoverReviewText with the paid steps OUTSIDE the lock: a decide-only pass;
  * when the only missing identity proof is the LLM verdict, ask it and decide
  * again; then (live) an optional async prepare step (score extraction) and the
@@ -1112,6 +1127,15 @@ async function recoverReviewTextVerified({ filePath, rawText, url, headline = nu
     if (dryRun) return { ok: false, code: 'dry_run_needs_llm', reason: 'would ask the LLM identity check, then write if it confirms', decision: pre.decision };
     const showId = path.basename(path.dirname(filePath));
     const cleaned = cleanCandidateText(rawText, { url, showId });
+    // BRO-9515: the identity proof runs before the gain checks, so a page whose "gain" is only
+    // chrome around a teaser of the review we already hold (NY Daily News serves ~300 chars + "[…]"
+    // + nav) reached the paid LLM, which rightly refused the junk; the ledger then said
+    // identity_unproven for a real link. Settle the free no-new-prose refusal first: no LLM call,
+    // and the row carries the true reason.
+    if (!cleaned.refused) {
+      const gainless = noNewProseRefusal(filePath, cleaned.text);
+      if (gainless) return { ok: false, code: 'not_materially_longer', reason: gainless.reason, decision: pre.decision, llmAsked: false };
+    }
     if (!cleaned.refused) {
       llmAsked = true;
       const verified = await verifyMovedReview({ filePath, show, showId, cleanedText: cleaned.text, newUrl: url, log });
@@ -1144,6 +1168,7 @@ module.exports = {
   recoverReviewText,
   recoverReviewTextVerified,
   verifyMovedReview,
+  noNewProseRefusal,
   buildAcceptanceContext,
   deriveShowTitle,
   cleanCandidateText,
