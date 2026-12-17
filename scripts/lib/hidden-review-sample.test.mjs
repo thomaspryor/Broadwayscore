@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: BRO-9533 audit sample is a committed snapshot read by the shape tests; guard tests below use inline fixtures only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
