@@ -55,5 +55,5 @@ test('closingDate edits on open or already-past-closed shows are unaffected', ()
   assert.equal(runField({ status: 'closed', closingDate: '2026-01-01' }, 'closingDate', '2026-02-01', '2026-01-01').ok, true);
 });
 test('case-variant stored status "Closed " counts as already closed (replay not refused)', () => {
-  assert.equal(run({ status: 'Closed ', closingDate: '2027-01-10' }, 'closed', 'open').res.ok, true);
+  assert.equal(run({ status: 'Closed ', closingDate: '2027-01-10' }, 'closed', 'Closed ').res.ok, true);
 });
