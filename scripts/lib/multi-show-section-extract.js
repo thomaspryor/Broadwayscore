@@ -172,18 +172,18 @@ function nineWrapSectionByline(sectionText) {
 
 /**
  * Mail+ e-edition theatre columns (BRO-9525): a Friday "Theatre" page prints several
- * short reviews, each opened by a "TITLE (Venue) ★★★★☆" line. Headings are read per line
+ * short reviews, each opened by a "TITLE (Venue) ★★★★☆" line (or an all-caps "TITLE (Venue)"). Headings are read per line
  * of the extracted text (paragraphs are kept on their own lines); a one-review page has
  * fewer than 2 and is left whole.
  */
 function findMailPlusHeadings(text) {
-  const { parseReviewHeading } = require('./mailplus-edition');
+  const { sectionHeading } = require('./mailplus-edition');
   const out = [];
   const re = /[^\n]+/g;
   let m;
   while ((m = re.exec(String(text || ''))) !== null) {
-    const h = parseReviewHeading(m[0]);
-    if (h && h.stars != null) out.push({ start: m.index, title: h.title });
+    const h = sectionHeading(m[0]);
+    if (h) out.push({ start: m.index, title: h.title });
   }
   return out;
 }

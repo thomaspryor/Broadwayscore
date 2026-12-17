@@ -98,3 +98,28 @@ test('single review with a punning headline: matched by the show title in the bo
   // A one-review page is left whole by the section gate.
   assert.equal(isolateMultiShowSection(item.url, extractDailyMailBody(html), 'Nine Night').action, 'single-section');
 });
+
+test('a column review printed without stars still opens its own section', () => {
+  const html = page({ id: '900001', auth: 'true', author: 'Patrick Marmion', pub: '2026-12-04',
+    paras: ['THE JUNGLE BOOK (National Theatre) ★★★★☆', filler, 'NINE NIGHT (Kiln Theatre, London)', filler] });
+  const text = extractDailyMailBody(html);
+  const item = mp.parseEditionIndex(index)[0];
+  assert.deepEqual(articleSections(mp.parseEditionArticle(html), item, shows, deps).map((s) => s.title), ['THE JUNGLE BOOK', 'NINE NIGHT']);
+  const iso = isolateMultiShowSection(item.url, text, 'The Jungle Book');
+  assert.equal(iso.action, 'isolated');
+  assert.ok(!iso.text.includes('NINE NIGHT'));
+  // Mixed-case prose in brackets is not a heading.
+  assert.equal(mp.sectionHeading('She was wonderful (really)'), null);
+});
+
+test('both pollers run the reader with =-style flags, a quoted if, and no paid scraper keys', async () => {
+  const fs = await import('node:fs');
+  for (const f of ['outlet-listing-poller.yml', 'outlet-listing-poller-window.yml']) {
+    const y = fs.readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8');
+    const step = y.slice(y.indexOf('- name: Read Mail+ e-edition theatre reviews'));
+    const block = step.slice(0, step.indexOf('\n      - name:') > 0 ? step.indexOf('\n      - name:') : undefined);
+    assert.match(block, /\n {8}if: \$\{\{ !cancelled\(\)/, `${f}: a bare "if: !" is a YAML tag`);
+    assert.match(block, /discover-mailplus-reviews\.js --ingest --lookback-days=\S+ --max-articles=\d+/, `${f}: the script reads --name=value only`);
+    assert.doesNotMatch(block, /SCRAPINGBEE|SCRAPINGDOG|BRIGHTDATA/, `${f}: the reader must stay free`);
+  }
+});

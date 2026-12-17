@@ -195,7 +195,10 @@ async function manualLogin(context, cfg) {
   console.log('Log in in the browser window (10 min limit). Leave the window open; it closes itself.');
   const loginHost = new URL(cfg.loginUrl).host;
   const loginPath = new URL(cfg.loginUrl).pathname;
-  await page.waitForURL((u) => u.host !== loginHost || u.pathname !== loginPath, { timeout: 10 * 60 * 1000 }).catch(() => {});
+  // An outlet whose sign-in page first redirects to another host (Mail+ -> mymailaccount.co.uk)
+  // names the page that means "signed in" (loginDone); otherwise any move off the login page.
+  const done = cfg.loginDone instanceof RegExp ? (u) => cfg.loginDone.test(u.href) : (u) => u.host !== loginHost || u.pathname !== loginPath;
+  await page.waitForURL(done, { timeout: 10 * 60 * 1000 }).catch(() => {});
   await page.waitForTimeout(3000);
 }
 

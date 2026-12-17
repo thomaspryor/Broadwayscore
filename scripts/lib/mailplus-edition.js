@@ -156,6 +156,18 @@ function parseReviewHeading(line) {
   return null;
 }
 
+/**
+ * A review section's opening line in a Mail+ column: a heading with stars, or an
+ * all-capitals "TITLE (Venue)" line (a review printed without stars still opens its
+ * section, so the column split never folds it into its neighbour). null otherwise.
+ */
+function sectionHeading(line) {
+  const h = parseReviewHeading(line);
+  if (!h) return null;
+  if (h.stars != null) return h;
+  return /[A-Z]/.test(h.title) && !/[a-z]/.test(h.title) && String(line).trim().length <= 120 ? h : null;
+}
+
 const VENUE_STOP = new Set(['the', 'theatre', 'theater', 'london', 'and', 'of', 'at', 'royal', 'until', 'upon', 'on', 'hrs', 'mins', 'studio', 'house', 'playhouse', 'stage']);
 function venueTokens(v) {
   return new Set(String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -217,6 +229,7 @@ function matchSectionToShow(section, shows, deps) {
 module.exports = {
   starsFromText,
   parseReviewHeading,
+  sectionHeading,
   venuesMatch,
   isUkShow,
   matchSectionToShow,

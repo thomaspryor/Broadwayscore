@@ -38,6 +38,8 @@ const { titlesMatch } = require('./lib/title-normalization');
 const { isArticleOutsideProductionWindow } = require('./lib/date-guard');
 const { resolveSplitOutletByCritic } = require('./lib/review-normalization');
 const { hasCookiesForUrl } = require('./lib/cookie-loader');
+const { extractDailyMailBody } = require('./lib/article-extractor');
+const { isolateMultiShowSection } = require('./lib/multi-show-section-extract');
 
 const ROOT = path.join(__dirname, '..');
 const CALLER = 'mailplus-edition';
@@ -48,10 +50,10 @@ function arg(name, fallback = null) {
 }
 const flag = (name) => process.argv.includes(`--${name}`);
 
-/** Article ids already on a Daily Mail / Mail on Sunday review file. */
-function filedArticleIds(reviewTextsDir) {
-  const ids = new Set();
-  if (!fs.existsSync(reviewTextsDir)) return ids;
+/** Article id -> show ids it is already filed under (Daily Mail / Mail on Sunday review files). */
+function filedArticleShows(reviewTextsDir) {
+  const byId = new Map();
+  if (!fs.existsSync(reviewTextsDir)) return byId;
   for (const show of fs.readdirSync(reviewTextsDir)) {
     const dir = path.join(reviewTextsDir, show);
     let files;
@@ -60,14 +62,22 @@ function filedArticleIds(reviewTextsDir) {
       if (!/^(daily-mail|mail-on-sunday)/.test(f) || !f.endsWith('.json')) continue;
       let raw;
       try { raw = fs.readFileSync(path.join(dir, f), 'utf8'); } catch { continue; }
-      for (const m of raw.matchAll(/\/edition\/showbiz\/theatre\/(\d+)\//g)) ids.add(m[1]);
+      for (const m of raw.matchAll(/\/edition\/showbiz\/theatre\/(\d+)\//g)) {
+        if (!byId.has(m[1])) byId.set(m[1], new Set());
+        byId.get(m[1]).add(show);
+      }
     }
   }
-  return ids;
+  return byId;
+}
+
+/** A Friday "Theatre" column (several reviews on one page), by its index headline. */
+function isColumnItem(item) {
+  return /^theatre$/i.test(String(item.headline || '').trim());
 }
 
 /**
- * The review sections of one article: every star-rated heading in the body, else the
+ * The review sections of one article: every section heading in the body, else the
  * index standfirst's heading, else a single section named by the one UK show title that the
  * headline, standfirst or body prints (venue-checked when the standfirst
  * names one). Pure: shows and deps are passed in.
@@ -75,8 +85,8 @@ function filedArticleIds(reviewTextsDir) {
 function articleSections(article, item, shows, deps) {
   const sections = [];
   for (const p of article.paras || []) {
-    const h = mp.parseReviewHeading(p);
-    if (h && h.stars != null) sections.push({ ...h, from: 'heading' });
+    const h = mp.sectionHeading(p);
+    if (h) sections.push({ ...h, from: 'heading' });
   }
   if (sections.length) return sections;
   const sf = mp.parseReviewHeading(item.standfirst || '');
@@ -108,9 +118,11 @@ function outletForArticle(article, item) {
   return resolveSplitOutletByCritic('daily-mail', article.author);
 }
 
+// Free reads only: the index is public (plain fetch); an article is read with the Mail+
+// cookies and nothing else, so a dead sign-in never falls through to a paid scraper.
 async function fetchHtml(url, { directOnly }) {
   const { fetchPage } = require('./lib/scraper');
-  const r = await fetchPage(url, directOnly ? { directOnly: true } : {});
+  const r = await fetchPage(url, directOnly ? { directOnly: true } : { tiers: ['cookies-plain'] });
   return r && r.content ? r.content : '';
 }
 
@@ -127,7 +139,7 @@ async function main() {
   const showList = Array.isArray(shows) ? shows : (shows.shows || []);
   const deps = { titlesMatch, outsideWindow: (s, d) => isArticleOutsideProductionWindow(s, d) };
   const reviewTextsDir = process.env.REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
-  const filed = filedArticleIds(reviewTextsDir);
+  const filed = filedArticleShows(reviewTextsDir);
 
   const indexHtml = indexFixture ? fs.readFileSync(indexFixture, 'utf8') : await fetchHtml(mp.THEATRE_INDEX_URL, { directOnly: true });
   const items = mp.parseEditionIndex(indexHtml);
@@ -136,8 +148,10 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  const fresh = items.filter((i) => i.date && i.date >= since && !filed.has(i.id)).slice(0, maxArticles);
-  console.log(`Mail+ index: ${items.length} items, ${fresh.length} new since ${since} (${filed.size} article ids already filed).`);
+  // A single review is done once filed; a column is read again (within the lookback) until
+  // every section it names is filed, so one failed section is retried.
+  const fresh = items.filter((i) => i.date && i.date >= since && (!filed.has(i.id) || isColumnItem(i))).slice(0, maxArticles);
+  console.log(`Mail+ index: ${items.length} items, ${fresh.length} to read since ${since} (${filed.size} article ids already filed).`);
 
   const signedIn = !!hasCookiesForUrl(mp.THEATRE_INDEX_URL) || !!articleDir;
   if (!signedIn) {
@@ -164,14 +178,26 @@ async function main() {
     }
     const outlet = outletForArticle(article, item);
     const sections = articleSections(article, item, showList, deps);
+    // The text ingest-urls will store, cut the way it will cut it: a section the gate would
+    // refuse (or a column it would keep whole for one show) is reported, never planned.
+    const bodyText = extractDailyMailBody(html);
+    const column = isColumnItem(item) || sections.filter((x) => x.from === 'heading').length >= 2;
     if (!sections.length) report.unmatched.push({ id: item.id, headline: item.headline, why: 'no review heading or show title found' });
     for (const sec of sections) {
       const hit = sec.showId ? { show: showList.find((s) => s.id === sec.showId), how: 'text' }
         : mp.matchSectionToShow({ title: sec.title, venue: sec.venue, date: article.printDate || item.date }, showList, deps);
       if (!hit) { report.unmatched.push({ id: item.id, headline: item.headline, section: sec.title, venue: sec.venue }); continue; }
       if (hit.ambiguous) { report.ambiguous.push({ id: item.id, section: sec.title, shows: hit.ambiguous.map((s) => s.id) }); continue; }
+      const cut = isolateMultiShowSection(item.url, bodyText, hit.show.title);
+      if (column && cut.action !== 'isolated') {
+        report.unmatched.push({ id: item.id, headline: item.headline, section: sec.title, venue: sec.venue, why: `column section not separable (${cut.action})` });
+        continue;
+      }
+      if ((filed.get(item.id) || new Set()).has(hit.show.id)) continue; // already on file
+      const list = (plan[hit.show.id] = plan[hit.show.id] || []);
+      if (list.some((e) => e.url === item.url)) continue;
       report.matched++;
-      (plan[hit.show.id] = plan[hit.show.id] || []).push({ url: item.url, outlet, critic: article.author || null });
+      list.push({ url: item.url, outlet, critic: article.author || null });
       console.log(`  ${item.id}: ${sec.title}${sec.venue ? ` (${sec.venue})` : ''} -> ${hit.show.id} [${hit.how}, ${outlet}${sec.stars != null ? `, ${sec.stars}*` : ''}]`);
     }
   }
@@ -199,7 +225,7 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-module.exports = { articleSections, outletForArticle, filedArticleIds };
+module.exports = { articleSections, outletForArticle, filedArticleShows, isColumnItem };
 
 if (require.main === module) {
   // fetchPage may start a browser tier; close it so the process exits (BRO-4623).

@@ -174,25 +174,6 @@ jobs:
         if: success() && steps.poll.outputs.mode == 'full'
         run: echo "full paid pass completed"
 
-      # BRO-9525: Daily Mail / Mail on Sunday reviews now print only in the Mail+ e-edition. Reads the
-      # theatre section with the owner's Mail+ sign-in (MAILPLUS_COOKIES in the bundles above) and files new
-      # reviews through ingest-urls.js (which pushes review-texts and dispatches scoring). Free: a plain index
-      # fetch plus cookie-plain article reads. With no sign-in it only reports how many articles wait; every
-      # article logged out (expired sign-in) fails the step. Kill switch: repo variable MAILPLUS_READER_DISABLED=1.
-      - name: Read Mail+ e-edition theatre reviews
-        if: !cancelled() && steps.poll.outputs.mode == 'full' && github.event.inputs.dry_run != 'true' && vars.MAILPLUS_READER_DISABLED != '1'
-        env:
-          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
-          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
-          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
-          SCRAPER_USE_SCRAPINGDOG: '1'
-          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
-          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          node scripts/discover-mailplus-reviews.js --ingest --lookback-days 4 --max-articles 30
-
       - name: Push review-texts to private repo
         if: always() && github.event.inputs.dry_run != 'true'
         uses: ./.github/actions/push-review-texts
@@ -226,6 +207,20 @@ jobs:
             echo "Dispatching collect-review-texts for $ID"
             gh workflow run collect-review-texts.yml -f show_filter="$ID" -f aggressive=true -f max_reviews=60 -f browserbase_max_sessions=5 || echo "::warning::collect dispatch failed for $ID"
           done
+
+      # BRO-9525: Daily Mail / Mail on Sunday reviews now print only in the Mail+ e-edition. Reads the
+      # theatre section with the owner's Mail+ sign-in (MAILPLUS_COOKIES in the bundles above) and files new
+      # reviews through ingest-urls.js (which pushes review-texts and dispatches scoring). Free: a plain index
+      # fetch plus cookie-plain article reads; no paid scraper keys are passed to this step. With no sign-in it only reports how many articles wait; every
+      # article logged out (expired sign-in) fails the step. It runs after the other
+      # outlets' collect/rebuild steps so a Mail+ failure never holds those back. Kill switch: repo variable MAILPLUS_READER_DISABLED=1.
+      - name: Read Mail+ e-edition theatre reviews
+        if: ${{ !cancelled() && steps.poll.outputs.mode == 'full' && github.event.inputs.dry_run != 'true' && vars.MAILPLUS_READER_DISABLED != '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/discover-mailplus-reviews.js --ingest --lookback-days=4 --max-articles=30
 
       # outlet-listing-poller.js calls url-discovery.js's serpQuery to find
       # cross-show outlet listing pages, which writes attribution rows to

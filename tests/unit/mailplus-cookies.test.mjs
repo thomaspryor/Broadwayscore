@@ -11,26 +11,27 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { COOKIE_DOMAIN_MAP } = require('../../scripts/lib/cookie-loader.js');
 const { COOKIE_PROBES, classifyWalledProbe } = require('../../scripts/lib/cookie-probes.js');
 const renew = require('../../scripts/lib/cookie-renew.js');
 
-const hostKey = (url) => {
-  const h = new URL(url).hostname.replace(/^www\./, '');
-  const d = Object.keys(COOKIE_DOMAIN_MAP).find((k) => h === k || h.endsWith('.' + k));
-  return d ? COOKIE_DOMAIN_MAP[d].fileKey : null;
-};
-
 test('Mail+ cookies go to the e-edition hosts only, never the free Daily Mail site', () => {
-  assert.equal(hostKey('https://newspaper.dailymail.com/edition/showbiz/theatre/472292/x'), 'mailplus');
-  assert.equal(hostKey('https://www.mailplus.co.uk/edition/showbiz/theatre/472292/x'), 'mailplus');
-  assert.equal(hostKey('https://www.dailymail.co.uk/tvshowbiz/article-16257405/x.html'), null);
-  assert.equal(hostKey('https://www.dailymail.com/tvshowbiz/article-1/x.html'), null);
+  // The real loader, fed a one-cookie jar through MAILPLUS_COOKIES (base64 JSON, as CI sets it).
+  const jar = Buffer.from(JSON.stringify([{ name: 'probe', value: 'x', domain: '.dailymail.com', path: '/' }])).toString('base64');
+  const urls = ['https://newspaper.dailymail.com/edition/showbiz/theatre/472292/x', 'https://www.mailplus.co.uk/edition/showbiz/theatre/472292/x',
+    'https://www.dailymail.co.uk/tvshowbiz/article-16257405/x.html', 'https://www.dailymail.com/tvshowbiz/article-1/x.html'];
+  const r = spawnSync(process.execPath, ['-e', `const c=require(${JSON.stringify(path.join(REPO, 'scripts/lib/cookie-loader.js'))});
+    console.log(JSON.stringify(${JSON.stringify(urls)}.map((u) => [c.hasCookiesForUrl(u), !!c.buildCookieHeaderForUrl(u)])))`],
+  { encoding: 'utf8', cwd: os.tmpdir(), env: { PATH: process.env.PATH, MAILPLUS_COOKIES: jar } });
+  const out = JSON.parse(r.stdout.trim().split('\n').pop());
+  assert.deepEqual(out[0], ['newspaper.dailymail.com', true]);
+  assert.equal(out[1][0], 'mailplus.co.uk');
+  assert.deepEqual(out[2], [null, false]);
+  assert.deepEqual(out[3], [null, false]);
 });
 
 // Page shapes measured 2026-12-17: the anonymous article carries
 // data-user-is-authorised="false" and one visible paragraph.
-const anon = { html: '<article data-user-is-authorised="false"><p>JOSH O’Connor has an unusual conflict.</p></article>', body: 'JOSH O’Connor has an unusual conflict of interest in Clifford Odets’ 1937 drama Golden Boy.' };
+const anon = { html: '<article data-user-is-authorised="false"><p>A synthetic opening line.</p></article>', body: 'A synthetic opening line standing in for the one visible paragraph.' };
 const sub = (body) => ({ html: `<article data-user-is-authorised="true">${body}</article>`, body });
 
 test('the Mail+ probe reads the wall from the page itself', () => {

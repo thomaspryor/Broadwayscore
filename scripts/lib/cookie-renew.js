@@ -151,6 +151,8 @@ const RENEW_OUTLETS = {
     fileKey: 'mailplus',
     cookieDomains: ['dailymail.com', 'mailplus.co.uk', 'mymailaccount.co.uk'],
     loginUrl: 'https://newspaper.dailymail.com/auth/signin',
+    // Sign-in hops to www.mymailaccount.co.uk; done once back on the e-edition, off /auth/.
+    loginDone: /^https:\/\/newspaper\.dailymail\.com\/(?!auth\/)/,
     login: null,
     manualOnly: true,
     authCookies: [],
