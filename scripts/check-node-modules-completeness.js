@@ -12,7 +12,10 @@ const { findProblems } = require('./lib/node-modules-completeness.js');
 
 const root = path.join(__dirname, '..');
 let problems = findProblems(root);
-if (problems.length && process.argv.includes('--fix')) {
+// A worktree's node_modules is often a symlink to the shared main-checkout install: npm ci would rebuild it under every other session.
+const shared = (() => { try { return require('fs').lstatSync(path.join(root, 'node_modules')).isSymbolicLink(); } catch (_) { return false; } })();
+if (problems.length && process.argv.includes('--fix') && shared) console.error('node_modules is a symlink (shared install): not running npm ci here');
+else if (problems.length && process.argv.includes('--fix')) {
   console.error(`node_modules incomplete (${problems.join('; ')}); running npm ci`);
   spawnSync('npm', ['ci', '--no-audit', '--no-fund', '--ignore-scripts'], { cwd: root, stdio: 'inherit' });
   problems = findProblems(root);
