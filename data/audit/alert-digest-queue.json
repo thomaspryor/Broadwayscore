@@ -631,6 +631,37 @@
     "queuedAt": "2026-12-18T16:04:47.610Z"
   },
   {
+    "conditionKey": "land:land/bro-9516-midtext-chrome",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9516-midtext-chrome",
+    "description": "land.yml did not land land/bro-9516-midtext-chrome: the scripts-lib-tests gate went red at 24abcce256. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50344746295",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9516-midtext-chrome"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "24abcce256caff9a327e5685fe16d1f2a172c0f8"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50344746295"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:07:16.006Z"
+  },
+  {
     "conditionKey": "land:land/bro-9066-abandoned-land-alerts",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9066-abandoned-land-alerts",
     "description": "land.yml did not land land/bro-9066-abandoned-land-alerts: the scripts-lib-tests gate went red at c914986c67. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50342069239",
