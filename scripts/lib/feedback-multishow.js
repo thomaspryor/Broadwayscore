@@ -144,7 +144,7 @@ function summarizeShowFixOutcomes(perShowResults, unresolvedShowIds = []) {
   if (!anyApplied) {
     return {
       action: 'skipped',
-      comment: `## Requires Manual Review\n\nNo edits could be applied.\n\n${showLines.join('\n\n')}\n\n---\n*Auto-processed by feedback pipeline*`,
+      comment: `## Handed to a worker\n\nNo edits could be applied.\n\n${showLines.join('\n\n')}\n\n---\n*Auto-processed by feedback pipeline*`,
     };
   }
 
@@ -160,7 +160,7 @@ function summarizeShowFixOutcomes(perShowResults, unresolvedShowIds = []) {
 
   return {
     action: 'partial',
-    comment: `## Partially Fixed\n\nThis report named ${totalShows} show(s). Not every show could be auto-fixed — leaving this issue open for manual review of the remainder.\n\n${showLines.join('\n\n')}\n\nThe applied fix(es) will be live within a few minutes after deployment.\n\n---\n*Auto-processed by feedback pipeline*`,
+    comment: `## Partially Fixed\n\nThis report named ${totalShows} show(s). Not every show could be auto-fixed — leaving this issue open; the remainder goes to a worker session through its board card.\n\n${showLines.join('\n\n')}\n\nThe applied fix(es) will be live within a few minutes after deployment.\n\n---\n*Auto-processed by feedback pipeline*`,
   };
 }
 

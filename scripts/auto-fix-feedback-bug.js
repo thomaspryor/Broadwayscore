@@ -145,7 +145,7 @@ async function main() {
   const diagnosis = parseDiagnosis(issueBody);
   if (!diagnosis) {
     console.log('No DIAGNOSIS_JSON found in issue body (older issue format or edited)');
-    writeComment('## Skipped\n\nThis issue does not contain machine-readable diagnosis data. It may have been created before auto-fix was enabled, or the issue body was edited. Requires manual review.');
+    writeComment('## Skipped\n\nThis issue does not contain machine-readable diagnosis data. It may have been created before auto-fix was enabled, or the issue body was edited. It goes to a worker session through its board card (file-feedback-card.js).');
     output('skipped');
     return;
   }
@@ -184,7 +184,7 @@ async function main() {
   }
   if (ambiguous) {
     const list = resolvedShows.map(r => `- **${r.show.title}** (\`${r.id}\`, ${r.show.category || 'unknown market'})`).join('\n');
-    writeComment(`## Requires Manual Review — Ambiguous Show\n\nThe reader's "show" field matched ${resolvedShows.length} different productions of this title. The machine verdict below (\`${diagnosis.fixType}\`) is informational only — a maintainer needs to confirm which production is actually affected before trusting it or applying any fix:\n\n${list}\n\n---\n*Auto-processed by feedback pipeline*`);
+    writeComment(`## Handed to a worker: ambiguous show\n\nThe reader's "show" field matched ${resolvedShows.length} different productions of this title. The machine verdict below (\`${diagnosis.fixType}\`) is informational only; the worker session that takes the board card confirms which production is affected before trusting it or applying any fix:\n\n${list}\n\n---\n*Auto-processed by feedback pipeline*`);
     output('skipped');
     return;
   }
@@ -198,13 +198,13 @@ async function main() {
 
   // 4. Gate: only auto-fix data + high confidence
   if (diagnosis.fixType !== 'data') {
-    writeComment(`## Requires Manual Review\n\nThis is a \`${diagnosis.fixType}\` fix which cannot be auto-applied. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+    writeComment(`## Handed to a worker\n\nThis is a \`${diagnosis.fixType}\` fix which cannot be auto-applied. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
     output('skipped');
     return;
   }
 
   if (diagnosis.confidence !== 'high') {
-    writeComment(`## Requires Manual Review\n\nDiagnosis confidence is \`${diagnosis.confidence}\` (auto-fix requires \`high\`). A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+    writeComment(`## Handed to a worker\n\nDiagnosis confidence is \`${diagnosis.confidence}\` (auto-fix requires \`high\`). It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
     output('skipped');
     return;
   }
@@ -212,12 +212,12 @@ async function main() {
   // 5. Gate: need at least one show ID (showIds/resolvedShows already
   // computed in step 2).
   if (showIds.length === 0) {
-    writeComment('## Requires Manual Review\n\nCould not resolve the show mentioned in this report. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*');
+    writeComment('## Handed to a worker\n\nCould not resolve the show mentioned in this report. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*');
     output('skipped');
     return;
   }
   if (resolvedShows.length === 0) {
-    writeComment(`## Requires Manual Review\n\nNone of the shows referenced (\`${showIds.join('`, `')}\`) were found in shows.json. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+    writeComment(`## Handed to a worker\n\nNone of the shows referenced (\`${showIds.join('`, `')}\`) were found in shows.json. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
     output('skipped');
     return;
   }
@@ -235,14 +235,14 @@ async function main() {
     const { ceremony, category, missingPerson, existingWinners } = diagnosis;
 
     if (!ceremony || !category || !missingPerson) {
-      writeComment('## Requires Manual Review\n\nAwards diagnosis is missing ceremony, category, or missingPerson. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*');
+      writeComment('## Handed to a worker\n\nAwards diagnosis is missing ceremony, category, or missingPerson. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*');
       output('skipped');
       return;
     }
 
     // Tony co-winners need awards-confirmed-ties.json update — always route to manual.
     if (ceremony === 'tony') {
-      writeComment('## Requires Manual Review\n\nTony Award co-winners require updating `data/awards-confirmed-ties.json` — this cannot be auto-applied. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*');
+      writeComment('## Handed to a worker\n\nTony Award co-winners require updating `data/awards-confirmed-ties.json` — this cannot be auto-applied. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*');
       output('skipped');
       return;
     }
@@ -250,28 +250,28 @@ async function main() {
     const awardsData = loadJsonFile('data/awards.json');
     const showAwards = awardsData.shows?.[show.id];
     if (!showAwards) {
-      writeComment(`## Requires Manual Review\n\nShow \`${show.id}\` not found in awards.json. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+      writeComment(`## Handed to a worker\n\nShow \`${show.id}\` not found in awards.json. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
       output('skipped');
       return;
     }
 
     const ceremonyEntry = showAwards[ceremony];
     if (!ceremonyEntry) {
-      writeComment(`## Requires Manual Review\n\nCeremony \`${ceremony}\` not found for show \`${show.id}\` in awards.json. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+      writeComment(`## Handed to a worker\n\nCeremony \`${ceremony}\` not found for show \`${show.id}\` in awards.json. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
       output('skipped');
       return;
     }
 
     const currentWinners = ceremonyEntry.winnerNames?.[category];
     if (!currentWinners) {
-      writeComment(`## Requires Manual Review\n\nNo \`winnerNames\` entry for category "${category}" in ${ceremony} — cannot auto-create. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+      writeComment(`## Handed to a worker\n\nNo \`winnerNames\` entry for category "${category}" in ${ceremony} — cannot auto-create. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
       output('skipped');
       return;
     }
 
     // oldValue parity: existingWinners from diagnosis must match current data
     if (existingWinners && JSON.stringify(currentWinners) !== JSON.stringify(existingWinners)) {
-      writeComment(`## Requires Manual Review\n\nAwards data has changed since diagnosis (current winners don't match expected). A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*`);
+      writeComment(`## Handed to a worker\n\nAwards data has changed since diagnosis (current winners don't match expected). It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*`);
       output('skipped');
       return;
     }
@@ -282,7 +282,7 @@ async function main() {
     if (alreadyPresent) {
       const comment = currentWinners.includes(missingPerson)
         ? `## Already Fixed\n\n"${missingPerson}" is already listed as a winner in the awards data.`
-        : `## Requires Manual Review\n\nA name similar to "${missingPerson}" already exists in winners (possible spelling variant). A maintainer will review.`;
+        : `## Already Listed (spelling variant)\n\nA name similar to "${missingPerson}" already exists in winners, so this is treated as already fixed and no change is made.`;
       writeComment(`${comment}\n\n---\n*Auto-processed by feedback pipeline*`);
       output('not-a-bug');
       return;
@@ -304,7 +304,7 @@ async function main() {
       try {
         execSync('git checkout -- data/awards.json', { cwd: ROOT, stdio: 'pipe' });
       } catch { /* best effort */ }
-      writeComment('## Validation Failed\n\nThe awards fix failed data validation and has been rolled back. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*');
+      writeComment('## Validation Failed\n\nThe awards fix failed data validation and has been rolled back. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*');
       output('validation-failed');
       return;
     }
@@ -366,7 +366,7 @@ async function main() {
   if (!runValidation()) {
     console.error('Validation failed — rolling back');
     rollbackDataFiles();
-    writeComment('## Validation Failed\n\nThe auto-fix was applied but failed data validation. Changes have been rolled back. A maintainer will review.\n\n---\n*Auto-processed by feedback pipeline*');
+    writeComment('## Validation Failed\n\nThe auto-fix was applied but failed data validation. Changes have been rolled back. It goes to a worker session through its board card (file-feedback-card.js).\n\n---\n*Auto-processed by feedback pipeline*');
     output('validation-failed');
     return;
   }

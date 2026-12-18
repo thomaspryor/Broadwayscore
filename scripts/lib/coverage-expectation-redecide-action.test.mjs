@@ -74,8 +74,8 @@ test('active claim is an ok no-op (re-dispatch / race)', () => {
 
 test('refuses a no-review claim, an outlet with no claim, and unknown or malformed ids', () => {
   const reg = registry();
-  assert.match(applyCoverageExpectationRedecide(reg, act('gone'), ctx()).reason, /human re-decision/);
-  assert.match(applyCoverageExpectationRedecide(reg, act('plain'), ctx()).reason, /human re-decision/);
+  assert.match(applyCoverageExpectationRedecide(reg, act('gone'), ctx()).reason, /re-decided by a data-edit plan/);
+  assert.match(applyCoverageExpectationRedecide(reg, act('plain'), ctx()).reason, /re-decided by a data-edit plan/);
   assert.match(applyCoverageExpectationRedecide(reg, act('nope'), ctx()).reason, /not in outlet-registry/);
   assert.match(applyCoverageExpectationRedecide(reg, act('../x'), ctx()).reason, /malformed/);
   assert.match(applyCoverageExpectationRedecide(reg, { ...act('full'), reason: 'x' }, ctx()).reason, /reason/);

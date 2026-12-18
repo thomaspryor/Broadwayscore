@@ -56,7 +56,7 @@ function buildClosureReviewNotes(item) {
   return [
     '## Problem',
     '',
-    `The daily stale-closure classifier (\`scripts/classify-stale-closures.js\`, workflow \`commercial-stale-closures.yml\`) cannot label **${item.title}** (\`${item.slug}\`) and escalated it for human review. Until someone acts, the show stays TBD on the commercial page.`,
+    `The daily stale-closure classifier (\`scripts/classify-stale-closures.js\`, workflow \`commercial-stale-closures.yml\`) cannot label **${item.title}** (\`${item.slug}\`) and filed it for a worker session (this card). Until it is labelled, the show stays TBD on the commercial page.`,
     '',
     '## Details',
     '',

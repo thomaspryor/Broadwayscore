@@ -1,5 +1,5 @@
 'use strict';
-// venue-write-guard-ok: detectLondonTransferPairs copies an EXISTING row's venue into a priorRuns suggestion that is only printed, never written (S5-T5: humans add the link).
+// venue-write-guard-ok: detectLondonTransferPairs copies an EXISTING row's venue into a priorRuns suggestion; settle-transfers.js writes it only after the director rule or a model vote (BRO-9550).
 
 /**
  * Regional→Broadway transfer detection (pure, no IO — CLAUDE.md §15).
@@ -16,21 +16,23 @@
  *    (someone revives "Rent" at the Goodman) points backwards in time and is
  *    NEVER linked.
  *  - Ambiguity: two candidate Broadway productions (revival + original both
- *    post-dating the tryout) → no pair. Humans handle rare cases.
+ *    post-dating the tryout) → no pair; settle-transfers.js decides it
+ *    (director rule, else a model vote, scripts/lib/transfer-vote.js). A
+ *    candidate the regional lists in distinctFrom is never offered again.
  *  - One regional per Broadway show (BRO-6725): when several regionals of one
  *    title claim the same Broadway show, only the most recent keeps the link;
- *    the older ones are reported as ambiguous and are not written.
+ *    the older ones are reported (claimedBy) and are not written.
  *  - Idempotent: shows already carrying transferredTo / transferOf are
  *    skipped on their respective sides.
  *
  * Driver: scripts/detect-regional-transfers.js (applies pairs + emails).
  *
  * London transfers / return engagements (BRO-4204 S5-T5) — see
- * detectLondonTransferPairs below. Those are SUGGESTIONS only: the driver
- * prints a ready-to-paste `priorRuns[]` entry for the later row and writes
- * nothing. A Broadway <-> West End transfer can instead carry
- * transferOf/transferredTo (BRO-6400, scripts/lib/transfer-link-rules.js),
- * set by hand after the director and producers are confirmed.
+ * detectLondonTransferPairs below. The detector writes nothing for those;
+ * settle-transfers.js decides each one (BRO-9550) and writes a priorRuns
+ * entry (inheritReviews:false) or distinctFrom. A Broadway <-> West End
+ * transfer can instead carry transferOf/transferredTo (BRO-6400,
+ * scripts/lib/transfer-link-rules.js).
  */
 
 const { normalizeTitle, titleTokens, jaccard } = require('./title-match');
@@ -74,7 +76,7 @@ function _dateOf(show) {
 
 /**
  * @param {Array<Object>} shows - full shows.json array
- * @returns {Array<{regionalId: string, broadwayId: string, reason: string}>}
+ * @returns {Array<{regionalId: string, broadwayId: string|null, candidateIds: string[], claimedBy?: string, reason: string}>}
  */
 function detectTransferPairs(shows) {
   const list = Array.isArray(shows) ? shows : [];
@@ -88,16 +90,18 @@ function detectTransferPairs(shows) {
     if (!rDate) continue; // no date anchor — direction check impossible, skip
     const candidates = broadway.filter(b => {
       if (!_titleMatches(r.title, b.title)) return false;
+      if (isCrossLinked(r, b)) return false; // distinctFrom: settled as another production
       const bDate = _dateOf(b);
       return bDate !== null && bDate > rDate;
     });
+    const candidateIds = candidates.map(c => c.id);
     if (candidates.length !== 1) {
       if (candidates.length > 1) {
-        pairs.push({ regionalId: r.id, broadwayId: null, reason: `ambiguous: ${candidates.map(c => c.id).join(', ')}` });
+        pairs.push({ regionalId: r.id, broadwayId: null, candidateIds, reason: `ambiguous: ${candidateIds.join(', ')}` });
       }
       continue;
     }
-    pairs.push({ regionalId: r.id, broadwayId: candidates[0].id, reason: 'title match, Broadway opening postdates tryout' });
+    pairs.push({ regionalId: r.id, broadwayId: candidates[0].id, candidateIds, reason: 'title match, Broadway opening postdates tryout' });
   }
   return _enforceOneRegionalPerBroadway(pairs, list);
 }
@@ -107,8 +111,8 @@ function detectTransferPairs(shows) {
 // -2023 → ragtime-2025) used to both claim it; the second write overwrote
 // transferOf and validate-data.js then failed "transferredTo ... is not
 // reciprocated" for the first (BRO-6725, update-show-status commit gate).
-// Keep the most recent regional (closest tryout) and report the rest as
-// ambiguous so a human can decide.
+// Keep the most recent regional (closest tryout); the rest are reported with
+// claimedBy and left unlinked (that is the decision, not a question).
 function _enforceOneRegionalPerBroadway(pairs, list) {
   const byId = new Map(list.filter(Boolean).map(s => [s.id, s]));
   const claims = new Map();
@@ -128,7 +132,8 @@ function _enforceOneRegionalPerBroadway(pairs, list) {
     const winner = ranked[0];
     for (const loser of ranked.slice(1)) {
       loser.broadwayId = null;
-      loser.reason = `ambiguous: ${broadwayId} already claimed by ${winner.regionalId}`;
+      loser.claimedBy = winner.regionalId;
+      loser.reason = `${broadwayId} is linked to the more recent tryout ${winner.regionalId}`;
     }
   }
   return pairs;
@@ -185,7 +190,7 @@ function _startOf(show) {
  *    later row → reported with earlierId null, never suggested.
  *
  * @param {Array<Object>} shows - full shows.json array
- * @returns {Array<{earlierId: string|null, laterId: string, suggestedPriorRun: Object|null, reason: string}>}
+ * @returns {Array<{earlierId: string|null, laterId: string, candidateIds: string[], suggestedPriorRun: Object|null, reason: string}>}
  */
 function detectLondonTransferPairs(shows) {
   const list = Array.isArray(shows) ? shows : [];
@@ -210,6 +215,7 @@ function detectLondonTransferPairs(shows) {
       results.push({
         earlierId: null,
         laterId: later.id,
+        candidateIds: earlierRuns.map(e => e.id),
         suggestedPriorRun: null,
         reason: `ambiguous: ${earlierRuns.map(e => e.id).join(', ')} all closed within ${LONDON_TRANSFER_WINDOW_DAYS}d before ${later.id} starts`,
       });
@@ -223,6 +229,7 @@ function detectLondonTransferPairs(shows) {
     results.push({
       earlierId: earlier.id,
       laterId: later.id,
+      candidateIds: [earlier.id],
       suggestedPriorRun,
       reason: `same title, different London venue, starts ${gapDays}d after ${earlier.id} closed`,
     });

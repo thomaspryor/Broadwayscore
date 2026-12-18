@@ -80,7 +80,7 @@ function run(show, context) {
   return {
     ok: false,
     severity,
-    message: `Aggregator count-drift detected — ${aggSummary}. Re-run discovery or flag for human review.`,
+    message: `Aggregator count-drift detected — ${aggSummary}. Discovery is re-run through this check's remediation (gather-reviews.yml).`,
     details: {
       records: [...byAgg.values()].map(r => ({ aggregator: r.details?.aggregator, delta: r.details?.delta, url: r.details?.url })),
       // Self-declared remediation (task #389 pattern, extended for BRO-219).

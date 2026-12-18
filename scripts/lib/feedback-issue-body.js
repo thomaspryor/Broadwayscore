@@ -68,7 +68,7 @@ function buildNeedsReviewBody({ item, submission, contentActions = [], dispatcha
       ? `Content-addition request from user feedback — routed to ${dispatchableCount} workflow dispatch(es) below (task #722). No manual action needed unless a dispatch fails.`
       : isContentRequest
       ? `Content-addition request from user feedback — needs data work (add show/reviews), not a code fix.`
-      : `Auto-diagnosis failed for this feedback submission — review manually.`,
+      : `Auto-diagnosis failed for this feedback submission; the parked-feedback sweep files it as a worker card (card-parked-feedback.js).`,
     '',
     `**Show:** ${(submission && submission.show) || 'N/A'} | **Priority:** ${item.priority || 'unknown'}`,
     `**Summary:** ${scrubPublicText(item.summary || 'no summary', reader)}`,
