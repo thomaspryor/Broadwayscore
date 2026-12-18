@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T00:06:59.336Z",
+  "generatedAt": "2026-12-18T01:28:28.892Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -87,16 +87,8 @@
   "feedsChecked": 104,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "unmissabletheatre",
-      "error": "Timeout fetching https://www.unmissabletheatre.co.uk/reviews?format=rss"
     },
     {
       "outletId": "theartsdispatch",
@@ -115,7 +107,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1404,
+  "itemsScanned": 1413,
   "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [
