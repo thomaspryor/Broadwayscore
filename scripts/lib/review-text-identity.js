@@ -196,13 +196,19 @@ const shouldSweepNoRecord = ({ reviewCount, picked = false, isPDF = false, parse
 // end may differ), and at least RUN_ON_MIN_CUT chars shorter.
 const RUN_ON_EDGE_CHARS = 80;
 const RUN_ON_MIN_CUT = 100;
+// The matched prefix must be long enough to be this review, not a shared lede.
+const RUN_ON_MIN_PREFIX = 300;
 const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+// A person's verdict on the file (lock, manual/override/human wrong-show or
+// wrong-production decision) is never lifted by a re-extraction.
+const hasHumanProductionVerdict = (d) => !!d && (d._locked === true
+  || Object.keys(d).some((k) => /^(wrongShow|wrongProduction)(Manual|Override|Human)/.test(k) || /^humanReviewed/.test(k)));
 const isTrTextRejection = (d) => !!d && d.rejectedBy === 'ensemble-scoreability-check'
   && (d.rejectionReason === 'wrong_show' || d.rejectionReason === 'wrong_production');
 function isRunOnTailCut(storedText, freshText) {
   const stored = normText(storedText);
   const fresh = normText(freshText);
-  if (fresh.length < OPENING_CHARS || stored.length - fresh.length < RUN_ON_MIN_CUT) return false;
+  if (fresh.length - RUN_ON_EDGE_CHARS < RUN_ON_MIN_PREFIX || stored.length - fresh.length < RUN_ON_MIN_CUT) return false;
   return stored.startsWith(fresh.slice(0, fresh.length - RUN_ON_EDGE_CHARS));
 }
 
@@ -253,7 +259,7 @@ function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = fal
   // A wrongProductionReason/wrongShowReason is another guard's verdict on the
   // production, not on the run-on text, so it is left alone.
   if (existing.source === 'theatre-record' && isTrTextRejection(merged) && reviewData.fullText
-      && !merged.wrongProductionReason && !merged.wrongShowReason
+      && !merged.wrongProductionReason && !merged.wrongShowReason && !hasHumanProductionVerdict(merged)
       && isRunOnTailCut(existing.fullText, reviewData.fullText)) {
     merged.fullTextTrimmed = { reason: 'theatre-record run-on text cut to own section (BRO-9484; lift as BRO-6154)', fromLength: String(existing.fullText || '').length, at: new Date().toISOString() };
     takeText();

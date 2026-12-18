@@ -7,7 +7,7 @@ const { mergeTheatreRecordIntoExisting, isRunOnTailCut } = require('./review-tex
 const { isIntentionalClear } = require('./review-write-guard.js');
 
 // Invented prose: a review of this production that runs on into the next one's pages.
-const own = 'This production of the play is taut and finely judged, with a lead performance of rare control. '.repeat(4).trim();
+const own = 'This production of the play is taut and finely judged, with a lead performance of rare control. '.repeat(5).trim();
 const tail = '\n\nANOTHER SHOW\nA different company opens a different play at a different theatre, and its cast list follows here at length. '.repeat(3);
 const rejected = (reason, extra = {}) => ({
   source: 'theatre-record', fullText: own + tail, contentTier: 'invalid', contentTierReason: 'Wrong show',
@@ -45,6 +45,10 @@ test('BRO-9484 leaves alone: longer/unchanged text, tiny cuts, different opening
   assert.equal(mergeTheatreRecordIntoExisting(r, fresh(r.fullText)).rejectedBy, 'ensemble-scoreability-check');
   assert.equal(isRunOnTailCut(own + ' short tail of forty characters here.', own), false);
   assert.equal(isRunOnTailCut(own + tail, own.slice(0, 150)), false, 'too short to identify');
+  assert.equal(isRunOnTailCut(own + tail, own.slice(0, 330)), false, 'shared lede is not enough');
+  for (const extra of [{ _locked: true }, { wrongProductionManualClear: false }, { wrongShowOverride: 'x' }, { humanReviewedWrongShow: true }]) {
+    assert.equal(mergeTheatreRecordIntoExisting(rejected('wrong_show', extra), fresh(own)).rejectedBy, 'ensemble-scoreability-check', JSON.stringify(extra));
+  }
   assert.equal(isRunOnTailCut(own + tail, 'Something else entirely. '.repeat(12)), false);
   const wp = rejected('wrong_production', { wrongProductionReason: 'temporal guard' });
   assert.equal(mergeTheatreRecordIntoExisting(wp, fresh(own)).wrongProduction, true);
