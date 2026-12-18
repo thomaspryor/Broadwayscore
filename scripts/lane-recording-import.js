@@ -81,7 +81,7 @@ const archivedNights = (root) => {
 /** Archived show/night/kinds with their bytes on disk. */
 const archivedUnits = (root) => {
   const out = [];
-  try { for (const s of fs.readdirSync(root, { withFileTypes: true })) if (s.isDirectory() && !s.name.startsWith('_')) for (const n of fs.readdirSync(path.join(root, s.name), { withFileTypes: true })) if (n.isDirectory() && !n.name.endsWith('.importing')) for (const k of fs.readdirSync(path.join(root, s.name, n.name), { withFileTypes: true })) if (k.isDirectory()) out.push({ show: s.name, night: n.name, kind: k.name, bytes: imp.dirBytes(path.join(root, s.name, n.name, k.name)) }); } catch { /* empty archive */ }
+  try { for (const s of fs.readdirSync(root, { withFileTypes: true })) if (s.isDirectory() && !s.name.startsWith('_')) for (const n of fs.readdirSync(path.join(root, s.name), { withFileTypes: true })) if (n.isDirectory() && !n.name.endsWith('.importing')) for (const k of fs.readdirSync(path.join(root, s.name, n.name), { withFileTypes: true })) if (k.isDirectory() && !k.name.endsWith('.importing')) out.push({ show: s.name, night: n.name, kind: k.name, bytes: imp.dirBytes(path.join(root, s.name, n.name, k.name)) }); } catch { /* empty archive */ }
   return out;
 };
 const markerFile = (root, a) => path.join(root, '_undecryptable', `${a.name}.json`);

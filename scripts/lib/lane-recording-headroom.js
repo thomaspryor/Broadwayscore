@@ -88,7 +88,7 @@ function planArchive({ existing = [], incoming = [], maxTotalBytes, maxNightByte
   const keep = new Set();
   let total = 0;
   for (const u of units.values()) if (pin.has(u.key)) { keep.add(u.key); total += bytesOf(u); } // pins are kept unconditionally, as retention does
-  const rest = [...units.values()].filter((u) => !pin.has(u.key)).sort((a, b) => b.night.localeCompare(a.night) || a.show.localeCompare(b.show));
+  const rest = [...units.values()].filter((u) => !pin.has(u.key)).sort((a, b) => b.night.localeCompare(a.night) || b.show.localeCompare(a.show)); // exact reverse of retention's removal order
   const perShow = new Map();
   let full = false;
   for (const u of rest) {
