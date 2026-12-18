@@ -30,6 +30,9 @@ function getApiKey() {
 async function phQueryFull(hogql, opts = {}) {
   const doFetch = opts.fetch || fetch;
   const sleep = opts.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
+  // BRO-9566: an interactive caller (the Codex look-up server) passes a short timeout and no retries.
+  const timeoutMs = Number.isFinite(opts.timeoutMs) ? opts.timeoutMs : 240000;
+  const retryDelays = Array.isArray(opts.retryDelaysMs) ? opts.retryDelaysMs : RETRY_DELAYS_MS;
   let res;
   for (let attempt = 0; ; attempt++) {
     res = await doFetch(`${API_BASE}/api/projects/${PROJECT_ID}/query/`, {
@@ -42,13 +45,13 @@ async function phQueryFull(hogql, opts = {}) {
       // A hung socket would otherwise run to the calling job's timeout, which
       // reports `cancelled` and emits nothing; 4 min still outlasts a PostHog
       // 504 (~5 min is the observed worst case, and callers retry on timeout).
-      signal: AbortSignal.timeout(240000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     // BRO-5998: PostHog sheds load with 503 clickhouse_at_capacity (and 429/502);
     // it failed the weekly gate monitor twice in a row. Transient: back off, retry.
-    if (res.ok || !RETRYABLE_STATUS.has(res.status) || attempt >= RETRY_DELAYS_MS.length) break;
-    console.error(`[posthog-query] HTTP ${res.status}, retry ${attempt + 1}/${RETRY_DELAYS_MS.length} in ${RETRY_DELAYS_MS[attempt] / 1000}s`);
-    await sleep(RETRY_DELAYS_MS[attempt]);
+    if (res.ok || !RETRYABLE_STATUS.has(res.status) || attempt >= retryDelays.length) break;
+    console.error(`[posthog-query] HTTP ${res.status}, retry ${attempt + 1}/${retryDelays.length} in ${retryDelays[attempt] / 1000}s`);
+    await sleep(retryDelays[attempt]);
   }
   // Body sliced: a 504 comes back as a full HTML page, which would otherwise
   // land verbatim in a table cell or a log line.

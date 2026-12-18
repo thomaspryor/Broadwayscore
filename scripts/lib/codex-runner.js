@@ -404,6 +404,8 @@ function redactSecrets(text, env = {}) {
     .replace(/\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/g, '[redacted-key]')
     .replace(/\blin_api_[A-Za-z0-9]{20,}/g, '[redacted-key]')
     .replace(/\bgh[pousr]_[A-Za-z0-9]{20,}/g, '[redacted-key]')
+    .replace(/\b(?:phx|phc)_[A-Za-z0-9]{20,}/g, '[redacted-key]') // BRO-9566: PostHog keys
+    .replace(/\bsntry[su]_[A-Za-z0-9+/=_-]{20,}/g, '[redacted-key]') // BRO-9566: Sentry auth tokens
     .replace(/("(?:refresh_token|access_token|id_token)"\s*:\s*")[^"]+/g, '$1[redacted]');
 }
 
