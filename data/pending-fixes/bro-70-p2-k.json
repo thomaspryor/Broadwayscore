@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-k",
+  "planId": "ccb0d702-ee4a-40ea-aeea-f2fcb0f50482",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 11 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "safe-house-off-broadway-2025/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "safe-house-off-broadway-2025/theatermania--sandy-macdonald.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "safe-house-off-broadway-2025/vulture--sara-holdren.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "saint-joan-2018/exeunt-magazine--alex-barasch.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-05-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "saint-joan-2018/theatermania--zachary-stewart.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-04-25",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "saint-joan-2018/theatermania--zachary-stewart.json",
+        "field": "dateSource",
+        "oldValue": "html-cookies",
+        "newValue": "text-regex-backfill",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "salome-2003/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2003-04-30",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "salt-west-end-2019/british-theatre--philip-fisher.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-06-01",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sandra-off-broadway-2022/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "say-goodnight-gracie-2002/variety--charles-isherwood.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2002-10-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "scandalous-2012/hollywood-reporter--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2012-11-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "scenes-from-a-repatriation-west-end-2025/west-end-best-friend--sophie-luck.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "scenes-from-a-repatriation-west-end-2025/westminsterextra--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "scenes-with-girls-west-end-2020/islingtontribune--clair-chapwell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2020-01-31",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "schmigadoon-2026/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sea-wall-a-life-2019/timeout--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-08-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "seminar-2011/newsday--linda-winer.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-11-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "seven-guitars-regional-2024/chicago-reader--sheri-flanders.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "seven-methods-of-killing-kylie-jenner-west-end-2019/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-07-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "shakespeare-in-love-west-end-2014/plays-to-see--becca-kaplan.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-07-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "shaun-the-sheeps-circus-show-aviva-studios-regional-2025/seeing-dance--david-mead.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-12-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "shhhh-off-broadway-2022/nytg--gillian-russo.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-31",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "shhhh-off-broadway-2022/theatermania--hayley-levitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "shhhh-off-broadway-2022/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "shhhh-off-broadway-2022/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-31",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p1-o",
+  "planId": "c2563b71-5976-484f-9a4b-18c5166ed31c",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:28:07.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 1 of 3, plus auto-triage wrongProduction flags (part 15 of 24)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "fleabag-west-end-2019/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-08-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "floyd-collins-2025/observer--rex-reed.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "floyd-collins-2025/the-interested-bystander--cary-wong.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "follies-west-end-2019/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-02-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-04-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "forbidden-broadway-merrily-we-stole-a-song-off-broadway-2024/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-19",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "foxfinder-west-end-2018/a-younger-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "foxfinder-west-end-2018/britishtheatrecom--julian-eaves.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "foxfinder-west-end-2018/standard--henry-hitchings.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-14",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "franz-and-marie-off-west-end-2026/stagetopage--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "from-the-heart-west-end-2026/jonathan-baz--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-2018/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-03-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-west-end-2021/i-paper--sam-marlowe.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-09-08",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fully-committed-2016/towncountry--john-winterman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-04-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fun-home-2015/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-04-19",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "funny-girl-2022/the-interested-bystander--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-04-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "funny-girl-2022/vox--constance-grady.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "g-west-end-2024/all-that-dazzles-uk--dan-sinclair.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "g-west-end-2024/whatsonstage--miriam-sallon.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gem-of-the-ocean-2004/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2004-12-06",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "get-up-stand-up-the-bob-marley-story-west-end-2021/thestage--john-murphy.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "get-up-stand-up-the-bob-marley-story-west-end-2021/whatsonstage--alex-wood.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ghetto-klown-2011/newsday--linda-winer.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-03-22",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ghost-of-john-mccain-off-broadway-2024/theater-life--david-sheward.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-24",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ghosts-off-broadway-2025/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-s",
+  "planId": "6e8cb30c-c171-4148-9c63-6ec299bb05d9",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 19 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-gardens-of-anuncia-off-broadway-2023/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gardens-of-anuncia-off-broadway-2023/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gathered-leaves-off-west-end-2025/beyondthecurtain--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gathered-leaves-off-west-end-2025/londontheatre1--alan-fitter.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-21",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gin-game-2015/vulture--jesse-green.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-10-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gin-game-2015/vulture--jesse-green.json",
+        "field": "dateSource",
+        "oldValue": "html-page",
+        "newValue": "html-plain",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gin-game-2015/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-10-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-girls-west-end-2017/whatsonstage--holly-williams.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-02-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-glow-west-end-2022/i-paper--sam-marlowe.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-28",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-goat-or-who-is-sylvia-2002/curtainup--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2004-02-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-goat-or-who-is-sylvia-2002/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2002-03-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-goat-or-who-is-sylvia-2002/variety--charles-isherwood.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2002-03-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-goat-or-who-is-sylvia-west-end-2017/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-04-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gospel-according-to-heather-off-broadway-2023/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-government-inspector-1994/variety--jeremy-gerard.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "1994-01-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-grapes-of-wrath-west-end-2024/all-that-dazzles-uk--daz-gale.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-society-2019/dailybeast--harry-siegel.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-10-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-wave-west-end-2018/a-younger-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-03-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-wave-west-end-2018/timeout-london--andrzej-lukowski.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-10-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-wave-west-end-2018/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-03-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-guilty-off-west-end-2026/plays-international--jeremy-malies.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-half-god-of-rainfall-off-broadway-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-31",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-half-god-of-rainfall-off-broadway-2023/theater-life--mark-rifkin.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-harder-they-come-off-broadway-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-harder-they-come-off-broadway-2023/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

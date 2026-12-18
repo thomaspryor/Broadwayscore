@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p3-b",
+  "planId": "0e655a23-5e3d-4052-89b3-e569eaee8b2b",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:32:53.456Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 3 of 3, plus auto-triage wrongProduction flags (part 2 of 7)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-waverly-gallery-2018/stagezine--david-nounou.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-10-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wedding-march-off-broadway-2026/theatermania--pete-hempstead.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-weir-off-broadway-2025/theatermania--pete-hempstead.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-weir-off-broadway-2025/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-welkin-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-welkin-off-broadway-2024/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-welkin-off-broadway-2024/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-12",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-white-chip-off-broadway-2024/nytg--gillian-russo.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-01",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-white-chip-off-broadway-2024/theatermania--david-gordon.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whos-tommy-2024/artsfuse--christopher-caggiano.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whos-tommy-2024/exeunt-magazine--loren-noveck.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wind-in-the-willows-west-end-2017/a-younger-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-07-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wind-in-the-willows-west-end-2017/whatsonstage--holly-williams.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-06-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-windsors-endgame-west-end-2021/i-paper--sam-marlowe.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-08-11",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-2024/village-voice--michael-musto.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-2024/village-voice--michael-musto.json",
+        "field": "dateSource",
+        "oldValue": "could-not-extract",
+        "newValue": "html-plain",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-woman-in-white-2005/timeout--adam-feldman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2005-11-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-young-man-from-atlanta-1997/variety--greg-evans.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "1997-03-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "therese-raquin-2015/plays-to-see--paul-meltzer.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-11-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-beautiful-future-off-broadway-2022/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-house-west-end-2016/a-younger-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-12-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-house-west-end-2016/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-12-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-is-our-youth-2014/rollingstone--peter-travers.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-09-18",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-much-i-know-off-broadway-2025/theatermania--hayley-levitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "thoughts-of-a-colored-man-2021/newyorker--vinson-cunningham.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-12-29",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p1-h",
+  "planId": "9c5b675d-8e46-4f5e-a371-635e901b1423",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:28:07.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 1 of 3, plus auto-triage wrongProduction flags (part 8 of 24)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cat-cohen-broad-strokes-off-broadway-2026/the-interested-bystander--cary-wong.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-cohen-broad-strokes-off-broadway-2026/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-cohen-broad-strokes-off-broadway-2026/vulture--jackson-mchenry.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-on-a-hot-tin-roof-2013/variety--marilyn-stasio.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-01-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-on-a-hot-tin-roof-off-west-end-2024/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-regional-2025/allie-and-the-after-party--allie-bugajski.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-the-jellicle-ball-2026/stagebuddy--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-the-jellicle-ball-off-broadway-2024/the-interested-bystander--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ceilidh-the-musical-off-west-end-2026/stagetopage--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "celebrity-autobiography-2026/theatrely--theatrely-staff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-2017/nytg--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-09-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-2017/theater-in-the-now--michael-block.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-05-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chess-2025/stagebuddy--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chess-2025/the-interested-bystander--cary-wong.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chess-2025/theater-life--david-sheward.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-23",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chess-2025/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chester-bailey-off-broadway-2022/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chicken-and-biscuits-2021/theatermania--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chicken-and-biscuits-2021/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "children-of-a-lesser-god-2018/gq--mark-burka.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-04-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "china-doll-2015/financialtimes--brendan-lemon.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-12-04",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "china-doll-2015/financialtimes--brendan-lemon.json",
+        "field": "dateSource",
+        "oldValue": "html-page",
+        "newValue": "text-regex-backfill",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chinese-republicans-off-broadway-2026/stagebuddy--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chita-rivera-the-dancers-life-2005/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2005-12-11",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-q",
+  "planId": "58d87f33-f5f1-4034-91d9-09e5585dc8aa",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 17 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-columnist-2012/timeout--david-cote.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2012-04-25",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-columnist-2012/timeout--david-cote.json",
+        "field": "dateSource",
+        "oldValue": "html-backfill",
+        "newValue": "text-regex-backfill",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-comedy-about-a-bank-robbery-west-end-2016/britishtheatrecom--matthew-lunn.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-04-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-comedy-about-a-bank-robbery-west-end-2016/standard--fiona-mountford.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-04-22",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-comedy-about-spies-west-end-2025/stagetopage--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-comedy-about-spies-west-end-2026/jewishnews--brigit-grant.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-comeuppance-off-broadway-2026/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-comeuppance-off-broadway-2026/exeunt-magazine--loren-noveck.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-connector-off-broadway-2024/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cook-regional-2026/kqed--david-john-chavez.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-24",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-2023/exeunt-magazine--cameron-kelsall.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-2023/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-counter-off-broadway-2024/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-09",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-counter-off-broadway-2024/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cripple-of-inishmaan-2014/amny--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-04-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cripple-of-inishmaan-2014/amny--matt-windman.json",
+        "field": "dateSource",
+        "oldValue": "html-cookies",
+        "newValue": "text-regex-backfill",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-crown-jewels-west-end-2023/thereviewshub--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-crucible-2016/theatre-reviews-limited--michele-willens.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-04-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-crucible-west-end-2014/plays-to-see--rowena-hawkins.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-07-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-curious-case-of-benjamin-button-off-broadway-2026/blogcritics--carole-di-tosti.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-deep-blue-sea-west-end-2016/plays-to-see--rebecca-coates.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-06-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-devil-wears-prada-west-end-2024/radio-times--olivia-garrett.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-devils-disciple-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-doctor-off-broadway-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-18",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

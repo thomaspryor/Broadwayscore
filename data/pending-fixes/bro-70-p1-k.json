@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p1-k",
+  "planId": "3eb620e6-63e6-40c7-8267-9600623d4504",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:28:07.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 1 of 3, plus auto-triage wrongProduction flags (part 11 of 24)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "dark-disabled-stories-off-broadway-2023/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "days-of-wine-and-roses-off-broadway-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "days-of-wine-and-roses-off-broadway-2023/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "de-profundis-off-west-end-2026/plays-to-see--wilder-gutterson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-funny-west-end-2016/whatsonstage--lucinda-everett.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-11-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-girls-quinceanera-regional-2026/allie-and-the-after-party--allie-bugajski.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-outlaw-2025/one-minute-critic--matthew-wexler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-outlaw-2025/the-interested-bystander--cary-wong.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-outlaw-off-broadway-2024/theater-life--david-sheward.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-outlaw-off-broadway-2024/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deaf-republic-west-end-2025/plays-international--maryam-philpott.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-07",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deaf-republic-west-end-2025/standard--nick-curtis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dealers-choice-off-west-end-2025/city-am--steve-dinneen.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-29",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-octopus-west-end-2024/fringereview--simon-jenner.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-becomes-her-2024/stagebuddy--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-of-a-salesman-2012/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2012-03-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-of-a-salesman-2022/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-01",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deep-heat-rivalry-off-west-end-2026/london-theatre-reviews--james-dix.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deep-history-off-broadway-2024/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "der-rosenkavalier-off-broadway-2017/new-york-classical-review--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-04-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "derren-brown-only-human-off-west-end-2026/beyondthecurtain--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "detroit-67-regional-2026/chicago-reader--cristalle-bowen.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "di-and-viv-and-rose-west-end-2015/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-02-06",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "diana-the-musical-2021/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-11-17",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "diana-the-musical-2021/slate--madison-malone-kircher.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

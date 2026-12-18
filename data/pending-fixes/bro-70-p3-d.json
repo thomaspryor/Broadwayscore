@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p3-d",
+  "planId": "74ec4ccb-e8b3-4d27-815a-12d049ffcf0e",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:32:53.456Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 3 of 3, plus auto-triage wrongProduction flags (part 4 of 7)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "touching-the-void-west-end-2019/britishtheatrecom--paul-t-davies.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "translations-2007/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2007-01-25",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "translations-off-broadway-2023/theatermania--pete-hempstead.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "translations-off-broadway-2023/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-12-26",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "translations-off-broadway-2023/vulture--sara-holdren.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "translations-west-end-2018/whatsonstage--matt-trueman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-05-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "travesties-2018/exeunt-magazine--loren-noveck.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-05-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "travesties-west-end-2017/a-younger-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-02-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "travesties-west-end-2017/britishtheatrecom--danny-coleman-cooke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-02-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "travesties-west-end-2017/hampstead-highgate-express--marianka-swain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-02-17",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "travesties-west-end-2017/jewishnews--fiona-green.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-03-01",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "trevor-off-broadway-2021/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-12-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "triple-threat-off-broadway-2023/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "trophy-boys-off-broadway-2025/amny--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-06",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "trophy-boys-off-broadway-2025/theater-scene--deirdre-donovan.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "trouble-in-mind-2021/the-interested-bystander--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-11-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tru-off-broadway-2026/vulture--sara-holdren.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "true-west-2000/variety--charles-isherwood.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2000-03-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "true-west-2019/exeunt-magazine--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-01-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tuck-everlasting-2016/plays-to-see--laura-vogels.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-05-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twelfth-night-2013/newsday--barbara-schuler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-11-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twelfth-night-west-end-2012/arbuturian--rachel-fellows.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2012-11-09",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twelfth-night-west-end-2017/whatsonstage--holly-williams.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-02-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twelve-angry-men-west-end-2013/britishtheatrecom--stephen-collins.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-11-12",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twilight-los-angeles-1992-1994/variety--greg-evans.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "1994-03-24",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

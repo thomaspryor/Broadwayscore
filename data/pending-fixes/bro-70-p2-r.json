@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-r",
+  "planId": "6ee54db4-0cd5-4330-8cb6-a765f8a36787",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 18 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-doctor-off-broadway-2023/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-doctor-off-broadway-2023/vulture--jackson-mchenry.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-dresser-west-end-2016/whatsonstage--holly-williams.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-10-13",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-drifters-girl-west-end-2021/britishtheatrecom--douglas-mayo.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-12-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-effect-off-broadway-2024/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-13",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-effect-off-broadway-2024/nytg--allison-considine.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-13",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-elephant-man-2002/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2002-04-14",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-elephant-man-2014/nytg--kathleen-campion.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-12-08",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-emporium-off-broadway-2025/the-interested-bystander--cary-wong.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-19",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-encounter-2016/stagezine--scott-harrah.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-10-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-encounter-2016/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-09-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-enfield-haunting-west-end-2023/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-01-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-father-2016/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-03-31",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-father-2016/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-04-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fear-of-13-2026/theater-scene--marc-miller.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fears-off-broadway-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-18",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/exeunt-magazine--dan-oneil.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-10-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/the-clyde-fitch-report--david-finkle.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-10-21",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-12-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-frogs-2004/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2004-07-22",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-frogs-2004/variety--marilyn-stasio.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2004-07-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-frogs-off-west-end-2025/beyondthecurtain--alice-stephen.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-28",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-frogs-off-west-end-2025/londontheatre1--chris-omaweng.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-28",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-frogs-off-west-end-2025/west-end-best-friend--sophie-eaton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-28",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-front-page-2016/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-10-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

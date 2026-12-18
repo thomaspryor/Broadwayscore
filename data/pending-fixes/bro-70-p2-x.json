@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-x",
+  "planId": "0983d405-d401-4a35-bfad-4359c1c84347",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 24 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 date provenance"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-2018/newsweek--joe-westerfield.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-11-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-rat-trap-off-west-end-2026/whatsonstage--maygan-forbes.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-real-ivanov-off-broadway-2026/the-interested-bystander--interested-bystander.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-real-thing-2014/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-10-30",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-real-thing-west-end-2024/city-am--steve-dinneen.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-red-barn-west-end-2016/independent--paul-taylor.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-10-18",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-red-barn-west-end-2016/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-10-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-rocky-horror-show-2026/vulture--sara-holdren.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-roommate-2024/amny--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-roommate-2024/exeunt-magazine--cameron-kelsall.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-roommate-2024/theater-scene--darryl-reilly.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-rose-tattoo-2019/exeunt-magazine--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-10-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-saviors-off-broadway-2026/theatrely--emily-wyrwa.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-scottsboro-boys-2010/slate--jason-zinoman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-11-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-secret-diary-of-adrian-mole-aged-13-3-4-west-end-2019/britishtheatrecom--paul-t-davies.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-07-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-secret-lives-of-baba-segis-wives-off-west-end-2025/thereviewshub--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-seven-year-disappear-off-broadway-2024/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-26",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/amny--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/exeunt-magazine--loren-noveck.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/mashable--kristy-puchko.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/mashable--kristy-puchko.json",
+        "field": "dateSource",
+        "oldValue": "historical-review",
+        "newValue": "html-plain",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/slash-film--caroline-cao.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/talkinbroadway--howard-miller.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-shark-is-broken-2023/talkinbroadway--howard-miller.json",
+        "field": "dateSource",
+        "oldValue": "historical-review",
+        "newValue": "text-regex-backfill",
+        "description": "BRO-70 date provenance"
+      }
+    ]
+  }
+}

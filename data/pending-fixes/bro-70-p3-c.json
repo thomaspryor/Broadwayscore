@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p3-c",
+  "planId": "77519c10-59f6-4f2f-a765-3d15c8b4161f",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:32:53.456Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 3 of 3, plus auto-triage wrongProduction flags (part 3 of 7)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "thoughts-of-a-colored-man-2021/theatermania--kenji-fujishima.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-13",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-houses-off-broadway-2026/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-houses-off-broadway-2026/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-houses-off-broadway-2026/vulture--jackson-mchenry.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-sisters-west-end-2019/timeout-london--alice-saville.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-12-11",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-sisters-west-end-2019/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-12-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-tall-women-2018/exeunt-magazine--cameron-kelsall.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-04-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-tall-women-2018/village-voice--michael-feingold.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-04-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "till-the-stars-come-down-west-end-2024/all-that-dazzles-uk--daz-gale.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "time-stands-still-2010/newsday--linda-winer.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-10-07",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "time-stands-still-2010/newyorker--uncredited.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-09-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tina-2019/amny--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tina-2019/dailybeast--tim-teeman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tina-2019/mashable--erin-strecker.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tina-2019/rollingstone--brittany-spanos.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tina-2019/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titanique-west-end-2024/i-paper--fiona-mountford.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-01-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "title-of-show-off-west-end-2024/whatsonstage--miriam-sallon.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-19",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titus-andronicus-royal-shakespeare-regional-2025/jonathan-baz--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-kill-a-mockingbird-west-end-2026/the-morning-star--paul-donovan.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tootsie-2019/exeunt-magazine--curtis-russell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-05-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "topdog-underdog-2022/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-21",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "torch-song-2018/dailybeast--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-11-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "torch-song-2018/mashable--erin-strecker.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-11-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "torera-off-broadway-2026/3views--citlali-pizarro.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-h",
+  "planId": "6179d75e-faec-4f79-b100-e0dbba2cf246",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 8 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "pericles-off-broadway-2024/nytg--joe-dziemianowicz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-26",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pericles-off-broadway-2024/theatermania--pete-hempstead.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-26",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pericles-off-broadway-2024/vulture--sara-holdren.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-26",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-19",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/dailybeast--tim-teeman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-19",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "phyl-off-broadway-2026/the-komisar-scoop--lucy-komisar.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "picnic-2013/observer--rex-reed.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-01-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pictures-from-home-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-09",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pictures-from-home-2023/exeunt-magazine--juliet-hindell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pirates-the-penzance-musical-2025/one-minute-critic--matthew-wexler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pity-west-end-2018/london-box-office--phil-willmott.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-07-25",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pity-west-end-2018/reviewsgate--rod-dungate.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-08-11",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pity-west-end-2018/whatsonstage--matt-trueman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-07-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "please-please-me-off-west-end-2026/standard--nick-curtis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "potus-or-behind-every-great-dumbass-are-seven-women-trying-to-keep-him-alive-2022/theater-life--isa-goldberg.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "potus-or-behind-every-great-dumbass-are-seven-women-trying-to-keep-him-alive-2022/theater-life--paulanne-simmons.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "present-laughter-royal-bath-regional-2026/theatre-south-east--alison-wood.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "present-laughter-west-end-2019/whatsonstage--daisy-bowie-sell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-06-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pressure-west-end-2018/britishtheatrecom--douglas-mayo.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-06-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pressure-west-end-2018/standard--fiona-mountford.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-06-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-2018/exeunt-magazine--nicole-serratore.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-08-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-2018/theatermania--hayley-levitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-08-16",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-west-end-2020/standard--nick-curtis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2020-03-03",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-west-end-2021/london-box-office--john-yap.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-08-04",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      }
+    ]
+  }
+}

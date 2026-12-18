@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-c",
+  "planId": "b341cf03-aa04-48f1-920b-478cac50d60b",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 3 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mcneal-2024/theater-scene--darryl-reilly.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-2018/lilith-magazine--aileen-jacobson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-04-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-west-end-2024/all-that-dazzles-uk--daz-gale.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-west-end-2024/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-west-end-2024/london-box-office--emmie-newitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-west-end-2024/stagetopage--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "medea-2002/variety--charles-isherwood.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2002-10-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "medea-off-broadway-2022/new-york-classical-review--rick-perdian.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "meme-girls-oran-mor-regional-2025/the-skinny--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "merrily-we-roll-along-2023/artsfuse--christopher-caggiano.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "merrily-we-roll-along-2023/slash-film--caroline-cao.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "merrily-we-roll-along-2023/slash-film--caroline-cao.json",
+        "field": "dateSource",
+        "oldValue": "historical-review",
+        "newValue": "html-plain",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "merrily-we-roll-along-off-broadway-2022/the-komisar-scoop--lucy-komisar.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "middlemarch-rsc-regional-2026/beyondthecurtain--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-at-the-never-get-off-west-end-2026/theatre-weekly--greg-stewart.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-in-the-garden-of-good-and-evil-regional-2024/chi-mt--patrick-obrien.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-in-the-garden-of-good-and-evil-regional-2024/chicagostageandscreen--angela-allyn.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-in-the-garden-of-good-and-evil-regional-2024/letsplaytheatricalreview--rick-mccain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mike-birbiglia-the-old-man-and-the-pool-2022/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mind-mangler-a-night-of-tragic-illusion-off-broadway-2023/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-19",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mischief-movie-night-west-end-2020/london-theatre--matt-wolf.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2020-12-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mosquitoes-west-end-2017/plays-to-see--sophie-nevrkla.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-07-31",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mosquitoes-west-end-2017/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-07-26",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mothers-regional-2024/chicago-reader--kerry-reid.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "motown-the-musical-2013/deadline-detroit--joe-lapointe.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-04-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

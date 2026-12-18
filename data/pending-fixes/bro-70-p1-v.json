@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p1-v",
+  "planId": "49c991c8-c3c7-40b3-95eb-ce878108990b",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:28:07.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 1 of 3, plus auto-triage wrongProduction flags (part 22 of 24)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "jersey-boys-regional-2024/chicagostageandscreen--angela-allyn.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jersey-boys-regional-2024/letsplaytheatricalreview--rick-mccain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jerusalem-2011/artsfuse--bill-marx.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-06-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jitney-2017/dailybeast--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-01-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jitney-2017/village-voice--michael-feingold.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-01-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jitney-2017/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-01-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joan-and-the-fire-regional-2023/chicago-reader--irene-hsiao.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "job-2024/theatrely--nolan-boggess.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joe-turners-come-and-gone-2026/one-minute-critic--matthew-wexler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joe-turners-come-and-gone-2026/talkinbroadway--howard-miller.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-25",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joe-turners-come-and-gone-2026/the-interested-bystander--interested-bystander.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joe-turners-come-and-gone-regional-2024/letsplaytheatricalreview--rick-mccain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "john-proctor-is-the-villain-west-end-2026/all-that-dazzles-uk--daz-gale.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "journeys-end-2007/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2007-02-22",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jouvert-west-end-2021/i-paper--fiona-mountford.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-04-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joy-a-new-true-musical-off-broadway-2025/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-05",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "judys-lifes-work-regional-2024/letsplaytheatricalreview--rick-mccain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "julie-west-end-2018/whatsonstage--matt-trueman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-06-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jump-regional-2024/letsplaytheatricalreview--rick-mccain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "juniper-blood-off-west-end-2025/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "junk-2017/stagezine--scott-harrah.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-11-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "junk-2017/theater-life--david-sheward.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-11-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "just-for-one-day-the-live-aid-musical-west-end-2025/plays-international--maryam-philpott.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-12",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "just-for-one-day-west-end-2024/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-13",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "just-in-time-2025/newyorker--conde-nast.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

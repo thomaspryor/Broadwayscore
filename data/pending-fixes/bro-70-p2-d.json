@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-d",
+  "planId": "6c633aca-d860-45ae-b2c9-7f34784a9bac",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 4 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "motown-the-musical-2016/nytg--donna-herman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-07-22",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-2019/mashable--erin-strecker.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-07-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-2019/newsday--barbara-schuler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-07-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-2021/talkinbroadway--howard-miller.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-12-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-2021/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-12-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-warrens-profession-west-end-2025/everything-theatre--gabriel-wilding.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "much-ado-about-nothing-2026/blogcritics--carole-di-tosti.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-12-13",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "murder-rewrote-regional-2023/chi-mt--patrick-obrien.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-brilliant-friend-part-1-part-2-west-end-2019/standard--nick-curtis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-brilliant-friend-part-1-part-2-west-end-2019/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-11-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-04-23",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-master-builder-west-end-2025/all-that-dazzles-uk--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-night-with-reg-west-end-2015/london-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-06-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-11-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-11-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-2018/exeunt-magazine--juliet-hindell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-12-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-2018/nytg--kathleen-campion.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-12-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-2018/stagezine--david-nounou.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-12-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-2018/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-12-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-2018/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-12-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-regional-2024/chicago-reader--dmitry-samarov.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-west-end-2017/british-theatre--philip-fisher.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-11-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "new-york-new-york-2023/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "next-to-normal-regional-2023/chi-mt--barry-reszel.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "next-to-normal-regional-2023/picture-this-post--alexis-bugajski.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

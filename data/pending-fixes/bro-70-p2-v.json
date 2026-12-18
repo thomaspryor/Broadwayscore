@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-v",
+  "planId": "4d764174-15df-44b7-9f8c-bc5571687663",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 22 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-maids-off-broadway-2026/theatrely--theatrely-staff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-majority-west-end-2017/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-08-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-man-in-the-white-suit-west-end-2019/britishtheatrecom--douglas-mayo.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-10-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mirror-and-the-light-west-end-2021/britishtheatrecom--julian-eaves.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mirror-and-the-light-west-end-2021/i-paper--sam-marlowe.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-miser-west-end-2017/british-theatre--philip-fisher.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-06-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mongol-khan-west-end-2023/all-that-dazzles-uk--sam-waite.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-21",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mountaintop-2011/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-10-13",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-2022/slate--sam-adams.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-2022/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-19",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nacirema-society-regional-2023/letsplaytheatricalreview--rick-mccain.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-26",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-name-off-west-end-2026/london-box-office--stuart-king.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nap-2018/dailybeast--tim-teeman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nap-2018/exeunt-magazine--kev-berry.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-new-one-2018/dailybeast--tim-teeman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-11-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-night-of-the-iguana-west-end-2019/britishtheatrecom--paul-t-davies.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-07-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-normal-heart-2011/exeunt-magazine--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-05-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-normal-heart-west-end-2021/standard--nick-curtis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-notebook-2024/amny--matt-windman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-17",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-notebook-2024/theatre-reviews-limited--joseph-verlezza.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-old-man-and-the-pool-west-end-2023/britishtheatrecom--tim-hochstrasser.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-other-place-2013/newsday--linda-winer.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-01-10",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-other-place-2013/timeout--andrzej-lukowski.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-01-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-other-place-west-end-2024/i-paper--fiona-mountford.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-09",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-pajama-game-2006/variety--david-rooney.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2006-02-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

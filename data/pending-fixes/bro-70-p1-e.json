@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p1-e",
+  "planId": "80a7e639-22f2-418f-a085-0008f273e907",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:28:07.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 1 of 3, plus auto-triage wrongProduction flags (part 5 of 24)",
+    "steps": [
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 cross-production triage after dating",
+      "BRO-70 triage reason",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "becoming-eve-off-broadway-2025/theater-life--paulanne-simmons.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-02",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "becoming-eve-off-broadway-2025/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "becoming-nancy-birmingham-rep-regional-2024/beyondthecurtain--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "becoming-nancy-birmingham-rep-regional-2024/whatsonstage--diane-parkes.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-2019/exeunt-magazine--jordan-g-teicher.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-05-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-2019/stagebiz--cindy-sibilsky.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-05-06",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-2019/stagezine--scott-harrah.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-04-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/albany-times-union--katherine-kiessling.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-19",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/apt-613--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/apt-613--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-70 cross-production triage after dating"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/apt-613--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "cross-production-audit",
+        "description": "BRO-70 triage reason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/bg-independent-news--posted-by.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/san-francisco-chronicle--lily-janiak.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/thereviewshub--jane-darcy.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-12-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bernhardthamlet-2018/broadwaynews--elizabeth-bradley.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bernhardthamlet-2018/broadwaynews--elizabeth-bradley.json",
+        "field": "dateSource",
+        "oldValue": "url-backfill-url-ymd",
+        "newValue": "html-plain",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bernhardthamlet-2018/wnyc--jennifer-vanasco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-09-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "betrayal-2019/exeunt-magazine--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-09-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "betrayal-2019/talkinbroadway--howard-miller.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-09-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "betrayal-west-end-2019/britishtheatrecom--paul-t-davies.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-03-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "between-the-river-and-the-sea-west-end-2026/artsdesk--aleks-sierz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beyond-the-garden-gate-regional-2024/chicagostageandscreen--stephanie-kulke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bhangra-nation-birmingham-rep-regional-2024/seeing-dance--david-mead.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bhangra-nation-birmingham-rep-regional-2024/whatsonstage--diane-parkes.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-28",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}

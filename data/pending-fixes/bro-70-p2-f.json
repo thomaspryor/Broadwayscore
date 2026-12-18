@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-70-p2-f",
+  "planId": "a768ec01-8a22-4b09-be30-d5cc9b28fd27",
+  "status": "pending",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 6 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "oh-mary-tour-2026/stagescenela--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-13",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oh-mary-west-end-2025/jonathan-baz--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-12-19",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ohio-state-murders-2022/exeunt-magazine--loren-noveck.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ohio-state-murders-2022/theatrely--kobi-kassal.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oklahoma-2019/pop-culturalist--taraneh.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-04-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oklahoma-2019/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-04-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oklahoma-west-end-2023/jonathan-baz--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "old-times-2015/theater-life--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-10-16",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "old-times-west-end-2013/british-theatre--philip-fisher.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-04-06",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oliver-west-end-2024/city-am--adam-bloodworth.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-01-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oliver-west-end-2024/theatreandtonic--franco-milazzo.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-01-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-golden-pond-2005/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2005-04-07",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-golden-pond-2005/variety--david-rooney.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2005-04-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-sugarland-off-broadway-2022/nytg--naveen-kumar.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-03",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-sugarland-off-broadway-2022/theatermania--hayley-levitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-sugarland-off-broadway-2022/thewrap--robert-hofler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-03",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-sugarland-off-broadway-2022/vulture--helen-shaw.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-the-town-2014/the-komisar-scoop--lucy-komisar.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-12-23",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-your-feet-2015/billboard--david-rooney.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-11-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-your-feet-2015/nytg--tulis-mccall.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-09-22",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-your-feet-2015/stagezine--scott-harrah.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-11-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-your-feet-2015/theatre-reviews-limited--david-roberts.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-06-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-on-this-island-2017/newsday--barbara-schuler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-12-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-west-end-2013/london-box-office--daniel-perks.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-10-28",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "opening-night-west-end-2024/britishtheatrecom--paul-t-davies.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-27",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  }
+}
