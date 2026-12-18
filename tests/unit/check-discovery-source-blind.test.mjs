@@ -229,7 +229,7 @@ test('London near-opening gap listed-but-missing for 36h+ on the latest run is a
 // BRO-9549: the reconciliation breaker tripped on every run for six weeks while the run stayed green.
 const { evaluateBreakerStreak } = require('../../scripts/check-discovery-source-blind.js');
 const NOW = Date.parse('2026-12-18T12:00:00Z');
-const run = (h, tripped, extra = {}) => ({ runAt: new Date(NOW - h * 3600e3).toISOString(), mode: { dryRun: false }, breaker: { tripped, reason: tripped ? '50 changes exceeds absolute threshold 15' : undefined }, entries: [], ...extra });
+const run = (h, tripped, extra = {}) => ({ runAt: new Date(NOW - h * 3600e3).toISOString(), mode: { dryRun: false }, breaker: { tripped, reason: tripped ? '50 changes exceeds absolute threshold 15' : undefined }, entries: tripped ? [{ kind: 'held', reason: 'circuit-breaker: over cap, retried next run (0 of 15 left in 24h)' }] : [], ...extra });
 const legacyTrip = (h) => ({ runAt: new Date(NOW - h * 3600e3).toISOString(), mode: { dryRun: false }, entries: [{ kind: 'held', reason: 'circuit-breaker: 50 changes exceeds absolute threshold 15' }] });
 
 test('breaker streak: four tripped live runs in a row, the latest recent, is a signal', () => {
@@ -244,11 +244,13 @@ test('breaker streak: a clean run ends it; too few runs, a stale log or dry runs
   const dry = { ...run(5, false), mode: { dryRun: true } };
   assert.match(evaluateBreakerStreak({ runs: [run(40, true), run(30, true), run(20, true), run(10, true), dry] }, { now: NOW }), /last 4/, 'a dry run does not end the streak');
   assert.equal(evaluateBreakerStreak(null, { now: NOW }), null);
+  const heldNothing = (h) => ({ ...run(h, true), entries: [{ kind: 'applied' }] });
+  assert.equal(evaluateBreakerStreak({ runs: [heldNothing(40), heldNothing(30), heldNothing(20), heldNothing(10)] }, { now: NOW }), null, 'a trip that released everything is not stuck');
 });
 
 test('CLI: a reconciliation log with a live breaker streak exits 1', () => {
   const now = Date.now();
-  const r4 = [40, 30, 20, 10].map((h) => ({ runAt: new Date(now - h * 3600e3).toISOString(), mode: { dryRun: false }, breaker: { tripped: true, reason: 'x' }, entries: [] }));
+  const r4 = [40, 30, 20, 10].map((h) => ({ runAt: new Date(now - h * 3600e3).toISOString(), mode: { dryRun: false }, breaker: { tripped: true, reason: 'x' }, entries: [{ kind: 'held', reason: 'circuit-breaker: x' }] }));
   const r = runCli(HEALTHY, { guard: { blind: false, count: 0 } }, { runs: r4 });
   assert.equal(r.status, 1, `stdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
   assert.match(r.stderr, /Reconciliation breaker tripped/);

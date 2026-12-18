@@ -234,6 +234,7 @@ test('isoDay takes the written calendar day, with no UTC shift', () => {
   assert.strictEqual(isoDay('2027-02-21T18:43:21+00:00'), '2027-02-21');
   assert.strictEqual(isoDay('2027-02-21T00:30:00+01:00'), '2027-02-21');
   assert.strictEqual(isoDay('2027-02-21'), '2027-02-21');
+  assert.strictEqual(isoDay('Feb 21, 2027'), '2027-02-21', 'a non-ISO date keeps its written day in any time zone');
   assert.strictEqual(isoDay('not a date'), null);
   assert.strictEqual(isoDay(null), null);
 });
@@ -277,9 +278,17 @@ test('planBreakerRelease: a uniform date shift across the batch is a parser faul
   assert.match(p.reason, /pattern \(10 of 10 dates moved 1 day/);
   const mixed = shifted.map((d, i) => (i % 2 ? dec(d.existing.id, 'previewsStartDate', '2027-03-01', '2027-03-05') : d));
   assert.strictEqual(planBreakerRelease(mixed, { cap: 15 }).release.length, 10, 'mixed moves are not a pattern');
+  const plusMinus = shifted.map((d, i) => (i % 2 ? dec(d.existing.id, 'previewsStartDate', '2027-03-10', '2027-03-09') : d));
+  assert.strictEqual(planBreakerRelease(plusMinus, { cap: 15 }).release.length, 0, 'a +1/-1 split is a time-zone fault, held whole');
 });
 
-test('releasedByBreakerLast24h and appendReconciliationAudit recordEmpty: the budget counts only recent live releases; a clean run is logged', () => {
+test('planBreakerRelease: an unreadable existing date ranks as a fill and does not skew the pattern count', () => {
+  const p = planBreakerRelease([dec('tbd', 'previewsStartDate', 'TBD', '2027-03-01'), dec('nudge', 'previewsStartDate', '2027-03-01', '2027-03-03')], { cap: 1 });
+  assert.deepStrictEqual(p.release.map((d) => d.existing.id), ['nudge']);
+  assert.deepStrictEqual(p.hold.map((d) => d.existing.id), ['tbd']);
+});
+
+test('releasedByBreakerLast24h and appendReconciliationAudit recordEmpty: the budget counts every recent live applied patch; a clean run is logged', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsc-recon-'));
   const p = path.join(dir, 'log.json');
   const now = Date.parse('2026-12-18T12:00:00Z');
@@ -288,7 +297,7 @@ test('releasedByBreakerLast24h and appendReconciliationAudit recordEmpty: the bu
     { runAt: '2026-12-18T06:00:00Z', mode: { dryRun: false }, entries: [{ kind: 'applied', releasedByBreaker: true }, { kind: 'applied', releasedByBreaker: true }, { kind: 'applied' }] },
     { runAt: '2026-12-18T07:00:00Z', mode: { dryRun: true }, entries: [{ kind: 'applied', releasedByBreaker: true }] },
   ] }));
-  assert.strictEqual(releasedByBreakerLast24h(p, now), 2);
+  assert.strictEqual(releasedByBreakerLast24h(p, now), 3, 'all 3 applied in the live run 6h ago; not the 30h-old run or the dry run');
   appendReconciliationAudit([], { mode: { dryRun: false }, breaker: { tripped: false }, recordEmpty: true }, p);
   const runs = JSON.parse(fs.readFileSync(p, 'utf8')).runs;
   assert.strictEqual(runs.length, 4);

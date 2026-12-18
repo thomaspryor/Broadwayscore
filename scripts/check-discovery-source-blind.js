@@ -90,8 +90,8 @@ const BREAKER_STREAK_RUNS = 4;
 const BREAKER_STREAK_FRESH_HOURS = 48;
 
 /** Did this logged run trip the breaker? Runs logged before BRO-9549 carry no `breaker` field: read their entries. */
+// A trip that held nothing (a small batch over 50%, all released within budget) is not a stuck breaker (review).
 function runTrippedBreaker(run) {
-  if (run && run.breaker && typeof run.breaker.tripped === 'boolean') return run.breaker.tripped;
   return ((run && run.entries) || []).some((e) => String((e && e.reason) || '').startsWith('circuit-breaker'));
 }
 

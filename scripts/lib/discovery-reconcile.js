@@ -65,8 +65,18 @@ function isoDay(value) {
   if (!value) return null;
   const m = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
   if (m) return m[1];
+  // A non-ISO string ("Feb 21, 2027") parses as local midnight; read the local calendar day back, so the
+  // result never shifts a day with the machine's time zone.
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+  if (Number.isNaN(d.getTime())) return null;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Whole days from one date to another, by calendar day; null when either is unreadable. */
+function dayShift(from, to) {
+  const a = Date.parse(isoDay(from) || ''); const b = Date.parse(isoDay(to) || '');
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86400000) : null;
 }
 
 /**
@@ -296,12 +306,14 @@ function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
   const shifts = [];
   for (const d of decisions) {
     for (const f of ['openingDate', 'previewsStartDate']) {
-      if (d.patch[f] && d.existing[f]) shifts.push(Math.round((Date.parse(isoDay(d.patch[f])) - Date.parse(isoDay(d.existing[f]))) / 86400000));
+      const x = d.patch[f] && d.existing[f] ? dayShift(d.existing[f], d.patch[f]) : null;
+      if (x !== null) shifts.push(x);
     }
   }
   if (shifts.length >= 8) {
+    // By size of move, either way: a time-zone or parser fault can split +1 and -1 (review, BRO-9549).
     const counts = new Map();
-    for (const x of shifts) if (x !== 0 && Number.isFinite(x)) counts.set(x, (counts.get(x) || 0) + 1);
+    for (const x of shifts) if (x !== 0) counts.set(Math.abs(x), (counts.get(Math.abs(x)) || 0) + 1);
     const [delta, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] || [0, 0];
     if (n / shifts.length >= 0.7) {
       return { release: [], hold: decisions, reason: `pattern (${n} of ${shifts.length} dates moved ${delta} day(s))` };
@@ -311,21 +323,24 @@ function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
     const f = d.patch.openingDate ? 'openingDate' : d.patch.previewsStartDate ? 'previewsStartDate' : null;
     if (d.patch.venue) return 1e6;
     if (!f) return 1e5;
-    if (!d.existing[f]) return 1e4;
-    return Math.abs(Date.parse(isoDay(d.patch[f])) - Date.parse(isoDay(d.existing[f]))) / 86400000;
+    const x = d.existing[f] ? dayShift(d.existing[f], d.patch[f]) : null;
+    return x === null ? 1e4 : Math.abs(x); // an unreadable existing date ranks as a fill
   };
   const budget = Math.max(0, cap - releasedLast24h);
   const ranked = [...decisions].sort((a, b) => risk(a) - risk(b));
   return { release: ranked.slice(0, budget), hold: ranked.slice(budget), reason: `over cap, retried next run (${budget} of ${cap} left in 24h)` };
 }
 
-/** Patches the breaker released in logged runs within the last 24 hours (the rolling budget). */
+/**
+ * Patches applied in logged live runs within the last 24 hours (the breaker's rolling budget). Every applied patch
+ * counts, not only breaker releases, so a run under the threshold the same day also uses up the budget (review).
+ */
 function releasedByBreakerLast24h(auditPath = AUDIT_PATH, now = Date.now()) {
   let runs = [];
   try { runs = JSON.parse(fs.readFileSync(auditPath, 'utf8')).runs || []; } catch { return 0; }
   return runs
     .filter((r) => r && !(r.mode && r.mode.dryRun) && now - Date.parse(r.runAt) < 24 * 3600 * 1000)
-    .reduce((n, r) => n + (r.entries || []).filter((e) => e.kind === 'applied' && e.releasedByBreaker).length, 0);
+    .reduce((n, r) => n + (r.entries || []).filter((e) => e.kind === 'applied').length, 0);
 }
 
 module.exports = {
