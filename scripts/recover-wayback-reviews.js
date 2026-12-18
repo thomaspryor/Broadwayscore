@@ -37,6 +37,7 @@ const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
 const { startPressNightScoring } = require('./lib/press-night-scoring-trigger'); // BRO-6886
 const { checkpointReviewTexts: checkpointRtWrites, retryPendingPushes, createWriteTracker } = require('./lib/review-texts-checkpoint'); // BRO-7171
+const { isJunkBodyInvalidRecord } = require('./lib/wayback-invalid-garbage'); // BRO-9516
 const WL = require('./lib/wayback-ledger'); // BRO-7944: attempts + landings go in the gap-recovery ledger
 const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning');
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
@@ -528,7 +529,8 @@ function loadIncompleteCandidates() {
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
 
         if (data.contentTier === 'complete') { skippedComplete++; continue; }
-        if (!['truncated', 'excerpt', 'stub'].includes(data.contentTier)) continue;
+        // BRO-9516: an invalid file whose stored body is junk (dead page, 404) is a candidate too.
+        if (!['truncated', 'excerpt', 'stub'].includes(data.contentTier) && !isJunkBodyInvalidRecord(data)) continue;
         if (data.wrongShow || data.wrongProduction) { skippedFlagged++; continue; }
 
         const url = data.url;
@@ -1367,7 +1369,8 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   }
 
   // Length guard for incomplete mode — only accept if meaningfully longer
-  if (CONFIG.sourceMode === 'incomplete' && data.fullText) {
+  // A junk body's length means nothing (a long 404 page), so it never blocks a real copy.
+  if (CONFIG.sourceMode === 'incomplete' && data.fullText && !isJunkBodyInvalidRecord(data)) {
     const existingLen = data.fullText.length;
     if (cleanedText.length <= existingLen || (cleanedText.length < existingLen * 1.5 && cleanedText.length < existingLen + 300)) {
       console.log(`    Archive text (${cleanedText.length}) not meaningfully longer than existing (${existingLen}), skip`);
