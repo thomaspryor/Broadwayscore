@@ -3,7 +3,6 @@
 // with validated arguments (codex-lookup.js parseRequest); none takes a URL, a path or a mutation.
 // Each returns plain text; the server redacts and caps it.
 
-const path = require('path');
 
 const REPO = 'thomaspryor/Broadwayscore';
 const SENTRY_BASE = 'https://sentry.io/api/0';
@@ -15,7 +14,7 @@ const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o && o[k] !== un
 const lines = (rows) => rows.map((r) => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n');
 
 function linearGraphql() {
-  return require(path.join(__dirname, 'linear-client.js')).graphql;
+  return require('./linear-client.js').graphql;
 }
 
 const LINEAR_ISSUE_Q = `query($id: String!) { issue(id: $id) {
@@ -72,7 +71,7 @@ async function linear(req, { graphql = linearGraphql() } = {}) {
   throw new Error(`no handler for ${req.verb}`);
 }
 
-async function posthog(req, { query = require(path.join(__dirname, 'posthog-query.js')).phQueryFull, hogql } = {}) {
+async function posthog(req, { query = require('./posthog-query.js').phQueryFull, hogql } = {}) {
   const d = await query(hogql, { timeoutMs: CALL_TIMEOUT_MS, retryDelaysMs: [] });
   const cols = (d && d.columns) || [];
   const rows = (d && d.results) || [];

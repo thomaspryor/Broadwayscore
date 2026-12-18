@@ -10,10 +10,10 @@
  * Exits when the runner (its parent) dies, the TTL passes or the queue directory is swapped.
  * Kill switch: CODEX_LOOKUP_DISABLED=1 (the runner then never starts it).
  */
-const path = require('path');
-const Q = require(path.join(__dirname, '../lib/codex-lookup-queue.js'));
-const H = require(path.join(__dirname, '../lib/codex-lookup-handlers.js'));
-const { redactSecrets } = require(path.join(__dirname, '../lib/codex-runner.js'));
+const Q = require('../lib/codex-lookup-queue.js');
+const H = require('../lib/codex-lookup-handlers.js');
+const { redactSecrets } = require('../lib/codex-runner.js');
+const { exitFlushed } = require('../lib/exit-flushed.js');
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,7 +23,7 @@ function arg(name, fallback) {
 async function main() {
   const dir = arg('dir');
   const transcript = arg('transcript');
-  if (!dir || !transcript) { console.error('usage: lookup-server.js --dir <dir> --transcript <file>'); process.exit(2); }
+  if (!dir || !transcript) { console.error('usage: lookup-server.js --dir <dir> --transcript <file>'); return exitFlushed(2); }
   const ttlMs = Number(arg('ttl-min', '130')) * 60_000;
   let stop = false;
   for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stop = true; });
@@ -32,7 +32,7 @@ async function main() {
     handlers: { linear: H.linear, posthog: H.posthog, sentry: H.sentry, github: H.github },
     shouldStop: () => stop,
   });
-  process.exit(why === 'stopped' || why === 'parent-gone' ? 0 : 1);
+  return exitFlushed(why === 'stopped' || why === 'parent-gone' ? 0 : 1);
 }
 
-main().catch((e) => { console.error(`lookup-server: ${e.message}`); process.exit(1); });
+main().catch((e) => { console.error(`lookup-server: ${e.message}`); return exitFlushed(1); });

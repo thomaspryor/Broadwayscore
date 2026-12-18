@@ -9,9 +9,9 @@
  *
  * Exit 0 answered, 1 refused or failed (the reason is printed), 3 the helper is not running here.
  */
-const path = require('path');
-const L = require(path.join(__dirname, '../lib/codex-lookup.js'));
-const Q = require(path.join(__dirname, '../lib/codex-lookup-queue.js'));
+const L = require('../lib/codex-lookup.js');
+const Q = require('../lib/codex-lookup-queue.js');
+const { exitFlushed } = require('../lib/exit-flushed.js');
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -29,4 +29,4 @@ async function main() {
   return 0;
 }
 
-main().then((c) => process.exit(c), (e) => { console.error(`lookup: ${e.message}`); process.exit(1); });
+main().then((c) => exitFlushed(c), (e) => { console.error(`lookup: ${e.message}`); return exitFlushed(1); });
