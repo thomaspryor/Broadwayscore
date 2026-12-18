@@ -211,6 +211,9 @@ function main() {
     SB_CREDIT_BUDGET: process.env.SB_CREDIT_BUDGET || '2000',
     // BRO-9244: the nightly's own proxy-lane daily counters, so a detached sweep cannot spend them first.
     ARCHIVE_PROXY_LANE_TAG: process.env.ARCHIVE_PROXY_LANE_TAG || 'nightly',
+    // BRO-9244: the URL_FIND pool's Wayback reads hold back while the shared queue is over 60s deep (they kept it 180-290s
+    // deep and every ARCHIVE snapshot read, 90s limit, was refused). ARCHIVE_URL_FIND_QUEUE_CAP_MS=0 switches it off.
+    ARCHIVE_URL_FIND_QUEUE_CAP_MS: process.env.ARCHIVE_URL_FIND_QUEUE_CAP_MS !== undefined ? process.env.ARCHIVE_URL_FIND_QUEUE_CAP_MS : '60000',
   };
   const budget = parseInt(env.TIME_BUDGET_MIN, 10) || 90;
   const dryFlag = DRY ? ['--dry-run'] : [];

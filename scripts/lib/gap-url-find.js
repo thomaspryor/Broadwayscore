@@ -396,7 +396,11 @@ function defaultDeps() {
       // a refused/reset connect or 503 from web.archive.org starts the shared backoff and throws a typed rate_limited error.
       // index.commoncrawl.org refusals stay the BRO-8822 file-route fallback (they never reach the Wayback backoff).
       // BRO-8862: priority 'low' = the Wayback prefix lane; the drivers' exact lookups (default 'high') go first.
-      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs, priority }); } catch (e) {
+      // BRO-9244: inside the nightly (ARCHIVE_URL_FIND_QUEUE_CAP_MS set) this pool's Wayback reads hold back while the shared
+      // queue is deeper than the cap instead of stacking it 180-290s deep, so the ARCHIVE strategy's snapshot reads (90s
+      // queue limit) are still admitted. Wayback only; Common Crawl hosts keep their own queues.
+      const maxQueueMs = RL.governedHost(url) === RL.WAYBACK ? RL.urlFindQueueCapMs() : null;
+      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, maxQueueMs, onWait, timeoutMs, priority }); } catch (e) {
         if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(e); }
         if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles(e);
         // BRO-8826 (2026-12-10): web.archive.org refusing this network is not fixed by waiting; a high-priority Wayback
