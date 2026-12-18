@@ -508,4 +508,6 @@ test('duplicateOf + wrongHouse: a never-opened same-title row at the wrong house
   assert.equal(go(kept(), wrong({ previewsStartDate: null })).ok, false);
   assert.equal(go(kept(), wrong({ market: 'off-broadway' })).ok, false, 'market must match');
   assert.equal(applyRetireShow([kept(), wrong()], dupAction(wrong(), kept(), { wrongHouse: true, evidenceUrl: ev }), { retire: scratch().retire, reviewCount: () => 2 }).ok, false, 'reviews block it');
+  assert.equal(go(kept(), wrong(), { phantomReturnRun: true }).ok, false, 'phantomReturnRun never combines with wrongHouse');
+  assert.equal(go(kept(), wrong({ previewsStartDate: '2027-02-20' })).ok, false, 'an earlier start is refused');
 });
