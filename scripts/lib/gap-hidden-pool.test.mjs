@@ -7,6 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([])); // never the live shows.json
 const { classifyTextGap } = require('./text-gap-classify.js');
 const { selectStrategy } = require('./gap-strategy-table.js');
 
