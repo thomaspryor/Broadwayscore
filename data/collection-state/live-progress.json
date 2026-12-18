@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-18T20:51:06.502Z",
-  "processed": 86,
-  "failed": 39,
-  "successRate": "68.8%",
+  "updatedAt": "2026-12-18T20:57:27.758Z",
+  "processed": 172,
+  "failed": 92,
+  "successRate": "65.2%",
   "tierBreakdown": {
-    "playwright": 64,
+    "playwright": 119,
     "amp": 0,
-    "browserbase": 2,
-    "directCookies": 1,
-    "scrapingdog": 5,
+    "browserbase": 6,
+    "directCookies": 2,
+    "scrapingdog": 6,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 15
+    "brightdata": 2,
+    "archiveToday": 9,
+    "archive": 39
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 11,
   "recentActivity": [
     {
       "t": "2026-12-18T20:00:15.490Z",
@@ -43,6 +43,69 @@
       "t": "2026-12-18T20:09:54.642Z",
       "event": "bb-cookie-inject",
       "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T20:25:00.663Z",
+      "event": "bb-session",
+      "session": "703a7877",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-18T20:43:37.815Z",
+      "event": "bb-session",
+      "session": "8f5a1ee8",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-18T20:43:38.453Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-18T20:45:47.758Z",
+      "event": "bb-session",
+      "session": "ccdfa2f4",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-18T20:46:19.170Z",
+      "event": "bb-session",
+      "session": "ba7853c7",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-18T20:46:46.476Z",
+      "event": "bb-session",
+      "session": "caa6f2e4",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-18T20:49:52.554Z",
+      "event": "bb-session",
+      "session": "058ff428",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-18T20:55:09.445Z",
+      "event": "bb-session",
+      "session": "369e39b5",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-18T20:55:10.118Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-18T20:55:27.027Z",
+      "event": "bb-session",
+      "session": "85f14653",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-18T20:55:27.639Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
