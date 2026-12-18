@@ -559,6 +559,23 @@ function sinceRetry(comments) {
   const at = comments.reduce((m, c) => (String(c.body || '').startsWith(RETRY_MARKER) || CODEX_OK_RE.test(String(c.body || '')) ? Math.max(m, Date.parse(c.createdAt)) : m), -Infinity);
   return comments.filter((c) => Date.parse(c.createdAt) > at);
 }
+/**
+ * BRO-9517. A card that two or more earlier non-Codex workers claimed and left open is a hand-me-down: what is
+ * left is usually outside the code (a live check, the Mac, an owner step). Dec 10-17 2026: such cards were 14 of
+ * Codex's 44 failed attempts (10 "blocked, nothing changed", 4 rejected or out of time) and 2 of its 43 landings.
+ * They go to the Claude worker, which has the keys to check live state. A CODEX-OK line or retry note resets the
+ * count (sinceRetry), and a pending SHIP-WITH-FIXES round is Codex's own unfinished work, so it is never skipped.
+ * Off: CODEX_WORKED_OVER_SKIP_DISABLED=1. -> the number of earlier non-Codex claims when it is >= the floor, else 0.
+ */
+const WORKED_OVER_CLAIMS = 2;
+function workedOverClaims(comments, { floor = WORKED_OVER_CLAIMS, env = process.env } = {}) {
+  if (env.CODEX_WORKED_OVER_SKIP_DISABLED === '1') return 0;
+  const list = sinceRetry((Array.isArray(comments) ? comments : []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt))));
+  // The one definition of a machine claim (a person's "Claimed by me" note is not one). Required here: that module loads others.
+  const { CLAIM_RE } = require('./claim-holder-guard.js');
+  const n = list.filter((c) => CLAIM_RE.test(String(c.body || '')) && !/^Worker model:\s*codex\b/im.test(String(c.body || ''))).length;
+  return n >= floor ? n : 0;
+}
 /** BRO-8838. True when the newest comment is a CODEX-OK line: someone just sent the card back to Codex, so the picker's
  * 6 h recent-activity wait must not hold it (the go note itself was the only activity). */
 function codexOkIsNewest(comments) {
@@ -1132,6 +1149,8 @@ function codexCardFit({
     if (wait) return { skip: 'deferred-date', score: -Infinity, why: [`deferred-date: ${wait.text.slice(0, 60)}`] };
     const blocked = codexFoundBlocked(comments, nowMs);
     if (blocked) return { skip: 'codex-found-blocked', score: -Infinity, why: [`codex-found-blocked: ${blocked.slice(0, 80)}`] };
+    const worked = workedOverClaims(comments);
+    if (worked && !parseSwfCarry(comments, nowMs)) return { skip: 'worked-over', score: -Infinity, why: [`worked-over: ${worked} earlier workers claimed it and left it open`] };
     for (const [name, re, flag] of CODEX_TITLE_SKIPS) {
       if (flag === 'data-route' && viaRoute) continue;
       // An alert's fix is usually a private-data repair through the route, so it needs the route's capability too
@@ -2305,7 +2324,7 @@ module.exports = {
   landWaitMinutes,
   firingThroughput,
   summaryHeading, parseSummaryHeading, laneOfSummary,
-  parseModelCandidates, parseEffortBySlot, CODEX_CLI_DEFAULT_MODEL, codexSettings, isUnknownModelError, codexSettingsLine, parseCodexSettingsLine, abReport, CODEX_EFFORTS,
+  parseModelCandidates, parseEffortBySlot, CODEX_CLI_DEFAULT_MODEL, codexSettings, isUnknownModelError, codexSettingsLine, parseCodexSettingsLine, abReport, CODEX_EFFORTS, workedOverClaims, WORKED_OVER_CLAIMS,
   authAccessExpires, parseAuthMeta,
   STAND_DOWN_CLASSES, standDownNote, parseStandDownNote, lockStartedMs,
   runnerSummaryFacts, runnerSummaryText, codexLadderAccess, reviewTextsPlan, ladderSkip,

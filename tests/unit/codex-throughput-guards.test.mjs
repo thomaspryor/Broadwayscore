@@ -200,3 +200,34 @@ test('cards Codex really closed in the replay window are not skipped by the new 
     assert.ok(!['recurrence-quiet-window', 'other-repo', 'waits-on-later-event'].includes(r.skip), `${title}: ${r.skip}`);
   }
 });
+
+test('BRO-9517: a card two earlier non-Codex workers claimed and left open goes to Claude, not Codex', () => {
+  const R = createRequire(import.meta.url)(join(ROOT, 'scripts/lib/codex-runner.js'));
+  const nowMs = Date.parse('2026-12-18T12:00:00Z');
+  const claim = (day, extra = '') => ({ createdAt: `2026-12-${day}T03:00:00.000Z`, body: `Claimed by https://claude.ai/code/session_01abc at 2026-12-${day}T03:00:00.000Z${extra}` });
+  const card = { title: 'Weekly count email misses one outlet', description: 'Fix the count.\n\nVERIFY: node --test tests/unit/x.test.mjs', nowMs, canDispatch: true, dataRouteLocked: false };
+  const fit = (comments) => R.codexCardFit({ ...card, comments });
+
+  assert.equal(fit([claim('01')]).skip, null, 'one earlier worker is an ordinary card');
+  assert.equal(fit([claim('01'), claim('02')]).skip, 'worked-over');
+  assert.match(fit([claim('01'), claim('02')]).why[0], /2 earlier workers/);
+  // Codex's own earlier claims are its retries and fix rounds, never a reason to hand the card away.
+  assert.equal(fit([claim('01'), claim('02', '\nWorker model: codex'), claim('03', '\nWorker model: codex')]).skip, null);
+  // A person's note or a dispatch receipt is not a session claim.
+  assert.equal(fit([claim('01'), { createdAt: '2026-12-02T03:00:00.000Z', body: 'Claimed by me, looking tomorrow' }, { createdAt: '2026-12-03T03:00:00.000Z', body: 'Dispatched to a worker' }]).skip, null);
+  // CODEX-OK sends it back to Codex: the count starts again after it.
+  assert.equal(fit([claim('01'), claim('02'), { createdAt: '2026-12-03T03:00:00.000Z', body: 'CODEX-OK the rest is code' }]).skip, null);
+  // A retry note resets the count the same way.
+  assert.equal(fit([claim('01'), claim('02'), { createdAt: '2026-12-03T03:00:00.000Z', body: `${R.RETRY_MARKER}\nretry` }]).skip, null);
+  // A pending SHIP-WITH-FIXES round is Codex's own unfinished work.
+  assert.notEqual(fit([claim('01'), claim('02'), { createdAt: '2026-12-17T03:00:00.000Z', body: `${R.SWF_CARRY_MARKER}\ncarry` }]).skip, 'worked-over');
+  // Mac and GitHub-runner claims count like cloud ones.
+  assert.equal(fit([
+    { createdAt: '2026-12-01T03:00:00.000Z', body: 'Claimed by local session 1643 on Toms-Mac-Studio.local at 2026-12-01T03:00:00.000Z' },
+    { createdAt: '2026-12-02T03:00:00.000Z', body: 'Claimed by a session on runnervm7aw5e at 2026-12-02T03:00:00.000Z' },
+  ]).skip, 'worked-over');
+  assert.equal(R.workedOverClaims([claim('01'), claim('02')], { env: { CODEX_WORKED_OVER_SKIP_DISABLED: '1' } }), 0, 'kill switch');
+  // The Claude worker stops leaving such a card to Codex, so it is not stranded.
+  assert.equal(R.leaveToCodex({ ...card, priority: 3, comments: { nodes: [claim('01'), claim('02')] } }, { nowMs }), false);
+  assert.equal(R.leaveToCodex({ ...card, priority: 3, comments: { nodes: [claim('01')] } }, { nowMs }), true);
+});
