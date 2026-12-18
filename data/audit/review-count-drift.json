@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-17T09:13:44.926Z",
+  "generatedAt": "2026-12-18T09:15:07.807Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-17T09:07:58.771Z",
-    "reviewsJsonAgeHours": 0.1,
+    "reviewsJsonLastUpdated": "2026-12-18T09:00:53.722Z",
+    "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
-    "showsScanned": 17,
-    "allShowsScanned": 5226,
-    "filesScanned": 90144,
+    "showsScanned": 15,
+    "allShowsScanned": 5243,
+    "filesScanned": 90467,
     "showsOverThreshold": 0,
-    "newOffenders": 0,
-    "blindShows": 29,
+    "newOffenders": 1,
+    "blindShows": 35,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -18,7 +18,19 @@
     "maxAgeHours": 30
   },
   "showsOverThreshold": [],
-  "newOffenders": [],
+  "newOffenders": [
+    {
+      "showDir": "private-jones-off-west-end-2026",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "thereviewshub--maryam-philpott.json"
+      ],
+      "newFiles": [
+        "thereviewshub--maryam-philpott.json"
+      ]
+    }
+  ],
   "staleBaseline": [
     {
       "showDir": "china-doll-2015",
@@ -49,8 +61,8 @@
   "perShow": [
     {
       "showDir": "a-midsummer-nights-dream-harman-regional-2026",
-      "actual": 5,
-      "scanned": 5,
+      "actual": 6,
+      "scanned": 6,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -66,61 +78,61 @@
     {
       "showDir": "bill-bailey-vaudevillean-off-west-end-2026",
       "actual": 1,
-      "scanned": 4,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "cinderella-west-end-2026",
-      "actual": 3,
-      "scanned": 59,
+      "actual": 4,
+      "scanned": 64,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "one-day-the-musical-west-end-2026",
-      "actual": 36,
-      "scanned": 53,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "penelope-an-epic-new-musical-off-broadway-2026",
-      "actual": 6,
-      "scanned": 7,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "rent-san-regional-2026",
-      "actual": 1,
-      "scanned": 8,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "showDir": "private-jones-off-west-end-2026",
+      "actual": 0,
+      "scanned": 9,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "thereviewshub--maryam-philpott.json",
+          "outletId": "thereviewshub",
+          "criticName": "Maryam Philpott",
+          "publishDate": "2026-12-18",
+          "url": "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/"
+        }
+      ],
       "overThreshold": false
     },
     {
       "showDir": "sherlocks-last-tape-off-west-end-2026",
-      "actual": 13,
-      "scanned": 14,
+      "actual": 19,
+      "scanned": 21,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "spring-awakening-off-broadway-2026",
-      "actual": 14,
-      "scanned": 19,
+      "actual": 15,
+      "scanned": 20,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
+      "showDir": "the-kings-ransom-off-west-end-2026",
+      "actual": 10,
+      "scanned": 14,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-santa-switch-regional-2026",
       "actual": 1,
       "scanned": 1,
       "suppressedCount": 0,
@@ -129,16 +141,8 @@
     },
     {
       "showDir": "tituba-regional-2026",
-      "actual": 5,
-      "scanned": 9,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "tituba-regional-2026-court-theatre",
-      "actual": 4,
-      "scanned": 4,
+      "actual": 7,
+      "scanned": 11,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -146,7 +150,7 @@
     {
       "showDir": "wild-rose-off-broadway-2026",
       "actual": 15,
-      "scanned": 17,
+      "scanned": 18,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
