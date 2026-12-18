@@ -95,7 +95,7 @@ test('email copy: no em dashes, first-party links carry UTMs and subscriber acce
     assert.equal(new URL(href).searchParams.get('subscriber'), '1', `${pathname} must bypass the signup gate for existing subscribers`);
   }
   assert.match(html, /href="https:\/\/broadwayscorecard\.com\/unsubscribe\?email=x%40y\.com"/);
-  assert.match(L.buildSubject(issue), /A closed as a Flop/);
+  assert.match(L.buildSubject(issue), /1 new closing/);
 });
 
 test('audience sync plan: dedupes against General, existing contacts, owner test and duplicates', () => {
@@ -142,7 +142,7 @@ test('subject counts every item, and every one is listed (owner, Dec 15: all of 
   }
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) });
   assert.equal(issue.sections.recoupments.length, 7);
-  assert.match(L.buildSubject(issue), /7 recoupments/);
+  assert.match(L.buildSubject(issue), /7 new recoupments/);
   const html = renderHtml(issue);
   for (let i = 0; i < 7; i += 1) assert.match(html, new RegExp(`>Show ${i}</a>`)); // every one listed, no top five
   assert.doesNotMatch(html, />7 shows</, 'no count note: no other heading has one');
@@ -317,7 +317,7 @@ test('TBD closing: listed as no recoupment announced; a recouped show still labe
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV, grossesWeeks: weeks });
   assert.deepEqual(issue.sections.closings.map((c) => c.slug), ['tbd']);
   const subject = L.buildSubject(issue);
-  assert.match(subject, /Two Strangers closed with no recoupment announced/);
+  assert.match(subject, /1 new closing/);
   assert.doesNotMatch(subject, /final label/);
   const html = renderHtml(issue);
   assert.match(html, /No recoupment announced/);
@@ -732,7 +732,9 @@ test('reviewer notes (Dec 14): long subjects fall back to counts; season table h
   };
   const subject = L.buildSubject(issue);
   assert.ok(subject.length <= L.SUBJECT_MAX, subject);
-  assert.equal(subject, 'Profitability Scorecard, November: 1 closing and new figures for 1 show');
+  assert.equal(subject, 'Profitability Scorecard, Nov: 1 new closing and new figures for 1 show');
+  // Owner (Dec 18): the exact subject he asked for on the Nov-Dec issue.
+  assert.equal(L.buildSubject({ window: { label: 'November and December', catchup: true }, quiet: false, totals: { recoupments: 3, closings: 1, figures: 1 }, sections: {} }), 'Profitability Scorecard, Nov\u2013Dec: 3 new recoupments and 1 new closing');
   const { seasonTiles } = require('../../scripts/money-monthly/render.js');
   // Owner (Dec 15): this season beside last season, so every outcome is a row in both columns.
   const rows = seasonTiles({ total: 12, recouped: [{}, {}], lost: [], running: 10, runningClosing: 9, closedPending: 0 });
@@ -973,6 +975,18 @@ test('owner Dec 16: season table carries capital raised and paid back, estimates
   const html = renderHtml(issue);
   assert.match(html, />Capital raised<\/td>[\s\S]*?~\$20M/);
   assert.match(html, />Paid back so far<\/td>[\s\S]*?~\$9M[\s\S]*?n\/a/, 'a past date has no paid-back figure');
+  // Owner (Dec 18): "Why no amount paid back so far for last season, when 1 show had recouped?!" With the
+  // model run as of that date, the column has a figure: 25% of P's $8M and Q's $4M is $3M.
+  const asOf = [];
+  const dated = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), capitalOf, returnedAsOf: (s, c, d) => { asOf.push(d); return 0.25; } });
+  assert.equal(dated.sameScoreboard.capital.returned, 3e6);
+  assert.deepEqual([...new Set(asOf)], ['2025-12-15'], 'sized as of the same day a year ago');
+  assert.match(renderHtml(dated), />Paid back so far<\/td>[\s\S]*?~\$9M<\/td>[^]*?~\$3M<\/td>/);
+  // A show recouped by then counts in full; one the model cannot size leaves the column n/a.
+  const won = { ...commercial, p: { designation: 'Recouped', recouped: true, recoupedDate: '2025-11' } };
+  const part = L.buildIssue({ commercial: won, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), capitalOf, returnedAsOf: () => null });
+  assert.equal(part.sameScoreboard.capital.returned, 8e6);
+  assert.match(renderHtml(part), />Paid back so far<\/td>[\s\S]*?n\/a/);
   // Owner (Dec 16): no caveat footnote or season-definition text around the table.
   assert.doesNotMatch(html, /our estimate where|like for like|Memorial Day/);
   // A show nothing can estimate would understate its season: no capital rows at all.

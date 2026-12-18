@@ -125,7 +125,7 @@ function capitalRows(b, same, prev) {
   const m = (n) => `~${esc(usd(Math.round(n / 1e6) * 1e6))}`; // estimates: whole millions
   const na = `<span style="color:${T.textDim};font-weight:400">n/a</span>`;
   const row = (label, f) => `<tr>${cell(label, { left: true, muted: true })}${cell(f(b, 'now'), { bold: true })}${same ? cell(f(same, 'same'), { bold: true }) : ''}${prev ? cell(f(prev, 'prev'), { bold: true, muted: true }) : ''}</tr>`;
-  return row('Capital raised', (x) => m(x.capital.raised)) + row('Paid back so far', (x, k) => (k === 'same' ? na : m(x.capital.returned)));
+  return row('Capital raised', (x) => m(x.capital.raised)) + row('Paid back so far', (x, k) => (k === 'same' && x.capital.returnedUnknown ? na : m(x.capital.returned)));
 }
 
 // Owner (Dec 16): projected whole-season totals beside last season's final ones.

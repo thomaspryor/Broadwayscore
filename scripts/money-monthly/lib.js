@@ -621,7 +621,7 @@ function latestWeek(weeks, w) {
 // before the season ends (spring openings are announced about three months ahead or more).
 const lateArrivals = (asOf, seasonEnd) => { const days = (Date.parse(seasonEnd) - Date.parse(asOf)) / 864e5; return days > 150 ? 2 : days > 90 ? 1 : 0; };
 
-function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [], capitalOf = null, squareOf = null }) {
+function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null, profitOf = null, watch = null, announcedTours = [], capitalOf = null, squareOf = null, returnedAsOf = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
   const inWin = (d) => !!d && d >= w.start && d <= w.end;
@@ -738,7 +738,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // Owner (Dec 16): capital raised and paid back so far per season, with an estimate standing in for every
   // show that disclosed no capitalization, so a season with many undisclosed figures is not understated.
   // capitalOf(show, record) is the site's own per-show figure (season-profile.ts, passed in by generate.mjs).
-  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, runningClosing: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0 }, capCaps: [] });
+  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, runningClosing: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0, returnedUnknown: 0 }, capCaps: [] });
+  // withReturned: true uses today's share; a number is the share as of a past date (null: not known).
   const addCapital = (b, show, e, withReturned) => {
     if (!capitalOf) return;
     const c = capitalOf(show, e);
@@ -747,7 +748,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     b.capital.raised += c.cap;
     b.capCaps.push(c.cap);
     if (c.estimated) b.capital.estimated++;
-    if (withReturned && c.share) { b.capital.returned += c.cap * c.share.mid; b.capital.returnedShows++; }
+    const share = withReturned === true ? (c.share ? c.share.mid : null) : withReturned === false ? null : withReturned;
+    if (share != null) { b.capital.returned += c.cap * share; b.capital.returnedShows++; } else if (withReturned !== true && withReturned !== false) b.capital.returnedUnknown++;
   };
   const board = newBoard(season.label, false);
   const prevBoard = newBoard(prevSeason.label, true);
@@ -790,11 +792,13 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     if (opensLater) schedCandidates.push({ show, e });
     if (show.openingDate && show.openingDate >= prevSeason.start && show.openingDate <= sameDay) {
       sameBoard.total++;
-      // Paid back as of a past date is not known (estimates are today's), so this column shows capital only.
-      addCapital(sameBoard, show, e, false);
       const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
       const closedBy = !!show.closingDate && show.closingDate <= sameDay;
       const recoupedBy = (isRecoupedDesignation(e.designation) || e.recouped === true) && recoupedAsOf(e.recoupedDate, sameDay, closedBy);
+      // Owner (Dec 18): "Why no amount paid back so far for last season, when 1 show had recouped?!" Paid
+      // back as of that date: all of it for a show recouped by then, else the model run on the grosses up to
+      // that date (returnedAsOf, from generate.mjs). With no way to size a show, the column stays n/a.
+      addCapital(sameBoard, show, e, recoupedBy ? 1 : returnedAsOf ? returnedAsOf(show, e, sameDay) : null);
       if (recoupedBy) sameBoard.recouped.push(item);
       else if (closedBy && isLossDesignation(e.designation)) sameBoard.lost.push(item);
       else if (closedBy) sameBoard.closedPending++;
@@ -880,30 +884,22 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
 }
 
 // Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
+// Owner (Dec 18): "Profitability Scorecard, Nov–Dec: 3 new recoupments and 1 new closing". Short month
+// names joined by an en dash, and counts of what is new (never a show's title).
+const shortMonths = (label) => String(label).replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, (x) => x.slice(0, 3)).replace(/ and /, '\u2013');
 function buildSubject(issue) {
-  const m = issue.window.catchup ? issue.window.label.replace('since ', 'Since ') : issue.window.label;
+  const m = shortMonths(issue.window.catchup ? issue.window.label.replace('since ', 'Since ') : issue.window.label);
   if (issue.quiet) return `Profitability Scorecard, ${m}: a quiet month, nothing new to report`;
-  const { recoupments, closings, figures } = issue.sections;
   const t = issue.totals; const box = issue.boxOffice;
+  const n = (k, one, many) => `${k} new ${k === 1 ? one : many}`;
   const bits = [];
-  if (t.recoupments) bits.push(t.recoupments === 1 ? `${recoupments[0].title} recouped` : `${t.recoupments} recoupments`);
-  if (t.closings) {
-    const c = closings[0];
-    if (t.closings > 1) bits.push(`${t.closings} closings`);
-    else bits.push(c.final ? `${c.title} closed as a ${c.designation}` : `${c.title} closed with no recoupment announced`);
-  }
-  if (t.figures) bits.push(t.figures === 1 ? `new figures for ${figures[0].title}` : `new figures for ${t.figures} shows`);
+  if (t.recoupments) bits.push(n(t.recoupments, 'recoupment', 'recoupments'));
+  if (t.closings) bits.push(n(t.closings, 'closing', 'closings'));
+  if (t.figures) bits.push(`new figures for ${t.figures} show${t.figures === 1 ? '' : 's'}`);
   if (!bits.length && box) bits.push(`${usd(box.total)} at the box office`);
   if (!bits.length) bits.push('new money data');
   const full = `Profitability Scorecard, ${m}: ${bits.slice(0, 2).join(' and ')}`;
-  if (full.length <= SUBJECT_MAX) return full;
-  // Too long for an inbox line (a 135-char subject was flagged, Dec 14): counts instead of titles.
-  const counts = [];
-  if (t.recoupments) counts.push(t.recoupments === 1 ? '1 recoupment' : `${t.recoupments} recoupments`);
-  if (t.closings) counts.push(t.closings === 1 ? '1 closing' : `${t.closings} closings`);
-  if (t.figures) counts.push(t.figures === 1 ? 'new figures for 1 show' : `new figures for ${t.figures} shows`);
-  const short = `Profitability Scorecard, ${m}: ${(counts.length ? counts : bits).slice(0, 2).join(' and ')}`;
-  return short.length <= SUBJECT_MAX ? short : `Profitability Scorecard, ${m}`;
+  return full.length <= SUBJECT_MAX ? full : `Profitability Scorecard, ${m}`;
 }
 const SUBJECT_MAX = 90;
 
