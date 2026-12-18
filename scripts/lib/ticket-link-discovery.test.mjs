@@ -392,6 +392,9 @@ test('BRO-7976: scoreVenuePage rejects an older "YY-YY-season" folder, keeps the
   const { scoreVenuePage: score } = require('./ticket-link-discovery.js');
   const show = { id: 'ebenezer-scrooges-big-san-diego-christmas-show-regional-2026', title: "Ebenezer Scrooge's BIG San Diego Christmas Show", openingDate: '2026-11-20' };
   assert.equal(score('https://www.theoldglobe.org/pdp/19-20-season/ebenezer-scrooges-big-san-diego-christmas-show/', show), null);
+  assert.equal(score('https://www.theoldglobe.org/pdp/98-99-season/ebenezer-scrooges-big-san-diego-christmas-show/', show), null);
+  assert.equal(score('https://www.theoldglobe.org/pdp/99-00-season/ebenezer-scrooges-big-san-diego-christmas-show/', show), null);
+  assert.ok(score('https://www.theoldglobe.org/pdp/26-27-season/ebenezer-scrooges-big-san-diego-christmas-show/', show));
   assert.ok(score('https://www.theoldglobe.org/pdp/26-season/ebenezer-scrooges-big-san-diego-christmas-show-2026/', show));
   assert.ok(score('https://www.theoldglobe.org/pdp/25-26-season/ebenezer-scrooges-big-san-diego-christmas-show/', show));
 });

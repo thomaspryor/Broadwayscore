@@ -474,7 +474,8 @@ function scoreVenuePage(url, show) {
       for (const m of seg.matchAll(/(?<!\d)(\d{2})-(\d{2})(?!\d)/g)) {
         const a = Number(m[1]); const b = Number(m[2]);
         if (b !== (a + 1) % 100 || !/season/.test(seg)) continue;
-        if (2000 + a < year - 1) return null;
+        const start = a > (year % 100) + 1 ? 1900 + a : 2000 + a; // 98-99 is 1998, not 2098
+        if (start < year - 1) return null;
       }
     }
   }
