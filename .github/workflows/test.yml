@@ -1903,6 +1903,7 @@ on:
       - 'tests/unit/promote-we-aggregator-auto.test.mjs'
       # Transfer auto-detection (pure lib + driver, 2026-07-11)
       - 'scripts/detect-regional-transfers.js'
+      - 'scripts/settle-transfers.js'
       - 'tests/unit/transfer-detection.test.mjs'
       # Rescore-queue retirement (2026-07-26): the Haiku-fallback success path
       # persisted scores without clearing needsRescore, so those files were
