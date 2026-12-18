@@ -388,6 +388,15 @@ function validateNoDuplicates(shows) {
     ok('No duplicate IDs');
   }
 
+  // BRO-9476: one upcoming run listed twice under two houses (Evita 2027). Advisory (warn) first, CLAUDE.md 19.
+  const { findUpcomingSameTitlePairs } = require('./lib/upcoming-same-title-dupes.js');
+  const sameTitlePairs = findUpcomingSameTitlePairs(shows);
+  if (sameTitlePairs.length > 0) {
+    warn(`Upcoming same-title rows with overlapping runs (one run listed twice?): ${sameTitlePairs.map(p => p.join(' + ')).join('; ')}`);
+  } else {
+    ok('No same-title upcoming duplicates');
+  }
+
   // gate-arm-ok: node scripts/validate-data.js on live tree prints "All show IDs valid for show-refresh store" (0 offenders of 6520)
   // BRO-9553: every show id must be writable by the show-refresh store (a 128-char
   // id once failed its ID_RE and broke every Publish Show Refresh run).
