@@ -17,6 +17,16 @@
  */
 const SEEDED_SOURCES = new Set(['guardian-review', 'census-review', 'first-review-date', 'tic-first-review', 'bww-first-review']);
 const MAX_GAP_DAYS = 14;
+// BRO-7895 (frozen-marriott-regional-2026, BRO-9324): a BroadwayWorld regional review
+// can land weeks after press night (stored 2026-12-02, four outlets 2026-11-12..18).
+// The 14-day cap sent that to 'manual', which nobody acts on, while the health row
+// (opening-date-contradiction.js) flags gaps up to 90 days, so every 15-90 day gap on a
+// review-seeded row became a card. Local-seed rows (distinct-outlet dates) may move up
+// to WIDE_GAP_DAYS when WIDE_GAP_MIN_OUTLETS outlets reviewed within CLUSTER_DAYS of the
+// new date: a real press cluster, not one stray page.
+const WIDE_GAP_DAYS = 90;
+const WIDE_GAP_MIN_OUTLETS = 3;
+const CLUSTER_DAYS = 7;
 const FIRST_REVIEW_SOURCE = 'first-review-date';
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d));
 const daysBetween = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
@@ -24,7 +34,7 @@ const daysBetween = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5
 function regionalReconcileOptions(show, isUkVenue, isLocalOnly) {
   if (!show || show.category !== 'regional' || show.humanCorrectedOpeningDate) return null;
   const localSeed = ['theatreinchicago', 'theatreindc', 'theatreinla', 'bww-local-reviews'].includes(show.discoverySource);
-  if (localSeed) return { minReviews: 2 };
+  if (localSeed) return { minReviews: 2, wideGapDays: WIDE_GAP_DAYS };
   return isUkVenue && !isLocalOnly ? { minReviews: 1 } : null;
 }
 
@@ -47,9 +57,11 @@ function earliestReviewDate(publishDates) {
  * `minReviews` (BRO-6697): the new date must have at least this many reviews on or
  * before it, so one stray (a preview-week blog post, a mis-dated page) cannot set it.
  * theatreinchicago rows pass 2; the UK path keeps 1.
+ * `wideGapDays` + `outletDates` (BRO-7895): allow a gap past MAX_GAP_DAYS up to wideGapDays
+ * when WIDE_GAP_MIN_OUTLETS distinct outlets reviewed within CLUSTER_DAYS of the new date.
  * @returns {{action:'none'|'move'|'manual', openingDate?:string, openingDateSource?:string, gapDays?:number, reason?:string}}
  */
-function reconcileOpeningDate(show, publishDates, { minReviews = 1 } = {}) {
+function reconcileOpeningDate(show, publishDates, { minReviews = 1, wideGapDays = 0, outletDates = [] } = {}) {
   const days = (publishDates || []).filter(isDay).sort();
   const first = days[Math.max(0, minReviews - 1)] || null;
   if (!first || !isDay(show && show.openingDate)) return { action: 'none' };
@@ -58,7 +70,13 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1 } = {}) {
   if (!SEEDED_SOURCES.has(show.openingDateSource)) {
     return { action: 'manual', gapDays: gap, reason: `opening date source '${show.openingDateSource}' is not review-seeded` };
   }
-  if (gap > MAX_GAP_DAYS) return { action: 'manual', gapDays: gap, reason: `earliest review is ${gap} days before the stored opening date` };
+  if (gap > MAX_GAP_DAYS) {
+    // outletDates: one date per outlet (distinctOutletDates), so this counts outlets.
+    const cluster = (outletDates || []).filter((d) => isDay(d) && Math.abs(daysBetween(d, first)) <= CLUSTER_DAYS).length;
+    if (!(gap <= wideGapDays && cluster >= WIDE_GAP_MIN_OUTLETS)) {
+      return { action: 'manual', gapDays: gap, reason: `earliest review is ${gap} days before the stored opening date` };
+    }
+  }
   // BRO-6697: opening before first preview fails validate-data; that row needs a person.
   if (isDay(show.previewsStartDate) && first < show.previewsStartDate) {
     return { action: 'manual', gapDays: gap, reason: `earliest review ${first} is before previewsStartDate ${show.previewsStartDate}` };
@@ -66,4 +84,4 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1 } = {}) {
   return { action: 'move', openingDate: first, openingDateSource: FIRST_REVIEW_SOURCE, gapDays: gap };
 }
 
-module.exports = { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, FIRST_REVIEW_SOURCE };
+module.exports = { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
