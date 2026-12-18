@@ -120,11 +120,11 @@ test('freeze: NEVER_FREEZE files exist', () => {
   for (const f of freeze.NEVER_FREEZE) assert.ok(files.has(f), `${f} not in .github/workflows`);
 });
 
-test('freeze: plan never touches critical, never-freeze, or the freeze itself; only active workflows', () => {
+test('freeze: plan never touches critical (except ALWAYS_FREEZABLE_CRITICAL), never-freeze, or the freeze itself; only active workflows', () => {
   const { targets } = freeze.planFreeze(workflows, critical, null);
   assert.ok(targets.length > 20);
   for (const t of targets) {
-    assert.ok(!critical.has(t) && !freeze.NEVER_FREEZE.has(t), t);
+    assert.ok((!critical.has(t) || freeze.ALWAYS_FREEZABLE_CRITICAL.has(t)) && !freeze.NEVER_FREEZE.has(t), t);
   }
   const states = new Map(targets.map((t) => [t, 'active']));
   states.set(targets[0], 'disabled_manually');

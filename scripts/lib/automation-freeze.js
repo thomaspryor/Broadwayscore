@@ -75,9 +75,15 @@ const PRESS_NIGHT_FREEZABLE_CRITICAL = new Set([
   'update-mezzanine.yml',
   'update-theatr.yml',
   'recover-explicit-ratings.yml',
-  // BRO-9507/9508: daily discovery crons that joined CRITICAL_CRONS for cron-redispatch. Before that every freeze
-  // paused them; keeping them freezable keeps their scraper spend and gather-reviews slots (historical-backfill
-  // dispatches a 10-shard slice) off a press night. Their 60h bands outlast a MAX_FREEZE_HOURS freeze.
+]);
+
+// BRO-9507/9508: daily discovery crons that joined CRITICAL_CRONS only so cron-redispatch replaces their dropped
+// runs. Before that every freeze (clock or manual, any market) paused them, and it still does: their scraper spend
+// and gather-reviews slots (historical-backfill dispatches a 10-shard slice) stay off every frozen night. Their 60h
+// cron-health bands outlast a MAX_FREEZE_HOURS freeze, and cron-redispatch skips a disabled workflow.
+// Same accepted trade-off as PRESS_NIGHT_FREEZABLE_CRITICAL: check-cron-health's ledger read fails OPEN (step 0b), so
+// a failed fetch during a freeze reports these as disabled rather than hiding a real disable.
+const ALWAYS_FREEZABLE_CRITICAL = new Set([
   'poll-loureviews.yml',
   'promote-we-aggregator.yml',
   'collect-talkinbroadway-index.yml',
@@ -106,7 +112,7 @@ function planFreeze(workflows, criticalCrons, stateByFile, opts = {}) {
   for (const w of workflows) {
     if (!w.triggers.schedule && w.triggers.workflowRun.length === 0) continue;
     if (NEVER_FREEZE.has(w.file) || NEVER_FREEZE_PATTERN.test(w.file)) { skipped.push({ file: w.file, why: 'never-freeze' }); continue; }
-    if (criticalCrons.has(w.file)) {
+    if (criticalCrons.has(w.file) && !ALWAYS_FREEZABLE_CRITICAL.has(w.file)) {
       if (!PRESS_NIGHT_FREEZABLE_CRITICAL.has(w.file)) { skipped.push({ file: w.file, why: 'critical-cron' }); continue; }
       if (!opts.pressNight) { skipped.push({ file: w.file, why: 'critical-cron' }); continue; }
       if (opts.westEndActive) { skipped.push({ file: w.file, why: 'critical-west-end-night' }); continue; }
@@ -411,7 +417,7 @@ function auditDisabled({ states, ledger, exempt = new Set(), ledgerKnown = true 
 module.exports = {
   sendsToPeople,
   auditDisabled, releaseSome,
-  NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
+  NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, ALWAYS_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
   parseCriticalCrons, planFreeze, restrictToOnly, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
   planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, planExpiryKick, KICK_GRACE_MIN, KICK_COOLDOWN_MIN, KICK_MAX, KICK_SLOW_COOLDOWN_MIN, catchUpTargets, CATCH_UP_CAP, CATCH_UP_LOOKBACK_MS, dispatchInputInfo,
 };

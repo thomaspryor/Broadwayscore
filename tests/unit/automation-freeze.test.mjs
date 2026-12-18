@@ -109,6 +109,22 @@ test('CRITICAL_CRONS decision: allow-list freezes only on a Broadway-only press 
   assert.ok(!ch.has('reddit-engagement-digest.yml') || f.NEVER_FREEZE.has('reddit-engagement-digest.yml'));
 });
 
+test('BRO-9507/9508: ALWAYS_FREEZABLE_CRITICAL freezes on every freeze, like before they joined CRITICAL_CRONS', () => {
+  const workflows = ['historical-backfill.yml', 'poll-loureviews.yml', 'update-theatr.yml', 'other-critical.yml', 'ordinary.yml'].map((n) => wf(n));
+  const critical = new Set(['historical-backfill.yml', 'poll-loureviews.yml', 'update-theatr.yml', 'other-critical.yml']);
+  const active = new Map(workflows.map((w) => [w.file, 'active']));
+  const want = ['historical-backfill.yml', 'ordinary.yml', 'poll-loureviews.yml'];
+  assert.deepEqual(f.planFreeze(workflows, critical, active).targets.sort(), want); // manual freeze
+  assert.deepEqual(f.planFreeze(workflows, critical, active, { pressNight: true, westEndActive: true }).targets.sort(), want);
+  assert.deepEqual(f.planFreeze(workflows, critical, active, { pressNight: true }).targets.sort(), [...want, 'update-theatr.yml'].sort());
+  const ch = f.parseCriticalCrons(fs.readFileSync('.github/workflows/check-cron-health.yml', 'utf8'));
+  for (const file of f.ALWAYS_FREEZABLE_CRITICAL) {
+    assert.ok(ch.has(file), `${file} must be a CRITICAL_CRONS entry`);
+    assert.ok(!f.PRESS_NIGHT_FREEZABLE_CRITICAL.has(file), `${file} is in both freeze lists`);
+    assert.ok(!f.NEVER_FREEZE.has(file) && !f.NEVER_FREEZE_PATTERN.test(file), `${file} is also never-freeze`);
+  }
+});
+
 test('planClockFreeze follows the shared window: freeze, extend, unfreeze', () => {
   const s = bw('galileo-2026', '2026-12-06');
   const e = emb(s);

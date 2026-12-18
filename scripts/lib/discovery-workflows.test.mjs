@@ -83,7 +83,7 @@ test('discovery workflows judged on their literal cron are redispatch-covered or
 test('BRO-9507/9508: the dropped daily discovery crons are redispatch-covered', () => {
   const { acceptsRedispatch, redispatchBandHours, parseCriticalCronEntries } = require('./re-dispatcher.js');
   const entries = parseCriticalCronEntries(fs.readFileSync(path.join(WF_DIR, 'check-cron-health.yml'), 'utf8'));
-  const { PRESS_NIGHT_FREEZABLE_CRITICAL } = require('./automation-freeze.js');
+  const { ALWAYS_FREEZABLE_CRITICAL } = require('./automation-freeze.js');
   for (const f of ['poll-loureviews.yml', 'promote-we-aggregator.yml', 'collect-talkinbroadway-index.yml',
     'discover-tour-stop-reviews.yml', 'historical-backfill.yml']) {
     const yml = fs.readFileSync(path.join(WF_DIR, f), 'utf8');
@@ -93,6 +93,6 @@ test('BRO-9507/9508: the dropped daily discovery crons are redispatch-covered', 
     // 32h: GitHub starts these daily crons up to ~30h apart without dropping one; 26h would duplicate late runs.
     assert.equal(redispatchBandHours(yml, entry.maxHours), 32, `${f} should redispatch after 32h`);
     // Every freeze paused these before they were critical; keep their spend off a press night.
-    assert.ok(PRESS_NIGHT_FREEZABLE_CRITICAL.has(f), `${f} must stay freezable (PRESS_NIGHT_FREEZABLE_CRITICAL)`);
+    assert.ok(ALWAYS_FREEZABLE_CRITICAL.has(f), `${f} must stay freezable (ALWAYS_FREEZABLE_CRITICAL)`);
   }
 });
