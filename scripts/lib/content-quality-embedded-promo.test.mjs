@@ -38,3 +38,30 @@ test('a newsletter box followed by related links is still garbage', () => {
   const text = LONG + ' Subscribe to our newsletter for the latest. More from this author Related articles Show one review Show two review Show three review theatre stage play cast ' + 'Link text about another show at the theatre. '.repeat(30);
   assert.equal(isGarbageContent(text).isGarbage, true);
 });
+
+test('a prose paywall phrase does not hide a real wall elsewhere in the text', () => {
+  const text = LONG + 'He wears a Members Only jacket and grins at the crowd. ' + LONG.slice(0, 600)
+    + ' Already a subscriber? Log in. ' + LONG;
+  assert.equal(isGarbageContent(text).isGarbage, true);
+});
+
+test('wall text written mid-sentence ("then sign in to read more") is still garbage', () => {
+  const text = LONG + 'Premium content is lovely here and then sign in to read more of it. ' + LONG;
+  assert.equal(isGarbageContent(text).isGarbage, true);
+});
+
+test('"become a member to continue reading" mid-sentence is still garbage', () => {
+  const text = LONG + 'Please consider that you become a member to continue reading this review today. ' + LONG;
+  assert.equal(isGarbageContent(text).isGarbage, true);
+});
+
+test('a long whole-page dump gets no prose exemption', () => {
+  const text = LONG + 'She hopes to become a member of the club, he says. ' + LONG.repeat(14);
+  assert.ok(text.length > 20000);
+  assert.equal(isGarbageContent(text).isGarbage, true);
+});
+
+test('an inline newsletter box followed by a share bar is still garbage', () => {
+  const text = LONG + ' Subscribe to our newsletter for the latest. Share this: Facebook X Email ' + LONG;
+  assert.equal(isGarbageContent(text).isGarbage, true);
+});
