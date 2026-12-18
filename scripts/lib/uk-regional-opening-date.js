@@ -34,7 +34,9 @@ const daysBetween = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5
 function regionalReconcileOptions(show, isUkVenue, isLocalOnly) {
   if (!show || show.category !== 'regional' || show.humanCorrectedOpeningDate) return null;
   const localSeed = ['theatreinchicago', 'theatreindc', 'theatreinla', 'bww-local-reviews'].includes(show.discoverySource);
-  if (localSeed) return { minReviews: 2, wideGapDays: WIDE_GAP_DAYS };
+  // A returning run's earlier reviews could form the cluster: no wide moves for it.
+  const hasPriorRuns = Array.isArray(show.priorRuns) ? show.priorRuns.length > 0 : Boolean(show.priorRuns);
+  if (localSeed) return hasPriorRuns ? { minReviews: 2 } : { minReviews: 2, wideGapDays: WIDE_GAP_DAYS };
   return isUkVenue && !isLocalOnly ? { minReviews: 1 } : null;
 }
 

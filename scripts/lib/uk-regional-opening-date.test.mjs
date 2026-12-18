@@ -78,3 +78,9 @@ test('BRO-7895: a wide gap without a 3-outlet cluster, or past 90 days, still go
   // UK single-review path keeps the 14-day cap.
   assert.equal(reconcileOpeningDate(show(), ['2024-04-01', '2024-04-01', '2024-04-02']).action, 'manual');
 });
+test('BRO-7895: a returning run (priorRuns) keeps the 14-day cap', () => {
+  const { regionalReconcileOptions } = require('./uk-regional-opening-date');
+  const seed = show({ openingDate: '2026-12-02', openingDateSource: 'bww-first-review', discoverySource: 'bww-local-reviews', localOnly: true, priorRuns: [{ openingDate: '2026-11-01' }] });
+  const dates = ['2026-11-12', '2026-11-12', '2026-11-13'];
+  assert.equal(reconcileOpeningDate(seed, dates, { ...regionalReconcileOptions(seed, false, true), outletDates: dates }).action, 'manual');
+});
