@@ -182,6 +182,22 @@ function ranToday(data, { now = new Date() } = {}) {
   return Boolean(t) && t <= now.getTime() && etDay(new Date(t)) === etDay(now);
 }
 
+/**
+ * BRO-9530 (Dec 18: no cron fired, the digest said "has not run yet"): wakes now come every few
+ * hours from cron-redispatch, so the day's one paid run waits until 2 AM ET (late enough to read the evening's mail, early enough
+ * that a 2.5h re-dispatch gap still lands it well before the 07:45 digest).
+ */
+const EARLIEST_ET_HOUR = 2;
+/** Midnight ET today, in ms (for "was the fallback email already sent today?"). PURE. */
+function etMidnight(now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(now).map((x) => [x.type, Number(x.value)]));
+  return now.getTime() - ((p.hour * 60 + p.minute) * 60 + p.second) * 1000 - now.getMilliseconds();
+}
+function tooEarly(now = new Date()) {
+  const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now));
+  return h < EARLIEST_ET_HOUR;
+}
+
 /** The status line, dated: "today" only when the run was today (ET). PURE. */
 function doingText(status, { ranToday, day }) {
   const t = DOING[status] || DOING.held;
@@ -265,4 +281,4 @@ function stripOwnText(text) {
   return String(text || '').replace(/(^|\n)Inbox check\n((?:[^\n]*\n){0,60}?)Inbox check ran[: ][^\n]*/g, '$1');
 }
 
-module.exports = { validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
+module.exports = { validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };

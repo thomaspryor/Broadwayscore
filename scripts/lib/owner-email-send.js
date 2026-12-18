@@ -36,13 +36,13 @@ async function sendOwnerEmail({ fromName, subject, html, attachments = [], to, k
  * copy. Returns the earlier email { id, last_event } or null (also null when the
  * lookup fails, in which case the caller proceeds and the 24h key still guards).
  */
-async function findEarlierSend({ subjectNeedle, to, apiKey = process.env.RESEND_API_KEY, fetchFn = fetch }) {
+async function findEarlierSend({ subjectNeedle, to, sinceMs = 0, apiKey = process.env.RESEND_API_KEY, fetchFn = fetch }) {
   try {
     const res = await fetchFn('https://api.resend.com/emails?limit=100', { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) return null;
     const list = (await res.json()).data || [];
     const bad = new Set(['bounced', 'failed', 'canceled', 'suppressed']);
-    const hit = list.find((e) => String(e.subject || '').includes(subjectNeedle) && (e.to || []).map((t) => String(t).toLowerCase()).includes(String(to).toLowerCase()) && !bad.has(e.last_event));
+    const hit = list.find((e) => String(e.subject || '').includes(subjectNeedle) && (!sinceMs || Date.parse(e.created_at) >= sinceMs) && (e.to || []).map((t) => String(t).toLowerCase()).includes(String(to).toLowerCase()) && !bad.has(e.last_event));
     return hit ? { id: hit.id, last_event: hit.last_event } : null;
   } catch { return null; }
 }

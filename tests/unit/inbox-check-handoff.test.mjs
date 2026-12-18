@@ -71,6 +71,26 @@ test('ranToday: one panel per ET day; an afternoon manual run never silences the
   assert.equal(H.ranToday(null, { now: MORNING }), false);
 });
 
+test('tooEarly: the paid run waits for 2 AM ET in winter and summer; etMidnight', () => {
+  assert.equal(H.tooEarly(new Date('2026-12-18T06:59:00Z')), true, '1:59 AM EST');
+  assert.equal(H.tooEarly(new Date('2026-12-18T07:00:00Z')), false, '2:00 AM EST');
+  assert.equal(H.tooEarly(new Date('2026-07-18T05:59:00Z')), true, '1:59 AM EDT');
+  assert.equal(H.tooEarly(new Date('2026-07-18T06:00:00Z')), false, '2:00 AM EDT');
+  assert.equal(new Date(H.etMidnight(new Date('2026-12-18T13:30:00Z'))).toISOString(), '2026-12-18T05:00:00.000Z');
+  assert.equal(new Date(H.etMidnight(new Date('2026-07-18T03:10:00Z'))).toISOString(), '2026-07-17T04:00:00.000Z');
+  assert.equal(H.tooEarly(new Date('2026-12-18T04:59:00Z')), false, '11:59 PM EST');
+});
+
+test('re-dispatch wakes it often enough to run before the digest, and the gate is wired', async () => {
+  const fs = await import('node:fs');
+  const wf = fs.readFileSync(new URL('../../.github/workflows/inbox-review.yml', import.meta.url), 'utf8');
+  const band = Number((wf.match(/#\s*redispatch-after-hours:\s*([\d.]+)/) || [])[1]);
+  assert.ok(band > 0 && band <= 3, `band ${band}h: a wake at 3:59 AM ET must be followed by one before ~7 AM`);
+  const src = fs.readFileSync(new URL('../../scripts/inbox-review.js', import.meta.url), 'utf8');
+  assert.match(src, /skip-if-ran-today[\s\S]{0,200}HANDOFF\.tooEarly\(\)/);
+  assert.match(src, /findEarlierSend\(\{ subjectNeedle: 'Inbox check:'[^)]*sinceMs: HANDOFF\.etMidnight\(\)/, 'the email fallback counts as today\'s run');
+});
+
 test('a run the digest never showed is kept as "earlier", once, and rendered', () => {
   const prev = run(); // 6:20 AM Dec 17
   const next = H.buildHandoff({ now: new Date('2026-12-18T09:50:00Z'), checked: { reports: 3 }, problems: [], fixed: [], waiting: [], drafts: [] });
@@ -150,6 +170,14 @@ test('the reviewer never re-reads its own section in the next digest (markers ke
   assert.doesNotMatch(bodyOf(subj(msg(`<p>Morning digest</p>${empty}`), 'Morning digest')), /couldn't load|no record yet/);
   const open = '<p>Inbox check</p><p>Real problem here</p>';
   assert.match(bodyOf(subj(msg(open), 'Morning digest')), /Real problem here/);
+});
+
+test('findEarlierSend can ignore sends from before a time', async () => {
+  const list = { data: [{ id: 'a', subject: 'Inbox check: all clear', to: ['t@x.com'], created_at: '2026-12-17 13:00:00.000+00', last_event: 'delivered' }] };
+  const fetchFn = async () => ({ ok: true, json: async () => list });
+  const { findEarlierSend } = require('../../scripts/lib/owner-email-send.js');
+  assert.ok(await findEarlierSend({ subjectNeedle: 'Inbox check:', to: 't@x.com', apiKey: 'k', fetchFn }));
+  assert.equal(await findEarlierSend({ subjectNeedle: 'Inbox check:', to: 't@x.com', sinceMs: Date.parse('2026-12-18T05:00:00Z'), apiKey: 'k', fetchFn }), null);
 });
 
 test('every owner email names its own sender; there is no shared "BWSC Growth" default', async () => {

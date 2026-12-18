@@ -331,10 +331,18 @@ async function main() {
   // the note went by email, later crons run again (bounded by the per-run spend cap) and the
   // email's same-day idempotency key keeps Tom to one note.
   if (args['skip-if-ran-today'] && !DRY) {
+    if (HANDOFF.tooEarly()) { log('before 2 AM ET; a later wake runs today\'s check'); return; }
     try {
       const last = await HANDOFF.readHandoff({ graphql: require('./lib/linear-client').graphql });
       if (HANDOFF.ranToday(last)) { log('already ran today; nothing to do'); return; }
-    } catch { log('could not read the last run time; running anyway'); }
+    } catch { log('could not read the last run time from Linear'); }
+    // The Linear save failed earlier today and the note went by email: that run counts too,
+    // or every wake until midnight would pay for the panel again.
+    if (process.env.OWNER_EMAIL && process.env.RESEND_API_KEY) {
+      const { findEarlierSend } = require('./lib/owner-email-send');
+      const hit = await findEarlierSend({ subjectNeedle: 'Inbox check:', to: process.env.OWNER_EMAIL, sinceMs: HANDOFF.etMidnight() });
+      if (hit) { log('already ran today (its note went by email); nothing to do'); return; }
+    }
   }
   const tok = await accessToken(process.env, fetch);
   if (!tok.token) { log(`no Gmail access (${tok.reason})`); process.exit(1); }

@@ -1,5 +1,5 @@
 name: Inbox Review
-# runs-budget: 5/day (four morning crons, all but the first exit early via --skip-if-ran-today, + rare manual)
+# runs-budget: 15/day (four morning crons + cron-redispatch every ~2.5h; all but one exit early via --skip-if-ran-today, + rare manual)
 # ledger-exempt: contents: read token cannot push the ledger; the review panel is capped at $3 a run (BRO-9308)
 
 # BRO-9308: read every automated email the owner got in the last day, and every reply
@@ -52,9 +52,11 @@ on:
         type: string
         default: '26'
       redispatched:
-        # redispatch-after-hours: 26
+        # redispatch-after-hours: 2.5
+        # BRO-9530 (Dec 18): none of the four morning crons fired, so the digest had no findings.
+        # cron-redispatch now wakes this every ~2.5h; a wake before 2 AM ET or after today's check exits early.
         # This repo's schedules are mostly dropped (the 13:10 cron never fired on Dec 15), so
-        # cron-redispatch.yml starts this when no run is on record for 26h. A redispatch is a live run.
+        # cron-redispatch.yml starts this when no run is on record for 2.5h. A redispatch is a live run.
         description: 'Set by cron-redispatch.yml when the schedule was dropped (runs live)'
         required: false
         type: string
