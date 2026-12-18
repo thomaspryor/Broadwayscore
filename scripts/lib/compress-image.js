@@ -19,6 +19,17 @@ try {
   sharp = null;
 }
 
+/**
+ * Width/height as displayed: EXIF orientations 5-8 swap the stored axes.
+ * Sharp's metadata() reports stored dimensions, and its output drops the EXIF
+ * tag, so every re-encode below calls .rotate() first (BRO-9350, the cousin of
+ * BRO-9300 in src/lib/og-image.ts).
+ */
+function displaySize(meta) {
+  const swap = (meta.orientation || 1) >= 5;
+  return { width: swap ? meta.height : meta.width, height: swap ? meta.width : meta.height };
+}
+
 const SIZE_LIMITS = {
   thumbnail: { maxWidth: 400, maxBytes: 50 * 1024, quality: 80 },
   poster:    { maxWidth: 300, maxBytes: 60 * 1024, quality: 82 },
@@ -49,12 +60,13 @@ async function compressImage(buffer, type = 'thumbnail') {
     // Already small in bytes: only trim to the display cap, never below it.
     targetWidth = IMAGE_WIDTH_CAPS[type] || limits.maxWidth;
     let width = 0;
-    try { width = (await sharp(buffer).metadata()).width || 0; } catch { return buffer; }
+    try { width = displaySize(await sharp(buffer).metadata()).width || 0; } catch { return buffer; }
     if (!(width > (IMAGE_WIDTH_CAPS[type] || Infinity))) return buffer;
   }
 
   try {
     const compressed = await sharp(buffer)
+      .rotate()
       .resize({ width: targetWidth, withoutEnlargement: true })
       .webp({ quality: limits.quality })
       .toBuffer();
@@ -83,13 +95,14 @@ async function compressImage(buffer, type = 'thumbnail') {
 async function ensureThumbnailAspect(buffer) {
   if (!sharp || !buffer || buffer.length === 0) return buffer;
   try {
-    const { width, height } = await sharp(buffer).metadata();
+    const { width, height } = displaySize(await sharp(buffer).metadata());
     const ratio = height / width;
     if (!width || !height || (ratio >= 0.85 && ratio <= 1.7)) return buffer;
     const region = ratio < 0.85
       ? { left: Math.floor((width - height) / 2), top: 0, width: height, height }
       : { left: 0, top: Math.floor((height - width * 1.7) / 2), width, height: Math.floor(width * 1.7) };
     return await sharp(buffer)
+      .rotate()
       .extract(region)
       .flatten({ background: '#ffffff' })
       .jpeg({ quality: 85 })

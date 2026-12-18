@@ -79,3 +79,37 @@ test('encodeToCap keeps the container format and caps width', async () => {
   assert.equal(m.format, 'jpeg');
   assert.equal(m.width, IMAGE_WIDTH_CAPS.thumbnail);
 });
+
+// BRO-9350: sharp's metadata() reports STORED dimensions and its output drops the
+// EXIF orientation tag, so an un-rotated re-encode ships the art sideways. Each
+// fixture is stored 427 wide x 640 tall with a red block in the stored top-left,
+// tagged orientation 6 (rotate 90 clockwise): it displays 640 wide x 427 tall
+// with the red block in the top-RIGHT corner.
+const orientedFixture = () => sharp({ create: { width: 427, height: 640, channels: 3, background: '#2244cc' } })
+  .composite([{ input: { create: { width: 200, height: 200, channels: 3, background: '#ff0000' } }, left: 0, top: 0 }])
+  .jpeg({ quality: 95 }).withMetadata({ orientation: 6 }).toBuffer();
+const pixel = async (buf, x, y) => {
+  const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+  const i = (y * info.width + x) * info.channels;
+  return [data[i], data[i + 1], data[i + 2]];
+};
+const isRed = ([r, g, b]) => r > 200 && g < 80 && b < 80;
+
+test('BRO-9350: ensureThumbnailAspect crops an EXIF-rotated landscape by its displayed shape and outputs it upright', async () => {
+  const out = await ensureThumbnailAspect(await orientedFixture());
+  const m = await sharp(out).metadata();
+  assert.deepEqual([m.width, m.height], [427, 427], 'displayed 640x427 is landscape, so it is center-cropped to a 427 square');
+  assert.ok((m.orientation || 1) === 1, 'output carries no rotation tag');
+  // Displayed red block spans x 440..639; the 427 square starts at x 106, so it lands at x 334..426.
+  assert.ok(isRed(await pixel(out, 420, 10)), 'red block is in the top-right of the upright crop');
+  assert.ok(!isRed(await pixel(out, 10, 10)), 'top-left is not red (would be if the art stayed sideways)');
+});
+
+test('BRO-9350: compressImage applies EXIF orientation before resizing', async () => {
+  const out = await compressImage(await orientedFixture(), 'thumbnail');
+  const m = await sharp(out).metadata();
+  assert.equal(m.format, 'webp');
+  assert.ok(m.width > m.height, `upright output is landscape, got ${m.width}x${m.height}`);
+  assert.ok(isRed(await pixel(out, m.width - 5, 5)), 'red block is top-right');
+  assert.ok(!isRed(await pixel(out, 5, 5)), 'top-left is not red');
+});
