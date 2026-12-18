@@ -107,6 +107,12 @@ jobs:
       - name: Run Codex card runner
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          # BRO-9569: read keys for the per-exec look-up server (scripts/codex/lookup-server.js) so
+          # `lookup.js posthog|sentry` answers here instead of UNAVAILABLE. Codex's own shell never
+          # gets them (scrubEnv drops KEY/TOKEN names); only read verbs exist (scripts/lib/codex-lookup.js).
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # Opens the stored Codex login: the cloud env's OpenAI key, which differs from
           # the OPENAI_API_KEY secret above (scripts/codex/auth-store.js keyMaterial).
