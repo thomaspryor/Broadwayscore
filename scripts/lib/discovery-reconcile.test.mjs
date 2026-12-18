@@ -288,6 +288,15 @@ test('planBreakerRelease: an unreadable existing date ranks as a fill and does n
   assert.deepStrictEqual(p.hold.map((d) => d.existing.id), ['tbd']);
 });
 
+test('planBreakerRelease: a multi-date patch ranks by its largest move; a batch within budget says so', () => {
+  const both = { existing: { id: 'both', openingDate: '2027-03-10', previewsStartDate: '2027-03-01' }, patch: { openingDate: '2027-03-11', previewsStartDate: '2027-05-01' } };
+  const p = planBreakerRelease([both, dec('nudge', 'previewsStartDate', '2027-03-01', '2027-03-03')], { cap: 1 });
+  assert.deepStrictEqual(p.release.map((d) => d.existing.id), ['nudge']);
+  const all = planBreakerRelease([dec('a', 'previewsStartDate', '2027-03-01', '2027-03-03')], { cap: 15 });
+  assert.strictEqual(all.hold.length, 0);
+  assert.match(all.reason, /^all 1 within the 24h budget/);
+});
+
 test('releasedByBreakerLast24h and appendReconciliationAudit recordEmpty: the budget counts every recent live applied patch; a clean run is logged', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsc-recon-'));
   const p = path.join(dir, 'log.json');

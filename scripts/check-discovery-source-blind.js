@@ -182,7 +182,7 @@ function main(argv = process.argv.slice(2)) {
   });
 
   if (asJson) {
-    console.log(JSON.stringify({ ...verdict, coveragePath, statePath, obStatePath, watched: WATCHED_SOURCES, threshold: ZERO_STREAK_ALERT_THRESHOLD }, null, 2));
+    console.log(JSON.stringify({ ...verdict, coveragePath, statePath, obStatePath, reconcileLogPath, watched: WATCHED_SOURCES, threshold: ZERO_STREAK_ALERT_THRESHOLD }, null, 2));
   } else if (verdict.blind) {
     console.error(`::error::${verdict.reasons.length} discovery blindness signal(s) — failing the run (S4-T3):`);
     for (const r of verdict.reasons) console.error(`  - ${r}`);

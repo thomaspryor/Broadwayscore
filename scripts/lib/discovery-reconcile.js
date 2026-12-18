@@ -319,16 +319,24 @@ function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
       return { release: [], hold: decisions, reason: `pattern (${n} of ${shifts.length} dates moved ${delta} day(s))` };
     }
   }
+  // Riskiest field decides: a venue change, then a patch with no date, then a fill or unreadable date, else the
+  // largest move across the patched date fields.
   const risk = (d) => {
-    const f = d.patch.openingDate ? 'openingDate' : d.patch.previewsStartDate ? 'previewsStartDate' : null;
     if (d.patch.venue) return 1e6;
-    if (!f) return 1e5;
-    const x = d.existing[f] ? dayShift(d.existing[f], d.patch[f]) : null;
-    return x === null ? 1e4 : Math.abs(x); // an unreadable existing date ranks as a fill
+    const fields = ['openingDate', 'previewsStartDate'].filter((f) => d.patch[f]);
+    if (!fields.length) return 1e5;
+    let worst = 0;
+    for (const f of fields) {
+      const x = d.existing[f] ? dayShift(d.existing[f], d.patch[f]) : null;
+      worst = Math.max(worst, x === null ? 1e4 : Math.abs(x));
+    }
+    return worst;
   };
   const budget = Math.max(0, cap - releasedLast24h);
   const ranked = [...decisions].sort((a, b) => risk(a) - risk(b));
-  return { release: ranked.slice(0, budget), hold: ranked.slice(budget), reason: `over cap, retried next run (${budget} of ${cap} left in 24h)` };
+  const hold = ranked.slice(budget);
+  const reason = hold.length ? `over cap, retried next run (${budget} of ${cap} left in 24h)` : `all ${ranked.length} within the 24h budget (${budget} of ${cap} left)`;
+  return { release: ranked.slice(0, budget), hold, reason };
 }
 
 /**
