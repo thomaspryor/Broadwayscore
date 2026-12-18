@@ -922,6 +922,11 @@ async function main() {
   const showArg = args.find(a => a.startsWith('--show='));
   const showIds = showArg ? new Set(showArg.split('=')[1].split(',').map(s => s.trim())) : null;
 
+  // BRO-7976: without the review texts every regional synopsis comes back
+  // UNKNOWN (BRO-9414 evidence is empty), silently, every day. Say so.
+  if (!fs.existsSync(path.join(__dirname, '..', 'data', 'review-texts'))) {
+    console.log('::warning::auto-fix-show-data: data/review-texts is missing, so synopses cannot use review evidence (check out review texts in this workflow)');
+  }
   console.log('='.repeat(60));
   console.log('AUTO-FIX SHOW DATA');
   if (backfillHistorical) console.log('MODE: Backfill historical shows (synopsis + creative team)');

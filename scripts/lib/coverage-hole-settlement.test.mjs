@@ -159,3 +159,70 @@ test('coverage-holes alert never routes a read-and-decide step to a person', asy
   assert.equal(S.MAX_FAILURES >= 2, true);
 });
 
+
+// BRO-5825: C rows (the scorer refuses the stored text) are settled by the same vote, never by a session's ledger note.
+{
+  const S2 = require('./coverage-hole-settlement.js');
+  const C = { cls: 'C', file: 's/x.json', scorer: 'terminal_text_gate_block' };
+  const text = { url: 'https://example.com/x', fullText: 'A ticket listing with box office hours and parking.' };
+  test('C: a row with stored text asks for a vote', () => {
+    assert.equal(S2.planRow(C, text).needsVote, true);
+  });
+  test('C: a page longer than the models saw is never excluded, only stamped for a recheck', () => {
+    const long = { url: 'https://example.com/x', fullText: 'Nav link. '.repeat(1500) };
+    const plan = S2.planRow(C, long, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 } } });
+    assert.equal(plan.action, 'not-review-unconfirmed');
+    assert.equal(plan.edits, undefined);
+    assert.ok(plan.stamp.C.recheckAfter);
+  });
+  test('C: models agreeing it is not a review exclude the file, bound by an approved fix', () => {
+    const plan = S2.planRow(C, text, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 } } });
+    assert.equal(plan.action, 'exclude-not-review');
+    const d = S2.applyPlan({ ...text }, plan);
+    assert.equal(d.isNonReview, true);
+    assert.equal(d.approvedFixes[0].field, 'isNonReview');
+  });
+  test('C: another production is excluded too', () => {
+    const plan = S2.planRow(C, text, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2 } } });
+    assert.equal(plan.action, 'exclude-other-production');
+    assert.match(plan.edits.isNonReviewReason, /another production/);
+  });
+  test('C: a real review the scorer cannot read is stamped and re-voted later, not excluded', () => {
+    const plan = S2.planRow(C, text, { tally: { outcome: 'decided', verdict: 'review', counts: { review: 2 } } });
+    assert.equal(plan.action, 'review-text-unscoreable');
+    assert.equal(plan.edits, undefined);
+    const d = S2.applyPlan({ ...text }, plan);
+    assert.ok(S2.liveSettlement(d, 'C'));
+    assert.equal(S2.liveSettlement(d, 'C', Date.now() + 15 * 864e5), null);
+  });
+  test('C: a split leaves it unscored; no quorum counts a failure', () => {
+    assert.equal(S2.planRow(C, text, { tally: { outcome: 'split', counts: { review: 1, not_review: 1 } } }).action, 'split-left-unscored');
+    const failed = S2.applyPlan({ ...text }, S2.planRow(C, text, { tally: { outcome: 'no-quorum', answered: 1 } }));
+    assert.equal(S2.failureCount(failed, 'C'), 1);
+  });
+  test('C: no stored text has nothing to vote on; a locked file is left as curated', () => {
+    assert.equal(S2.planRow(C, { url: 'u', fullText: '' }).needsVote, undefined);
+    assert.equal(S2.planRow(C, { ...text, _locked: true }).action, 'kept-locked');
+  });
+}
+
+// BRO-5825: holes the automation is still working on are not stalls.
+{
+  const now = Date.parse('2026-12-18T12:00:00Z');
+  const day = 864e5;
+  test('inFlight: an A row found under 7 days ago is in flight; 7+ days is a stall', () => {
+    assert.equal(H.inFlight('A', { firstSeenAt: new Date(now - 3 * day).toISOString() }, {}, now).verdict, 'in-flight');
+    assert.equal(H.inFlight('A', { firstSeenAt: new Date(now - 8 * day).toISOString() }, {}, now), null);
+  });
+  test('inFlight: a queued C row is in flight for QUEUED_IN_FLIGHT_DAYS, then a stall', () => {
+    assert.equal(H.inFlight('C', { firstSeenAt: new Date(now - 10 * day).toISOString() }, { scorer: 'queued' }, now).verdict, 'in-flight');
+    assert.equal(H.inFlight('C', { firstSeenAt: new Date(now - 10 * day).toISOString() }, { scorer: 'terminal_text_gate_block' }, now), null);
+    assert.equal(H.inFlight('C', { firstSeenAt: '2026-01-01' }, { scorer: 'queued' }, now), null);
+    assert.equal(H.inFlight('C', {}, { scorer: 'queued' }, now), null);
+  });
+  test('inFlight: a missing or future firstSeenAt, and other classes, are never in flight', () => {
+    assert.equal(H.inFlight('A', {}, {}, now), null);
+    assert.equal(H.inFlight('A', { firstSeenAt: new Date(now + day).toISOString() }, {}, now), null);
+    assert.equal(H.inFlight('B', { firstSeenAt: new Date(now - day).toISOString() }, {}, now), null);
+  });
+}

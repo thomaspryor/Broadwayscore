@@ -398,20 +398,111 @@ function candidateDropTolerance(prevCandidates) {
  * @param {Array} prevResults - previous file's result rows (carry `quarantine.nextState`)
  * @returns {{ prevStates: Object<string,string>, confirmed: string[] }}
  */
-function confirmQuarantinedStates(prevStates, nextStates, prevResults) {
+function confirmQuarantinedStates(prevStates, nextStates, prevResults, opts = {}) {
   const out = { ...prevStates };
   const confirmed = [];
+  const settled = [];
   const live = (s) => Number(String(s).split(':')[1]);
   const byId = new Map((prevResults || []).filter(r => r && r.showId).map(r => [r.showId, r]));
+  const nowMs = opts.now ? new Date(opts.now).getTime() : Date.now();
+  const batchOk = settleBatchHealthy(prevStates, nextStates, byId);
   for (const [id, next] of Object.entries(nextStates || {})) {
     const row = byId.get(id);
     const q = row && row.quarantine;
-    if (!q || q.nextState !== next || !(id in out)) continue;
-    if (live(next) < live(out[id])) continue;
-    out[id] = next;
-    confirmed.push(id);
+    if (!q || !(id in out)) continue;
+    if (q.nextState === next && live(next) >= live(out[id])) {
+      out[id] = next;
+      confirmed.push(id);
+      continue;
+    }
+    // Recovered (not risky against its baseline): the normal write takes it; never spend a settle slot on it.
+    if (!isRiskyGapChange(out[id], next)) continue;
+    if (!batchOk.ok || settled.length >= MAX_SETTLES_PER_RUN) continue;
+    const why = settleReason(out[id], q, next, nowMs);
+    if (why) {
+      out[id] = next;
+      confirmed.push(id);
+      settled.push({ showId: id, from: prevStates[id], to: next, why });
+    }
   }
-  return { prevStates: out, confirmed };
+  return { prevStates: out, confirmed, settled, settleBatch: batchOk };
+}
+
+/** Hours a show must stay quarantined before a non-identical re-audit can settle it (BRO-9561). */
+const QUARANTINE_SETTLE_HOURS = 6;
+/** At most this many held shows settle in one run, so an outage can never re-baseline the file wholesale. */
+const MAX_SETTLES_PER_RUN = 10;
+/** The batch check needs this many never-held shows audited in the same run. */
+const SETTLE_MIN_FRESH = 5;
+
+/**
+ * BRO-9561 (second-opinion finding): two runs agreeing is not independent
+ * evidence when the fault is persistent (a dead provider or broken checkout
+ * gives the same state hour after hour). The independent witness is the rest
+ * of the batch: shows that were NOT held, audited by the same run. A broken
+ * input hits them too. Settle only when at least SETTLE_MIN_FRESH of them were
+ * audited and at most 5% changed riskily against their own baselines.
+ */
+function settleBatchHealthy(prevStates, nextStates, byId) {
+  let fresh = 0;
+  let risky = 0;
+  for (const [id, next] of Object.entries(nextStates || {})) {
+    const row = byId.get(id);
+    if (row && row.quarantine) continue;
+    if (!prevStates || !(id in prevStates)) continue;
+    fresh++;
+    if (isRiskyGapChange(prevStates[id], next)) risky++;
+  }
+  const ok = fresh >= SETTLE_MIN_FRESH && risky <= fresh * 0.05;
+  return { ok, fresh, risky };
+}
+
+const bare = (s) => String(s).replace(/:aged$/, '');
+
+/**
+ * BRO-9561: settle a held show without a person. Exact reproduction (above)
+ * almost never happens, because the SERP census is not deterministic
+ * (BRO-5516): the quarantined state was 24:28, the next run sees 24:29, and
+ * the hold restarts. Shows sat quarantined for weeks and the router escalated
+ * the alert to an owner-triage card after 97 repeats.
+ *
+ * Once a show has been held for QUARANTINE_SETTLE_HOURS, the rest of its
+ * batch looks healthy (settleBatchHealthy) and a fresh run AGREES with the
+ * state it was held at, accept the new state:
+ *   - candidate churn: the re-audit is not risky against the held state, live
+ *     coverage did not drop, and candidates kept at least half the baseline;
+ *   - a small live drop (at most 1 review, or 10% of live coverage): both runs
+ *     report the same lower live count and the show still has live coverage.
+ *     A deliberate exclusion (a duplicate dropped, a model vote marking
+ *     another production) looks exactly like this.
+ * Larger drops, a census that fell to zero and old-schema baselines keep
+ * holding: those are pipeline defects for a worker card, never an owner call.
+ * @returns {string|null} why it settled, or null to keep holding
+ */
+function settleReason(prevState, q, next, nowMs) {
+  if (String(prevState).replace(/:aged$/, '').endsWith(':prior-schema')) return null;
+  const held = q.heldSince || q.since;
+  const heldMs = held ? new Date(held).getTime() : NaN;
+  if (!Number.isFinite(heldMs) || !Number.isFinite(nowMs)) return null;
+  if (nowMs - heldMs < QUARANTINE_SETTLE_HOURS * 3600000) return null;
+  const counts = (s) => String(s).split(':').slice(1, 3).map(Number);
+  const [prevLive, prevCand] = counts(prevState);
+  const [heldLive, heldCand] = counts(q.nextState);
+  const [nextLive, nextCand] = counts(next);
+  if (![prevLive, prevCand, heldLive, heldCand, nextLive, nextCand].every(Number.isFinite)) return null;
+  if ((prevCand > 0 || heldCand > 0) && nextCand === 0) return null;
+  // A hold taken on a census that collapsed to zero is no witness for any later state (ship-check, Gemini).
+  if (prevCand > 0 && heldCand === 0) return null;
+  // Half, not less (ship-check answer): the next run recomputes the census from scratch and a rise is never risky, so a
+  // wrongly accepted candidate drop clears itself on the next good run; a tighter bound left real churn held for weeks.
+  if (prevCand - nextCand > Math.max(1, Math.floor(prevCand * 0.5))) return null;
+  if (isRiskyGapChange(bare(q.nextState), bare(next))) return null;
+  if (nextLive >= prevLive) return 'candidate churn agreed by a second run';
+  const liveDrop = prevLive - nextLive;
+  if (nextLive > 0 && nextLive === heldLive && liveDrop <= Math.max(1, Math.floor(prevLive * 0.1))) {
+    return `live coverage ${prevLive} -> ${nextLive} agreed by a second run`;
+  }
+  return null;
 }
 
 /**
@@ -692,4 +783,4 @@ function blastRadiusClearedKeys(blast, { dryRun = false } = {}) {
 
 module.exports = {
   BLAST_RADIUS_ALERT_KEY, blastRadiusClearedKeys, formatBlastStateDiff,
-  priorCensusUrls, seedPriorCensusUrls, mergeGapAudit, countsFor, gapStateFor, censusVerdictFor, stateMap, riskStateMap, isRiskyGapChange, BASELINE_MAX_AGE_DAYS, confirmQuarantinedStates, partitionAuditedResults, withFileLock, DEFAULT_RETENTION_DAYS, CENSUS_SCHEMA, needsCensusMigration };
+  priorCensusUrls, seedPriorCensusUrls, mergeGapAudit, countsFor, gapStateFor, censusVerdictFor, stateMap, riskStateMap, isRiskyGapChange, BASELINE_MAX_AGE_DAYS, confirmQuarantinedStates, settleReason, settleBatchHealthy, QUARANTINE_SETTLE_HOURS, MAX_SETTLES_PER_RUN, partitionAuditedResults, withFileLock, DEFAULT_RETENTION_DAYS, CENSUS_SCHEMA, needsCensusMigration };

@@ -559,20 +559,6 @@
     "queuedAt": "2026-12-18T16:09:17.625Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-18T16:10:43.834Z"
-  },
-  {
     "conditionKey": "land:land/bro-9550-holds3",
     "title": "Landing blocked: unit-tests-node red on land/bro-9550-holds3",
     "description": "land.yml did not land land/bro-9550-holds3: the unit-tests-node gate went red at 4283ad2f41. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50328372352",
@@ -629,5 +615,145 @@
       }
     ],
     "queuedAt": "2026-12-18T16:04:47.610Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T17:34:11.682Z"
+  },
+  {
+    "conditionKey": "outlet-ground-truth:kevin-off-broadway-2026:https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+    "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania (still open — BRO-9206)",
+    "description": "Still firing after 3 notifications since it was filed. Tracked at BRO-9206.\n\ntheatermania lists a review we don't hold (https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/), and automatic ingest did not recover it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9206",
+    "fields": [],
+    "queuedAt": "2026-12-18T17:38:13.674Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9516-midtext-chrome",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9516-midtext-chrome",
+    "description": "land.yml did not land land/bro-9516-midtext-chrome: the scripts-lib-tests gate went red at 24abcce256. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50344746295",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9516-midtext-chrome"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "24abcce256caff9a327e5685fe16d1f2a172c0f8"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50344746295"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:07:16.006Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9066-abandoned-land-alerts",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9066-abandoned-land-alerts",
+    "description": "land.yml did not land land/bro-9066-abandoned-land-alerts: the scripts-lib-tests gate went red at c914986c67. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50342069239",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9066-abandoned-land-alerts"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "c914986c672946e536dd8d22336602267d9a445a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50342069239"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:06:49.486Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Audit Aggregator Review Gap",
+    "title": "Cron's latest run failed (not yet stale): Audit Aggregator Review Gap",
+    "description": "Audit Aggregator Review Gap: Latest run failed (last success 2h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50346659158",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50346659158)"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:15:12.142Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9550-holds4",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9550-holds4",
+    "description": "land.yml did not land land/bro-9550-holds4: the unit-tests-node gate went red at 742796e8f4. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50345361831",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9550-holds4"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "742796e8f46eab20e563549ef179a92a89b4e4f6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50345361831"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:17:39.313Z"
   }
 ]

@@ -3,6 +3,7 @@
 // These are richer than browse pages: LLM editorial intros, critic consensus, ticket CTAs
 
 import { isRepeatedlyExtended } from '@/lib/closing-label';
+import { isDateNightShow } from '@/lib/date-night';
 import { ComputedShow } from '@/lib/engine';
 import { isAnnouncedCurrent } from '@/config/browse-pages';
 import { getVisibleTicketLinks } from '@/lib/ticket-utils';
@@ -267,15 +268,8 @@ export const GUIDE_PAGES: Record<string, GuidePageConfig> = {
     metaTitleTemplate: 'Best Broadway Shows for Date Night {year} | Romantic Theater',
     metaDescriptionTemplate: 'Plan the perfect date night with these {count} Broadway shows. Romantic musicals and captivating plays perfect for couples.',
     introFallback: 'Looking for the perfect Broadway show for date night? These {count} productions offer the ideal blend of romance, spectacle, and emotion for an unforgettable evening with your partner.',
-    filter: (show) => {
-      if (show.status !== 'open') return false;
-      const tags = show.tags?.map(t => t.toLowerCase()) || [];
-      // Date night: sophisticated, romantic, or emotionally engaging
-      return tags.includes('romantic') ||
-             tags.includes('sophisticated') ||
-             tags.includes('date-night') ||
-             (show.criticScore?.score ?? 0) >= 75;
-    },
+    // Same rule as the homepage shelf and browse page (BRO-9562).
+    filter: (show) => isDateNightShow(show),
     sort: 'score',
     limit: 15,
     relatedGuides: ['best-broadway-shows', 'best-broadway-musicals', 'cheap-broadway-tickets'],

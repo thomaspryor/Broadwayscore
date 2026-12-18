@@ -2,6 +2,7 @@
 // Defines all 17+ browse/landing pages for SEO
 
 import { isRepeatedlyExtended } from '@/lib/closing-label';
+import { isDateNightShow } from '@/lib/date-night';
 import { ComputedShow } from '@/lib/engine';
 import { featureFlags } from '@/config/feature-flags';
 import type { AudienceBuzzData, ShowCommercial, ShowAwards, ShowGrosses } from '@/lib/data-types';
@@ -268,14 +269,7 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
     metaTitle: `Broadway Date Night Shows Ranked (${CURRENT_YEAR})`,
     metaDescription: 'Romantic Broadway shows perfect for date night. From sweeping love stories to sophisticated dramas, find the ideal show for a memorable evening.',
     intro: 'Planning a romantic evening in New York? Broadway offers some of the most memorable date night experiences in the city. Whether you\'re looking for a sweeping romance, a sophisticated drama, or a spectacular musical, these shows deliver the perfect atmosphere for couples. We\'ve selected productions that combine quality storytelling with that special something that makes for an unforgettable night out together.',
-    filter: (show) => {
-      if (show.status !== 'open') return false;
-      const tags = show.tags?.map(t => t.toLowerCase()) || [];
-      const ageRec = show.ageRecommendation?.toLowerCase() || '';
-      return (tags.includes('romantic') || tags.includes('drama')) &&
-             !ageRec.includes('ages 6') &&
-             !ageRec.includes('ages 8');
-    },
+    filter: (show) => isDateNightShow(show),
     sort: 'score',
     relatedPages: ['best-broadway-dramas', 'broadway-shows-for-tourists', 'broadway-shows-closing-soon'],
   },

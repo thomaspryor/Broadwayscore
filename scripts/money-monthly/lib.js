@@ -738,7 +738,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   // Owner (Dec 16): capital raised and paid back so far per season, with an estimate standing in for every
   // show that disclosed no capitalization, so a season with many undisclosed figures is not understated.
   // capitalOf(show, record) is the site's own per-show figure (season-profile.ts, passed in by generate.mjs).
-  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0 }, capCaps: [] });
+  const newBoard = (label, full) => ({ season: label, full, recouped: [], lost: [], running: 0, runningClosing: 0, closedPending: 0, total: 0, capital: { raised: 0, estimated: 0, missing: 0, returned: 0, returnedShows: 0 }, capCaps: [] });
   const addCapital = (b, show, e, withReturned) => {
     if (!capitalOf) return;
     const c = capitalOf(show, e);
@@ -779,7 +779,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       const item = { title: show.title, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) };
       if (isRecoupedDesignation(e.designation) || e.recouped === true) b.recouped.push(item);
       else if (isLossDesignation(e.designation)) b.lost.push(item);
-      else if (show.status === 'open' || show.status === 'previews') b.running++;
+      else if (show.status === 'open' || show.status === 'previews') { b.running++; if (show.closingDate) b.runningClosing++; }
       else if (show.status === 'closed') b.closedPending++;
     }
     // Previews with no opening date yet count as scheduled when previews start two weeks or more before
@@ -798,7 +798,13 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       if (recoupedBy) sameBoard.recouped.push(item);
       else if (closedBy && isLossDesignation(e.designation)) sameBoard.lost.push(item);
       else if (closedBy) sameBoard.closedPending++;
-      else sameBoard.running++;
+      else {
+        sameBoard.running++;
+        // When a closing was announced is not stored. A limited run announces its end at the start; any other
+        // show counts as having a closing date on that day only if it closed within eight weeks of it.
+        const within8 = !!show.closingDate && Date.parse(show.closingDate) - Date.parse(sameDay) <= 56 * 864e5;
+        if (isLimitedRun(show) || within8) sameBoard.runningClosing++;
+      }
     }
     // Owner (Dec 15): every running commercial show, not a top five. Each reads the way its page does:
     // our range, a fresh reported figure, or the page's reason for showing no estimate.

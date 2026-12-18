@@ -52,6 +52,8 @@ const FRESH_GRACE_MS = 2 * DAY_MS; // a cell nobody has tried yet stays quiet th
 // fall under cellPhase/OVERDUE_GRACE_MS if searches keep failing.
 const RUN_STALE_MS = 36 * HOUR_MS;
 const ACK_SOURCE = 'expected-critics-recovery';
+const REJUDGED_SKIP = 'existing-file-not-a-review-rejudge';
+const SISTER_LIVE = 'url-live-under-sister-edition';
 
 const EVIDENCE = new Set(['no_evidence', 'rejected']);
 // A refused match that still says "no review of this production here": counts
@@ -62,7 +64,11 @@ const EMPTY_FIND_REASONS = new Set(['non-review-url', 'wrong-domain', 'outside-p
   'existing-file-not-this-production',
   // The only match is owned by an earlier production of the same title, dated
   // well before this one opened (reclassifyFileFinds checks the owner's date).
-  'url-owned-by-earlier-production']);
+  'url-owned-by-earlier-production',
+  // BRO-9139: the only match is this show's review, already live under the
+  // outlet's same-masthead edition (a thetimes.com review filed as The Sunday
+  // Times). The review is on the site; the cell has nothing left to find.
+  'url-live-under-sister-edition']);
 // "cross-market: Broadway URL pattern ...": the URL itself names the other market.
 const EMPTY_FIND_PREFIXES = ['cross-market'];
 const isEmptyFindReason = (reason) => !!reason
@@ -144,7 +150,8 @@ function cellPhase(cell, nowMs) {
     }
     // Empty but all early: one more search after day 14 before calling it.
   }
-  if (attempts.length >= MAX_TOTAL_ATTEMPTS) {
+  // A skipped search re-judged later (BRO-9139) never spent the search budget.
+  if (attempts.filter((a) => a.reason !== REJUDGED_SKIP).length >= MAX_TOTAL_ATTEMPTS) {
     return { phase: 'dead-end', reason: 'search-keeps-failing', nextDueMs: null };
   }
 
@@ -322,19 +329,51 @@ function reclassifyFileFinds(state, filesForShow, nowMs, { showById = () => null
   let changed = 0;
   const next = { ...state, cells: { ...(state.cells || {}) } };
   for (const [key, cell] of Object.entries(next.cells)) {
-    if (cell.autoAck || !Array.isArray(cell.attempts)) continue;
+    if (!Array.isArray(cell.attempts)) continue;
     const opened = openedMs(cell.openingDate);
     const show = showById(cell.showId);
+    if (cell.autoAck) {
+      // BRO-9139: an ack that rests on a sister edition's live copy holds only
+      // while that copy is live; otherwise the finds go back to what they were.
+      const sisterFinds = cell.attempts.filter((a) => a && a.reason === SISTER_LIVE);
+      const files = sisterFinds.length ? filesForShow(cell.showId) : null;
+      if (!files || !show) continue;
+      const stillLive = sisterFinds.every((a) => {
+        const f = files.find((x) => sameUrl(x.url, a.url));
+        return f && liveUnderSisterEdition(f, cell, show);
+      });
+      if (stillLive) continue;
+      const { autoAck, ...rest } = cell;
+      next.cells[key] = { ...rest, attempts: cell.attempts.map((a) => (a && a.reason === SISTER_LIVE
+        ? { at: a.at, outcome: a.collectorOutcome || 'rejected', reason: a.collectorReason, url: a.url } : a)) };
+      changed++;
+      continue;
+    }
     const notThis = (f) => isNotThisProduction(f, { show, filePath: f.__path, openedMs: opened });
     let touched = false;
     const attempts = cell.attempts.map((a) => {
+      // BRO-9139: "existing_file" means the collector never searched because the
+      // outlet already had a file here. When every such file is already ruled
+      // not this production's review (an interview, an announcement), nothing
+      // was ever looked for: a failed search to retry, never a 14-day dead end.
+      if (a && a.outcome === 'existing_file') {
+        const files = filesForShow(cell.showId);
+        const own = files && files.filter((f) => isOutletFile(f, cell.outletId));
+        if (own && own.length && own.every(notThis)) {
+          touched = true;
+          return { ...a, outcome: 'non_evidence', collectorOutcome: 'existing_file', reason: REJUDGED_SKIP };
+        }
+        return a;
+      }
       if (!a || a.outcome !== 'rejected' || !a.url) return a;
       const relabel = (outcome, reason) => { touched = true; return { ...a, outcome, collectorOutcome: 'rejected', collectorReason: a.reason, reason }; };
       if (FILE_FIND_REASONS.has(a.reason)) {
         const files = filesForShow(cell.showId);
         if (!files) return a;
         const byUrl = files.find((f) => sameUrl(f.url, a.url));
-        if (byUrl) return notThis(byUrl) ? relabel('no_evidence', 'existing-file-not-this-production') : a;
+        if (byUrl && notThis(byUrl)) return relabel('no_evidence', 'existing-file-not-this-production');
+        if (byUrl && liveUnderSisterEdition(byUrl, cell, show)) return relabel('no_evidence', SISTER_LIVE);
+        if (byUrl) return a;
         const stub = files.find((f) => f.__file === `${cell.outletId}--unknown.json`);
         if (a.reason === 'file-exists' && stub && notThis(stub)) return relabel('non_evidence', 'filename-collision-rejudge');
         return a;
@@ -362,9 +401,39 @@ function reclassifyFileFinds(state, filesForShow, nowMs, { showById = () => null
   return { state: next, changed };
 }
 
+/** A review file of this outlet: its outletId or outlet label (aliases resolved, as the collector counts them), or its filename prefix. */
+function isOutletFile(f, outletId) {
+  if (!f) return false;
+  if (String(f.__file || '').startsWith(`${outletId}--`)) return true;
+  const { normalizeOutlet } = require('./review-normalization');
+  return [f.outletId, f.outlet].some((v) => v && (String(v).toLowerCase() === outletId || normalizeOutlet(String(v)) === outletId));
+}
+
+/** isNotThisProduction for one file of a show, opening read from the show (collect-outlet-reviews.js shares it). */
+function fileNotThisProduction(data, show, filePath) {
+  return isNotThisProduction(data, { show, filePath, openedMs: openedMs(show && show.openingDate) });
+}
+
+/**
+ * BRO-9139: the file holding the matched URL is a live review of this show
+ * under another edition of the same masthead (times-uk / sunday-times share
+ * thetimes.com; editionGroupKey). Only a file the rebuild includes counts.
+ */
+function liveUnderSisterEdition(f, cell, show) {
+  if (!f || !show || isOutletFile(f, cell.outletId)) return false;
+  const { editionGroupKey, normalizeOutlet } = require('./review-normalization');
+  const fileOutlet = normalizeOutlet(f.outletId || f.outlet || '');
+  if (!fileOutlet || fileOutlet === cell.outletId) return false;
+  if (editionGroupKey(fileOutlet) !== editionGroupKey(cell.outletId)) return false;
+  return require('./review-guards').isIncludableForRebuild(f, show, f.__path);
+}
+
 function ackNote(cell) {
-  const dates = (cell.attempts || []).map(normalizedAttempt).filter((a) => a.outcome === 'no_evidence').map((a) => String(a.at).slice(0, 10));
-  return `auto (BRO-7312): ${dates.length} targeted searches of ${cell.outletId} for ${cell.showId} found no review (${dates.join(', ')})`;
+  const empties = (cell.attempts || []).map(normalizedAttempt).filter((a) => a.outcome === 'no_evidence');
+  const dates = empties.map((a) => String(a.at).slice(0, 10));
+  const sister = empties.find((a) => a.reason === SISTER_LIVE);
+  const tail = sister ? `; its one match (${sister.url}) is live under the same masthead's other edition` : '';
+  return `auto (BRO-7312): ${dates.length} targeted searches of ${cell.outletId} for ${cell.showId} found no review (${dates.join(', ')})${tail}`;
 }
 
 /** Manual acks plus this module's auto-acks, in t1-coverage-ack.json's shape. */
@@ -447,6 +516,6 @@ module.exports = {
   STATE_PATH, RUN_STALE_MS, SCHEDULE_DAYS, ATTEMPTS_FOR_ACK, ACK_SOURCE,
   emptyState, loadRecoveryState,
   cellPhase, syncState, planRecovery, collectorArgs, applyResults,
-  isEmptyFindReason, isNotThisProduction, isRuledNonReview, sameUrl, reclassifyFileFinds,
+  isEmptyFindReason, isNotThisProduction, isRuledNonReview, sameUrl, reclassifyFileFinds, liveUnderSisterEdition, fileNotThisProduction,
   mergedAcks, ownerVisibility, splitForOwner, ownerLine,
 };

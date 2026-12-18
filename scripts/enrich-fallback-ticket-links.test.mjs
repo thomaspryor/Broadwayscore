@@ -391,3 +391,70 @@ test('BRO-7976 final review: a stale evidence slug cannot bypass the "-2" twin g
   const show = { title: 'A Christmas Carol', venue: 'Cygnet Theatre, San Diego, CA', previewsStartDate: '2026-11-24', evidenceUrls: [listed[0]] };
   assert.equal(pickCompanySitePage(listed, show, pages), null);
 });
+
+// BRO-7976 (Dec 18): the season page itself, when its links/headings name the show.
+const {
+  pageText, seasonPageNamingShow, OFFICIAL_PHASE_SERP_RESERVE_MS, officialItemWorstMs,
+} = require('./enrich-fallback-ticket-links.js');
+
+const CAROL = { id: 'a-christmas-carol-regional-2026', title: 'A Christmas Carol', venue: 'Cygnet Theatre, San Diego, CA', status: 'open' };
+
+test('BRO-7976 season page: a link or heading that is exactly the title names the show', () => {
+  const html = '<h3>Arcadia</h3><a href="/x">A Christmas Carol</a><script>"A Christmas Carol"</script>';
+  assert.equal(seasonPageNamingShow([{ page: 'https://www.cygnettheatre.com/shows/', text: pageText(html) }], CAROL),
+    'https://www.cygnettheatre.com/shows/');
+});
+
+test('BRO-7976 season page: a longer title containing it ("Madam Scrooge: A Christmas Carol") is not this show', () => {
+  const html = '<h2>Madam Scrooge: A Christmas Carol</h2><a href="/y">Charles Dickens\' A Christmas Carol</a><p>A Christmas Carol</p>';
+  assert.equal(seasonPageNamingShow([{ page: 'https://x.org/shows/', text: pageText(html) }], CAROL), null);
+});
+
+test('BRO-7976 season page: body copy and scripts never count, only links, headings and <title>', () => {
+  const html = '<p>Last season we staged Frozen.</p><script>var t="Frozen"</script>';
+  const FROZEN = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA' };
+  assert.equal(seasonPageNamingShow([{ page: 'https://www.companytheatre.com/shows', text: pageText(html) }], FROZEN), null);
+  assert.equal(seasonPageNamingShow([{ page: 'https://www.companytheatre.com/shows', text: pageText('<h2><span>Frozen</span></h2>') }], FROZEN),
+    'https://www.companytheatre.com/shows');
+});
+
+test('BRO-7976 season page: titles under 4 letters never match on a page alone', () => {
+  assert.equal(seasonPageNamingShow([{ page: 'https://x.org/', text: pageText('<a>Elf</a>') }], { title: 'Elf' }), null);
+});
+
+test('BRO-7976 season page: discoverCompanySitePage returns the listing page with seasonPage, no probe', async () => {
+  let probes = 0;
+  const got = await discoverCompanySitePage(CAROL, {
+    fetchText: async () => '<a href="https://www.cygnettheatre.com/calendar/">A Christmas Carol</a>', log: quiet,
+    fetchStatusFn: async () => { probes++; return { status: 406 }; },
+  });
+  assert.deepEqual(got, { url: 'https://www.cygnettheatre.com/shows/', host: 'cygnettheatre.com', seasonPage: true });
+  assert.equal(probes, 0);
+});
+
+test('BRO-7976 budget: a show with hub + company sources fits the 8-min run after the venue phase', () => {
+  // The bug: 240s SERP reserve + 205s item > 430s left after a ~50s venue phase, every day.
+  // Mexodus's real row: a first-party evidence URL (hub item) and an allowlisted company (company item).
+  const both = { venue: 'American Repertory Theater, Cambridge, MA', evidenceUrls: ['https://americanrepertorytheater.org/shows-events/mexodus/'] };
+  const worst = officialItemWorstMs(both);
+  assert.equal(worst, 205_000);
+  assert.ok(OFFICIAL_PHASE_SERP_RESERVE_MS + worst <= 480_000 - 50_000,
+    `reserve ${OFFICIAL_PHASE_SERP_RESERVE_MS} + item ${worst} must fit 430s`);
+  // And the reserve must still let the SERP loop start one item (its 90s gate).
+  assert.ok(OFFICIAL_PHASE_SERP_RESERVE_MS >= 90_000);
+});
+
+test('BRO-7976 season page: "Title | Company" titles, entities and comments', () => {
+  const FROZEN = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA' };
+  const page = 'https://www.companytheatre.com/shows';
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<title>Frozen | The Company Theatre</title>') }], FROZEN), page);
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<!-- <a>Frozen</a> -->') }], FROZEN), null);
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<a>Caf&eacute; Society</a>') }], { title: 'Café Society' }), page);
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<a>Ebenezer&#8217;s Night</a>') }], { title: "Ebenezer's Night" }), page);
+});
+
+test('BRO-7976 season page: a heading inside a card link counts; a bad entity never throws', () => {
+  const page = 'https://x.org/shows/';
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<a href="/f"><h3>Frozen</h3><p>Nov 27 to Dec 20</p></a>') }], { title: 'Frozen' }), page);
+  assert.doesNotThrow(() => pageText('<a>&#99999999; Frozen &#x110000;</a>'));
+});

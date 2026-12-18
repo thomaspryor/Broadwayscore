@@ -1,13 +1,59 @@
 {
-  "generatedAt": "2026-12-18T11:33:35.720Z",
-  "total": 318,
-  "armedCount": 303,
-  "refusedCount": 15,
+  "generatedAt": "2026-12-18T16:59:05.321Z",
+  "total": 316,
+  "armedCount": 296,
+  "refusedCount": 20,
   "byKind": {
-    "shape": 14,
-    "no-command": 1
+    "shape": 15,
+    "no-section": 1,
+    "no-command": 4
   },
   "refused": [
+    {
+      "id": "BRO-9563",
+      "name": "Private review-texts repo grows ~0.5 GB a month from lane recordings in git history",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9563/private-review-texts-repo-grows-05-gb-a-month-from-lane-recordings-in",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: gh api repos/thomaspryor/broadway-review-texts --jq '.size < 4000000' | grep -q true)",
+      "kind": "shape",
+      "createdAt": "2026-12-18T16:26:54.028Z"
+    },
+    {
+      "id": "BRO-9562",
+      "name": "Keep Date Night shelf full automatically (web + app)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9562/keep-date-night-shelf-full-automatically-web-app",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-18T16:14:59.552Z"
+    },
+    {
+      "id": "BRO-9560",
+      "name": "From the inbox: 12 shipped fixes past their check date with no verification done",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9560/from-the-inbox-12-shipped-fixes-past-their-check-date-with-no",
+      "reason": "acceptance criteria names no runnable command (prose only)",
+      "kind": "no-command",
+      "createdAt": "2026-12-18T13:39:27.242Z"
+    },
+    {
+      "id": "BRO-9559",
+      "name": "From the inbox: Spring Awakening: return estimate field still blank",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9559/from-the-inbox-spring-awakening-return-estimate-field-still-blank",
+      "reason": "acceptance criteria names no runnable command (prose only)",
+      "kind": "no-command",
+      "createdAt": "2026-12-18T13:39:26.601Z"
+    },
+    {
+      "id": "BRO-9558",
+      "name": "From the inbox: Spring Awakening funded amount: tracker says $2.8M, producers say $3M",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9558/from-the-inbox-spring-awakening-funded-amount-tracker-says-dollar28m",
+      "reason": "acceptance criteria names no runnable command (prose only)",
+      "kind": "no-command",
+      "createdAt": "2026-12-18T13:39:25.939Z"
+    },
     {
       "id": "BRO-9523",
       "name": "iOS app: register signed_in:false for signed-out users (analytics parity with site)",
@@ -145,25 +191,10 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 134,
-    "checked": 134,
+    "total": 127,
+    "checked": 127,
     "complete": true,
-    "cards": [
-      {
-        "id": "BRO-9366",
-        "name": "Email gate 71% dismissal rate — 2.5% conversion",
-        "priority": 3,
-        "url": "https://linear.app/broadway-scorecard/issue/BRO-9366/email-gate-71percent-dismissal-rate-25percent-conversion",
-        "source": "description"
-      },
-      {
-        "id": "BRO-7691",
-        "name": "Paid ads test at iOS app public launch (~$400 over 3 weeks)",
-        "priority": 3,
-        "url": "https://linear.app/broadway-scorecard/issue/BRO-7691/paid-ads-test-at-ios-app-public-launch-dollar400-over-3-weeks",
-        "source": "description"
-      }
-    ]
+    "cards": []
   },
   "missingCheckPaths": [
     {
@@ -182,15 +213,6 @@
       "cmd": "node --test tests/unit/london-olt-opera-type.test.mjs",
       "missingPaths": [
         "tests/unit/london-olt-opera-type.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9540",
-      "name": "TodayTix reject list ignored by enrich-todaytix-data and todaytix-link-checker",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9540/todaytix-reject-list-ignored-by-enrich-todaytix-data-and-todaytix-link",
-      "cmd": "node --test scripts/lib/todaytix-link-checker.test.mjs",
-      "missingPaths": [
-        "scripts/lib/todaytix-link-checker.test.mjs"
       ]
     },
     {
@@ -320,30 +342,12 @@
       ]
     },
     {
-      "id": "BRO-9358",
-      "name": "Broadway Fantasy League: January relaunch readiness and test plan",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9358/broadway-fantasy-league-january-relaunch-readiness-and-test-plan",
-      "cmd": "node --test tests/unit/january-relaunch-readiness.test.mjs",
-      "missingPaths": [
-        "tests/unit/january-relaunch-readiness.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-9356",
       "name": "Independent review of welcome series emails (BRO-9316)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9356/independent-review-of-welcome-series-emails-bro-9316",
       "cmd": "test -f memory/welcome-series-review/problems-found.md",
       "missingPaths": [
         "memory/welcome-series-review/problems-found.md"
-      ]
-    },
-    {
-      "id": "BRO-9318",
-      "name": "Rebuild show follow emails as one weekly news digest (follows + Want to See)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9318/rebuild-show-follow-emails-as-one-weekly-news-digest-follows-want-to",
-      "cmd": "node --test tests/unit/weekly-show-follow-digest.test.mjs",
-      "missingPaths": [
-        "tests/unit/weekly-show-follow-digest.test.mjs"
       ]
     },
     {

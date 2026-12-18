@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T16:12:13.413Z",
+  "generatedAt": "2026-12-18T17:39:39.744Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -116,23 +116,14 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1399,
-  "matchedGaps": 5,
+  "itemsScanned": 1373,
+  "matchedGaps": 4,
   "possibleGaps": 2,
   "gaps": [
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "level": "matched",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/12/17/a-view-from-the-bridge-la-mama-review/",
-      "headline": "Off-Broadway Review: A VIEW FROM THE BRIDGE (La MaMa / New York)",
-      "publishDate": "2026-12-17"
-    },
     {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",

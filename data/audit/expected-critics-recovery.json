@@ -1381,19 +1381,31 @@
       "attempts": [
         {
           "at": "2026-12-03T11:56:08.844Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
         },
         {
           "at": "2026-12-06T18:09:55.357Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
         },
         {
           "at": "2026-12-11T12:48:15.552Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
         },
         {
           "at": "2026-12-15T06:58:57.393Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
+        },
+        {
+          "at": "2026-12-18T17:39:05.606Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1405,15 +1417,19 @@
       "attempts": [
         {
           "at": "2026-12-05T13:09:07.121Z",
-          "outcome": "rejected",
-          "reason": "onMerge-aborted",
-          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
+          "outcome": "no_evidence",
+          "reason": "url-live-under-sister-edition",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2",
+          "collectorOutcome": "rejected",
+          "collectorReason": "onMerge-aborted"
         },
         {
           "at": "2026-12-06T18:10:20.811Z",
-          "outcome": "rejected",
-          "reason": "onMerge-aborted",
-          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
+          "outcome": "no_evidence",
+          "reason": "url-live-under-sister-edition",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2",
+          "collectorOutcome": "rejected",
+          "collectorReason": "onMerge-aborted"
         },
         {
           "at": "2026-12-07T23:11:37.897Z",
@@ -1424,11 +1440,17 @@
         },
         {
           "at": "2026-12-11T12:48:48.868Z",
-          "outcome": "rejected",
-          "reason": "onMerge-aborted",
-          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
+          "outcome": "no_evidence",
+          "reason": "url-live-under-sister-edition",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2",
+          "collectorOutcome": "rejected",
+          "collectorReason": "onMerge-aborted"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-18T17:39:01.489Z",
+        "note": "auto (BRO-7312): 3 targeted searches of times-uk for iphigenie-en-tauride-english-national-opera-west-end-2026 found no review (2026-12-05, 2026-12-06, 2026-12-11); its one match (https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2) is live under the same masthead's other edition"
+      }
     },
     "inter-alia-2026::timeout": {
       "showId": "inter-alia-2026",
@@ -1745,5 +1767,5 @@
       }
     }
   },
-  "lastSyncAt": "2026-12-18T15:58:41.297Z"
+  "lastSyncAt": "2026-12-18T17:39:01.489Z"
 }

@@ -85,3 +85,38 @@ test('BRO-7276: digest recognizes rebased patches while retaining real unlanded 
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+test('BRO-7365: a worktree whose only unlanded commit is STATE.md, after its card landed, is not stuck', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-state-'));
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    git(root, 'init', '-q', '-b', 'main');
+    git(root, 'config', 'user.name', 'Test');
+    git(root, 'config', 'user.email', 'test@example.invalid');
+    fs.writeFileSync(path.join(root, 'base'), 'base\n');
+    git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+    const base = git(root, 'rev-parse', 'HEAD');
+    const wt = path.join(root, '.claude', 'worktrees', 'BRO-9484-fix');
+    git(root, 'worktree', 'add', '-qb', 'BRO-9484-fix', wt, base);
+    fs.writeFileSync(path.join(wt, 'code.js'), 'v1\n');
+    git(wt, 'add', 'code.js'); git(wt, 'commit', '-qm', 'fix: parser (BRO-9484)');
+    // land.yml rebases: main carries the same work under a new sha, then moves on
+    fs.writeFileSync(path.join(root, 'code.js'), 'v1\n');
+    git(root, 'add', 'code.js'); git(root, 'commit', '-qm', 'fix: parser (BRO-9484)');
+    fs.writeFileSync(path.join(root, 'code.js'), 'v2 later edit\n');
+    git(root, 'add', 'code.js'); git(root, 'commit', '-qm', 'later unrelated edit');
+    // the job then wrote its scratch handoff and stopped
+    fs.writeFileSync(path.join(wt, 'STATE.md'), 'notes\n');
+    git(wt, 'add', 'STATE.md'); git(wt, 'commit', '-qm', 'wip: STATE.md (BRO-9484)');
+    // a sibling with real unlanded work stays flagged
+    const real = path.join(root, '.claude', 'worktrees', 'BRO-9490-real');
+    git(root, 'worktree', 'add', '-qb', 'BRO-9490-real', real, base);
+    fs.writeFileSync(path.join(real, 'new.js'), 'unlanded\n');
+    git(real, 'add', 'new.js'); git(real, 'commit', '-qm', 'feat: new thing (BRO-9490)');
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const result = digest.gatherDigest({ repo: root, skipFetch: true, skipCmux: true });
+    assert.deepEqual(result.stuck.worktrees.map(x => x.split(':')[0]), ['BRO-9490-real']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});

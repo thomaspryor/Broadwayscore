@@ -73,6 +73,17 @@ const RULES = [
       for (const f of finds) { const w = f.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; if (w > 40) out.push(`a finding is ${w} words (40 at most)`); }
       return out;
     } },
+  // Owner (Dec 18): "Why isn't the table at the top or the bottom?" and "The numbers don't add up".
+  { id: 'season-table-first', rule: 'The season table comes before every list of shows, and says each show counts in one row.',
+    check: (html) => {
+      const at = html.search(/This season (?:vs last season|so far)/);
+      if (at < 0) return [];
+      const out = [];
+      const lists = ['>Recouped<', '>Closed<', '>Closing Watch<', '>At Risk<'].map((h) => html.indexOf(h)).filter((i) => i >= 0);
+      if (lists.some((i) => i < at)) out.push('season table below a list of shows');
+      if (!/Each show counts in one row/.test(html) || /Still running</.test(html)) out.push('season table rows not one per show');
+      return out;
+    } },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
 ];
 
