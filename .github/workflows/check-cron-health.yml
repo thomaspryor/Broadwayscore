@@ -121,6 +121,8 @@ jobs:
             "collect-talkinbroadway-index.yml|60|Collect Talkin Broadway Index"
             "discover-tour-stop-reviews.yml|60|Discover Tour Stop Reviews"
             "historical-backfill.yml|60|Historical Review Backfill"
+            # BRO-9509: scrape-new-aggregators joined once its rebuild job stopped timing out (15 -> 35 min).
+            "scrape-new-aggregators.yml|60|Scrape New Aggregators"
             "llm-ensemble-score.yml|48|LLM Ensemble Score"
             "test.yml|48|Test Suite"
             # Daily 02:15 UTC (BRO-4800; was 06:45). Card #364 (owner merge decision 2026-07-26) moved this

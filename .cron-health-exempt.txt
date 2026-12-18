@@ -123,7 +123,6 @@ scoring-audit.yml  # monthly scoring audit; a stale month delays findings only
 scrape-alltime-grosses.yml  # monthly all-time grosses; weekly-grosses.yml (paged) carries the live numbers
 scrape-bww-reviews.yml  # weekly BWW scrape; opening-night pipeline covers new reviews
 scrape-dtli-show-score.yml  # weekly aggregator fetch; opening-night pipeline covers new reviews
-scrape-new-aggregators.yml  # daily aggregator scrape; opening-night pipeline covers new reviews
 scrape-nysr.yml  # weekly NYSR pull; a stale week delays NYSR texts only
 scrape-theatre-reviews.yml  # weekly West End aggregator; opening-night poller covers new reviews
 scrape-thestage-roundups.yml  # weekly West End roundups; opening-night poller covers new reviews

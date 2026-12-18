@@ -347,7 +347,7 @@ jobs:
     if: ${{ inputs.dry_run != true && always() }}
     needs: collect
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35 # BRO-9509: was 15-25; setup ~4.5m + rebuild-all-reviews.js 11m+ (grew from 5-7m), cancelled at the old cap
     permissions:
       contents: write
       actions: write

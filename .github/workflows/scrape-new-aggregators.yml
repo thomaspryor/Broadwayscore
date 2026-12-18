@@ -36,6 +36,15 @@ on:
         required: false
         type: boolean
         default: false
+      redispatched:
+        # redispatch-after-hours: 32
+        # BRO-9509: GitHub dropped 5 of this daily schedule's 14 runs (2026-12-04..18), so cron-redispatch.yml
+        # starts it when no run is on record for 32h
+        # (GitHub starts this cron up to ~30h after the last one without dropping it). A redispatched run replaces a DAILY run (no paid Google fallback).
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the daily run)'
+        required: false
+        type: string
+        default: ''
       time_budget_min:
         description: 'BWW landing-discover wall-clock budget in minutes (0 = unlimited)'
         required: false
@@ -127,6 +136,7 @@ jobs:
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           INPUT_SHOWS: ${{ inputs.shows }}
           INPUT_CATCH_UP: ${{ inputs.catch_up }}
+          INPUT_REDISPATCHED: ${{ inputs.redispatched }}
         run: |
           echo "Scraping Playbill Verdict review links..."
           SHOWS_FLAG=""
@@ -147,7 +157,8 @@ jobs:
           fi
           # BRO-9147: a freeze catch-up replays the missed DAILY cron, so the paid Google fallback stays off even
           # though it arrives as a workflow_dispatch. Must stay after the branches above so it wins.
-          if [ "${INPUT_CATCH_UP}" = "true" ]; then
+          # BRO-9509: a cron-redispatch replacement run is the missed DAILY run too (inputs.redispatched is a string).
+          if [ "${INPUT_CATCH_UP}" = "true" ] || [ "${INPUT_REDISPATCHED}" = "true" ]; then
             SKIP_FLAG="--skip-google-fallback"
             echo "Catch-up run: per-show Google fallback skipped"
           fi
@@ -962,7 +973,7 @@ jobs:
     needs: [scrape-playbill-verdict, scrape-nyc-theatre, scrape-lbo-roundups, scrape-bww-landing]
     if: always() && (needs.scrape-playbill-verdict.result == 'success' || needs.scrape-nyc-theatre.result == 'success' || needs.scrape-lbo-roundups.result == 'success' || needs.scrape-bww-landing.result == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35 # BRO-9509: was 15-25; setup ~4.5m + rebuild-all-reviews.js 11m+ (grew from 5-7m), cancelled at the old cap
 
     steps:
       - name: Checkout repository
