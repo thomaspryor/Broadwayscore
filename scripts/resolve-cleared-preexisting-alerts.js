@@ -29,7 +29,7 @@ for (const [file, keys] of Object.entries(groups)) {
   let r = run([]);
   // BRO-9069 cousin: tests that import src/**/*.ts run under tsx in CI (unit-tests-tsx);
   // under plain node they fail to load and were left open for good. Retry those under tsx.
-  if (r.status !== 0 && needsTsx(`${r.stdout}\n${r.stderr}`)) r = run(['--import', 'tsx']);
+  if (r.status !== 0 && needsTsx(`${r.stdout}\n${r.stderr}`) && Date.now() < DEADLINE) r = run(['--import', 'tsx']);
   if (r.status !== 0) { red++; console.log(`still red or timed out (exit ${r.status}): ${file}`); continue; }
   // A file that exits 0 with skipped/todo tests proves nothing about those tests: leave open.
   const cnt = n => Number((String(r.stdout).match(new RegExp(`^# ${n} (\\d+)`, 'm')) || [0, 0])[1]);

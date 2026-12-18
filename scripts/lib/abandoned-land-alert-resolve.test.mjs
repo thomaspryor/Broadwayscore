@@ -22,6 +22,9 @@ test('cardOfRef reads the card number in every ref spelling', () => {
   assert.equal(cardOfRef('land/bro8932-scrape-eff'), 'BRO-8932');
   assert.equal(cardOfRef('land/review-queue-after-answer'), null);
   assert.equal(cardOfRef('land/wrapup-cost-7331b'), null);
+  assert.equal(cardOfRef('land/worktree-bro-8949-wayback-queue'), 'BRO-8949');
+  // Mentioning a card later in the name does not make the ref that card's work.
+  assert.equal(cardOfRef('land/followup-to-bro-8000-x'), null);
 });
 
 test('openLandAlerts lists open land alerts only', () => {

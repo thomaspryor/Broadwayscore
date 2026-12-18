@@ -6,7 +6,6 @@
 // resolves through owner-alert-router.resolveCondition. Runs from
 // sweep-resolved-alert-cards.js --apply in the daily health job.
 //   node scripts/resolve-abandoned-land-alerts.js [--apply]
-const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -20,19 +19,23 @@ if (!process.env.ALERT_LEDGER_PATH) process.env.ALERT_LEDGER_PATH = LEDGER;
 function remoteLandRefs() {
   const r = spawnSync('git', ['ls-remote', '--heads', 'origin', 'refs/heads/land/*'], { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
   if (r.status !== 0) { console.log(`git ls-remote failed (exit ${r.status}); resolving nothing`); return null; }
-  return new Set(String(r.stdout).split('\n').map(l => l.split('\t')[1]).filter(Boolean).map(s => s.replace(/^refs\/heads\//, '')));
+  const refs = new Set(String(r.stdout).split('\n').map(l => l.split('\t')[1]).filter(Boolean).map(s => s.replace(/^refs\/heads\//, '')));
+  // An empty list is far likelier a bad remote or proxy reply than "no land refs at all": never read it as "every ref gone".
+  if (!refs.size) { console.log('git ls-remote listed no land/ refs; resolving nothing'); return null; }
+  return refs;
 }
 
 async function main() {
   const apply = process.argv.includes('--apply');
-  const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));
+  // Read through the router so the rows decided on are the rows it writes (ALERT_LEDGER_PATH).
+  const router = require('./lib/owner-alert-router.js');
+  const ledger = router.loadLedger();
   const alerts = openLandAlerts(ledger.conditions);
   const remoteRefs = remoteLandRefs();
   const now = Date.now();
   let linear = null;
   try { if (process.env.LINEAR_API_KEY) linear = require('./lib/linear-client.js'); } catch { linear = null; }
   const cardState = new Map();
-  const { resolveCondition } = apply ? require('./lib/owner-alert-router.js') : {};
   let resolved = 0, kept = 0, failedWrite = 0;
   for (const a of alerts) {
     let cardStateType = null;
@@ -46,10 +49,16 @@ async function main() {
     }
     const d = decideLandAlert(a, { remoteRefs, cardStateType, now });
     if (!d.resolve) { kept++; console.log(`left open: ${a.ref} (${d.reason})`); continue; }
-    if (apply && !resolveCondition(a.key, { reason: `${d.reason} (BRO-9066)` })) { failedWrite++; console.log(`resolve failed to persist: ${a.key}`); continue; }
+    if (apply) {
+      // A land run may have re-fired this alert while the sweep looked things up: re-read before resolving.
+      const fresh = router.loadLedger().conditions[a.key];
+      if (!fresh || fresh.status !== 'open' || (fresh.lastSeen || fresh.firstSeen || null) !== a.lastSeen) { kept++; console.log(`left open: ${a.ref} (re-fired or changed during the sweep)`); continue; }
+      if (!router.resolveCondition(a.key, { reason: `${d.reason} (BRO-9066)` })) { failedWrite++; console.log(`resolve failed to persist: ${a.key}`); continue; }
+    }
     resolved++;
     console.log(`${apply ? 'resolved' : 'would resolve'}: ${a.ref} (${d.reason})`);
   }
+  if (failedWrite) process.exitCode = 1;
   console.log(`resolve-abandoned-land-alerts: ${resolved} ${apply ? 'resolved' : 'resolvable'}, ${kept} left open, ${failedWrite} failed to persist${linear ? '' : ' (no Linear key: finished-card check skipped)'}`);
 }
 

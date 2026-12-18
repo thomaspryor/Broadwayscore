@@ -22,9 +22,14 @@ function refOfKey(key) {
   return /^land\/[A-Za-z0-9._/-]+$/.test(ref) && !ref.includes('..') ? ref : null;
 }
 
-/** The Linear card a land ref names (bro-9516-x, linear-BRO-9490-y, codex-bro-8322), or null. */
+/**
+ * The Linear card a land ref is FOR, or null. Only a leading card id counts
+ * (land/bro-9516-x, land/bro8932-x, land/job/linear-BRO-9490-y, land/codex-bro-8322,
+ * land/worktree-bro-8949-x): a ref that merely mentions a card later in its name
+ * (land/followup-to-bro-8000) is not that card's work.
+ */
 function cardOfRef(ref) {
-  const m = /(?:^|[^a-z0-9])bro-?(\d{3,6})(?![0-9])/i.exec(String(ref || ''));
+  const m = /^land\/(?:job\/linear-|codex-|worktree-)?bro-?(\d{3,6})(?![0-9])/i.exec(String(ref || ''));
   return m ? `BRO-${m[1]}` : null;
 }
 
