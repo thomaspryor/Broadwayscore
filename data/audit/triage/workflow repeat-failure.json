@@ -1,20 +1,20 @@
 {
   "system": "workflow repeat-failure",
   "status": "error",
-  "lastChecked": "2026-12-15T19:54:06.269Z",
+  "lastChecked": "2026-12-18T08:18:53.100Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper)",
+      "name": "Workflow repeat-failure: Publish Show Refresh / publish / Publish",
       "status": "error",
-      "message": "Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) failed 4 times in the last 24h — likely broken, not transient."
+      "message": "Publish Show Refresh / publish / Publish failed 3 times in the last 24h — likely broken, not transient."
     },
     {
-      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
-      "status": "error",
-      "message": "Test Suite / Test Summary / Check results failed 4 times in the last 24h — likely broken, not transient."
+      "name": "Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed",
+      "status": "warn",
+      "message": "Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed failed 2 times in the last 24h — likely broken, not transient."
     }
   ]
 }

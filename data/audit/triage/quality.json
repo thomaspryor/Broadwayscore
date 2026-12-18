@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-17T08:30:29.680Z",
+  "lastChecked": "2026-12-18T08:18:53.093Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Quality: opening date vs review dates",
       "status": "pass",
-      "message": "No opening date contradicts its reviews (1 acked); advisory, 9 stored date(s) look too early: kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07); grease-the-immersive-movie-musical-off-west-end-2026 (stored 2026-07-22, first review 2026-07-28)"
+      "message": "No opening date contradicts its reviews (1 acked); advisory, 11 stored date(s) look too early: kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); gotta-dance-off-broadway-2026 (stored 2026-03-20, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-04)"
     },
     {
       "name": "Quality: star-vs-score mismatch",
@@ -17,19 +17,24 @@
       "message": "No new star/score contradictions (25 known/baselined)"
     },
     {
+      "name": "Quality: extractor vs hand-corrected ratings",
+      "status": "pass",
+      "message": "Extractor never contradicts the 325 hand-corrected ratings (291 abstain, 0 unreadable)"
+    },
+    {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.1% scored (57277/57807)"
+      "message": "99.0% scored (57440/58015)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (14h ago)"
+      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (16h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "33393 messages, 8 auth failures (p=reject)"
+      "message": "33548 messages, 9 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,7 +44,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 542 unregistered host(s)"
+      "message": "No probable domain moves in 545 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -48,18 +53,18 @@
     },
     {
       "name": "Quality: Show Score unmapped",
-      "status": "warn",
-      "message": "8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 575 off-Broadway too, and 145 closed shows mapped but scoreless"
+      "status": "pass",
+      "message": "No Show Score era Broadway show is stalled (8 closed Broadway show(s) have no page yet but the monthly retry is working them; 574 off-Broadway still unmapped and 145 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
     },
     {
       "name": "Quality: outlet stub rate",
-      "status": "warn",
-      "message": "1 outlet(s) show a broken-extractor signature (worst: new-york-city-theatre — 9/16 recent stubs, 56%)"
+      "status": "pass",
+      "message": "No broken-extractor signature in 1940 outlet(s), 90465 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1967 outlet(s), 90142 review(s)"
+      "message": "No broken-extractor signature in 1940 outlet(s), 90465 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -69,7 +74,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "warn",
-      "message": "2 usual-critic review(s) the automatic search could not settle (11 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it. Talkin' Broadway on Galileo: no review on the site, and the automatic search has stopped running."
+      "message": "2 usual-critic review(s) the automatic search could not settle (11 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it. TheaterMania on Other Bodies: no review on the site, and we have a copy on file, but it never made it onto the site."
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -79,12 +84,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 30 dormant 1y+, 13 selective-coverage, 2d ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 31 dormant 1y+, 13 selective-coverage, 23h ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "101 feed(s) checked, none stale or failing"
+      "message": "102 feed(s) checked, none stale or failing"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-17T08:30:29.680Z",
+  "lastChecked": "2026-12-18T08:18:53.092Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Data: UK regional opening dates",
-      "status": "pass",
-      "message": "No UK regional opening date sits after its earliest review"
+      "status": "warn",
+      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. reverberation-bristol-old-vic-regional-2024)."
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "6 of 328 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9243 App release coordination (read and comment before dispatching an app release)"
+      "message": "7 of 318 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9366 Email gate 71% dismissal rate — 2.5% conversion"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-16"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-17"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 16 review(s) with no usable text, 0 rejected although verified as a review, 7 never scored; 24 with a blocked URL (0 published on the site), across 879 current shows"
+      "message": "Unexplained: 17 review(s) with no usable text, 0 rejected although verified as a review, 8 never scored; 24 with a blocked URL (0 published on the site), across 885 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (54959 checked)"
+      "message": "No published review score contradicts the critic's rating (55202 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "1 early publish date(s) awaiting recheck (limit 40); 278 already attempted and not yet confirmed"
+      "message": "18 early publish date(s) awaiting recheck (limit 40); 278 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 6106 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 7400 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,12 +119,12 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 597 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 596 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
-      "name": "Data: BWW reverse-discovery audit stale",
+      "name": "Data: reviewed shows missing from shows.json",
       "status": "warn",
-      "message": "reverse-discovery-candidates.json is 24.7h old (audit-reverse-discovery.yml runs every 6h) — a delayed/skipped run risks missing a BWW roundup that rotates out of its ~5-day window before ever being seen."
+      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Cirque Alice\" (wet-roundup — missing 0d)"
     }
   ]
 }

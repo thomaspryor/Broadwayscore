@@ -1,15 +1,15 @@
 {
   "system": "production page parity",
-  "status": "warn",
-  "lastChecked": "2026-12-17T08:30:29.681Z",
+  "status": "pass",
+  "lastChecked": "2026-12-18T08:18:53.100Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Production page parity",
-      "status": "warn",
-      "message": "Deployment changed during probe; retry against a stable deployment"
+      "status": "pass",
+      "message": "20 sampled pages match their deployed critic data"
     }
   ]
 }
