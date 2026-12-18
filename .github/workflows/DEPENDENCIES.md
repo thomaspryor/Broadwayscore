@@ -352,7 +352,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | Secret | Used by (cross-repo writers) |
 |---|---|
 | `ALERT_TOKEN_SECRET` | 1 cross-repo writers (of 2 workflows using it): `data-health-check.yml` |
-| `ANTHROPIC_API_KEY` | 47 cross-repo writers (of 77 workflows using it) |
+| `ANTHROPIC_API_KEY` | 48 cross-repo writers (of 78 workflows using it) |
 | `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |

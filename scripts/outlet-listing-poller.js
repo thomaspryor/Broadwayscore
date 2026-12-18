@@ -1811,7 +1811,7 @@ async function main() {
     for (const b of sameUrlFlagged) console.log(`  · ${b.showId} / ${b.outletId}: ${b.url}`);
   }
   if (blockedCollisions.length > 0) {
-    console.warn(`\n⛔ ${blockedCollisions.length} new URL(s) blocked by a flagged file with a DIFFERENT url — needs a human call:`);
+    console.warn(`\n⛔ ${blockedCollisions.length} new URL(s) blocked by a flagged file with a DIFFERENT url (most are other productions; the aggregator gap audit files the real ones, BRO-7821):`);
     for (const b of blockedCollisions) {
       console.warn(`  • ${describeSkip(b.showId, b.url, { reason: 'flagged-filename-collision' })}`);
       if (process.env.GITHUB_STEP_SUMMARY) {

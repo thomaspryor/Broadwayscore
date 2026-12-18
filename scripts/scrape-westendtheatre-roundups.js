@@ -732,7 +732,7 @@ async function main() {
     console.log(`  New reviews:    ${stats.newReviews}`);
     console.log(`  Updated:        ${stats.updatedReviews}`);
     console.log(`  Skipped (existing): ${stats.skippedExisting}`);
-    if (stats.skippedConflict) console.log(`  ⚠️  Skipped (conflict — needs a human, see warnings above): ${stats.skippedConflict}`);
+    if (stats.skippedConflict) console.log(`  ⚠️  Skipped (conflict, see warnings above; the review-gap audit tracks cited reviews still missing): ${stats.skippedConflict}`);
   }
   if (stats.errors.length > 0) {
     console.log(`  Errors:         ${stats.errors.length}`);

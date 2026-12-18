@@ -207,7 +207,7 @@ async function main() {
       else if (d.pageClass && d.pageClass.class !== 'unclassified') { c.pageClass = d.pageClass.class; delete c.needsClassification; ledgerChanged = true; }
     }
     if (d.outcome === 'needs-classification' || /^skip-(event|aggregator|template|company)$/.test(d.outcome)) {
-      console.log(`  stays a suggestion: ${d.outcome === 'needs-classification' ? 'needs a human to say what this page is' : d.outcome}: ${d.reason}`);
+      console.log(`  stays a suggestion: ${d.outcome === 'needs-classification' ? 'not classified yet (settle-tour-pages.js votes on it)' : d.outcome}: ${d.reason}`);
       record({ roundupUrl, scheduleUrl, skip: d.reason, outcome: d.outcome });
       continue;
     }

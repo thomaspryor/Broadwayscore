@@ -494,7 +494,7 @@ function printSummary() {
   console.log(`New reviews created: ${stats.newReviews}`);
   console.log(`Existing reviews updated: ${stats.updatedReviews}`);
   console.log(`Skipped (existing): ${stats.skippedExisting}`);
-  if (stats.skippedConflict) console.log(`⚠️  Skipped (conflict — needs a human, see warnings above): ${stats.skippedConflict}`);
+  if (stats.skippedConflict) console.log(`⚠️  Skipped (conflict, see warnings above; the review-gap audit tracks cited reviews still missing): ${stats.skippedConflict}`);
   console.log(`Skipped (off-Broadway): ${stats.skippedOffBroadway}`);
   if (stats.skippedWrongShow) console.log(`Skipped (page is a different show): ${stats.skippedWrongShow}`);
   console.log(`Google searches: ${stats.googleSearches}`);

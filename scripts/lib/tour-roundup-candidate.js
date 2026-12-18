@@ -436,8 +436,11 @@ function applyTourCreationResults(rows, results) {
  * The create step keeps re-checking it, so corrected evidence can route again.
  * Pure.
  */
-function shouldRouteTourCandidate(c) {
-  return !!c && c.createOutcome !== 'skip-duplicate-schedule' && !(c.ended && !c.ambiguous) && !isLimitedRunVerdict(c);
+function shouldRouteTourCandidate(c, { voteSettles = false } = {}) {
+  // BRO-9550: a page nobody could classify is settled by settle-tour-pages.js (3-model vote into
+  // data/tour-page-classes.json) and files no card, but only while that vote is running with its gate open
+  // (voteSettles, from tour-page-vote.js voteSettles). Otherwise it routes as before, so a broken vote is never silent.
+  return !!c && c.createOutcome !== 'skip-duplicate-schedule' && !(c.ended && !c.ambiguous) && !isLimitedRunVerdict(c) && !(c.needsClassification && voteSettles);
 }
 
 // BRO-9400 (owner 2026-12-15: nothing waits for a person): the create step already decided a schedule this short is a

@@ -22,6 +22,15 @@
 const fs = require('fs');
 const path = require('path');
 const { openTourCandidates, candidateParentId, candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING } = require('./lib/tour-roundup-candidate');
+// BRO-9550: unclassified pages skip the alert only while the tour-page vote is settling them (its last --apply run
+// is recent and its backtest gate is open).
+const VOTE_SETTLES = (() => {
+  try {
+    const st = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'audit', 'tour-page-votes.json'), 'utf8'));
+    return require('./lib/tour-page-vote').voteSettles(st && st._health);
+  } catch { return false; }
+})();
+const routable = (c) => shouldRouteTourCandidate(c, { voteSettles: VOTE_SETTLES });
 const { routeAlert, resolveCondition, removeDigestLines, loadLedger } = require('./lib/owner-alert-router');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -60,7 +69,7 @@ async function main() {
   // rows are resolved below (resolveStaleTourCandidateConditions skips only
   // routable keys); a routable one is routed again as a worker card.
   for (const c of open) {
-    if (c.notifiedAt && c.routing !== TOUR_CANDIDATE_ROUTING && shouldRouteTourCandidate(c) && !hasAmbiguousTourWork(c)) {
+    if (c.notifiedAt && c.routing !== TOUR_CANDIDATE_ROUTING && routable(c) && !hasAmbiguousTourWork(c)) {
       if (!dryRun) { for (const k of new Set([candidateKey(c), candidateBaseKey(c)])) resolveCondition(`tour-candidate:${k}`, { reason: 'Re-routed to a worker card, not an owner decision' }); removeDigestLines([`tour-candidate:${candidateKey(c)}`, `digest-needs-you:${tourCandidateTitle(c)}`]); }
       delete c.notifiedAt;
     }
@@ -74,7 +83,7 @@ async function main() {
     const ambiguousWork = hasAmbiguousTourWork(c);
     const key = tourCandidateAlertKey(c);
     if (!ambiguousWork && c.notifiedAt) continue;
-    if (!shouldRouteTourCandidate(c)) continue;
+    if (!routable(c)) continue;
     // A tour found running on Tours To You (BRO-4325) gets two weeks for
     // create-tour-entries.js to confirm it (a launch next week, a Wikipedia
     // edit) before the owner is asked.
@@ -125,7 +134,7 @@ async function main() {
   // pairing step; they are not suggestions here but must survive the rewrite (BRO-4931).
   const keep = rows.filter(r => (!r.broadwayShowId && !r.key) || String(r.key || '').startsWith('roundup:') || open.includes(r));
   // Rejected duplicate schedules and ended tours also close old conditions.
-  if (!dryRun) resolveStaleTourCandidateConditions(open.filter(shouldRouteTourCandidate).map(tourCandidateAlertKey), loadLedger(), { resolveCondition, removeDigestLines }, open);
+  if (!dryRun) resolveStaleTourCandidateConditions(open.filter(routable).map(tourCandidateAlertKey), loadLedger(), { resolveCondition, removeDigestLines }, open);
   if (!dryRun && (sent > 0 || decisionsChanged || keep.length !== rows.length)) {
     fs.writeFileSync(FILE, JSON.stringify(keep, null, 2) + '\n');
     if (keep.length !== rows.length) console.log(`Dropped ${rows.length - keep.length} candidate(s) with tracked or retired tours, or no longer eligible.`);
