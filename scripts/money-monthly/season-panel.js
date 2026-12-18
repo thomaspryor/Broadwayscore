@@ -40,6 +40,10 @@ function buildSeasonPanel({ commercial, shows, grosses, grossesHistory, today, p
   const capitalOf = seasonProfile ? L.makeCapitalOf(seasonProfile, makeCapEstimator(shows, commercial)) : null;
   const returnedAsOf = grosses && grossesHistory ? makeReturnedAsOf(grosses, grossesHistory) : null;
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window, grossesWeeks: grossesHistory ? grossesHistory.weeks : null, profitOf, capitalOf, returnedAsOf });
+  // A season-to-date comparison needs every week matched to a week a year earlier; one gap hides it.
+  if (!issue.seasonBox && grossesHistory && Object.keys(grossesHistory.weeks || {}).some((k) => k > season.start && k <= today)) {
+    console.warn(`season panel: no season box office for ${season.label} although weeks are on file (a week with no match a year earlier?)`);
+  }
   return {
     season: season.label,
     scoreboard: issue.scoreboard ? W.scoreboardWords(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard, issue.projection) : null,

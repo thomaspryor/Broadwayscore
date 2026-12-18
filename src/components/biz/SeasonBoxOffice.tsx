@@ -4,7 +4,7 @@
  * Words and numbers come from the email's builder (scripts/money-monthly/season-words.js).
  */
 import { StatGrid } from '@/components/show-cards/StatGrid';
-import type { SeasonBoxOffice as Box } from '@/lib/biz-season-money';
+import type { SeasonBoxOffice as Box } from '@/lib/biz-season-money-types';
 import MoneyRuns from './MoneyRuns';
 
 export function SeasonBoxOfficeTiles({ box }: { box: Box }) {
@@ -16,15 +16,16 @@ export function SeasonBoxOfficeTiles({ box }: { box: Box }) {
   );
 }
 
-export function SeasonWhy({ box }: { box: Box }) {
+export function SeasonWhy({ box, level = 'h3' }: { box: Box; level?: 'h2' | 'h3' }) {
+  const H = level;
   return (
     <div className="card rounded-xl p-4 sm:p-5" data-testid="season-why">
-      <h3 className="text-base font-semibold text-white">{box.whyHead}</h3>
+      <H className="text-base font-semibold text-white">{box.whyHead}</H>
       {box.context && <p className="text-sm text-gray-400 mt-1.5 leading-relaxed">{box.context}</p>}
       {box.findings.length > 0 && (
         <ul className="mt-3 space-y-2.5">
-          {box.findings.map((f) => (
-            <li key={f.lead} className="flex gap-2 text-sm leading-relaxed">
+          {box.findings.map((f, i) => (
+            <li key={i} className="flex gap-2 text-sm leading-relaxed">
               <span className="text-brand" aria-hidden>&bull;</span>
               <span>
                 <strong className="font-semibold text-white">{f.lead}</strong>{' '}
@@ -34,14 +35,16 @@ export function SeasonWhy({ box }: { box: Box }) {
           ))}
         </ul>
       )}
+      {box.overlapNote && <p className="text-xs text-fg-muted mt-3">{box.overlapNote}</p>}
     </div>
   );
 }
 
-export function SeasonGroups({ box }: { box: Box }) {
+export function SeasonGroups({ box, level = 'h3' }: { box: Box; level?: 'h2' | 'h3' }) {
+  const H = level;
   return (
     <div className="card rounded-xl p-4 sm:p-5" data-testid="season-groups">
-      <h3 className="text-base font-semibold text-white mb-1">{box.rowsHead}</h3>
+      <H className="text-base font-semibold text-white mb-1">{box.rowsHead}</H>
       <ul>
         {box.rows.map((r) => (
           <li key={r.key} className="py-3 border-b border-white/5">

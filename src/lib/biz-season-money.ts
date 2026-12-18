@@ -10,39 +10,20 @@ import showsData from '../../data/shows.json';
 import grossesData from '../../data/grosses.json';
 import grossesHistoryData from '../../data/grosses-history.json';
 
-/** Text with emphasis or links: plain, bold, or a show link. */
-export type MoneyRun = string | { b: string } | { a: { title: string; url: string } };
-export interface MoneyTile { value: string; label: string; sub: string | null }
-export interface SeasonScoreboard {
-  season: string;
-  columns: { key: string; lines: string[]; muted?: boolean }[];
-  rows: { label: string; values: (string | null)[] }[];
-  capital: { label: string; values: (string | null)[] }[];
-  projection: MoneyTile[] | null;
-}
-export interface SeasonBoxOffice {
-  isSeason: boolean;
-  heading: string;
-  tiles: MoneyTile[];
-  whyHead: string;
-  context: string;
-  findings: { lead: string; body: string }[];
-  rowsHead: string;
-  rows: { key: string; label: string; amount: string; delta: number; pct: string | null; note: MoneyRun[] }[];
-  total: string;
-  first: string;
-  last: string;
-  weeks: number;
-}
-export interface SeasonMoneyPanel { season: string; scoreboard: SeasonScoreboard | null; box: SeasonBoxOffice | null }
+import type { SeasonMoneyPanel } from './biz-season-money-types';
+export type { MoneyRun, MoneyTile, SeasonScoreboard, SeasonBoxOffice, SeasonMoneyPanel } from './biz-season-money-types';
 
 let cached: SeasonMoneyPanel | null = null;
 
 export function getSeasonMoneyPanel(): SeasonMoneyPanel {
   if (cached) return cached;
   const profitOf = (show: unknown) => {
-    try { return buildMobileProfitability(show as Parameters<typeof buildMobileProfitability>[0]); } catch { return null; }
+    try { return buildMobileProfitability(show as Parameters<typeof buildMobileProfitability>[0]); } catch (e) {
+      console.warn(`biz season panel: no site profitability for ${(show as { slug?: string }).slug}: ${(e as Error).message}`);
+      return null;
+    }
   };
+  try {
   cached = buildSeasonPanel({
     commercial: (commercialData as { shows: object }).shows,
     shows: (showsData as unknown as { shows: object[] }).shows,
@@ -52,10 +33,11 @@ export function getSeasonMoneyPanel(): SeasonMoneyPanel {
     profitOf,
     seasonProfile,
   }) as SeasonMoneyPanel;
+  } catch (e) {
+    // The email fails loudly on a broken season table; a site build must not (review, Dec 18). The
+    // sections hide and the build log says why.
+    console.warn(`::warning::biz season panel left out: ${(e as Error).message}`);
+    cached = { season: '', scoreboard: null, box: null };
+  }
   return cached;
-}
-
-/** The site path of a show link from the email builder (absolute URLs to our own pages). */
-export function sitePath(url: string): string {
-  return url.replace(/^https:\/\/broadwayscorecard\.com/, '') || '/';
 }

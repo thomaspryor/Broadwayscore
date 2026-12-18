@@ -26,18 +26,18 @@ export const metadata: Metadata = {
 export default function SeasonBoxOfficePage() {
   if (!featureFlags.commercial) notFound();
   const { season, box } = getSeasonMoneyPanel();
-  const through = box ? formatDataDate(box.last) ?? box.last : null;
+  const through = box && box.last ? formatDataDate(box.last) ?? box.last : null;
 
   return (
-    <TopicPageShell plain title={TITLE} sharePath="/biz/season-box-office" subtitle={through ? `The ${season} season so far, through the week ending ${through}` : `The ${season} season so far`}>
+    <TopicPageShell plain title={TITLE} sharePath="/biz/season-box-office" subtitle={through ? `The ${season} season so far, through the week ending ${through}` : 'The season so far'}>
       {box ? (
         <div className="space-y-4 mb-8">
           <SeasonBoxOfficeTiles box={box} />
-          <SeasonWhy box={box} />
-          <SeasonGroups box={box} />
+          <SeasonWhy box={box} level="h2" />
+          <SeasonGroups box={box} level="h2" />
         </div>
       ) : (
-        <p className="text-gray-400 mb-8">The first week of the {season} season has not been reported yet.</p>
+        <p className="text-gray-400 mb-8">This season&apos;s box office comparison is not ready yet.</p>
       )}
     </TopicPageShell>
   );
