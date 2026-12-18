@@ -190,8 +190,14 @@ function ranToday(data, { now = new Date() } = {}) {
 const EARLIEST_ET_HOUR = 2;
 /** Midnight ET today, in ms (for "was the fallback email already sent today?"). PURE. */
 function etMidnight(now = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(now).map((x) => [x.type, Number(x.value)]));
-  return now.getTime() - ((p.hour * 60 + p.minute) * 60 + p.second) * 1000 - now.getMilliseconds();
+  // Midnight of today's ET date, trying both offsets (EST, EDT) so DST change days are right.
+  const day = etDay(now);
+  const [m, d, y] = day.split('/').map(Number);
+  for (const off of [5, 4]) {
+    const t = Date.UTC(y, m - 1, d, off);
+    if (etDay(new Date(t)) === day && etDay(new Date(t - 1)) !== day) return t;
+  }
+  return Date.UTC(y, m - 1, d, 5);
 }
 function tooEarly(now = new Date()) {
   const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now));

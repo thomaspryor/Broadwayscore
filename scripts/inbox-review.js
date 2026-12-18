@@ -301,7 +301,7 @@ async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, c
   const note = R.reportNote({ checked, unjudged, capped, inboxChecked, problems, fixed, waiting: waitingRows, drafts: draftRows });
   if (!process.env.OWNER_EMAIL) { log('OWNER_EMAIL missing, no note'); return false; }
   const { sendOwnerEmail } = require('./lib/owner-email-send');
-  await sendOwnerEmail({ fromName: 'BWSC Inbox Check', subject: note.subject, html: note.html, to: process.env.OWNER_EMAIL, keyPrefix: 'inbox-review', weekKey: new Date().toISOString().slice(0, 10) });
+  await sendOwnerEmail({ fromName: 'BWSC Inbox Check', subject: note.subject, html: note.html, to: process.env.OWNER_EMAIL, keyPrefix: 'inbox-review', weekKey: new Date(HANDOFF.etMidnight()).toISOString().slice(0, 10) }); // ET day, same as the skip check
   return 'email';
 }
 

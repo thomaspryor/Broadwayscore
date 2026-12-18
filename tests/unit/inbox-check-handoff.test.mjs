@@ -78,6 +78,8 @@ test('tooEarly: the paid run waits for 2 AM ET in winter and summer; etMidnight'
   assert.equal(H.tooEarly(new Date('2026-07-18T06:00:00Z')), false, '2:00 AM EDT');
   assert.equal(new Date(H.etMidnight(new Date('2026-12-18T13:30:00Z'))).toISOString(), '2026-12-18T05:00:00.000Z');
   assert.equal(new Date(H.etMidnight(new Date('2026-07-18T03:10:00Z'))).toISOString(), '2026-07-17T04:00:00.000Z');
+  assert.equal(new Date(H.etMidnight(new Date('2027-03-14T19:00:00Z'))).toISOString(), '2027-03-14T05:00:00.000Z', 'spring-forward day');
+  assert.equal(new Date(H.etMidnight(new Date('2026-11-01T19:00:00Z'))).toISOString(), '2026-11-01T04:00:00.000Z', 'fall-back day');
   assert.equal(H.tooEarly(new Date('2026-12-18T04:59:00Z')), false, '11:59 PM EST');
 });
 
