@@ -1,31 +1,5 @@
 [
   {
-    "startedAt": "2026-12-16T23:26:35.313Z",
-    "completedAt": "2026-12-16T23:26:40.236Z",
-    "totalReviews": 3,
-    "processed": 0,
-    "skipped": 2,
-    "errors": 16,
-    "tokensUsed": {
-      "input": 14355,
-      "output": 576,
-      "cacheRead": 11421,
-      "cacheWrite": 0,
-      "total": 39372
-    },
-    "costUsd": 0.0222771,
-    "runId": "49929889325",
-    "source": "index",
-    "errorDetails": [
-      {
-        "showId": "death-becomes-her-tour-2026",
-        "outletId": "orlando-sentinel",
-        "error": "hallucinated_score: LLM admitted scoring non-review content"
-      }
-    ],
-    "logKeepsSince": "2026-12-15T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-16T23:31:39.206Z",
     "completedAt": "2026-12-16T23:31:39.207Z",
     "totalReviews": 0,
@@ -450076,6 +450050,26 @@
     },
     "costUsd": 0.057277299999999996,
     "runId": "50194682168",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-17T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-18T01:01:42.837Z",
+    "completedAt": "2026-12-18T01:01:42.902Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "50197118749",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-17T00:00:00.000Z"
