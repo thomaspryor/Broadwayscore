@@ -8,7 +8,7 @@ import { notFound } from 'next/navigation';
 import { featureFlags } from '@/config/feature-flags';
 import { BASE_URL } from '@/lib/seo';
 import { bizOgImage } from '@/lib/biz-og';
-import { getSeasonMoneyPanel } from '@/lib/biz-season-money';
+import { getSeasonMoneyPanel } from '@/lib/data-commercial';
 import { formatDataDate } from '@/lib/biz-format';
 import TopicPageShell from '@/components/biz/TopicPageShell';
 import { SeasonBoxOfficeTiles, SeasonWhy, SeasonGroups } from '@/components/biz/SeasonBoxOffice';

@@ -92,6 +92,11 @@ import {
   type WeekRow,
 } from './box-office-status';
 import commercialData from '../../data/commercial.json';
+import grossesData from '../../data/grosses.json';
+import * as seasonProfileModule from './season-profile';
+import { buildSeasonPanel } from '../../scripts/money-monthly/season-panel';
+import { buildMobileProfitability } from '../../scripts/lib/mobile-show-commercial';
+import type { SeasonMoneyPanel } from './biz-season-money-types';
 import { asRangeOnlyIfPrivate } from '../../scripts/lib/cost-range';
 import showOriginsData from '../../data/show-origins.json';
 import { buildOriginFindings, type OriginFindings, type OriginRecord } from './show-origins';
@@ -1522,4 +1527,37 @@ export function getBizMarketPulse() {
     .slice(0, 4)
     .map((m) => ({ slug: m.slug, title: input.shows.get(m.slug)?.title ?? m.slug, pct: m.pct, gross: m.gross, note: moverNote(m) }));
   return { fill: marketFill(input, week), movers: { gains: rows(changes.gains, 1), drops: rows(changes.drops, -1) }, week };
+}
+
+// BRO-9568: the money email's season table and season box office, for /biz and /biz/season-box-office.
+// Built by the email's own builder (scripts/money-monthly/season-panel.js), so the page and the email
+// never disagree. Lives here because commercial.json loads only through this module; the panel returns
+// computed words and numbers, never raw records. Build-time only (static export), memoized per build.
+let seasonMoneyPanel: SeasonMoneyPanel | null = null;
+
+export function getSeasonMoneyPanel(): SeasonMoneyPanel {
+  if (seasonMoneyPanel) return seasonMoneyPanel;
+  const profitOf = (show: unknown) => {
+    try { return buildMobileProfitability(show as Parameters<typeof buildMobileProfitability>[0]); } catch (e) {
+      console.warn(`biz season panel: no site profitability for ${(show as { slug?: string }).slug}: ${(e as Error).message}`);
+      return null;
+    }
+  };
+  try {
+    seasonMoneyPanel = buildSeasonPanel({
+      commercial: (commercialData as unknown as { shows: object }).shows,
+      shows: (showsData as unknown as { shows: object[] }).shows,
+      grosses: grossesData,
+      grossesHistory: grossesHistoryData,
+      today: getMarketDate('broadway'),
+      profitOf,
+      seasonProfile: seasonProfileModule,
+    }) as SeasonMoneyPanel;
+  } catch (e) {
+    // The email fails loudly on a broken season table; a site build must not (review, Dec 18). The
+    // sections hide and the build log says why.
+    console.warn(`::warning::biz season panel left out: ${(e as Error).message}`);
+    seasonMoneyPanel = { season: '', scoreboard: null, box: null };
+  }
+  return seasonMoneyPanel;
 }

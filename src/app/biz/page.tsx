@@ -35,7 +35,7 @@ import { lossOutcomePhrase } from '@/lib/commercial-display';
 
 import SeasonScoreboardTable from '@/components/biz/SeasonScoreboardTable';
 import { SeasonBoxOfficeTiles, SeasonWhy } from '@/components/biz/SeasonBoxOffice';
-import { getSeasonMoneyPanel } from '@/lib/biz-season-money';
+import { getSeasonMoneyPanel } from '@/lib/data-commercial';
 import SeasonHistoryTable from '@/components/biz/SeasonHistoryTable';
 import MixCard from '@/components/biz/MixCard';
 import TopicCard from '@/components/biz/TopicCard';
