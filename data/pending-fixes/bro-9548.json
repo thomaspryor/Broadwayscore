@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-9548",
+  "planId": "eb0baf76-17f0-4ca3-affa-f7464320af19",
+  "status": "pending",
+  "createdAt": "2026-12-18T17:00:29.753Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct ENO La Traviata at the London Coliseum from play to opera",
+    "steps": [
+      "shows.json: la-traviata-west-end-2027.type"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-traviata-west-end-2027",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "opera",
+        "description": "shows.json: la-traviata-west-end-2027.type"
+      }
+    ]
+  }
+}

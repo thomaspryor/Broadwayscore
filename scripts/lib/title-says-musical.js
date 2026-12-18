@@ -41,7 +41,7 @@ function titleSaysMusical(title) {
  * default is 'play'. A label that names no type (Drama, Theatre, Children's
  * Show) falls back to the title. "Non-musical" / "non musical" labels do not
  * count. Opera labels are not mapped: arts centres use them for cinema
- * screenings too, and discovery files staged opera as 'special'.
+ * screenings too; discovery checks staged opera separately with venue context.
  */
 function showTypeFor(title, listingGenre) {
   const g = String(listingGenre || '').replace(/\bnon[\s-]*musicals?\b/gi, '');
