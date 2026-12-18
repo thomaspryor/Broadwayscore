@@ -57,3 +57,6 @@ When Tom gives a new note, add it here and as a rule in `owner-rules.js` (with a
 - Show Tom images, never descriptions, with a decision card in the same turn.
 - One fresh [DRAFT] per round, through `send-preview.mjs`.
 - **Tom sends this email to readers himself, by hand.** A session never sends it, never offers to, and never puts a "send it?" card in front of him. It asks only whether the draft is ready (Tom, Dec 16).
+
+## Dec 18 table explainers
+- No sentence explaining how rows or reasons add up ("Each show counts in one row...", "Some shows count in more than one of these reasons..."). Tom: "How did this stupid caveat language sneak in again?!" A table that needs an explainer line gets better labels instead.

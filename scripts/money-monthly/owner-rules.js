@@ -19,6 +19,8 @@ const CAVEATS = [
   /where a trade outlet/i, /Ranges are our/i, /so seasons compare/i, /share in the profits/i, /\bNote:/,
   /estimates? (?:are|is) (?:approximate|rough|ours)/i, /takings in the same weeks/i, /may (?:differ|change|not reflect)/i, /for illustration/i,
   /\bwe show that instead\b/i, /\bsince the season began\b/i,
+  // Dec 18 (Tom: "How did this stupid caveat language sneak in again?!"): sentences explaining how the rows or reasons add up.
+  /\badd up to\b/i, /\bcounts? (?:in|as) (?:one|more than one)\b/i, /\beven if it is still\b/i, /\bso (?:the|they) (?:rows|do not|don't)\b/i,
 ];
 const LEAD_MAX_WORDS = 14;
 
@@ -74,14 +76,14 @@ const RULES = [
       return out;
     } },
   // Owner (Dec 18): "Why isn't the table at the top or the bottom?" and "The numbers don't add up".
-  { id: 'season-table-first', rule: 'The season table comes before every list of shows, and says each show counts in one row.',
+  { id: 'season-table-first', rule: 'The season table comes before every list of shows, with one row per show (no explainer line).',
     check: (html) => {
       const at = html.search(/This season (?:vs last season|so far)/);
       if (at < 0) return [];
       const out = [];
       const lists = ['>Recouped<', '>Closed<', '>Closing Watch<', '>At Risk<'].map((h) => html.indexOf(h)).filter((i) => i >= 0);
       if (lists.some((i) => i < at)) out.push('season table below a list of shows');
-      if (!/Each show counts in one row/.test(html) || /Still running</.test(html)) out.push('season table rows not one per show');
+      if (/Still running</.test(html)) out.push('season table rows not one per show');
       return out;
     } },
   // Owner (Dec 18): "Remove this. Get straight to the content."

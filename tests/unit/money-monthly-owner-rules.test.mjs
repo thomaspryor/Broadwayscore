@@ -24,6 +24,10 @@ test('red: each note Tom gave is caught', () => {
     ['running-not-recouped-bold', 'Every other running show ... Still running and not recouped.'],
     ['content-first', '<div>Capitalization: money raised to open a show.</div><div>This season vs last season</div>'],
     ['season-table-first', '<div>Recouped</div>x<div>This season vs last season</div><td>Still running</td>'],
+    // Owner (Dec 18): "How did this stupid caveat language sneak in again?!"
+    ['no-caveats', '<div>Each show counts in one row, so the rows add up to the shows opened.</div>'],
+    ['no-caveats', '<div>A show that has recouped counts as recouped even if it is still open.</div>'],
+    ['no-caveats', '<div>Some shows count in more than one of these reasons, so they do not add up to $63M.</div>'],
     // Dec 18 full audit: each class the audit found.
     ['swing-why', '<b>Wicked alone fell $29M.</b> <span>It played every week of both seasons, so the change is price: its average ticket fell from $149 to $98.</span>'],
     ['season-table-commercial', '<div>This season vs last season</div><td>Opened</td><td>12</td>'],

@@ -149,7 +149,6 @@ function scoreboardSection(b, prev, same, pr = null) {
   const body = a.map(([v, l], i) => `<tr>${cell(esc(l), { left: true, muted: true })}${cell(v, { bold: true })}${q ? cell(q[i][0], { bold: true }) : ''}${p ? cell(p[i][0], { bold: true, muted: true }) : ''}</tr>`).join('')
     + capitalRows(b, same, prev);
   const rows = [];
-  rows.push(`<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:6px">Each show counts in one row, so the rows add up to the shows opened. A show that has recouped counts as recouped even if it is still open, so the running rows are shows that have not recouped yet.</div>`);
   return section(prev ? 'This season vs last season' : 'This season so far', `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join('') + projectionTiles(pr, b, prev));
 }
 
@@ -351,7 +350,7 @@ function boxOfficeSection(y, w, lw) {
     else context = `${stretch}, this season grossed ${mUsd(rnd(g.now))}. The most for that stretch since records began in ${since} was ${mUsd(rnd(best.gross))}, in ${best.season}.`;
   }
   const head = total === 0 ? `Why gross is level with ${isSeason ? 'last season' : 'last year'}` : `Why gross is ${total < 0 ? 'down' : 'up'} ${mUsd(Math.abs(total))} ${isSeason ? 'from last season' : 'from last year'}`;
-  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${head}</div>${context ? `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">${context}</div>` : ''}${findHtml ? `<table width="100%" cellpadding="0" cellspacing="0">${findHtml}</table>` : ''}${finds.length > 1 ? `<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:4px">Some shows count in more than one of these reasons, so they do not add up to ${mUsd(Math.abs(total))}.</div>` : ''}`);
+  parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">${head}</div>${context ? `<div style="color:${T.textMuted};font-size:13px;line-height:1.5;margin-bottom:6px">${context}</div>` : ''}${findHtml ? `<table width="100%" cellpadding="0" cellspacing="0">${findHtml}</table>` : ''}`);
   parts.push(`<div style="color:${T.text};font-size:15px;font-weight:600;margin:18px 0 6px">By how long shows have been running</div><table width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>`);
   if (lw) parts.push(`<div style="margin-top:18px">${latestWeekBlock(lw)}</div>`);
   return section('Box office', parts.join(''), `${SITE}/box-office`);
