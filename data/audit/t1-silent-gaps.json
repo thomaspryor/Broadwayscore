@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T17:34:11.681Z",
+  "generatedAt": "2026-12-18T18:50:38.827Z",
   "windowDays": 45,
   "showsScanned": 300,
   "gaps": [
@@ -18,34 +18,10 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 946.4876963888889,
+      "fileAgeHours": 947.8080347222223,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 923.9853836111112,
+      "nonTerminalAgeHours": 925.2595908333333,
       "needsManualRecovery": true
-    },
-    {
-      "showId": "a-christmas-carol-the-musical-off-broadway-2026",
-      "title": "A Christmas Carol the Musical",
-      "openingDate": "2026-11-29",
-      "file": "talkinbroadway--unknown.json",
-      "outletId": "talkinbroadway",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.talkinbroadway.com/page/regional/minn/minn1561.html",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for talkinbroadway.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=a-christmas-carol-the-musical-off-broadway-2026 --url=https://www.talkinbroadway.com/page/regional/minn/minn1561.html --outlet=talkinbroadway   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-18T16:38:52.960Z",
-      "fileAgeHours": 0.9144580555555556,
-      "gapSeenAt": "2026-12-18T17:34:11.681Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
     }
   ],
   "contradictions": []

@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-18T17:39:17.567Z",
+  "generatedAt": "2026-12-18T18:51:30.057Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 395,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 393,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.26 vs local 85.78 (Δ0.48)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-18T18:51:21.141Z"
+    },
+    {
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.99 vs local 80.19 (Δ0.2)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 16,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-18T18:51:21.141Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
