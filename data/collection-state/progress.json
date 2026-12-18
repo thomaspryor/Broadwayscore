@@ -1,21 +1,26 @@
 {
-  "processed": [],
-  "failed": [
-    "nutcracker-west-end-2026/thestage--siobhan-murphy.json"
+  "processed": [
+    "private-jones-off-west-end-2026/musical-theatre-review--unknown.json",
+    "private-jones-off-west-end-2026/firstnightmagazine--guillermonazarareverter.json"
   ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "private-jones-off-west-end-2026/firstnightmagazine--guillermonazarareverter.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "private-jones-off-west-end-2026/musical-theatre-review--unknown.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-18T00:49:32.028Z",
-  "lastProcessed": "nutcracker-west-end-2026/thestage--siobhan-murphy.json",
+  "startTime": "2026-12-18T00:51:44.466Z",
+  "lastProcessed": "private-jones-off-west-end-2026/firstnightmagazine--guillermonazarareverter.json",
   "log": []
 }
