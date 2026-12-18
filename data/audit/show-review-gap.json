@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-18T14:20:37.817Z",
+  "generatedAt": "2026-12-18T14:59:09.947Z",
   "windowDays": 1095,
-  "targets": 53,
-  "auditedThisRun": 10,
-  "carriedForward": 3210,
+  "targets": 60,
+  "auditedThisRun": 12,
+  "carriedForward": 3208,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 714,
-    "missingCurrentRun": 1840,
+    "withGap": 713,
+    "missingCurrentRun": 1839,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 877,
     "totalRecoverable": 42,
@@ -109590,7 +109590,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -112798,13 +112798,13 @@
             "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
             "outletId": "thetimes.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-18T14:20:37.817Z"
+            "firstSeenAt": "2026-12-18T14:59:09.947Z"
           },
           {
             "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
             "outletId": "thetimes.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-18T14:20:37.817Z"
+            "firstSeenAt": "2026-12-18T14:59:09.947Z"
           },
           {
             "url": "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
@@ -112824,7 +112824,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -151434,12 +151434,62 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Dickens of a Christmas\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Dickens of a Christmas\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 6,
+          "ticketing-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -151481,7 +151531,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-18T11:24:03.405Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -243704,8 +243754,8 @@
         "https://www.nydailynews.com/2024/06/05/broadway-review-home-by-samm-art-williams-is-richly-poetic-play-about-quest-for-inner-peace/",
         "https://www.theaterscene.net/plays/broadway-plays/home/joseph-pisano/",
         "https://theaterlife.com/home/",
-        "https://twi-ny.com/2024/06/06/home/",
         "https://pagesonstages.wordpress.com/2024/06/19/home/",
+        "https://twi-ny.com/2024/06/06/home/",
         "http://www.thedailybeast.com/edward-albee-takes-us-to-the-edge-review-of-at-home-at-the-zoo"
       ],
       "dirFiles": 42,
@@ -243865,10 +243915,10 @@
         "byReason": {
           "non-review-host": 22,
           "not-http-url": 6,
-          "aggregator-internal-nav": 67,
+          "aggregator-internal-nav": 65,
           "aggregator-section-root": 4,
           "production-database-listing": 11,
-          "non-stage-review": 2
+          "non-stage-review": 4
         }
       },
       "dedupedVariants": [],
@@ -243888,7 +243938,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with dailybeast--tim-teeman.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2024-06-05\",\n  \"incomingPublishDate\": \"2018-02-21\",\n  \"diffDays\": 2296,\n  \"existingUrl\": \"https://www.thedailybeast.com/theres-no-place-like-homenow-back-on-broadway/\",\n  \"incomingUrl\": \"http://www.thedailybeast.com/edward-albee-takes-us-to-the-edge-review-of-at-home-at-the-zoo\"\n}\n\nManual remediation required: rename or clear the existing file."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=thedailybeast.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=thedailybeast.com): Scrapingdog request timeout\n\n❌ Refusing to ingest — collision with dailybeast--tim-teeman.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2024-06-05\",\n  \"incomingPublishDate\": \"2018-02-21\",\n  \"d"
         }
       ],
       "ingestSkippedByCap": [],
@@ -244046,14 +244096,14 @@
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://twi-ny.com/2024/06/06/home/",
-            "outletId": "twi-ny.com",
+            "url": "https://pagesonstages.wordpress.com/2024/06/19/home/",
+            "outletId": "pagesonstages.wordpress.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://pagesonstages.wordpress.com/2024/06/19/home/",
-            "outletId": "pagesonstages.wordpress.com",
+            "url": "https://twi-ny.com/2024/06/06/home/",
+            "outletId": "twi-ny.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
@@ -244090,7 +244140,7 @@
         "liveCount": 22,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "home-im-darling-regional-2026",
@@ -257735,7 +257785,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=theatreinla.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fe"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -257789,7 +257839,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "instructions-for-a-teenage-armageddon-west-end-2024",
@@ -265780,7 +265830,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -367356,9 +367406,9 @@
         "https://www.timeout.com/london/dance/the-nutcracker-8-review",
         "https://www.thestage.co.uk/reviews/nutcracker-review-tuff-nutt-jazz-club-southbank-centre-london-by-drew-mconie-and-cassie-kinoshi"
       ],
-      "dirFiles": 12,
+      "dirFiles": 13,
       "dirClean": 4,
-      "inReviewsJson": 3,
+      "inReviewsJson": 4,
       "missing": [
         {
           "url": "https://www.theguardian.com/stage/dec/nutcracker-review-london-coliseum",
@@ -367503,10 +367553,6 @@
           "count": 1
         },
         {
-          "host": "londonboxoffice.co.uk",
-          "count": 1
-        },
-        {
           "host": "westendbestfriend.co.uk",
           "count": 1
         }
@@ -367641,7 +367687,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=theguardian.com): Scrapingdog request timeout\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.voicemag.uk/review/nutcracker-ballet-review",
@@ -367697,10 +367743,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 2
+        "liveCount": 1,
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -407221,20 +407267,6 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "recoveryResults": [
-        {
-          "url": "https://playstosee.com/reviews/private-jones/?utm_source=rss&utm_medium=rss&utm_campaign=private-jones",
-          "host": "playstosee.com",
-          "file": "plays-to-see--unknown.json",
-          "recovered": false,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": "ingest no-op (text landed elsewhere or unchanged)",
-          "recoveryCount": 1,
-          "uncited": true
-        }
-      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -407279,7 +407311,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "private-lives-2025",
@@ -426954,7 +426986,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -488533,9 +488565,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://aroundthetownchicago.com/theatre-reviews/the-christmas-schooner-5/",
+        "https://www.buzznews.net/theatre/theatre-reviews/item/6873-the-christmas-schooner-sails-on-stage-at-metropolis-theater.html",
+        "https://www.allieandtheafterparty.com/reviews/metropolis-the-christmas-schooner",
         "https://chicagoonstage.com/a-jolly-schooner-arrives-for-christmas/",
         "https://aroundthetownchicago.com/theatre-reviews/the-christmas-schooner-5",
-        "https://www.buzznews.net/theatre/theatre-reviews/item/6873-the-christmas-schooner-sails-on-stage-at-metropolis-theater.html",
         "https://aroundthetownchicago.com/theatre-reviews/the-christmas-schooner-2",
         "https://www.eventscozy.com/us/events/the-christmas-schooner-metropolis-performing-arts-centre-arlington-heights-il-usa"
       ],
@@ -488558,10 +488591,6 @@
       ],
       "dirOnly": [
         {
-          "host": "allieandtheafterparty.com",
-          "count": 1
-        },
-        {
           "host": "dailyherald.com",
           "count": 1
         }
@@ -488581,7 +488610,7 @@
             "geo": "us",
             "ok": true,
             "results": 2,
-            "accepted": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -488590,8 +488619,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 2,
             "error": null
           },
           {
@@ -488600,7 +488629,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -488611,7 +488640,7 @@
             "geo": "us",
             "ok": true,
             "results": 3,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -488620,22 +488649,22 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 1,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
         "count": 8,
         "byReason": {
-          "non-review-host": 5,
-          "no-review-evidence": 1,
-          "ticketing-reseller": 2
+          "non-review-host": 2,
+          "no-review-evidence": 3,
+          "census-junk-host": 3
         }
       },
       "dedupedVariants": [],
@@ -488672,6 +488701,18 @@
             "firstSeenAt": "2026-12-14T02:38:31.586Z"
           },
           {
+            "url": "https://www.buzznews.net/theatre/theatre-reviews/item/6873-the-christmas-schooner-sails-on-stage-at-metropolis-theater.html",
+            "outletId": "buzznews.net",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T04:12:04.686Z"
+          },
+          {
+            "url": "https://www.allieandtheafterparty.com/reviews/metropolis-the-christmas-schooner",
+            "outletId": "allieandtheafterparty.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T14:59:09.947Z"
+          },
+          {
             "url": "https://chicagoonstage.com/a-jolly-schooner-arrives-for-christmas/",
             "outletId": "chicagoonstage.com",
             "state": "live",
@@ -488682,12 +488723,6 @@
             "outletId": "aroundthetownchicago.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T22:49:43.621Z"
-          },
-          {
-            "url": "https://www.buzznews.net/theatre/theatre-reviews/item/6873-the-christmas-schooner-sails-on-stage-at-metropolis-theater.html",
-            "outletId": "buzznews.net",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T04:12:04.686Z"
           },
           {
             "url": "https://aroundthetownchicago.com/theatre-reviews/the-christmas-schooner-2",
@@ -488705,10 +488740,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 4
+        "liveCount": 4,
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026",
@@ -560536,123 +560571,27 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/los-angeles/article/Review-THE-SANTA-SWITCH-at-El-Portal-Theatre-20261215",
-        "https://www.newsbreak.com/n/1I8bxWnl"
+        "https://www.broadwayworld.com/los-angeles/article/Review-THE-SANTA-SWITCH-at-El-Portal-Theatre-20261215"
       ],
       "dirFiles": 1,
       "dirClean": 1,
       "inReviewsJson": 1,
-      "missing": [
-        {
-          "url": "https://www.newsbreak.com/n/1I8bxWnl",
-          "host": "newsbreak.com",
-          "knownOutletId": "newsbreak",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Santa Switch\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Santa Switch\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Santa Switch\" review portal",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Santa Switch El Portal Theatre, North Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Santa Switch El Portal Theatre, North Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Santa Switch El Portal Theatre, North Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 18,
-        "byReason": {
-          "non-review-host": 11,
-          "census-junk-host": 1,
-          "no-review-evidence": 3,
-          "aggregator-internal-nav": 1,
-          "bare-host": 1,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.newsbreak.com/n/1I8bxWnl",
-          "host": "newsbreak.com",
-          "outletId": "newsbreak",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -560666,17 +560605,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.newsbreak.com/n/1I8bxWnl",
-            "host": "newsbreak.com",
-            "reason": "syndication-portal"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-18T11:24:03.405Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "the-saviors-off-broadway-2026",
@@ -562086,7 +562019,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-18T14:20:37.817Z"
+      "computedAt": "2026-12-18T14:59:09.947Z"
     },
     {
       "showId": "the-secret-garden-regional-2024",
@@ -632495,7 +632428,7 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-18T14:20:37.817Z",
+    "at": "2026-12-18T14:59:09.946Z",
     "reserveEvery": 4,
     "reservedAttempted": [
       "the-christmas-schooner-regional-2026",
@@ -632509,12 +632442,12 @@
     "oldestDueRowAtStart": {
       "showId": "home-2024",
       "computedAt": "2026-12-04T12:57:41.311Z",
-      "ageHours": 337
+      "ageHours": 337.6
     },
     "oldestDueRowAfterRun": {
       "showId": "illinoise-2024",
       "computedAt": "2026-12-04T12:57:41.311Z",
-      "ageHours": 337.4
+      "ageHours": 338
     }
   }
 }

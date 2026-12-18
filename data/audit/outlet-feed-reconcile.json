@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T14:23:13.333Z",
+  "generatedAt": "2026-12-18T15:01:08.055Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -96,8 +96,20 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+    },
+    {
+      "outletId": "theater-pizzazz",
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -114,11 +126,27 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "Timeout fetching https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "lighting-and-sound-america",
+      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1388,
-  "matchedGaps": 7,
-  "possibleGaps": 3,
+  "itemsScanned": 1323,
+  "matchedGaps": 4,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "a-view-from-the-bridge-off-broadway-2026",
@@ -145,33 +173,6 @@
       "outletId": "theatreandtonic",
       "url": "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
       "headline": "Cinderella at Orchard Theatre, Dartford Review",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
-      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
-      "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/review-the-king-s-ransom-donmar-warehouse",
-      "headline": "Review: The King’s Ransom (Donmar Warehouse)",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "level": "matched",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-the-kings-ransom-donmar-warehouse",
-      "headline": "Review: THE KING’S RANSOM, Donmar Warehouse",
       "publishDate": "2026-12-18"
     },
     {
