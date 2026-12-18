@@ -40,6 +40,14 @@ on:
         description: 'BWW landing-discover wall-clock budget in minutes (0 = unlimited)'
         required: false
         type: string
+      redispatched:
+        # redispatch-after-hours: 26
+        # BRO-9507: GitHub dropped 5 of this daily schedule's 14 runs (2026-12-04..18), so cron-redispatch.yml
+        # starts it when no run is on record for 26h. A redispatched run behaves like the scheduled one.
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the scheduled run)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -127,6 +135,7 @@ jobs:
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           INPUT_SHOWS: ${{ inputs.shows }}
           INPUT_CATCH_UP: ${{ inputs.catch_up }}
+          INPUT_REDISPATCHED: ${{ inputs.redispatched }}
         run: |
           echo "Scraping Playbill Verdict review links..."
           SHOWS_FLAG=""
@@ -147,9 +156,10 @@ jobs:
           fi
           # BRO-9147: a freeze catch-up replays the missed DAILY cron, so the paid Google fallback stays off even
           # though it arrives as a workflow_dispatch. Must stay after the branches above so it wins.
-          if [ "${INPUT_CATCH_UP}" = "true" ]; then
+          # BRO-9507: a cron-redispatch run replaces a dropped scheduled run the same way, so it is a daily run too.
+          if [ "${INPUT_CATCH_UP}" = "true" ] || [ "${INPUT_REDISPATCHED}" = "true" ]; then
             SKIP_FLAG="--skip-google-fallback"
-            echo "Catch-up run: per-show Google fallback skipped"
+            echo "Catch-up/redispatched run: per-show Google fallback skipped"
           fi
           node scripts/scrape-playbill-verdict.js $SHOWS_FLAG $SKIP_FLAG --time-budget-min=60
 

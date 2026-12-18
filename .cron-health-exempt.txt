@@ -83,7 +83,6 @@ demo-alias-watchdog.yml  # every 5 min; demo site only (partner meetings), never
 detect-ob-closings.yml  # weekly closing detector; a stale week delays Off-Broadway closures by a week
 detect-revivals-ibdb.yml  # weekly IBDB revival scan; a stale week delays revival discovery only
 discover-regional-serp-reviews.yml  # weekly regional discovery; a stale week delays regional reviews only
-discover-tour-stop-reviews.yml  # daily tour-stop discovery; a missed day is picked up by the next run
 drain-not-attempted.yml  # daily backlog drain; collect-review-texts.yml (paged) is the main collector
 enrich-ibdb-dates.yml  # weekly date backfill for open shows; update-show-status.yml (paged) owns live dates
 enrich-reviews.yml  # 6-hourly LLM flag enrichment; rebuild-reviews.yml (paged) publishes regardless
@@ -105,16 +104,9 @@ newsletter-draft-refresh.yml
 newsletter-state-reconcile.yml  # daily dedup-state reconcile; a missed day is reconciled by the next
 opening-digest.yml  # daily opening digest; opening-night-broadcast.yml (paged) carries the subscriber email
 opening-night-stage-alert.yml  # daily stage alert; opening-night-checklist.yml (paged, 3h) covers the window
-poll-loureviews.yml  # daily blog poll; a missed day is caught up by the next
 posthog-monday.yml  # weekly analytics snapshot; a stale week delays analytics only
-# WE aggregator auto-promotion backstop (task #1466): a stale run means at-worst
-# a slower discovery of new West End shows we don't have entries for yet — same
-# digest-only, self-healing shape as OB's regional promotion (which runs
-# unmonitored inside scrape-new-aggregators.yml), not user-facing staleness
-# worth paging on. Failures alert via notify-failure (warning severity).
-promote-we-aggregator.yml
-# Off-West End venue-page promotion (BRO-4204 S4-T12): the OWE sibling of the
-# entry above — a stale run means staged venue-page candidates wait a day
+# Off-West End venue-page promotion (BRO-4204 S4-T12): the OWE sibling of
+# promote-we-aggregator.yml (now in CRITICAL_CRONS, BRO-9508) — a stale run means staged venue-page candidates wait a day
 # longer to become rows, not user-facing staleness. Failures alert via
 # notify-failure (warning severity); the daily digest covers the rest.
 promote-owe-venue-candidates.yml
@@ -131,7 +123,6 @@ scoring-audit.yml  # monthly scoring audit; a stale month delays findings only
 scrape-alltime-grosses.yml  # monthly all-time grosses; weekly-grosses.yml (paged) carries the live numbers
 scrape-bww-reviews.yml  # weekly BWW scrape; opening-night pipeline covers new reviews
 scrape-dtli-show-score.yml  # weekly aggregator fetch; opening-night pipeline covers new reviews
-scrape-new-aggregators.yml  # daily aggregator scrape; opening-night pipeline covers new reviews
 scrape-nysr.yml  # weekly NYSR pull; a stale week delays NYSR texts only
 scrape-theatre-reviews.yml  # weekly West End aggregator; opening-night poller covers new reviews
 scrape-thestage-roundups.yml  # weekly West End roundups; opening-night poller covers new reviews
@@ -283,9 +274,6 @@ detect-star-band-regressions.yml
 automation-freeze.yml
 # BRO-4745: Codex card runner. Not user-facing; each run posts a summary on BRO-4745, failures reach the digest via notify-failure.
 codex-runner.yml
-# Daily historical review backfill (BRO-4146): low-stakes, re-sends the same
-# slice the next day if a run fails (cursor advances only once its gather run starts).
-historical-backfill.yml
 # BRO-4282: cron re-dispatch sweep. Event-driven (every main Test Suite run) with a
 # */30 backstop; failures reach the digest via notify-failure.
 cron-redispatch.yml
@@ -301,9 +289,6 @@ linear-unpark-drain.yml
 # BRO-5631: daily Dependabot PR -> Linear card filer; a missed run only delays one
 # card by a day (the next run files it), nothing user-facing; failures reach the digest.
 dependabot-auto-merge.yml
-# BRO-5679: daily Talkin Broadway index read; a missed run delays missing-review pickup by a day, nothing
-# user-facing. Failures go to the digest through notify-failure; the opening-night poller still runs.
-collect-talkinbroadway-index.yml
 # BRO-5769: weekly early/carried publish-date recheck; a missed week only leaves the early-date count (digest row from the daily audit) higher, nothing user-facing. Failures go through notify-failure.
 backfill-review-dates.yml
 # BRO-5794: weekly page-meta evidence sweep; a missed week only delays counting a few unfetchable reviews, nothing user-facing. Failures go through notify-failure.

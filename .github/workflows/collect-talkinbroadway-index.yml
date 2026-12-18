@@ -27,6 +27,14 @@ on:
         required: false
         type: string
         default: ''
+      redispatched:
+        # redispatch-after-hours: 26
+        # BRO-9507: GitHub dropped 5 of this daily schedule's 14 runs (2026-12-04..18), so cron-redispatch.yml
+        # starts it when no run is on record for 26h. A redispatched run behaves like the scheduled one.
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the scheduled run)'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: collect-talkinbroadway-index
@@ -55,7 +63,8 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: ${{ vars.TB_INDEX_COLLECTOR_DISABLED != 'true' }}
+    # TB_INDEX_COLLECTOR_DISABLED gates the work steps, not the job (BRO-8235): a run whose only job is
+    # skipped is not a success, so check-cron-health would call it stale and cron-redispatch would re-run it.
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -65,32 +74,38 @@ jobs:
           fetch-depth: 300
 
       - name: Checkout core data
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Checkout review-texts (private repo)
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         uses: ./.github/actions/checkout-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       # BRO-6648: ingest --land commits review-texts itself; land-ingested-reviews reverts held shows from this file
       - name: Opening-night lease sync (BRO-6648)
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         uses: ./.github/actions/opening-night-lease-sync
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }} # BRO-6672: lets a failed sync read LANE_ONLY_MARKETS
 
       - name: Setup Node.js
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         run: npm ci
 
       # ingest --land commits inside data/review-texts, which the checkout action leaves without an identity.
       - name: Configure git identity for review-texts
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         run: |
           git -C data/review-texts config user.name "github-actions[bot]"
           git -C data/review-texts config user.email "github-actions[bot]@users.noreply.github.com"
@@ -98,6 +113,7 @@ jobs:
       # The Browserbase session carries the browser; this job only needs the
       # playwright package to drive it over CDP, not a local Chromium.
       - name: Collect missing Talkin' Broadway reviews
+        if: vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         env:
           BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
           BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
@@ -119,14 +135,14 @@ jobs:
 
       # Safety net: ingest --land pushes each review itself; this catches anything it left.
       - name: Push review-texts to private repo
-        if: always() && inputs.dry_run != true
+        if: always() && inputs.dry_run != true && vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         uses: ./.github/actions/push-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'data: Update from collect-talkinbroadway-index'
 
       - name: Commit scraper-spend ledger
-        if: always()
+        if: always() && vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         continue-on-error: true
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:
