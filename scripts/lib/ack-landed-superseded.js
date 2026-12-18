@@ -9,13 +9,19 @@
 //   - the tip is ONE non-merge commit, not an ancestor of origin/main, with no
 //     patch twin on origin/main (those take the normal ack path);
 //   - the replay CONFLICTS on >=1 file (main rewrote what the tip changed);
-//   - every non-conflicting tip file already matches origin/main (the replay
-//     adds nothing there); a clean replay that would change main = unlanded;
+//   - nothing in the tip would still apply cleanly: every non-conflicting tip
+//     file already matches origin/main, and in each conflicting file resolving
+//     the conflicts in main's favour (merge-file --ours) yields main's file
+//     unchanged, so no clean hunk of the tip is missing from main;
+//   - no merge commit among the unlanded job commits (git cherry skips merges);
 //   - `sup` is an origin/main commit in tip^..origin/main touching a
 //     conflicting file.
 // Every git failure refuses (fail closed); nothing here swallows an error.
 
 const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 function computeSupersededEvidence(tipSha, supSha, opts = {}) {
   const cwd = opts.cwd || require('./repo-root').MAIN_REPO_ROOT;
@@ -55,19 +61,42 @@ function computeSupersededEvidence(tipSha, supSha, opts = {}) {
   const tipPatchId = patchId(tip);
   const files = run(['diff-tree', '-z', '--no-commit-id', '--name-only', '-r', '--root', tip]).out.split('\0').filter(Boolean);
   if (!files.length) return fail(`stranded tip ${tip.slice(0, 11)} changes no files`);
-  const mt = run(['merge-tree', '--write-tree', '--name-only', `--merge-base=${parents[0]}`, base, tip]);
+  if (run(['rev-list', '--merges', tip, '--not', base]).out) return fail(`the job branch has a merge commit not on ${base}; its own resolution edits cannot be proven present`);
+  const mt = run(['merge-tree', '--write-tree', '--name-only', '-z', `--merge-base=${parents[0]}`, base, tip]);
   if (mt.status !== 0 && mt.status !== 1) return fail(`git merge-tree failed (exit ${mt.status}): ${mt.err}`);
   if (mt.status === 0) {
     return fail(`replaying the tip onto ${base} merges cleanly: its change is either already present (content-landed — use the normal ack) or still missing (unlanded). Not superseded`);
   }
-  const lines = mt.out.split('\n');
-  const tree = lines[0].trim();
+  // -z output: <tree>\0<conflicted path>\0...\0\0<messages>. run() trims, which is safe: it only strips outer whitespace.
+  const parts = mt.out.split('\0');
+  const tree = parts[0];
   const conflicted = [];
-  for (let i = 1; i < lines.length && lines[i] !== ''; i++) conflicted.push(lines[i].trim());
+  for (let i = 1; i < parts.length && parts[i] !== ''; i++) conflicted.push(parts[i]);
   const conflictFiles = files.filter((f) => conflicted.includes(f));
   if (!conflictFiles.length) return fail('the replay conflicts only on files the tip did not change; cannot establish supersession');
   const blobAt = (rev, f) => { const r = run(['rev-parse', `${rev}:${f}`]); return r.status === 0 ? r.out : null; };
   const stillMissing = files.filter((f) => !conflictFiles.includes(f) && blobAt(tree, f) !== blobAt(base, f));
+  const hunkLeft = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ack-sup-'));
+  try {
+    const dump = (rev, f, name) => {
+      const r = spawnSync('git', ['cat-file', 'blob', `${rev}:${f}`], { cwd, maxBuffer: 64 * 1024 * 1024 });
+      const out = path.join(tmp, name);
+      fs.writeFileSync(out, r.status === 0 ? r.stdout : '');
+      return { out, exists: r.status === 0, buf: r.status === 0 ? r.stdout : Buffer.alloc(0) };
+    };
+    for (const f of conflictFiles) {
+      const b = dump(parents[0], f, 'base');
+      const m = dump(base, f, 'main');
+      const t = dump(tip, f, 'tip');
+      if (!t.exists) { hunkLeft.push(`${f} (the tip deletes it; that deletion never landed)`); continue; }
+      if (!m.exists) continue; // main deleted what the tip modified: superseded by the deletion
+      const mf = spawnSync('git', ['merge-file', '-p', '--ours', m.out, b.out, t.out], { cwd, maxBuffer: 64 * 1024 * 1024 });
+      if (mf.status === null || mf.status < 0 || mf.status > 127 || mf.error) return fail(`git merge-file failed for ${f}`);
+      if (!Buffer.from(mf.stdout).equals(m.buf)) hunkLeft.push(`${f} (a non-conflicting hunk of the tip is not on ${base})`);
+    }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  if (hunkLeft.length) return fail(`part of the tip is unlanded, not superseded: ${hunkLeft.join('; ')}`);
   if (stillMissing.length) return fail(`tip changes in ${stillMissing.join(', ')} would still apply cleanly to ${base} — that part is unlanded, not superseded`);
   if (run(['merge-base', '--is-ancestor', sup, base]).status !== 0) return fail(`--superseded-by ${sup.slice(0, 11)} is not an ancestor of ${base}`);
   const touching = run(['rev-list', `${parents[0]}..${base}`, '--', ...conflictFiles]);

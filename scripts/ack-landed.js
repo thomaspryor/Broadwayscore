@@ -642,6 +642,11 @@ function main() {
   // 5. Write the row. appendEntry self-stamps ts (never backdated).
   // The verify run can take minutes; a relaunch or another ack landing in that
   // window would make this row certify a stale picture (Codex ship-check P1).
+  if (supersededBy) {
+    // The verify run can take minutes; origin/main may have moved under the evidence.
+    const again = computeSupersededEvidence(pre.stranded && pre.stranded.sha, sha, { cwd: REPO });
+    if (!again.ok) refuse(ref, [`supersession no longer holds after the verify run: ${again.error}`]);
+  }
   const raced = core.ledgerChangedSince(rows, core.rowsForRef(ledger.readEntries(), ref));
   if (raced) refuse(ref, [raced]);
   const written = ledger.appendEntry(decision.row);

@@ -148,6 +148,86 @@ test('refuse: superseding sha does not touch a conflicting file / not on main / 
   } finally { r.cleanup(); }
 });
 
+test('refuse: same file, one hunk conflicts and a second hunk would still apply cleanly (both reviewers\' P1)', () => {
+  const r = makeRepo();
+  try {
+    r.git('checkout', '-q', '-b', 'job');
+    r.write('f.txt', lines(30, { 1: 'JOB marker', 25: 'JOB far change' }));
+    r.tip = r.commit('BRO-9533: two hunks', '2026-12-17T12:10:00Z');
+    r.git('checkout', '-q', 'main');
+    r.write('f.txt', lines(30, { 1: 'MAIN marker' }));
+    r.sup = r.commit('BRO-9534: own', '2026-12-17T13:00:00Z');
+    r.publish();
+    const ev = computeSupersededEvidence(r.tip, r.sup, { cwd: r.dir });
+    assert.equal(ev.ok, false);
+    assert.match(ev.error, /non-conflicting hunk/);
+  } finally { r.cleanup(); }
+});
+
+test('accept: two hunks where main already has the second one verbatim and rewrote the first', () => {
+  const r = makeRepo();
+  try {
+    r.git('checkout', '-q', '-b', 'job');
+    r.write('f.txt', lines(30, { 1: 'JOB marker', 25: 'same far change' }));
+    r.tip = r.commit('BRO-9533: two hunks', '2026-12-17T12:10:00Z');
+    r.git('checkout', '-q', 'main');
+    r.write('f.txt', lines(30, { 1: 'MAIN marker', 25: 'same far change' }));
+    r.sup = r.commit('BRO-9534: own', '2026-12-17T13:00:00Z');
+    r.publish();
+    const ev = computeSupersededEvidence(r.tip, r.sup, { cwd: r.dir });
+    assert.equal(ev.ok, true, ev.error);
+  } finally { r.cleanup(); }
+});
+
+test('refuse: tip deletes a file main modified (deletion never landed); non-ASCII/space paths work', () => {
+  const r = makeRepo();
+  try {
+    r.write('héllo wörld.txt', lines(10));
+    r.commit('add odd name');
+    r.git('checkout', '-q', '-b', 'job');
+    fs.rmSync(path.join(r.dir, 'héllo wörld.txt'));
+    r.tip = r.commit('BRO-9533: delete', '2026-12-17T12:10:00Z');
+    r.git('checkout', '-q', 'main');
+    r.write('héllo wörld.txt', lines(10, { 1: 'MAIN edit' }));
+    r.sup = r.commit('BRO-9534: edit', '2026-12-17T13:00:00Z');
+    r.publish();
+    const ev = computeSupersededEvidence(r.tip, r.sup, { cwd: r.dir });
+    assert.equal(ev.ok, false);
+    assert.match(ev.error, /deletes it/);
+  } finally { r.cleanup(); }
+});
+
+test('refuse: an unlanded merge commit on the job branch', () => {
+  const r = makeRepo();
+  try {
+    r.git('checkout', '-q', '-b', 'job');
+    r.git('checkout', '-q', '-b', 'side');
+    r.write('g.txt', lines(30, { 3: 'side' }));
+    r.commit('side', '2026-12-17T12:01:00Z');
+    r.git('checkout', '-q', 'job');
+    r.write('g.txt', lines(30, { 20: 'jobside' }));
+    r.commit('job g', '2026-12-17T12:02:00Z');
+    r.git('merge', '-q', '--no-ff', '-m', 'merge side', 'side');
+    r.write('f.txt', lines(30, { 1: 'JOB marker' }));
+    r.tip = r.commit('BRO-9533: marker', '2026-12-17T12:10:00Z');
+    r.git('checkout', '-q', 'main');
+    r.write('f.txt', lines(30, { 1: 'MAIN marker' }));
+    r.sup = r.commit('BRO-9534: own', '2026-12-17T13:00:00Z');
+    r.publish();
+    const ev = computeSupersededEvidence(r.tip, r.sup, { cwd: r.dir });
+    assert.equal(ev.ok, false);
+  } finally { r.cleanup(); }
+});
+
+test('the superseded row is accepted by fanout-verified landingState (the BRO-9537 acceptance path)', () => {
+  const { landingState } = require('./fanout-verified-core.js');
+  const d = core.decideSuperseded(happy());
+  const stranded = rows[2];
+  const st = landingState([...rows.slice(0, 3), { ...d.row, ts: '2026-12-18T00:00:00.000Z' }]);
+  assert.equal(st.landed, true);
+  assert.equal(landingState([stranded]).landed, false);
+});
+
 // ── decideSuperseded (pure) ────────────────────────────────────────────────
 const REF = 'BRO-9533';
 const TASK = `linear:${REF}`;
