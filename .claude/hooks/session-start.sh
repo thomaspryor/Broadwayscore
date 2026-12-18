@@ -425,6 +425,13 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ "$SESSION_EVENT" = "startup" ] 
   perl -e 'alarm shift; exec @ARGV' 15 node "$CLAUDE_PROJECT_DIR/scripts/lib/restore-prebuild-residue.js" "$CLAUDE_PROJECT_DIR" 2>/dev/null || true
 fi
 
+# BRO-9486: a cloud container with a partial node_modules (next, cheerio or a tsx chunk missing) made the land
+# preflight die on MODULE_NOT_FOUND and get bypassed (BRO-9485). Cloud only: repair it with npm ci. Fail-open.
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } \
+   && [ -n "${REPO_ROOT:-}" ] && [ -f "$REPO_ROOT/scripts/check-node-modules-completeness.js" ] && [ -d "$REPO_ROOT/node_modules" ]; then
+  perl -e 'alarm shift; exec @ARGV' 240 node "$REPO_ROOT/scripts/check-node-modules-completeness.js" --fix >/dev/null 2>&1 || true
+fi
+
 # BRO-7492: node_modules vs package-lock drift warning (main checkout only; logic in the lib, fail-open).
 { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/installed-deps-drift.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/installed-deps-drift.js" --session-start "$REPO_ROOT" 2>/dev/null
 
