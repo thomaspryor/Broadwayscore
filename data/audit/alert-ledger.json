@@ -62014,7 +62014,7 @@
       "silentRefires": 5
     },
     "dependency-audit:GHSA-p4f5-76q4-ffq7": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Security issue in vite — needs a decision (GHSA-p4f5-76q4-ffq7)",
       "firstSeen": "2026-12-17T13:43:34.124Z",
@@ -62030,7 +62030,9 @@
         "mode": "dispatch-at-filing",
         "runId": "50066504278",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50066504278"
-      }
+      },
+      "resolvedAt": "2026-12-18T13:17:34.955Z",
+      "resolveReason": "audit-dependencies: no longer reported"
     },
     "land:land/job/linear-BRO-9512-mxrm1pyf": {
       "status": "resolved",
