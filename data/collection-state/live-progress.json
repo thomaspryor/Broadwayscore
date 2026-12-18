@@ -1,26 +1,59 @@
 {
-  "updatedAt": "2026-12-18T10:43:37.139Z",
-  "processed": 12,
-  "failed": 1,
-  "successRate": "92.3%",
+  "updatedAt": "2026-12-18T10:54:23.703Z",
+  "processed": 81,
+  "failed": 39,
+  "successRate": "67.5%",
   "tierBreakdown": {
-    "playwright": 4,
+    "playwright": 66,
     "amp": 0,
     "browserbase": 2,
-    "directCookies": 0,
-    "scrapingdog": 3,
+    "directCookies": 2,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 4
+    "brightdata": 1,
+    "archiveToday": 3,
+    "archive": 7
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
-      "t": "2026-12-18T10:37:29.947Z",
+      "t": "2026-12-18T10:32:08.356Z",
       "event": "bb-session",
-      "session": "b1469db2",
+      "session": "e42ea24a",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-18T10:37:41.126Z",
+      "event": "bb-session",
+      "session": "57a524ef",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-18T10:37:41.253Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T10:39:38.044Z",
+      "event": "bb-session",
+      "session": "5ce98cef",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-18T10:39:38.166Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T10:47:33.151Z",
+      "event": "bb-session",
+      "session": "598b87ed",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/481191/theatre"
+    },
+    {
+      "t": "2026-12-18T10:47:33.257Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
     }
   ]
 }
