@@ -2,15 +2,15 @@
 
 /** Validate options before any work or external calls. */
 function parseArgs(argv) {
-  const result = { brief: null, cwd: process.cwd(), minutes: 30, card: null, effort: 'high', allowDirty: false, dryRun: false };
+  const result = { brief: null, cwd: process.cwd(), minutes: 30, card: null, effort: 'high', dryRun: false };
   const values = new Set(['brief', 'cwd', 'minutes', 'card', 'effort']);
   for (let i = 0; i < argv.length; i++) {
     const match = /^--([^=]+)(?:=(.*))?$/.exec(argv[i]);
     if (!match) throw new Error(`Unknown flag: ${argv[i]}`);
     const [, flag, inline] = match;
-    if (flag === 'allow-dirty' || flag === 'dry-run') {
+    if (flag === 'dry-run') {
       if (inline !== undefined) throw new Error(`Bad value for --${flag}`);
-      result[flag === 'allow-dirty' ? 'allowDirty' : 'dryRun'] = true;
+      result.dryRun = true;
       continue;
     }
     if (!values.has(flag)) throw new Error(`Unknown flag: --${flag}`);
@@ -19,7 +19,7 @@ function parseArgs(argv) {
     if (flag === 'minutes') {
       const n = Number(value);
       if (!Number.isFinite(n) || !/^\d+(?:\.\d+)?$/.test(value)) throw new Error('Bad value for --minutes');
-      result.minutes = Math.min(90, Math.max(5, n));
+      result.minutes = Math.min(60, Math.max(5, n));
     } else if (flag === 'card') {
       if (!/^BRO-\d+$/.test(value)) throw new Error('Bad value for --card');
       result.card = value;
@@ -38,13 +38,45 @@ function delegatePrompt(briefText) {
 }
 
 /** Refuse early so the caller can safely retry after fixing the cause. */
-function refusal({ disabled, weeklyPct, maxWeeklyPct, dirty, allowDirty, briefText }) {
+function refusal({ disabled, weeklyPct, maxWeeklyPct, dirty, briefText }) {
   if (disabled) return 'turned off by CODEX_DELEGATE_DISABLED';
   if (!briefText || !briefText.trim()) return 'brief is empty';
-  if (briefText.length > 60_000) return 'brief is over 60,000 characters; shorten it or split the task';
+  if (Buffer.byteLength(delegatePrompt(briefText), 'utf8') > 100_000) return 'brief is too long (over 100,000 bytes with the rules); shorten it or split the task';
   if (weeklyPct != null && weeklyPct >= maxWeeklyPct) return `weekly allowance ${weeklyPct}% is at or over the ${maxWeeklyPct}% cap`;
-  if (dirty && !allowDirty) return "commit or stash first so the diff afterwards is only Codex's";
+  if (dirty) return "commit or stash first so the diff afterwards is only Codex's";
   return null;
+}
+
+/** Parse Git's NUL-delimited porcelain records, including rename source entries. */
+function untrackedPaths(porcelainZ) {
+  const entries = porcelainZ.split('\0');
+  const paths = [];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (entry.startsWith('?? ')) paths.push(entry.slice(3));
+    else if (/[RC]/.test(entry.slice(0, 2))) i++;
+  }
+  return paths;
+}
+
+function capNotice({ weeklyPct, maxWeeklyPct }) {
+  return weeklyPct != null && weeklyPct >= maxWeeklyPct
+    ? `CODEX-DELEGATE: weekly allowance is now ${weeklyPct}%, at or over the ${maxWeeklyPct}% cap: do not delegate again until it resets`
+    : null;
+}
+
+function execCommand({ hasTimeout, minutes, codexArgs }) {
+  return hasTimeout
+    ? { cmd: 'timeout', args: ['--kill-after=30', `${minutes * 60}s`, 'codex', ...codexArgs], spawnTimeoutMs: minutes * 60_000 + 90_000 }
+    : { cmd: 'codex', args: codexArgs, spawnTimeoutMs: minutes * 60_000 };
+}
+
+function timedOutFrom({ hasTimeout, status, errorCode }) {
+  return errorCode === 'ETIMEDOUT' || (hasTimeout && (status === 124 || status === 137));
+}
+
+function exitCodeFor(outcome) {
+  return outcome === 'changed' ? 0 : outcome === 'no-change' ? 2 : 4;
 }
 
 /** Lines in a new file's text, the way git counts them: a last line without a newline still counts. */
@@ -74,4 +106,4 @@ function noteLine(summary) {
   return `Codex delegate: ${summary.outcome}, ${summary.files} files (+${summary.added}/-${summary.removed}) in ${summary.minutes} min; ${allowance}.`;
 }
 
-module.exports = { parseArgs, delegatePrompt, refusal, countLines, summarize, noteLine };
+module.exports = { parseArgs, delegatePrompt, refusal, countLines, summarize, noteLine, untrackedPaths, capNotice, execCommand, timedOutFrom, exitCodeFor };

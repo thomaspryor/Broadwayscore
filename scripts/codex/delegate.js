@@ -21,7 +21,7 @@ const PF = require('../lib/codex-sandbox-preflight.js');
 const D = require('../lib/codex-delegate.js');
 
 const ROOT = path.resolve(__dirname, '../..');
-const USAGE = 'Usage: node scripts/codex/delegate.js --brief <file> [--cwd <dir>] [--minutes <n>] [--card BRO-<n>] [--effort low|medium|high] [--allow-dirty] [--dry-run]';
+const USAGE = 'Usage: node scripts/codex/delegate.js --brief <file> [--cwd <dir>] [--minutes <n> (5..60)] [--card BRO-<n>] [--effort low|medium|high] [--dry-run]';
 const run = (cmd, args, options = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options });
 const output = (r) => `${r.stdout || ''}${r.stderr || ''}`;
 
@@ -40,12 +40,12 @@ function main() {
   const weeklyPct = weeklyPctFromSessions(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
   const cap = process.env.CODEX_DELEGATE_MAX_WEEKLY_PCT === undefined ? 60 : Number(process.env.CODEX_DELEGATE_MAX_WEEKLY_PCT);
   if (!Number.isFinite(cap) || cap < 0 || cap > 100) { console.error('CODEX-DELEGATE: invalid CODEX_DELEGATE_MAX_WEEKLY_PCT'); return 3; }
-  const reason = D.refusal({ disabled: process.env.CODEX_DELEGATE_DISABLED === '1', weeklyPct, maxWeeklyPct: cap, dirty: !!status.stdout, allowDirty: args.allowDirty, briefText });
+  const reason = D.refusal({ disabled: process.env.CODEX_DELEGATE_DISABLED === '1', weeklyPct, maxWeeklyPct: cap, dirty: !!status.stdout, briefText });
   if (reason) { console.error(`CODEX-DELEGATE: refused: ${reason}`); return 3; }
   const prompt = D.delegatePrompt(briefText);
   if (args.dryRun) { console.log(prompt); return 0; }
   const ensure = path.join(ROOT, 'scripts/codex/ensure-cli.sh');
-  const ready = run('bash', [ensure], { cwd: ROOT });
+  const ready = run('bash', [ensure], { cwd: ROOT, env: { ...process.env, CODEX_REVIEW_MS: String(args.minutes * 60_000) } });
   if (ready.status !== 0 || (ready.stdout || '').trimEnd().split(/\r?\n/).pop() !== 'READY') {
     console.error(`CODEX-DELEGATE: CLI unavailable: ${output(ready).trim()}`); return 3;
   }
@@ -58,13 +58,16 @@ function main() {
   const last = path.join(dir, 'last-message.txt');
   const log = path.join(dir, 'codex.log');
   const startedMs = Date.now();
+  const hasTimeout = run('bash', ['-lc', 'command -v timeout']).status === 0;
+  const command = D.execCommand({ hasTimeout, minutes: args.minutes, codexArgs: ['exec', '--dangerously-bypass-hook-trust', '--sandbox', choice.mode, '--color', 'never', '-c', `model_reasoning_effort=${args.effort}`, '-o', last, '-C', args.cwd, prompt] });
   let result;
   try {
-    result = run('codex', ['exec', '--dangerously-bypass-hook-trust', '--sandbox', choice.mode, '--color', 'never', '-c', `model_reasoning_effort=${args.effort}`, '-o', last, '-C', args.cwd, prompt], {
-      input: '', env: scrubEnv(process.env), timeout: args.minutes * 60_000,
+    result = run(command.cmd, command.args, {
+      input: '', env: scrubEnv(process.env), timeout: command.spawnTimeoutMs,
     });
   } finally {
-    run('bash', [ensure, '--save'], { cwd: ROOT });
+    const saved = run('bash', [ensure, '--save'], { cwd: ROOT });
+    if (saved.status !== 0) console.error(`CODEX-DELEGATE: WARNING: saving the Codex login failed: ${output(saved).trim()}`);
   }
   const endedMs = Date.now();
   fs.writeFileSync(log, output(result) + (result.error ? `\n${result.error.message}\n` : ''));
@@ -72,35 +75,36 @@ function main() {
   if (fs.existsSync(last)) console.log(fs.readFileSync(last, 'utf8'));
   const after = git('status', '--porcelain', '--untracked-files=all');
   const afterPaths = git('status', '--porcelain', '-z', '--untracked-files=all');
-  const stat = git('diff', '--stat');
-  const numstat = git('diff', '--numstat');
+  const stat = git('diff', 'HEAD', '--stat');
+  const numstat = git('diff', 'HEAD', '--numstat');
+  const top = git('rev-parse', '--show-toplevel');
   let untrackedAdded = 0;
-  const entries = (afterPaths.stdout || '').split('\0');
-  for (let i = 0; i < entries.length; i++) {
-    const entry = entries[i];
-    if (entry.startsWith('?? ')) {
-      try {
-        const file = path.resolve(args.cwd, entry.slice(3));
-        const info = fs.statSync(file);
-        if (!info.isFile() || info.size > 1_000_000) continue;
-        const contents = fs.readFileSync(file);
-        if (contents.length <= 1_000_000 && !contents.includes(0)) untrackedAdded += D.countLines(contents.toString('utf8'));
-      } catch (err) {
-        console.error(`CODEX-DELEGATE: warning: cannot count untracked file: ${err.message}`);
-      }
-    } else if (/[RC]/.test(entry.slice(0, 2))) i++;
+  for (const untracked of D.untrackedPaths(afterPaths.stdout || '')) {
+    try {
+      const file = path.resolve(top.stdout.trim(), untracked);
+      const info = fs.statSync(file);
+      if (!info.isFile() || info.size > 1_000_000) continue;
+      const contents = fs.readFileSync(file);
+      if (contents.length <= 1_000_000 && !contents.includes(0)) untrackedAdded += D.countLines(contents.toString('utf8'));
+    } catch (err) {
+      console.error(`CODEX-DELEGATE: warning: cannot count untracked file: ${err.message}`);
+    }
   }
   process.stdout.write(after.stdout || '');
   process.stdout.write(stat.stdout || '');
-  const exitCode = result.status == null || after.status !== 0 || afterPaths.status !== 0 || stat.status !== 0 || numstat.status !== 0 ? 1 : result.status;
+  const exitCode = result.status == null || after.status !== 0 || afterPaths.status !== 0 || stat.status !== 0 || numstat.status !== 0 || top.status !== 0 ? 1 : result.status;
   const afterWeeklyPct = weeklyPctFromSessions(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
-  const summary = D.summarize({ porcelain: after.stdout || '', numstat: numstat.stdout || '', untrackedAdded, startedMs, endedMs, weeklyPct: afterWeeklyPct ?? weeklyPct, exitCode, timedOut: result.error && result.error.code === 'ETIMEDOUT' });
+  if (weeklyPct == null) {
+    const notice = D.capNotice({ weeklyPct: afterWeeklyPct, maxWeeklyPct: cap });
+    if (notice) console.error(notice);
+  }
+  const summary = D.summarize({ porcelain: after.stdout || '', numstat: numstat.stdout || '', untrackedAdded, startedMs, endedMs, weeklyPct: afterWeeklyPct ?? weeklyPct, exitCode, timedOut: D.timedOutFrom({ hasTimeout, status: result.status, errorCode: result.error && result.error.code }) });
   console.log(`CODEX-DELEGATE: ${JSON.stringify(summary)}`);
   if (args.card && process.env.LINEAR_API_KEY) {
     const posted = run(process.execPath, [path.join(ROOT, 'scripts/linear-brain.js'), 'update', args.card, '--comment', D.noteLine(summary)], { cwd: ROOT, timeout: 300_000 });
     if (posted.status !== 0 && posted.status !== 5) console.error(`CODEX-DELEGATE: warning: comment failed: ${output(posted).trim() || (posted.error && posted.error.message) || 'unknown error'}`);
   }
-  return summary.outcome === 'changed' ? 0 : summary.outcome === 'no-change' ? 2 : 4;
+  return D.exitCodeFor(summary.outcome);
 }
 
 if (require.main === module) {
