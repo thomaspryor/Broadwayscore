@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T07:10:15.638Z",
+  "generatedAt": "2026-12-18T09:51:50.065Z",
   "ttlDays": 90,
   "rejected": {
     "02188d27077a7d20": {
@@ -254,6 +254,17 @@
       "reason": "articlePublishedAt is 3354d stale relative to discoveredAt — refusing to auto-promote as currently open",
       "firstSeen": "2026-10-10T18:50:53.312Z",
       "lastSeen": "2026-10-10T18:50:53.312Z",
+      "count": 1
+    },
+    "a0a826ab7e4a03a5": {
+      "title": "Cirque Alice",
+      "venue": "Royal Festival Hall",
+      "source": "wet-listing",
+      "sourceUrl": "https://www.westendtheatre.com/382553/news/cirque-alice-reviews/",
+      "kind": "skip-unconfirmed",
+      "reason": "venue \"Royal Festival Hall\" is not a canonical West End venue — refusing to auto-promote (no curated Off-West-End directory exists to fall back on)",
+      "firstSeen": "2026-12-18T09:51:50.056Z",
+      "lastSeen": "2026-12-18T09:51:50.056Z",
       "count": 1
     },
     "ab53e3c3a5e3fcad": {
