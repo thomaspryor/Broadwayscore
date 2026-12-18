@@ -28,6 +28,8 @@ const { mergeCorrectionSubmissions } = require('./lib/feedback-digest-correction
 const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
 const { maskEmail, redactEmails } = require('./lib/pii-scan.js');
 const submitterStore = require('./lib/feedback-submitter-store.js');
+const { settleSpamFlagged } = require('./lib/feedback-spam-rescue.js');
+const { settleAmbiguousRequest } = require('./lib/feedback-ambiguity-pick.js');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -142,7 +144,7 @@ async function fetchFormspreeSubmissions() {
 
   const [inbox, spam] = await Promise.all([fetchBucket(false), fetchBucket(true)]);
   if (spam.length > 0) {
-    console.log(`Pulled ${spam.length} spam-flagged submission(s) from Formshield — will surface for manual review.`);
+    console.log(`Pulled ${spam.length} spam-flagged submission(s) from Formshield; a model decides which are real (BRO-9550).`);
   }
   return [...inbox, ...spam];
 }
@@ -240,8 +242,9 @@ async function sendThankYouEmail(email, name, category, showName, { kind, messag
 /**
  * Generate markdown summary
  */
-function generateSummary(submissions, categorized, bugDiagnoses = [], spamFlagged = []) {
-  if (submissions.length === 0 && spamFlagged.length === 0) return '';
+function generateSummary(submissions, categorized, bugDiagnoses = []) {
+  // BRO-9550: spam-flagged items are settled by a model before this, never listed for a person.
+  if (submissions.length === 0) return '';
 
   const summary = [];
 
@@ -249,35 +252,9 @@ function generateSummary(submissions, categorized, bugDiagnoses = [], spamFlagge
   summary.push('');
   summary.push(`**Period**: ${new Date().toLocaleDateString()}`);
   summary.push(`**Inbox Submissions**: ${submissions.length}`);
-  if (spamFlagged.length > 0) {
-    summary.push(`**Spam-Flagged (needs human review)**: ${spamFlagged.length}`);
-  }
   summary.push('');
   summary.push('---');
   summary.push('');
-
-  // Spam-flagged submissions — rendered verbatim at the top so Tom can
-  // decide whether to rescue + "Not Spam" them in Formspree, or ignore.
-  // These bypass AI categorization/emails/diagnosis intentionally.
-  if (spamFlagged.length > 0) {
-    summary.push('## ⚠️ Needs Review — Spam-Flagged by Formshield');
-    summary.push('');
-    summary.push('_Formshield flagged these as spam. Real partnership pitches, follow-ups, and messages containing URLs or phone numbers are routinely false-flagged. Open each in the Formspree **Spam** tab and click "Not Spam" to rescue + train the filter._');
-    summary.push('');
-    spamFlagged.forEach((sub) => {
-      // No name, email or message: this digest becomes a PUBLIC issue and is
-      // printed to the public Actions log (BRO-4453). The submitted time is
-      // enough to find it in the Formspree Spam tab.
-      summary.push(`### Submitted ${sub._date || sub.createdAt || 'unknown'}`);
-      summary.push('');
-      summary.push(`- **Category**: ${sub.category || 'n/a'}`);
-      if (sub.show) summary.push(`- **Show**: ${sub.show}`);
-      summary.push(`- **Message length**: ${(sub.message || '').length} characters`);
-      summary.push('');
-    });
-    summary.push('---');
-    summary.push('');
-  }
 
   if (submissions.length === 0) {
     summary.push('*No new inbox submissions this period.*');
@@ -368,10 +345,15 @@ async function main() {
     // Filter out already-processed and spam
     const newFiltered = filterSubmissions(allSubmissions, tracking);
 
-    // Split spam-flagged from the main pipeline. Spam-flagged items bypass
-    // AI categorization, thank-you emails, and auto-diagnosis — they land
-    // in a dedicated "Needs Review" section in the digest for human triage.
-    const spamFlagged = newFiltered.filter(s => s._isSpam);
+    // Spam-flagged items (Formshield) are settled by a model (BRO-9550): a confident "real" joins the
+    // normal pipeline below, the rest are spam and marked processed, and an unanswered one waits for the
+    // next run. None goes to a person (they used to fill a digest issue asking for a hand rescue).
+    const spamSettled = await settleSpamFlagged(newFiltered.filter(s => s._isSpam), async (prompt) => {
+      const reply = await anthropic.messages.create({ model: CLAUDE_SONNET, max_tokens: 200, messages: [{ role: 'user', content: prompt }] });
+      return reply.content && reply.content[0] ? reply.content[0].text : '';
+    });
+    for (const line of spamSettled.log) console.log(`  spam-flagged ${line}`);
+    const spamFlagged = spamSettled.spam;
     // Same-run corrections/follow-ups (same submitter, same show, within
     // 5 min of each other) are merged into one submission BEFORE
     // categorization — every downstream issue body embeds exactly one
@@ -380,8 +362,8 @@ async function main() {
     // original never reached any issue). The same-submitter requirement
     // keeps two DIFFERENT users' reports about a popular show from being
     // wrongly collapsed. See scripts/lib/feedback-digest-correction-merge.js.
-    const newSubmissions = mergeCorrectionSubmissions(newFiltered.filter(s => !s._isSpam));
-    console.log(`${newSubmissions.length} new inbox submission(s), ${spamFlagged.length} spam-flagged\n`);
+    const newSubmissions = mergeCorrectionSubmissions([...newFiltered.filter(s => !s._isSpam), ...spamSettled.rescued]);
+    console.log(`${newSubmissions.length} new inbox submission(s) (${spamSettled.rescued.length} rescued from the spam filter), ${spamFlagged.length} spam, ${spamSettled.unsettled.length} spam-flagged left for the next run\n`);
 
     // Output for workflow to know if there are submissions (either kind)
     if (process.env.GITHUB_OUTPUT) {
@@ -392,7 +374,8 @@ async function main() {
       // get submitter thank-yous). The ONLY genuinely owner-actionable digest
       // case is a Formshield spam-flagged item needing a manual "Not Spam"
       // rescue — so the workflow gates the digest issue on this.
-      fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_spam_flagged=${spamFlagged.length > 0}\n`);
+      // BRO-9550: spam-flagged items are settled above, so nothing is left for the digest issue.
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_spam_flagged=false\n`);
     }
 
     // Leftover diagnoses from a cancelled run still need their issues created —
@@ -418,7 +401,7 @@ async function main() {
       console.log(`WARNING: ${newSubmissions.length} submissions exceed cap of ${MAX_SUBMISSIONS_PER_RUN}. Processing first ${MAX_SUBMISSIONS_PER_RUN} only.`);
     }
 
-    // Categorize (inbox only — spam-flagged go straight to digest for manual review)
+    // Categorize (inbox plus any spam-flagged items the model rescued above)
     const categorized = submissions.length > 0 ? await categorizeFeedback(submissions) : [];
     if (submissions.length > 0) console.log('Categorization complete\n');
 
@@ -542,13 +525,25 @@ async function main() {
         // plan always returns at least one action, so nothing goes silent.
         let contentActions = [];
         try {
-          contentActions = planContentRequestActions({
+          const plan = (catalog) => planContentRequestActions({
             message: sub.message,
             show: sub.show,
-            shows,
+            shows: catalog,
             showIdsMissingImages,
             reviewCountsByShowId,
           });
+          contentActions = plan(shows);
+          // BRO-9550: a title that matches several productions is settled by a model pick, not parked
+          // for a person; a pick it cannot make confidently leaves the router's result as it was.
+          const picked = await settleAmbiguousRequest({
+            actions: contentActions, message: sub.message, show: sub.show, shows, replan: plan,
+            ask: async (prompt) => {
+              const reply = await anthropic.messages.create({ model: CLAUDE_SONNET, max_tokens: 200, messages: [{ role: 'user', content: prompt }] });
+              return reply.content && reply.content[0] ? reply.content[0].text : '';
+            },
+          });
+          if (picked.outcome !== 'none') console.log(`  ambiguous title: ${picked.outcome} (${picked.note})`);
+          contentActions = picked.actions;
         } catch (err) {
           // A planner crash must never eat the user's report.
           console.error(`  Routing failed, parking instead: ${err.message}`);
@@ -699,7 +694,7 @@ async function main() {
       fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_run_report=true\n`);
     }
 
-    const summary = generateSummary(submissions, categorized, bugDiagnoses, spamFlagged);
+    const summary = generateSummary(submissions, categorized, bugDiagnoses);
 
     if (summary) {
       console.log('=== SUMMARY ===');

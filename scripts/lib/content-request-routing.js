@@ -99,7 +99,8 @@ function describeDispatchesPlainly(dispatches) {
 
 /**
  * Above this review count, "you're missing reviews for X" is not taken at face
- * value: the ask parks for a human instead of auto-dispatching a scrape.
+ * value: no scrape is dispatched; the hourly aggregator gap audit (audit-aggregator-gap.yml)
+ * ingests reviews that aggregators list and we lack (BRO-9550).
  * gather-reviews spends Bright Data / ScrapingBee credits, so the one thing
  * this route must not become is a free "burn credits" button for anyone with
  * the feedback form open. A show already carrying this many reviews is far
@@ -617,8 +618,8 @@ function planContentRequestActions({
         kind: 'unroutable',
         reason:
           `show "${resolved.title}" already has ${count} review(s) ` +
-          `(>= ${REVIEW_COUNT_AUTOGATHER_CEILING}); not auto-gathering — needs a human to judge ` +
-          `whether a specific outlet is genuinely missing`,
+          `(>= ${REVIEW_COUNT_AUTOGATHER_CEILING}); not auto-gathering: the hourly aggregator gap audit ` +
+          `(audit-aggregator-gap.yml) ingests reviews that aggregators list and we lack`,
         showId: resolved.id,
       };
     }
@@ -671,7 +672,7 @@ function planContentRequestActions({
           kind: 'unroutable',
           reason:
             `title "${title}" matched ${candidateIds.length} shows (${candidateTitles.join(', ')}); ` +
-            `ambiguous — needs manual review before dispatching a missing-image fetch`,
+            `ambiguous, so no missing-image fetch is dispatched (process-feedback asks a model to pick one first)`,
           candidateIds,
         });
         continue;
@@ -713,7 +714,7 @@ function planContentRequestActions({
           kind: 'unroutable',
           reason:
             `title "${title}" matched ${candidateIds.length} shows (${candidateTitles.join(', ')}); ` +
-            `ambiguous — needs manual review before dispatching a review gather`,
+            `ambiguous, so no review gather is dispatched (process-feedback asks a model to pick one first)`,
           candidateIds,
         });
         continue;
@@ -751,8 +752,8 @@ function planContentRequestActions({
         kind: 'unroutable',
         reason:
           `title "${requestedTitle}"${market ? ` (${market})` : ''} matched ${candidateIds.length} shows ` +
-          `(${candidateTitles.join(', ')}); ambiguous — needs manual review to tell whether this title is ` +
-          `already in the catalog`,
+          `(${candidateTitles.join(', ')}); ambiguous, so it is not treated as a missing show ` +
+          `(process-feedback asks a model to pick one first)`,
         candidateIds,
       });
       continue;
