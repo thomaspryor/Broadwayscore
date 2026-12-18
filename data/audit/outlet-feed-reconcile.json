@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T12:58:15.510Z",
+  "generatedAt": "2026-12-18T14:23:13.333Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -92,6 +92,10 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -112,10 +116,19 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1407,
-  "matchedGaps": 4,
-  "possibleGaps": 2,
+  "itemsScanned": 1388,
+  "matchedGaps": 7,
+  "possibleGaps": 3,
   "gaps": [
+    {
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "level": "matched",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/17/a-view-from-the-bridge-la-mama-review/",
+      "headline": "Off-Broadway Review: A VIEW FROM THE BRIDGE (La MaMa / New York)",
+      "publishDate": "2026-12-17"
+    },
     {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
@@ -144,6 +157,24 @@
       "publishDate": "2026-12-10"
     },
     {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "level": "matched",
+      "outletId": "all-that-dazzles-uk",
+      "url": "https://www.allthatdazzles.co.uk/post/review-the-king-s-ransom-donmar-warehouse",
+      "headline": "Review: The King’s Ransom (Donmar Warehouse)",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "level": "matched",
+      "outletId": "west-end-best-friend",
+      "url": "https://www.westendbestfriend.co.uk/news/review-the-kings-ransom-donmar-warehouse",
+      "headline": "Review: THE KING’S RANSOM, Donmar Warehouse",
+      "publishDate": "2026-12-18"
+    },
+    {
       "showId": "tituba-regional-2026",
       "title": "Tituba",
       "level": "matched",
@@ -169,6 +200,15 @@
       "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
       "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
       "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "level": "possible",
+      "outletId": "timeout-london",
+      "url": "https://timeout.com/london/theatre/the-kings-ransom-review",
+      "headline": "The King’s Ransom",
+      "publishDate": null
     }
   ]
 }
