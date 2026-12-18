@@ -88,7 +88,16 @@
     "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
     "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
     "the-moth-off-west-end-2026/creative-reviews-uk--creative-reviews-uk.json",
-    "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json"
+    "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+    "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json",
+    "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+    "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
+    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+    "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
+    "ilford-boy-off-west-end-2026/gay-times--chris-selman.json",
+    "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "martin-guerre-west-end-2026/broadway-baby--unknown.json"
   ],
   "failed": [
     "back-to-the-future-west-end-2021/timeout--adam-feldman.json",
@@ -141,9 +150,9 @@
     "the-phantom-of-the-opera-west-end-1986/whatsonstage--sarah-crompton.json",
     "billy-elliot-the-musical-west-end-2027/telegraph--holly-williams.json",
     "the-seagull-globe-off-west-end-2026/thestage--sam-marlowe.json",
-    "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json"
+    "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
+    "the-pianist-off-west-end-2026/soundsandstage--unknown.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -208,11 +217,19 @@
       "the-phantom-of-the-opera-west-end-1986/theatre-news--unknown.json",
       "the-mousetrap-west-end-2021/standard--jessie-thompson.json",
       "the-moth-off-west-end-2026/creative-reviews-uk--creative-reviews-uk.json",
-      "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json"
+      "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+      "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json",
+      "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
+      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+      "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
+      "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
     ],
     "amp": [],
     "browserbase": [
-      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
+      "data/review-texts/martin-guerre-west-end-2026/broadway-baby--unknown.json",
+      "martin-guerre-west-end-2026/broadway-baby--unknown.json"
     ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
@@ -229,7 +246,8 @@
     "brightdata": [
       "cloud-9-west-end-2026/theatre-weekly--unknown.json",
       "derren-brown-only-human-off-west-end-2026/everything-theatre--tate-miller.json",
-      "witness-for-the-prosecution-off-west-end-2022/everything-theatre--mary-pollard.json"
+      "witness-for-the-prosecution-off-west-end-2022/everything-theatre--mary-pollard.json",
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
     ],
     "archiveToday": [
       "data/review-texts/pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
@@ -251,11 +269,12 @@
       "avenue-q-west-end-2026/reviewsgate--william-russell.json",
       "oh-mary-west-end-2025/lbc--johnny-jenkins.json",
       "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
-      "wicked-west-end-2021/standard--jessie-thompson.json"
+      "wicked-west-end-2021/standard--jessie-thompson.json",
+      "ilford-boy-off-west-end-2026/gay-times--chris-selman.json"
     ]
   },
   "startTime": "2026-12-18T15:31:27.987Z",
-  "lastProcessed": "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+  "lastProcessed": "martin-guerre-west-end-2026/broadway-baby--unknown.json",
   "log": [
     {
       "t": "2026-12-18T15:33:53.280Z",
@@ -274,6 +293,12 @@
       "event": "bb-session",
       "session": "d20b455c",
       "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
+    },
+    {
+      "t": "2026-12-18T16:09:22.676Z",
+      "event": "bb-session",
+      "session": "980697e0",
+      "url": "https://broadwaybaby.com/shows/martin-guerre/839230"
     }
   ]
 }
