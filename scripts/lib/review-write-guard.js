@@ -1098,7 +1098,8 @@ const _manualClearFallbackCleared = (field) => (d, committed) => {
   return JSON.stringify(committed[field]) === JSON.stringify(prior[field]);
 };
 
-// BRO-6154/6302 breadcrumb: the Theatre Record merge replaced a wrong-production
+// BRO-6154/6302 breadcrumb (also written by the BRO-9484 run-on cut, whose
+// reason names BRO-6154): the Theatre Record merge replaced a wrong-production
 // text and stamped fullTextTrimmed.at. Honored only while that stamp is newer than
 // the committed copy's, so one lift never excuses a later re-flag (ensemble
 // re-rejection, human wrongShow) and every fresh lift of a re-rejected file works.
