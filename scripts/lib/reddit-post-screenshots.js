@@ -99,7 +99,9 @@ const SHOTS = [
   },
   // The real card only (AudienceBuzzCard). In previews the same slot holds an
   // "Audience data will be added" placeholder, which is not worth posting.
-  { name: 'audience.png', selector: 'section[aria-labelledby="audience-scorecard-heading"]', label: 'Audience grade', optional: true },
+  // minWidth: narrower than this the card's heading and source tiles wrap
+  // and crowd (independent review, Dec 17), so it is padded a little instead.
+  { name: 'audience.png', selector: 'section[aria-labelledby="audience-scorecard-heading"]', label: 'Audience grade', optional: true, minWidth: 360 },
 ];
 
 /**
@@ -221,7 +223,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
           if (pages[p]) await el.evaluate(showRowPage, { keep: pages[p] });
           const name = p === 0 ? shot.name : pageFileName(shot.name, p + 1);
           const label = pages.length > 1 ? `${shot.label} (${p + 1} of ${pages.length})` : shot.label;
-          const one = await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log, { prepare: shot.name === 'scorecard.png' ? fitPillRow : null });
+          const one = await shootOne(page, el, path.join(outDir, name), name, label, pageBg, log, { prepare: shot.name === 'scorecard.png' ? fitPillRow : null, minWidth: shot.minWidth });
           if (note) one.note = note;
           taken.push(one);
         }
@@ -300,7 +302,7 @@ function cardRatio(n, { pad }) {
 
 // Lay the page out at the width that makes this card fill 4:5. Returns the
 // width used; a browser without setViewportSize keeps the standard one.
-async function fitViewport(page, el, { prepare = null } = {}) {
+async function fitViewport(page, el, { prepare = null, minWidth = FIT_WIDTHS.min } = {}) {
   if (typeof page.setViewportSize !== 'function') return VIEWPORT.width;
   const layout = async (width, wait) => {
     await page.setViewportSize({ width, height: VIEWPORT.height });
@@ -313,9 +315,9 @@ async function fitViewport(page, el, { prepare = null } = {}) {
     await layout(width, 120);
     samples.push({ width, ratio: await el.evaluate(cardRatio, { pad: PAD }) });
   };
-  for (let w = FIT_WIDTHS.min; w <= FIT_WIDTHS.max; w += 20) await at(w);
+  for (let w = minWidth; w <= FIT_WIDTHS.max; w += 20) await at(w);
   const coarse = pickFitWidth(samples);
-  for (let w = Math.max(FIT_WIDTHS.min, coarse - 16); w < coarse; w += 4) await at(w);
+  for (let w = Math.max(minWidth, coarse - 16); w < coarse; w += 4) await at(w);
   let width = pickFitWidth(samples);
   await layout(width, 250);
   await page.evaluate(tidyForScreenshot);
@@ -328,10 +330,10 @@ async function fitViewport(page, el, { prepare = null } = {}) {
   return width;
 }
 
-async function shootOne(page, el, file, name, label, pageBg, log, { prepare = null } = {}) {
+async function shootOne(page, el, file, name, label, pageBg, log, { prepare = null, minWidth } = {}) {
   let pageWidth = VIEWPORT.width;
   try {
-    pageWidth = await fitViewport(page, el, { prepare });
+    pageWidth = await fitViewport(page, el, { prepare, ...(minWidth ? { minWidth } : {}) });
     await shootAt(page, el, file, pageWidth);
   } finally {
     // Back to the standard width, where the next card (or page of rows) is
