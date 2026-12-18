@@ -1,10 +1,22 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { detectDiscoveryType } = require('../../scripts/lib/discovery-show-type');
 const { parseOltTheaterEvents } = require('../../scripts/lib/olt-enrichment');
 const { classifyGenre } = require('../../scripts/lib/genre-classification');
+const unregister = require('tsx/cjs/api').register();
+const { isOperaShowPath } = require('../../src/lib/opera-show-ids');
+after(unregister);
+
+test('La Traviata pending opera correction has opera navigation for both URL forms', () => {
+  const { plan } = require('../../data/pending-fixes/bro-9548.json');
+  const action = plan.actions.find(action => action.showId === 'la-traviata-west-end-2027');
+  assert.equal(action.field, 'type');
+  assert.equal(action.newValue, 'opera');
+  assert.ok(isOperaShowPath(`/show/${action.showId}`));
+  assert.ok(isOperaShowPath('/show/la-traviata-west-end'));
+});
 
 function oltRow(title, description, venue = 'London Coliseum') {
   const [row] = parseOltTheaterEvents(`<script type="application/ld+json">${JSON.stringify({

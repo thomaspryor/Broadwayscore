@@ -3376,6 +3376,10 @@ async function discoverShows() {
     }
 
     ({ detectedType, confidence } = detectDiscoveryType(show, { detectedType, confidence, isPlay, existingShows: data.shows }));
+    if (detectedType === 'opera' && isLondonMarket(show.category)) {
+      // Opera navigation uses a static prefix list, maintained alongside discovery.
+      console.log(`  NEEDS PREFIX in src/lib/opera-show-ids.ts: ${show.id.replace(/-\d{4}$/, '')}`);
+    }
 
     return { show, detectedType, isRevival, confidence, revivalSource: isRevival ? (knownCheck.isKnown ? 'known-show' : 'title-crossref') : null };
   });
