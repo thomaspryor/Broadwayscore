@@ -315,6 +315,48 @@
     "queuedAt": "2026-12-18T09:13:04.520Z"
   },
   {
+    "conditionKey": "corpus-drift:orphan-production-clusters",
+    "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+    "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 514; clusters: 383; clusters >=3: 25 (96 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  jacobmarleyschristmascarol|broadway count=3 baseline=none hosts=jacob-marleys-christmas-carol-regional-2025",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T09:30:03.860Z"
+  },
+  {
+    "conditionKey": "corpus-drift:cv-flag-contradiction",
+    "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff) (still open — BRO-5563)",
+    "description": "Still firing after 54 notifications since it was filed. Tracked at BRO-5563.\n\ncheck-corpus-drift.js audit \"cv-flag-contradiction\" (node scripts/audit-cv-flag-contradiction.js --window=30 --strict) has been drifting. Latest output:\n\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/broadwayworld--marianne-calnan-holland.json (2199w)\n  [wrongProduction] miles-for-mary-off-broadway-2026/talkinbroadway--marc-miller.json (675w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json (567w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n  [wrongProduction] feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/standard--nick-clark.json (461w)\n  [wrongProduction] nine-night-off-west-end-2026/thestage--chris-bartlett.json (420w)\n  [wrongProduction] a-christmas-carol-the-musical-off-broadway-2026/theater-scene--darryl-reilly.json (706w)\n  [wrongProduction] much-ado-about-nothing-2026/london-theatre--marianka-swain.json (793w)\n  [wrongProduction] much-ado-about-nothing-2026/newyorker--anthony-lane.json (2313w)\n  [isRoundupArticle] fourteen-again-off-west-end-2026/standard--marianne-calnan-holland.json (614w)\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\nCoverage: examined 208 of 6513 corpus show(s) (3063 review file(s) parsed).\n  --window=30d selected 341 show(s): 202 already opened, 139 not yet opened (the window filter has no upper bound).\n  133 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n  6305 corpus show(s) were NOT examined, of which 445 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\n  A clean result above covers only the examined shows. It is not a statement about the corpus.\n\n(2 baselined, 15 new)\n\n⚠️  NEW flag-vs-CV contradiction(s), not in the baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/cv-flag-contradiction-baseline.json):\n  [wrongProduction] a-christmas-carol-west-end-2026/independent--paul-taylor.json\n  [wrongProduction] a-christmas-carol-west-end-2026/lost-in-theatreland--amy-rye.json\n  [wrongProduction] a-christmas-carol-west-end-2026/whatsonstage--alun-hood.json\n  [wrongProduction] a-christmas-carol-west-end-2026/whatsonstage--sarah-crompton.json\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/broadwayworld--marianne-calnan-holland.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json\n  [wrongProduction] feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/standard--nick-clark.json\n  [wrongProduction] nine-night-off-west-end-2026/thestage--chris-bartlett.json\n  [wrongProduction] a-christmas-carol-the-musical-off-broadway-2026/theater-scene--darryl-reilly.json\n  [wrongProduction] much-ado-about-nothing-2026/newyorker--anthony-lane.json\n  [isRoundupArticle] fourteen-again-off-west-end-2026/standard--marianne-calnan-holland.json\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json\n\nInvestigate, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-cv-flag-contradiction.js --update-baseline",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5563",
+    "fields": [],
+    "queuedAt": "2026-12-18T09:30:04.066Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-18.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T09:30:04.643Z"
+  },
+  {
     "conditionKey": "mezzanine:transient-failure",
     "title": "Mezzanine Scraper Failed — Transient API Failure",
     "description": "The Mezzanine audience data update failed mid-run (likely ECONNRESET, timeout, or server error from theaterdiary.com). The script already retried transient errors 3× with backoff. No token action required — the next scheduled run usually recovers on its own. Investigate only if 2+ consecutive failures.",
