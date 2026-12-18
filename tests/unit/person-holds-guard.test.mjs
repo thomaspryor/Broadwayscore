@@ -22,6 +22,17 @@ test('each machine route to a person is found; comments and annotated owner call
   assert.deepEqual(sitesIn(src).map((s) => `${s.kind}:${s.line}`), ['human-review-flag:1', 'manual-review-label:2', 'owner-decision:3', 'decision-needed:4']);
 });
 
+test('a log string that hands a case to a person is found; a plain mention in a comment is not (BRO-9550)', () => {
+  const src = [
+    "console.error(`Breaker tripped, holding all ${n} patch(es) this run for manual review.`);",
+    "console.log('  ⚠️ transfer detection ambiguous: link manually');",
+    "reason: 'possible joint credit, needs a human',",
+    "// a comment that says needs a human is not a site",
+    "console.log('settled nightly by resolve-date-guard-holds.js');",
+  ].join('\n');
+  assert.deepEqual(sitesIn(src).map((s) => `${s.kind}:${s.line}`), ['needs-a-human-text:1', 'needs-a-human-text:2', 'needs-a-human-text:3']);
+});
+
 test('a file-level annotation covers only its own kind, inside prompt text', () => {
   const src = [
     "// person-hold-ok-file manual-review-label: a classifier label the model vote settles",

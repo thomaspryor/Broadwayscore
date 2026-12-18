@@ -68,7 +68,7 @@ test('old publishDate + current-run theatreRecordUrl is HELD, not auto-flagged (
   const fx = makeFixture();
   try {
     const out = runFlagger(fx);
-    assert.match(out, /HELD for human review/, 'should surface a HELD section');
+    assert.match(out, /--- HELD \(current-run corroboration/, 'should surface a HELD section');
     assert.match(out, new RegExp(`${fx.showId}/thestage--sam-marlowe\\.json`), 'held file should be named in output');
     assert.match(out, /theatre-record-month/, 'should report the corroboration signal');
     assert.match(out, /Held \(corroboration\):\s*1/, 'summary should count exactly one held flag');
@@ -104,7 +104,7 @@ test('control: same stale date WITHOUT corroboration is flagged as before', () =
 
     const out = runFlagger(fx, ['--apply']);
     assert.match(out, /Flagged \(early\):\s*1/);
-    assert.doesNotMatch(out, /HELD for human review/);
+    assert.doesNotMatch(out, /--- HELD \(current-run corroboration/);
 
     const after = JSON.parse(fs.readFileSync(fx.reviewPath, 'utf8'));
     assert.equal(after.wrongProduction, true);

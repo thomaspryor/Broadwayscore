@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: the check counts commercial rows held for a person so a new one is seen (0 since BRO-9400; pending holds go to model votes)
 /**
  * Daily Data Health Check
  *

@@ -1,4 +1,5 @@
 'use strict';
+// person-hold-ok-file needs-a-human-text: names the held-row state the health check counts; holds there are settled by the BRO-9400 commercial votes
 // BRO-5182: which commercial-pending-review.json entries are already covered by
 // a cited commercial.json record. Pure: callers pass the parsed files.
 //

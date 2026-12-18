@@ -1,3 +1,4 @@
+// person-hold-ok-file needs-a-human-text: Claude worker/board session tooling, not a data or site pipeline (BRO-9550)
 /**
  * task-reclaim — pure decision logic for returning archive-trapped
  * `in_progress` tasks to the backlog (card #1402).

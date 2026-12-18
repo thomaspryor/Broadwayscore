@@ -1,3 +1,4 @@
+// person-hold-ok-file needs-a-human-text: summary of a one-off historical import an operator runs by hand, not a cron hold
 /**
  * Bulk import summary — pure functions for run-bulk-historical-import.js.
  *

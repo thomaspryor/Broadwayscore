@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// person-hold-ok-file needs-a-human-text: Claude worker/board session tooling, not a data or site pipeline (BRO-9550)
 
 /**
  * record-arm-yield.js — writes the per-arm daily output ledger that

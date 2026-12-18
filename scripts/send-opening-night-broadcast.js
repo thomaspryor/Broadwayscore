@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: broadcast emails are the owner's to send by hand (owner rule Dec 16); a forced draft waits for him by design
 /**
  * send-opening-night-broadcast.js
  *

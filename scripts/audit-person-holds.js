@@ -8,6 +8,9 @@
  *   manual-review-label the needs-manual-review GitHub label
  *   owner-decision      routeAlert({ decision: true }) (an owner decision in the digest / Call Sheet)
  *   decision-needed     a string that starts a "DECISION NEEDED:" ask (the owner is asked and emailed)
+ *   needs-a-human-text  a log or report string that hands a case to a person ("needs a human", "for manual review",
+ *                       "held for a person", "link manually"): nobody reads cron logs, so the case waits forever
+ *                       (BRO-9549: the discovery breaker's "holding ... for manual review" held every patch 6 weeks)
  * The sites that existed on 2026-12-15 are in scripts/lib/person-holds-baseline.json; a NEW one (a new file, or more
  * of them in a file) fails tests/unit/person-holds-guard.test.mjs. Settle the case with a model vote instead, or, for a
  * genuine owner call (money, a login, an irreversible step, an email to real people, taste), or for a line that only
@@ -30,6 +33,8 @@ const RULES = [
   // A string that starts an ask ("DECISION NEEDED: ..."). Regexes and prose that only read or route asks do not count
   // (BRO-9449: 104 of 104 old sites were that machinery, which the owner-escalation gate keeps to real owner calls).
   { kind: 'decision-needed', re: /[`'"](?:\*\*)?DECISION NEEDED(?:\*\*)?:/ },
+  // Inside a string on the same line (BRO-9550). Say what settles the case instead, or settle it.
+  { kind: 'needs-a-human-text', re: /[`'"][^`'"]*\b(?:needs? a human|for manual review|held for (?:a )?(?:person|human)|human call|link manually|needs? human review|manual review needed)/i },
 ];
 const ANNOTATION = /person-hold-ok:\s*\S.{9,}/;
 // For a site inside a prompt or usage text, where a comment line would change the text (BRO-9449):
@@ -85,7 +90,7 @@ function freshSites(counts, baseline) {
 
 function main() {
   const argv = process.argv.slice(2);
-  if (argv.includes('--help') || argv.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 19).join('\n')); return; }
+  if (argv.includes('--help') || argv.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 23).join('\n')); return; }
   const counts = collect();
   if (argv.includes('--write-baseline')) {
     const sorted = Object.fromEntries(Object.keys(counts).sort().map((k) => [k, counts[k]]));
