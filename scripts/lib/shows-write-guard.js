@@ -64,6 +64,7 @@ const { typeExempt } = require('./market-expansion-validator');
 const { healShowTitles, undoNormalizedTitle } = require('./show-title-normalize');
 const { resolveTitleGapRevivals } = require('./revival-title-gap');
 const { holdUncheckedLongRuntimes } = require('./runtime-check-guard');
+const { holdNewlySharedIbdbUrls } = require('./fix-shared-ibdb-urls');
 
 const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
 
@@ -212,6 +213,11 @@ function createShowsWriteGuard(showsPath, options = {}) {
       // RUNTIME_CHECK_GUARD_DISABLED=true.
       const heldRuntimes = holdUncheckedLongRuntimes(finalData.shows, readBefore);
       if (heldRuntimes.length) console.log(`::warning::shows-write-guard: held ${heldRuntimes.length} runtime(s) over 3.5h for a check (set runtimeVerified by a fix plan to publish): ${heldRuntimes.map((h) => `${h.id} (${h.value}; kept ${h.kept || 'none'})`).join(', ')}`);
+      // An IBDB production page belongs to one show (validate-data.js "Shared ibdbUrl", BRO-8228):
+      // a row this save gives another row's ibdbUrl keeps its on-disk url instead. Rows the save did
+      // not change are never rewritten. Kill switch: SHOWS_IBDB_SHARE_GUARD_DISABLED=true.
+      const heldIbdb = holdNewlySharedIbdbUrls(finalData.shows, readBefore);
+      if (heldIbdb.length) console.log(`::warning::shows-write-guard: kept the stored ibdbUrl on ${heldIbdb.length} show(s); the new url belongs to another show: ${heldIbdb.map((h) => `${h.id} (${h.value} held by ${h.heldBy}; kept ${h.kept || 'none'})`).join(', ')}`);
       // A row the prebuild duplicate gate would fail on never reaches disk
       // (BRO-6578: one census stub blocked every Vercel build for 3h). Only
       // pairs this save creates are refused; the lock is held, so the file
