@@ -6,6 +6,7 @@
 // Paused for a week with nothing left to fix (57 open land alerts on
 // 2026-12-18, most of them gone refs or refs whose card was already Done).
 // decideLandAlert() is pure; resolve-abandoned-land-alerts.js does the I/O.
+const { isTerminalStateType } = require('./linear-state-types.js');
 const PREFIX = 'land:';
 const HOUR = 3600 * 1000;
 // A deleted ref only counts once the last failure is this old: a land run that
@@ -62,7 +63,7 @@ function decideLandAlert(alert, { remoteRefs, cardStateType, now }) {
       ? { resolve: true, reason: `branch ${alert.ref} no longer exists on origin` }
       : { resolve: false, reason: 'branch gone but last failure is too recent' };
   }
-  if (cardStateType === 'completed' || cardStateType === 'canceled') {
+  if (isTerminalStateType(cardStateType)) {
     return ageH >= DONE_CARD_MIN_AGE_H
       ? { resolve: true, reason: `card ${cardOfRef(alert.ref)} is ${cardStateType}; the branch was left behind` }
       : { resolve: false, reason: 'card finished but last failure is too recent' };
