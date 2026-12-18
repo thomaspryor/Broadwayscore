@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T22:55:27.239Z",
+  "generatedAt": "2026-12-18T00:06:59.336Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -14,11 +14,6 @@
       "openingDate": "2026-12-17"
     },
     {
-      "id": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "openingDate": "2026-12-11"
-    },
-    {
       "id": "a-view-from-the-bridge-off-broadway-2026",
       "title": "A View from the Bridge",
       "openingDate": "2026-12-13"
@@ -27,11 +22,6 @@
       "id": "the-kings-ransom-off-west-end-2026",
       "title": "The King’s Ransom",
       "openingDate": "2026-12-16"
-    },
-    {
-      "id": "penelope-an-epic-new-musical-off-broadway-2026",
-      "title": "Penelope: An Epic New Musical",
-      "openingDate": "2026-12-11"
     },
     {
       "id": "spring-awakening-off-broadway-2026",
@@ -64,11 +54,6 @@
       "openingDate": "2026-12-13"
     },
     {
-      "id": "rent-san-regional-2026",
-      "title": "Rent",
-      "openingDate": "2026-12-11"
-    },
-    {
       "id": "a-midsummer-nights-dream-harman-regional-2026",
       "title": "A Midsummer Night's Dream",
       "openingDate": "2026-12-12"
@@ -77,16 +62,6 @@
       "id": "tituba-regional-2026",
       "title": "Tituba",
       "openingDate": "2026-12-13"
-    },
-    {
-      "id": "tituba-regional-2026-court-theatre",
-      "title": "Tituba",
-      "openingDate": "2026-12-11"
-    },
-    {
-      "id": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
-      "title": "Step Afrika's! Magical Musical Holiday Step Show",
-      "openingDate": "2026-12-11"
     },
     {
       "id": "the-santa-switch-regional-2026",
@@ -105,15 +80,7 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "lifeview-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
@@ -124,12 +91,12 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "unmissabletheatre",
+      "error": "Timeout fetching https://www.unmissabletheatre.co.uk/reviews?format=rss"
     },
     {
       "outletId": "theartsdispatch",
@@ -146,29 +113,12 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
     }
   ],
-  "itemsScanned": 1394,
-  "matchedGaps": 4,
-  "possibleGaps": 2,
+  "itemsScanned": 1404,
+  "matchedGaps": 2,
+  "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "level": "matched",
-      "outletId": "theatre-weekly",
-      "url": "https://theatreweekly.com/review-one-day-at-garrick-theatre/",
-      "headline": "Review: One Day at Garrick Theatre",
-      "publishDate": "2026-12-11"
-    },
     {
       "showId": "spring-awakening-off-broadway-2026",
       "title": "Spring Awakening",
@@ -188,15 +138,6 @@
       "publishDate": "2026-12-15"
     },
     {
-      "showId": "tituba-regional-2026-court-theatre",
-      "title": "Tituba",
-      "level": "matched",
-      "outletId": "chicagotribune",
-      "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
-      "headline": "Review: In a story from Salem witch trials, ‘Tituba’ has Rockefeller Chapel play a part",
-      "publishDate": "2026-12-14"
-    },
-    {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
       "level": "possible",
@@ -204,15 +145,6 @@
       "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
       "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
       "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "level": "possible",
-      "outletId": "totaltheater1",
-      "url": "https://totaltheater1.wordpress.com/2026/12/14/joanna-castle-miller-offers-three-plays-in-bad-faith/",
-      "headline": "Joanna Castle Miller Offers Three Plays in Bad Faith",
-      "publishDate": "2026-12-14"
     }
   ]
 }

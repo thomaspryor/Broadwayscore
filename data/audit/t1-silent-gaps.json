@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T22:54:28.410Z",
+  "generatedAt": "2026-12-18T00:05:25.616Z",
   "windowDays": 45,
-  "showsScanned": 303,
+  "showsScanned": 301,
   "gaps": [
     {
       "showId": "msblackforpresident-off-broadway-2026",
@@ -18,29 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 927.8718316666667,
+      "fileAgeHours": 929.0542552777778,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 905.3233638888889,
-      "needsManualRecovery": true
-    },
-    {
-      "showId": "rope-off-broadway-2026",
-      "title": "Rope",
-      "openingDate": "2026-11-03",
-      "file": "talkinbroadway--unknown.json",
-      "outletId": "talkinbroadway",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": false,
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2655466",
-      "recovery": null,
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 10,
-      "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
-      "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 897.1036336111111,
-      "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 895.9589188888889,
+      "nonTerminalAgeHours": 906.5059211111111,
       "needsManualRecovery": true
     }
   ],
