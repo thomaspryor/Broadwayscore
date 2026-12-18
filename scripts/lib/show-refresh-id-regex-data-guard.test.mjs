@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const store = require('./store.js');
-const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..');
+const store = require('./show-refresh/store.js');
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const f = path.join(root, 'data', 'shows.json');
 
 test('longest legal id (128 chars) passes ID_RE and SLICE_PATH_RE', () => {
