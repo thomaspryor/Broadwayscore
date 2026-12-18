@@ -26,3 +26,9 @@ test('editsThatDidNotStick names an edit the write guard reverted', async (t) =>
   fs.writeFileSync(f, JSON.stringify({ isNonReview: true, rejectionReason: null }));
   assert.deepEqual(editsThatDidNotStick(f, { isNonReview: false, rejectionReason: null, isNonReviewReason: null }), ['isNonReview']);
 });
+
+test('pickRows includes C rows the scorer refuses but never queued ones (BRO-5825)', () => {
+  const { pickRows } = require('../../scripts/settle-coverage-holes.js');
+  const out = { recentShows: [], B: [], F: [], G: [], C: [{ show: 's1', file: 's1/a.json', scorer: 'terminal_text_gate_block' }, { show: 's1', file: 's1/b.json', scorer: 'queued' }] };
+  assert.deepEqual(pickRows(out).map((r) => `${r.cls} ${r.file}`), ['C s1/a.json']);
+});

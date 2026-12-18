@@ -3539,9 +3539,12 @@ async function main(argv = process.argv.slice(2)) {
       // quarantined state is a deterministic rule change, not a broken input
       // — accept it as baseline (see confirmQuarantinedStates).
       const nextRisk = only(nextRiskAll);
-      const { prevStates, confirmed } = confirmQuarantinedStates(
-        only(riskStateMap(prevAudit && prevAudit.results, { now: audit.generatedAt })), nextRisk, prevAudit && prevAudit.results);
-      if (confirmed.length) console.log(`  ✓ ${confirmed.length} quarantined show(s) reproduced their quarantined state — accepted as baseline: ${confirmed.slice(0, 20).join(', ')}`);
+      const { prevStates, confirmed, settled, settleBatch } = confirmQuarantinedStates(
+        only(riskStateMap(prevAudit && prevAudit.results, { now: audit.generatedAt })), nextRisk, prevAudit && prevAudit.results, { now: audit.generatedAt });
+      if (confirmed.length) console.log(`  ✓ ${confirmed.length} quarantined show(s) accepted as baseline: ${confirmed.slice(0, 20).join(', ')}`);
+      // BRO-9561: name each held show a second run settled without an exact match.
+      for (const s of (settled || []).slice(0, 20)) console.log(`    settled ${s.showId}: ${s.from} -> ${s.to} (${s.why})`);
+      if (settleBatch && !settleBatch.ok) console.log(`  held shows not settled this run: batch check failed (${settleBatch.risky} of ${settleBatch.fresh} never-held shows changed riskily; need 5+ shows and at most 5%)`);
       const checked = blastRadiusCheck(prevStates, nextRisk, { label: 'review-gap', isRiskyChange: isRiskyGapChange });
       // BRO-7568: the refused run's new states are never persisted, so without this
       // a later session cannot tell which inputs tripped the guard (BRO-7497 was
@@ -3608,13 +3611,16 @@ async function main(argv = process.argv.slice(2)) {
   // Stamp the state each quarantined show was held at, so the next run can
   // tell a reproduced state (accept) from a transient one (keep holding).
   if (quarantined) {
-    const at = new Date().toISOString();
+    const at = audit.generatedAt || new Date().toISOString();
     const riskyIds = new Set(riskyResults.map(r => r.showId));
     for (const row of quarantined.results) {
       if (!row || !riskyIds.has(row.showId)) continue;
       const ns = nextRiskAll[row.showId];
       const same = row.quarantine && row.quarantine.nextState === ns;
-      row.quarantine = { nextState: ns, since: same ? row.quarantine.since : at, lastAt: at };
+      // heldSince survives state changes (BRO-9561): SERP churn changes the held
+      // state run to run, and a reset clock meant a hold could never age into settling.
+      const heldSince = (row.quarantine && (row.quarantine.heldSince || row.quarantine.since)) || at;
+      row.quarantine = { nextState: ns, since: same ? row.quarantine.since : at, heldSince, lastAt: at };
     }
   }
 

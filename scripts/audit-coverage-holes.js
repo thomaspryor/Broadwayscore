@@ -125,7 +125,8 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
         // BRO-9070: a verdict the automatic settler stamped on the file (bound to its current text) explains the row
         // exactly like a ledger decision; the ledger keeps the older verdicts sessions recorded by hand.
         const settled = settlement.liveSettlement(d, k, now);
-        const decision = decisions.get(`${k}|${file}`) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null);
+        const decision = decisions.get(`${k}|${file}`) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null)
+          || holes.inFlight(k, d, v, now); // BRO-5825: automation still working on it is not a stall
         const failures = decision ? 0 : settlement.failureCount(d, k);
         out[k].push({ file, show: show.id, outletId: d.outletId || null, recent, ...v, ...(decision ? { decision: decision.verdict || 'decided', reason: decision.reason } : {}), ...(failures ? { settlerFailures: failures } : {}) });
         affected.add(show.id);
@@ -150,6 +151,8 @@ function unsettledRows(out, showId) {
     ...out.B.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'B', ...r })),
     ...out.F.filter((r) => r.show === showId && !r.queued && !r.decision).map((r) => ({ cls: 'F', ...r })),
     ...out.G.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'G', ...r })),
+    // BRO-5825: C rows the scorer refuses (not queued, not in flight) get the same model vote.
+    ...(out.C || []).filter((r) => r.show === showId && !r.decision && r.scorer !== 'queued').map((r) => ({ cls: 'C', ...r })),
   ];
 }
 

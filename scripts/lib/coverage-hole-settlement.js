@@ -172,6 +172,7 @@ function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = 
     }
     return { action: 'queue-anchored-rescore', rescore: `published ${row.score} outside the critic's band ${row.band} (coverage-holes settler, BRO-9070)` };
   }
+  if (row.cls === 'C') return planNeverScored(row, d, { tally, now });
   if (row.cls !== 'B') return { action: 'skip' };
   if (!CLEARING_RULES.has(row.blockedBy)) {
     return { action: 'kept-other-rule', stamp: stampOf(d, 'B', { verdict: 'blocked-by-other-rule', reason: `excluded by ${row.blockedBy}, not by the rejection`, recheckAfter: new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString() }, now) };
@@ -215,6 +216,40 @@ function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = 
   };
 }
 
+
+/** Days before a C row the models called a real review (text the scorer refuses) is voted on again. */
+const C_REVIEW_RECHECK_DAYS = 14;
+
+/**
+ * BRO-5825: a C row (never scored: the scorer refuses the stored text) used to wait for a session to read it and
+ * write a ledger decision. Most are not reviews at all (a show blurb, a ticket listing, an unrelated article the URL
+ * pointed at). Same vote as B, the other way round: if the models agree it is not a review of this production, the
+ * file is excluded; a real review the scorer cannot read is stamped and voted on again after C_REVIEW_RECHECK_DAYS
+ * (the text retries may bring a cleaner copy). A file with no stored text has nothing to vote on.
+ */
+function planNeverScored(row, d, { tally = null, now = Date.now() } = {}) {
+  if (d && d._locked === true) return { action: 'kept-locked', stamp: stampOf(d, 'C', { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
+  if (!String((d && d.fullText) || '').trim()) return { action: 'skip (no stored text)' };
+  if (!tally) return { action: 'vote', needsVote: true };
+  const votes = tally.counts || {};
+  if (tally.outcome === 'no-quorum') return { action: 'failed', stamp: stampOf(d, 'C', { verdict: null, failures: failureCount(d, 'C') + 1, answered: tally.answered }, now) };
+  if (tally.outcome === 'split') {
+    return { action: 'split-left-unscored', stamp: stampOf(d, 'C', { verdict: 'split', votes, reason: 'models disagreed; left unscored', recheckAfter: new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString() }, now) };
+  }
+  if (tally.verdict === 'review') {
+    return { action: 'review-text-unscoreable', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', votes, reason: 'models agreed it is a review; the scorer cannot read the stored copy yet', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
+  }
+  // isNonReview for both: the same field and write path the teaser exclusion has proven (an excluded file is off the
+  // site either way); the reason names which way the models voted.
+  const other = tally.verdict === 'other_production';
+  return {
+    action: other ? 'exclude-other-production' : 'exclude-not-review',
+    edits: { isNonReview: true, isNonReviewReason: `${TEASER_REASON_PREFIX}models agreed the page ${other ? 'reviews another production' : 'is not a review of this production'}` },
+    approvedFix: { field: 'isNonReview', newValue: true },
+    votes,
+  };
+}
+
 /**
  * Apply a plan's edits, approvedFix and stamp to a record (mutates and returns it). null is written as null, never
  * deleted: the push restore (review-write-guard.js) honours an explicit isNonReview=false + reason null, a missing
@@ -236,5 +271,5 @@ function applyPlan(d, plan, now = Date.now()) {
 
 module.exports = {
   STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, VERDICTS, CLEARING_RULES, TEASER_REASON_PREFIX,
-  binding, liveSettlement, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, applyPlan,
+  binding, liveSettlement, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, planNeverScored, applyPlan, C_REVIEW_RECHECK_DAYS,
 };
