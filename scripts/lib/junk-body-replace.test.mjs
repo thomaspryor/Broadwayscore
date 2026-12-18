@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('./review-file-writer.js');
-const { junkBodyReason, isCleanReplacementForJunk } = require('./junk-body.js');
+const { junkBodyReason, isCleanReplacementForJunk, isCleanReplacementForInvalidGarbage } = require('./junk-body.js');
 
 const SHOW = 'synthetic-show-west-end-2026';
 const URL1 = 'https://www.whatsonstage.com/news/synthetic-show-at-example-theatre-review_100001/';
@@ -148,7 +148,7 @@ test('relocation skips a different critic or a human-flagged sibling', () => {
 
 // BRO-6716: a browser error page stored as the body is junk; a real review with an error iframe is not.
 test('junkBodyReason: browser error page body (TheWrap Imaginary Invalid) is junk, an embedded error in a review is not', () => {
-  const { junkBodyReason, isCleanReplacementForJunk } = require('./junk-body.js');
+  const { junkBodyReason, isCleanReplacementForJunk, isCleanReplacementForInvalidGarbage } = require('./junk-body.js');
   const frame = 'https://trinitymedia.ai/player/trinity-player.php?pageURL=https%3A%2F%2Fwww.thewrap.com%2Fx&unitType=tts-player';
   const errorBody = `The webpage at ${frame} might be temporarily down or it may have moved permanently to a new web address.`;
   assert.equal(junkBodyReason(errorBody), 'browser-error');
@@ -168,4 +168,41 @@ test('a "this site can\'t be reached" header does not swallow the review prose a
   const { junkBodyReason } = require('./junk-body.js');
   const prose = 'Bill Irwin is a clown of genius, and his Argan is a physical marvel from first wheeze to last breath on stage. '.repeat(8);
   assert.notEqual(junkBodyReason(`This site can’t be reached ERR_NAME_NOT_RESOLVED\n${prose}`), 'browser-error');
+});
+
+// A stored ad-block wall / script dump on a file already classified invalid is
+// replaced by a clean refetch of the same url (Bloodsport Daily Mail, Dec 2026);
+// a complete review with the same stray line is never touched.
+const WALL = 'Please disable your adBlock to continue reading. ' + '(function(){var r=window[atob("eA==")];return r})();'.repeat(300);
+test('invalid garbage body is replaceable by a clean refetch, nothing else is', () => {
+  assert.equal(isCleanReplacementForInvalidGarbage({ contentTier: 'invalid', fullText: WALL }, ARTICLE), true);
+  assert.equal(isCleanReplacementForInvalidGarbage({ contentTier: 'complete', fullText: WALL }, ARTICLE), false, 'only invalid files');
+  assert.equal(isCleanReplacementForInvalidGarbage({ contentTier: 'invalid', fullText: WALL }, ARTICLE.slice(0, 600)), false, 'no teaser-length fetch');
+  assert.equal(isCleanReplacementForInvalidGarbage({ contentTier: 'invalid', fullText: WALL }, WALL), false, 'garbage never replaces garbage');
+  assert.equal(isCleanReplacementForInvalidGarbage({ contentTier: 'invalid', fullText: ARTICLE }, ARTICLE + ' More.'), false, 'stored body must itself be garbage');
+});
+
+// Long enough to classify complete (the swap requires a complete review).
+const LONG = ARTICLE + ' ' + ARTICLE;
+test('writer: replaceBadBody ingest swaps an invalid garbage body for a clean same-url fetch', () => {
+  const DMURL = 'https://www.dailymail.co.uk/tvshowbiz/article-100001/SYNTHETIC-CRITIC-synthetic-show-review.html';
+  const dir = setup({ 'daily-mail--synthetic-critic.json': {
+    outletId: 'daily-mail', outlet: 'Daily Mail', criticName: 'Synthetic Critic', url: DMURL,
+    fullText: WALL, contentTier: 'invalid', contentTierReason: 'Garbage content: Ad blocker message',
+  } });
+  createOrMergeReviewFile(SHOW, { outletId: 'daily-mail', outlet: 'Daily Mail', criticName: 'Synthetic Critic',
+    url: DMURL, source: 'ingest-urls', replaceBadBody: true, fields: { fullText: LONG } }, { reviewTextsDir: dir });
+  const d = JSON.parse(fs.readFileSync(path.join(dir, SHOW, 'daily-mail--synthetic-critic.json'), 'utf8'));
+  assert.equal(d.fullText, LONG);
+  assert.notEqual(d.contentTier, 'invalid');
+  assert.ok(!/Ad blocker/.test(d.contentTierReason || ''), 'stale junk reason cleared: ' + JSON.stringify({ r: d.contentTierReason, t: d.contentTier, tr: d.tierReason }));
+});
+
+test('writer: invalid garbage body is kept when the fetch is not a complete review', () => {
+  const DMURL = 'https://www.dailymail.co.uk/tvshowbiz/article-100002/SYNTHETIC-CRITIC-another-review.html';
+  const name = 'daily-mail--synthetic-critic.json';
+  const dir = setup({ [name]: { outletId: 'daily-mail', outlet: 'Daily Mail', criticName: 'Synthetic Critic', url: DMURL, fullText: WALL, contentTier: 'invalid', contentTierReason: 'Garbage content: Ad blocker message' } });
+  const TEASER = ARTICLE.slice(0, 1100) + ' Subscribe to continue reading this article.';
+  createOrMergeReviewFile(SHOW, { outletId: 'daily-mail', outlet: 'Daily Mail', criticName: 'Synthetic Critic', url: DMURL, source: 'ingest-urls', replaceBadBody: true, fields: { fullText: TEASER } }, { reviewTextsDir: dir });
+  assert.equal(read(dir, name).fullText, WALL, 'a teaser that is not a complete review never replaces it');
 });

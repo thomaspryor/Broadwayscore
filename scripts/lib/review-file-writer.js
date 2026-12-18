@@ -2265,8 +2265,14 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       && !existing.manualContentTier && existing._locked !== true
       && existing.multiShowSplitParent !== true
       && (!existing.url || !input.url || require('./review-url-collision').sameArticleUrl(existing.url, input.url))
-      && require('./junk-body').isCleanReplacementForJunk(fullTextBefore, fields.fullText)) {
-    console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore)}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
+      && (require('./junk-body').isCleanReplacementForJunk(fullTextBefore, fields.fullText)
+        || (existing.url && input.url && require('./review-url-collision').sameArticleUrl(existing.url, input.url)
+          && require('./junk-body').isCleanReplacementForInvalidGarbage(existing, fields.fullText)
+          && (classifyContentTier({ ...existing, fullText: fields.fullText, contentTier: undefined }) || {}).contentTier === 'complete'))) {
+    console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore) || 'invalid garbage'}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
+    // The old tier reason described the junk. Overwrite rather than delete it:
+    // the write guard restores a deleted contentTierReason from disk.
+    if (existing.contentTier === 'invalid' && existing.contentTierReason) existing.contentTierReason = 'junk body replaced by a clean same-url fetch';
     existing.fullText = fields.fullText;
     existing.junkBodyReplacedAt = new Date().toISOString();
     if (fields.textFetchedAt) existing.textFetchedAt = fields.textFetchedAt;

@@ -156,7 +156,34 @@ function isRightArticleReplacementForWrongBody(storedText, incomingText, showTit
   return !isGarbageContent(next).isGarbage;
 }
 
+/**
+ * A stored body content-quality already calls garbage (an ad-block wall, or a
+ * page's minified script kept as the text: Bloodsport Daily Mail, Dec 2026) on
+ * a file ALREADY classified invalid, so it is held off the site, may be
+ * replaced by a clean same-url refetch. Only invalid files qualify: a real
+ * review that isGarbageContent flags over one stray paywall line is classified
+ * complete and must never lose its text to a shorter fetch. The incoming body
+ * must be a clean article of at least BANNER_CLEAN_MIN_CHARS.
+ *
+ * @param {object} existing  the stored review file (needs contentTier, fullText)
+ * @param {string} incomingText
+ * @returns {boolean}
+ */
+function isCleanReplacementForInvalidGarbage(existing, incomingText) {
+  if (!existing || existing.contentTier !== 'invalid') return false;
+  const stored = typeof existing.fullText === 'string' ? existing.fullText : '';
+  if (!stored) return false;
+  const { isGarbageContent } = require('./content-quality');
+  if (!isGarbageContent(stored).isGarbage) return false;
+  const next = typeof incomingText === 'string' ? incomingText.trim() : '';
+  if (next.length < BANNER_CLEAN_MIN_CHARS) return false;
+  if (junkBodyReason(next)) return false;
+  if (consentShare(next).share > CLEAN_MAX_SHARE) return false;
+  return !isGarbageContent(next).isGarbage;
+}
+
 module.exports = {
+  isCleanReplacementForInvalidGarbage,
   isRightArticleReplacementForWrongBody,
   consentShare,
   isRawHtmlBody,
