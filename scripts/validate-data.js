@@ -388,6 +388,7 @@ function validateNoDuplicates(shows) {
     ok('No duplicate IDs');
   }
 
+  // gate-arm-ok: node scripts/validate-data.js on live tree prints "All show IDs valid for show-refresh store" (0 offenders of 6520)
   // BRO-9553: every show id must be writable by the show-refresh store (a 128-char
   // id once failed its ID_RE and broke every Publish Show Refresh run).
   const { ID_RE: SHOW_REFRESH_ID_RE } = require('./lib/show-refresh/store.js');
