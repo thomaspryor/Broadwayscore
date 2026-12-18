@@ -362,20 +362,6 @@
     "queuedAt": "2026-12-18T09:47:00.747Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-18T11:25:16.927Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
     "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs) — still happening after 3 days",
     "description": "Filed BRO-9551: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-aggregator-archive-integrity.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-aggregator-archive-integrity.js --check-stale exited 1; prune with: node scripts/audit-aggregator-archive-integrity.js --prune-stale\n- bww-reviews/in-the-heights-off-broadway-2026\n- bww-reviews/jesus-christ-superstar-west-end-2026\n- bww-reviews/kimberly-akimbo-off-west-end-2026\n- bww-reviews/king-lear-off-broadway-2026\n- bww-reviews/macbeth-off-broadway-2026\n- bww-reviews/matilda-the-musical-theatre-row-off-broadway-2026\n- bww-reviews/spring-awakening-off-broadway-2026\n- bww-reviews/stripped-gertrude-or-aspargus-soup-in-august-off-broadway-2027\n- bww-reviews/the-children-off-west-end-2026\n- bww-reviews/the-last-ship-west-end-2026\n- bww-reviews/the-master-builder-off-west-end-2026\n- bww-reviews/the-price-off-west-end-2026\n- bww-reviews/twelfth-night-off-west-end-2026\n- bww-reviews/war-horse-west-end-2026\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-aggregator-archive-integrity.js --prune-stale (or --update-baseline when the scan has no new bad archives)\n\n1 !== 0\n",
@@ -433,5 +419,19 @@
     "testId": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms)",
     "fields": [],
     "queuedAt": "2026-12-18T11:30:52.687Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-18.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T11:53:50.473Z"
   }
 ]
