@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * settle-critic-splits.js (BRO-9550, owner rule 2026-12-15: nothing waits for a person). audit-critic-splits.js merges
+ * clear byline variants on its own and leaves the rest as 'review' pairs. This asks Claude, OpenAI and Gemini about
+ * each 'review' pair (names, outlets and show titles only) and:
+ *   - every answering model says "same", and no hard guard objects -> alias recorded (auto-critic-aliases.json);
+ *     the next rebuild merges the pages
+ *   - every answering model says "different"/"joint" -> pair added to critic-distinct-people.json (never asked again)
+ *   - otherwise retried after 30 days; 3 counted checks with no agreement -> left as two pages, not asked again
+ * Rules: scripts/lib/critic-split-settlement.js. State and every merge (for undo): data/audit/critic-split-votes.json.
+ * Kill switch: CRITIC_SPLIT_SETTLER_DISABLED=true.
+ * Undo a merge: delete its entry from state.merges AND its alias strings, and add the pair to critic-distinct-people.json.
+ * Deleting only the alias brings it back next run (--apply re-adds any alias a recorded merge lost to a push conflict).
+ *
+ * Usage: node scripts/settle-critic-splits.js [--apply] [--limit=10] [--max-usd=0.5] [--backtest-distinct]
+ *   --backtest-distinct  vote (dry run) on the pairs people already confirmed are different, to measure wrong merges
+ */
+const fs = require('fs');
+const path = require('path');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+
+const ROOT = path.join(__dirname, '..');
+const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
+const ALIASES = path.join(ROOT, 'data', 'auto-critic-aliases.json');
+const DISTINCT = path.join(ROOT, 'data', 'audit', 'critic-distinct-people.json');
+const STATE = path.join(ROOT, 'data', 'audit', 'critic-split-votes.json');
+
+const USAGE = `settle-critic-splits.js — settle critic pages that may be one person, by model vote (BRO-9550).
+  node scripts/settle-critic-splits.js [--apply] [--limit=N] [--max-usd=X] [--backtest-distinct]
+  Without --apply nothing is written. Needs at least two of ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY.`;
+
+const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
+
+/** Per page slug: outlet counts and the shows reviewed ({showId, title, year, outlet, url}). */
+function pageDetails(reviews, criticProfileKey, showTitles) {
+  const out = new Map();
+  for (const r of reviews) {
+    if (r.inheritedFromShowId || !r.criticName) continue;
+    const slug = criticProfileKey(r.criticName);
+    if (!slug) continue;
+    let d = out.get(slug);
+    if (!d) { d = { outletCounts: {}, shows: [] }; out.set(slug, d); }
+    d.outletCounts[r.outlet] = (d.outletCounts[r.outlet] || 0) + 1;
+    const year = String(r.publishDate || '').match(/\b(19|20)\d{2}\b/);
+    d.shows.push({ showId: r.showId, title: showTitles.get(r.showId) || r.showId, year: year ? year[0] : null, outlet: r.outlet, url: r.url || null });
+  }
+  return out;
+}
+
+function sharedShows(a, b) {
+  const byShow = new Map();
+  for (const s of a.shows) if (!byShow.has(s.showId)) byShow.set(s.showId, s);
+  const shared = [];
+  let clash = 0;
+  for (const s of b.shows) {
+    const o = byShow.get(s.showId);
+    if (!o) continue;
+    shared.push({ title: s.title, outletA: o.outlet, outletB: s.outlet });
+    if (o.outlet === s.outlet && o.url && s.url && o.url !== s.url) clash++;
+  }
+  return { shared, clash };
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const arg = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split('=').slice(1).join('=') : d; };
+  const APPLY = argv.includes('--apply') && !argv.includes('--backtest-distinct');
+  const BACKTEST = argv.includes('--backtest-distinct');
+  const LIMIT = Number(arg('limit', 10)) || 10;
+  const MAX_USD = Number(arg('max-usd', 0.5)) || 0.5;
+  if (process.env.CRITIC_SPLIT_SETTLER_DISABLED === 'true') { console.log('CRITIC_SPLIT_SETTLER_DISABLED=true: nothing to do'); return; }
+  const reviewsDoc = readJson(REVIEWS, null);
+  if (!reviewsDoc || !Array.isArray(reviewsDoc.reviews)) { console.log('data/reviews.json missing; nothing to settle (core data not attached).'); return; }
+
+  const S = require('./lib/critic-split-settlement');
+  const { buildPages, findSplitPairs, loadDistinct, recordMergeAliases, jointParts } = require('./audit-critic-splits');
+  const { criticProfileKey } = require('./lib/url-slug');
+  const shows = readJson(path.join(ROOT, 'data', 'shows.json'), { shows: [] });
+  const showTitles = new Map(((shows && shows.shows) || shows || []).map((s) => [s.id, s.title]));
+
+  const distinct = loadDistinct();
+  const pages = buildPages(reviewsDoc.reviews);
+  const all = findSplitPairs(pages, { distinct: BACKTEST ? new Set() : distinct });
+  const state = readJson(STATE, { pairs: {}, merges: [] });
+  state.pairs = state.pairs || {}; state.merges = state.merges || [];
+  const now = Date.now();
+  const at = new Date().toISOString();
+  const writeAlias = (pair) => {
+    const doc = readJson(ALIASES, { aliases: {} }); // re-read each time: detect-critic-typos.js writes it too
+    if (!doc.aliases || typeof doc.aliases !== 'object') doc.aliases = {};
+    const added = recordMergeAliases(doc.aliases, [{ ...pair, verdict: 'merge' }]);
+    if (added) { doc._lastUpdated = at; fs.writeFileSync(ALIASES, JSON.stringify(doc, null, 2) + '\n'); }
+    return S.aliasLanded(doc.aliases, pair);
+  };
+  if (APPLY) {
+    // A merge whose alias was lost (a push conflict the remote won) is written again, never silently dropped. Runs
+    // before the early returns below: on most days nothing is due, and it needs no model keys.
+    for (const p of S.lostMerges(state.merges, readJson(ALIASES, { aliases: {} }).aliases)) {
+      console.log(writeAlias(p) ? `Re-added lost alias ${p.variant.slug} -> ${p.canonical.slug}` : `::warning::could not re-add lost alias ${p.variant.slug} -> ${p.canonical.slug}`);
+    }
+  }
+  const due = BACKTEST
+    ? all.filter((p) => distinct.has(p.key))
+    : all.filter((p) => p.verdict === 'review' && S.isDue(state.pairs[p.key], now))
+      .sort((a, b) => String((state.pairs[a.key] || {}).triedAt || '').localeCompare(String((state.pairs[b.key] || {}).triedAt || '')))
+      .slice(0, LIMIT); // least recently tried first: a pair that keeps waiting cannot starve the rest
+  console.log(`Critic page pairs due for a model vote: ${due.length}${BACKTEST ? ' (backtest: pairs people confirmed distinct)' : APPLY ? '' : ' (dry run)'}`);
+  if (!due.length) return;
+
+  const { buildVoters, castVote } = require('./lib/model-vote');
+  // (a merge needs all three models: see critic-split-settlement.js decide())
+  const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
+  if (voters.length < 2) { console.log(`::warning::only ${voters.length} model key(s) set; a critic pair needs 2+ models. Nothing settled.`); return; }
+
+  const details = pageDetails(reviewsDoc.reviews, criticProfileKey, showTitles);
+  // Outlet names the alias-file test forbids as keys (buildOutletSlugs: registry ids and names), plus outlets on review pages.
+  const { buildOutletSlugs } = require('./lib/critic-alias-picker');
+  const { loadOutletRegistry } = require('./lib/review-normalization');
+  const outletSlugs = new Set(buildOutletSlugs(loadOutletRegistry()));
+  for (const p of pages.values()) for (const o of p.outlets) outletSlugs.add(criticProfileKey(o));
+  const tally = { merge: 0, distinct: 0, retry: 0, blocked: 0 };
+  const saveState = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 2) + '\n');
+  for (const pair of due) {
+    if (totalUsd() >= MAX_USD) { console.log(`Spend cap $${MAX_USD} reached; the rest wait for the next run.`); break; }
+    const dA = details.get(pair.canonical.slug) || { outletCounts: {}, shows: [] };
+    const dB = details.get(pair.variant.slug) || { outletCounts: {}, shows: [] };
+    const { shared, clash } = sharedShows(dA, dB);
+    const prompt = S.buildPrompt({ canonical: { ...pair.canonical, outletCounts: dA.outletCounts }, variant: { ...pair.variant, outletCounts: dB.outletCounts } },
+      { showsA: dA.shows, showsB: dB.shows, shared });
+    const votes = await castVote(voters, prompt, S.parseReply);
+    const d = S.decide(votes);
+    let block = d.action === 'merge' ? S.mergeBlock(pair, { outletSlugs, isJointName: (n) => !!jointParts(n), sameOutletShowClash: clash }) : null;
+    if (APPLY && d.action === 'merge' && !block && !writeAlias(pair)) block = 'the alias writer refused it (string owned by another critic, or the variant is itself a critic key)';
+    const shown = votes.map((v) => `${v.model}:${v.verdict || 'none'}`).join(' ');
+    console.log(`— ${pair.variant.slug} (${pair.variant.count}) ~ ${pair.canonical.slug} (${pair.canonical.count}): ${shown} => ${block ? `blocked (${block})` : d.action}`);
+    tally[block ? 'blocked' : d.action]++;
+    if (!APPLY) continue;
+    state.pairs[pair.key] = S.nextState(state.pairs[pair.key], d, { at, block });
+    if (d.action === 'merge' && !block) state.merges.push({ at, variant: pair.variant.slug, canonical: pair.canonical.slug, spellings: pair.variant.spellings });
+    if (d.action === 'distinct') {
+      const text = fs.readFileSync(DISTINCT, 'utf8');
+      const next = S.addDistinctPairs(text, [pair.key], { noteKey: `model-vote-${at.slice(0, 10)}`, note: 'Settled as different people (or a joint credit) by a unanimous model vote (Claude, OpenAI, Gemini; every answering model agreed), settle-critic-splits.js (BRO-9550):' });
+      if (next !== text) fs.writeFileSync(DISTINCT, next);
+    }
+    saveState(); // per pair: a timeout keeps every vote already paid for
+  }
+  console.log(`Result: ${tally.merge} merge, ${tally.distinct} distinct, ${tally.retry} retry, ${tally.blocked} blocked. Model spend: $${totalUsd().toFixed(3)}${tally.merge && APPLY ? ' (merged pages join at the next rebuild)' : ''}`);
+}
+
+if (require.main === module) {
+  if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
+  main().catch((e) => { console.error(e); process.exit(1); });
+}
+module.exports = { main, pageDetails, sharedShows };

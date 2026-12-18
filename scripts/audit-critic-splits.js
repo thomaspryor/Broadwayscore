@@ -170,7 +170,7 @@ function findSplitPairs(pages, opts = {}) {
     const people = (n) => { const r = rawJointParts(n); return r.length >= 2 && r.every(x => isPersonShaped(x) && !outletSlugs.has(criticProfileKey(x))); };
     if (o.variant.spellings.some(people)) {
       o.verdict = 'review';
-      o.reason = 'possible joint credit (a list of names), needs a human';
+      o.reason = 'possible joint credit (a list of names), settled by model vote (settle-critic-splits.js)';
     }
   }
   // A critic whose name is also an outlet (Carole Di Tosti's own blog) cannot be an alias

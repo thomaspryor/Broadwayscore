@@ -59,7 +59,7 @@ jobs:
     # confirm against the first few real runs' logged durations and adjust
     # (see BRO-2706 for the measured-cost-model precedent this should follow
     # if 20 turns out to be wrong in either direction).
-    timeout-minutes: 86 # BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 92 # BRO-9550: 86->92 (critic split model vote: 300s script + push). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository
@@ -161,8 +161,8 @@ jobs:
         # spelling variant" went red again and again (BRO-7222/7855/8143/9034); each time a
         # human ran this same command. The only automatic applier was weekly-integrity's
         # detect-critic-typos.js (Sundays), whose split pass was also unreachable most weeks.
-        # Writes only 'merge' verdicts (a typo of a known critic); 'review' pairs and joint
-        # bylines stay for a human. The gate counts an alias-resolved pair as fixed
+        # Writes only 'merge' verdicts (a typo of a known critic); 'review' pairs go to the
+        # model vote in the next step (BRO-9550), joint bylines stay as they are. The gate counts an alias-resolved pair as fixed
         # (critic-split-resolution.js), and the next rebuild merges the page on the site.
         # Non-blocking: a heal failure must not fail a monitoring job, but it must show.
         continue-on-error: true
@@ -172,6 +172,31 @@ jobs:
           if git status --porcelain data/auto-critic-aliases.json | grep -q .; then
             git add data/auto-critic-aliases.json
             git commit -m "data: Auto-alias critic byline splits (corpus-drift self-heal, BRO-8217) [skip ci]"
+            bash scripts/lib/push-with-retry.sh
+          fi
+          exit "$status"
+
+      - name: Settle 'review' critic splits by model vote
+        # BRO-9550 (owner rule 2026-12-15: nothing waits for a person). The pairs the step above
+        # leaves as 'review' used to wait for a human forever. Claude, OpenAI and Gemini vote on up to
+        # 10 a day (names, outlets and show titles only): all three "same" + no hard guard -> alias;
+        # every answering model "different"/"joint" -> critic-distinct-people.json; else retry in 30
+        # days, 3 counted tries then both pages stay. It also re-adds any alias a push conflict
+        # dropped, so the alias file can change with no vote. Rules: scripts/lib/critic-split-settlement.js.
+        # Kill switch: CRITIC_SPLIT_SETTLER_DISABLED=true. Non-blocking like the heal above.
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CRITIC_SPLIT_SETTLER_DISABLED: ${{ vars.CRITIC_SPLIT_SETTLER_DISABLED }}
+        run: |
+          status=0; timeout 300 node scripts/settle-critic-splits.js --apply --limit=10 --max-usd=0.5 || status=$?
+          [ "$status" -ne 0 ] && echo "::warning::critic split model vote failed (exit $status); the pairs wait for the next run."
+          FILES="data/auto-critic-aliases.json data/audit/critic-distinct-people.json data/audit/critic-split-votes.json"
+          if git status --porcelain $FILES | grep -q .; then
+            for f in $FILES; do [ -e "$f" ] && git add "$f"; done
+            git commit -m "data: Settle critic page splits by model vote (corpus-drift, BRO-9550) [skip ci]"
             bash scripts/lib/push-with-retry.sh
           fi
           exit "$status"

@@ -187,7 +187,7 @@ try {
     // punctuated byline ("aubrey d'arminio").
     const extra = recordMergeAliases(autoAliases.aliases, pairs);
     added += extra;
-    console.log(`reviews.json split audit: ${extra} alias(es) added, ${pairs.filter(x => x.verdict === 'review').length} pair(s) need a human`);
+    console.log(`reviews.json split audit: ${extra} alias(es) added, ${pairs.filter(x => x.verdict === 'review').length} pair(s) left for settle-critic-splits.js (daily model vote, BRO-9550)`);
   }
 } catch (e) { console.log(`split audit skipped: ${e.message}`); }
 
