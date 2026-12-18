@@ -56,4 +56,17 @@ function costRangeText(range) {
   return `${k(range.low)}–${k(range.high)}`;
 }
 
-module.exports = { HALF_WIDTH, STEP, MAX_SPREAD, costRange, costRangeProblem, rangeOf, isRangeOnlyCost, costRangeText };
+const PRIVATE_SOURCE_RE = /\bindustry source\b/i;
+/**
+ * BRO-9171 (Dec 18): a record that still holds a single figure from a private industry source (the
+ * data fix needs a private-safe plan action, BRO-9565) is read as range-only everywhere it is loaded:
+ * the figure becomes its ±5% range and the source loses the quote that repeats it. Any other record
+ * comes back unchanged (same object).
+ */
+function asRangeOnlyIfPrivate(record) {
+  if (!record || typeof record !== 'object' || !Number.isFinite(record.weeklyRunningCost)) return record;
+  if (!PRIVATE_SOURCE_RE.test(String(record.weeklyRunningCostSource || ''))) return record;
+  return { ...record, weeklyRunningCost: null, weeklyRunningCostRange: rangeOf(record) || costRange(record.weeklyRunningCost), weeklyRunningCostSource: 'Industry source: weekly operating budget' };
+}
+
+module.exports = { HALF_WIDTH, STEP, MAX_SPREAD, PRIVATE_SOURCE_RE, costRange, costRangeProblem, rangeOf, isRangeOnlyCost, costRangeText, asRangeOnlyIfPrivate };

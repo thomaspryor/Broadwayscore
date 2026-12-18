@@ -57,7 +57,7 @@ const RULES = [
     check: (html) => { const seen = new Map(); for (const m of html.matchAll(TITLE_LINK)) seen.set(m[1], (seen.get(m[1]) || 0) + 1); return [...seen].filter(([, n]) => n > 1).map(([s, n]) => `${s} carded ${n} times`); } },
   { id: 'months-short', rule: 'Recoupment time reads "after 21 mos".', check: (html) => (/after \d+ months/.test(text(html)) ? ['"after N months" should be "after N mos"'] : []) },
   { id: 'brand', rule: 'Brand is "Profitability Scorecard" with the Broadway Scorecard wordmark at the top, and a button to the scorecard near the top.',
-    check: (html) => { const out = []; if (!/Profitability Scorecard/.test(html) || /Squad/.test(html)) out.push('brand name wrong'); if (!/>Broadway<\/span><span[^>]*>Scorecard</.test(html.slice(0, 6000))) out.push('wordmark missing at top'); if (!/Open the Profitability Scorecard/.test(html.slice(0, Math.floor(html.length * 0.3)))) out.push('no scorecard button near the top'); return out; } },
+    check: (html) => { const out = []; if (!/Profitability Scorecard/.test(html) || /Squad/.test(html)) out.push('brand name wrong'); if (!/>Broadway<\/span><span[^>]*>Scorecard</.test(html.slice(0, 6000))) out.push('wordmark missing at top'); if (/Open the Profitability Scorecard/.test(html.slice(0, Math.floor(html.length * 0.3)))) out.push('scorecard button at the top (owner Dec 18: remove it)'); return out; } },
   { id: 'why-by-show-group', rule: 'Why gross moved opens with up to four findings (a bold lead and one short sentence of numbers each, 40 words at most), then a comparison where every row is one kind of show against the same kind last season (long runners, second-season shows, new open-ended shows, new limited runs), each with its dollars and percent; never just new / closed / running in both.',
     // Owner (Dec 17): "a more thoughtful comparison"; "Why is there no comp for this?"; "You are a Broadway
     // analyst ... lacking any new real insight"; "Now you added a wall of text again".
@@ -66,7 +66,7 @@ const RULES = [
       if (!/Why gross is (?:down|up|level)/.test(t)) return [];
       const out = [];
       if (/Shows running in both|New shows \d|Shows that closed|Shows with a partial run|still running/.test(t)) out.push('old breakdown (new / closed / both, or a row with no comparison)');
-      if (!/By how long shows have been running/.test(t) || !/Long runners \((?:third|fourth) season|Shows in their second season|New shows with no set closing date|New limited runs/.test(t)) out.push('no rows by kind of show');
+      if (!/By how long shows have been running/.test(t) || !/Long runners \((?:third|fourth) season|Shows in their second season|New open-ended shows|New limited runs/.test(t)) out.push('no rows by kind of show');
       const finds = [...html.matchAll(/&bull;<\/td><td[^>]*>([\s\S]*?)<\/td><\/tr>/g)].map((m) => text(m[1]).trim());
       if (/Why gross is (?:down|up)/.test(t) && !finds.length) out.push('no findings above the rows');
       if (finds.length > 4) out.push(`${finds.length} findings (4 at most)`);
@@ -84,6 +84,24 @@ const RULES = [
       if (!/Each show counts in one row/.test(html) || /Still running</.test(html)) out.push('season table rows not one per show');
       return out;
     } },
+  // Owner (Dec 18): "Remove this. Get straight to the content."
+  { id: 'content-first', rule: 'Nothing but the masthead sits above the first section; the term definitions go at the end.',
+    check: (html) => { const g = html.indexOf('money raised to open a show'); const first = html.search(/This season (?:vs last season|so far)|>Recouped<|>Closed</); return g >= 0 && first >= 0 && g < first ? ['definitions above the content'] : []; } },
+  // Dec 18 full audit (Tom: "Every time I look there's an error"). Each is a class the audit found.
+  { id: 'swing-why', rule: 'A finding that one show moved gross gives its price change only together with its ticket change (and neither when the attendance was filled in); never "the change is price" alone.',
+    check: (html) => {
+      const t = text(html);
+      const m = /alone (?:fell|rose) \$[\d.,]+[MK]?\.(.{0,400})/.exec(t);
+      if (!m) return [];
+      const out = [];
+      if (/so the change is price/.test(t)) out.push('"so the change is price" without the ticket count');
+      if (/average ticket/.test(m[1]) && !/sold (?:about as many|\d+% (?:fewer|more)) tickets/.test(m[1])) out.push('one-show swing gives the price change without the ticket count');
+      return out;
+    } },
+  { id: 'season-table-commercial', rule: 'The season table counts commercial shows and says so in its first row ("Commercial shows opened").',
+    check: (html) => (/This season (?:vs last season|so far)/.test(html) && !/Commercial shows opened/.test(html) ? ['season table does not say it counts commercial shows'] : []) },
+  { id: 'group-labels-true', rule: 'The open-ended group is "New open-ended shows" (a show that later set a closing date stays in it).',
+    check: (html) => (/New shows with no set closing date/.test(html) ? ['"New shows with no set closing date" lists shows that have one'] : []) },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
 ];
 

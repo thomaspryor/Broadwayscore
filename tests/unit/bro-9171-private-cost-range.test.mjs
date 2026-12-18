@@ -78,3 +78,28 @@ test('a fix plan may set a well-formed range and nothing else', () => {
   assert.match(planOnlyValueProblem('weeklyRunningCostRange', undefined, { low: 541000, high: 570000 }), /multiples/);
   assert.match(planOnlyValueProblem('weeklyRunningCostRange', undefined, 540000), /low, high/);
 });
+
+test('Dec 18 audit: advisory warnings for a private-source single figure and a Form D ceiling stored as sold', () => {
+  const { commercialRecordWarnings } = require('../../scripts/lib/commercial-record-checks.js');
+  const priv = commercialRecordWarnings('w', { designation: 'TBD', weeklyRunningCost: 512345, weeklyRunningCostSource: 'Industry source: weekly operating budget' });
+  assert.ok(priv.some((m) => /private industry source/.test(m)));
+  assert.ok(!priv.some((m) => /512/.test(m)), 'the warning never repeats the figure');
+  const odc = commercialRecordWarnings('o', { designation: 'TBD', capitalization: 6500000, capitalizationBasis: 'sold', capitalizationSource: 'SEC Form D: offering up to $6,500,000, $6,200,000 sold to 113 investors.' });
+  assert.ok(odc.some((m) => /ceiling 6500000/.test(m) && /6200000/.test(m)));
+  assert.equal(commercialRecordWarnings('o', { designation: 'TBD', capitalization: 6200000, capitalizationBasis: 'sold', capitalizationSource: 'SEC Form D: offering up to $6,500,000, $6,200,000 sold.' }).filter((m) => /ceiling/.test(m)).length, 0);
+});
+
+test('Dec 18: a record still holding a private industry-source figure is read as range-only wherever it is loaded', () => {
+  const { asRangeOnlyIfPrivate } = require('../../scripts/lib/cost-range.js');
+  // A made-up figure: real private figures never go into a public file.
+  const rec = { designation: 'TBD', weeklyRunningCost: 500000, weeklyRunningCostSource: 'Industry source (Nov 2026): weekly budget of $500,000' };
+  const out = asRangeOnlyIfPrivate(rec);
+  assert.equal(out.weeklyRunningCost, null);
+  assert.deepEqual(out.weeklyRunningCostRange, { low: 480000, high: 530000 });
+  assert.doesNotMatch(JSON.stringify(out), /500,000|500000/);
+  const pub = { weeklyRunningCost: 700000, weeklyRunningCostSource: 'Variety, Oct 2026' };
+  assert.equal(asRangeOnlyIfPrivate(pub), pub, 'a published cost is untouched');
+  const fs = require('node:fs');
+  assert.match(fs.readFileSync(new URL('../../src/lib/data-commercial.ts', import.meta.url), 'utf8'), /asRangeOnlyIfPrivate\(raw\)/, 'the site loader applies it');
+  assert.match(fs.readFileSync(new URL('../../scripts/generate-commercial-export.js', import.meta.url), 'utf8'), /asRangeOnlyIfPrivate/, 'the public export applies it');
+});

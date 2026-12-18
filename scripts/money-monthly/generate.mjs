@@ -66,6 +66,23 @@ if (sameData) {
     capitalOf = L.makeCapitalOf(sp, estimator);
   } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}season capital rows left out: ${e.message}`); }
 }
+// Owner (Dec 18): last season's paid back as of the same date a year ago: the live model on the grosses
+// up to that date (the backtest's asOf run), never today's estimate. A show it cannot run leaves it n/a.
+let returnedAsOf = null;
+if (sameData) {
+  try {
+    const { liveModelRun } = require('../lib/model-drift.js');
+    const { ALL_LIVE_OPTS } = require('../lib/recoupment-model.js');
+    const lookup = require('../lib/grosses-lookup.js').makeGrossesLookup(JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses-history.json'), 'utf8')));
+    returnedAsOf = (show, c, asOf) => {
+      let r;
+      // One show the model cannot replay reads n/a; it never stops the whole email (Dec 18 review).
+      try { r = liveModelRun(show, c, lookup, { ...ALL_LIVE_OPTS, asOf, ignoreReportedOutcome: true }); } catch (e) { console.log(`WARN: paid back as of ${asOf} left out for ${show.slug || show.id}: ${e.message}`); return null; }
+      const pct = r.result && Number.isFinite(r.result.recoupmentPctCentral) ? r.result.recoupmentPctCentral : null;
+      return pct == null ? null : Math.min(99, Math.max(0, pct)) / 100;
+    };
+  } catch (e) { console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}last season's paid back as of a year ago left out: ${e.message}`); }
+}
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
 // Tours Tours To You lists with no dates yet (create-tour-entries.js keeps them, owner Dec 15).
 let announcedTours = [];
@@ -74,7 +91,7 @@ try { announcedTours = (JSON.parse(fs.readFileSync(path.join(dataDir, 'audit', '
 const { squareThumbUrl } = require('../lib/email-poster.js');
 const squares = new Map();
 for (const s of shows) if (s.market === 'broadway' && s.slug && commercial[s.slug]) squares.set(s.slug, await squareThumbUrl(s));
-const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours, capitalOf, squareOf: (slug) => squares.get(slug) || null });
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks, profitOf, watch, announcedTours, capitalOf, returnedAsOf, squareOf: (slug) => squares.get(slug) || null });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
 // A carded show with no square thumbnail gets the grey "Image coming soon" box: say which, so it gets fixed.

@@ -92,6 +92,7 @@ import {
   type WeekRow,
 } from './box-office-status';
 import commercialData from '../../data/commercial.json';
+import { asRangeOnlyIfPrivate } from '../../scripts/lib/cost-range';
 import showOriginsData from '../../data/show-origins.json';
 import { buildOriginFindings, type OriginFindings, type OriginRecord } from './show-origins';
 import grossesHistoryData from '../../data/grosses-history.json';
@@ -149,7 +150,9 @@ const commercial: CommercialFile = (() => {
   for (const [slug, full] of Object.entries(file.shows)) {
     // costHistory (BRO-5604: ~1,400 dated anchors) feeds only the offline
     // recoupment model; keep it out of page props and the client payload.
-    const { costHistory: _costHistory, ...data } = full as ShowCommercial & { costHistory?: unknown };
+    const { costHistory: _costHistory, ...raw } = full as ShowCommercial & { costHistory?: unknown };
+    // BRO-9171: a private industry-source cost is shown only as its range, never the figure.
+    const data = asRangeOnlyIfPrivate(raw) as typeof raw;
     const guarded = applyModelDisplayGuard(data, showBySlug.get(slug), now);
     const rr = reportedReturn(data, showBySlug.get(slug));
     // From the unguarded record: the guard can hide the bar, and the best guess still stands (BRO-5647).

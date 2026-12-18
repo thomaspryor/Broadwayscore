@@ -31,6 +31,8 @@ if (!fs.existsSync(outputDir)) {
 // Load data files
 const shows = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf-8'));
 const commercial = JSON.parse(fs.readFileSync(path.join(dataDir, 'commercial.json'), 'utf-8'));
+// BRO-9171: a private industry-source cost goes out only as its range, never the figure.
+{ const { asRangeOnlyIfPrivate } = require('./lib/cost-range'); for (const k of Object.keys(commercial.shows || {})) commercial.shows[k] = asRangeOnlyIfPrivate(commercial.shows[k]); }
 
 // Helper: Get Broadway season for a date
 function getSeason(dateString) {
