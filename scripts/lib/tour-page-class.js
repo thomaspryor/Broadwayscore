@@ -46,7 +46,8 @@ const { foldDiacritics } = require('./title-match');
 const CLASSES = ['production', 'event', 'aggregator', 'template', 'company', 'unclassified'];
 // One list with buildTourEntry: a standalone tour is refused for any other type.
 const { STANDALONE_TYPES: PRODUCTION_TYPES } = require('./tour-entry');
-const OVERRIDES_PATH = path.join(__dirname, '..', '..', 'data', 'tour-page-classes.json');
+// bundledDataPath: also right when the Next build bundles this file (BRO-9568).
+const OVERRIDES_PATH = require('./bundled-data-path').bundledDataPath('tour-page-classes.json', __dirname);
 
 const TEMPLATE_RE = /(^|-)(template|tester|test|sample)(-|$)/;
 // Deny only: a page matching these is an event unless a person said otherwise.

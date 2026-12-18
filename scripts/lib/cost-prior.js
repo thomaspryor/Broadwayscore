@@ -13,7 +13,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const CALIBRATION_PATH = path.join(__dirname, '..', '..', 'data', 'recoupment-calibration.json');
+// bundledDataPath: also right when the Next build bundles this file (BRO-9568).
+const CALIBRATION_PATH = require('./bundled-data-path').bundledDataPath('recoupment-calibration.json', __dirname);
 // The prior may raise the type default by at most MAX_RATIO, so a stray
 // capitalization (a typo) cannot make a nonsense cost. It never lowers it
 // (MIN_RATIO 1): see estimateWeeklyNut for the backtest that set this.

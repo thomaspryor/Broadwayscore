@@ -102,7 +102,8 @@ function GroupRows({ title, rows, columns }: { title: string; rows: ComparisonRo
 }
 
 /** `linkGroups`: groups whose names link to the page's show list (#original-musicals...); only groups that have one. */
-export default function MixCard({ columns, overallRows, withinRows, linkGroups }: { columns: MixColumn[]; overallRows: ComparisonRow[]; withinRows: ComparisonRow[]; linkGroups?: ReadonlySet<string> }) {
+// notes: false leaves out the averaging note (owner rule: no caveat text on /biz, BRO-9568).
+export default function MixCard({ columns, overallRows, withinRows, linkGroups, notes = true }: { columns: MixColumn[]; overallRows: ComparisonRow[]; withinRows: ComparisonRow[]; linkGroups?: ReadonlySet<string>; notes?: boolean }) {
   return (
     <div className="card rounded-xl overflow-hidden" data-testid="mix-card">
       <div className="p-4 space-y-3">
@@ -157,11 +158,11 @@ export default function MixCard({ columns, overallRows, withinRows, linkGroups }
           <GroupRows title="Within each group" rows={withinRows} columns={columns} />
         </table>
       </div>
-      <p className="px-4 py-3 text-xs text-fg-muted">
+      {notes && <p className="px-4 py-3 text-xs text-fg-muted">
         The average pools every production from the prior seasons (skipping 2019-20 and 2020-21), and its counts are
         per season. Specials (magic and holiday shows, for example) and any show we haven&apos;t classed as original or
         revival fill the rest of each bar. This season includes shows announced but not yet open.
-      </p>
+      </p>}
     </div>
   );
 }
