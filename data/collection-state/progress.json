@@ -3,7 +3,11 @@
     "private-jones-off-west-end-2026/musical-theatre-review--unknown.json",
     "private-jones-off-west-end-2026/firstnightmagazine--guillermonazarareverter.json"
   ],
-  "failed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--unknown.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -17,10 +21,13 @@
     ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
   "startTime": "2026-12-18T00:51:44.466Z",
-  "lastProcessed": "private-jones-off-west-end-2026/firstnightmagazine--guillermonazarareverter.json",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
