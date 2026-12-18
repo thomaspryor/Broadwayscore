@@ -1,117 +1,26 @@
 {
   "processed": [
-    "joe-turners-come-and-gone-2026/ny1--spectrum-news-staff.json",
-    "beaches-2026/theater-life--paulanne-simmons.json",
-    "giant-2026/hollywood-reporter--caitlin-huston.json",
-    "bug-2026/new-york-city-theatre--unknown.json",
-    "bug-2026/new-york-notebook--sandy-macdonald.json",
-    "all-out-2025/deadline--greg-evans.json",
-    "all-out-2025/people--dave-quinn.json",
-    "ragtime-2025/theater-life--paulanne-simmons.json",
-    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
-    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
-    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
-    "the-conversation-off-broadway-2026/smh--callum-godde.json",
-    "the-conversation-off-broadway-2026/the-recs--unknown.json",
-    "galileo-2026/frontmezzjunkies--unknown.json",
-    "galileo-2026/one-minute-critic--matthew-wexler.json",
-    "galileo-2026/onstage-blog--chris-peterson.json",
-    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
-    "to-the-playground-off-broadway-2026/the-knockturnal--unknown.json",
-    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
-    "inter-alia-2026/new-york-city-theatre--unknown.json",
-    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
     "a-christmas-carol-the-musical-off-broadway-2026/stage-raw--unknown.json",
     "a-christmas-carol-the-musical-off-broadway-2026/talkinbroadway--unknown.json"
   ],
-  "failed": [
-    "beaches-2026/chicago-critic--tom-williams.json",
-    "beaches-2026/around-the-town-chicago--unknown.json",
-    "the-fear-of-13-2026/timeout-london--andrzej-lukowski.json",
-    "the-fear-of-13-2026/talkinbroadway--unknown.json",
-    "ragtime-2025/bloomberg--chris-rovzar.json",
-    "a-view-from-the-bridge-off-broadway-2026/washpost--thomas-floyd.json",
-    "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "joe-turners-come-and-gone-2026/ny1--spectrum-news-staff.json",
-      "beaches-2026/theater-life--paulanne-simmons.json",
-      "ragtime-2025/theater-life--paulanne-simmons.json",
-      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
-      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
-      "the-conversation-off-broadway-2026/the-recs--unknown.json",
-      "galileo-2026/frontmezzjunkies--unknown.json",
-      "to-the-playground-off-broadway-2026/the-knockturnal--unknown.json",
-      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
       "a-christmas-carol-the-musical-off-broadway-2026/stage-raw--unknown.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/giant-2026/hollywood-reporter--caitlin-huston.json",
-      "giant-2026/hollywood-reporter--caitlin-huston.json",
-      "data/review-texts/all-out-2025/deadline--greg-evans.json",
-      "all-out-2025/deadline--greg-evans.json",
-      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
-      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
-    ],
+    "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "bug-2026/new-york-notebook--sandy-macdonald.json",
-      "the-conversation-off-broadway-2026/smh--callum-godde.json",
-      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
-      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [
       "a-christmas-carol-the-musical-off-broadway-2026/talkinbroadway--unknown.json"
     ],
-    "archiveToday": [
-      "data/review-texts/the-fear-of-13-2026/talkinbroadway--unknown.json",
-      "data/review-texts/a-view-from-the-bridge-off-broadway-2026/washpost--thomas-floyd.json"
-    ],
-    "archive": [
-      "bug-2026/new-york-city-theatre--unknown.json",
-      "all-out-2025/people--dave-quinn.json",
-      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-      "galileo-2026/one-minute-critic--matthew-wexler.json",
-      "galileo-2026/onstage-blog--chris-peterson.json",
-      "inter-alia-2026/new-york-city-theatre--unknown.json"
-    ]
+    "archiveToday": [],
+    "archive": []
   },
-  "startTime": "2026-12-18T17:06:36.269Z",
-  "lastProcessed": "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
-  "log": [
-    {
-      "t": "2026-12-18T17:08:37.723Z",
-      "event": "bb-session",
-      "session": "48cdd8f3",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/giant-recoups-broadway-investme"
-    },
-    {
-      "t": "2026-12-18T17:09:23.142Z",
-      "event": "bb-session",
-      "session": "f4c3241d",
-      "url": "https://www.talkinbroadway.com/page/world/TheFearof13.html"
-    },
-    {
-      "t": "2026-12-18T17:09:23.763Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-18T17:10:11.668Z",
-      "event": "bb-session",
-      "session": "0b2cecdf",
-      "url": "https://deadline.com/2026/02/jake-shane-broadway-all-out-comedy-about-ambition-1"
-    },
-    {
-      "t": "2026-12-18T17:50:55.380Z",
-      "event": "bb-session",
-      "session": "41b7f303",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    }
-  ]
+  "startTime": "2026-12-18T18:00:20.602Z",
+  "lastProcessed": "a-christmas-carol-the-musical-off-broadway-2026/talkinbroadway--unknown.json",
+  "log": []
 }
