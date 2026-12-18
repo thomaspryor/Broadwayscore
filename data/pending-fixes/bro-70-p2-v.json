@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-70-p2-v",
   "planId": "4d764174-15df-44b7-9f8c-bc5571687663",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T05:31:47.781Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "BRO-70 free-tier backfill (html-plain)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T07:14:35.276Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-maids-off-broadway-2026/theatrely--theatrely-staff.json publishDate: null -> \"2026-05-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-majority-west-end-2017/whatsonstage--sarah-crompton.json publishDate: null -> \"2017-08-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-man-in-the-white-suit-west-end-2019/britishtheatrecom--douglas-mayo.json publishDate: null -> \"2019-10-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mirror-and-the-light-west-end-2021/britishtheatrecom--julian-eaves.json publishDate: null -> \"2021-10-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mirror-and-the-light-west-end-2021/i-paper--sam-marlowe.json publishDate: null -> \"2021-10-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-miser-west-end-2017/british-theatre--philip-fisher.json publishDate: null -> \"2017-06-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mongol-khan-west-end-2023/all-that-dazzles-uk--sam-waite.json publishDate: null -> \"2023-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mountaintop-2011/talkinbroadway--matthew-murray.json publishDate: null -> \"2011-10-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-music-man-2022/slate--sam-adams.json publishDate: null -> \"2022-02-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-music-man-2022/theatre-reviews-limited--joseph-verlezza.json publishDate: null -> \"2022-02-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nacirema-society-regional-2023/letsplaytheatricalreview--rick-mccain.json publishDate: null -> \"2023-09-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-name-off-west-end-2026/london-box-office--stuart-king.json publishDate: null -> \"2026-05-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nap-2018/dailybeast--tim-teeman.json publishDate: null -> \"2018-09-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nap-2018/exeunt-magazine--kev-berry.json publishDate: null -> \"2018-09-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-new-one-2018/dailybeast--tim-teeman.json publishDate: null -> \"2018-11-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-night-of-the-iguana-west-end-2019/britishtheatrecom--paul-t-davies.json publishDate: null -> \"2019-07-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-normal-heart-2011/exeunt-magazine--unknown.json publishDate: null -> \"2011-05-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-normal-heart-west-end-2021/standard--nick-curtis.json publishDate: null -> \"2021-10-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebook-2024/amny--matt-windman.json publishDate: null -> \"2024-03-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebook-2024/theatre-reviews-limited--joseph-verlezza.json publishDate: null -> \"2024-03-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-old-man-and-the-pool-west-end-2023/britishtheatrecom--tim-hochstrasser.json publishDate: null -> \"2023-09-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-other-place-2013/newsday--linda-winer.json publishDate: null -> \"2013-01-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-other-place-2013/timeout--andrzej-lukowski.json publishDate: null -> \"2013-01-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-other-place-west-end-2024/i-paper--fiona-mountford.json publishDate: null -> \"2024-10-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-pajama-game-2006/variety--david-rooney.json publishDate: null -> \"2006-02-23\""
+    }
+  ],
+  "executedIn": "ci"
 }
