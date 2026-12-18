@@ -71,6 +71,15 @@ test('ranToday: one panel per ET day; an afternoon manual run never silences the
   assert.equal(H.ranToday(null, { now: MORNING }), false);
 });
 
+test('a finding never hands Tom a job (Dec 18 Spring Awakening lines)', () => {
+  assert.equal(H.dropOwnerAsks("The tracker still shows Spring Awakening as funded at $2.8M, but the producers' letter says $3M. Tom needs to decide which number is correct and update the tracker."),
+    "The tracker still shows Spring Awakening as funded at $2.8M, but the producers' letter says $3M.");
+  assert.equal(H.dropOwnerAsks('No return estimate is set for Spring Awakening. Tom needs to set that number himself.'), 'No return estimate is set for Spring Awakening.');
+  assert.equal(H.dropOwnerAsks('Nut/Cracked has no reviews.'), 'Nut/Cracked has no reviews.');
+  const d = H.buildHandoff({ now: RUN, checked: { reports: 1 }, problems: [{ plain: 'X is wrong. You should fix it.', status: 'filed' }], fixed: [], waiting: [], drafts: [] });
+  assert.equal(d.problems[0].text, 'X is wrong.');
+});
+
 test('tooEarly: the paid run waits for 2 AM ET in winter and summer; etMidnight', () => {
   assert.equal(H.tooEarly(new Date('2026-12-18T06:59:00Z')), true, '1:59 AM EST');
   assert.equal(H.tooEarly(new Date('2026-12-18T07:00:00Z')), false, '2:00 AM EST');

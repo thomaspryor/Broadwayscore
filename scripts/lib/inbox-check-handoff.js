@@ -40,7 +40,15 @@ const DOING = {
   'gave-up': 'Fixed and came back more than twice, so it needs a different approach; flagged for a closer look.',
 };
 
-const clean = (s, max = 400) => String(s || '').replace(/\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim().slice(0, max);
+// A finding never hands Tom a job (Dec 15: nothing waits on him; Dec 18 a line said "Tom needs to
+// decide which number is correct" under "nothing for you to do"). Such sentences are dropped. PURE.
+const OWNER_ASK = /\b(?:Tom|you|the owner)\s+(?:needs?|should|must|has|have)\s+to\b|\b(?:Tom|you)\s+(?:should|must)\b/i;
+const dropOwnerAsks = (s) => {
+  const parts = String(s || '').match(/[^.!?]+[.!?]*\s*/g) || [];
+  const kept = parts.filter((x) => !OWNER_ASK.test(x));
+  return (kept.length ? kept : parts).join('').trim();
+};
+const clean = (s, max = 400) => dropOwnerAsks(s).replace(/\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 /**
  * The data the digest renders, from one inbox-review run. problems: inbox-review.js's found
@@ -287,4 +295,4 @@ function stripOwnText(text) {
   return String(text || '').replace(/(^|\n)Inbox check\n((?:[^\n]*\n){0,60}?)Inbox check ran[: ][^\n]*/g, '$1');
 }
 
-module.exports = { validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
+module.exports = { dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
