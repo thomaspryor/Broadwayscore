@@ -1,14 +1,18 @@
 {
-  "processed": [],
-  "failed": [
-    "cinderella-west-end-2026/northernartsreview--unknown.json",
-    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
-    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+  "processed": [
+    "christmas-carol-goes-wrong-west-end-2026/theatermania--unknown.json",
+    "christmas-carol-goes-wrong-west-end-2026/times-uk--unknown.json",
+    "private-jones-off-west-end-2026/south-london--michael-holland.json"
   ],
-  "failed": [],
+  "failed": [
+    "private-jones-off-west-end-2026/plays-to-see--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "christmas-carol-goes-wrong-west-end-2026/theatermania--unknown.json",
+      "private-jones-off-west-end-2026/south-london--michael-holland.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
@@ -16,12 +20,13 @@
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [
-      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
-      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+      "data/review-texts/private-jones-off-west-end-2026/plays-to-see--unknown.json"
     ],
-    "archive": []
+    "archive": [
+      "christmas-carol-goes-wrong-west-end-2026/times-uk--unknown.json"
+    ]
   },
-  "startTime": "2026-12-18T19:33:50.306Z",
-  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
+  "startTime": "2026-12-18T19:32:39.413Z",
+  "lastProcessed": "private-jones-off-west-end-2026/south-london--michael-holland.json",
   "log": []
 }
