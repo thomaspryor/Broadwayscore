@@ -27,7 +27,8 @@ const fs = require('fs');
 const path = require('path');
 const { SOURCE_TIERS, REPORTED_SOURCE_TYPES, legacyCostAnchor, withCurrentLegacyTier, anchorErrors, seedRepeatsLegacy } = require('./cost-history');
 
-const INDEX_PATH = path.join(__dirname, '..', '..', 'data', 'broadway-cost-index.json');
+// bundledDataPath: also right when the Next build bundles this file (BRO-9568).
+const INDEX_PATH = require('./bundled-data-path').bundledDataPath('broadway-cost-index.json', __dirname);
 const DAY_MS = 86400000;
 const YEAR_MS = 365.25 * DAY_MS;
 

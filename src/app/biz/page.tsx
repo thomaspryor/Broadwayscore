@@ -19,8 +19,6 @@ import {
   getRecentClosings,
   getUpcomingClosings,
   getAllOpenShowsWithCommercial,
-  getCommercialLastUpdated,
-  getCommercialModelLastRun,
   getBoxOfficeCostCoverage,
   getSeason,
   getSeasonComparison,
@@ -30,14 +28,14 @@ import {
   getBizMarketPulse,
 } from '@/lib/data-commercial';
 import { getAllShows } from '@/lib/data-core';
-import { mixSection, withoutMixRows } from '@/lib/season-findings';
+import { mixSection } from '@/lib/season-findings';
 import { selectSeasonAverageBase, selectSeasonHistory } from '@/lib/season-profile';
-import { getGrossesWeekEnding } from '@/lib/data-grosses';
 import { formatDataDate, formatDevelopmentDate, sortNewestFirst } from '@/lib/biz-format';
-import { lossOutcomePhrase, ESTIMATE_SOURCES_NOTE } from '@/lib/commercial-display';
-import EmailTomLink from '@/components/EmailTomLink';
+import { lossOutcomePhrase } from '@/lib/commercial-display';
 
-import SeasonComparisonTable from '@/components/biz/SeasonComparisonTable';
+import SeasonScoreboardTable from '@/components/biz/SeasonScoreboardTable';
+import { SeasonBoxOfficeTiles, SeasonWhy } from '@/components/biz/SeasonBoxOffice';
+import { getSeasonMoneyPanel } from '@/lib/biz-season-money';
 import SeasonHistoryTable from '@/components/biz/SeasonHistoryTable';
 import MixCard from '@/components/biz/MixCard';
 import TopicCard from '@/components/biz/TopicCard';
@@ -135,16 +133,9 @@ export default function BizDashboard() {
 
   const recentDevelopments = buildDevelopments('short');
 
-  // Freshness: three clocks, stated separately so nobody reads a research
-  // date as the box office date (BRO-4623 P1-1).
-  const grossesWeek = getGrossesWeekEnding();
-  const modelRun = getCommercialModelLastRun();
-  const lastUpdated = getCommercialLastUpdated();
-  const freshness = [
-    grossesWeek ? `Box office through week ending ${formatDataDate(grossesWeek) ?? grossesWeek}` : null,
-    modelRun ? `Model run ${formatDataDate(modelRun) ?? modelRun}` : null,
-    lastUpdated ? `Research updated ${formatDataDate(lastUpdated) ?? lastUpdated}` : null,
-  ].filter((part): part is string => !!part);
+  // The money email's season table and season box office (BRO-9568, owner Dec 18 "All three").
+  const moneyPanel = getSeasonMoneyPanel();
+  const boxThrough = moneyPanel.box ? formatDataDate(moneyPanel.box.last) ?? moneyPanel.box.last : null;
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -192,13 +183,6 @@ export default function BizDashboard() {
           tagline="Who made money on Broadway, and who lost it"
           sharePath="/biz"
         >
-          <p className="text-base text-gray-400 mt-3 max-w-3xl">
-            For the first time ever, Broadway profitability in one public database:
-            capitalization, weekly running costs and recoupment for every commercial production
-            we can document, built from SEC filings, trade press and The Broadway League&apos;s
-            weekly grosses.
-          </p>
-
           <dl className="grid grid-cols-3 gap-3 sm:gap-4 mt-6 max-w-3xl" data-testid="biz-hero-stats">
             {[
               { value: HERO.productions.toLocaleString('en-US'), label: 'commercial productions tracked' },
@@ -212,41 +196,51 @@ export default function BizDashboard() {
             ))}
           </dl>
 
-          <p className="text-sm text-gray-400 mt-5 -mb-3" data-testid="biz-verdict-caption">
-            Every show gets a verdict on how its investors did. Tap one to see what it means.
-          </p>
-          <DesignationChips />
-
-          <div className="mt-5 space-y-1">
-            {freshness.length > 0 && (
-              <p className="text-xs text-fg-muted" data-testid="biz-freshness">
-                {freshness.join(' · ')}
-              </p>
-            )}
-            <p className="text-xs text-fg-muted">
-              League grosses as published by Playbill and BroadwayWorld. Recoupment estimates are
-              our model.{' '}
-              <Link href="/methodology#commercial" className="text-brand underline hover:text-brand-hover">
-                How we measure
-              </Link>
-            </p>
-            <p className="text-xs text-amber-500/70">{ESTIMATE_SOURCES_NOTE}</p>
-            <p className="text-xs text-amber-500/70">Questions, ideas, requests?{' '}<EmailTomLink className="underline hover:text-amber-400" /></p>
-          </div>
         </BizHeader>
+
+        {/* The season table opens the page, as it opens the money email (owner, Dec 18). */}
+        {moneyPanel.scoreboard && (
+          <section className="mb-8" data-testid="biz-season-table">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+              <h2 className="text-xl font-bold text-white">This Season vs Last Season</h2>
+              {currentSeason && (
+                <Link href={`/biz/season/${currentSeason}`} className="text-sm text-brand hover:text-brand-hover whitespace-nowrap">
+                  Every show →
+                </Link>
+              )}
+            </div>
+            <SeasonScoreboardTable board={moneyPanel.scoreboard} />
+          </section>
+        )}
+
+        {moneyPanel.box && (
+          <section className="mb-8" data-testid="biz-season-box-office">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1">
+              <h2 className="text-xl font-bold text-white">Box Office This Season</h2>
+              <Link href="/biz/season-box-office" className="text-sm text-brand hover:text-brand-hover whitespace-nowrap">
+                Full breakdown →
+              </Link>
+            </div>
+            {boxThrough && <p className="text-sm text-gray-400 mb-3">Through the week ending {boxThrough}</p>}
+            <div className="space-y-4">
+              <SeasonBoxOfficeTiles box={moneyPanel.box} />
+              <SeasonWhy box={moneyPanel.box} />
+            </div>
+          </section>
+        )}
 
         {/* Season by season */}
         {seasonHistory.length > 0 && (
           <section className="mb-8">
             <h2 className="text-xl font-bold text-white mb-3">Season by Season</h2>
-            <p className="text-sm text-gray-400 -mt-2 mb-3">How many commercial shows paid back their investors, how much money went in and our estimate of how much has come back. Tap a season for every show.</p>
-            <SeasonHistoryTable profiles={seasonHistory} averageProfiles={selectSeasonAverageBase(profiles, currentSeason)} currentSeason={currentSeason} asOf={today} />
+            <p className="text-sm text-gray-400 -mt-2 mb-3">Tap a season to see every show.</p>
+            <SeasonHistoryTable profiles={seasonHistory} averageProfiles={selectSeasonAverageBase(profiles, currentSeason)} currentSeason={currentSeason} asOf={today} notes={false} />
           </section>
         )}
 
         <section className="mb-8">
           <h2 className="text-xl font-bold text-white mb-3">Who Recoups</h2>
-          <WhoRecoupsCard findings={recoupFindings} />
+          <WhoRecoupsCard findings={recoupFindings} notes={false} />
           <Link href="/biz/stunt-casting" className="inline-block mt-3 text-sm text-brand hover:text-brand-hover">
             Does star casting pay? Stunt casting since 2004 →
           </Link>
@@ -377,21 +371,6 @@ export default function BizDashboard() {
 
         </MoneyGate>
 
-        {/* This season vs last season and the 10-season average */}
-        {currentComparison && (
-          <section className="mb-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
-              <h2 className="text-xl font-bold text-white">
-                The {currentComparison.season} Season{currentComparison.inProgress ? ' So Far' : ''}
-              </h2>
-              <Link href={`/biz/season/${currentComparison.season}`} className="text-sm text-brand hover:text-brand-hover whitespace-nowrap">
-                Every show →
-              </Link>
-            </div>
-            <SeasonComparisonTable comparison={mixCard?.columns.length ? withoutMixRows(currentComparison) : currentComparison} />
-          </section>
-        )}
-
         {mixCard && mixCard.columns.length > 0 && (
           <section className="mb-8">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1">
@@ -401,7 +380,7 @@ export default function BizDashboard() {
               </Link>
             </div>
             <p className="text-sm text-gray-400 mb-3">Originals and revivals, each split into musicals and plays.</p>
-            <MixCard columns={mixCard.columns} overallRows={mixCard.overallRows} withinRows={mixCard.withinRows} />
+            <MixCard columns={mixCard.columns} overallRows={mixCard.overallRows} withinRows={mixCard.withinRows} notes={false} />
           </section>
         )}
 
@@ -449,6 +428,21 @@ export default function BizDashboard() {
 
         {costCoverage && <CostCoverageCard counts={costCoverage.counts} shares={costCoverage.shares} />}
 
+
+        {/* The intro and verdict chips moved down so the season table sits near the top on a phone (BRO-9568). */}
+        <section className="mb-8" data-testid="biz-intro">
+          <p className="text-base text-gray-400 max-w-3xl">
+            For the first time ever, Broadway profitability in one public database:
+            capitalization, weekly running costs and recoupment for every commercial production
+            we can document, built from SEC filings, trade press and The Broadway League&apos;s
+            weekly grosses.
+          </p>
+
+          <p className="text-sm text-gray-400 mt-5 -mb-3" data-testid="biz-verdict-caption">
+            Every show gets a verdict on how its investors did. Tap one to see what it means.
+          </p>
+          <DesignationChips />
+        </section>
 
         {/* Designation Legend */}
         <section id={DESIGNATION_GUIDE_ID} className="mb-10 scroll-mt-20">

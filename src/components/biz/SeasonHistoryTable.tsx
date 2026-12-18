@@ -50,9 +50,11 @@ interface SeasonHistoryTableProps {
   showCapital?: boolean;
   /** Link each season to /biz/season/[season] (the held /biz page only). */
   linkSeasons?: boolean;
+  /** Key and counting notes under the table; /biz leaves them out (owner rule: no caveat text, BRO-9568). */
+  notes?: boolean;
 }
 
-export default function SeasonHistoryTable({ profiles, averageProfiles, currentSeason, asOf, showCapital = true, linkSeasons = true }: SeasonHistoryTableProps) {
+export default function SeasonHistoryTable({ profiles, averageProfiles, currentSeason, asOf, showCapital = true, linkSeasons = true, notes = true }: SeasonHistoryTableProps) {
   const avg = seasonHistoryAverage(averageProfiles ?? profiles, currentSeason, asOf);
   const cellNote = (note: string | null) => note && <span className="block text-xs text-fg-muted">{note}</span>;
   return (
@@ -180,6 +182,7 @@ export default function SeasonHistoryTable({ profiles, averageProfiles, currentS
           )}
         </table>
       </div>
+      {notes && <>
       <ul className="px-4 pt-3 text-xs text-gray-400 space-y-1 list-disc pl-8" data-testid="season-history-key">
         <li><span className="text-gray-300">Recouped</span>: shows that paid back their investors, out of shows that are running or have a confirmed outcome. Shows not yet in previews, and closed shows with no confirmed outcome, are not counted (the +number under each count).</li>
         {showCapital && <li><span className="text-gray-300">Disclosed capital</span>: budgets made public. <span className="text-gray-300">Est. total capital</span> fills the gaps with our estimates.</li>}
@@ -197,6 +200,7 @@ export default function SeasonHistoryTable({ profiles, averageProfiles, currentS
         {' '}The average row covers finished seasons, leaving out the season under way and the pandemic seasons; recoupment averages only seasons that ended over a year ago.
         </p>
       </details>
+      </>}
     </div>
   );
 }

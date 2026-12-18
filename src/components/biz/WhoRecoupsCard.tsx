@@ -17,7 +17,8 @@ function rate(n: number, d: number): number | null {
   return d >= MIN_AVERAGE_SAMPLE ? n / d : null;
 }
 
-export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings }) {
+// notes: false leaves out the counting note (owner rule: no caveat text on /biz, BRO-9568).
+export default function WhoRecoupsCard({ findings, notes = true }: { findings: RecoupFindings; notes?: boolean }) {
   const { range, buckets, under60, atLeast80 } = findings;
   if (!range) return null;
   const lowRate = rate(under60.recouped, under60.total);
@@ -106,12 +107,12 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
           ))}
         </div>
       )}
-      <p className="px-4 pb-4 text-xs text-fg-muted">
+      {notes && <p className="px-4 pb-4 text-xs text-fg-muted">
         Leaves out nonprofit-only runs and tour stops, which have no investors to repay. Counts only shows that have
         recouped or closed: a show still running is left out until one or the other happens. The critic rows show a
         correlation only. Recoupment comes from producer announcements and
         trade press. Critic scores are Broadway Scorecard&apos;s.
-      </p>
+      </p>}
     </div>
   );
 }
