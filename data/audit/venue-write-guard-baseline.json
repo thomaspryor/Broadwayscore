@@ -247,11 +247,11 @@
       "kind": "literal",
       "snippet": "venue: venueName,"
     },
-    "scripts/discover-new-shows.js::heldForTitleReview.push({ title: show.title, venue: show.venue, source: show._discoverySource || show.source || null });": {
+    "scripts/discover-new-shows.js::heldForTitleReview.push({ title: show.title, venue: show.venue, category: show.category || null, source: show._discoverySource || show.source || null });": {
       "file": "scripts/discover-new-shows.js",
-      "line": 2766,
+      "line": 2986,
       "kind": "literal",
-      "snippet": "heldForTitleReview.push({ title: show.title, venue: show.venue, source: show._discoverySource || show.source || null });"
+      "snippet": "heldForTitleReview.push({ title: show.title, venue: show.venue, category: show.category || null, source: show._discoverySource || show.source || null });"
     },
     "scripts/discover-new-shows.js::venue: s.venue": {
       "file": "scripts/discover-new-shows.js",
