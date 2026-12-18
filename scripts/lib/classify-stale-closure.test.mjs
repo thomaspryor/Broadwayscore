@@ -77,7 +77,8 @@ test('recoupment, running shows, carve-outs and review locks still protect a clo
   const returnRun = classify({ entry: { ...entry, productionType: 'return-engagement' } });
   assert.equal(returnRun.action, 'classify-fizzle');
   assert.equal(returnRun.designation, 'Flop');
-  assert.equal(classify({ pending: { recouped: true, researchedAt: new Date(later).toISOString() } }).action, 'human-review');
+  // A late recoupment signal still protects the row: it waits for the reconciler, never a person (BRO-9550).
+  assert.equal(classify({ pending: { recouped: true, researchedAt: new Date(later).toISOString() } }).action, 'wait');
 });
 
 test('cleanup labels a closed TBD row from its estimate with no age wait, and flags one with no figure', () => {
