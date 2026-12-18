@@ -63,8 +63,12 @@ function titlesResembleEachOther(a, b) {
  */
 function isoDay(value) {
   if (!value) return null;
-  const m = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
-  if (m) return m[1];
+  const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    // A real calendar day only: "2027-99-99" is unreadable, never a date (review, BRO-9549).
+    const day = `${m[1]}-${m[2]}-${m[3]}`;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) === day ? day : null;
+  }
   // A non-ISO string ("Feb 21, 2027") parses as local midnight; read the local calendar day back, so the
   // result never shifts a day with the machine's time zone.
   const d = new Date(value);
@@ -73,8 +77,8 @@ function isoDay(value) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** Whole days from one date to another, by calendar day; null when either is unreadable. */
-function dayShift(from, to) {
+/** Signed whole days from one date to another, by calendar day; null when either is unreadable. */
+function calendarDayShift(from, to) {
   const a = Date.parse(isoDay(from) || ''); const b = Date.parse(isoDay(to) || '');
   return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86400000) : null;
 }
@@ -306,7 +310,7 @@ function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
   const shifts = [];
   for (const d of decisions) {
     for (const f of ['openingDate', 'previewsStartDate']) {
-      const x = d.patch[f] && d.existing[f] ? dayShift(d.existing[f], d.patch[f]) : null;
+      const x = d.patch[f] && d.existing[f] ? calendarDayShift(d.existing[f], d.patch[f]) : null;
       if (x !== null) shifts.push(x);
     }
   }
@@ -327,7 +331,7 @@ function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
     if (!fields.length) return 1e5;
     let worst = 0;
     for (const f of fields) {
-      const x = d.existing[f] ? dayShift(d.existing[f], d.patch[f]) : null;
+      const x = d.existing[f] ? calendarDayShift(d.existing[f], d.patch[f]) : null;
       worst = Math.max(worst, x === null ? 1e4 : Math.abs(x));
     }
     return worst;

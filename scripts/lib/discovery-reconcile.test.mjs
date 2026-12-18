@@ -236,6 +236,8 @@ test('isoDay takes the written calendar day, with no UTC shift', () => {
   assert.strictEqual(isoDay('2027-02-21'), '2027-02-21');
   assert.strictEqual(isoDay('Feb 21, 2027'), '2027-02-21', 'a non-ISO date keeps its written day in any time zone');
   assert.strictEqual(isoDay('not a date'), null);
+  assert.strictEqual(isoDay('2027-99-99'), null, 'an impossible ISO-looking date is unreadable');
+  assert.strictEqual(isoDay('2027-02-30'), null);
   assert.strictEqual(isoDay(null), null);
 });
 
@@ -286,6 +288,8 @@ test('planBreakerRelease: an unreadable existing date ranks as a fill and does n
   const p = planBreakerRelease([dec('tbd', 'previewsStartDate', 'TBD', '2027-03-01'), dec('nudge', 'previewsStartDate', '2027-03-01', '2027-03-03')], { cap: 1 });
   assert.deepStrictEqual(p.release.map((d) => d.existing.id), ['nudge']);
   assert.deepStrictEqual(p.hold.map((d) => d.existing.id), ['tbd']);
+  const fills = Array.from({ length: 9 }, (_, i) => dec(`f${i}`, 'previewsStartDate', 'TBD', '2027-03-01'));
+  assert.ok(!/pattern/.test(planBreakerRelease(fills, { cap: 15 }).reason), 'unreadable baselines are not counted as one big shift');
 });
 
 test('planBreakerRelease: a multi-date patch ranks by its largest move; a batch within budget says so', () => {
