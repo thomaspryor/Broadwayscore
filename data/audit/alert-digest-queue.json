@@ -755,5 +755,81 @@
       }
     ],
     "queuedAt": "2026-12-18T17:17:39.313Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:money-signup-notify.yml",
+    "title": "money-signup-notify.yml is running 18% of the time it should",
+    "description": "In the last 14 days GitHub started 59 runs (scheduled or redispatched) of money-signup-notify.yml. Its cron (7,22,37,52 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "59 / 336 (18%)"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:51:44.519Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:process-feedback.yml",
+    "title": "process-feedback.yml is running 23% of the time it should",
+    "description": "In the last 14 days GitHub started 77 runs (scheduled or redispatched) of process-feedback.yml. Its cron (*/10 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "77 / 336 (23%)"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:51:44.555Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:inbox-review.yml",
+    "title": "inbox-review.yml is running 32% of the time it should",
+    "description": "In the last 14 days GitHub started 18 runs (scheduled or redispatched) of inbox-review.yml. Its cron (45 9 * * *, 30 10 * * *, 15 11 * * *, 0 12 * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:2.5h), which needs at least 56 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "18 / 56 (32%)"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:51:44.624Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:analyze-traffic-sources.yml",
+    "title": "analyze-traffic-sources.yml is running 50% of the time it should",
+    "description": "In the last 14 days GitHub started 2 scheduled runs of analyze-traffic-sources.yml where its cron (30 9 * * 1, 30 13 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "2 / 4 (50%)"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:51:44.655Z"
   }
 ]
