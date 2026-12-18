@@ -247,3 +247,12 @@ test('a UX walkthrough card has a runnable check, no limbo, passes the picker, a
   assert.equal(plan.skippedOverCap.length + plan.skippedCooldown.length, 8 - MAX_FILINGS_PER_RUN);
   assert.equal(plan.toFile.length, MAX_FILINGS_PER_RUN);
 });
+
+test('BRO-9544: a later OWNER-CLEARED comment settles an owner-judgment card; a re-asked one stays flagged', () => {
+  const base = { identifier: 'BRO-7691', priority: 3, state: { name: 'Backlog', type: 'backlog' }, description: 'PARKED: waits on app launch\n\nVERIFY: owner-judgment' };
+  assert.deepEqual(ownerJudgmentLimboCards([base]).map(r => r.id), ['BRO-7691']);
+  const cleared = { ...base, comments: { nodes: [comment('OWNER-CLEARED: Tom said ask again at launch.', '17')] } };
+  assert.deepEqual(ownerJudgmentLimboCards([cleared]), []);
+  const reasked = { ...base, comments: { nodes: [comment('OWNER-CLEARED: asked at launch.', '17'), comment('DECISION NEEDED: ship the ads?', '18')] } };
+  assert.deepEqual(ownerJudgmentLimboCards([reasked]).map(r => r.id), ['BRO-7691']);
+});

@@ -30,6 +30,9 @@ function ownerJudgmentLimboCards(issues) {
     const gate = evaluateVerifiability(issue.description || '', sortedCommentBodies(issue));
     const unarmedHuman = !gate.armed && gate.kind !== 'retracted' && isHumanTerritory(issue);
     if ((!gate.ownerJudgment && !unarmedHuman) || gate.cmd || routed.has(issue.identifier)) return [];
+    // BRO-9544: an OWNER-CLEARED / answered comment settles the card (the owner answered; nothing is waiting on
+    // an email). The board and the emailer already honour it; the limbo count did not and kept BRO-7691 listed.
+    if (require('./headless-dispatchability.js').commentClearsOwnerGate(sortedCommentBodies(issue), issue.description)) return [];
     return [{
       id: issue.identifier, name: redactEmails(issue.title || ''),
       priority: issue.priority, url: issue.url || null, source: gate.source,
