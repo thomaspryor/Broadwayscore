@@ -847,6 +847,9 @@ function buildOwnerView({
     isMonday: isMondayET(nowMs),
     visitorItems,
     visitorHandled: handledItems.length,
+    // BRO-9530 (Tom, Dec 18: "Are these actually getting fixed?"): the handled rows by name and age,
+    // so a problem that has sat for weeks is visible instead of hidden in a count.
+    visitorHandledItems: handledItems.map((i) => ({ plain: i.plain, since: i.since, sinceDays: i.sinceDays, kind: i.kind })),
     visitorHandledWatching: handledItems.filter((i) => i.kind === 'watching').length,
     visitorHandledAcknowledged: handledItems.filter((i) => i.kind === 'acknowledged').length,
     visitorHandledNextRun: handledItems.filter((i) => i.kind === 'nextRun').length,
@@ -896,6 +899,25 @@ function visitorHandledLine(view, { more = false } = {}) {
     ? `${n} more ${n === 1 ? 'is' : 'are'} with the automation, nothing for you to do`
     : `${n} problem${n === 1 ? '' : 's'} visitors could notice, none need you`;
   return `${lead}: ${bits.join('; ')}.`;
+}
+
+// BRO-9530: plain words for warnings still inside the hold. Most clear on their own; the 3 days
+// is when a fix starts automatically, not a deadline anyone is missing. PURE.
+function settlingLine(n) {
+  const one = n === 1;
+  return `${n} possible ${one ? 'problem' : 'problems'} showed up in the last day or two. ${one ? 'It is' : 'They are'} not listed yet because most clear on their own; any still there after 3 days gets a fix started automatically.`;
+}
+
+// BRO-9530: the problems that already have a fix ticket, one line each with how long they have
+// been there, so a fix that is not moving shows (an item there 3+ weeks is marked). PURE.
+function renderHandledList(view) {
+  const all = view.visitorHandledItems || [];
+  if (!all.length) return '';
+  const old = (i) => i.sinceDays != null && i.sinceDays >= 21;
+  // Oldest first: the ones taking longest are the ones worth seeing.
+  const items = all.slice().sort((a, b) => (b.sinceDays ?? -1) - (a.sinceDays ?? -1)).slice(0, OWNER_TOP_MAX_ROWS);
+  const rest = all.length - items.length;
+  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:12px;color:#555;margin:0 0 3px;">• ${esc(i.plain)}${i.since && i.sinceDays >= 1 ? ` <span style="color:${old(i) ? '#92400e' : '#777'};">(since ${esc(i.since)}${old(i) ? ', taking a while' : ''})</span>` : ''}</div>`).join('')}${rest > 0 ? `<div style="font-size:11px;color:#777;">+${rest} more in the attached report</div>` : ''}</div>`;
 }
 
 function renderVisitorItems(view) {
@@ -960,7 +982,8 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
       ${renderVisitorItems(view)}
     </div>`);
   } else if (view.siteState === 'handled') {
-    parts.push(`<p style="font-size:13px;color:#444;margin:0 0 12px;">${esc(visitorHandledLine(view))}</p>`);
+    parts.push(`<p style="font-size:13px;color:#444;margin:0 0 4px;">${esc(visitorHandledLine(view))}</p>`);
+    parts.push(renderHandledList(view));
   } else if (view.siteState === 'ok') {
     parts.push(`<p style="font-size:14px;font-weight:700;color:#15803d;margin:0 0 12px;">✅ The site is working normally for visitors.</p>`);
   } else {
@@ -973,7 +996,7 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     parts.push(`<p style="font-size:13px;color:#15803d;margin:0 0 6px;"><b>Cleared since yesterday:</b> ${esc(view.cleared.slice(0, 4).join('; '))}${view.cleared.length > 4 ? ` (+${view.cleared.length - 4} more)` : ''}.</p>`);
   }
   if (view.settling > 0) {
-    parts.push(`<p style="font-size:11px;color:#888;margin:0 0 12px;">${view.settling} new ${view.settling === 1 ? 'item is' : 'items are'} under watch. ${view.settling === 1 ? 'It shows' : 'They show'} here only if still there on day 3.</p>`);
+    parts.push(`<p style="font-size:11px;color:#888;margin:0 0 12px;">${esc(settlingLine(view.settling))}</p>`);
   }
 
   if (lastNightHtml) parts.push(lastNightHtml);
@@ -1534,6 +1557,7 @@ function renderEmail(data) {
 }
 
 module.exports = {
+  settlingLine, renderHandledList,
   infoLines,
   renderEmail, renderItem, renderUsageBlock, renderQueueSummary, renderAttentionBlock, renderRecheckBlock, renderSummaryLine, summarizeQueue, skipBucket, extractWhy, esc,
   attentionCountOf, actionableAttentionCountOf, digestStuckCount,

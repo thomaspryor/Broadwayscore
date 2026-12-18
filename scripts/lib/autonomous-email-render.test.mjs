@@ -1271,3 +1271,23 @@ test('composeDigestEmail end to end: receipt is told, not counted, not dispatche
   assert.equal((html.match(/Dispatch a fix/g) || []).length <= 1, true);
   assert.doesNotMatch(buildSubject({ health: { ...health, queued: [RECEIPT] }, autofixRows: [] }), /decision/);
 });
+
+// BRO-9530 (Tom, Dec 18: "Are these actually getting fixed? I get worried when it says 3 days")
+test('handled problems are listed by name and age; old ones are marked; the watch line is plain', () => {
+  const m = require('./autonomous-email-render.js');
+  const html = m.renderHandledList({ visitorHandledItems: [
+    { plain: 'A scheduled job has failed on every run', since: 'Dec 13', sinceDays: 5 },
+    { plain: 'A critic who reviews nearly every opening has no review of a new show yet', since: 'Nov 9', sinceDays: 39 },
+    { plain: 'New today', since: 'Dec 18', sinceDays: 0 },
+  ] });
+  assert.match(html, /A scheduled job has failed on every run <span[^>]*>\(since Dec 13\)/);
+  assert.match(html, /\(since Nov 9, taking a while\)/);
+  assert.doesNotMatch(html, /New today <span/);
+  assert.equal(m.renderHandledList({ visitorHandledItems: [] }), '');
+  const many = m.renderHandledList({ visitorHandledItems: Array.from({ length: 7 }, (_, k) => ({ plain: `P${k}`, since: 'Dec 1', sinceDays: k })) });
+  assert.match(many, /\+2 more in the attached report/);
+  assert.ok(many.indexOf('P6') < many.indexOf('P5'), 'oldest first');
+  assert.doesNotMatch(many, />• P0</);
+  assert.match(m.settlingLine(4), /^4 possible problems showed up in the last day or two\. They are not listed yet because most clear on their own; any still there after 3 days gets a fix started automatically\.$/);
+  assert.doesNotMatch(m.settlingLine(1) + m.settlingLine(3), /—/);
+});
