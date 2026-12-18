@@ -411,3 +411,131 @@ test('Wayback index proxy: IA 403 auth body is archive_auth_required (charged, n
     assert.equal(snapAsked[0].transparentStatus, undefined);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// BRO-9244 class guard: the nightly URL_FIND pool kept the shared Wayback queue 180-290s deep, past ARCHIVE's 90s wait,
+// so every ARCHIVE read was refused 'rate_limited: queue'. An 'urgent' read goes ahead of the queue; the pacing and the
+// shared backoff still hold. Reverting the urgent path turns the first test red (the read is refused, 250s > 90s).
+const W = 'web.archive.org';
+function clockAt(t0) {
+  const c = { t: t0, now: () => c.t, sleep: async (ms) => { c.t += ms; } };
+  return c;
+}
+const seed = (dir, s) => { mkdirSync(dir, { recursive: true }); writeFileSync(path.join(dir, `${W}.json`), JSON.stringify(s)); };
+const state = (dir) => JSON.parse(readFileSync(path.join(dir, `${W}.json`), 'utf8'));
+
+test('BRO-9244: an urgent read is admitted within one gap of a 250s-deep queue and moves the queue back one gap', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const T = 1_000_000_000; const c = clockAt(T); const env = {};
+    seed(dir, { nextSlotMs: T + 250000, backoffUntilMs: 0, backoffMs: 0, lastFireMs: T - 1000 });
+    const got = await RL.acquire(W, { dir, env, now: c.now, sleep: c.sleep, maxWaitMs: 90000, priority: 'urgent' });
+    assert.equal(got.slotMs, T + 5000, 'one gap (6s) after the last request sent');
+    assert.ok(got.waitedMs <= 6000 && got.waitedMs < 90000);
+    const s = state(dir);
+    assert.equal(s.nextSlotMs, T + 256000, 'the queue tail moved back one gap (long-run rate unchanged)');
+    assert.equal(s.shiftMs, 6000);
+    // the same read at the default priority is still refused: the queue is too deep for its budget
+    await assert.rejects(RL.acquire(W, { dir, env, now: c.now, sleep: c.sleep, maxWaitMs: 90000 }), (e) => e.waitTooLong && /queue/.test(e.message));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('BRO-9244: a reservation already waiting is pushed back one gap by an urgent read inserted ahead of it', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const T = 1_000_000_000; const env = {};
+    seed(dir, { nextSlotMs: T + 12000, backoffUntilMs: 0, backoffMs: 0, lastFireMs: T - 1000 });
+    let urgentSlot = null; let firstSleep = true;
+    const c = { t: T };
+    const now = () => c.t;
+    const sleep = async (ms) => {
+      if (firstSleep) { firstSleep = false; urgentSlot = (await RL.acquire(W, { dir, env, now, sleep: async () => {}, maxWaitMs: 90000, priority: 'urgent' })).slotMs; }
+      c.t += ms;
+    };
+    const normal = await RL.acquire(W, { dir, env, now, sleep, maxWaitMs: 90000 });
+    assert.equal(urgentSlot, T + 5000, 'urgent read one gap after the last request sent');
+    assert.equal(normal.slotMs, T + 12000);
+    assert.equal(c.t, T + 18000, 'the waiting reservation went one gap later');
+    assert.equal(normal.waitedMs, 18000);
+    assert.equal(state(dir).lastFireMs, T + 18000);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('BRO-9244: a shift that would take a waiting reservation past its budget is refused (typed rate_limited)', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const T = 1_000_000_000; const env = {};
+    seed(dir, { nextSlotMs: T + 12000, backoffUntilMs: 0, backoffMs: 0, lastFireMs: T - 10000 });
+    let first = true; const c = { t: T };
+    const sleep = async (ms) => { if (first) { first = false; await RL.acquire(W, { dir, env, now: () => c.t, sleep: async () => {}, priority: 'urgent' }); } c.t += ms; };
+    await assert.rejects(RL.acquire(W, { dir, env, now: () => c.t, sleep, maxWaitMs: 15000 }), (e) => e.rateLimited && e.waitTooLong);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('BRO-9244: an urgent read still honors the shared backoff and the learned gap; urgent reads stay two gaps apart', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const T = 1_000_000_000; const c = clockAt(T); const env = {};
+    const b = await RL.reportFailure(W, { dir, env, now: c.now }); // 60s backoff, learned gap 12s
+    await assert.rejects(RL.acquire(W, { dir, env, now: c.now, sleep: c.sleep, maxWaitMs: 30000, priority: 'urgent' }), (e) => e.waitTooLong && /shared backoff/.test(e.message));
+    const a1 = await RL.acquire(W, { dir, env, now: c.now, sleep: c.sleep, maxWaitMs: 90000, priority: 'urgent' });
+    assert.ok(a1.slotMs >= b.untilMs, 'never inside the backoff');
+    const g = state(dir).gapMs; assert.equal(g, 12000);
+    const a2 = await RL.acquire(W, { dir, env, now: c.now, sleep: c.sleep, maxWaitMs: 90000, priority: 'urgent' });
+    assert.ok(a2.slotMs - a1.slotMs >= 2 * g, `urgent reads ${a2.slotMs - a1.slotMs}ms apart (need >= ${2 * g})`);
+    const n = await RL.acquire(W, { dir, env, now: c.now, sleep: c.sleep, maxWaitMs: 90000 });
+    assert.ok(n.slotMs - a2.slotMs >= g, 'a normal read after an urgent one keeps the gap');
+    // a backoff started while an urgent read slept pauses it too
+    const T2 = c.t; seed(dir, { ...state(dir), nextSlotMs: 0, lastFireMs: T2 - 1000, urgentNextMs: 0, backoffMs: 0, backoffUntilMs: 0, gapMs: 6000 });
+    let hit = false;
+    const sl = async (ms) => { if (!hit) { hit = true; await RL.reportFailure(W, { dir, env, now: c.now }); } c.t += ms; };
+    const u = await RL.acquire(W, { dir, env, now: c.now, sleep: sl, maxWaitMs: 200000, priority: 'urgent' });
+    assert.ok(u.slotMs >= T2 + 60000, 'urgent read re-queued behind the backoff that started while it waited');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('BRO-9244: only the ARCHIVE strategy deps read urgent (archiveFetch / gap-strategies wiring)', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  const saved = { dir: process.env.ARCHIVE_RATE_DIR, fetch: globalThis.fetch };
+  try {
+    process.env.ARCHIVE_RATE_DIR = dir;
+    const asked = [];
+    globalThis.fetch = async (u) => { asked.push(u); return new Response('[["timestamp"],["20230325103818"]]', { status: 200 }); };
+    const T = Date.now();
+    seed(dir, { nextSlotMs: T + 250000, backoffUntilMs: 0, backoffMs: 0, lastFireMs: T - 60000 });
+    const FAF = require('./fetch-archive-fallback.js');
+    const GS = require('./gap-strategies.js');
+    const snap = 'https://web.archive.org/web/20230325103818id_/https://example.com/review';
+    await assert.rejects(GS.defaultDeps().fetchText(snap), (e) => e.rateLimited && e.waitTooLong, 'default deps (URL_FIND candidate reads) stay in the queue');
+    assert.match(await GS.defaultDeps({ archivePriority: 'urgent' }).fetchText(snap), /20230325103818/);
+    seed(dir, { ...state(dir), lastFireMs: 0, urgentNextMs: 0 });
+    const errs = [];
+    assert.deepEqual(await GS.defaultDeps({ archivePriority: 'urgent' }).listCaptureTimestamps('https://example.com/review', { limit: 5, onError: (e) => errs.push(e) }), ['20230325103818']);
+    assert.equal(errs.length, 0);
+    assert.equal(asked.length, 2);
+  } finally {
+    if (saved.dir === undefined) delete process.env.ARCHIVE_RATE_DIR; else process.env.ARCHIVE_RATE_DIR = saved.dir;
+    globalThis.fetch = saved.fetch;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('BRO-9244: real clock, deep queue: urgent reads are all admitted in budget and no two requests go closer than the gap', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const G = 200; const lim = { dir, env: {}, gapMs: G };
+    const sent = []; let stop = false;
+    // 20 workers queueing without a wait bound (the URL_FIND pool): the queue is ~20 gaps deep, past the urgent budget.
+    const pool = Array.from({ length: 20 }, async () => { while (!stop) { await RL.acquire(W, lim); sent.push(Date.now()); } });
+    await new Promise((r) => setTimeout(r, 6 * G));
+    let refused = 0;
+    for (let i = 0; i < 6; i++) {
+      try { await RL.acquire(W, { ...lim, maxWaitMs: 15 * G, priority: 'urgent' }); sent.push(Date.now()); } catch { refused++; }
+      await new Promise((r) => setTimeout(r, G / 4));
+    }
+    stop = true; await Promise.all(pool);
+    assert.equal(refused, 0, 'every urgent read admitted within its budget');
+    const t = sent.sort((a, b) => a - b);
+    let min = Infinity; for (let i = 1; i < t.length; i++) min = Math.min(min, t[i] - t[i - 1]);
+    assert.ok(min >= 0.75 * G, `two requests only ${min}ms apart (gap ${G}ms)`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

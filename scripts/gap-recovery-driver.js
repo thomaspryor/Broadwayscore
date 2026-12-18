@@ -887,7 +887,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       else if (strategy === 'REFETCH_FREE') got = await S.refetchFree(c);
       else if (strategy === 'ARCHIVE') {
         if (archiveBreaker.isOpen()) { archiveBreaker.noteSkipped(); stats.attempted--; continue; } // fallback-reached ARCHIVE obeys the breaker too
-        got = await S.archive(c);
+        got = await S.archive(c, S.defaultDeps({ archivePriority: 'urgent' })); // BRO-9244: ahead of the URL_FIND pool's Wayback queue
         archiveBreaker.record(got);
         if (archiveBreaker.isOpen() && archiveBreaker.stats().skipped === 0) console.log(`  ARCHIVE breaker open: ${archiveBreaker.stats().limit} consecutive rate_limited tries; skipping ARCHIVE for the rest of this run`);
       }

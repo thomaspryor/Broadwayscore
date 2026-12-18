@@ -97,6 +97,8 @@ function rateLimitedError(host, detail, extra = {}) {
 
 /**
  * Take the host's next slot (reserve first, then sleep, so concurrent callers queue at the gap).
+ * priority: 'high' (default) queues FIFO; 'low' waits for an idle queue (prefix lane); 'urgent' (BRO-9244, nightly ARCHIVE)
+ * goes ahead of the queue and moves every waiting reservation back behind it (rate and backoff still hold).
  * Resolves {slotMs, waitedMs}. When the wait (queue or shared backoff) would exceed maxWaitMs nothing is
  * reserved and a rate_limited error with .waitTooLong is thrown.
  */
@@ -123,26 +125,65 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
     const got = await acquire(host, { gapMs, maxWaitMs: maxWaitMs - polled, now, sleep, dir, env, priority: 'high' });
     return { slotMs: got.slotMs, waitedMs: polled + got.waitedMs };
   }
+  const urgent = priority === 'urgent';
   const res = await withState(host, (s) => {
     const t = now();
+    // BRO-8898: the learned gap (raised by refusals, eased by clean streaks) wins over the configured floor.
+    const g = Math.max(gapMs, s.gapMs || 0);
+    if (urgent) {
+      // BRO-9244: an urgent read (the nightly ARCHIVE strategy) goes ahead of the queued reservations instead of behind
+      // them: one gap after the last request sent, never inside a backoff. Every waiting reservation moves back behind it
+      // (shiftMs, applied when each one wakes), so the host still sees at most one request per gap. Urgent reads are
+      // spaced two gaps apart among themselves, so they can never take more than half the host's slots.
+      // `earliest` bounds the soonest a waiting reservation can still go: one gap after the last request sent, the
+      // backoff's end, and (for a reservation waking late) one gap before now. Moving every waiting reservation by
+      // (slot + g - earliest), at most a few gaps, puts each one at least one gap after this read.
+      const earliest = Math.max((s.lastFireMs || 0) + g, s.backoffUntilMs, t - g);
+      const slot = Math.max(t, earliest, s.urgentNextMs || 0);
+      if (slot - t > maxWaitMs) return [null, { tooLong: slot - t, backoff: s.backoffUntilMs > t }];
+      const move = s.nextSlotMs > earliest ? slot + g - earliest : 0; // 0 when nothing is waiting
+      return [{ ...s, nextSlotMs: Math.max(s.nextSlotMs + move, slot + g), shiftMs: (s.shiftMs || 0) + move, urgentNextMs: slot + 2 * g, lastFireMs: Math.max(s.lastFireMs || 0, slot) }, { slot, wait: slot - t }];
+    }
     const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
     if (slot - t > maxWaitMs) return [null, { tooLong: slot - t, backoff: s.backoffUntilMs > t }];
-    // BRO-8898: the learned gap (raised by refusals, eased by clean streaks) wins over the configured floor.
-    return [{ ...s, nextSlotMs: slot + Math.max(gapMs, s.gapMs || 0) }, { slot, wait: slot - t }];
+    return [{ ...s, nextSlotMs: slot + g }, { slot, wait: slot - t, shift0: s.shiftMs || 0 }];
   }, { dir, sleep, now });
   if (res.tooLong !== undefined) {
     throw rateLimitedError(host, res.backoff ? `shared backoff, ${Math.ceil(res.tooLong / 1000)}s to wait` : `queue, ${Math.ceil(res.tooLong / 1000)}s to wait`, { waitTooLong: true, waitMs: res.tooLong });
   }
+  let waited = res.wait;
+  let movedMs = 0;
+  const t0 = res.slot - res.wait; // when the slot was reserved
   if (res.wait > 0) await sleep(res.wait);
-  // A backoff another process started while we slept still pauses us (a reservation made before it is not admission).
-  try {
-    const s = JSON.parse(fs.readFileSync(path.join(dir, `${host}.json`), 'utf8'));
-    if (s.backoffUntilMs > now() && s.backoffUntilMs > res.slot) {
-      const again = await acquire(host, { gapMs, maxWaitMs, now, sleep, dir, env });
-      return { slotMs: again.slotMs, waitedMs: res.wait + again.waitedMs };
+  // Re-check under the lock before sending: a backoff another process started while we slept still pauses us (a
+  // reservation made before it is not admission), and an urgent read inserted ahead of us (BRO-9244) moved us back.
+  for (;;) {
+    let chk;
+    try {
+      chk = await withState(host, (s) => {
+        const t = now();
+        if (s.backoffUntilMs > t && s.backoffUntilMs > res.slot) return [null, { backoff: true }];
+        const extra = urgent ? 0 : (s.shiftMs || 0) - res.shift0;
+        if (extra > 0) return [null, { extra, shift: s.shiftMs }];
+        return [{ ...s, lastFireMs: Math.max(s.lastFireMs || 0, t) }, { ok: true }];
+      }, { dir, sleep, now });
+    } catch { break; } // limiter fault: fail open (pacing lost, the request is not)
+    if (chk.backoff) {
+      const again = await acquire(host, { gapMs, maxWaitMs, now, sleep, dir, env, priority: urgent ? 'urgent' : 'high' });
+      return { slotMs: again.slotMs, waitedMs: waited + again.waitedMs };
     }
-  } catch { /* no state file: nothing to honor */ }
-  return { slotMs: res.slot, waitedMs: res.wait };
+    if (!chk.extra) break;
+    // Sleep to the moved slot itself (slot + every shift since reserving), never "extra from now": a late wake-up would
+    // otherwise add its lateness on every move and drift this read into the urgent read's slot.
+    movedMs += chk.extra;
+    const target = res.slot + movedMs;
+    if (target - t0 > maxWaitMs) throw rateLimitedError(host, `queue, moved back past the wait budget (${Math.ceil((target - t0) / 1000)}s)`, { waitTooLong: true, waitMs: target - t0 });
+    res.shift0 = chk.shift;
+    const nap = target - now();
+    if (nap > 0) await sleep(nap);
+    waited = Math.max(waited, target - t0);
+  }
+  return { slotMs: res.slot, waitedMs: waited };
 }
 
 /**
@@ -256,6 +297,9 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
 // No local pacing fixes another network's block, so a high-priority Wayback index query the limiter refuses (refusal,
 // shared backoff or a queue too long for the review) is asked once through the proxy (1 credit, no JS), under a shared
 // daily cap. The low-priority prefix lane never uses it (its 6,500-query backlog would eat the cap).
+// BRO-9244 (2026-12-18): every proxy lane below goes through ScrapingBee, which is off for good since BRO-9399
+// (sb-switch.isScrapingBeeOff), so the lane skips and can never rescue a refused read; callers keep the direct error.
+// The nightly ARCHIVE strategy is served by acquire's 'urgent' priority instead.
 const PROXY_DAILY_CAP_DEFAULT = 1500;
 // BRO-9097 (2026-12-11): index.commoncrawl.org refuses this Mac at connect and the ZipNum file fallback on
 // data.commoncrawl.org answers S3 "SlowDown" 503 to nearly every read, while the same index query through ScrapingBee

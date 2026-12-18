@@ -18,7 +18,10 @@ function hostOf(url) {
   try { return new URL(url).hostname; } catch { return ''; }
 }
 
-function defaultDeps() {
+// BRO-9244: archivePriority 'urgent' puts the Wayback reads ahead of the shared queue (archive-rate-limiter). Only the
+// driver's own ARCHIVE strategy asks for it; URL_FIND's candidate reads (fetchCandidateText) keep 'high', or its pool
+// would crowd the urgent lane the same way it crowds the normal one.
+function defaultDeps({ archivePriority = 'high' } = {}) {
   return {
     fetchPage: (url, opts) => require('./scraper').fetchPage(url, opts),
     freeTiersForUrl: (url) => require('./scraper').freeTiersForUrl(url),
@@ -26,11 +29,11 @@ function defaultDeps() {
     bdBlockedCount: () => require('./scraper').getScraperStats().bdBlocked || 0,
     extractArticleText: (html, host) => require('./article-extractor').extractArticleText(html, host),
     isNotFoundHtml: (html) => require('./soft-404-body').isNotFoundHtml(html),
-    listCaptureTimestamps: (url, opts) => require('./fetch-archive-fallback').listCaptureTimestamps(url, opts),
+    listCaptureTimestamps: (url, opts) => require('./fetch-archive-fallback').listCaptureTimestamps(url, { priority: archivePriority, ...opts }),
     archiveSnapshotFetchUrl: (url, ts) => require('./archive-snapshot-url').archiveSnapshotFetchUrl(url, ts),
     // BRO-8898: Wayback snapshot reads share the archive limiter (they ran unpaced beside the paced lookups).
     fetchText: async (url) => {
-      const r = await require('./fetch-archive-fallback').archiveFetch(url, { timeoutMs: 30000, headers: { 'User-Agent': 'BroadwayScorecard/1.0' } });
+      const r = await require('./fetch-archive-fallback').archiveFetch(url, { timeoutMs: 30000, priority: archivePriority, headers: { 'User-Agent': 'BroadwayScorecard/1.0' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.text();
     },

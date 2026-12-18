@@ -40,8 +40,8 @@ async function earliestCaptureTimestamp(url, opts = {}) {
 // a query at 60s itself); 15s timed most of them out, read as no capture.
 const CDX_TIMEOUT_MS = 60000;
 
-async function listCaptureTimestamps(url, { limit = 5, fetchJson, onError } = {}) {
-  const get = fetchJson || defaultFetchJson;
+async function listCaptureTimestamps(url, { limit = 5, fetchJson, onError, priority } = {}) {
+  const get = fetchJson || ((u) => defaultFetchJson(u, { priority }));
   const n = Math.max(1, Math.min(50, parseInt(limit, 10) || 5));
   const cdx = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&fl=timestamp&filter=statuscode:200&collapse=digest&limit=${n}`;
   try {
@@ -63,10 +63,13 @@ const ARCHIVE_QUEUE_MAX_MS = 90000;
 // proxy lane when it is an exact index lookup or a snapshot read (the same lane gap-url-find.js uses for exact lookups).
 // Any proxy miss rethrows the ORIGINAL rate_limited error, so the caller's non-evidence meaning is unchanged.
 const WAYBACK_ERROR_PAGE_RE = /<title>\s*Wayback Machine\s*<\/title>/i;
-async function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers, fetchViaProxy = null } = {}) {
+// BRO-9244: priority 'urgent' (the nightly ARCHIVE strategy only) goes ahead of the shared Wayback queue: the concurrent
+// URL_FIND pool kept that queue 180-290s deep, past ARCHIVE_QUEUE_MAX_MS, so 130/130 ARCHIVE reads on the Dec 16-17
+// nightlies were refused (the proxy rescue below is dead: ScrapingBee is off for good, BRO-9399). Others keep 'high'.
+async function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers, fetchViaProxy = null, priority = 'high' } = {}) {
   const RL = require('./archive-rate-limiter');
   try {
-    return await RL.rateLimitedFetch(u, headers ? { headers } : {}, { maxWaitMs: ARCHIVE_QUEUE_MAX_MS, timeoutMs });
+    return await RL.rateLimitedFetch(u, headers ? { headers } : {}, { maxWaitMs: ARCHIVE_QUEUE_MAX_MS, timeoutMs, priority });
   } catch (e) {
     if (!e || !e.rateLimited) throw e;
     const index = RL.proxyLaneApplies(u, { priority: 'high' });
@@ -91,9 +94,9 @@ async function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers, fetchViaPr
   }
 }
 
-async function defaultFetchJson(u) {
+async function defaultFetchJson(u, { priority } = {}) {
   {
-    const r = await archiveFetch(u);
+    const r = await archiveFetch(u, priority ? { priority } : {});
     if (!r.ok) {
       // BRO-8000: IA refuses CDX without auth; that is a blocked route, not "no capture".
       const AC = require('./archive-cdx');
