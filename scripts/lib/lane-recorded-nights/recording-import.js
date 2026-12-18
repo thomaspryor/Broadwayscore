@@ -167,6 +167,15 @@ function applyRetention(root, keep = KEEP_NIGHTS, maxTotalBytes = MAX_TOTAL_BYTE
   const removed = [];
   if (!fs.existsSync(root)) return removed;
   const pin = new Set(pinned); // 'show/night' nights a fixture replays: never removed (BRO-8432)
+  // A *.importing dir left by a crashed run is not a night, but dirBytes(root) would count it and trim real nights to
+  // make room for it. Retention runs after every import has finished (one run at a time), so any left now is stale.
+  for (const show of fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_'))) {
+    for (const n of fs.readdirSync(path.join(root, show.name), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+      const nd = path.join(root, show.name, n.name);
+      if (n.name.endsWith('.importing')) { fs.rmSync(nd, { recursive: true, force: true }); continue; }
+      for (const k of fs.readdirSync(nd, { withFileTypes: true })) if (k.isDirectory() && k.name.endsWith('.importing')) fs.rmSync(path.join(nd, k.name), { recursive: true, force: true });
+    }
+  }
   const all = [];
   for (const show of fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_'))) {
     const nights = fs.readdirSync(path.join(root, show.name), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.endsWith('.importing')).map((e) => e.name).filter((n) => !pin.has(`${show.name}/${n}`)).sort();

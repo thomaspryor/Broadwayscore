@@ -465,6 +465,42 @@ test('BRO-8432 review: a failed download never costs an archived night; a full a
   assert.ok(imp.dirBytes(root) <= 3500, 'retention trims to the cap after importing');
 });
 
+test('BRO-8432 skeptic: stale *.importing dirs from a crashed run are not counted, not nights, and are cleaned up', async () => {
+  const work = tmp();
+  const bin = path.join(work, 'bin');
+  fs.mkdirSync(bin);
+  const art = await makeArtifact({ nested: ['recording'] });
+  const zip = path.join(work, 'a.zip');
+  assert.equal(spawnSync('zip', ['-qr', zip, '.'], { cwd: art }).status, 0, 'zip is installed');
+  const now = new Date().toISOString();
+  const row = (id, name) => ({ id, name, expired: false, created_at: now, size_in_bytes: 1500, workflow_run: { id: 1, head_branch: 'main' } });
+  const runs = JSON.stringify({ workflow_runs: [{ id: 1, head_branch: 'main' }] });
+  const arts = JSON.stringify({ artifacts: [row(11, 'lane-recording-newer-2026-12-10'), row(12, 'lane-recording-broken-2026-12-09')] });
+  fs.writeFileSync(path.join(bin, 'gh'), `#!/bin/bash\ncase "$2" in\n *actions/workflows/*) echo '${runs}';;\n *actions/runs/1/artifacts*) echo '${arts}';;\n *artifacts/11/zip) cat '${zip}';;\n *) exit 1;;\nesac\n`, { mode: 0o755 });
+  const root = tmp();
+  for (const n of ['2026-11-01', '2026-11-02']) {
+    fs.mkdirSync(path.join(root, 'old', n, 'recording'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'old', n, 'recording', 'blob'), Buffer.alloc(1500, 1));
+  }
+  // crash leftovers, each bigger than the whole cap: counting them would refuse the import or trim real nights
+  fs.mkdirSync(path.join(root, 'old', '2026-11-03.importing', 'recording'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'old', '2026-11-03.importing', 'recording', 'blob'), Buffer.alloc(5000, 1));
+  fs.mkdirSync(path.join(root, 'old', '2026-11-02', 'shadow.importing'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'old', '2026-11-02', 'shadow.importing', 'blob'), Buffer.alloc(5000, 1));
+  // 3000 archived + the ~0.8 KB imported night is over the 3500 cap: the import must still run (no over-budget refusal),
+  // and retention then drops exactly the oldest night
+  const r = spawnSync(process.execPath, ['scripts/lane-recording-import.js', `--archive=${root}`, '--discover'], { encoding: 'utf8', env: { ...ENV, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'x/y', LANE_IMPORT_TEST_MAX_TOTAL_BYTES: '3500' } });
+  assert.equal(r.status, 1, 'the failed download is red: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /imported newer 2026-12-10 recording/, 'the archive was full, the planned night still imported');
+  assert.doesNotMatch(r.stdout, /over-budget/);
+  assert.ok(fs.existsSync(path.join(root, 'old', '2026-11-02')), 'the night that still fits is kept');
+  assert.ok(!fs.existsSync(path.join(root, 'old', '2026-11-01')), 'retention removed only the oldest');
+  assert.ok(fs.existsSync(path.join(root, 'newer', '2026-12-10')));
+  assert.ok(imp.dirBytes(root) <= 3500, 'retention trims to the cap after importing');
+  assert.ok(!fs.existsSync(path.join(root, 'old', '2026-11-03.importing')), 'a stale staging night is removed');
+  assert.ok(!fs.existsSync(path.join(root, 'old', '2026-11-02', 'shadow.importing')), 'a stale staging kind is removed');
+});
+
 test('BRO-8432 review: plan tie order is the reverse of retention removal order (same night, two shows)', () => {
   const { planArchive } = require('../../scripts/lib/lane-recording-headroom.js');
   const root = tmp();
