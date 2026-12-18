@@ -1,7 +1,7 @@
 {
   "_meta": {
     "issue": "BRO-7050",
-    "count": 33
+    "count": 35
   },
   "holds": [
     {
@@ -424,6 +424,19 @@
       "scored": true
     },
     {
+      "showId": "the-prom-2018",
+      "file": "theater-news-online--joe-dziemianowicz.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": false
+    },
+    {
       "showId": "the-real-thing-2000",
       "file": "telegraph--matt-wolf.json",
       "outletId": "telegraph",
@@ -433,6 +446,19 @@
       ],
       "listedBy": [
         "bwwExcerpt"
+      ],
+      "scored": false
+    },
+    {
+      "showId": "three-tall-women-2018",
+      "file": "theater-news-online--david-cote.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
       ],
       "scored": false
     }
