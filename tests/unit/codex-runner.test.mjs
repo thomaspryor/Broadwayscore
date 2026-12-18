@@ -1059,7 +1059,9 @@ test('a runner error is not Codex failing the card, and repeated errors or a ful
   assert.match(r.stopReason({ ...base, freeDiskBytes: 1.2e9 }), /1\.2 GB of disk left/);
   assert.equal(r.stopReason({ ...base, freeDiskBytes: 20e9 }), null);
   const { cloudPriorAttempts } = require('../../scripts/lib/cloud-worker-pick.js');
-  assert.equal(cloudPriorAttempts({ comments: { nodes: [{ body: crashNote }, { body: realBounce }] } }), 1);
+  // BRO-9517: no Codex note is a prior Claude attempt (model escalation); the kill switch counts real bounces only.
+  assert.equal(cloudPriorAttempts({ comments: { nodes: [{ body: crashNote }, { body: realBounce }] } }), 0);
+  assert.equal(cloudPriorAttempts({ comments: { nodes: [{ body: crashNote }, { body: realBounce }] } }, { env: { CODEX_BOUNCE_ESCALATES: '1' } }), 1);
 });
 
 test('crash memory: two runner crashes on one card keep Codex away; quoted crash text does not unban a real bounce', () => {
