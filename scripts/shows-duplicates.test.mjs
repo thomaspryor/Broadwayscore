@@ -19,8 +19,14 @@ test('does not flag a single row, a closed earlier run, a regional pair, or a di
   assert.deepEqual(findUpcomingSameTitlePairs([row('b1'), row('w1', { category: 'west-end' })]), []);
 });
 
-test('honours priorRunOf, intentionalTwin and non-overlapping dated runs', () => {
+test('honours priorRunOf only for the pair it names, and ignores non-overlapping dated runs', () => {
   assert.deepEqual(findUpcomingSameTitlePairs([row('a'), row('b', { priorRunOf: 'a' })]), []);
-  assert.deepEqual(findUpcomingSameTitlePairs([row('a', { intentionalTwin: ['b'] }), row('b')]), []);
+  assert.deepEqual(findUpcomingSameTitlePairs([row('a'), row('b', { priorRunOf: 'old' })]), [['a', 'b']]);
   assert.deepEqual(findUpcomingSameTitlePairs([row('a', { closingDate: '2027-06-01' }), row('b', { previewsStartDate: '2027-09-01', openingDate: '2027-09-15' })]), []);
+});
+
+test('catches previews twins and uncategorized Broadway rows, but not an open run plus an announcement', () => {
+  assert.deepEqual(findUpcomingSameTitlePairs([row('a', { status: 'previews' }), row('b', { status: 'previews' })]), [['a', 'b']]);
+  assert.deepEqual(findUpcomingSameTitlePairs([row('a', { category: null }), row('b')]), [['a', 'b']]);
+  assert.deepEqual(findUpcomingSameTitlePairs([row('a', { status: 'open' }), row('b')]), []);
 });
