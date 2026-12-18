@@ -503,4 +503,9 @@ test('duplicateOf + wrongHouse: a never-opened same-title row at the wrong house
   assert.equal(go(kept(), wrong({ ticketLinks: [{ platform: 'TodayTix', url: 'https://x.example/2' }] })).ok, false);
   assert.equal(go(kept(), wrong({ title: 'Evita Live' })).ok, false, 'titles must still match');
   assert.equal(go(kept(), wrong({ status: 'open' })).ok, false);
+  assert.equal(go(kept(), wrong(), { evidenceUrl: 'https://example.com/anything' }).ok, false, 'the listing must name the kept house');
+  assert.equal(go(kept(), wrong({ previewsStartDate: '2028-03-21' })).ok, false, 'a run starting a year later is a different run');
+  assert.equal(go(kept(), wrong({ previewsStartDate: null })).ok, false);
+  assert.equal(go(kept(), wrong({ market: 'off-broadway' })).ok, false, 'market must match');
+  assert.equal(applyRetireShow([kept(), wrong()], dupAction(wrong(), kept(), { wrongHouse: true, evidenceUrl: ev }), { retire: scratch().retire, reviewCount: () => 2 }).ok, false, 'reviews block it');
 });

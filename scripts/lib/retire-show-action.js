@@ -232,12 +232,23 @@ function phantomReturnRun(kept, row, evidenceUrl, flag) {
 // duplicate), so the plan names the wrong house instead: `wrongHouse: true` + the https listing that places the
 // run at the kept row's house. Only a never-opened row (upcoming/announced, no opening date, no ticket listing of
 // its own) qualifies; title, market, run dates and zero reviews are still checked by the caller.
-function wrongHouseDuplicate(row, evidenceUrl, flag) {
+// The listing must name the kept row's house (every house word in the URL), and the wrong row must start within
+// 45 days after the kept row's start: a later start is a different run (transfer, return, second company).
+const WRONG_HOUSE_START_GAP_DAYS = 45;
+function wrongHouseDuplicate(kept, row, evidenceUrl, flag) {
   if (flag !== true) return false;
   if (typeof evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(evidenceUrl)) return false;
   if (!NON_PRODUCTION_STATUSES.has(row.status) || isoOrNull(row.openingDate)) return false;
   if (Array.isArray(row.ticketLinks) && row.ticketLinks.length) return false;
-  return !row.todaytixId;
+  if (row.todaytixId) return false;
+  const words = houseKey(kept.venue).split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  const url = evidenceUrl.toLowerCase();
+  if (!words.length || !words.every(w => url.includes(w))) return false;
+  const keptStart = isoOrNull(kept.previewsStartDate) || isoOrNull(kept.openingDate);
+  const rowStart = isoOrNull(row.previewsStartDate);
+  if (!keptStart || !rowStart) return false;
+  const gap = (Date.parse(rowStart) - Date.parse(keptStart)) / 86400000;
+  return gap >= -WRONG_HOUSE_START_GAP_DAYS && gap <= WRONG_HOUSE_START_GAP_DAYS;
 }
 
 function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag, wrongHouseFlag) {
@@ -250,7 +261,7 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, pha
   const evidenceDup = evidenceDuplicate(kept, row, evidenceUrl);
   // isSameRunLeadingTitle: "Honor" / "Honor, An Artist Lecture", same house, same dates (BRO-7156).
   if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !articlePluralTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
-  if (!sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(row, evidenceUrl, wrongHouseFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
+  if (!sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(kept, row, evidenceUrl, wrongHouseFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
   if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
   if (!evidenceDup && !phantomReturnRun(kept, row, evidenceUrl, phantomFlag) && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
   if (typeof reviewCount !== 'function') return 'review count unavailable';
