@@ -1429,9 +1429,12 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     // Refetch requests and content checks made on the junk body are stale too: kept as a
     // breadcrumb, cleared so the downgrade guard and verdict checks judge the new body.
     if (data.needsRefetch === true) data.needsRefetch = false;
-    if (data.contentVerification) {
-      data.contentVerificationBeforeJunkRepair = data.contentVerification;
-      delete data.contentVerification;
+    // Clear only the session subfields of a check made on the junk body; classification
+    // fields (wrongProduction, isFilmTv) stay (regression-guards.test.mjs).
+    const cv = data.contentVerification;
+    if (cv && typeof cv === 'object') {
+      data.contentVerificationBeforeJunkRepair = { ...cv };
+      for (const k of ['wrongArticle', 'verifiedAt', 'verifiedBy', 'reasoning']) delete cv[k];
     }
   }
 
