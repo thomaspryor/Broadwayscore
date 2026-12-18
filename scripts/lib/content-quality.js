@@ -1760,7 +1760,7 @@ const EMBEDDED_PROMO_SIDE_CHARS = 800;
 // Past this length a "review" is usually a whole-page dump (classifieds,
 // archive index), so neither exemption below applies.
 const EMBEDDED_PROMO_MAX_CHARS = 20000;
-const PROMO_CONTROL_RE = /\b(?:subscribe|sign[ -]?in|log[ -]?in|register|already have an account|free articles?|create (?:a|an) (?:free )?account|unlock|continue reading|to (?:read|access|view) (?:this|the|more|full))\b/i;
+const PROMO_CONTROL_RE = /\b(?:subscri(?:be|bers?|ptions?)|membership|unlimited|digital access|view plans|start your|join now|support our|sign[ -]?in|log[ -]?in|register|already have an account|free articles?|create (?:a|an) (?:free )?account|unlock|continue reading|to (?:read|access|view) (?:this|the|more|full))\b/i;
 const AFTER_CHROME_RE = /\b(?:more from this author|related (?:articles|stories|reviews|posts)|you may also like|cookies?|privacy policy|leave a reply|comments?|share this|advertisement|read more|follow us|tags:)/i;
 // Only these paywall patterns can also be ordinary words in a review. The
 // rest ("sign in to read", "subscribe to continue", "already a subscriber")
@@ -1790,7 +1790,11 @@ function _allPatternHits(text, patterns) {
 
 function _isProseHit(text, hit) {
   if (!PROSE_ELIGIBLE_PAYWALL.has(String(hit.pattern))) return false;
-  if (PROMO_CONTROL_RE.test(hit.match)) return false;
+  // "with a Netflix subscription" (a brand, mid-sentence) is prose; the same
+  // pattern with a lowercase word ("with a digital subscription") is a pitch.
+  const brandSubscription = /^with\s+a\s+\p{Lu}\w*\s+subscription$/iu.test(hit.match)
+    && /^with\s+a\s+\p{Lu}/u.test(hit.match);
+  if (!brandSubscription && PROMO_CONTROL_RE.test(hit.match)) return false;
   const before = text.slice(Math.max(0, hit.index - 150), hit.index);
   const after = text.slice(hit.index + hit.match.length, hit.index + hit.match.length + 150);
   const prevWord = (before.match(/([\p{L}']+)[\s,]*$/u) || [])[1] || '';
@@ -1827,8 +1831,8 @@ function _isEmbeddedNewsletterHit(text, hit) {
   if (before.trim().length < EMBEDDED_PROMO_SIDE_CHARS || after.trim().length < EMBEDDED_PROMO_SIDE_CHARS) return false;
   if (_countTheaterKeywords(before, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
   if (_countTheaterKeywords(after, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
-  // Skip the rest of the sign-up box itself (up to ~300 chars of form text)
-  // before asking whether review prose follows.
+  // The box's own copy sits at the start of this window. Fine print there
+  // ("privacy policy") rejects the exemption, which errs toward garbage.
   const head = after.slice(0, 1500);
   if (AFTER_CHROME_RE.test(head)) return false;
   const sentences = (head.match(/[\p{L}\d)][.!?]["”’]?\s+["“]?\p{Lu}\p{Ll}/gu) || []).length;

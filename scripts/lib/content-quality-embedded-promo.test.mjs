@@ -65,3 +65,21 @@ test('an inline newsletter box followed by a share bar is still garbage', () => 
   const text = LONG + ' Subscribe to our newsletter for the latest. Share this: Facebook X Email ' + LONG;
   assert.equal(isGarbageContent(text).isGarbage, true);
 });
+
+test('mid-text subscription pitches in sentence form are still garbage', () => {
+  for (const pitch of [
+    'and you can become a subscriber today for unlimited digital access, and more.',
+    'so start your free trial today for full access, and enjoy.',
+    'so enjoy our premium content with a digital subscription, and more.',
+  ]) {
+    const text = LONG + 'The show ends ' + pitch + ' ' + LONG;
+    assert.equal(isGarbageContent(text).isGarbage, true, pitch);
+  }
+});
+
+test('a brand subscription mentioned mid-sentence is prose, a reading wall is not', () => {
+  const prose = LONG + 'The comic jokes that anyone with a Netflix subscription has seen the bit before, and moves on. ' + LONG;
+  assert.equal(isGarbageContent(prose).isGarbage, false);
+  const wall = LONG + 'To keep going, continue reading with a Times subscription and more. ' + LONG;
+  assert.equal(isGarbageContent(wall).isGarbage, true);
+});
