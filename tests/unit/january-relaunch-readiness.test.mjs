@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/fantasy-league.json (live league data) to check January relaunch readiness. Runs in check-corpus-drift.yml, not test.yml blocking batch (BRO-8107).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
