@@ -1,27 +1,6 @@
 {
-  "generatedAt": "2026-12-16T07:27:24.909Z",
-  "promoted": [
-    {
-      "id": "motorway-off-west-end-2027",
-      "source": "venue-page:new-diorama-theatre",
-      "sourceUrl": "https://www.newdiorama.com/whats-on/motorway"
-    },
-    {
-      "id": "crashtest-off-west-end-2027",
-      "source": "venue-page:new-diorama-theatre",
-      "sourceUrl": "https://www.newdiorama.com/whats-on/crashtest"
-    },
-    {
-      "id": "potatopotatopotato-off-west-end-2027",
-      "source": "venue-page:new-diorama-theatre",
-      "sourceUrl": "https://www.newdiorama.com/whats-on/potato"
-    },
-    {
-      "id": "nuns-off-west-end-2027",
-      "source": "venue-page:new-diorama-theatre",
-      "sourceUrl": "https://www.newdiorama.com/whats-on/nuns"
-    }
-  ],
+  "generatedAt": "2026-12-18T10:00:50.877Z",
+  "promoted": [],
   "rejected": [
     {
       "title": "Desire Under the Elms",
@@ -150,6 +129,38 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as uncle-vanya-off-west-end-2027 (same house, title words contained, overlapping run (\"Uncle Vanya\" vs \"Uncle Vanya Supporters' Night\"))"
+    },
+    {
+      "title": "Motorway",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as motorway-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "CRASH_TEST",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as crashtest-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "POTATOPOTATOPOTATO",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as potatopotatopotato-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Nuns!",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as nuns-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "Noël Coward's Sirocco",
@@ -1224,6 +1235,14 @@
       "reason": "already in shows.json as an-intervention-off-west-end-2027 (normalized-equal)"
     },
     {
+      "title": "boobytrapped",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as boobytrapped-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "Concrete",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1336,6 +1355,14 @@
       "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 4\")"
     },
     {
+      "title": "Saint Charity (Rehearsed Reading)",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-05))"
+    },
+    {
       "title": "Spinning Yarns",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1374,6 +1401,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as tinderella-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "True Story",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-03-11))"
     },
     {
       "title": "Van Gogh & Me",
@@ -1542,6 +1577,62 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "One Last Dance (Rehearsed Reading)",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as one-last-dance-rehearsed-reading-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Everybody",
+      "venue": "Jermyn Street Theatre",
+      "source": "venue-page:jermyn-street-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as everybody-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "It's A Wonderful Life!",
+      "venue": "Jermyn Street Theatre",
+      "source": "venue-page:jermyn-street-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as its-a-wonderful-life-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Company",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as company-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Lear",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as lear-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Mrs Dalloway",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mrs-dalloway-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "There's Something About Adam Black",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as theres-something-about-adam-black-off-west-end-2027 (normalized-equal)"
     }
   ]
 }
