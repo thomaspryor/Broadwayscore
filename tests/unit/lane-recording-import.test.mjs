@@ -476,3 +476,15 @@ test('BRO-8432 review: plan tie order is the reverse of retention removal order 
   const removed = imp.applyRetention(root, 8, 15);
   assert.deepEqual(plan.evict, removed, 'retention removes exactly what the plan left out');
 });
+
+test('BRO-8432: every fixture built from an archived recording has its night pinned, so retention cannot drop it', () => {
+  const { PINNED_NIGHTS } = require('../../scripts/lib/lane-recording-headroom.js');
+  const dir = fileURLToPath(new URL('../../scripts/lib/lane-recorded-nights/', import.meta.url));
+  const pinnedShows = new Set(PINNED_NIGHTS.map((k) => k.split('/')[0]));
+  const missing = fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.js') && !['index.js', 'recording-import.js', 'recording-night.js'].includes(f))
+    .filter((f) => /lane-recordings/.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    .map((f) => f.replace(/\.js$/, ''))
+    .filter((show) => !pinnedShows.has(show));
+  assert.deepEqual(missing, [], 'add the night to PINNED_NIGHTS in scripts/lib/lane-recording-headroom.js');
+});
