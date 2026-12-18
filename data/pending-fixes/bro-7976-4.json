@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7976-4",
   "planId": "065948d2-107e-471a-b41b-0df84fc8b7e0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T19:05:43.751Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: lambs-festival-of-christmas-regional-2026.officialUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T19:27:00.644Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for fargo-north-of-normal-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for fargo-north-of-normal-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for lambs-festival-of-christmas-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
