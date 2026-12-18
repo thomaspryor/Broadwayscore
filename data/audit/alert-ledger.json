@@ -588,20 +588,18 @@
       "resolveReason": "BRO-4956: superseded by the per-sender condition key"
     },
     "review-gap:blast-radius-refused": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "requestedDisposition": "human",
-      "title": "Review-gap audit refused to write — 21.7% of shows changed coverage state",
+      "title": "Review-gap audit refused to write — 17.9% of shows changed coverage state",
       "firstSeen": "2026-08-03T23:19:26.609Z",
-      "incidentOpenedAt": "2026-11-07T16:40:54.348Z",
-      "lastSeen": "2026-11-19T22:57:56.985Z",
-      "lastNotifiedAt": "2026-11-19T22:57:56.985Z",
-      "lastSurfacedAt": "2026-11-14T23:36:04.552Z",
-      "notifyCount": 96,
+      "incidentOpenedAt": "2026-12-18T16:09:16.163Z",
+      "lastSeen": "2026-12-18T16:09:16.163Z",
+      "lastNotifiedAt": "2026-12-18T16:09:16.163Z",
+      "lastSurfacedAt": "2026-12-18T16:09:16.163Z",
+      "notifyCount": 97,
       "cardId": null,
-      "linearIdentifier": "BRO-7497",
-      "resolvedAt": "2026-11-23T23:35:04.397Z",
-      "resolveReason": "review-gap: blast-radius guard passed on a real run and the refusal has not fired for the incident gap"
+      "linearIdentifier": "BRO-9561"
     },
     "health-check:Cron failed: Weekly Video Reviews": {
       "status": "resolved",

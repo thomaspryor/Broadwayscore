@@ -514,20 +514,6 @@
     "queuedAt": "2026-12-18T13:04:40.305Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-18T14:59:48.551Z"
-  },
-  {
     "conditionKey": "land:land/codex-bro-9358",
     "title": "Landing blocked: lint-workflows red on land/codex-bro-9358",
     "description": "land.yml did not land land/codex-bro-9358: the lint-workflows gate went red at ceb3134d05. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50310758732",
@@ -557,6 +543,34 @@
       }
     ],
     "queuedAt": "2026-12-18T14:27:41.143Z"
+  },
+  {
+    "conditionKey": "review-gap:blast-radius-refused",
+    "title": "Review-gap audit refused to write — 17.9% of shows changed coverage state — escalated after 97 notifications",
+    "description": "Filed BRO-9561 for owner triage after 97 repeats with no tracker.\n\nreview-gap blast radius 17.9% (5/28 shows changed state) exceeds 5% — refusing to write. Inspect the inputs (dead SERP provider / empty census / partial checkout all look like this). Force with COVERAGE_BLAST_RADIUS_OVERRIDE=1.\n\nChanged shows: a-midsummer-nights-dream-harman-regional-2026, cinderella-west-end-2026, matthew-bournes-cinderella-off-west-end-2026, taylor-mac-holiday-sauce-off-west-end-2026, the-smartest-giant-in-town-west-end-2026\n\nState changes (prev -> next): a-midsummer-nights-dream-harman-regional-2026: incomplete:3:4 -> no-census-yet:0:0; cinderella-west-end-2026: complete:3:3 -> complete:2:2; matthew-bournes-cinderella-off-west-end-2026: incomplete:25:31 -> incomplete:24:28; taylor-mac-holiday-sauce-off-west-end-2026: incomplete:0:1 -> no-census-yet:0:0; the-smartest-giant-in-town-west-end-2026: incomplete:0:4 -> incomplete:0:2\n\nPARTIAL write: the other 23 show(s) audited this run were NOT risky and were persisted normally. Only the 5 changed show(s) above were quarantined (kept at their prior entry). Check the scraper/SERP providers and the core-data checkout, then re-run. To force the quarantined show(s) through as-is: COVERAGE_BLAST_RADIUS_OVERRIDE=1 node scripts/audit-show-review-gap.js …",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9561",
+    "fields": [],
+    "queuedAt": "2026-12-18T16:09:17.625Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T16:10:43.834Z"
   },
   {
     "conditionKey": "land:land/bro-9550-holds3",

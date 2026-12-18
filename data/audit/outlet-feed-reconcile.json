@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:01:08.055Z",
+  "generatedAt": "2026-12-18T16:12:13.413Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -96,20 +96,8 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
-    },
-    {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -128,24 +116,12 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     },
     {
-      "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1323,
-  "matchedGaps": 4,
+  "itemsScanned": 1399,
+  "matchedGaps": 5,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -176,6 +152,15 @@
       "publishDate": "2026-12-18"
     },
     {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
+    },
+    {
       "showId": "tituba-regional-2026",
       "title": "Tituba",
       "level": "matched",
@@ -201,15 +186,6 @@
       "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
       "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
       "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "level": "possible",
-      "outletId": "timeout-london",
-      "url": "https://timeout.com/london/theatre/the-kings-ransom-review",
-      "headline": "The King’s Ransom",
-      "publishDate": null
     }
   ]
 }
