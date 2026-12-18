@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-18T13:00:51.393Z",
-  "processed": 3,
-  "failed": 2,
-  "successRate": "60.0%",
+  "updatedAt": "2026-12-18T13:11:56.389Z",
+  "processed": 194,
+  "failed": 106,
+  "successRate": "64.7%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 130,
     "amp": 0,
     "browserbase": 4,
     "directCookies": 2,
-    "scrapingdog": 8,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 3,
-    "archive": 0
+    "brightdata": 2,
+    "archiveToday": 12,
+    "archive": 43
   },
-  "browserbaseSessions": 8,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
       "t": "2026-12-18T12:02:11.679Z",
@@ -78,6 +78,12 @@
       "t": "2026-12-18T12:55:40.707Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-18T13:10:34.130Z",
+      "event": "bb-session",
+      "session": "f292ac03",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
