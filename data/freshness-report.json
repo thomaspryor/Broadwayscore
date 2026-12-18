@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-18T09:13:48.768Z",
+  "generatedAt": "2026-12-18T17:56:41.388Z",
   "summary": {
-    "totalShows": 6513,
-    "openShows": 373,
-    "closedShows": 5550
+    "totalShows": 6520,
+    "openShows": 379,
+    "closedShows": 5551
   },
   "grosses": {
     "lastUpdated": "2026-12-16T07:22:06.427Z",
@@ -49,6 +49,12 @@
     {
       "id": "the-ugly-one-off-west-end-2026",
       "title": "The Ugly One",
+      "closingDate": "2026-12-19",
+      "daysLeft": 1
+    },
+    {
+      "id": "montgomery-an-american-musical-off-broadway-2026",
+      "title": "Montgomery: An American Musical",
       "closingDate": "2026-12-19",
       "daysLeft": 1
     },
@@ -373,6 +379,12 @@
     {
       "id": "kilgallen-off-broadway-2026",
       "title": "Kilgallen",
+      "closingDate": "2026-12-27",
+      "daysLeft": 9
+    },
+    {
+      "id": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
       "closingDate": "2026-12-27",
       "daysLeft": 9
     },
@@ -815,6 +827,12 @@
       "daysLeft": 16
     },
     {
+      "id": "the-wind-in-the-willows-off-west-end-2026",
+      "title": "The Wind In The Willows",
+      "closingDate": "2027-01-03",
+      "daysLeft": 16
+    },
+    {
       "id": "larger-than-life-starring-wallace-and-gromit-shaun-and-more-off-west-end-2026",
       "title": "Larger Than Life: Starring Wallace & Gromit, Shaun and More",
       "closingDate": "2027-01-04",
@@ -967,6 +985,12 @@
     {
       "id": "garry-starr-classic-penguins-off-west-end-2026",
       "title": "Garry Starr Classic Penguins",
+      "closingDate": "2027-01-10",
+      "daysLeft": 23
+    },
+    {
+      "id": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
       "closingDate": "2027-01-10",
       "daysLeft": 23
     },
@@ -1169,6 +1193,12 @@
       "daysLeft": 36
     },
     {
+      "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "title": "The Animals Come to the Table",
+      "closingDate": "2027-01-24",
+      "daysLeft": 37
+    },
+    {
       "id": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "closingDate": "2027-01-24",
@@ -1201,6 +1231,12 @@
     {
       "id": "derren-brown-only-human-off-west-end-2026",
       "title": "Derren Brown: Only Human",
+      "closingDate": "2027-01-30",
+      "daysLeft": 43
+    },
+    {
+      "id": "mother-russia-off-west-end-2026",
+      "title": "Mother Russia",
       "closingDate": "2027-01-30",
       "daysLeft": 43
     },
@@ -1257,6 +1293,12 @@
       "title": "The Fantasticks",
       "closingDate": "2027-02-07",
       "daysLeft": 51
+    },
+    {
+      "id": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "closingDate": "2027-02-13",
+      "daysLeft": 57
     },
     {
       "id": "julius-caesar-globe-off-west-end-2026",
@@ -1629,10 +1671,6 @@
         "id": "balkan-erotic-epic-off-broadway-2026",
         "title": "Balkan Erotic Epic",
         "issues": [
-          {
-            "type": "missing_hero",
-            "severity": "medium"
-          },
           {
             "type": "missing_cast",
             "severity": "medium"
@@ -2266,6 +2304,32 @@
         ]
       },
       {
+        "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
+        "title": "The Animals Come to the Table",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
         "id": "the-traitors-live-experience-off-west-end-2026",
         "title": "The Traitors: Live Experience",
         "issues": [
@@ -2442,6 +2506,46 @@
           {
             "type": "no_closing_date",
             "severity": "info"
+          }
+        ]
+      },
+      {
+        "id": "mother-russia-off-west-end-2026",
+        "title": "Mother Russia",
+        "issues": [
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "private-jones-off-west-end-2026",
+        "title": "Private Jones",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
           }
         ]
       },
@@ -2647,10 +2751,6 @@
         "id": "hole-off-broadway-2026",
         "title": "HOLE!",
         "issues": [
-          {
-            "type": "missing_hero",
-            "severity": "medium"
-          },
           {
             "type": "missing_creative",
             "severity": "medium"
@@ -3107,6 +3207,32 @@
           },
           {
             "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "nutcracker-west-end-2026",
+        "title": "Nutcracker",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_tickets",
+            "severity": "high"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
             "severity": "low"
           }
         ]
@@ -3637,6 +3763,28 @@
         "issues": [
           {
             "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "tim-and-scrooge-off-broadway-2026",
+        "title": "Tim and Scrooge",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
             "severity": "medium"
           },
           {
@@ -4718,6 +4866,40 @@
         ]
       },
       {
+        "id": "montgomery-an-american-musical-off-broadway-2026",
+        "title": "Montgomery: An American Musical",
+        "issues": [
+          {
+            "type": "poster_from_fallback",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "tickets_official_site_only",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
         "id": "the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026",
         "title": "The Prime of Miss Jean Brodie",
         "issues": [
@@ -4942,36 +5124,6 @@
         ]
       },
       {
-        "id": "tristan-and-yseult-royal-bath-regional-2026",
-        "title": "Tristan & Yseult",
-        "issues": [
-          {
-            "type": "tickets_official_site_only",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_creative",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_runtime",
-            "severity": "low"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          },
-          {
-            "type": "no_closing_date",
-            "severity": "info"
-          }
-        ]
-      },
-      {
         "id": "a-midsummer-nights-dream-chichester-festival-regional-2026",
         "title": "A Midsummer Night's Dream",
         "issues": [
@@ -5102,10 +5254,6 @@
           {
             "type": "poster_from_fallback",
             "severity": "medium"
-          },
-          {
-            "type": "missing_thumbnail",
-            "severity": "low"
           },
           {
             "type": "missing_cast",
@@ -5403,10 +5551,6 @@
         "id": "divine-beyond-the-flamingos-off-broadway-2026",
         "title": "Divine Beyond The Flamingos",
         "issues": [
-          {
-            "type": "missing_hero",
-            "severity": "medium"
-          },
           {
             "type": "missing_creative",
             "severity": "medium"
@@ -6972,14 +7116,6 @@
         "title": "Madam Scrooge: A Christmas Carol Musical",
         "issues": [
           {
-            "type": "poster_from_fallback",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_hero",
-            "severity": "medium"
-          },
-          {
             "type": "missing_tickets",
             "severity": "high"
           },
@@ -8250,6 +8386,36 @@
             "severity": "low"
           }
         ]
+      },
+      {
+        "id": "the-wind-in-the-willows-off-west-end-2026",
+        "title": "The Wind In The Willows",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_tickets",
+            "severity": "high"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
       }
     ],
     "byIssueType": {
@@ -8295,6 +8461,7 @@
         "Saigon",
         "Jack and The Beanstalk",
         "Pre-Existing Condition",
+        "The Animals Come to the Table",
         "The Traitors: Live Experience",
         "Julius Caesar",
         "Sacrilegious",
@@ -8302,6 +8469,8 @@
         "Seven Guitars",
         "The King’s Ransom",
         "Golden Boy",
+        "Mother Russia",
+        "Private Jones",
         "A Christmas Carol the Musical",
         "Schtick A Pole In It",
         "Memoirs of Amorous Gentlemen",
@@ -8349,6 +8518,7 @@
         "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
         "We Are Happy to Serve You",
         "Miss Julie",
+        "Tim and Scrooge",
         "Improv 4 Kids",
         "Broadway Magic Hour",
         "Sherlock's Last Tape",
@@ -8387,6 +8557,7 @@
         "All the Devils Are Here: How Shakespeare Invented the Villain",
         "Traitorz: The Unauthorized Musical Parody",
         "POTUS",
+        "Montgomery: An American Musical",
         "The Prime of Miss Jean Brodie",
         "Antigone Exits",
         "To The Playground",
@@ -8394,7 +8565,6 @@
         "Santa's First Christmas",
         "Lanny",
         "That Tap Dance Show",
-        "Tristan & Yseult",
         "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
@@ -8512,7 +8682,8 @@
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
         "Inspecting Carol",
         "A Wonderful Life",
-        "The Santa Switch"
+        "The Santa Switch",
+        "The Wind In The Willows"
       ],
       "missing_creative": [
         "Wanted",
@@ -8548,11 +8719,13 @@
         "Jack and The Beanstalk",
         "Pre-Existing Condition",
         "Ceilidh The Musical",
+        "The Animals Come to the Table",
         "The Traitors: Live Experience",
         "Julius Caesar",
         "Sacrilegious",
         "Feeling Afraid As If Something Terrible Is Going To Happen",
         "Global Majority",
+        "Private Jones",
         "A Christmas Carol the Musical",
         "Annie",
         "Cinderella: Buttons Undone!",
@@ -8580,6 +8753,7 @@
         "Dick Whittington And His Cat",
         "Inala",
         "The Little Match Girl",
+        "Nutcracker",
         "Peter Pan",
         "Dick Whittington: Adults Only",
         "Buena Vista Social Club",
@@ -8590,6 +8764,7 @@
         "Peppa Pig's Big Family Show!",
         "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
         "We Are Happy to Serve You",
+        "Tim and Scrooge",
         "Tilt! An '80s Circus Thrill Ride",
         "Improv 4 Kids",
         "Broadway Magic Hour",
@@ -8614,6 +8789,7 @@
         "All the Devils Are Here: How Shakespeare Invented the Villain",
         "Traitorz: The Unauthorized Musical Parody",
         "POTUS",
+        "Montgomery: An American Musical",
         "The Prime of Miss Jean Brodie",
         "Antigone Exits",
         "To The Playground",
@@ -8624,7 +8800,6 @@
         "Nutty Natty's Magic Puppet Show",
         "Lanny",
         "That Tap Dance Show",
-        "Tristan & Yseult",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "Million Dollar Quartet",
@@ -8710,7 +8885,8 @@
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
         "Inspecting Carol",
         "A Wonderful Life",
-        "The Santa Switch"
+        "The Santa Switch",
+        "The Wind In The Willows"
       ],
       "no_closing_date": [
         "Wanted",
@@ -8781,7 +8957,6 @@
         "Antigone Exits",
         "Mexodus",
         "Lanny",
-        "Tristan & Yseult",
         "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
@@ -8841,6 +9016,7 @@
         "Jack and The Beanstalk",
         "Pre-Existing Condition",
         "Ceilidh The Musical",
+        "The Animals Come to the Table",
         "The Traitors: Live Experience",
         "Julius Caesar",
         "Sacrilegious",
@@ -8850,6 +9026,8 @@
         "Nine Night",
         "Global Majority",
         "Golden Boy",
+        "Mother Russia",
+        "Private Jones",
         "A Christmas Carol the Musical",
         "Annie",
         "Schtick A Pole In It",
@@ -8879,6 +9057,7 @@
         "Inala",
         "The Little Match Girl",
         "Matthew Bourne's Cinderella",
+        "Nutcracker",
         "Peter Pan",
         "Stick Man",
         "Beetlejuice",
@@ -8899,6 +9078,7 @@
         "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
         "We Are Happy to Serve You",
         "Miss Julie",
+        "Tim and Scrooge",
         "Tilt! An '80s Circus Thrill Ride",
         "Improv 4 Kids",
         "Broadway Magic Hour",
@@ -8936,6 +9116,7 @@
         "The Bodyguard",
         "All the Devils Are Here: How Shakespeare Invented the Villain",
         "POTUS",
+        "Montgomery: An American Musical",
         "The Prime of Miss Jean Brodie",
         "Antigone Exits",
         "To The Playground",
@@ -8945,7 +9126,6 @@
         "Santa's First Christmas",
         "Nutty Natty's Magic Puppet Show",
         "Lanny",
-        "Tristan & Yseult",
         "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
@@ -9052,11 +9232,11 @@
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
         "Inspecting Carol",
         "A Wonderful Life",
-        "The Santa Switch"
+        "The Santa Switch",
+        "The Wind In The Willows"
       ],
       "missing_hero": [
         "The Dead, 1904",
-        "Balkan Erotic Epic",
         "Desire Under the Elms",
         "Robin Hood and the Merry Mandem",
         "A Christmas Carol",
@@ -9066,11 +9246,12 @@
         "Slam Frank",
         "2:22 - A Ghost Story",
         "Attention",
+        "The Animals Come to the Table",
         "Sacrilegious",
         "The King’s Ransom",
         "Golden Boy",
+        "Private Jones",
         "KEVIN!!!!!",
-        "HOLE!",
         "The Conversation",
         "El Quijote",
         "MOONRISE: A Theatrical Dinner Experience at Paradise Club",
@@ -9081,6 +9262,7 @@
         "Dick Whittington And His Cat",
         "Inala",
         "The Little Match Girl",
+        "Nutcracker",
         "Beetlejuice",
         "The Book of Mormon",
         "Buena Vista Social Club",
@@ -9101,6 +9283,7 @@
         "Hospital Hour",
         "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
         "We Are Happy to Serve You",
+        "Tim and Scrooge",
         "Tilt! An '80s Circus Thrill Ride",
         "Improv 4 Kids",
         "Broadway Magic Hour",
@@ -9138,6 +9321,7 @@
         "The Bodyguard",
         "All the Devils Are Here: How Shakespeare Invented the Villain",
         "POTUS",
+        "Montgomery: An American Musical",
         "The Prime of Miss Jean Brodie",
         "Antigone Exits",
         "To The Playground",
@@ -9149,7 +9333,6 @@
         "Noël Coward's Sirocco",
         "The 39 Steps",
         "These Are Our Neighbours",
-        "Divine Beyond The Flamingos",
         "Middlemarch",
         "Yippee Ki Yay",
         "Jacob Mosley: One Night",
@@ -9194,7 +9377,6 @@
         "Lamb's Festival of Christmas",
         "Romeo and Juliet: Time Enough for Love",
         "Sophie's Surprise Christmas Party",
-        "Madam Scrooge: A Christmas Carol Musical",
         "Quartet in Autumn",
         "It’s a Wonderful Life: A Live Radio Play",
         "Frozen",
@@ -9229,7 +9411,8 @@
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
         "Inspecting Carol",
         "A Wonderful Life",
-        "The Santa Switch"
+        "The Santa Switch",
+        "The Wind In The Willows"
       ],
       "missing_synopsis": [
         "Robin Hood and the Merry Mandem",
@@ -9251,21 +9434,24 @@
       "missing_runtime": [
         "Robin Hood and the Merry Mandem",
         "Cinderella",
+        "The Animals Come to the Table",
         "A View from the Bridge",
         "The King’s Ransom",
+        "Mother Russia",
         "Inala",
         "The Little Match Girl",
         "Matthew Bourne's Cinderella",
+        "Nutcracker",
         "Dick Whittington: Adults Only",
         "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
         "We Are Happy to Serve You",
         "Sherlock's Last Tape",
         "Tinderella",
         "POTUS",
+        "Montgomery: An American Musical",
         "The Prime of Miss Jean Brodie",
         "Antigone Exits",
         "Lanny",
-        "Tristan & Yseult",
         "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
@@ -9370,10 +9556,12 @@
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
         "Inspecting Carol",
         "A Wonderful Life",
-        "The Santa Switch"
+        "The Santa Switch",
+        "The Wind In The Willows"
       ],
       "missing_tickets": [
         "Cinderella",
+        "Nutcracker",
         "Jacob Mosley: One Night",
         "How to Write a Holiday",
         "A CHRISTMAS CAROL A Musical Ghost Story",
@@ -9408,7 +9596,8 @@
         "Alice, Formerly of Wonderland",
         "Alice in Wonderland",
         "Monument Upstairs",
-        "The Santa Switch"
+        "The Santa Switch",
+        "The Wind In The Willows"
       ],
       "tickets_official_site_only": [
         "The King’s Ransom",
@@ -9424,9 +9613,9 @@
         "Father Christmas",
         "Tinderella",
         "POTUS",
+        "Montgomery: An American Musical",
         "The Prime of Miss Jean Brodie",
         "To The Playground",
-        "Tristan & Yseult",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "Happy Days",
         "Twelfth Night",
@@ -9504,6 +9693,7 @@
         "The Unauthorized Hallmark(ish) Parody Musical",
         "Clue",
         "All the Devils Are Here: How Shakespeare Invented the Villain",
+        "Montgomery: An American Musical",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "I'll Be Seeing You",
@@ -9512,7 +9702,6 @@
         "It's a Wonderful Life - A Live Radio Play",
         "Home, I'm Darling",
         "Lamb's Festival of Christmas",
-        "Madam Scrooge: A Christmas Carol Musical",
         "Lear",
         "Clue",
         "It's A Wonderful Life Live in Chicago",
@@ -9534,7 +9723,6 @@
       ],
       "missing_thumbnail": [
         "Spamilton: An American Parody",
-        "I'll Be Seeing You",
         "Ebenezer Scrooge's BIG San Diego Christmas Show",
         "Monument Upstairs"
       ]

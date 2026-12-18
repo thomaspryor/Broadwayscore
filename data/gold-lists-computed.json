@@ -362,8 +362,8 @@
           "title": "Oh, Mary!",
           "slug": "oh-mary",
           "rank": 1,
-          "value": 87.8,
-          "displayValue": "87.8",
+          "value": 87.9,
+          "displayValue": "87.9",
           "season": "2024-2025",
           "venue": "Lyceum Theatre",
           "type": "play",
@@ -3632,10 +3632,26 @@
           "isRevival": false
         },
         {
+          "showId": "oh-mary-2024",
+          "title": "Oh, Mary!",
+          "slug": "oh-mary",
+          "rank": 12,
+          "value": 87.9,
+          "displayValue": "87.9",
+          "season": "2024-2025",
+          "venue": "Lyceum Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/oh-mary-2024/thumbnail.webp",
+          "openingDate": "2024-07-11",
+          "closingDate": null,
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "fun-home-2015",
           "title": "Fun Home",
           "slug": "fun-home-2015",
-          "rank": 12,
+          "rank": 13,
           "value": 87.9,
           "displayValue": "87.9",
           "season": "2014-2015",
@@ -3651,7 +3667,7 @@
           "showId": "whos-afraid-of-virginia-woolf-2012",
           "title": "Who's Afraid of Virginia Woolf?",
           "slug": "whos-afraid-of-virginia-woolf-2012",
-          "rank": 13,
+          "rank": 14,
           "value": 87.9,
           "displayValue": "87.9",
           "season": "2012-2013",
@@ -3667,7 +3683,7 @@
           "showId": "one-man-two-guvnors-2012",
           "title": "One Man, Two Guvnors",
           "slug": "one-man-two-guvnors-2012",
-          "rank": 14,
+          "rank": 15,
           "value": 87.9,
           "displayValue": "87.9",
           "season": "2011-2012",
@@ -3677,22 +3693,6 @@
           "openingDate": "2012-04-18",
           "closingDate": "2012-09-02",
           "status": "closed",
-          "isRevival": false
-        },
-        {
-          "showId": "oh-mary-2024",
-          "title": "Oh, Mary!",
-          "slug": "oh-mary",
-          "rank": 15,
-          "value": 87.8,
-          "displayValue": "87.8",
-          "season": "2024-2025",
-          "venue": "Lyceum Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/oh-mary-2024/thumbnail.webp",
-          "openingDate": "2024-07-11",
-          "closingDate": null,
-          "status": "open",
           "isRevival": false
         },
         {
@@ -4106,8 +4106,8 @@
           "title": "Paddington The Musical",
           "slug": "paddington-the-musical-west-end",
           "rank": 6,
-          "value": 87.7,
-          "displayValue": "87.7",
+          "value": 87.5,
+          "displayValue": "87.5",
           "season": "2025-2026",
           "venue": "Savoy Theatre",
           "type": "musical",
@@ -4328,18 +4328,18 @@
           "isRevival": false
         },
         {
-          "showId": "shifters-west-end-2024",
-          "title": "Shifters",
-          "slug": "shifters-west-end-2024",
+          "showId": "the-importance-of-being-earnest-west-end-2024",
+          "title": "The Importance of Being Earnest",
+          "slug": "the-importance-of-being-earnest-west-end-2024",
           "rank": 10,
-          "value": 82.9,
-          "displayValue": "82.9",
+          "value": 82.8,
+          "displayValue": "82.8",
           "season": "2024-2025",
-          "venue": "Duke of York's Theatre",
+          "venue": "Lyttelton Theatre",
           "type": "play",
-          "thumbnail": "/images/shows/shifters-west-end-2024/thumbnail.jpg",
-          "openingDate": "2024-08-21",
-          "closingDate": "2024-10-12",
+          "thumbnail": "/images/shows/the-importance-of-being-earnest-west-end-2024/thumbnail.jpg",
+          "openingDate": "2024-11-28",
+          "closingDate": "2025-01-25",
           "status": "closed",
           "isRevival": false
         }
@@ -4350,8 +4350,8 @@
           "title": "People, Places and Things",
           "slug": "people-places-and-things-west-end-2024",
           "rank": 1,
-          "value": 90.4,
-          "displayValue": "90.4",
+          "value": 90.1,
+          "displayValue": "90.1",
           "season": "2023-2024",
           "venue": "Trafalgar Theatre",
           "type": "play",
@@ -4474,26 +4474,10 @@
           "isRevival": false
         },
         {
-          "showId": "stranger-things-the-first-shadow-west-end-2023",
-          "title": "Stranger Things: The First Shadow",
-          "slug": "stranger-things-the-first-shadow-west-end",
-          "rank": 9,
-          "value": 83,
-          "displayValue": "83.0",
-          "season": "2023-2024",
-          "venue": "Phoenix Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/stranger-things-the-first-shadow-west-end-2023/thumbnail.webp",
-          "openingDate": "2023-12-14",
-          "closingDate": "2026-12-27",
-          "status": "open",
-          "isRevival": false
-        },
-        {
           "showId": "red-pitch-west-end-2024",
           "title": "Red Pitch",
           "slug": "red-pitch-west-end-2024",
-          "rank": 10,
+          "rank": 9,
           "value": 82.8,
           "displayValue": "82.8",
           "season": "2023-2024",
@@ -4503,6 +4487,22 @@
           "openingDate": "2024-03-21",
           "closingDate": "2024-05-04",
           "status": "closed",
+          "isRevival": false
+        },
+        {
+          "showId": "stranger-things-the-first-shadow-west-end-2023",
+          "title": "Stranger Things: The First Shadow",
+          "slug": "stranger-things-the-first-shadow-west-end",
+          "rank": 10,
+          "value": 82.8,
+          "displayValue": "82.8",
+          "season": "2023-2024",
+          "venue": "Phoenix Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/stranger-things-the-first-shadow-west-end-2023/thumbnail.webp",
+          "openingDate": "2023-12-14",
+          "closingDate": "2026-12-27",
+          "status": "open",
           "isRevival": false
         }
       ],
@@ -4528,8 +4528,8 @@
           "title": "Operation Mincemeat",
           "slug": "operation-mincemeat-west-end-2024",
           "rank": 2,
-          "value": 89.4,
-          "displayValue": "89.4",
+          "value": 89.3,
+          "displayValue": "89.3",
           "season": "2022-2023",
           "venue": "Fortune Theatre",
           "type": "musical",
@@ -5318,10 +5318,26 @@
       ],
       "2017-2018": [
         {
+          "showId": "hamilton-west-end-2021",
+          "title": "Hamilton",
+          "slug": "hamilton-west-end",
+          "rank": 1,
+          "value": 90.1,
+          "displayValue": "90.1",
+          "season": "2017-2018",
+          "venue": "Victoria Palace Theatre",
+          "type": "musical",
+          "thumbnail": "/images/shows/hamilton-west-end-2021/thumbnail.webp",
+          "openingDate": "2017-12-21",
+          "closingDate": null,
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "follies-west-end-2017",
           "title": "Follies",
           "slug": "follies-west-end-2017",
-          "rank": 1,
+          "rank": 2,
           "value": 89.5,
           "displayValue": "89.5",
           "season": "2017-2018",
@@ -5331,22 +5347,6 @@
           "openingDate": "2017-09-06",
           "closingDate": "2018-01-03",
           "status": "closed",
-          "isRevival": false
-        },
-        {
-          "showId": "hamilton-west-end-2021",
-          "title": "Hamilton",
-          "slug": "hamilton-west-end",
-          "rank": 2,
-          "value": 88.7,
-          "displayValue": "88.7",
-          "season": "2017-2018",
-          "venue": "Victoria Palace Theatre",
-          "type": "musical",
-          "thumbnail": "/images/shows/hamilton-west-end-2021/thumbnail.webp",
-          "openingDate": "2017-12-21",
-          "closingDate": null,
-          "status": "open",
           "isRevival": false
         },
         {
@@ -6832,26 +6832,10 @@
           "isRevival": false
         },
         {
-          "showId": "people-places-and-things-west-end-2024",
-          "title": "People, Places and Things",
-          "slug": "people-places-and-things-west-end-2024",
-          "rank": 9,
-          "value": 90.4,
-          "displayValue": "90.4",
-          "season": "2023-2024",
-          "venue": "Trafalgar Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/people-places-and-things-west-end-2024/thumbnail.jpg",
-          "openingDate": "2024-05-14",
-          "closingDate": "2024-08-10",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
           "showId": "matilda-the-musical-west-end-2021",
           "title": "Matilda The Musical",
           "slug": "matilda-the-musical-west-end",
-          "rank": 10,
+          "rank": 9,
           "value": 90.3,
           "displayValue": "90.3",
           "season": "2011-2012",
@@ -6864,10 +6848,42 @@
           "isRevival": false
         },
         {
+          "showId": "people-places-and-things-west-end-2024",
+          "title": "People, Places and Things",
+          "slug": "people-places-and-things-west-end-2024",
+          "rank": 10,
+          "value": 90.1,
+          "displayValue": "90.1",
+          "season": "2023-2024",
+          "venue": "Trafalgar Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/people-places-and-things-west-end-2024/thumbnail.jpg",
+          "openingDate": "2024-05-14",
+          "closingDate": "2024-08-10",
+          "status": "closed",
+          "isRevival": false
+        },
+        {
+          "showId": "hamilton-west-end-2021",
+          "title": "Hamilton",
+          "slug": "hamilton-west-end",
+          "rank": 11,
+          "value": 90.1,
+          "displayValue": "90.1",
+          "season": "2017-2018",
+          "venue": "Victoria Palace Theatre",
+          "type": "musical",
+          "thumbnail": "/images/shows/hamilton-west-end-2021/thumbnail.webp",
+          "openingDate": "2017-12-21",
+          "closingDate": null,
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "cyrano-de-bergerac-west-end-2026",
           "title": "Cyrano de Bergerac",
           "slug": "cyrano-de-bergerac-west-end",
-          "rank": 11,
+          "rank": 12,
           "value": 89.5,
           "displayValue": "89.5",
           "season": "2025-2026",
@@ -6883,7 +6899,7 @@
           "showId": "follies-west-end-2017",
           "title": "Follies",
           "slug": "follies-west-end-2017",
-          "rank": 12,
+          "rank": 13,
           "value": 89.5,
           "displayValue": "89.5",
           "season": "2017-2018",
@@ -6899,7 +6915,7 @@
           "showId": "war-horse-west-end-2026",
           "title": "War Horse",
           "slug": "war-horse-west-end",
-          "rank": 13,
+          "rank": 14,
           "value": 89.4,
           "displayValue": "89.4",
           "season": "2025-2026",
@@ -6909,22 +6925,6 @@
           "openingDate": "2026-06-02",
           "closingDate": "2026-07-30",
           "status": "closed",
-          "isRevival": false
-        },
-        {
-          "showId": "operation-mincemeat-west-end-2024",
-          "title": "Operation Mincemeat",
-          "slug": "operation-mincemeat-west-end-2024",
-          "rank": 14,
-          "value": 89.4,
-          "displayValue": "89.4",
-          "season": "2022-2023",
-          "venue": "Fortune Theatre",
-          "type": "musical",
-          "thumbnail": "/images/shows/operation-mincemeat-west-end-2024/thumbnail.jpg",
-          "openingDate": "2023-05-09",
-          "closingDate": null,
-          "status": "open",
           "isRevival": false
         },
         {
@@ -6960,10 +6960,26 @@
           "isRevival": false
         },
         {
+          "showId": "operation-mincemeat-west-end-2024",
+          "title": "Operation Mincemeat",
+          "slug": "operation-mincemeat-west-end-2024",
+          "rank": 17,
+          "value": 89.3,
+          "displayValue": "89.3",
+          "season": "2022-2023",
+          "venue": "Fortune Theatre",
+          "type": "musical",
+          "thumbnail": "/images/shows/operation-mincemeat-west-end-2024/thumbnail.jpg",
+          "openingDate": "2023-05-09",
+          "closingDate": null,
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "dear-england-west-end-2023",
           "title": "Dear England",
           "slug": "dear-england-west-end-2023",
-          "rank": 17,
+          "rank": 18,
           "value": 89.2,
           "displayValue": "89.2",
           "season": "2023-2024",
@@ -6979,7 +6995,7 @@
           "showId": "othello-west-end-2013",
           "title": "Othello",
           "slug": "othello-west-end-2013",
-          "rank": 18,
+          "rank": 19,
           "value": 89.2,
           "displayValue": "89.2",
           "season": "2012-2013",
@@ -6995,7 +7011,7 @@
           "showId": "harry-potter-and-the-cursed-child-one-part-west-end-2026",
           "title": "Harry Potter and the Cursed Child",
           "slug": "harry-potter-and-the-cursed-child-one-part-west-end",
-          "rank": 19,
+          "rank": 20,
           "value": 89.1,
           "displayValue": "89.1",
           "season": "2026-2027",
@@ -7011,7 +7027,7 @@
           "showId": "crazy-for-you-west-end-2023",
           "title": "Crazy for You",
           "slug": "crazy-for-you-west-end-2023",
-          "rank": 20,
+          "rank": 21,
           "value": 89,
           "displayValue": "89.0",
           "season": "2023-2024",
@@ -7027,7 +7043,7 @@
           "showId": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024",
           "title": "For Black Boys Who Have Considered Suicide When the Hue Gets Too Heavy",
           "slug": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024",
-          "rank": 21,
+          "rank": 22,
           "value": 89,
           "displayValue": "89.0",
           "season": "2023-2024",
@@ -7043,7 +7059,7 @@
           "showId": "groundhog-day-west-end-2023",
           "title": "Groundhog Day",
           "slug": "groundhog-day-west-end-2023",
-          "rank": 22,
+          "rank": 23,
           "value": 89,
           "displayValue": "89.0",
           "season": "2022-2023",
@@ -7059,7 +7075,7 @@
           "showId": "into-the-woods-noel-coward-west-end-2026",
           "title": "Into the Woods",
           "slug": "into-the-woods-noel-coward-west-end",
-          "rank": 23,
+          "rank": 24,
           "value": 88.9,
           "displayValue": "88.9",
           "season": "2026-2027",
@@ -7075,7 +7091,7 @@
           "showId": "death-of-a-salesman-west-end-2019",
           "title": "Death of a Salesman",
           "slug": "death-of-a-salesman-west-end-2019",
-          "rank": 24,
+          "rank": 25,
           "value": 88.7,
           "displayValue": "88.7",
           "season": "2019-2020",
@@ -7085,22 +7101,6 @@
           "openingDate": "2019-11-04",
           "closingDate": "2020-01-04",
           "status": "closed",
-          "isRevival": false
-        },
-        {
-          "showId": "hamilton-west-end-2021",
-          "title": "Hamilton",
-          "slug": "hamilton-west-end",
-          "rank": 25,
-          "value": 88.7,
-          "displayValue": "88.7",
-          "season": "2017-2018",
-          "venue": "Victoria Palace Theatre",
-          "type": "musical",
-          "thumbnail": "/images/shows/hamilton-west-end-2021/thumbnail.webp",
-          "openingDate": "2017-12-21",
-          "closingDate": null,
-          "status": "open",
           "isRevival": false
         }
       ]
@@ -9186,26 +9186,10 @@
           "isRevival": false
         },
         {
-          "showId": "the-car-man-off-west-end-2026",
-          "title": "The Car Man",
-          "slug": "the-car-man-west-end",
-          "rank": 3,
-          "value": 87.3,
-          "displayValue": "87.3",
-          "season": "2026-2027",
-          "venue": "Sadler's Wells",
-          "type": "play",
-          "thumbnail": "/images/shows/the-car-man-off-west-end-2026/thumbnail.webp",
-          "openingDate": "2026-07-28",
-          "closingDate": "2026-08-29",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
           "showId": "santas-first-christmas-off-west-end-2026",
           "title": "Santa's First Christmas",
           "slug": "santas-first-christmas-off-west-end",
-          "rank": 4,
+          "rank": 3,
           "value": 87.1,
           "displayValue": "87.1",
           "season": "2026-2027",
@@ -9215,6 +9199,22 @@
           "openingDate": "2026-11-26",
           "closingDate": "2027-01-03",
           "status": "open",
+          "isRevival": false
+        },
+        {
+          "showId": "the-car-man-off-west-end-2026",
+          "title": "The Car Man",
+          "slug": "the-car-man-west-end",
+          "rank": 4,
+          "value": 87,
+          "displayValue": "87.0",
+          "season": "2026-2027",
+          "venue": "Sadler's Wells",
+          "type": "play",
+          "thumbnail": "/images/shows/the-car-man-off-west-end-2026/thumbnail.webp",
+          "openingDate": "2026-07-28",
+          "closingDate": "2026-08-29",
+          "status": "closed",
           "isRevival": false
         },
         {
@@ -9384,8 +9384,8 @@
           "title": "Into the Woods",
           "slug": "into-the-woods-off-west-end-2025",
           "rank": 5,
-          "value": 84,
-          "displayValue": "84.0",
+          "value": 84.1,
+          "displayValue": "84.1",
           "season": "2025-2026",
           "venue": "Bridge Theatre",
           "type": "musical",
@@ -9578,8 +9578,8 @@
           "title": "Natasha, Pierre & The Great Comet of 1812",
           "slug": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024",
           "rank": 7,
-          "value": 81.7,
-          "displayValue": "81.7",
+          "value": 81.1,
+          "displayValue": "81.1",
           "season": "2024-2025",
           "venue": "Donmar Warehouse",
           "type": "musical",
@@ -9714,14 +9714,30 @@
           "title": "Little Eyolf",
           "slug": "little-eyolf-off-west-end-2015",
           "rank": 1,
+          "value": 74.5,
+          "displayValue": "74.5",
+          "season": "2015-2016",
+          "venue": "Almeida Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/little-eyolf-off-west-end-2015/thumbnail.jpg",
+          "openingDate": "2015-11-26",
+          "closingDate": "2016-01-09",
+          "status": "closed",
+          "isRevival": false
+        },
+        {
+          "showId": "medea-off-west-end-2015",
+          "title": "Medea",
+          "slug": "medea-off-west-end-2015",
+          "rank": 2,
           "value": 74.4,
           "displayValue": "74.4",
           "season": "2015-2016",
           "venue": "Almeida Theatre",
           "type": "play",
-          "thumbnail": null,
-          "openingDate": "2015-11-26",
-          "closingDate": "2016-01-09",
+          "thumbnail": "/images/shows/medea-off-west-end-2015/thumbnail.jpg",
+          "openingDate": "2015-10-01",
+          "closingDate": "2015-11-14",
           "status": "closed",
           "isRevival": false
         }
@@ -9808,26 +9824,10 @@
           "isRevival": false
         },
         {
-          "showId": "the-car-man-off-west-end-2026",
-          "title": "The Car Man",
-          "slug": "the-car-man-west-end",
-          "rank": 6,
-          "value": 87.3,
-          "displayValue": "87.3",
-          "season": "2026-2027",
-          "venue": "Sadler's Wells",
-          "type": "play",
-          "thumbnail": "/images/shows/the-car-man-off-west-end-2026/thumbnail.webp",
-          "openingDate": "2026-07-28",
-          "closingDate": "2026-08-29",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
           "showId": "santas-first-christmas-off-west-end-2026",
           "title": "Santa's First Christmas",
           "slug": "santas-first-christmas-off-west-end",
-          "rank": 7,
+          "rank": 6,
           "value": 87.1,
           "displayValue": "87.1",
           "season": "2026-2027",
@@ -9837,6 +9837,22 @@
           "openingDate": "2026-11-26",
           "closingDate": "2027-01-03",
           "status": "open",
+          "isRevival": false
+        },
+        {
+          "showId": "the-car-man-off-west-end-2026",
+          "title": "The Car Man",
+          "slug": "the-car-man-west-end",
+          "rank": 7,
+          "value": 87,
+          "displayValue": "87.0",
+          "season": "2026-2027",
+          "venue": "Sadler's Wells",
+          "type": "play",
+          "thumbnail": "/images/shows/the-car-man-off-west-end-2026/thumbnail.webp",
+          "openingDate": "2026-07-28",
+          "closingDate": "2026-08-29",
+          "status": "closed",
           "isRevival": false
         },
         {
@@ -9952,10 +9968,26 @@
           "isRevival": false
         },
         {
+          "showId": "the-wind-in-the-willows-off-west-end-2026",
+          "title": "The Wind In The Willows",
+          "slug": "the-wind-in-the-willows-off-west-end",
+          "rank": 15,
+          "value": 85.7,
+          "displayValue": "85.7",
+          "season": "2026-2027",
+          "venue": "Rose Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/the-wind-in-the-willows-off-west-end-2026/thumbnail.jpg",
+          "openingDate": "2026-11-25",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "sophies-surprise-christmas-party-off-west-end-2026",
           "title": "Sophie's Surprise Christmas Party",
           "slug": "sophies-surprise-christmas-party-off-west-end",
-          "rank": 15,
+          "rank": 16,
           "value": 85.5,
           "displayValue": "85.5",
           "season": "2026-2027",
@@ -9971,7 +10003,7 @@
           "showId": "two-halves-of-guinness-off-west-end-2026",
           "title": "Two Halves of Guinness",
           "slug": "two-halves-of-guinness-off-west-end",
-          "rank": 16,
+          "rank": 17,
           "value": 85.2,
           "displayValue": "85.2",
           "season": "2025-2026",
@@ -9987,7 +10019,7 @@
           "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
           "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
           "slug": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end",
-          "rank": 17,
+          "rank": 18,
           "value": 85,
           "displayValue": "85.0",
           "season": "2026-2027",
@@ -10003,7 +10035,7 @@
           "showId": "chewing-gum-dreams-off-west-end-2026",
           "title": "Chewing Gum Dreams",
           "slug": "chewing-gum-dreams-off-west-end-2026",
-          "rank": 18,
+          "rank": 19,
           "value": 84.9,
           "displayValue": "84.9",
           "season": "2026-2027",
@@ -10019,7 +10051,7 @@
           "showId": "the-lonely-londoners-off-west-end-2025",
           "title": "The Lonely Londoners",
           "slug": "the-lonely-londoners-off-west-end-2025",
-          "rank": 19,
+          "rank": 20,
           "value": 84.7,
           "displayValue": "84.7",
           "season": "2024-2025",
@@ -10035,7 +10067,7 @@
           "showId": "hole-off-west-end-2026",
           "title": "HOLE!",
           "slug": "hole-off-west-end",
-          "rank": 20,
+          "rank": 21,
           "value": 84.5,
           "displayValue": "84.5",
           "season": "2026-2027",
@@ -10051,7 +10083,7 @@
           "showId": "equus-off-west-end-2026",
           "title": "Equus",
           "slug": "equus-west-end",
-          "rank": 21,
+          "rank": 22,
           "value": 84.5,
           "displayValue": "84.5",
           "season": "2025-2026",
@@ -10067,7 +10099,7 @@
           "showId": "flush-off-west-end-2026",
           "title": "Flush",
           "slug": "flush-off-west-end",
-          "rank": 22,
+          "rank": 23,
           "value": 84.4,
           "displayValue": "84.4",
           "season": "2025-2026",
@@ -10083,7 +10115,7 @@
           "showId": "cyrano-off-west-end-2024",
           "title": "Cyrano",
           "slug": "cyrano-west-end",
-          "rank": 23,
+          "rank": 24,
           "value": 84.4,
           "displayValue": "84.4",
           "season": "2024-2025",
@@ -10099,7 +10131,7 @@
           "showId": "murder-cathedral-off-west-end-2026",
           "title": "Murder in the Cathedral",
           "slug": "murder-cathedral-off-west-end",
-          "rank": 24,
+          "rank": 25,
           "value": 84.3,
           "displayValue": "84.3",
           "season": "2026-2027",
@@ -10110,22 +10142,6 @@
           "closingDate": "2026-11-07",
           "status": "closed",
           "isRevival": true
-        },
-        {
-          "showId": "the-p-word-off-west-end-2026",
-          "title": "The P Word",
-          "slug": "the-p-word-off-west-end",
-          "rank": 25,
-          "value": 84.2,
-          "displayValue": "84.2",
-          "season": "2025-2026",
-          "venue": "Bush Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/the-p-word-off-west-end-2026/thumbnail.webp",
-          "openingDate": "2026-05-28",
-          "closingDate": "2026-06-27",
-          "status": "closed",
-          "isRevival": false
         }
       ]
     },
@@ -10152,8 +10168,8 @@
           "title": "Inter Alia",
           "slug": "inter-alia",
           "rank": 2,
-          "value": 91.43,
-          "displayValue": "91.43",
+          "value": 91.44,
+          "displayValue": "91.44",
           "season": "2026-2027",
           "venue": "Music Box Theatre",
           "type": "play",
@@ -16274,12 +16290,12 @@
           "title": "HOLE!",
           "slug": "hole-off-broadway",
           "rank": 23,
-          "value": 90.25,
-          "displayValue": "90.25",
+          "value": 90.23,
+          "displayValue": "90.23",
           "season": "2026-2027",
           "venue": "Playwrights Horizons",
           "type": "musical",
-          "thumbnail": "/images/shows/hole-off-broadway-2026/thumbnail.jpg",
+          "thumbnail": "/images/shows/hole-off-broadway-2026/thumbnail.webp",
           "openingDate": "2026-12-08",
           "closingDate": "2027-01-10",
           "status": "open",
@@ -32002,7 +32018,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 15
+        "rank": 12
       },
       {
         "listType": "audience-gold",
@@ -33317,7 +33333,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 12
+        "rank": 13
       },
       {
         "listType": "audience-gold",
@@ -33602,7 +33618,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 13
+        "rank": 14
       },
       {
         "listType": "audience-gold",
@@ -33722,7 +33738,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 14
+        "rank": 15
       },
       {
         "listType": "audience-gold",
@@ -34797,7 +34813,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 19
+        "rank": 20
       },
       {
         "listType": "audience-gold-west-end",
@@ -34819,7 +34835,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 23
+        "rank": 24
       },
       {
         "listType": "audience-gold-west-end",
@@ -34912,7 +34928,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 11
+        "rank": 12
       },
       {
         "listType": "audience-gold-west-end",
@@ -34929,7 +34945,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 13
+        "rank": 14
       },
       {
         "listType": "audience-gold-west-end",
@@ -35136,7 +35152,7 @@
         "rank": 21
       }
     ],
-    "shifters-west-end-2024": [
+    "the-importance-of-being-earnest-west-end-2024": [
       {
         "listType": "critical-gold-west-end",
         "season": "2024-2025",
@@ -35152,7 +35168,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 9
+        "rank": 10
       },
       {
         "listType": "audience-gold-west-end",
@@ -35169,7 +35185,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 17
+        "rank": 18
       }
     ],
     "crazy-for-you-west-end-2023": [
@@ -35181,7 +35197,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 20
+        "rank": 21
       }
     ],
     "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024": [
@@ -35193,7 +35209,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 21
+        "rank": 22
       }
     ],
     "a-christmas-carol-west-end-2023": [
@@ -35224,23 +35240,23 @@
         "rank": 8
       }
     ],
-    "stranger-things-the-first-shadow-west-end-2023": [
+    "red-pitch-west-end-2024": [
       {
         "listType": "critical-gold-west-end",
         "season": "2023-2024",
         "rank": 9
+      }
+    ],
+    "stranger-things-the-first-shadow-west-end-2023": [
+      {
+        "listType": "critical-gold-west-end",
+        "season": "2023-2024",
+        "rank": 10
       },
       {
         "listType": "audience-gold-west-end",
         "season": "2023-2024",
         "rank": 8
-      }
-    ],
-    "red-pitch-west-end-2024": [
-      {
-        "listType": "critical-gold-west-end",
-        "season": "2023-2024",
-        "rank": 10
       }
     ],
     "cruise-west-end-2022": [
@@ -35269,7 +35285,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 14
+        "rank": 17
       },
       {
         "listType": "audience-gold-west-end",
@@ -35291,7 +35307,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 22
+        "rank": 23
       },
       {
         "listType": "audience-gold-west-end",
@@ -35582,7 +35598,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 24
+        "rank": 25
       },
       {
         "listType": "audience-gold-west-end",
@@ -35773,7 +35789,7 @@
         "rank": 7
       }
     ],
-    "follies-west-end-2017": [
+    "hamilton-west-end-2021": [
       {
         "listType": "critical-gold-west-end",
         "season": "2017-2018",
@@ -35782,24 +35798,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 12
-      },
-      {
-        "listType": "audience-gold-west-end",
-        "season": "2017-2018",
-        "rank": 3
-      }
-    ],
-    "hamilton-west-end-2021": [
-      {
-        "listType": "critical-gold-west-end",
-        "season": "2017-2018",
-        "rank": 2
-      },
-      {
-        "listType": "critical-gold-west-end",
-        "season": "all-time",
-        "rank": 25
+        "rank": 11
       },
       {
         "listType": "audience-gold-west-end",
@@ -35810,6 +35809,23 @@
         "listType": "audience-gold-west-end",
         "season": "all-time",
         "rank": 5
+      }
+    ],
+    "follies-west-end-2017": [
+      {
+        "listType": "critical-gold-west-end",
+        "season": "2017-2018",
+        "rank": 2
+      },
+      {
+        "listType": "critical-gold-west-end",
+        "season": "all-time",
+        "rank": 13
+      },
+      {
+        "listType": "audience-gold-west-end",
+        "season": "2017-2018",
+        "rank": 3
       }
     ],
     "translations-west-end-2018": [
@@ -36197,7 +36213,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 18
+        "rank": 19
       }
     ],
     "merrily-we-roll-along-west-end-2013": [
@@ -36272,7 +36288,7 @@
       {
         "listType": "critical-gold-west-end",
         "season": "all-time",
-        "rank": 10
+        "rank": 9
       },
       {
         "listType": "audience-gold-west-end",
@@ -37504,7 +37520,7 @@
         "rank": 5
       }
     ],
-    "the-car-man-off-west-end-2026": [
+    "santas-first-christmas-off-west-end-2026": [
       {
         "listType": "critical-gold-off-west-end",
         "season": "2026-2027",
@@ -37514,6 +37530,18 @@
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
         "rank": 6
+      }
+    ],
+    "the-car-man-off-west-end-2026": [
+      {
+        "listType": "critical-gold-off-west-end",
+        "season": "2026-2027",
+        "rank": 4
+      },
+      {
+        "listType": "critical-gold-off-west-end",
+        "season": "all-time",
+        "rank": 7
       },
       {
         "listType": "audience-gold-off-west-end",
@@ -37524,18 +37552,6 @@
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
         "rank": 12
-      }
-    ],
-    "santas-first-christmas-off-west-end-2026": [
-      {
-        "listType": "critical-gold-off-west-end",
-        "season": "2026-2027",
-        "rank": 4
-      },
-      {
-        "listType": "critical-gold-off-west-end",
-        "season": "all-time",
-        "rank": 7
       }
     ],
     "garry-starr-classic-penguins-off-west-end-2026": [
@@ -37629,7 +37645,7 @@
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 16
+        "rank": 17
       }
     ],
     "equus-off-west-end-2026": [
@@ -37641,7 +37657,7 @@
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 21
+        "rank": 22
       },
       {
         "listType": "audience-gold-off-west-end",
@@ -37658,7 +37674,7 @@
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 22
+        "rank": 23
       }
     ],
     "the-p-word-off-west-end-2026": [
@@ -37666,11 +37682,6 @@
         "listType": "critical-gold-off-west-end",
         "season": "2025-2026",
         "rank": 4
-      },
-      {
-        "listType": "critical-gold-off-west-end",
-        "season": "all-time",
-        "rank": 25
       }
     ],
     "into-the-woods-off-west-end-2025": [
@@ -37763,7 +37774,7 @@
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 19
+        "rank": 20
       }
     ],
     "cyrano-off-west-end-2024": [
@@ -37775,7 +37786,7 @@
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 23
+        "rank": 24
       },
       {
         "listType": "audience-gold-off-west-end",
@@ -37920,39 +37931,53 @@
         "rank": 1
       }
     ],
-    "sophies-surprise-christmas-party-off-west-end-2026": [
+    "medea-off-west-end-2015": [
+      {
+        "listType": "critical-gold-off-west-end",
+        "season": "2015-2016",
+        "rank": 2
+      }
+    ],
+    "the-wind-in-the-willows-off-west-end-2026": [
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
         "rank": 15
       }
     ],
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026": [
+    "sophies-surprise-christmas-party-off-west-end-2026": [
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 17
+        "rank": 16
       }
     ],
-    "chewing-gum-dreams-off-west-end-2026": [
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026": [
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
         "rank": 18
       }
     ],
+    "chewing-gum-dreams-off-west-end-2026": [
+      {
+        "listType": "critical-gold-off-west-end",
+        "season": "all-time",
+        "rank": 19
+      }
+    ],
     "hole-off-west-end-2026": [
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 20
+        "rank": 21
       }
     ],
     "murder-cathedral-off-west-end-2026": [
       {
         "listType": "critical-gold-off-west-end",
         "season": "all-time",
-        "rank": 24
+        "rank": 25
       }
     ],
     "a-few-good-men-2026": [
