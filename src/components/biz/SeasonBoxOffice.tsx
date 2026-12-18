@@ -11,6 +11,7 @@ export function SeasonBoxOfficeTiles({ box }: { box: Box }) {
   return (
     <StatGrid
       columns={4}
+      readable
       stats={box.tiles.map((t) => ({ label: t.label, value: t.value, subValue: t.sub ?? undefined }))}
     />
   );
@@ -35,7 +36,6 @@ export function SeasonWhy({ box, level = 'h3' }: { box: Box; level?: 'h2' | 'h3'
           ))}
         </ul>
       )}
-      {box.overlapNote && <p className="text-xs text-fg-muted mt-3">{box.overlapNote}</p>}
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function SeasonGroups({ box, level = 'h3' }: { box: Box; level?: 'h2' | '
                 {r.pct && <span className="ml-1.5 text-xs font-normal text-fg-muted">{r.pct}</span>}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-gray-400 leading-relaxed mt-1"><MoneyRuns runs={r.note} /></p>
+            <p className="text-sm text-gray-400 leading-relaxed mt-1"><MoneyRuns runs={r.note} /></p>
           </li>
         ))}
         <li className="pt-3 flex items-baseline justify-between gap-3">

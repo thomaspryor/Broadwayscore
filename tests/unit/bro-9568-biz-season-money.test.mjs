@@ -78,3 +78,16 @@ test('season panel copes with sparse data: no grosses, no shows this season, or 
   assert.equal(r.season, '2026-27');
   if (r.scoreboard) assert.ok(Array.isArray(r.scoreboard.rows));
 });
+
+test('/biz season words carry no caveat lines (owner, Dec 18: "How did this stupid caveat language sneak in again?!")', () => {
+  // The site reads the same words as the email, so the email's no-caveats rule covers it: every string the
+  // shared words module can emit for the box office section, plus the site components' own copy.
+  const R = require('../../scripts/money-monthly/owner-rules.js');
+  const y = { first: '2026-05-31', last: '2026-12-13', weeks: 29, gross: { now: 981e6, then: 1044e6 }, tickets: { now: 7.79e6, then: 7.86e6 }, price: { now: 126, then: 133 }, perShow: { now: 1.05e6, then: 1.14e6, showsNow: 32, showsThen: 31 }, groups: [], findings: [{ lead: 'A.', body: 'B.' }, { lead: 'C.', body: 'D.' }], insights: null };
+  let words = '';
+  try { words = JSON.stringify(W.boxOfficeWords(y, { start: '2026-05-25', end: '2026-12-18', catchup: true })); } catch { /* shape drift is covered elsewhere; the source scan below still runs */ }
+  const src = ['scripts/money-monthly/season-words.js', 'src/components/biz/SeasonBoxOffice.tsx', 'src/components/biz/SeasonScoreboardTable.tsx', 'src/app/biz/season-box-office/page.tsx']
+    .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')).join('\n');
+  const hits = R.CAVEATS.filter((re) => re.test(words) || re.test(src)).map(String);
+  assert.deepEqual(hits, []);
+});

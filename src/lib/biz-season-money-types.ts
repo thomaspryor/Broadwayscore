@@ -17,7 +17,6 @@ export interface SeasonBoxOffice {
   whyHead: string;
   context: string;
   findings: { lead: string; body: string }[];
-  overlapNote: string | null;
   rowsHead: string;
   rows: { key: string; label: string; amount: string; delta: number; pct: string | null; note: MoneyRun[] }[];
   total: string;

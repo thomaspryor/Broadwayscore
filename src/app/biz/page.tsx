@@ -204,7 +204,7 @@ export default function BizDashboard() {
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
               <h2 className="text-xl font-bold text-white">This Season vs Last Season</h2>
               {currentSeason && (
-                <Link href={`/biz/season/${currentSeason}`} className="text-sm text-brand hover:text-brand-hover whitespace-nowrap">
+                <Link href={`/biz/season/${currentSeason}`} className="inline-block py-2.5 -my-2.5 text-sm text-brand hover:text-brand-hover whitespace-nowrap">
                   Every show →
                 </Link>
               )}
@@ -217,7 +217,7 @@ export default function BizDashboard() {
           <section className="mb-8" data-testid="biz-season-box-office">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1">
               <h2 className="text-xl font-bold text-white">Box Office This Season</h2>
-              <Link href="/biz/season-box-office" className="text-sm text-brand hover:text-brand-hover whitespace-nowrap">
+              <Link href="/biz/season-box-office" className="inline-block py-2.5 -my-2.5 text-sm text-brand hover:text-brand-hover whitespace-nowrap">
                 Full breakdown →
               </Link>
             </div>

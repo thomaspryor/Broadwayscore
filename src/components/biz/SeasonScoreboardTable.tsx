@@ -42,6 +42,7 @@ export default function SeasonScoreboardTable({ board }: { board: SeasonScoreboa
       {board.projection && (
         <StatGrid
           columns={2}
+          readable
           className="mt-3"
           stats={board.projection.map((t) => ({ label: t.label, value: t.value, subValue: t.sub ?? undefined }))}
         />
