@@ -384,7 +384,7 @@ jobs:
     # Only run if validation passed
     if: needs.validate.outputs.recommendation == 'approve'
     runs-on: ubuntu-latest
-    timeout-minutes: 25  # BRO-4431: one retry + stub fallback
+    timeout-minutes: 40  # BRO-9539: 25->40 (rebuild step now ~12 min); BRO-4431: one retry + stub fallback
 
     steps:
       - name: Checkout repository

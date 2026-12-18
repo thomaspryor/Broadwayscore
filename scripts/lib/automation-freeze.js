@@ -89,6 +89,7 @@ const ALWAYS_FREEZABLE_CRITICAL = new Set([
   'collect-talkinbroadway-index.yml',
   'discover-tour-stop-reviews.yml',
   'historical-backfill.yml',
+  'scrape-new-aggregators.yml',
 ]);
 
 // Anything named opening-night-* is part of the pipeline: never frozen, even when added later.

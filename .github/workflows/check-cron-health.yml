@@ -121,6 +121,8 @@ jobs:
             "collect-talkinbroadway-index.yml|60|Collect Talkin Broadway Index"
             "discover-tour-stop-reviews.yml|60|Discover Tour Stop Reviews"
             "historical-backfill.yml|60|Historical Review Backfill"
+            # BRO-9539: was cancelled at the rebuild job's 15-min cap 12-13..17 (cap raised to 30); now redispatched like the rest.
+            "scrape-new-aggregators.yml|60|Scrape New Aggregators"
             "llm-ensemble-score.yml|48|LLM Ensemble Score"
             "test.yml|48|Test Suite"
             # Daily 02:15 UTC (BRO-4800; was 06:45). Card #364 (owner merge decision 2026-07-26) moved this
