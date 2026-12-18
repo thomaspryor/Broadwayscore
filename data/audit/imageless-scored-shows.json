@@ -1,8 +1,30 @@
 {
-  "generatedAt": "2026-12-17T17:45:36.396Z",
+  "generatedAt": "2026-12-18T09:12:46.195Z",
   "thresholdHours": 24,
   "cooldownHours": 12,
   "escalateAfterAttempts": 3,
   "maxDispatchesPerRun": 30,
-  "flagged": []
+  "flagged": [
+    {
+      "firstFlaggedAt": "2026-12-18T09:12:46.195Z",
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-18T09:12:46.195Z",
+      "id": "the-wind-in-the-willows-off-west-end-2026",
+      "title": "The Wind In The Willows"
+    },
+    {
+      "firstFlaggedAt": "2026-12-18T09:12:46.195Z",
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-18T09:12:46.195Z",
+      "id": "little-eyolf-off-west-end-2015",
+      "title": "Little Eyolf"
+    },
+    {
+      "firstFlaggedAt": "2026-12-18T09:12:46.195Z",
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-18T09:12:46.195Z",
+      "id": "medea-off-west-end-2015",
+      "title": "Medea"
+    }
+  ]
 }
