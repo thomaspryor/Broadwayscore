@@ -18,7 +18,7 @@ function overlaps(a, b) {
   return sa <= eb && sb <= ea;
 }
 
-/** Pairs of live same-title, same-category rows with overlapping runs, as [idA, idB]. Upcoming rows only: one side must be upcoming/announced. */
+/** Pairs of live same-title, same-category rows with overlapping runs, as [idA, idB]. Both rows must be upcoming/announced. */
 function findUpcomingSameTitlePairs(shows) {
   const groups = new Map();
   for (const s of shows || []) {
@@ -32,7 +32,8 @@ function findUpcomingSameTitlePairs(shows) {
     for (let i = 0; i < rows.length; i++) {
       for (let j = i + 1; j < rows.length; j++) {
         const a = rows[i], b = rows[j];
-        if (a.status !== 'upcoming' && a.status !== 'announced' && b.status !== 'upcoming' && b.status !== 'announced') continue;
+        const pre = (s) => s.status === 'upcoming' || s.status === 'announced';
+        if (!pre(a) || !pre(b)) continue; // an open run plus a later announcement is a transfer or return, not a twin
         if ((a.intentionalTwin || []).includes(b.id) || (b.intentionalTwin || []).includes(a.id)) continue;
         if (overlaps(a, b)) pairs.push([a.id, b.id]);
       }
