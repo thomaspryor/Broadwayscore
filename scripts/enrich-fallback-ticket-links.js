@@ -91,8 +91,10 @@ const MIN_REMAINING_MS_TO_START = 90_000;
 // the whole 30-show venue phase measured 69s on 2026-11-19.
 const SERP_PHASE_RESERVE_MS = 240_000;
 const VENUE_ITEM_WORST_MS = 150_000;
-// BRO-7976: what the free official-page phase leaves the SERP phase (one fast SERP item).
-const OFFICIAL_PHASE_SERP_RESERVE_MS = 60_000;
+// BRO-7976: what the free official-page phase leaves the SERP phase. At least
+// MIN_REMAINING_MS_TO_START (the SERP loop's own start gate), so one SERP item
+// can always still run after this phase.
+const OFFICIAL_PHASE_SERP_RESERVE_MS = 120_000;
 // BRO-7668 official-page item: at most one listing read (fetchPage direct, 10s)
 // plus probeFirstPartyUrl and then probeSameSiteUrl (4 hops x 15s each, BRO-7368): ~130s, rounded up.
 const OFFICIAL_ITEM_WORST_MS = 135_000;
@@ -588,18 +590,35 @@ async function discoverCompanySitePage(show, { fetchText = fetchVenueText, fetch
  */
 function pageText(html) {
   const src = String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
   const out = [];
   for (const m of src.matchAll(/<(a|h[1-6]|title)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
-    const inner = m[2].replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;|&#160;/gi, ' ')
-      .replace(/&amp;|&#38;/gi, '&')
-      .replace(/&#39;|&#x27;|&rsquo;|&lsquo;|&#8217;|&#8216;/gi, "'");
-    const folded = foldTitle(inner.replace(/['’]/g, ''));
-    if (folded) out.push(folded);
+    const inner = decodeEntities(m[2].replace(/<[^>]+>/g, ' '));
+    // "Frozen | The Company Theatre", "Frozen - Tickets": the title is the part
+    // before a pipe or a spaced dash. Never a colon: "Madam Scrooge: A
+    // Christmas Carol" is another show's name, not "A Christmas Carol".
+    for (const part of inner.split(/\s*\|\s*|\s+[-–—]\s+/).slice(0, 1).concat(inner)) {
+      const folded = foldTitle(part.replace(/['’]/g, ''));
+      if (folded && !out.includes(folded)) out.push(folded);
+    }
   }
   return out;
+}
+
+const NAMED_ENTITIES = { nbsp: ' ', amp: '&', quot: '"', apos: "'", rsquo: "'", lsquo: "'", ndash: '-', mdash: '-', hellip: '...' };
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&([a-z]+);/gi, (all, name) => {
+      const k = name.toLowerCase();
+      if (NAMED_ENTITIES[k] !== undefined) return NAMED_ENTITIES[k];
+      // Accented letters (&eacute; -> e): foldTitle drops the accent anyway.
+      const acc = k.match(/^([a-z])(acute|grave|circ|uml|tilde|cedil|ring)$/);
+      return acc ? acc[1] : all;
+    });
 }
 
 /** Folded title used for listing matches: trailing "(...)" and apostrophes dropped. */
@@ -610,8 +629,8 @@ function listingTitle(show) {
 
 /**
  * First season page with a link, heading or <title> whose whole text is the
- * show's title (optionally with the company's name around it after a
- * separator, as in "Frozen | The Company Theatre"), or null.
+ * show's title (or its part before a pipe or spaced dash, as in "Frozen | The
+ * Company Theatre"), or a fixed ticket call to action after it, or null.
  */
 function seasonPageNamingShow(read, show) {
   const title = listingTitle(show);

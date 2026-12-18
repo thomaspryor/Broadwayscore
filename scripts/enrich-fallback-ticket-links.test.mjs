@@ -440,4 +440,15 @@ test('BRO-7976 budget: a show with hub + company sources fits the 8-min run afte
   assert.equal(worst, 205_000);
   assert.ok(OFFICIAL_PHASE_SERP_RESERVE_MS + worst <= 480_000 - 50_000,
     `reserve ${OFFICIAL_PHASE_SERP_RESERVE_MS} + item ${worst} must fit 430s`);
+  // And the reserve must still let the SERP loop start one item (its 90s gate).
+  assert.ok(OFFICIAL_PHASE_SERP_RESERVE_MS >= 90_000);
+});
+
+test('BRO-7976 season page: "Title | Company" titles, entities and comments', () => {
+  const FROZEN = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA' };
+  const page = 'https://www.companytheatre.com/shows';
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<title>Frozen | The Company Theatre</title>') }], FROZEN), page);
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<!-- <a>Frozen</a> -->') }], FROZEN), null);
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<a>Caf&eacute; Society</a>') }], { title: 'Café Society' }), page);
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<a>Ebenezer&#8217;s Night</a>') }], { title: "Ebenezer's Night" }), page);
 });

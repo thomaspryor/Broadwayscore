@@ -658,6 +658,8 @@ test('BRO-7976: every workflow running auto-fix-show-data.js checks out the revi
     .filter(([, wf]) => /node scripts\/auto-fix-show-data\.js/.test(wf));
   assert.ok(runners.length >= 2, `expected the daily and backfill runners, found ${runners.map(([f]) => f)}`);
   for (const [f, wf] of runners) {
-    assert.match(wf, /uses: \.\/\.github\/actions\/checkout-review-texts/, `${f} runs auto-fix-show-data.js without review texts`);
+    const co = wf.indexOf('uses: ./.github/actions/checkout-review-texts');
+    assert.ok(co >= 0, `${f} runs auto-fix-show-data.js without review texts`);
+    assert.ok(co < wf.search(/node scripts\/auto-fix-show-data\.js/), `${f} checks out review texts only after running auto-fix-show-data.js`);
   }
 });
