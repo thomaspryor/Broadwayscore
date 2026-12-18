@@ -257,5 +257,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-18T08:34:35.458Z"
+  },
+  {
+    "conditionKey": "opening-night-sla:warnings-delayed",
+    "title": "Opening Night SLA Warning — 1 review(s) delayed",
+    "description": "Reviews in the pipeline for ≥30 min without deploying:\n• cinderella-west-end-2026 / observer — 55 min in-flight",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T09:08:08.346Z"
   }
 ]
