@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-70-p1-i",
   "planId": "e9305c75-76c1-4514-a771-a4078d2e022f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T05:28:07.725Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "BRO-70 free-tier backfill (text-regex-backfill)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T06:03:01.156Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "chitty-chitty-bang-bang-2005/theater-scene--victor-gluck.json publishDate: null -> \"2005-04-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "chitty-chitty-bang-bang-2005/variety--david-rooney.json publishDate: null -> \"2005-04-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "choir-boy-2019/wnyc--jennifer-vanasco.json publishDate: null -> \"2019-01-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-lyric-hammersmith-off-west-end-2026/beyondthecurtain--unknown.json publishDate: null -> \"2026-11-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-regional-2023/chi-mt--barry-reszel.json publishDate: null -> \"2023-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-regional-2023/letsplaytheatricalreview--rick-mccain.json publishDate: null -> \"2023-11-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-west-end-2021/beyondthecurtain--unknown.json publishDate: null -> \"2021-09-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "clybourne-park-2012/the-globe-and-mail--kelly-nestruck.json publishDate: null -> \"2012-04-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "coal-country-off-broadway-2022/stagebuddy--unknown.json publishDate: null -> \"2022-03-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cock-west-end-2022/i-paper--sam-marlowe.json publishDate: null -> \"2022-03-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cock-west-end-2022/variety--david-benedict.json publishDate: null -> \"2022-03-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cold-war-choir-practice-off-broadway-2026/theatre-reviews-limited--david-roberts.json publishDate: null -> \"2026-03-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "colin-quinn-long-story-short-2010/newsday--linda-winer.json publishDate: null -> \"2010-11-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "collected-stories-2010/newsday--linda-winer.json publishDate: null -> \"2010-04-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "collected-stories-2010/newsday--linda-winer.json dateSource: \"text-regex\" -> \"text-regex-backfill\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-2017/talkinbroadway--matthew-murray.json publishDate: null -> \"2017-03-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-2017/the-komisar-scoop--lucy-komisar.json publishDate: null -> \"2017-03-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-2017/wnyc--jennifer-vanasco.json publishDate: null -> \"2017-03-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-regional-2026/letsplaytheatricalreview--rick-mccain.json publishDate: null -> \"2026-09-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "company-2021/stagebuddy--unknown.json publishDate: null -> \"2021-12-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "confederates-off-broadway-2022/nytg--juan-michael-porter-ii.json publishDate: null -> \"2022-03-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "consent-west-end-2018/britishtheatrecom--paul-t-davies.json publishDate: null -> \"2018-05-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "consent-west-end-2018/whatsonstage--sarah-crompton.json publishDate: null -> \"2018-05-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "constellations-2015/observer--rex-reed.json publishDate: null -> \"2015-01-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "constellations-west-end-2012/british-theatre--philip-fisher.json publishDate: null -> \"2012-02-11\""
+    }
+  ],
+  "executedIn": "ci"
 }
