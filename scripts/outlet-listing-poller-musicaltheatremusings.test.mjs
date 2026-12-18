@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const poller = require('./outlet-listing-poller.js');
 const { parseRssFeed, itemReadsAsReview } = require('./lib/outlet-listing-helpers');
 const cfg = poller.OUTLET_STRATEGY_CONFIG.musicaltheatremusings;
