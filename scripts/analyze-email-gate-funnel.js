@@ -49,6 +49,9 @@ const { getFormspreeAuthJoins } = require('./lib/formspree-auth-joins');
 
 // Modal-attributed only — see file header.
 const MODAL_ONLY = `JSONExtractString(properties,'trigger') != ''`;
+// The email form only: account-arm pop-ups (BRO-9366) show the sign-in box,
+// never fire email_captured, and would drag the email conversion rate down.
+const EMAIL_FORM_ONLY = `JSONExtractString(properties,'ask_variant') != 'account'`;
 
 const hogql = phQuery; // shared helper retries PostHog 429/502/503 (BRO-5998)
 
@@ -85,6 +88,7 @@ async function main() {
     SELECT event, count() AS n, count(DISTINCT person_id) AS people
     FROM events
     WHERE event IN ('gate_modal_shown', 'gate_modal_dismissed')
+      AND ${EMAIL_FORM_ONLY}
       AND timestamp > now() - INTERVAL ${DAYS} DAY
       AND ${REAL_USERS}
     GROUP BY event`);
@@ -121,6 +125,7 @@ async function main() {
     SELECT JSONExtractString(properties,'trigger') AS trigger, count() AS n, count(DISTINCT person_id) AS people
     FROM events
     WHERE event = 'gate_modal_shown'
+      AND ${EMAIL_FORM_ONLY}
       AND timestamp > now() - INTERVAL ${DAYS} DAY
       AND ${REAL_USERS}
     GROUP BY trigger ORDER BY n DESC`);
@@ -132,6 +137,7 @@ async function main() {
     SELECT JSONExtractString(properties,'copyVersion') AS copyVersion, event, count() AS n, count(DISTINCT person_id) AS people
     FROM events
     WHERE event IN ('gate_modal_shown', 'gate_modal_dismissed')
+      AND ${EMAIL_FORM_ONLY}
       AND timestamp > now() - INTERVAL ${DAYS} DAY
       AND ${REAL_USERS}
     GROUP BY copyVersion, event`);
@@ -144,6 +150,40 @@ async function main() {
       AND timestamp > now() - INTERVAL ${DAYS} DAY
       AND ${REAL_USERS}
     GROUP BY copyVersion`);
+
+  // Pop-up A/B (BRO-9366): per person, the arm of their first pop-up
+  // (ask_variant on gate_modal_shown; 'unresolved' = flag never loaded, left
+  // out) and whether they joined afterwards: a pop-up email OR any completed
+  // sign-in (accounts auto-join the list). Same yardstick for both arms.
+  const byAskVariantRows = await hogql(`
+    SELECT arm, count() AS shownPeople, countIf(joined) AS joinedPeople, countIf(signedIn) AS signedInPeople
+    FROM (
+      SELECT s.person_id AS pid, any(s.arm) AS arm,
+        countIf(j.ts >= s.firstShown) > 0 AS joined,
+        countIf(j.ts >= s.firstShown AND j.isSignIn) > 0 AS signedIn
+      FROM (
+        SELECT person_id, argMin(JSONExtractString(properties,'ask_variant'), timestamp) AS arm, min(timestamp) AS firstShown
+        FROM events
+        WHERE event = 'gate_modal_shown'
+          AND JSONExtractString(properties,'ask_variant') IN ('email', 'account')
+          AND timestamp > now() - INTERVAL ${DAYS} DAY
+          AND ${REAL_USERS}
+        GROUP BY person_id
+      ) AS s
+      LEFT JOIN (
+        SELECT person_id, timestamp AS ts, event = 'sign_in_completed' AS isSignIn
+        FROM events
+        WHERE (event = 'sign_in_completed' OR (event = 'email_captured' AND ${MODAL_ONLY}))
+          AND timestamp > now() - INTERVAL ${DAYS} DAY
+          AND ${REAL_USERS}
+      ) AS j ON s.person_id = j.person_id
+      GROUP BY s.person_id
+    )
+    GROUP BY arm`);
+  const byAskVariant = Object.fromEntries(byAskVariantRows.map(([arm, shownP, joinedP, signedP]) => [arm, {
+    shownPeople: Number(shownP), joinedPeople: Number(joinedP), signedInPeople: Number(signedP),
+    joinRatePct: pct(Number(joinedP), Number(shownP)),
+  }]));
 
   const mobileVisitorsRows = await hogql(`
     SELECT count(DISTINCT person_id)
@@ -187,6 +227,7 @@ async function main() {
     mobileBouncePct: mobileVisitors > 0 ? +((bouncers / mobileVisitors) * 100).toFixed(2) : null,
     byTrigger: Object.fromEntries(byTriggerRows.map(([t, n, people]) => [t || '(none)', { n: Number(n), people: Number(people) }])),
     byCopyVersion: buildByCopyVersion(byCopyVersionShownDismissedRows, byCopyVersionCapturedRows),
+    byAskVariant,
     pageViewGuardrail,
   };
 
@@ -200,6 +241,7 @@ async function main() {
   say(`Mobile bounce: ${bouncers}/${mobileVisitors} (${summary.mobileBouncePct}%)`);
   say(`By trigger: ${JSON.stringify(summary.byTrigger)}`);
   say(`By copy version: ${JSON.stringify(summary.byCopyVersion)}`);
+  say(`Pop-up A/B by arm (BRO-9366; joined = pop-up email or sign-in after first pop-up; sign-ins are a proxy for list joins, check formspreeAuthJoins): ${JSON.stringify(summary.byAskVariant)}`);
   say(`Passive page-view minimum: ${JSON.stringify(summary.pageViewGuardrail)}`);
 
   if (JSON_OUT) console.log(JSON.stringify(summary));

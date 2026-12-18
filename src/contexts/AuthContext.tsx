@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient, hasStoredSupabaseSession, isSupabaseConfigured, onSupabaseClientReady, SUPABASE_STORAGE_KEY, urlHasAuthResult } from '@/lib/supabase';
 import { isAuthCallbackPath } from '@/lib/analytics/redact-url';
@@ -21,7 +21,7 @@ import {
   markSignInCompleted,
 } from '@/lib/ugc-analytics';
 
-type ModalContext = 'rating' | 'watchlist' | 'watchlist_local' | 'generic' | 'critic' | 'prediction';
+type ModalContext = 'rating' | 'watchlist' | 'watchlist_local' | 'generic' | 'critic' | 'prediction' | 'popup';
 
 export type DeleteAccountResult = 'deleted' | 'session_expired' | 'failed';
 
@@ -70,6 +70,8 @@ interface AuthContextValue {
 export interface SignInOptions {
   /** Same-site path to land on after sign-in, e.g. '/my-shows'. */
   returnTo?: string;
+  /** Called when the visitor closes the box without signing in (BRO-9366 pop-up cooldown). */
+  onDismiss?: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -89,6 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [modalContext, setModalContext] = useState<ModalContext>('generic');
   const [modalSource, setModalSource] = useState<string>('generic');
   const [modalReturnTo, setModalReturnTo] = useState<string | null>(null);
+  // The opener's close callback (BRO-9366): the pop-up stamps its cooldown.
+  const modalOnDismissRef = useRef<(() => void) | null>(null);
   const [signInLoading, setSignInLoading] = useState(false);
   const [signInError, setSignInError] = useState<string | null>(null);
 
@@ -152,6 +156,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Signing in = joining the main mailing list (owner decision 2026-07-13).
           // Also fire-and-forget — never await inside this callback (deadlock note above).
           if (session.user.email) autoSubscribeOnSignIn(session.user.email);
+          // Signed in, not dismissed: the opener's close callback must not
+          // fire on a later, unrelated box (BRO-9366).
+          modalOnDismissRef.current = null;
           setModalOpen(false);
           setSignInLoading(false);
 
@@ -317,6 +324,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Direct entry points (My Shows) need the same visible recovery.
           setModalSource(source);
           setModalReturnTo(returnTo ?? null);
+          modalOnDismissRef.current = null;
           setModalOpen(true);
         }
         markSignInFailed('apple', source, cancelled ? 'cancelled' : raw);
@@ -410,6 +418,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setModalContext('generic');
       setModalSource('one_tap');
       setModalReturnTo(null);
+      modalOnDismissRef.current = null;
       setModalOpen(true);
       return { error: error.message };
     }
@@ -472,6 +481,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setModalContext(context);
     setModalSource(src);
     setModalReturnTo(options?.returnTo ?? null);
+    modalOnDismissRef.current = options?.onDismiss ?? null;
     setModalOpen(true);
     // Began mid-task (rating or bookmark)? Then the welcome setup stays away
     // after sign-up (BRO-6917 Part 3). Any other prompt clears an older mark.
@@ -524,6 +534,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setModalReturnTo(null);
     clearMidFlowSignIn();
     trackUgc('sign_in_prompt_dismissed', { context: modalContext, source: modalSource });
+    const onDismiss = modalOnDismissRef.current;
+    modalOnDismissRef.current = null;
+    try { onDismiss?.(); } catch { /* the opener's bookkeeping must never keep the box open */ }
   }, [modalContext, modalSource]);
 
   return (
