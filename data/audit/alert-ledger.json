@@ -53657,13 +53657,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-18T14:45:00.956Z",
+      "lastSeen": "2026-12-18T15:00:57.542Z",
       "lastNotifiedAt": "2026-12-17T19:57:28.526Z",
       "lastSurfacedAt": "2026-12-17T19:57:28.526Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 43
+      "silentRefires": 44
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -62070,13 +62070,13 @@
       "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) [testCodeFailure]",
       "firstSeen": "2026-12-17T16:04:23.005Z",
       "incidentOpenedAt": "2026-12-17T16:04:23.005Z",
-      "lastSeen": "2026-12-18T14:45:00.995Z",
+      "lastSeen": "2026-12-18T15:00:57.580Z",
       "lastNotifiedAt": "2026-12-17T16:04:23.005Z",
       "lastSurfacedAt": "2026-12-17T16:04:23.005Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 56
+      "silentRefires": 57
     },
     "land:land/bro-9519-ft-rss": {
       "status": "resolved",
@@ -62407,7 +62407,7 @@
       "resolvedAt": "2026-12-18T13:36:26.016Z"
     },
     "land:land/codex-bro-9358": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9358",
       "firstSeen": "2026-12-18T14:27:41.142Z",
@@ -62417,7 +62417,8 @@
       "lastSurfacedAt": "2026-12-18T14:27:41.142Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-18T15:00:57.407Z"
     }
   }
 }
