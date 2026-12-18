@@ -1,19 +1,16 @@
 {
   "version": 2,
-  "status": "released",
-  "frozenAt": "2026-12-17T18:03:00.189Z",
-  "expiresAt": "2026-12-18T09:00:00.000Z",
+  "status": "frozen",
+  "frozenAt": "2026-12-18T19:47:25.352Z",
+  "expiresAt": "2026-12-19T03:00:00.000Z",
   "by": "github-actions[bot]",
   "source": "clock",
   "showIds": [
-    "cinderella-west-end-2026",
-    "jacob-mosley-one-night-off-broadway-2026"
+    "private-jones-off-west-end-2026",
+    "taylor-mac-holiday-sauce-off-west-end-2026"
   ],
-  "updatedAt": "2026-12-18T09:07:06.664Z",
-  "pending": [],
-  "disabled": [],
-  "releasedAt": "2026-12-18T09:07:06.664Z",
-  "releasedFiles": [
+  "updatedAt": "2026-12-18T19:47:25.352Z",
+  "pending": [
     "adjudicate-review-queue.yml",
     "aeo-visibility-weekly.yml",
     "affiliate-link-integrity.yml",
@@ -121,7 +118,6 @@
     "scrape-waltz-costs.yml",
     "scrape-wp-blogs.yml",
     "self-heal-orphan-show-files.yml",
-    "send-follow-notifications.yml",
     "sentry-triage.yml",
     "snapshot-audience-grades.yml",
     "snapshot-audience-history.yml",
@@ -146,5 +142,6 @@
     "weekly-geo-audit.yml",
     "weekly-integrity.yml",
     "weekly-stubhub-validate.yml"
-  ]
+  ],
+  "disabled": []
 }
