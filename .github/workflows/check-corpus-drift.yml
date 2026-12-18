@@ -186,7 +186,7 @@ jobs:
         # Kill switch: CRITIC_SPLIT_SETTLER_DISABLED=true. Non-blocking like the heal above.
         # Daily cron or by hand only, not on every rebuild-triggered run.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        continue-on-error: true
+        continue-on-error: true # lint-allow-swallow: non-blocking settler; vote state is saved per pair atomically, so a failed run loses no paid votes and retries next day (BRO-9550)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
