@@ -55036,7 +55036,7 @@
       "resolveReason": "absent"
     },
     "opening-night-sla:warnings-delayed": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night SLA Warning — 1 review(s) delayed",
       "firstSeen": "2026-12-03T08:19:44.192Z",
@@ -55046,7 +55046,8 @@
       "lastSurfacedAt": "2026-12-18T09:08:08.345Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-18T09:47:01.344Z"
     },
     "test-yml:red:Unit Test Shard:eebd776c": {
       "status": "resolved",
@@ -62315,6 +62316,19 @@
       "lastSeen": "2026-12-18T09:14:42.023Z",
       "lastNotifiedAt": "2026-12-18T09:14:42.023Z",
       "lastSurfacedAt": "2026-12-18T09:14:42.023Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-t1-missing:cinderella-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on cinderella-west-end-2026",
+      "firstSeen": "2026-12-18T09:47:00.747Z",
+      "incidentOpenedAt": "2026-12-18T09:47:00.747Z",
+      "lastSeen": "2026-12-18T09:47:00.747Z",
+      "lastNotifiedAt": "2026-12-18T09:47:00.747Z",
+      "lastSurfacedAt": "2026-12-18T09:47:00.747Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T09:08:08.139Z",
+  "generatedAt": "2026-12-18T09:47:01.062Z",
   "date": "2026-12-18",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 35135,
+  "entryCount": 35185,
   "shows": [
     {
       "showId": "hay-fever-west-end-2026",
@@ -3835,7 +3835,7 @@
     {
       "showId": "cinderella-west-end-2026",
       "reviewCount": 4,
-      "median_e2e_ms": 56189744,
+      "median_e2e_ms": 110416420,
       "p90_e2e_ms": 110416420,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
@@ -3843,18 +3843,13 @@
         "scored-to-rebuilt": 1211637,
         "rebuilt-to-deployed": 108863090
       },
-      "reviews_over_15min": 2,
+      "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "times-uk:allan-radcliffe:https://www.thetimes.com/culture/theatre-dance/article/cinders-review-cinderella-meet-your-princess-ft8mlqc59",
           "e2e_ms": 110416420,
           "stuck_at_stage": "rebuilt"
-        },
-        {
-          "reviewKey": "observer:sarah-crompton:https://observer.co.uk/culture/dance/article/matthew-bournes-cinderella-is-a-magical-anti-fairytale",
-          "e2e_ms": 1963068,
-          "stuck_at_stage": "review-first-seen"
         }
       ]
     },
@@ -18608,13 +18603,13 @@
     },
     {
       "showId": "the-wind-in-the-willows-off-west-end-2026",
-      "reviewCount": 8,
+      "reviewCount": 9,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": 1120531,
+        "scored-to-rebuilt": 1122345,
         "rebuilt-to-deployed": 36943794
       },
       "reviews_over_15min": 0,
@@ -19492,6 +19487,21 @@
         "collected-to-scored": null,
         "scored-to-rebuilt": 1859850,
         "rebuilt-to-deployed": 3287414
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "reviewCount": 1,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": 476970,
+        "scored-to-rebuilt": null,
+        "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
