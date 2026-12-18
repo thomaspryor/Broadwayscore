@@ -1,4 +1,5 @@
 'use strict';
+const { sanitizeVenueForWrite } = require('./venue-classification');
 /**
  * transfer-vote.js (BRO-9550; owner rule 2026-12-15: nothing in the pipelines waits for a person).
  * transfer-detection.js finds same-title pairs: a London row that may be the transfer or return of an earlier London
@@ -53,6 +54,7 @@ function factsOf(show, { hideDirector = false } = {}) {
   const cast = (Array.isArray(show.cast) ? show.cast : []).slice(0, CAST_NAMES).map((c) => (c && c.name) || c).filter((n) => typeof n === 'string');
   const synopsis = typeof show.synopsis === 'string' ? show.synopsis.replace(/\s+/g, ' ').slice(0, SYNOPSIS_CHARS) : '';
   return {
+    // venue-write-guard-ok: factsOf builds prompt text for the vote; it is never written to a show row
     id: show.id, title: show.title, category: show.category || 'broadway', venue: show.venue || null,
     previews: show.previewsStartDate || null, opening: show.openingDate || null, closing: show.closingDate || null,
     creative, cast, synopsis,
@@ -124,7 +126,8 @@ function priorRunEntry(earlier, { via, today }) {
   const start = earlier.openingDate || earlier.previewsStartDate;
   if (!start) return null;
   const run = { id: earlier.id };
-  if (earlier.venue) run.venue = earlier.venue;
+  const venue = sanitizeVenueForWrite(earlier.venue);
+  if (venue) run.venue = venue;
   run.openingDate = start;
   if (earlier.closingDate) run.closingDate = earlier.closingDate;
   if (earlier.previewsStartDate) run.previewsStartDate = earlier.previewsStartDate; // BRO-8133
