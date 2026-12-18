@@ -646,3 +646,18 @@ test('daily targets include a not-yet-open show opening within the lookahead (sy
     assert.ok(ids.includes(s.id), `${s.id} would alert without being tried`);
   }
 });
+
+// BRO-7976: the synopsis writer reads stored reviews as evidence (BRO-9414).
+// check-show-freshness.yml ran it without them for weeks: every regional
+// synopsis came back UNKNOWN. Every workflow that runs it must check them out.
+test('BRO-7976: every workflow running auto-fix-show-data.js checks out the review texts', async () => {
+  const fsm = await import('node:fs');
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  const runners = fsm.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))
+    .map((f) => [f, fsm.readFileSync(new URL(f, dir), 'utf8')])
+    .filter(([, wf]) => /node scripts\/auto-fix-show-data\.js/.test(wf));
+  assert.ok(runners.length >= 2, `expected the daily and backfill runners, found ${runners.map(([f]) => f)}`);
+  for (const [f, wf] of runners) {
+    assert.match(wf, /uses: \.\/\.github\/actions\/checkout-review-texts/, `${f} runs auto-fix-show-data.js without review texts`);
+  }
+});

@@ -52,7 +52,7 @@ const { serpQuery } = require('./lib/url-discovery');
 const {
   pickTicketUrl, buildTicketQuery, platformForUrl, VENUE_SITES,
   venueHostForShow, pickChildSitemaps, extractSameHostLinks, pickVenuePageUrl,
-  needsListingConfirmation,
+  needsListingConfirmation, foldTitle,
 } = require('./lib/ticket-link-discovery');
 const { parseSitemapLocs } = require('./lib/gap-url-find');
 const { isFirstPartyVenueUrl, pickFirstPartyVenueUrl } = require('./lib/first-party-venue-url');
@@ -91,6 +91,8 @@ const MIN_REMAINING_MS_TO_START = 90_000;
 // the whole 30-show venue phase measured 69s on 2026-11-19.
 const SERP_PHASE_RESERVE_MS = 240_000;
 const VENUE_ITEM_WORST_MS = 150_000;
+// BRO-7976: what the free official-page phase leaves the SERP phase (one fast SERP item).
+const OFFICIAL_PHASE_SERP_RESERVE_MS = 60_000;
 // BRO-7668 official-page item: at most one listing read (fetchPage direct, 10s)
 // plus probeFirstPartyUrl and then probeSameSiteUrl (4 hops x 15s each, BRO-7368): ~130s, rounded up.
 const OFFICIAL_ITEM_WORST_MS = 135_000;
@@ -543,25 +545,80 @@ async function discoverCompanySitePage(show, { fetchText = fetchVenueText, fetch
   if (!src) return null;
   const hosts = companySiteHosts(src);
   const links = [];
+  const read = [];
   for (const page of src.pages) {
     if (!cache.has(page)) {
       cache.set(page, (async () => {
         try {
           const html = await fetchText(page);
           if (!html) log(`  ⚠ season page read returned nothing: ${page}`);
-          return companySiteLinks(html, page, hosts);
+          return { links: companySiteLinks(html, page, hosts), text: pageText(html) };
         } catch (err) {
           log(`  ⚠ season page read failed: ${page} (${(err && err.message) || err})`);
-          return [];
+          return { links: [], text: [] };
         }
       })());
     }
-    links.push(...(await cache.get(page)));
+    const got = await cache.get(page);
+    links.push(...got.links);
+    read.push({ page, text: got.text });
   }
   const pick = pickCompanySitePage(links, show, src.pages);
-  if (!pick) return null;
-  const url = await probeCompanyPage(pick, 15000, fetchStatusFn);
-  return url ? { url, host: bareHost(url) } : null;
+  if (pick) {
+    const url = await probeCompanyPage(pick, 15000, fetchStatusFn);
+    if (url) return { url, host: bareHost(url) };
+  }
+  // BRO-7976 (Dec 18): the season page itself, when it names this production.
+  // Small companies often have no per-show page (Wix sites such as The Company
+  // Theatre list every show on /shows), or a slug the matcher cannot spell
+  // ("/fargo-north-of-normal-description"). The configured season page of the
+  // very company this show's venue names, listing the full title now, is the
+  // theatre's own page for it: where a visitor buys the ticket.
+  // No liveness probe: this run just read the page and found the title on it
+  // (a probe would refuse cygnettheatre.com, which answers HEAD-style probes 406).
+  const listing = seasonPageNamingShow(read, show);
+  return listing ? { url: listing, host: bareHost(listing), seasonPage: true } : null;
+}
+
+/**
+ * Folded text of each link, heading and <title> on a page: the places a season
+ * listing names its productions. Body copy is left out on purpose, so "Madam
+ * Scrooge: A Christmas Carol" or a past-season blurb never reads as a listing
+ * of "A Christmas Carol" (second-opinion review, Dec 18).
+ */
+function pageText(html) {
+  const src = String(html || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const out = [];
+  for (const m of src.matchAll(/<(a|h[1-6]|title)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const inner = m[2].replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;|&#160;/gi, ' ')
+      .replace(/&amp;|&#38;/gi, '&')
+      .replace(/&#39;|&#x27;|&rsquo;|&lsquo;|&#8217;|&#8216;/gi, "'");
+    const folded = foldTitle(inner.replace(/['’]/g, ''));
+    if (folded) out.push(folded);
+  }
+  return out;
+}
+
+/** Folded title used for listing matches: trailing "(...)" and apostrophes dropped. */
+function listingTitle(show) {
+  const bare = String((show && show.title) || '').replace(/\([^)]*\)\s*$/, '').replace(/['’]/g, '');
+  return foldTitle(bare).trim();
+}
+
+/**
+ * First season page with a link, heading or <title> whose whole text is the
+ * show's title (optionally with the company's name around it after a
+ * separator, as in "Frozen | The Company Theatre"), or null.
+ */
+function seasonPageNamingShow(read, show) {
+  const title = listingTitle(show);
+  if (!title || title.replace(/ /g, '').length < 4) return null;
+  const names = (el) => el === title || el.startsWith(`${title} `) && /^(tickets?|buy tickets?|on sale now|now playing|more info|learn more)$/.test(el.slice(title.length + 1));
+  const hit = (read || []).find((r) => r && Array.isArray(r.text) && r.text.some(names));
+  return hit ? hit.page : null;
 }
 
 /** Another row already uses this officialUrl (another run of the title at the company): not evidence for this one. */
@@ -639,8 +696,14 @@ async function main() {
   let officialAdded = 0;
   const seasonCache = new Map();
   for (const show of officialTargets) {
-    if (!timeBudget.canStartItem(SERP_PHASE_RESERVE_MS + officialItemWorstMs(show))) {
-      console.log(`\n⏱ Official-page phase skipped ${show.id} to leave the SERP phase its time budget.`);
+    // BRO-7976 (Dec 18): a small reserve here, not the SERP phase's full 240s.
+    // This phase is free and fills pages; the paid SERP phase missed 10 of 10
+    // the same day. With the full reserve, a show with both a hub and a company
+    // source (worst case 205s) never fit the 480s budget once the venue phase
+    // had run, so Mexodus, How to Write a Holiday and Lamb's Festival were
+    // skipped on every daily run.
+    if (!timeBudget.canStartItem(OFFICIAL_PHASE_SERP_RESERVE_MS + officialItemWorstMs(show))) {
+      console.log(`\n⏱ Official-page phase stopped at ${show.id}: the time budget is spent.`);
       continue;
     }
     let url = await discoverOfficialPage(show);
@@ -649,10 +712,12 @@ async function main() {
       // BRO-7976: the company's own season listing, after the hub/first-party paths.
       const hit = await discoverCompanySitePage(show, { cache: seasonCache });
       if (hit) {
-        const holder = officialUrlHolder(shows, show, hit.url);
+        // A season/home page is the company's listing of every production, so
+        // another row already using it is not a conflict.
+        const holder = hit.seasonPage ? null : officialUrlHolder(shows, show, hit.url);
         if (holder) { console.log(`  ✗ ${show.id}: ${hit.url} is already ${holder.id}'s official page`); continue; }
         url = hit.url;
-        source = `company-site:${hit.host}`;
+        source = `${hit.seasonPage ? 'company-season-page' : 'company-site'}:${hit.host}`;
       }
     }
     if (!url) { console.log(`  ✗ ${show.id}: no live first-party page`); continue; }
@@ -740,7 +805,7 @@ module.exports = {
   needsOfficialPage, hubDetailUrl, parseHubWebsite, probeFirstPartyUrl, discoverOfficialPage,
   parseHubTicketsUrl, hubTicketsUrlMatchesTitle, probeSameSiteUrl,
   companySitePages, companySiteHosts, companySiteLinks, pickCompanySitePage, probeCompanyPage,
-  discoverCompanySitePage, officialUrlHolder,
+  discoverCompanySitePage, officialUrlHolder, pageText, seasonPageNamingShow, OFFICIAL_PHASE_SERP_RESERVE_MS, SERP_PHASE_RESERVE_MS, officialItemWorstMs,
 };
 
 if (require.main === module) {

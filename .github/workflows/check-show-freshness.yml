@@ -50,6 +50,15 @@ jobs:
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      # BRO-7976: auto-fix-show-data.js writes a missing synopsis from the
+      # show's stored reviews (BRO-9414, review-text-evidence.js). Without this
+      # checkout data/review-texts was absent, both models answered UNKNOWN every
+      # day, and 12 of 15 missing synopses (Dec 18) stayed empty. Read-only: this
+      # job has no push-review-texts and stage-data-changes.sh excludes the clone.
+      - name: Checkout review texts
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
