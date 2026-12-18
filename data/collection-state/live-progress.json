@@ -1,49 +1,21 @@
 {
-  "updatedAt": "2026-12-18T23:33:43.680Z",
-  "processed": 312,
-  "failed": 8,
-  "successRate": "97.5%",
+  "updatedAt": "2026-12-18T23:47:23.865Z",
+  "processed": 346,
+  "failed": 150,
+  "successRate": "69.8%",
   "tierBreakdown": {
-    "playwright": 213,
+    "playwright": 231,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 8,
     "directCookies": 3,
-    "scrapingdog": 22,
+    "scrapingdog": 25,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 16,
-    "archive": 68
+    "brightdata": 8,
+    "archiveToday": 20,
+    "archive": 78
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 9,
   "recentActivity": [
-    {
-      "t": "2026-12-18T20:09:54.058Z",
-      "event": "bb-session",
-      "session": "998fceeb",
-      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
-    },
-    {
-      "t": "2026-12-18T20:09:54.642Z",
-      "event": "bb-cookie-inject",
-      "domain": "newspaper.dailymail.com"
-    },
-    {
-      "t": "2026-12-18T20:25:00.663Z",
-      "event": "bb-session",
-      "session": "703a7877",
-      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
-    },
-    {
-      "t": "2026-12-18T20:43:37.815Z",
-      "event": "bb-session",
-      "session": "8f5a1ee8",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-18T20:43:38.453Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
     {
       "t": "2026-12-18T20:45:47.758Z",
       "event": "bb-session",
@@ -129,6 +101,35 @@
       "t": "2026-12-18T22:33:11.374Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-18T23:28:39.478Z",
+      "event": "bb-session",
+      "session": "49dea259",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-18T23:33:08.992Z",
+      "event": "bb-session",
+      "session": "cafc4487",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-18T23:38:37.655Z",
+      "event": "bb-session",
+      "session": "4ad7affb",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-18T23:38:37.942Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-18T23:46:50.682Z",
+      "event": "bb-session",
+      "session": "4c4c6b0a",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
