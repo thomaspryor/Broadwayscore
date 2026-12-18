@@ -1,19 +1,38 @@
 {
-  "updatedAt": "2026-12-18T15:51:53.122Z",
-  "processed": 2,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-18T16:05:30.249Z",
+  "processed": 89,
+  "failed": 51,
+  "successRate": "63.6%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 62,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 1,
+    "directCookies": 2,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 3,
+    "archive": 15
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-18T15:33:53.280Z",
+      "event": "bb-session",
+      "session": "d4551e87",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-18T15:53:36.659Z",
+      "event": "bb-session",
+      "session": "d975ab1e",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    },
+    {
+      "t": "2026-12-18T16:02:29.827Z",
+      "event": "bb-session",
+      "session": "d20b455c",
+      "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
+    }
+  ]
 }
