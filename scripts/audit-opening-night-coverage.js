@@ -379,7 +379,7 @@ function isNoT1FloorShow(s) { return isTourShow(s) || isRegionalShow(s); }
 // the window; merges with the prior ledger (preserving each gap's firstSeenAt) and
 // writes deterministic bytes so an unchanged corpus produces NO file diff.
 function writeLedger(opts, shows, reviews, outlets, nowIso, nowMs) {
-  requireArchiveDirectory(opts.censusOpts?.archiveDir);
+  requireArchiveDirectory(opts.censusOpts?.archiveDir, opts.censusOpts?.sources);
   const cutoff = new Date(nowMs - opts.ledgerDays * 86400000).toISOString().split('T')[0];
   // B1's own cutoff — NEVER opts.ledgerDays. See DEFAULT_STANDING_RECENCY_DAYS.
   const standingCutoff = new Date(nowMs - (opts.standingRecencyDays || DEFAULT_STANDING_RECENCY_DAYS) * 86400000)

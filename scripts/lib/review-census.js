@@ -44,10 +44,18 @@ const ARCHIVE = path.join(ROOT, 'data', 'aggregator-archive');
 
 // Replacing a ledger without its source repository silently deletes real gaps.
 // An individual show can have no archive, but the repository itself must exist.
-function requireArchiveDirectory(archiveDir = ARCHIVE) {
+function requireArchiveDirectory(archiveDir = ARCHIVE, sources) {
+  const dirs = sources ? sources.filter(s => !s.pseudo).map(s => s.dir) : [
+    'bww-roundups', 'dtli', 'playbill-verdict', 'show-score',
+    'theatre-reviews', 'lbo-roundups', 'thestage-roundups', 'westendtheatre',
+  ];
   try {
-    const stat = fs.statSync(archiveDir);
-    if (stat.isDirectory()) return;
+    const root = fs.statSync(archiveDir);
+    if (root.isDirectory() && dirs.every(dir => {
+      if (!dir) return false;
+      const source = fs.statSync(path.join(archiveDir, dir));
+      return source.isDirectory();
+    })) return;
   } catch (_) { /* report a single actionable error below */ }
   throw new Error(`Aggregator archive directory unavailable: ${archiveDir}`);
 }
