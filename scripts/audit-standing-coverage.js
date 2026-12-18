@@ -391,8 +391,6 @@ function main() {
   process.exit(strict && drifted ? 1 : 0);
 }
 
-if (require.main === module) main();
-
 module.exports = {
   evaluateStandingCoverage,
   STANDING_MARKETS,
@@ -412,3 +410,7 @@ module.exports = {
   COVERAGE_EXPECTATION_DECAY_DAYS,
   COVERAGE_EXPECTATION_CONTRADICTION_RATE,
 };
+
+// Must stay AFTER module.exports: --auto-refresh loads lib/coverage-expectation-redecide-action,
+// which require()s this module back and needs the exports populated (BRO-9543).
+if (require.main === module) main();
