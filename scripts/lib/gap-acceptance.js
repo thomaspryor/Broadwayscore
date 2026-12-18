@@ -489,7 +489,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   // nothing about the candidate: judge it as the record will be once the write
   // voids them (BRO-7171 item a). The caller's object is never mutated.
   const EPV = require('./error-page-verdict');
-  if (EPV.isErrorPageVerdictOnly(existing)) {
+  if (EPV.isVoidableVerdictOnly(existing)) {
     existing = JSON.parse(JSON.stringify(existing));
     EPV.voidErrorPageVerdicts(existing);
   }

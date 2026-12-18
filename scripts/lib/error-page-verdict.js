@@ -62,13 +62,14 @@ function onSavedErrorPage(d) {
  * were hidden this way and no gap route looked at them.
  */
 function isExcerptOnlyRejection(d) {
-  return !!d && d.rejectionReason === 'not_a_review' && !!d.url && !d.textFetchedAt && d.contentTier !== 'complete'
+  return !!d && d.rejectionReason === 'not_a_review' && !!d.url && !d.textFetchedAt && !d.fetchMethod && d.contentTier !== 'complete'
     && (typeof d.fullText !== 'string' || d.fullText.length < 400) && !hasHumanOwner(d);
 }
 
 function hasHumanOwner(d) {
   if (d._locked === true || d.manualContentTier != null || d.humanReviewScore != null) return true;
   if (d.isNotReview === true) return true;
+  if ([].concat(d.rejectedBy || []).some((b) => typeof b === 'string' && /^(manual|human|audit)[-_]?/i.test(b))) return true;
   if (d.manualNonReviewSet === true) return true;
   if (typeof d.isNonReviewReason === 'string' && /^manual/i.test(d.isNonReviewReason)) return true;
   for (const k of ['wrongProductionDetectedBy', 'wrongShowSetBy', 'nonReviewSetBy']) {
@@ -113,6 +114,12 @@ function errorPageVerdictBasis(d) {
 /** The body is a saved error page and every live exclusion was judged on it. */
 function isErrorPageVerdictOnly(d) {
   const b = errorPageVerdictBasis(d);
+  return b.onErrorPage && b.voidable.length > 0 && b.blocking.length === 0;
+}
+
+/** BRO-9536: every live exclusion is voidable by new text: an error-page verdict, or a verdict on a never-fetched excerpt. */
+function isVoidableVerdictOnly(d) {
+  const b = errorPageVerdictBasis(d);
   return b.voidable.length > 0 && b.blocking.length === 0;
 }
 
@@ -122,7 +129,7 @@ function isErrorPageVerdictOnly(d) {
  * error page with accepted text. Mutates. Returns the voided kinds ([] = no-op).
  */
 function voidErrorPageVerdicts(d, { at = new Date().toISOString(), by = VOID_BY, why = null } = {}) {
-  if (!isErrorPageVerdictOnly(d)) return [];
+  if (!isVoidableVerdictOnly(d)) return [];
   const kinds = errorPageVerdictBasis(d).voidable;
   const prior = {};
   for (const k of kinds) {
@@ -162,6 +169,7 @@ module.exports = {
   VOIDABLE_FIELDS,
   errorPageVerdictBasis,
   isErrorPageVerdictOnly,
+  isVoidableVerdictOnly,
   isExcerptOnlyRejection,
   voidErrorPageVerdicts,
   isErrorPageVoidedField,

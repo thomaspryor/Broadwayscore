@@ -296,7 +296,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // A file whose only exclusions were judged on the saved error page it holds
   // (Gemini "news", LLM "page not found", the BRO-4383 guard reading a 404
   // page) is a dead url: archive + url finding, verdicts voided on accept.
-  if (require('./error-page-verdict').errorPageVerdictBasis(review).onErrorPage && require('./error-page-verdict').isErrorPageVerdictOnly(review) && review.url) {
+  if (require('./error-page-verdict').isErrorPageVerdictOnly(review) && review.url) {
     if (hasTerminalRecord(review, dateKnown ? recency : null, closureEligible)) return done('TERMINAL', review.textUnrecoverable.reason);
     return done('URL_DEAD', 'saved_error_page', classifyIncompleteReason(review, ffEntry)?.incompleteReason || null);
   }

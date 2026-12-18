@@ -50,8 +50,8 @@ test('phantoms stay closed: fabricated entries and flagged wrong-show/production
 // ---- not_a_review verdicts given to a never-fetched excerpt (peewee-herman / philanthropist NYT rows) ----
 const EPV = require('./error-page-verdict.js');
 const excerptRow = (over = {}) => ({
-  showId: 'x-2026', outletId: 'nytimes', criticName: 'A Critic', url: 'https://www.nytimes.com/2010/11/12/theater/reviews/12pee.html',
-  source: 'web-search', fullText: 'Mr. Reubens has retained the essential childlike quality that made Pee-wee so endearing.',
+  showId: 'sample-show-2026', outletId: 'example', criticName: 'A Critic', url: 'https://news.example.com/2010/11/12/theater/reviews/synthetic-show.html',
+  source: 'web-search', fullText: 'The lead performer keeps a childlike quality, though the staging feels thin.',
   contentTier: 'truncated', rejectionReason: 'not_a_review', rejectedAt: '2026-02-22T05:06:33Z', rejectedBy: 'ensemble-scoreability-check',
   rejectionReasoning: 'claude: a fragment', ...over,
 });
@@ -65,6 +65,9 @@ test('not_a_review on a never-fetched excerpt keeps the row open (it judged the 
 test('not_a_review on fetched text, human-owned rows, and long text stay closed', () => {
   assert.equal(classify(excerptRow({ textFetchedAt: '2026-03-01T00:00:00Z' })).open, false);
   assert.equal(classify(excerptRow({ _locked: true })).open, false);
+  assert.equal(classify(excerptRow({ rejectedBy: 'manual-review' })).open, false);
+  assert.equal(classify(excerptRow({ rejectedBy: ['human'] })).open, false);
+  assert.equal(classify(excerptRow({ fetchMethod: 'scrapingbee' })).open, false);
   assert.equal(classify(excerptRow({ fullText: 'x '.repeat(400) })).open, false);
 });
 
@@ -75,4 +78,13 @@ test('accepting real text voids the excerpt verdict with a breadcrumb (never del
   assert.equal(d.rejectionReason, null);
   assert.equal(d.errorPageVerdictVoid.prior.rejectionReason, 'not_a_review');
   assert.deepEqual(EPV.voidErrorPageVerdicts(excerptRow({ textFetchedAt: '2026-03-01T00:00:00Z' })), []);
+});
+
+test('acceptRecoveredText accepts real text over a never-fetched excerpt verdict', () => {
+  const { acceptRecoveredText } = require('./gap-acceptance.js');
+  const body = 'Sample Show is a musical whose staging is lively and the cast commands the stage with a confident, funny, and generous turn. '.repeat(20);
+  const ok = acceptRecoveredText(excerptRow(), { rawText: body }, { showId: 'sample-show-2026' });
+  assert.equal(ok.accept, true, JSON.stringify(ok));
+});
+  assert.equal(fetched.accept, false);
 });
