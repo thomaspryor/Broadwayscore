@@ -170,7 +170,10 @@ function classifyEntry(slug, entry, showsBySlug, ctx) {
   // Orphan: no opening date anywhere (no show resolves). Missing shows are added automatically, so a key that
   // still resolves to nothing after ORPHAN_ARCHIVE_DAYS is archived, not kept for a cleanup no one does (BRO-9550).
   if (showOpenedDays === Infinity) {
-    const orphanDays = daysAgo(entry.researchedAt);
+    const orphanDays = daysAgo(entry.researchedAt || entry.detectedAt);
+    // A show that resolves but has no dates yet is not an orphan: keep it.
+    const resolves = Boolean((entry.slug && showsBySlug[entry.slug]) || showsBySlug[slug]);
+    if (resolves) return { action: 'keep', reason: 'show has no opening or preview date yet' };
     if (orphanDays !== Infinity && orphanDays > ORPHAN_ARCHIVE_DAYS) {
       return { action: 'archive', reason: `orphan: no show resolves this key after ${Math.floor(orphanDays)}d (> ${ORPHAN_ARCHIVE_DAYS}d)` };
     }
@@ -269,7 +272,8 @@ function main() {
         archivedAt: now,
         archivedReason: reason.startsWith('out of commercial scope')
           ? 'out-of-commercial-scope'
-          : reason.startsWith('previously reviewed claim') ? 'reviewed-duplicate' : 'low-confidence-aged-out',
+          : reason.startsWith('previously reviewed claim') ? 'reviewed-duplicate'
+            : reason.startsWith('orphan:') ? 'orphan-no-show' : 'low-confidence-aged-out',
       });
     }
     delete pending.shows[slug];

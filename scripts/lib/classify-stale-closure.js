@@ -30,6 +30,8 @@ const {
   DESIGNATION_BASES, estimatedDesignationForClosed,
   UNRECOUPED_DESIGNATIONS, isLossDesignation, isUnrecoupedDesignation, RECOUPED_DESIGNATIONS,
 } = require('./commercial-designations');
+// commercial-queue requires this file only lazily (inside a function), so no load cycle.
+const { COMMERCIAL_RESEARCH_FLOOR } = require('./commercial-queue');
 
 /**
  * Our estimated designation for a closed, unannounced show (Flop under 30%
@@ -184,6 +186,11 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
   // BRO-6158: an estimate needs no research (it claims no silence), only a figure.
   if (!hasBeenResearched(entry) && !ownerDesignation && !lossLabelFor(entry)) {
     const tbdEntry = entry?.designation === 'TBD';
+    // No record and outside the BRO-4990 backfill window (opened before the research floor, or no
+    // opening date): nothing will research it, so say so instead of claiming it waits (BRO-9550).
+    if (!entry && !(show?.openingDate && show.openingDate >= COMMERCIAL_RESEARCH_FLOOR)) {
+      return { action: 'skip-carve-out', reason: `no commercial record and outside the research window (opened ${show?.openingDate || 'date unknown'}, floor ${COMMERCIAL_RESEARCH_FLOOR}): stays unlabelled by design` };
+    }
     return {
       action: 'human-review',
       reason: `closed ${Math.floor(daysClosed)}d ago but deep-research never ran — needs operator backfill before any auto-classification`,
@@ -191,9 +198,9 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
       // these right after the explicit queue (staleClosuresNeedingResearch), so
       // the classifier does not file a Linear card for them.
       // A TBD entry: the research tier selects it. No entry: the BRO-4990
-      // backfill researches closed shows with no record (opened since the
-      // research floor, long enough runs); a shorter or older run simply stays
-      // unlabelled, the same as no research. Never a card (BRO-9550).
+      // backfill researches closed shows with no record opened since the
+      // research floor (any run length); older ones return skip-carve-out above.
+      // Never a card (BRO-9550).
       needsResearch: true,
       tbdEntry,
     };

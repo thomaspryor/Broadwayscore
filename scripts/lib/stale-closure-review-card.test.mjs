@@ -44,16 +44,21 @@ test('notes carry a runnable VERIFY a worker can take, never a bare owner-judgme
   assert.doesNotMatch(notes, /VERIFY:\s*owner-judgment/);
 });
 
-test('the classifier marks needsResearch only for a never-researched TBD entry', () => {
-  const show = { slug: 'x', status: 'closed', closingDate: '2026-05-01', category: 'broadway', productionType: 'original' };
+test('a never-researched closure never files a card: research picks it up, or it is outside the window (BRO-9550)', () => {
+  const show = { slug: 'x', status: 'closed', closingDate: '2026-05-01', openingDate: '2025-10-01', category: 'broadway', productionType: 'original' };
   const now = Date.parse('2026-10-13T00:00:00Z');
   const tbd = classifyStaleClosure({ show, entry: { designation: 'TBD' }, now });
   assert.equal(tbd.action, 'human-review');
   assert.equal(tbd.needsResearch, true);
   const none = classifyStaleClosure({ show, entry: undefined, now });
   assert.equal(none.action, 'human-review');
-  assert.equal(none.needsResearch, false, 'no entry stays a judgment card');
-  assert.equal(card.buildClosureReviewItems([{ show, result: none }], now)[0].kind, 'unresearched');
+  assert.equal(none.needsResearch, true, 'no entry, opened since the floor: the BRO-4990 backfill researches it');
+  assert.equal(card.buildClosureReviewItems([{ show, result: none }], now).length, 0);
+  const old = classifyStaleClosure({ show: { ...show, openingDate: '2015-03-01' }, entry: undefined, now });
+  assert.equal(old.action, 'skip-carve-out', JSON.stringify(old));
+  assert.match(old.reason, /outside the research window/);
+  const undated = classifyStaleClosure({ show: { ...show, openingDate: undefined }, entry: undefined, now });
+  assert.equal(undated.action, 'skip-carve-out');
 });
 
 test('staleClosuresNeedingResearch: recent, never-researched TBD entries only (no grace, age-capped)', () => {
@@ -106,21 +111,17 @@ test('planReportItems: a report with only closure rows (classifier report) works
   assert.equal(specs.length, 1);
 });
 
-test('every human-review branch of the classifier maps to a specific reasonKind (rewording guard)', () => {
-  // reasonKind keys off the classifier's reason prefixes, and the kind is part
-  // of the dedup title. If a branch's wording changes, this fails instead of
-  // the card silently falling into the generic 'review' bucket.
+test('the classifier files no judgment card: its one human-review branch maps to a reasonKind and needs research (BRO-9550)', () => {
+  // reasonKind keys off the classifier's reason prefixes. Enhancement deals are a carve-out and a late
+  // recoupment signal waits for the reconciler; neither asks a person any more.
   const now = Date.parse('2026-10-13T00:00:00Z');
-  const show = { slug: 'x', status: 'closed', closingDate: '2026-05-01', category: 'broadway' };
+  const show = { slug: 'x', status: 'closed', closingDate: '2026-05-01', openingDate: '2025-10-01', category: 'broadway' };
   const researched = { designation: 'TBD', researchAttempts: 1 };
-  const cases = {
-    enhancement: classifyStaleClosure({ show, entry: { ...researched, productionType: 'enhancement' }, now }),
-    'late-signal': classifyStaleClosure({ show, entry: researched, now,
-      pending: { recouped: true, detectedBy: 'rss', detectedAt: '2026-10-10T00:00:00Z' } }),
-    unresearched: classifyStaleClosure({ show, entry: undefined, now }),
-  };
-  for (const [kind, result] of Object.entries(cases)) {
-    assert.equal(result.action, 'human-review', `${kind}: ${JSON.stringify(result)}`);
-    assert.equal(card.reasonKind(result.reason), kind, `reason "${result.reason}" no longer maps to ${kind}`);
-  }
+  assert.equal(classifyStaleClosure({ show, entry: { ...researched, productionType: 'enhancement' }, now }).action, 'skip-carve-out');
+  assert.equal(classifyStaleClosure({ show, entry: researched, now,
+    pending: { recouped: true, detectedBy: 'rss', detectedAt: '2026-10-10T00:00:00Z' } }).action, 'wait');
+  const unresearched = classifyStaleClosure({ show, entry: undefined, now });
+  assert.equal(unresearched.action, 'human-review');
+  assert.equal(unresearched.needsResearch, true);
+  assert.equal(card.reasonKind(unresearched.reason), 'unresearched');
 });

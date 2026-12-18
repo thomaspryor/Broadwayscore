@@ -273,7 +273,7 @@ describe('classifyStaleClosure', () => {
 
   it('escalates uncovered shows (never researched) to human-review', () => {
     const r = classifyStaleClosure({
-      show: { status: 'closed', closingDate: daysBefore(45) },
+      show: { status: 'closed', closingDate: daysBefore(45), openingDate: '2024-03-01' },
       entry: undefined, now: NOW,
     });
     assert.equal(r.action, 'human-review');

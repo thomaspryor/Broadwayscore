@@ -159,9 +159,18 @@ describe('classifyEntry orphan rows (BRO-9550: no cleanup waits for a person)', 
     const fresh = new Date(Date.now() - 5 * 86400000).toISOString();
     const a = classifyEntry('ghost-show', { researchedAt: old, confidence: 'low' }, {}, {});
     assert.equal(a.action, 'archive');
-    assert.match(a.reason, /orphan/);
+    assert.match(a.reason, /^orphan:/, 'the archive loop maps the orphan: prefix to archivedReason orphan-no-show');
+    const d = classifyEntry('ghost-show', { detectedAt: old, confidence: 'low' }, {}, {});
+    assert.equal(d.action, 'archive', 'a row stamped only with detectedAt still ages out');
     const k = classifyEntry('ghost-show', { researchedAt: fresh, confidence: 'low' }, {}, {});
     assert.equal(k.action, 'keep');
+  });
+  it('keeps an old row whose show resolves but has no dates yet (not an orphan)', async () => {
+    const { classifyEntry } = await import('../../scripts/sweep-pending-commercial.js').then((m) => m.default || m);
+    const old = new Date(Date.now() - 40 * 86400000).toISOString();
+    const r = classifyEntry('dateless-show', { researchedAt: old, confidence: 'high' }, { 'dateless-show': { slug: 'dateless-show' } }, {});
+    assert.equal(r.action, 'keep');
+    assert.doesNotMatch(r.reason, /orphan/);
   });
 });
 

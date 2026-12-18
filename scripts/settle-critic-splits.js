@@ -68,8 +68,9 @@ async function main() {
   const arg = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split('=').slice(1).join('=') : d; };
   const APPLY = argv.includes('--apply') && !argv.includes('--backtest-distinct');
   const BACKTEST = argv.includes('--backtest-distinct');
-  const LIMIT = Number(arg('limit', 10)) || 10;
-  const MAX_USD = Number(arg('max-usd', 0.5)) || 0.5;
+  const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; }; // 0 means 0, never the default
+  const LIMIT = num(arg('limit', 10), 10);
+  const MAX_USD = num(arg('max-usd', 0.5), 0.5);
   if (process.env.CRITIC_SPLIT_SETTLER_DISABLED === 'true') { console.log('CRITIC_SPLIT_SETTLER_DISABLED=true: nothing to do'); return; }
   const reviewsDoc = readJson(REVIEWS, null);
   if (!reviewsDoc || !Array.isArray(reviewsDoc.reviews)) { console.log('data/reviews.json missing; nothing to settle (core data not attached).'); return; }
@@ -96,7 +97,9 @@ async function main() {
   const at = new Date().toISOString();
   const writeAtomic = (file, text) => { const tmp = `${file}.tmp-${process.pid}`; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); };
   const writeAlias = (pair) => {
-    const doc = readJson(ALIASES, { aliases: {} }); // re-read each time: detect-critic-typos.js writes it too
+    // Re-read each time: detect-critic-typos.js writes it too. An unreadable existing file throws (the run stops)
+    // instead of being replaced by a table holding only this merge.
+    const doc = fs.existsSync(ALIASES) ? JSON.parse(fs.readFileSync(ALIASES, 'utf8')) : { aliases: {} };
     if (!doc.aliases || typeof doc.aliases !== 'object') doc.aliases = {};
     // All or nothing: stage on a copy and keep it only if the main (spaced) form landed, so a refused merge can never
     // leave exact-spelling aliases behind that merge the pages with no record of it.
@@ -147,13 +150,21 @@ async function main() {
     const votes = await castVote(voters, prompt, S.parseReply);
     const d = S.decide(votes);
     let block = d.action === 'merge' ? S.mergeBlock(pair, { outletSlugs, isJointName, sameOutletShowClash: clash }) : null;
-    if (APPLY && d.action === 'merge' && !block && !writeAlias(pair)) block = 'the alias writer refused it (string owned by another critic, or the variant is itself a critic key)';
+    if (APPLY && d.action === 'merge' && !block) {
+      // Ledger first: a timeout kill after this save but before the alias lands is repaired by the next
+      // run's lostMerges pass, so an alias never exists without its recorded, undoable merge.
+      state.merges.push({ at, variant: pair.variant.slug, canonical: pair.canonical.slug, spellings: pair.variant.spellings });
+      saveState();
+      if (!writeAlias(pair)) {
+        state.merges.pop();
+        block = 'the alias writer refused it (string owned by another critic, or the variant is itself a critic key)';
+      }
+    }
     const shown = votes.map((v) => `${v.model}:${v.verdict || 'none'}`).join(' ');
     console.log(`— ${pair.variant.slug} (${pair.variant.count}) ~ ${pair.canonical.slug} (${pair.canonical.count}): ${shown} => ${block ? `blocked (${block})` : d.action}`);
     tally[block ? 'blocked' : d.action]++;
     if (!APPLY) continue;
     state.pairs[pair.key] = S.nextState(state.pairs[pair.key], d, { at, block });
-    if (d.action === 'merge' && !block) state.merges.push({ at, variant: pair.variant.slug, canonical: pair.canonical.slug, spellings: pair.variant.spellings });
     if (d.action === 'distinct') {
       const text = fs.readFileSync(DISTINCT, 'utf8');
       const next = S.addDistinctPairs(text, [pair.key], { noteKey: `model-vote-${at.slice(0, 10)}`, note: 'Settled as different people (or a joint credit) by a unanimous model vote (Claude, OpenAI, Gemini; every answering model agreed), settle-critic-splits.js (BRO-9550):' });
