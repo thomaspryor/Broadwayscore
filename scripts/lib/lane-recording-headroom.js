@@ -39,4 +39,66 @@ function isHarmlessOverBudget(result, night, archivedNights) {
   return !!result && result.status === 'over-budget' && /total/.test(String(result.detail || '')) && isBeyondRetention(night, archivedNights);
 }
 
-module.exports = { preImportTotalBytes, isBeyondRetention, isHarmlessOverBudget, MAX_INCOMING_NIGHTS };
+/**
+ * BRO-8432: nights the recorded-night fixtures replay (scripts/lib/lane-recorded-nights/<show>.js). Retention never drops
+ * them, so a busy month cannot evict the one night a fixture was built from. Add a night here when you add a fixture.
+ */
+const PINNED_NIGHTS = Object.freeze([
+  'galileo-2026/2026-12-06',
+  'inter-alia-2026/2026-12-01',
+  'west-end-lives-of-others-2026/2026-10-29',
+]);
+
+/**
+ * BRO-8432: decide, BEFORE anything is downloaded or imported, which show/nights the archive keeps. The old flow imported
+ * in whatever order artifacts were listed, refused anything that did not fit the total budget (red), and let retention
+ * evict nights the same run had just imported. With ~25 MB nights and 20+ openings a month, eight Nov 18 to Dec 1 nights
+ * were refused every morning from Dec 13 on: always red, never imported, and the nights were never going to be kept.
+ *
+ * The rule is the one retention applies (pinned nights, then newest first, at most keepPerShow per show, within the total
+ * budget), so the post-import retention pass never removes what this kept. Incoming nights that do not make the cut are
+ * skipped on purpose (a notice, never red) and not downloaded.
+ *
+ * @param {object} o
+ * @param {{show:string,night:string,bytes:number}[]} o.existing show/nights already archived, bytes on disk
+ * @param {{name:string,show:string,night:string,bytes:number}[]} o.incoming artifacts to import; bytes is the artifact
+ *   size (an estimate of the stored size, capped at maxNightBytes per artifact)
+ * @param {number} o.maxTotalBytes
+ * @param {number} o.maxNightBytes
+ * @param {number} o.keepPerShow
+ * @param {readonly string[]} [o.pinned]
+ * @returns {{keep: string[], importNames: string[], skip: {name:string, unit:string}[], evict: string[], plannedBytes: number}}
+ */
+function planArchive({ existing = [], incoming = [], maxTotalBytes, maxNightBytes, keepPerShow, pinned = PINNED_NIGHTS }) {
+  const units = new Map(); // 'show/night' -> {show, night, bytes}
+  const unit = (show, night) => {
+    const k = `${show}/${night}`;
+    if (!units.has(k)) units.set(k, { key: k, show, night, bytes: 0 });
+    return units.get(k);
+  };
+  for (const e of existing) unit(e.show, e.night).bytes += Math.max(0, Number(e.bytes) || 0);
+  for (const a of incoming) unit(a.show, a.night).bytes += Math.min(Math.max(0, Number(a.bytes) || 0), maxNightBytes);
+  const pin = new Set(pinned);
+  const order = [...units.values()].sort((a, b) => (pin.has(b.key) - pin.has(a.key)) || b.night.localeCompare(a.night) || a.show.localeCompare(b.show));
+  const perShow = new Map();
+  const keep = new Set();
+  let total = 0;
+  for (const u of order) {
+    const pinnedUnit = pin.has(u.key);
+    if (!pinnedUnit && (perShow.get(u.show) || 0) >= keepPerShow) continue;
+    if (total + u.bytes > maxTotalBytes && keep.size > 0) continue;
+    keep.add(u.key);
+    total += u.bytes;
+    if (!pinnedUnit) perShow.set(u.show, (perShow.get(u.show) || 0) + 1);
+  }
+  const existingKeys = new Set(existing.map((e) => `${e.show}/${e.night}`));
+  return {
+    keep: [...keep],
+    importNames: incoming.filter((a) => keep.has(`${a.show}/${a.night}`)).map((a) => a.name),
+    skip: incoming.filter((a) => !keep.has(`${a.show}/${a.night}`)).map((a) => ({ name: a.name, unit: `${a.show}/${a.night}` })),
+    evict: [...existingKeys].filter((k) => !keep.has(k)).sort(),
+    plannedBytes: total,
+  };
+}
+
+module.exports = { preImportTotalBytes, isBeyondRetention, isHarmlessOverBudget, planArchive, PINNED_NIGHTS, MAX_INCOMING_NIGHTS };

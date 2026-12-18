@@ -333,7 +333,8 @@ test('BRO-7167: the headroom is bounded and the import script uses it', () => {
   assert.equal(preImportTotalBytes({ maxTotalBytes: 1000, maxNightBytes: 10 }, 99), 1000 - 10 * MAX_INCOMING_NIGHTS);
   assert.equal(preImportTotalBytes({ maxTotalBytes: 5, maxNightBytes: 10 }, 1), 0);
   assert.equal(preImportTotalBytes({ maxTotalBytes: 1000, maxNightBytes: 10 }, [3, 50, 0]), 1000 - 13, 'each artifact reserves its own size, capped at a night');
-  assert.match(fs.readFileSync(fileURLToPath(new URL('../../scripts/lane-recording-import.js', import.meta.url)), 'utf8'), /preImportTotalBytes\([^)]*work\.map\(\(w\) => imp\.dirBytes\(w\.dir\)\)\)/, 'the script sizes the headroom from the downloaded artifacts');
+  // BRO-8432: the script now plans the kept nights up front (planArchive) instead of trimming by a bounded headroom.
+  assert.match(fs.readFileSync(fileURLToPath(new URL('../../scripts/lane-recording-import.js', import.meta.url)), 'utf8'), /planArchive\(\{/, 'the script plans the archive before downloading');
 });
 
 test('BRO-7167: an over-budget night older than every retained night is beyond retention (warn, not red)', async () => {
@@ -357,4 +358,63 @@ test('BRO-7167: only a total-budget refusal of a beyond-retention night is a war
   assert.equal(isHarmlessOverBudget({ status: 'over-budget', detail: '12000000 bytes > 10485760 per night' }, '2026-09-28', kept), false);
   assert.equal(isHarmlessOverBudget({ status: 'over-budget', detail: 'x bytes > y total' }, '2026-11-08', kept), false);
   assert.equal(isHarmlessOverBudget({ status: 'error', detail: 'total' }, '2026-09-28', kept), false);
+});
+
+// ---- BRO-8432: plan the kept nights before importing ----
+const MB = 1024 * 1024;
+const night = (d) => `2026-${d}`;
+
+test('BRO-8432: replay of the Dec 17 production run: every night fits, nothing is refused, fixture nights are kept', () => {
+  const { planArchive, PINNED_NIGHTS } = require('../../scripts/lib/lane-recording-headroom.js');
+  // the archive and the 22 artifacts of run 50112474698 (sizes rounded to the real ~24.3 MB recordings)
+  const existing = [['blue-man-group-a-new-holiday-surprise-2026', '11-17'], ['now-you-see-me-live-2026', '11-16'], ['penelope-an-epic-new-musical-off-broadway-2026', '12-11'], ['a-view-from-the-bridge-off-broadway-2026', '12-13'], ['imitation-of-life-off-broadway-2026', '12-03'], ['hole-off-broadway-2026', '12-08'], ['imitation-of-life-off-broadway-2026', '12-09'], ['that-tap-dance-show-off-broadway-2026', '12-10']]
+    .map(([show, d]) => ({ show, night: night(d), bytes: 24 * MB }));
+  const incoming = [['the-very-gay-christmas-prince-off-broadway-2026', '12-16'], ['anthony-devito-jersey-boy-off-broadway-2026', '12-09'], ['divine-beyond-the-flamingos-off-broadway-2026', '12-08'], ['the-conversation-off-broadway-2026', '12-07'], ['maria-stuarda-off-broadway-2026', '12-06'], ['galileo-2026', '12-06'], ['kevin-off-broadway-2026', '12-05'], ['to-the-playground-off-broadway-2026', '12-04'], ['kilgallen-off-broadway-2026', '12-03'], ['sacrifices-the-musical-off-broadway-2026', '12-02'], ['diana-the-untold-and-untrue-story-off-broadway-2026', '12-02'], ['the-dead-1904-off-broadway-2026', '12-01'], ['inter-alia-2026', '12-01'], ['a-kidman-carol-off-broadway-2026', '11-30'], ['samson-et-dalila-off-broadway-2026', '11-27'], ['trilogies-triathlon-off-broadway-2026', '11-27'], ['its-a-wonderful-life-a-live-radio-play-2026', '11-23'], ['much-ado-about-nothing-2026', '11-19'], ['its-a-wonderful-life-a-live-radio-play-2026', '11-18']]
+    .map(([show, d]) => ({ name: `lane-recording-${show}-${night(d)}`, show, night: night(d), bytes: 25.5 * MB }));
+  const imp2 = imp;
+  const plan = planArchive({ existing, incoming, maxTotalBytes: imp2.MAX_TOTAL_BYTES, maxNightBytes: imp2.MAX_NIGHT_BYTES, keepPerShow: imp2.KEEP_NIGHTS });
+  assert.equal(plan.skip.length, 0, 'the 30-day window fits the archive');
+  assert.equal(plan.evict.length, 0);
+  assert.equal(plan.importNames.length, incoming.length);
+  for (const p of PINNED_NIGHTS.filter((k) => k !== 'west-end-lives-of-others-2026/2026-10-29')) assert.ok(plan.keep.includes(p), p);
+  // the old 150 MB cap: the planner keeps the newest nights and skips the rest instead of refusing them red
+  const small = planArchive({ existing, incoming, maxTotalBytes: 150 * MB, maxNightBytes: 24 * MB, keepPerShow: 8 });
+  assert.ok(small.skip.length > 0 && small.plannedBytes <= 150 * MB);
+  assert.ok(small.keep.includes('inter-alia-2026/2026-12-01') && small.keep.includes('galileo-2026/2026-12-06'), 'pinned nights win over newer ones');
+  assert.ok(small.keep.includes('the-very-gay-christmas-prince-off-broadway-2026/2026-12-16'), 'then the newest');
+  assert.ok(small.evict.includes('blue-man-group-a-new-holiday-surprise-2026/2026-11-17'), 'older archived nights make room');
+});
+
+test('BRO-8432: planner keeps newest first, at most keepPerShow per show, and never plans over the budget', () => {
+  const { planArchive } = require('../../scripts/lib/lane-recording-headroom.js');
+  const inc = (show, d, bytes = 10) => ({ name: `${show}-${d}`, show, night: night(d), bytes });
+  const plan = planArchive({ existing: [{ show: 'old', night: night('11-01'), bytes: 10 }], incoming: [inc('a', '12-03'), inc('a', '12-02'), inc('a', '12-01'), inc('b', '11-20')], maxTotalBytes: 30, maxNightBytes: 10, keepPerShow: 2, pinned: [] });
+  assert.deepEqual(plan.importNames.sort(), ['a-12-02', 'a-12-03', 'b-11-20']);
+  assert.deepEqual(plan.skip.map((s) => s.name), ['a-12-01'], 'third night of one show is over keepPerShow');
+  assert.deepEqual(plan.evict, ['old/2026-11-01'], 'the oldest archived night makes room');
+  assert.ok(plan.plannedBytes <= 30);
+  const est = planArchive({ incoming: [inc('a', '12-03', 999)], maxTotalBytes: 30, maxNightBytes: 10, keepPerShow: 8, pinned: [] });
+  assert.equal(est.plannedBytes, 10, 'an artifact estimate is capped at one night');
+});
+
+test('BRO-8432: retention never removes a pinned night, even when it is the oldest and over keep', () => {
+  const root = tmp();
+  for (const [show, n] of [['fix', '2026-10-01'], ['fix', '2026-11-01'], ['fix', '2026-11-02'], ['new', '2026-12-01']]) {
+    fs.mkdirSync(path.join(root, show, n, 'recording'), { recursive: true });
+    fs.writeFileSync(path.join(root, show, n, 'recording', 'x.bin'), Buffer.alloc(500));
+  }
+  const removed = imp.applyRetention(root, 1, 1200, ['fix/2026-10-01']);
+  assert.deepEqual(removed, ['fix/2026-11-01', 'fix/2026-11-02'], 'keep-per-show, then the total, trim only unpinned nights');
+  assert.ok(fs.existsSync(path.join(root, 'fix', '2026-10-01')), 'pinned stays');
+  assert.ok(fs.existsSync(path.join(root, 'new', '2026-12-01')));
+  assert.equal(imp.dirBytes(root), 1000);
+});
+
+test('BRO-8432: every pinned night names a fixture module that exists', () => {
+  const { PINNED_NIGHTS } = require('../../scripts/lib/lane-recording-headroom.js');
+  for (const k of PINNED_NIGHTS) {
+    const [show, n] = k.split('/');
+    assert.match(n, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(fs.existsSync(fileURLToPath(new URL(`../../scripts/lib/lane-recorded-nights/${show}.js`, import.meta.url))), `${show}.js fixture`);
+  }
 });

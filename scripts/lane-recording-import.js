@@ -17,7 +17,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const imp = require('./lib/lane-recorded-nights/recording-import');
-const { preImportTotalBytes, isHarmlessOverBudget } = require('./lib/lane-recording-headroom');
+const { isHarmlessOverBudget, planArchive, PINNED_NIGHTS } = require('./lib/lane-recording-headroom');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
@@ -76,6 +76,12 @@ const archivedNights = (root) => {
   try { for (const s of fs.readdirSync(root, { withFileTypes: true })) if (s.isDirectory() && !s.name.startsWith('_')) for (const n of fs.readdirSync(path.join(root, s.name), { withFileTypes: true })) if (n.isDirectory() && !n.name.endsWith('.importing')) out.push(n.name); } catch { /* empty archive */ }
   return out;
 };
+/** Archived show/nights with their bytes on disk (both kinds together). */
+const archivedUnits = (root) => {
+  const out = [];
+  try { for (const s of fs.readdirSync(root, { withFileTypes: true })) if (s.isDirectory() && !s.name.startsWith('_')) for (const n of fs.readdirSync(path.join(root, s.name), { withFileTypes: true })) if (n.isDirectory() && !n.name.endsWith('.importing')) out.push({ show: s.name, night: n.name, bytes: imp.dirBytes(path.join(root, s.name, n.name)) }); } catch { /* empty archive */ }
+  return out;
+};
 const markerFile = (root, a) => path.join(root, '_undecryptable', `${a.name}.json`);
 
 function main() {
@@ -97,13 +103,15 @@ function main() {
   const work = [];
   let red = 0;
   let skippedSame = 0;
+  let evictFirst = [];
+  const counts = {};
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-import-'));
   try {
     if (flag('discover')) {
       const repo = process.env.GITHUB_REPOSITORY;
       if (!repo) { console.error('GITHUB_REPOSITORY is required for --discover'); return 1; }
+      const fresh = [];
       for (const a of discoverArtifacts({ repo, lookbackDays: Number(arg('lookback-days', 30)) })) {
-        const dir = path.join(tmpRoot, String(a.id));
         const pn = imp.parseArtifactName(a.name);
         let archived = null;
         try { archived = JSON.parse(fs.readFileSync(path.join(root, pn.show, pn.night, pn.kind, 'meta.json'), 'utf8')); } catch { /* not archived yet */ }
@@ -115,6 +123,21 @@ function main() {
           red++;
           continue;
         }
+        fresh.push({ a, pn });
+      }
+      // BRO-8432: choose the nights the archive keeps before downloading anything (see planArchive).
+      const plan = planArchive({
+        existing: archivedUnits(root),
+        incoming: fresh.map(({ a, pn }) => ({ name: a.name, show: pn.show, night: pn.night, bytes: Number(a.size_in_bytes) || imp.MAX_NIGHT_BYTES })),
+        maxTotalBytes: imp.MAX_TOTAL_BYTES, maxNightBytes: imp.MAX_NIGHT_BYTES, keepPerShow: imp.KEEP_NIGHTS, pinned: PINNED_NIGHTS,
+      });
+      evictFirst = plan.evict;
+      for (const sk of plan.skip) console.log(`::notice::${sk.unit}: outside what the archive keeps (newest nights within ${imp.MAX_TOTAL_BYTES} bytes, ${imp.KEEP_NIGHTS} per show); not imported`);
+      if (plan.skip.length) counts['outside-retention'] = plan.skip.length;
+      const wanted = new Set(plan.importNames);
+      for (const { a, pn } of fresh) {
+        if (!wanted.has(a.name)) continue;
+        const dir = path.join(tmpRoot, String(a.id));
         try {
           fs.mkdirSync(dir, { recursive: true });
           fs.writeFileSync(`${dir}.zip`, gh(`repos/${repo}/actions/artifacts/${a.id}/zip`, true));
@@ -131,10 +154,10 @@ function main() {
       work.push({ a: { name: `${p.kind}-${p.show}-${p.night}` }, dir: arg('from'), p, meta: { artifactId: arg('artifact-id'), runId: arg('run-id') } });
     } else { console.error('one of --discover, --from or --verify is required'); return 1; }
 
-    const counts = skippedSame ? { 'skipped-same': skippedSame } : {};
+    if (skippedSame) counts['skipped-same'] = skippedSame;
     let unread = 0;
-    const pre = imp.applyRetention(root, imp.KEEP_NIGHTS, preImportTotalBytes({ maxTotalBytes: imp.MAX_TOTAL_BYTES, maxNightBytes: imp.MAX_NIGHT_BYTES }, work.map((w) => imp.dirBytes(w.dir))));
-    if (pre.length) console.log(`retention removed ${pre.length} older nights before importing: ${pre.join(', ')}`);
+    for (const u of evictFirst) fs.rmSync(path.join(root, ...u.split('/')), { recursive: true, force: true });
+    if (evictFirst.length) console.log(`retention removed ${evictFirst.length} older nights before importing: ${evictFirst.join(', ')}`);
     for (const w of work) {
       const marker = markerFile(root, w.a);
       let known = null;
@@ -161,7 +184,7 @@ function main() {
       } else if (r.status === 'skipped-smaller') console.log(`::warning::${tag}: kept the earlier import (${r.detail})`);
       else console.log(`${tag}: ${r.status}`);
     }
-    const removed = imp.applyRetention(root);
+    const removed = imp.applyRetention(root, imp.KEEP_NIGHTS, imp.MAX_TOTAL_BYTES, PINNED_NIGHTS);
     if (removed.length) console.log(`retention removed ${removed.length} older nights: ${removed.join(', ')}`);
     console.log(`import: ${work.length} artifacts, ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') || 'nothing to do'}, archive ${imp.dirBytes(root)} bytes`);
     if (unread) {
