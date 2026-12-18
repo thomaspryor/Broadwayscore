@@ -40,7 +40,7 @@ on:
         # redispatch-after-hours: 32
         # BRO-9509: GitHub dropped 5 of this daily schedule's 14 runs (2026-12-04..18), so cron-redispatch.yml
         # starts it when no run is on record for 32h
-        # (GitHub starts this cron up to ~30h after the last one without dropping it). A redispatched run replaces a DAILY run (no paid Google fallback).
+        # (GitHub starts this cron up to ~30h after the last one without dropping it). A redispatched run replaces a DAILY run (no paid Google fallback); a dropped Sunday deep run is replaced the same way, so that week loses the Google long-tail (accepted trade-off, BRO-9509).
         description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the daily run)'
         required: false
         type: string
