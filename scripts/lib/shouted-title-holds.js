@@ -44,6 +44,7 @@ function recordHolds(store, candidates, now = new Date()) {
       venue: c.venue || null,
       source: c.source || null,
       sourceUrl: c.sourceUrl || (prior && prior.sourceUrl) || null,
+      category: c.category || (prior && prior.category) || null,
       origin: c.origin || 'discover-new-shows',
       discoveredAt: prior ? prior.discoveredAt : stamp,
       lastSeenAt: stamp,
@@ -68,19 +69,37 @@ function save(store, file = HOLDS_FILE) {
 
 const HOLD_TTL_DAYS = 90; // the same window as we-rejected-candidates.js REJECTED_TTL_DAYS
 
-// Pure. Drops holds whose title is already on the site (onSiteKey(title) is true: another source
-// promoted the show with its real casing) and holds no source has listed for HOLD_TTL_DAYS.
+// Pure. Drops holds whose show is already running on the site (isOnSite(title, category) is true:
+// another source promoted it with its real casing) and holds no source has listed for HOLD_TTL_DAYS.
 function pruneHolds(store, { isOnSite = () => false, now = new Date(), ttlDays = HOLD_TTL_DAYS } = {}) {
   const cutoff = now.getTime() - ttlDays * 86400000;
   const holds = {};
   const dropped = [];
   for (const [hash, e] of Object.entries(store.holds)) {
     const seen = Date.parse(e && (e.lastSeenAt || e.discoveredAt));
-    if (e && e.title && isOnSite(e.title)) dropped.push({ hash, title: e.title, why: 'on-site' });
+    if (e && e.title && isOnSite(e.title, e.category || null)) dropped.push({ hash, title: e.title, why: 'on-site' });
     else if (Number.isFinite(seen) && seen < cutoff) dropped.push({ hash, title: e.title, why: 'expired' });
     else holds[hash] = e;
   }
   return { store: { holds }, dropped };
+}
+
+// Pure. isOnSite(title, category) for the rows not closed: true when a running or upcoming row has the
+// same title key, in the given market when one is given. A closed row never matches, so a revival or
+// another market's production of an old title stays held (BRO-9550 review).
+function runningTitleMatcher(shows, keyFn) {
+  const live = new Map();
+  for (const s of shows || []) {
+    if (!s || s.status === 'closed') continue;
+    const k = keyFn(s.title);
+    if (!k) continue;
+    if (!live.has(k)) live.set(k, new Set());
+    live.get(k).add(s.category || '');
+  }
+  return (title, category) => {
+    const cats = live.get(keyFn(title));
+    return Boolean(cats && (!category || cats.has(category)));
+  };
 }
 
 // Open holds, oldest first, for the report.
@@ -90,4 +109,4 @@ function listHolds(store) {
     .sort((a, b) => String(a.discoveredAt).localeCompare(String(b.discoveredAt)));
 }
 
-module.exports = { HOLDS_FILE, HOLD_TTL_DAYS, load, recordHolds, pruneHolds, resolveHold, save, listHolds };
+module.exports = { HOLDS_FILE, HOLD_TTL_DAYS, load, recordHolds, pruneHolds, runningTitleMatcher, resolveHold, save, listHolds };

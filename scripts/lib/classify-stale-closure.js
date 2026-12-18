@@ -191,6 +191,11 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
     if (!entry && !(show?.openingDate && show.openingDate >= COMMERCIAL_RESEARCH_FLOOR)) {
       return { action: 'skip-carve-out', reason: `no commercial record and outside the research window (opened ${show?.openingDate || 'date unknown'}, floor ${COMMERCIAL_RESEARCH_FLOOR}): stays unlabelled by design` };
     }
+    // A record that already carries a designation other than TBD: the research tier selects TBD rows
+    // only, so nothing would research it; it keeps its label (BRO-9550: no card asks a person).
+    if (entry && !tbdEntry) {
+      return { action: 'no-change', reason: `designation=${entry.designation || 'none'} with no research record: kept as labelled (the research tier takes TBD rows only)` };
+    }
     return {
       action: 'human-review',
       reason: `closed ${Math.floor(daysClosed)}d ago but deep-research never ran — needs operator backfill before any auto-classification`,

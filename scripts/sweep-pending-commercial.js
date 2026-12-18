@@ -348,8 +348,10 @@ function main() {
 // rows and hands their claim to the reconciler. The reconciler skips review-held rows (_reviewHold, noData), so those
 // keep their card.
 function claimNeedsCard(entry) {
+  // A review hold first: the verified pass and the reconciler both skip it, even on a backfill row.
+  if (isReviewHold(entry)) return true;
   if (requiresHumanReview(entry)) return false;
-  return isReviewHold(entry) || !awaitsReconciler(entry);
+  return !awaitsReconciler(entry);
 }
 
 function dedupeBySlug(items) {

@@ -59,6 +59,8 @@ test('a never-researched closure never files a card: research picks it up, or it
   assert.match(old.reason, /outside the research window/);
   const undated = classifyStaleClosure({ show: { ...show, openingDate: undefined }, entry: undefined, now });
   assert.equal(undated.action, 'skip-carve-out');
+  const labelled = classifyStaleClosure({ show, entry: { designation: 'Hit' }, now });
+  assert.equal(labelled.action, 'no-change', 'a labelled record nothing researches keeps its label, no card');
 });
 
 test('staleClosuresNeedingResearch: recent, never-researched TBD entries only (no grace, age-capped)', () => {

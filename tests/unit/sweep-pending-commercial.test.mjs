@@ -182,5 +182,7 @@ describe('claimNeedsCard (BRO-9550: no worker card for a claim automation settle
   });
   it('keeps the card for a review-held row (the reconciler skips it)', () => {
     assert.equal(claimNeedsCard({ _recoupedClaim: true, _reviewHold: true }), true);
+    // A backfill row that is also review-held: nothing releases it, so it keeps its card.
+    assert.equal(claimNeedsCard({ _recoupedClaim: true, _reviewHold: true, requiresHumanReview: true, backfill: 'BRO-4990' }), true);
   });
 });
