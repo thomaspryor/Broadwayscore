@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T18:51:45.363Z",
+  "generatedAt": "2026-12-18T19:50:26.883Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -59,6 +59,11 @@
       "openingDate": "2026-12-13"
     },
     {
+      "id": "taylor-mac-holiday-sauce-off-west-end-2026",
+      "title": "Taylor Mac: Holiday Sauce",
+      "openingDate": "2026-12-18"
+    },
+    {
       "id": "a-midsummer-nights-dream-harman-regional-2026",
       "title": "A Midsummer Night's Dream",
       "openingDate": "2026-12-12"
@@ -92,77 +97,37 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
     },
     {
-      "outletId": "london-unattached",
-      "error": "HTTP 403 for https://www.london-unattached.com/feed/"
-    },
-    {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
-    },
-    {
-      "outletId": "musical-theatre-review",
-      "error": "HTTP 403 for https://musicaltheatrereview.com/feed/"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
     },
     {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
-    },
-    {
-      "outletId": "everything-theatre",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1152,
-  "matchedGaps": 3,
-  "possibleGaps": 1,
+  "itemsScanned": 1374,
+  "matchedGaps": 5,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -183,6 +148,24 @@
       "publishDate": "2026-12-18"
     },
     {
+      "showId": "spring-awakening-off-broadway-2026",
+      "title": "Spring Awakening",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
+      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
+      "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/the-kings-ransom-donmar-warehouse-london/",
+      "headline": "The King’s Ransom – Donmar Warehouse, London",
+      "publishDate": "2026-12-18"
+    },
+    {
       "showId": "tituba-regional-2026",
       "title": "Tituba",
       "level": "matched",
@@ -199,6 +182,15 @@
       "url": "https://www.whatsonstage.com/news/scrooge-the-musical-review-marti-pellow-at-the-sec-armadillo_1740203/",
       "headline": "Scrooge the Musical review – Marti Pellow at the SEC Armadillo",
       "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
+      "publishDate": "2026-12-16"
     }
   ]
 }
