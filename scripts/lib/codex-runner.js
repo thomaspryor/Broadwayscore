@@ -563,9 +563,11 @@ function sinceRetry(comments) {
  * BRO-9517. A card that two or more earlier non-Codex workers claimed and left open is a hand-me-down: what is
  * left is usually outside the code (a live check, the Mac, an owner step). Dec 10-17 2026: such cards were 14 of
  * Codex's 44 failed attempts (10 "blocked, nothing changed", 4 rejected or out of time) and 2 of its 43 landings.
- * They go to the Claude worker, which has the keys to check live state. A CODEX-OK line or retry note resets the
- * count (sinceRetry), and a pending SHIP-WITH-FIXES round is Codex's own unfinished work, so it is never skipped.
- * Off: CODEX_WORKED_OVER_SKIP_DISABLED=1. -> the number of earlier non-Codex claims when it is >= the floor, else 0.
+ * They go to the Claude worker, which has the keys to check live state. A retry note restarts the count
+ * (sinceRetry); a CODEX-OK line lifts the skip for good, like the other judgment skips (someone decided the card
+ * is Codex's); a pending SHIP-WITH-FIXES round is Codex's own unfinished work, so it is never skipped.
+ * Off: CODEX_WORKED_OVER_SKIP_DISABLED=1 in the cloud environment (where 9 in 10 runs happen). codex-runner.yml
+ * does not pass the variable through, so the GitHub lane is turned off by reverting this. -> the number of earlier non-Codex workers (distinct claim holders) when it is >= the floor, else 0.
  */
 const WORKED_OVER_CLAIMS = 2;
 function workedOverClaims(comments, { floor = WORKED_OVER_CLAIMS, env = process.env } = {}) {
@@ -573,8 +575,12 @@ function workedOverClaims(comments, { floor = WORKED_OVER_CLAIMS, env = process.
   const list = sinceRetry((Array.isArray(comments) ? comments : []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt))));
   // The one definition of a machine claim (a person's "Claimed by me" note is not one). Required here: that module loads others.
   const { CLAIM_RE } = require('./claim-holder-guard.js');
-  const n = list.filter((c) => CLAIM_RE.test(String(c.body || '')) && !/^Worker model:\s*codex\b/im.test(String(c.body || ''))).length;
-  return n >= floor ? n : 0;
+  // Workers, not claim notes: one session that claims twice (a resume, a re-claim) is still one worker.
+  const holders = new Set(list.map((c) => String(c.body || ''))
+    .filter((b) => CLAIM_RE.test(b) && !/^Worker model:\s*codex\b/im.test(b))
+    // "a session on <host>" names a machine, not a session (claimSessionRef's fallback): each such claim is its own worker.
+    .map((b) => (/^Claimed by a session on /.test(b) ? b : (/^Claimed by (.+?)(?: at \d{4}-\d\d-\d\dT|$)/m.exec(b) || [])[1] || b)));
+  return holders.size >= floor ? holders.size : 0;
 }
 /** BRO-8838. True when the newest comment is a CODEX-OK line: someone just sent the card back to Codex, so the picker's
  * 6 h recent-activity wait must not hold it (the go note itself was the only activity). */
