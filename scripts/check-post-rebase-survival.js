@@ -43,6 +43,8 @@
 
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 
+const GIT_MAX_BUFFER = 256 * 1024 * 1024; // file lists from bulk pushes run to tens of thousands of paths
+
 function arg(name) {
   const a = process.argv.slice(2).find((x) => x.startsWith(`--${name}=`));
   return a ? a.split('=').slice(1).join('=') : null;
@@ -58,7 +60,9 @@ function gitDiffAddedFiles(fromSha, toRef, pathPrefix) {
   try {
     // 30s timeout — a hung git op in CI should fail the check, not stall the
     // workflow indefinitely (Claude P3 ship-check finding).
-    const out = gitGuard.runGitOrThrow(args, { encoding: 'utf8', timeout: 30_000 });
+    // maxBuffer (BRO-8432): spawnSync's 1 MB default overflowed (ENOBUFS) on a 12,911-file lane-recordings push
+    // (run 50350513268), which aborted a clean rebase as a failed survival check and lost the whole import.
+    const out = gitGuard.runGitOrThrow(args, { encoding: 'utf8', timeout: 30_000, maxBuffer: GIT_MAX_BUFFER });
     return out.split('\n').map((s) => s.trim()).filter(Boolean);
   } catch (e) {
     console.error(`[post-rebase-check] git diff failed: ${e.message}`);
@@ -69,7 +73,7 @@ function gitDiffAddedFiles(fromSha, toRef, pathPrefix) {
 // Best-effort, never-throws git helper for diagnostics only.
 function gitTry(args) {
   try {
-    return gitGuard.runGitOrThrow(args, { encoding: 'utf8', timeout: 30_000 }).trim();
+    return gitGuard.runGitOrThrow(args, { encoding: 'utf8', timeout: 30_000, maxBuffer: GIT_MAX_BUFFER }).trim();
   } catch {
     return null;
   }

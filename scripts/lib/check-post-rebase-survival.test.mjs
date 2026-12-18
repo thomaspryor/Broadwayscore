@@ -132,3 +132,26 @@ describe('check-post-rebase-survival', () => {
     assert.deepEqual(offenders, []);
   });
 });
+
+// BRO-8432: run 50350513268 pushed one commit adding 12,911 lane-recording pages (~1.4 MB of paths). The diff output
+// overflowed spawnSync's 1 MB default buffer (ENOBUFS), the check exited 2 on a clean rebase, and push-with-retry
+// aborted the push, losing the whole morning import. A bulk commit's file list must fit.
+test('BRO-8432: a commit adding ~13k long paths (over 1 MB of names) is checked, not an ENOBUFS failure', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8432-survival-'));
+  git(dir, 'init', '-q', '-b', 'main');
+  git(dir, 'config', 'user.email', 't@t');
+  git(dir, 'config', 'user.name', 't');
+  fs.writeFileSync(path.join(dir, 'seed'), 'x');
+  git(dir, 'add', '.');
+  git(dir, 'commit', '-q', '-m', 'seed');
+  const pages = path.join(dir, 'lane-recordings', 'a-very-long-show-name-off-broadway-2026', '2026-11-30', 'recording', 'pages');
+  fs.mkdirSync(pages, { recursive: true });
+  for (let i = 0; i < 13000; i++) fs.writeFileSync(path.join(pages, `${String(i).padStart(64, '0')}.html.gz`), '');
+  git(dir, 'add', '.');
+  git(dir, 'commit', '-q', '-m', 'bulk');
+  const sha = git(dir, 'rev-parse', 'HEAD');
+  const r = spawnSync(process.execPath, [SCRIPT, `--before-sha=${sha}`], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK — all 13000 added files survived rebase/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
