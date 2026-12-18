@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "showId": "jacob-mosley-one-night-off-broadway-2026",
+  "night": "2026-12-17",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-18T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-18T02:30:05.379Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-18T04:55:31.719Z",
+    "lastOkSampleAt": "2026-12-18T04:55:31.719Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-18T04:00:22.148Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-18T05:00:35.073Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-50185570321",
+    "stoodDownSeenAt": "2026-12-18T05:00:35.168Z",
+    "checks": [
+      {
+        "at": "2026-12-18T05:00:35.168Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-50185570321 holds jacob-mosley-one-night-off-broadway-2026 2026-12-17",
+        "holder": "gha-50185570321"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-18T05:00:37.006Z",
+    "files": [
+      {
+        "file": "theater-scene--unknown.json",
+        "outletId": "theater-scene",
+        "outlet": "Theater Scene",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-17T15:42:13.722Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "theaterscene.net/shows/jacob-mosley-one-night",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
