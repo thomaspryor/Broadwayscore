@@ -121,3 +121,11 @@ test('the pick prompt never carries an email field, parsePick takes the last ans
   assert.equal(parsePick('{"pick":"c","confidence":"high"}', ['a', 'b']), null);
   assert.equal(parsePick('{"pick":"a","confidence":"high"} then {"pick":"b","confidence":"high","evidence":"e"}', ['a', 'b']).pick, 'b');
 });
+
+test('the request-time ids survive build -> merge -> JSON save -> verifier read', () => {
+  const { buildEntry, mergeEntries } = require('../../scripts/lib/feedback-request-ledger.js');
+  const e = buildEntry({ kind: 'missing-show', title: 'Ragtime', market: 'broadway', workflow: 'w' }, { submissionId: 's1', requestedAt: '2026-11-01T00:00:00Z', existingShowIdsAtRequest: ['ragtime-1998', 'ragtime-2025'] });
+  const { ledger } = mergeEntries({ entries: [] }, [e]);
+  const read = JSON.parse(JSON.stringify(ledger)).entries[0];
+  assert.equal(resolveEntryShowId(read, shows2), 'ragtime-tour-2026');
+});
