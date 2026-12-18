@@ -114,5 +114,5 @@ test('CLI dry run and dirty tree refusal', () => {
     const dirty = invoke('0');
     assert.equal(dirty.status, 3);
     assert.match(dirty.stderr, /commit or stash first/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
