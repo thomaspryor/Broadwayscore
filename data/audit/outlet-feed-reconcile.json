@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T07:38:15.521Z",
+  "generatedAt": "2026-12-18T09:26:12.381Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -84,7 +84,7 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 104,
+  "feedsChecked": 105,
   "feedsFailed": [
     {
       "outletId": "theater-life",
@@ -111,10 +111,19 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1403,
-  "matchedGaps": 2,
+  "itemsScanned": 1409,
+  "matchedGaps": 3,
   "possibleGaps": 1,
   "gaps": [
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "musicaltheatremusings",
+      "url": "https://musicaltheatremusings.co.uk/cinderella-orchard-theatre-2/",
+      "headline": "Cinderella at The Orchard Theatre",
+      "publishDate": "2026-12-17"
+    },
     {
       "showId": "spring-awakening-off-broadway-2026",
       "title": "Spring Awakening",
