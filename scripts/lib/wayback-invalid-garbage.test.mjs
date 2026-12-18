@@ -28,3 +28,16 @@ test('other tiers and empty bodies do not qualify', () => {
   assert.equal(isJunkBodyInvalidRecord({ contentTier: 'invalid', fullText: '' }), false);
   assert.equal(isJunkBodyInvalidRecord(null), false);
 });
+
+test("a person's call or a cleared-garbage mark never qualifies", () => {
+  for (const extra of [{ manualContentTier: 'invalid' }, { _locked: true }, { textStatus: 'garbage_cleared' }]) {
+    assert.equal(isJunkBodyInvalidRecord({ contentTier: 'invalid', fullText: DEAD, ...extra }), false, JSON.stringify(extra));
+  }
+});
+
+test('a wrong-show or human rejection keeps it out; an automated text-quality one does not', () => {
+  const base = { contentTier: 'invalid', fullText: DEAD };
+  assert.equal(isJunkBodyInvalidRecord({ ...base, rejectionReason: 'wrong_show', rejectedBy: ['ensemble-scoreability-check'] }), false);
+  assert.equal(isJunkBodyInvalidRecord({ ...base, rejectionReason: 'garbage_text', rejectedBy: 'manual' }), false);
+  assert.equal(isJunkBodyInvalidRecord({ ...base, rejectionReason: 'garbage_text', rejectedBy: 'ensemble-scoreability-check' }), true);
+});

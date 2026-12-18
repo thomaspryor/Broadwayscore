@@ -1378,6 +1378,8 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     }
     console.log(`    Upgrading: ${existingLen} -> ${cleanedText.length} chars (+${Math.round((cleanedText.length / existingLen - 1) * 100)}%)`);
   }
+  // BRO-9516: a junk-body invalid file is being repaired; decided before its body is overwritten.
+  const repairingJunkInvalid = !candidate.isNewFile && isJunkBodyInvalidRecord(data);
   // Snapshot of the stored record, for the not-an-upgrade check after tier classification below.
   const storedBefore = { fullText: data.fullText, contentTier: data.contentTier, needsRefetch: data.needsRefetch, wrongArticle: data.wrongArticle, contentVerification: data.contentVerification };
 
@@ -1414,6 +1416,24 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   const tierResult = classifyContentTier(data);
   data.contentTier = tierResult.contentTier || tierResult.tier;
   data.contentTierReason = tierResult.tierReason || tierResult.reason || 'Recovered from Wayback Machine';
+
+  if (repairingJunkInvalid) {
+    // Only a complete review replaces a junk body (the review-file-writer same-url bar):
+    // a partial or wrong page at an archived url must not become the record.
+    if (data.contentTier !== 'complete') {
+      console.log(`    Junk-body repair: archive copy is ${data.contentTier}, not complete, skip`);
+      return false;
+    }
+    // An automated rejection or score made from the junk body is stale now.
+    require('./lib/stale-automated-text-verdict').voidRejectionOnBodyReplacement(data, undefined, 'wayback-junk-body-repair');
+    // Refetch requests and content checks made on the junk body are stale too: kept as a
+    // breadcrumb, cleared so the downgrade guard and verdict checks judge the new body.
+    if (data.needsRefetch === true) data.needsRefetch = false;
+    if (data.contentVerification) {
+      data.contentVerificationBeforeJunkRepair = data.contentVerification;
+      delete data.contentVerification;
+    }
+  }
 
   // Every mode (2026-12-03): a copy no longer than a stored text that is not judged wrong is not a
   // recovery, unless it is a complete copy replacing a partial one (the shared downgrade-guard policy).
