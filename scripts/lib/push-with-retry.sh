@@ -1371,6 +1371,16 @@ restore_autostash() {
       # autostash=regenerated files: a key-wise blend of two whole-file
       # regenerations is a snapshot no generator wrote.
       merged=1; restored+=("$p")
+    elif ! autostash_is_regenerated "$p" \
+         && command -v node >/dev/null 2>&1 \
+         && git show "$AUTOSTASH_SHA:$p" >"$tmpd/ours.reg" 2>/dev/null \
+         && _timeout 30 node "$SCRIPT_DIR/autostash-registry-merge.js" "$p" "$base_f" "$tmpd/ours.reg" "$theirs_f" "$tmpd/merged.reg" 2>/dev/null \
+         && cp -f "$tmpd/merged.reg" "$p" 2>/dev/null; then
+      # BRO-9564: files with a purpose-built merge in core-data-merge-registry.js
+      # (alert-digest-queue.json, outlet-registry-staging.json, ...) use that same
+      # merge here instead of recording an autostash-conflict row and losing the
+      # caller's edit. Exit 1 (no registry merge, or it refused) falls through.
+      merged=1; restored+=("$p")
     elif case "$(git check-attr autostash -- "$p" 2>/dev/null)" in *": autostash: latest-wins") true ;; *) false ;; esac \
          && command -v node >/dev/null 2>&1 \
          && git show "$AUTOSTASH_SHA:$p" >"$tmpd/ours.json" 2>/dev/null \

@@ -26,6 +26,12 @@
 #     same key changed differently on both sides is still a recorded conflict,
 #     and an autostash=regenerated file is never blended (upstream kept).
 #
+# 13. BRO-9564: a file with a purpose-built merge in core-data-merge-registry.js
+#     (data/audit/alert-digest-queue.json, keyed by conditionKey) is merged with
+#     that registry merge when text and key-wise merges clash: all three rows
+#     survive, no ::error::, no ledger row. A same-shape file with no registry
+#     merge still records the conflict.
+#
 # Run: bash scripts/lib/push-with-retry.autostash.test.sh
 set -uo pipefail
 # BRO-2664: no case may append to the real data/audit/push-retry-failures.jsonl
@@ -257,6 +263,30 @@ for mode in latest plain; do
   elif [ "$mode" = plain ] && ! grep -q '"autostash-conflict"' "$TMP/$n-fail.jsonl" 2>/dev/null; then
     echo "FAIL[12 plain]: without the attribute a same-day clash must still be recorded"; fail=1
   else echo "PASS[12 $mode]: per-day snapshot restore ($mode)"; fi
+done
+
+# ── Case 13: registry merge fallback (BRO-9564) ─────────────────────────────
+for mode in registry plain; do
+  n="c13$mode"; setup "$n"
+  f=data/audit/alert-digest-queue.json
+  [ "$mode" = plain ] && f=data/audit/no-registry-merge-ledger.json
+  mkdir -p "$TMP/$n-work/data/audit" "$TMP/$n-racer/data/audit"
+  row() { printf '  {\n    "conditionKey": "%s",\n    "queuedAt": "2026-12-18T00:00:0%sZ"\n  }' "$1" "$2"; }
+  printf '[\n%s\n]\n' "$(row a 1)" > "$TMP/$n-work/$f"
+  git -C "$TMP/$n-work" add -A; git -C "$TMP/$n-work" commit -q -m queue; git -C "$TMP/$n-work" push -q origin HEAD:main
+  git -C "$TMP/$n-racer" fetch -q origin && git -C "$TMP/$n-racer" reset -q --hard origin/main
+  printf '[\n%s,\n%s\n]\n' "$(row a 1)" "$(row b 2)" > "$TMP/$n-racer/$f"
+  printf '[\n%s,\n%s\n]\n' "$(row a 1)" "$(row c 3)" > "$TMP/$n-work/$f.new"
+  race "$n"
+  printf 'local2\n' > "$TMP/$n-work/local2.txt"; git -C "$TMP/$n-work" add local2.txt; git -C "$TMP/$n-work" commit -q -m local2
+  mv "$TMP/$n-work/$f.new" "$TMP/$n-work/$f"
+  out=$( cd "$TMP/$n-work" && GITHUB_ACTIONS=true PUSH_FAILURE_LOG="$TMP/$n-fail.jsonl" bash "$PUSH_SCRIPT" 3 main 2>&1 ); rc=$?
+  if [ "$rc" -ne 0 ]; then echo "FAIL[13 $mode]: rc=$rc"; echo "$out" | tail -5; fail=1
+  elif [ "$mode" = registry ] && { ! grep -q '"b"' "$TMP/$n-work/$f" || ! grep -q '"c"' "$TMP/$n-work/$f" || grep -q '"autostash-conflict"' "$TMP/$n-fail.jsonl" 2>/dev/null; }; then
+    echo "FAIL[13 registry]: all queue rows must survive without a conflict row"; cat "$TMP/$n-work/$f"; fail=1
+  elif [ "$mode" = plain ] && ! grep -q '"autostash-conflict"' "$TMP/$n-fail.jsonl" 2>/dev/null; then
+    echo "FAIL[13 plain]: a file with no registry merge must still record the conflict"; fail=1
+  else echo "PASS[13 $mode]: registry merge fallback ($mode)"; fi
 done
 
 exit $fail

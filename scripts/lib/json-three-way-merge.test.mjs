@@ -93,9 +93,24 @@ test('append-only arrays: both sides appended -> union, theirs first', () => {
   assert.deepEqual(mergeJson([], [{ id: 2 }], [{ id: 2 }, { id: 3 }], { appendArrays: true }).merged, [{ id: 2 }, { id: 3 }]);
 });
 
-test('arrays that are not pure appends (capped, edited, reordered) still conflict', () => {
+test('arrays that are wholesale rewrites still conflict', () => {
   assert.equal(mergeJson([1, 2, 3], [7, 8, 9], [1, 2, 3, 5], { appendArrays: true }).ok, false);
-  assert.equal(mergeJson([1, 2], [1, 9], [1, 2, 5], { appendArrays: true }).ok, false);
+  assert.equal(mergeJson([1, 2], [8, 9], [1, 2, 5], { appendArrays: true }).ok, false);
+});
+
+// BRO-9564: a log row dropped from the middle (rebase-resolved commit) or rewritten in
+// place is not "base tail + new rows", which used to conflict the whole file
+// (autostash-conflict rows for llm-scoring-runs / url-mismatch-suspects).
+test('append log: ours rewrote or dropped one row and added another -> union, nothing of theirs lost', () => {
+  const baseRows = Array.from({ length: 20 }, (_, i) => ({ id: i }));
+  const ours = [...baseRows.slice(0, 10), ...baseRows.slice(11), { id: 'ours-new' }];
+  const theirs = [...baseRows, { id: 'theirs-new' }];
+  const r = mergeJson(baseRows, ours, theirs, { appendArrays: true });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.merged, [...theirs, { id: 'ours-new' }]);
+  const rewritten = mergeJson([1, 2], [1, 9], [1, 2, 5], { appendArrays: true });
+  assert.equal(rewritten.ok, true);
+  assert.deepEqual(rewritten.merged, [1, 2, 5, 9]);
 });
 
 test('capped log: real appendRunSummary on both sides at the cap keeps both new rows', async () => {
@@ -111,4 +126,11 @@ test('capped log: real appendRunSummary on both sides at the cap keeps both new 
   assert.equal(r.ok, true);
   const ids = r.merged.map((x) => x.runId);
   assert.ok(ids.includes('500') && ids.includes('600'));
+});
+
+test('row-set fallback applies to a top-level log array only, never an array nested in an object (BRO-9564)', () => {
+  const rows = Array.from({ length: 20 }, (_, i) => i);
+  const wrap = (a) => ({ log: a });
+  const r = mergeJson(wrap(rows), wrap([...rows.slice(0, 5), ...rows.slice(6), 99]), wrap([...rows, 100]), { appendArrays: true });
+  assert.equal(r.ok, false);
 });
