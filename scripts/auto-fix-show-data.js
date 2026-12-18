@@ -849,11 +849,25 @@ function isOpenOrPreviews(s) {
   return s.status === 'open' || s.status === 'previews';
 }
 
-function selectDailyTargets(shows) {
+// BRO-9542: the opening-night checklist flags an empty synopsis within +-2 days of
+// openingDate, but this run only fixed open/previews shows. A not-yet-open show
+// (upcoming/announced; Off-Broadway, Off-West-End and regional rows are mostly
+// discovered with no description) was never tried until the alert fired, which
+// filed a "Placeholder synopsis" card each time (BRO-8729, BRO-9203, BRO-9503).
+// Look-ahead must exceed the checker's window; 21 days leaves ~3 weeks of daily tries.
+const SYNOPSIS_LOOKAHEAD_DAYS = 21;
+function isOpeningSoon(s, now = Date.now()) {
+  if (!s || (s.status !== 'upcoming' && s.status !== 'announced')) return false;
+  const t = Date.parse(s.openingDate);
+  return Number.isFinite(t) && t - now <= SYNOPSIS_LOOKAHEAD_DAYS * 86400000 && now - t <= 3 * 86400000;
+}
+
+function selectDailyTargets(shows, now = Date.now()) {
   const byId = new Map((shows || []).map(s => [s.id, s]));
   const cannotInherit = s => !s.tourOf || !byId.has(s.tourOf) || needsSynopsis(byId.get(s.tourOf));
   return (shows || []).filter(s =>
     isOpenOrPreviews(s) ||
+    (isOpeningSoon(s, now) && needsSynopsis(s)) ||
     (isTourShow(s) && s.status !== 'closed' && needsSynopsis(s) && cannotInherit(s)));
 }
 
@@ -894,7 +908,7 @@ function prioritizeDailyTargets(targets) {
  * would credit a tour with another production's director.
  */
 function isSynopsisOnlyTarget(show) {
-  return isTourShow(show) && !isOpenOrPreviews(show) && show.status !== 'closed';
+  return (isTourShow(show) || isOpeningSoon(show)) && !isOpenOrPreviews(show) && show.status !== 'closed';
 }
 
 async function main() {
@@ -1148,6 +1162,8 @@ module.exports = {
   dailyFixBudget,
   DAILY_FIX_BUDGET,
   isSynopsisOnlyTarget,
+  isOpeningSoon,
+  SYNOPSIS_LOOKAHEAD_DAYS,
   checkDailyStability,
   STABILITY_THRESHOLDS,
 };

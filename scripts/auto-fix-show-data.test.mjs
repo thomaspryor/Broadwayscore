@@ -621,3 +621,28 @@ test('generateSynopsisWithLLM drops a synopsis that copies review wording', asyn
   assert.equal(out, null);
   assert.ok(logs.some(l => /repeats review wording/.test(l)), logs.join('\n'));
 });
+
+// BRO-9542 class guard: the opening-night checklist (+-2d of openingDate) must never
+// be the first thing to notice an empty synopsis. Reverting isOpeningSoon in
+// selectDailyTargets makes this fail.
+test('daily targets include a not-yet-open show opening within the lookahead (synopsis only)', () => {
+  const { selectDailyTargets, isSynopsisOnlyTarget, SYNOPSIS_LOOKAHEAD_DAYS } = require('./auto-fix-show-data.js');
+  const { isPlaceholderSynopsis } = require('./lib/opening-night-completeness.js');
+  const now = Date.parse('2026-12-18T12:00:00Z');
+  const day = n => new Date(now + n * 86400000).toISOString().slice(0, 10);
+  const good = 'A bodyguard is hired to protect a superstar singer from a stalker, and the two fall in love as they face danger together and learn to trust each other.';
+  const shows = [
+    { id: 'ob-soon', status: 'upcoming', category: 'off-broadway', openingDate: day(5) },
+    { id: 'we-announced-soon', status: 'announced', category: 'off-west-end', openingDate: day(SYNOPSIS_LOOKAHEAD_DAYS - 1) },
+    { id: 'far-future', status: 'upcoming', category: 'off-broadway', openingDate: day(60) },
+    { id: 'soon-has-synopsis', status: 'upcoming', category: 'off-broadway', openingDate: day(5), synopsis: good },
+    { id: 'no-date', status: 'upcoming', category: 'off-broadway' },
+  ];
+  const ids = selectDailyTargets(shows, now).map(s => s.id);
+  assert.deepEqual(ids, ['ob-soon', 'we-announced-soon']);
+  assert.ok(selectDailyTargets(shows, now).every(isSynopsisOnlyTarget), 'not-yet-open shows get only the synopsis step');
+  // Everything the checker would flag within its window is inside the lookahead.
+  for (const s of shows.filter(s => s.openingDate && isPlaceholderSynopsis(s.synopsis) && Date.parse(s.openingDate) - now <= 2 * 86400000)) {
+    assert.ok(ids.includes(s.id), `${s.id} would alert without being tried`);
+  }
+});
