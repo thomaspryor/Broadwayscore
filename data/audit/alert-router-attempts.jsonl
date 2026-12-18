@@ -1,16 +1,8 @@
-{"ts":"2026-11-17T19:24:14.663Z","conditionKey":"dependabot-pr:1191","title":"Land Dependabot PR #1191: chore(deps): Bump the all-updates group across 1 directory with 10 updates","ok":true,"error":null}
-{"ts":"2026-11-17T20:09:10.539Z","conditionKey":"uncollected-blackout:theater-of-the-mind-regional-2026","title":"Live show has ZERO critic reviews on site: Theater of the Mind","ok":true,"error":null}
-{"ts":"2026-11-17T20:09:11.972Z","conditionKey":"uncollected-blackout:dear-evan-hansen-la-regional-2026","title":"Live show has ZERO critic reviews on site: Dear Evan Hansen","ok":true,"error":null}
-{"ts":"2026-11-17T22:00:31.339Z","conditionKey":"cookie-health:live-access-failed:nytimes","title":"nytimes login cookies fail the live access check: T1 reviews will score on paywall-truncated text","ok":true,"error":null}
-{"ts":"2026-11-17T22:00:35.693Z","conditionKey":"cookie-health:live-access-failed:wapo","title":"wapo login cookies fail the live access check: reviews will score on paywall-truncated text","ok":true,"error":null}
-{"ts":"2026-11-17T22:00:37.202Z","conditionKey":"cookie-health:live-access-failed:ft","title":"ft login cookies fail the live access check: reviews will score on paywall-truncated text","ok":true,"error":null}
-{"ts":"2026-11-18T08:04:17.083Z","conditionKey":"roundup-gap:all","title":"Roundup gaps: 13 listed review(s) not captured across 6 show(s)","ok":true,"error":null}
 {"ts":"2026-11-18T10:16:45.055Z","conditionKey":"prod-data-parity:mismatch","title":"Production show pages disagree with deployed critic data","ok":true,"error":null}
 {"ts":"2026-11-18T10:18:15.830Z","conditionKey":"health-check:Quality: outlet domain moves","title":"BSC Daily: Quality: outlet domain moves","ok":true,"error":null}
 {"ts":"2026-11-18T10:19:20.689Z","conditionKey":"health-check:Data: BWW roundup discovery misses near opening","title":"BSC Daily: Data: BWW roundup discovery misses near opening","ok":true,"error":null}
 {"ts":"2026-11-18T10:20:58.743Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-18T10:20:56.812Z","ok":true,"error":null}
 {"ts":"2026-11-18T10:22:00.489Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-11-18T10:21:59.080Z","ok":true,"error":null}
-{"ts":"2026-11-17T17:02:59.363Z","conditionKey":"dispatch-flow-dead","title":"Dispatch flow is DEAD — heartbeat is fine but nothing is being dispatched","ok":true,"error":null}
 {"ts":"2026-11-18T15:22:14.468Z","conditionKey":"corpus-drift:orphan-review-folders","title":"Corpus drift: data/review-texts folder whose name is not a shows.json id (rebuild skips every review in it)","ok":true,"error":null}
 {"ts":"2026-11-18T17:19:20.925Z","conditionKey":"opening-readiness:failed:much-ado-about-nothing-2026","title":"Opening-night readiness check failed for much-ado-about-nothing-2026","ok":true,"error":null}
 {"ts":"2026-11-18T20:03:58.994Z","conditionKey":"uncollected-blackout:menopause-the-musical-tour-2026","title":"Live show has ZERO critic reviews on site: Menopause The Musical","ok":true,"error":null}
@@ -285,3 +277,6 @@
 {"ts":"2026-12-17T09:13:45.049Z","conditionKey":"404-watch:route-flood","title":"A burst of missing pages in one section of the site","ok":true,"error":null}
 {"ts":"2026-12-17T13:43:35.597Z","conditionKey":"dependency-audit:GHSA-p4f5-76q4-ffq7","title":"Security issue in vite — needs a decision (GHSA-p4f5-76q4-ffq7)","ok":true,"error":null}
 {"ts":"2026-12-17T16:55:43.747Z","conditionKey":"dependabot-pr:1249","title":"Land Dependabot PR #1249: chore(deps): Bump the all-updates group across 1 directory with 14 updates","ok":true,"error":null}
+{"ts":"2026-12-18T08:18:56.551Z","conditionKey":"health-check:Quality: coverageExpectation drift","title":"BSC Daily: Quality: coverageExpectation drift","ok":true,"error":null}
+{"ts":"2026-12-18T08:18:59.080Z","conditionKey":"health-check:Dispatch: owner-judgment cards without owner notification","title":"BSC Daily: Dispatch: owner-judgment cards without owner notification","ok":true,"error":null}
+{"ts":"2026-12-18T08:19:01.475Z","conditionKey":"health-check:Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed","title":"BSC Daily: Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed","ok":true,"error":null}
