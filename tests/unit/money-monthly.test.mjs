@@ -1111,3 +1111,11 @@ test('Dec 18 audit: Closing Watch counts weeks under break-even in the last 8, n
   assert.match(html, /Under break-even in 7 of the last 8 weeks/);
   assert.doesNotMatch(html, /under break-even so/);
 });
+
+test('Dec 18: the Resend draft step only ever creates or updates an unsent draft (Tom sends it himself)', () => {
+  const src = require('node:fs').readFileSync(new URL('../../scripts/money-monthly/resend-draft.mjs', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+  assert.match(src, /upsertBroadcastDraft\(/);
+  assert.doesNotMatch(src, /\/send\b|api\.resend\.com|fetch\(/, 'no direct Resend call and no /send');
+  assert.match(src, /if \(!process\.argv\.includes\('--apply'\)\)/, 'dry run unless --apply');
+  assert.match(src, /meta\.ownerRules\.sha256 !== sha/, 'only a file generate.mjs checked');
+});
