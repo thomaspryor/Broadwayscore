@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-7976-3",
+  "planId": "831317ee-4439-44ad-b21a-47bcf4a35952",
+  "status": "pending",
+  "createdAt": "2026-12-18T17:08:59.044Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Ebenezer Scrooge's BIG San Diego Christmas Show (2026): replace the Old Globe 2019-20 page with this season's page for tickets and official site",
+    "steps": [
+      "shows.json: ebenezer-scrooges-big-san-diego-christmas-show-regional-2026.ticketLinks",
+      "shows.json: ebenezer-scrooges-big-san-diego-christmas-show-regional-2026.officialUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+        "field": "ticketLinks",
+        "oldValue": [
+          {
+            "platform": "Venue Box Office",
+            "url": "https://www.theoldglobe.org/pdp/19-20-season/ebenezer-scrooges-big-san-diego-christmas-show/",
+            "priceFrom": null,
+            "source": "venue-sitemap"
+          }
+        ],
+        "newValue": [
+          {
+            "platform": "Venue Box Office",
+            "url": "https://www.theoldglobe.org/pdp/26-season/ebenezer-scrooges-big-san-diego-christmas-show-2026/",
+            "priceFrom": null,
+            "source": "venue-sitemap"
+          }
+        ],
+        "description": "shows.json: ebenezer-scrooges-big-san-diego-christmas-show-regional-2026.ticketLinks"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+        "field": "officialUrl",
+        "oldValue": "https://theoldglobe.org/",
+        "newValue": "https://www.theoldglobe.org/pdp/26-season/ebenezer-scrooges-big-san-diego-christmas-show-2026/",
+        "description": "shows.json: ebenezer-scrooges-big-san-diego-christmas-show-regional-2026.officialUrl"
+      }
+    ]
+  }
+}
