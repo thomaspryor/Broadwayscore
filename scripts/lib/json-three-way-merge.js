@@ -103,9 +103,11 @@ function mergeByRowSet(base, ours, theirs) {
   const inTheirs = new Set(theirs.map(key));
   // A wholesale rewrite is not a log edit: ours must keep nearly all of base
   // (at most one row, or 10%, rewritten/dropped) or the file still conflicts.
-  const inOurs = new Set(ours.map(key));
-  const dropped = base.filter((v) => !inOurs.has(key(v))).length;
-  if (dropped > Math.max(1, Math.floor(base.length * 0.1))) return null;
+  const limit = Math.max(1, Math.floor(base.length * 0.1));
+  for (const side of [ours, theirs]) {
+    const kept = new Set(side.map(key));
+    if (base.filter((v) => !kept.has(key(v))).length > limit) return null;
+  }
   return [...theirs, ...ours.filter((v) => !inBase.has(key(v)) && !inTheirs.has(key(v)))];
 }
 

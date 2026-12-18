@@ -282,7 +282,7 @@ for mode in registry plain; do
   mv "$TMP/$n-work/$f.new" "$TMP/$n-work/$f"
   out=$( cd "$TMP/$n-work" && GITHUB_ACTIONS=true PUSH_FAILURE_LOG="$TMP/$n-fail.jsonl" bash "$PUSH_SCRIPT" 3 main 2>&1 ); rc=$?
   if [ "$rc" -ne 0 ]; then echo "FAIL[13 $mode]: rc=$rc"; echo "$out" | tail -5; fail=1
-  elif [ "$mode" = registry ] && { ! grep -q '"b"' "$TMP/$n-work/$f" || ! grep -q '"c"' "$TMP/$n-work/$f" || grep -q '"autostash-conflict"' "$TMP/$n-fail.jsonl" 2>/dev/null; }; then
+  elif [ "$mode" = registry ] && { ! grep -q '"b"' "$TMP/$n-work/$f" || ! grep -q '"c"' "$TMP/$n-work/$f" || ! node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(a.length===3&&a.some(e=>e.conditionKey==="a")?0:1)' "$TMP/$n-work/$f" || grep -q '"autostash-conflict"' "$TMP/$n-fail.jsonl" 2>/dev/null; }; then
     echo "FAIL[13 registry]: all queue rows must survive without a conflict row"; cat "$TMP/$n-work/$f"; fail=1
   elif [ "$mode" = plain ] && ! grep -q '"autostash-conflict"' "$TMP/$n-fail.jsonl" 2>/dev/null; then
     echo "FAIL[13 plain]: a file with no registry merge must still record the conflict"; fail=1

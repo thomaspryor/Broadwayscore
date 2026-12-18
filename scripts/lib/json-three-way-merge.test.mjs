@@ -134,3 +134,8 @@ test('row-set fallback applies to a top-level log array only, never an array nes
   const r = mergeJson(wrap(rows), wrap([...rows.slice(0, 5), ...rows.slice(6), 99]), wrap([...rows, 100]), { appendArrays: true });
   assert.equal(r.ok, false);
 });
+
+test('row-set fallback also refuses when THEIRS wholesale-rewrote the log (BRO-9564)', () => {
+  const rows = Array.from({ length: 20 }, (_, i) => i);
+  assert.equal(mergeJson(rows, [...rows, 50], [100, 101, 102], { appendArrays: true }).ok, false);
+});

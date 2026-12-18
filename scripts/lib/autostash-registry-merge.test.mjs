@@ -31,3 +31,11 @@ test('single-writer path and additions-only (localReconcile) entries are refused
   assert.ok(adds.length > 0);
   for (const e of adds) assert.equal(mergeFiles(`data/${e.file}`, f, f, f), null, e.file);
 });
+
+test('upstream deletion (empty theirs) is never resurrected', () => {
+  const { CORE_DATA_MERGE_REGISTRY } = require('./core-data-merge-registry.js');
+  const j = CORE_DATA_MERGE_REGISTRY.find((e) => e.surface === 'public-repo' && e.format === 'jsonl' && e.merge && !e.localReconcile);
+  if (!j) return;
+  const f = w('xj', []);
+  assert.equal(mergeFiles(`data/${j.file}`, f, f, w('empty', '')), null);
+});

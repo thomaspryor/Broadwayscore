@@ -27,6 +27,8 @@ function mergeFiles(repoPath, baseFile, oursFile, theirsFile) {
   if (!entry || typeof entry.merge !== 'function' || entry.localReconcile) return null;
   const t = { merge: entry.merge, format: entry.format === 'jsonl' ? 'jsonl' : 'json', newline: entry.newline };
   const read = (f) => (t.format === 'jsonl' ? parseJsonl(fs.readFileSync(f, 'utf8')) : JSON.parse(fs.readFileSync(f, 'utf8')));
+  // Upstream deleted the file (empty theirs): never resurrect it with a merge.
+  if (!fs.readFileSync(theirsFile, 'utf8').trim()) return null;
   const ours = read(oursFile);
   const theirs = read(theirsFile);
   let base;
