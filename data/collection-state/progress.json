@@ -1,25 +1,27 @@
 {
-  "processed": [
-    "sherlocks-last-tape-off-west-end-2026/liamodell--liam-odell.json",
-    "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
+  "processed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--unknown.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "sherlocks-last-tape-off-west-end-2026/liamodell--liam-odell.json",
-      "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-18T06:12:49.852Z",
-  "lastProcessed": "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+  "startTime": "2026-12-18T06:12:14.384Z",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
