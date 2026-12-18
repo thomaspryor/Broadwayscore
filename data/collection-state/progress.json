@@ -1,25 +1,27 @@
 {
-  "processed": [
-    "the-animals-come-to-the-table-globe-off-west-end-2026/london-theatre--unknown.json",
-    "the-animals-come-to-the-table-globe-off-west-end-2026/standard--unknown.json"
+  "processed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--unknown.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026/london-theatre--unknown.json",
-      "the-animals-come-to-the-table-globe-off-west-end-2026/standard--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-18T09:51:01.486Z",
-  "lastProcessed": "the-animals-come-to-the-table-globe-off-west-end-2026/standard--unknown.json",
+  "startTime": "2026-12-18T09:50:21.683Z",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
