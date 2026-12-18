@@ -57689,20 +57689,17 @@
       "resolvedAt": "2026-12-08T18:52:43.754Z"
     },
     "404-watch:null-slug": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Visitors may be landing on missing pages from broken links",
       "firstSeen": "2026-12-08T19:31:55.026Z",
-      "incidentOpenedAt": "2026-12-08T19:31:55.026Z",
-      "lastSeen": "2026-12-08T20:09:41.676Z",
-      "lastNotifiedAt": "2026-12-08T19:31:55.026Z",
-      "lastSurfacedAt": "2026-12-08T19:31:55.026Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-18T09:13:04.519Z",
+      "lastSeen": "2026-12-18T09:13:04.519Z",
+      "lastNotifiedAt": "2026-12-18T09:13:04.519Z",
+      "lastSurfacedAt": "2026-12-18T09:13:04.519Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-10T09:11:05.673Z",
-      "resolveReason": "404 watch saw no null-slug paths"
+      "linearIdentifier": null
     },
     "land:land/bro-9017-commercial": {
       "status": "resolved",
@@ -57738,14 +57735,14 @@
     },
     "404-watch:route-flood": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "A burst of missing pages in one section of the site",
       "firstSeen": "2026-12-08T20:09:41.703Z",
       "incidentOpenedAt": "2026-12-08T20:09:41.703Z",
-      "lastSeen": "2026-12-17T09:13:43.487Z",
-      "lastNotifiedAt": "2026-12-17T09:13:43.487Z",
+      "lastSeen": "2026-12-18T09:13:04.572Z",
+      "lastNotifiedAt": "2026-12-18T09:13:04.572Z",
       "lastSurfacedAt": "2026-12-17T09:13:43.487Z",
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-9498"
     },
