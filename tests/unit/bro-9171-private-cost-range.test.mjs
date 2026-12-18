@@ -92,14 +92,16 @@ test('Dec 18 audit: advisory warnings for a private-source single figure and a F
 test('Dec 18: a record still holding a private industry-source figure is read as range-only wherever it is loaded', () => {
   const { asRangeOnlyIfPrivate } = require('../../scripts/lib/cost-range.js');
   // A made-up figure: real private figures never go into a public file.
-  const rec = { designation: 'TBD', weeklyRunningCost: 500000, weeklyRunningCostSource: 'Industry source (Nov 2026): weekly budget of $500,000' };
+  const rec = { designation: 'TBD', weeklyRunningCost: 500000, weeklyRunningCostSource: 'Industry source (Nov 2026): weekly budget of $500,000', modelCostBasis: 500000, modelBreakeven: 575000 };
   const out = asRangeOnlyIfPrivate(rec);
   assert.equal(out.weeklyRunningCost, null);
   assert.deepEqual(out.weeklyRunningCostRange, { low: 480000, high: 530000 });
-  assert.doesNotMatch(JSON.stringify(out), /500,000|500000/);
+  assert.doesNotMatch(JSON.stringify(out), /500,000|500000|575000/, 'no field repeats or back-computes the figure');
+  assert.equal(out.modelCostBasis, null);
+  assert.equal(out.modelBreakeven, null);
   const pub = { weeklyRunningCost: 700000, weeklyRunningCostSource: 'Variety, Oct 2026' };
   assert.equal(asRangeOnlyIfPrivate(pub), pub, 'a published cost is untouched');
   const fs = require('node:fs');
-  assert.match(fs.readFileSync(new URL('../../src/lib/data-commercial.ts', import.meta.url), 'utf8'), /asRangeOnlyIfPrivate\(raw\)/, 'the site loader applies it');
+  assert.match(fs.readFileSync(new URL('../../src/lib/data-commercial.ts', import.meta.url), 'utf8'), /const data = asRangeOnlyIfPrivate\(raw\)[^\n]*\n\s*const guarded = applyModelDisplayGuard\(data,/, 'the site loader applies it and builds every show from its result');
   assert.match(fs.readFileSync(new URL('../../scripts/generate-commercial-export.js', import.meta.url), 'utf8'), /asRangeOnlyIfPrivate/, 'the public export applies it');
 });

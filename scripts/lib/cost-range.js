@@ -66,7 +66,9 @@ const PRIVATE_SOURCE_RE = /\bindustry source\b/i;
 function asRangeOnlyIfPrivate(record) {
   if (!record || typeof record !== 'object' || !Number.isFinite(record.weeklyRunningCost)) return record;
   if (!PRIVATE_SOURCE_RE.test(String(record.weeklyRunningCostSource || ''))) return record;
-  return { ...record, weeklyRunningCost: null, weeklyRunningCostRange: rangeOf(record) || costRange(record.weeklyRunningCost), weeklyRunningCostSource: 'Industry source: weekly operating budget' };
+  // modelCostBasis repeats the figure and modelBreakeven is the figure plus royalties and rent, so
+  // both go too (ship-check, Dec 18); the email already prints no break-even for these shows.
+  return { ...record, weeklyRunningCost: null, weeklyRunningCostRange: rangeOf(record) || costRange(record.weeklyRunningCost), weeklyRunningCostSource: 'Industry source: weekly operating budget', modelCostBasis: null, modelBreakeven: null };
 }
 
 module.exports = { HALF_WIDTH, STEP, MAX_SPREAD, PRIVATE_SOURCE_RE, costRange, costRangeProblem, rangeOf, isRangeOnlyCost, costRangeText, asRangeOnlyIfPrivate };
