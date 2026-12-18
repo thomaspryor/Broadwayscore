@@ -2968,30 +2968,40 @@ async function discoverShows() {
   // whole batch instead of just holding the one bad candidate. Quarantine
   // here — same shape as the circuit-breaker "held" path below.
   const heldForTitleReview = [];
+  // BRO-9550: a shouted listing of a show already on the site is not a hold (48 of 50 open holds were
+  // re-recorded daily that way); the row already carries the real casing.
+  const onSiteTitleKeys = new Set(data.shows.map(s => titleKeyLoose(s && s.title)).filter(Boolean));
+  const isOnSite = (title) => onSiteTitleKeys.has(titleKeyLoose(title));
+  let shoutedOnSite = 0;
   discoveredShows = discoveredShows.filter(show => {
     const titleFix = normalizeShowTitle(show, { venueVocabulary: discoveryVenueVocabulary, knownWriters: discoveryKnownWriters });
     if (titleFix.changed) {
       console.log(`  [TITLE] "${show.title}" -> "${titleFix.title}" (${titleFix.steps.map(st => st.kind).join(' + ')})`);
       show.title = titleFix.title;
     }
+    if (titleFix.manualReview && isOnSite(show.title)) { shoutedOnSite++; return false; }
     if (titleFix.manualReview) {
-      console.log(`  [TITLE] ⏸️  "${show.title}" held — looks shouted, needs a human to check the source's structured metadata (see scripts/lib/title-display-case.js)`);
+      console.log(`  [TITLE] ⏸️  "${show.title}" held: looks shouted, so it is not written with guessed casing; it reaches the site when another source lists its real casing (holds expire 90 days after the last listing)`);
       heldForTitleReview.push({ title: show.title, venue: show.venue, source: show._discoverySource || show.source || null });
       return false;
     }
     return true;
   });
-  if (heldForTitleReview.length) {
-    console.log(`${heldForTitleReview.length} candidate(s) held this run for shouted-title review — not promoted, not written.`);
-    // BRO-3957: keep the hold where a person can find it after the cron log scrolls off.
-    if (!dryRun) {
-      try {
-        const holds = require('./lib/shouted-title-holds');
-        holds.save(holds.recordHolds(holds.load(), heldForTitleReview));
-        console.log(`  held candidates saved to data/audit/shouted-title-holds.json (list: node scripts/report-shouted-title-holds.js)`);
-      } catch (err) {
-        console.log(`  ::warning::could not save shouted-title holds: ${err.message}`);
+  if (shoutedOnSite) console.log(`  [TITLE] ${shoutedOnSite} shouted listing(s) of shows already on the site skipped (the site row has the real casing).`);
+  if (heldForTitleReview.length) console.log(`${heldForTitleReview.length} candidate(s) held this run for shouted titles: not promoted, not written.`);
+  // BRO-3957 keeps the holds after the cron log scrolls off; BRO-9550 prunes the ones that settled
+  // (now on the site, or unlisted for 90 days), so the file never grows into a queue nobody reads.
+  if (!dryRun) {
+    try {
+      const holds = require('./lib/shouted-title-holds');
+      const before = holds.load();
+      const { store, dropped } = holds.pruneHolds(holds.recordHolds(before, heldForTitleReview), { isOnSite });
+      if (heldForTitleReview.length || dropped.length) {
+        holds.save(store);
+        console.log(`  shouted-title holds: ${Object.keys(store.holds).length} open, ${dropped.length} cleared (${dropped.filter(d => d.why === 'on-site').length} now on the site, ${dropped.filter(d => d.why === 'expired').length} expired)`);
       }
+    } catch (err) {
+      console.log(`  ::warning::could not save shouted-title holds: ${err.message}`);
     }
   }
 

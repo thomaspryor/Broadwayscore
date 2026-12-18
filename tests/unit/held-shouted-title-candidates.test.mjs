@@ -52,5 +52,22 @@ test('West End promoter shouted-title rejections are reported alongside', () => 
 test('discover-new-shows persists its holds through the shared module', () => {
   const src = fs.readFileSync(new URL('../../scripts/discover-new-shows.js', import.meta.url), 'utf8');
   assert.match(src, /shouted-title-holds/);
-  assert.match(src, /recordHolds\(holds\.load\(\), heldForTitleReview\)/);
+  assert.match(src, /pruneHolds\(holds\.recordHolds\(before, heldForTitleReview\), \{ isOnSite \}\)/);
+  // BRO-9550: a shouted listing of a show already on the site is skipped before it can become a hold.
+  assert.match(src, /titleFix\.manualReview && isOnSite\(show\.title\)/);
+});
+
+test('holds settle themselves: a title now on the site or unlisted for 90 days is pruned (BRO-9550)', () => {
+  const now = new Date('2027-01-10T00:00:00Z');
+  let store = holds.recordHolds({ holds: {} }, [cand], new Date('2026-12-30T00:00:00Z'));
+  store = holds.recordHolds(store, [{ title: 'NEW SHOW', venue: 'Y' }], new Date('2026-12-30T00:00:00Z'));
+  store = holds.recordHolds(store, [{ title: 'GONE SHOW', venue: 'Z' }], new Date('2026-09-01T00:00:00Z'));
+  const onSite = new Set(['hamilton']);
+  const { store: next, dropped } = holds.pruneHolds(store, { isOnSite: (t) => onSite.has(t.toLowerCase()), now });
+  assert.deepEqual(holds.listHolds(next).map((h) => h.title), ['NEW SHOW']);
+  assert.deepEqual(dropped.map((d) => `${d.title}:${d.why}`).sort(), ['GONE SHOW:expired', 'HAMILTON:on-site']);
+  // A hold seen again recently is not expired, whatever its first sighting.
+  const seenAgain = holds.recordHolds(store, [{ title: 'GONE SHOW', venue: 'Z' }], new Date('2027-01-05T00:00:00Z'));
+  assert.ok(holds.listHolds(holds.pruneHolds(seenAgain, { now }).store).some((h) => h.title === 'GONE SHOW'));
+  assert.equal(holds.HOLD_TTL_DAYS, 90);
 });

@@ -451,7 +451,7 @@ async function evaluateCandidates(candidates, ctx) {
       // CI for the whole batch instead of holding the one bad candidate.
       const titleCheck = normalizeShowTitle({ title: c.title, venue: c.venue }, { venueVocabulary });
       if (titleCheck.manualReview) {
-        reject(c, 'skip-shouted-title', 'shouted title — needs a human to check the source\'s structured metadata (scripts/lib/title-display-case.js)');
+        reject(c, 'skip-shouted-title', 'shouted title: not written with guessed casing; re-checked after the rejection window, or promoted sooner if another source gives its real casing');
         continue;
       }
 

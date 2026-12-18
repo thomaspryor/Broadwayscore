@@ -8,10 +8,11 @@
  * be one console line, gone when the cron log scrolled off. This file keeps it.
  *
  * File: data/audit/shouted-title-holds.json, { holds: { <hash>: entry } }.
- * CI-written state, committed by update-show-status.yml. A person resolves a
- * hold by confirming the real title at the source, then either promoting the
- * show by hand or running `node scripts/report-shouted-title-holds.js --resolve=<hash>`
- * (removes the entry; rediscovery would hold it again only if it is still shouted).
+ * CI-written state, committed by update-show-status.yml. Nothing here waits for a
+ * person (BRO-9550): a hold clears itself when the show reaches the site through a
+ * source that gives its real casing (pruneHolds drops titles already on the site),
+ * or HOLD_TTL_DAYS after a source last listed it. `report-shouted-title-holds.js
+ * --resolve=<hash>` still removes one by hand.
  *
  * The West End promoter records the same decision in we-rejected-candidates.json
  * (kind 'skip-shouted-title'); the report script lists both, so there is one place to look.
@@ -65,6 +66,23 @@ function save(store, file = HOLDS_FILE) {
   fs.writeFileSync(file, JSON.stringify({ holds: sorted }, null, 2) + '\n');
 }
 
+const HOLD_TTL_DAYS = 90; // the same window as we-rejected-candidates.js REJECTED_TTL_DAYS
+
+// Pure. Drops holds whose title is already on the site (onSiteKey(title) is true: another source
+// promoted the show with its real casing) and holds no source has listed for HOLD_TTL_DAYS.
+function pruneHolds(store, { isOnSite = () => false, now = new Date(), ttlDays = HOLD_TTL_DAYS } = {}) {
+  const cutoff = now.getTime() - ttlDays * 86400000;
+  const holds = {};
+  const dropped = [];
+  for (const [hash, e] of Object.entries(store.holds)) {
+    const seen = Date.parse(e && (e.lastSeenAt || e.discoveredAt));
+    if (e && e.title && isOnSite(e.title)) dropped.push({ hash, title: e.title, why: 'on-site' });
+    else if (Number.isFinite(seen) && seen < cutoff) dropped.push({ hash, title: e.title, why: 'expired' });
+    else holds[hash] = e;
+  }
+  return { store: { holds }, dropped };
+}
+
 // Open holds, oldest first, for the report.
 function listHolds(store) {
   return Object.entries(store.holds)
@@ -72,4 +90,4 @@ function listHolds(store) {
     .sort((a, b) => String(a.discoveredAt).localeCompare(String(b.discoveredAt)));
 }
 
-module.exports = { HOLDS_FILE, load, recordHolds, resolveHold, save, listHolds };
+module.exports = { HOLDS_FILE, HOLD_TTL_DAYS, load, recordHolds, pruneHolds, resolveHold, save, listHolds };

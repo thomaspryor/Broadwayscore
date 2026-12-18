@@ -1185,11 +1185,11 @@ async function evaluateCandidates(candidates, ctx) {
         continue;
       }
 
-      // 4. BRO-3920 — a shouted title is detection-only: hold it for a human
-      //    rather than write it and fail validate-data for the whole batch.
+      // 4. BRO-3920 — a shouted title is detection-only: hold it (re-checked every run)
+      //    rather than write guessed casing and fail validate-data for the whole batch.
       const titleCheck = normalizeShowTitle({ title: c.title, venue: c.venue }, { venueVocabulary });
       if (titleCheck.manualReview) {
-        hold(c, 'skip-shouted-title', 'shouted title — needs a human to check the venue page\'s structured metadata (scripts/lib/title-display-case.js)');
+        hold(c, 'skip-shouted-title', 'shouted title: not written with guessed casing; re-checked each run, promoted once a listing gives its real casing');
         continue;
       }
 
