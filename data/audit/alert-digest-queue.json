@@ -955,5 +955,32 @@
       }
     ],
     "queuedAt": "2026-12-18T19:46:30.092Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8432-stale-staging",
+    "title": "Landing blocked: checks red on land/bro-8432-stale-staging",
+    "description": "land.yml did not land land/bro-8432-stale-staging: the checks gate went red. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50378202112",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8432-stale-staging"
+      },
+      {
+        "name": "gate",
+        "value": "checks"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50378202112"
+      }
+    ],
+    "queuedAt": "2026-12-18T20:08:33.003Z"
   }
 ]
