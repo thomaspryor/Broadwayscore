@@ -43,6 +43,7 @@ const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanine
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
+const { dropRejectedTodayTixMatch } = require('./lib/todaytix-rejected-filter');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
 const { buildSourceIndex, addToSourceIndex, sourceConflict, sharedSourceRefuser, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
@@ -999,7 +1000,7 @@ async function fetchTodayTixTheater(id) {
 // `market` ('nyc' | 'london', from todaytixMarket(show)) restricts title
 // matching to that city's active shows (BRO-4401); without it the combined
 // map's last-write-wins order handed a Broadway show its London twin's id.
-function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
+function matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, show) {
   // BRO-5080: the catalogue only holds productions on sale now; a long-closed
   // row's title match is another production's art.
   if (show && !todaytixApiArtEligible(show)) return null;
@@ -1040,6 +1041,11 @@ function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
   }
 
   return null;
+}
+
+// BRO-8666: a listing the row's todaytixRejectedIds names is never a match, whichever step found it.
+function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
+  return dropRejectedTodayTixMatch(matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, show), show);
 }
 
 // Load or create TodayTix ID cache
