@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T02:05:04.236Z",
+  "generatedAt": "2026-12-18T03:09:08.164Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -87,8 +87,28 @@
   "feedsChecked": 104,
   "feedsFailed": [
     {
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+    },
+    {
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
+    },
+    {
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
+    },
+    {
+      "outletId": "north-west-end",
+      "error": "HTTP 500 for https://northwestend.com/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -107,13 +127,25 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "everything-theatre",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1422,
+  "itemsScanned": 1208,
   "matchedGaps": 2,
-  "possibleGaps": 1,
+  "possibleGaps": 0,
   "gaps": [
     {
       "showId": "spring-awakening-off-broadway-2026",
@@ -132,15 +164,6 @@
       "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
       "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
       "publishDate": "2026-12-15"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
-      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
-      "publishDate": "2026-12-16"
     }
   ]
 }
