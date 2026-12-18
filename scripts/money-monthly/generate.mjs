@@ -75,7 +75,9 @@ if (sameData) {
     const { ALL_LIVE_OPTS } = require('../lib/recoupment-model.js');
     const lookup = require('../lib/grosses-lookup.js').makeGrossesLookup(JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses-history.json'), 'utf8')));
     returnedAsOf = (show, c, asOf) => {
-      const r = liveModelRun(show, c, lookup, { ...ALL_LIVE_OPTS, asOf, ignoreReportedOutcome: true });
+      let r;
+      // One show the model cannot replay reads n/a; it never stops the whole email (Dec 18 review).
+      try { r = liveModelRun(show, c, lookup, { ...ALL_LIVE_OPTS, asOf, ignoreReportedOutcome: true }); } catch (e) { console.log(`WARN: paid back as of ${asOf} left out for ${show.slug || show.id}: ${e.message}`); return null; }
       const pct = r.result && Number.isFinite(r.result.recoupmentPctCentral) ? r.result.recoupmentPctCentral : null;
       return pct == null ? null : Math.min(99, Math.max(0, pct)) / 100;
     };

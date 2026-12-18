@@ -1119,3 +1119,25 @@ test('Dec 18: the Resend draft step only ever creates or updates an unsent draft
   assert.match(src, /if \(!process\.argv\.includes\('--apply'\)\)/, 'dry run unless --apply');
   assert.match(src, /meta\.ownerRules\.sha256 !== sha/, 'only a file generate.mjs checked');
 });
+
+test('Dec 18 review: no break-even printed for a show whose cost is private; no streak text when recent weeks were all above', () => {
+  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' })];
+  const rec = { designation: 'TBD', weeklyRunningCost: 698551, weeklyRunningCostSource: 'Industry source: weekly operating budget' };
+  const issue = L.buildIssue({ commercial: { r: rec }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
+    watch: { atRisk: [], closingUnrecouped: [], closing: [{ slug: 'r', avgWeeklyGross: 700000, breakEven: 820000, weeksBelowBreakEven: 2 }] } });
+  const html = renderHtml(issue);
+  assert.doesNotMatch(html, /\$820K|weekly break-even/);
+  const weeks = {};
+  ['2026-11-22', '2026-11-29', '2026-12-06'].forEach((d) => { weeks[d] = { r: { gross: 900000, attendance: 5000, seatsOffered: 6000, performances: 8 } }; });
+  const html2 = renderHtml(L.buildIssue({ commercial: { r: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), grossesWeeks: weeks,
+    watch: { atRisk: [], closingUnrecouped: [], closing: [{ slug: 'r', avgWeeklyGross: 700000, breakEven: 800000, weeksBelowBreakEven: 2 }] } }));
+  assert.doesNotMatch(html2, /under break-even in|in a row under/i);
+});
+
+test('Dec 18 review: the swing finding states a ticket change only when every week reported attendance', () => {
+  const wk = (gross, attendance) => ({ gross, attendance, seatsOffered: (attendance || 0) + 100, performances: 8 });
+  const weeks = { '2025-10-05': { stay: wk(2e6, 1e4), m: wk(1e6, 1e4) }, '2026-10-04': { stay: { gross: 1e6, performances: 8 }, m: wk(1.1e6, 1.1e4) } };
+  const shows = [show({ slug: 'stay', title: 'Stay', openingDate: '2010-01-01' }), show({ slug: 'm', title: 'M', openingDate: '2010-01-01' })];
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
+  assert.doesNotMatch(html, /Stay alone[^<]*<\/b> <span[^>]*>[^<]*tickets/);
+});

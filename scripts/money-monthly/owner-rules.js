@@ -91,7 +91,7 @@ const RULES = [
   { id: 'swing-why', rule: 'A finding that one show moved gross says what its average ticket did and what its number of tickets did; never "the change is price" alone.',
     check: (html) => {
       const t = text(html);
-      const m = /alone (?:fell|rose) [^.]*\.(.{0,400})/.exec(t);
+      const m = /alone (?:fell|rose) \$[\d.,]+[MK]?\.(.{0,400})/.exec(t);
       if (!m) return [];
       const out = [];
       if (/so the change is price/.test(t)) out.push('"so the change is price" without the ticket count');

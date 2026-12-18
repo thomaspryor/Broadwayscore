@@ -456,7 +456,7 @@ function commercialRecordWarnings(showId, show, ctx = {}) {
   // BRO-9171 (Dec 18): a Form D source that gives both figures ("offering up to $6,500,000, $6,200,000
   // sold") with basis "sold" must store the sold amount. Other Desert Cities stored the ceiling, so the
   // email and its paid-back total used $6.5M. Advisory first (CLAUDE.md 19).
-  const upSold = /offering up to \$([\d,]+)[^$]{0,20}\$([\d,]+) sold/i.exec(String(show.capitalizationSource || ''));
+  const upSold = /offering up to \$([\d,]+)[^$]{0,60}\$([\d,]+) (?:was |were |has been )?sold/i.exec(String(show.capitalizationSource || ''));
   if (upSold && show.capitalizationBasis === 'sold') {
     const ceiling = Number(upSold[1].replace(/,/g, '')); const sold = Number(upSold[2].replace(/,/g, ''));
     if (sold !== ceiling && show.capitalization === ceiling) out.push(`commercial.json: "${showId}" capitalization is the Form D ceiling ${ceiling} but its basis is "sold"; store the sold amount ${sold}`);

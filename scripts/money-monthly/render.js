@@ -286,7 +286,8 @@ function boxOfficeSection(y, w, lw) {
   // tickets. Say both what the average ticket did and what the number of tickets did.
   const swingWhy = (x) => {
     if (!x.priceThen || !x.priceNow) return '';
-    const tix = ((x.now / x.priceNow) / (x.then / x.priceThen) - 1) * 100;
+    if (!x.ticketsNow || !x.ticketsThen) return ` Its average ticket ${went(x.priceThen, x.priceNow)}.`;
+    const tix = (x.ticketsNow / x.ticketsThen - 1) * 100;
     const tixTxt = Math.abs(tix) < 2 ? 'it sold about as many tickets' : `it sold ${Math.abs(Math.round(tix))}% ${tix < 0 ? 'fewer' : 'more'} tickets`;
     return ` Its average ticket ${went(x.priceThen, x.priceNow)}, and ${tixTxt}.`;
   };
@@ -432,8 +433,8 @@ function atRiskRow(x) {
 }
 function closingWatchRow(x) {
   const r = x.recentUnder;
-  const weeks = r && r.of >= 2 && r.under > 0
-    ? (r.under === r.of ? `Under break-even in each of the last ${r.of} weeks` : `Under break-even in ${r.under} of the last ${r.of} weeks`)
+  const weeks = r && r.of >= 2
+    ? (r.under === 0 ? null : r.under === r.of ? `Under break-even in each of the last ${r.of} weeks` : `Under break-even in ${r.under} of the last ${r.of} weeks`)
     : Number.isFinite(x.weeksBelowBreakEven) && x.weeksBelowBreakEven > 0 ? `${x.weeksBelowBreakEven} week${x.weeksBelowBreakEven === 1 ? '' : 's'} in a row under break-even` : null;
   return showRow(x, [grossVsBreakEven(x), weeks], paidBackCell(x.site, null));
 }

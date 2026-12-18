@@ -425,9 +425,12 @@ function grossInsights(weeks, keys, cur, a, b, showOf) {
   const premium = (o) => Object.keys(o.bySlug).filter((sl) => titleOf(sl) && o.bySlug[sl] >= 1e6 && priceOf(o, sl) >= PREMIUM_PRICE)
     .sort((x, y) => o.bySlug[y] - o.bySlug[x]).map((sl) => ({ slug: sl, title: titleOf(sl), gross: o.bySlug[sl], price: priceOf(o, sl), url: `${SITE}/show/${sl}` }));
   const pNow = premium(a); const pThen = premium(b);
+  // Tickets only when every week on both sides reported attendance (Dec 18 review: a week with a gross
+  // and no attendance would make a ticket change up out of nothing).
+  const ticketsOf = (x, y, sl) => (x.pricedBySlug[sl] === x.bySlug[sl] && y.pricedBySlug[sl] === y.bySlug[sl] ? { ticketsNow: x.attBySlug[sl], ticketsThen: y.attBySlug[sl] } : {});
   // Among shows that played every week of both stretches, so a closing or an opening is never the swing.
   const swing = Object.keys(a.bySlug).filter((sl) => sl in b.bySlug && titleOf(sl) && a.weeksBySlug[sl] === n && b.weeksBySlug[sl] === n)
-    .map((sl) => ({ slug: sl, title: titleOf(sl), now: a.bySlug[sl], then: b.bySlug[sl], delta: a.bySlug[sl] - b.bySlug[sl], priceNow: priceOf(a, sl), priceThen: priceOf(b, sl), url: `${SITE}/show/${sl}` }))
+    .map((sl) => ({ slug: sl, title: titleOf(sl), now: a.bySlug[sl], then: b.bySlug[sl], delta: a.bySlug[sl] - b.bySlug[sl], priceNow: priceOf(a, sl), priceThen: priceOf(b, sl), ...ticketsOf(a, b, sl), url: `${SITE}/show/${sl}` }))
     .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta))[0] || null;
   // Musicals against plays (owner, Dec 17: an analyst's read of the season).
   const kinds = {};
@@ -873,6 +876,8 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   };
   const closingWatch = watch && Array.isArray(watch.closing) ? watch.closing.map(watchRow).filter(Boolean).map((x) => ({ ...x, recentUnder: recentUnder(x.slug, x.breakEven) })) : [];
   const closingUnrecouped = watch && Array.isArray(watch.closingUnrecouped) ? watch.closingUnrecouped.map(watchRow).filter(Boolean) : [];
+  // A break-even worked from a private industry cost would let a reader back out that cost (Dec 18 review).
+  for (const x of [...closingWatch, ...atRisk, ...closingUnrecouped]) if (privateCostRange(commercial[x.slug])) x.breakEven = null;
   const latest = latestWeek(grossesWeeks, w);
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, firstWeek: box.firstWeek, lastWeek: box.lastWeek } : null;
   const showOfBw = (slug) => { const s = bySlug.get(slug); return isBroadway(s) ? s : null; };
