@@ -24217,12 +24217,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.385Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:01.842Z",
+      "lastSeen": "2026-12-18T14:48:36.373Z",
       "lastNotifiedAt": "2026-12-18T12:17:01.842Z",
       "lastSurfacedAt": "2026-12-17T12:02:50.788Z",
       "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9499"
+      "linearIdentifier": "BRO-9499",
+      "silentRefires": 1
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -38162,12 +38163,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:01.993Z",
+      "lastSeen": "2026-12-18T14:48:36.514Z",
       "lastNotifiedAt": "2026-12-18T12:17:01.993Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
       "notifyCount": 26,
       "cardId": null,
-      "linearIdentifier": "BRO-9034"
+      "linearIdentifier": "BRO-9034",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47098,13 +47100,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:01.771Z",
+      "lastSeen": "2026-12-18T14:48:36.304Z",
       "lastNotifiedAt": "2026-12-18T11:30:46.529Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53599,13 +53601,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-12-18T11:30:52.417Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:02.131Z",
+      "lastSeen": "2026-12-18T14:48:36.670Z",
       "lastNotifiedAt": "2026-12-18T11:30:52.417Z",
       "lastSurfacedAt": "2026-12-18T11:30:52.417Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -56205,13 +56207,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-14T00:22:27.155Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:01.467Z",
+      "lastSeen": "2026-12-18T14:48:35.909Z",
       "lastNotifiedAt": "2026-12-18T11:30:46.210Z",
       "lastSurfacedAt": "2026-12-16T16:11:54.570Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-9478",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -59940,13 +59942,13 @@
       "firstSeen": "2026-12-13T20:58:19.898Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.898Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:02.160Z",
+      "lastSeen": "2026-12-18T14:48:36.704Z",
       "lastNotifiedAt": "2026-12-18T11:30:52.450Z",
       "lastSurfacedAt": "2026-12-16T16:11:59.721Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9479",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers": {
       "status": "open",
@@ -59955,13 +59957,13 @@
       "firstSeen": "2026-12-13T20:58:19.922Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.922Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:02.305Z",
+      "lastSeen": "2026-12-18T14:48:36.819Z",
       "lastNotifiedAt": "2026-12-18T11:30:52.565Z",
       "lastSurfacedAt": "2026-12-16T16:12:02.789Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9480",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/codex-bro-9034": {
       "status": "open",
@@ -61638,13 +61640,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:01.803Z",
+      "lastSeen": "2026-12-18T14:48:36.341Z",
       "lastNotifiedAt": "2026-12-18T11:30:52.095Z",
       "lastSurfacedAt": "2026-12-18T11:30:52.095Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "open",
@@ -62353,13 +62355,13 @@
       "firstSeen": "2026-12-18T11:30:52.686Z",
       "incidentOpenedAt": "2026-12-18T11:30:52.686Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T12:17:02.473Z",
+      "lastSeen": "2026-12-18T14:48:36.935Z",
       "lastNotifiedAt": "2026-12-18T11:30:52.686Z",
       "lastSurfacedAt": "2026-12-18T11:30:52.686Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/job/linear-BRO-9540-mxswveqz": {
       "status": "resolved",
