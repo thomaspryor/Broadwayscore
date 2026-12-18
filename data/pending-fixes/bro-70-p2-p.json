@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-70-p2-p",
   "planId": "cf2422eb-8d8c-40a8-b3a0-fdf65a0061ef",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T05:31:47.781Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,129 @@
         "description": "BRO-70 free-tier backfill (text-regex-backfill)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T07:03:01.744Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bedwetter-off-broadway-2022/thewrap--robert-hofler.json publishDate: null -> \"2022-06-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bedwetter-off-broadway-2022/vulture--helen-shaw.json publishDate: null -> \"2022-06-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-big-gay-jamboree-off-broadway-2024/theatre-reviews-limited--jospeh-verlezza.json publishDate: null -> \"2024-10-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-big-gay-jamboree-off-broadway-2024/vulture--jackson-mchenry.json publishDate: null -> \"2024-10-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-big-knife-2013/talkinbroadway--matthew-murray.json publishDate: null -> \"2013-04-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-blood-quilt-off-broadway-2024/thewrap--robert-hofler.json publishDate: null -> \"2024-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bridges-of-madison-county-2014/artsfuse--iris-fanger.json publishDate: null -> \"2013-10-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bridges-of-madison-county-2014/talkinbroadway--matthew-murray.json publishDate: null -> \"2014-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bridges-of-madison-county-2014/variety--marilyn-stasio.json publishDate: null -> \"2014-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-brothers-size-off-broadway-2025/vulture--sara-holdren.json publishDate: null -> \"2025-09-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/bachtrack--deborah-weiss.json publishDate: null -> \"2026-08-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/jonathan-baz--unknown.json publishDate: null -> \"2026-08-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/nowthenmagazine--unknown.json publishDate: null -> \"2026-03-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cher-show-2018/exeunt-magazine--lane-williamson.json publishDate: null -> \"2018-12-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cherry-orchard-2016/exeunt-magazine--unknown.json publishDate: null -> \"2016-10-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cherry-orchard-2016/nytg--holli-harms.json publishDate: null -> \"2016-10-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-children-2017/exeunt-magazine--unknown.json publishDate: null -> \"2017-12-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-children-west-end-2016/whatsonstage--matt-trueman.json publishDate: null -> \"2016-11-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-chinese-lady-off-broadway-2022/nytg--naveen-kumar.json publishDate: null -> \"2022-03-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-chinese-lady-off-broadway-2022/theatermania--david-gordon.json publishDate: null -> \"2022-03-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-chinese-lady-off-broadway-2022/thewrap--robert-hofler.json publishDate: null -> \"2022-03-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-chinese-lady-off-broadway-2022/vulture--helen-shaw.json publishDate: null -> \"2022-03-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-collaboration-2022/theatre-reviews-limited--david-roberts.json publishDate: null -> \"2023-01-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-color-purple-2015/talkinbroadway--matthew-murray.json publishDate: null -> \"2015-12-10\""
+    }
+  ],
+  "executedIn": "ci"
 }
