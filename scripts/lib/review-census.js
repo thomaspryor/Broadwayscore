@@ -42,6 +42,16 @@ function archiveCanonicalUrl(html) {
 const ROOT = path.join(__dirname, '..', '..');
 const ARCHIVE = path.join(ROOT, 'data', 'aggregator-archive');
 
+// Replacing a ledger without its source repository silently deletes real gaps.
+// An individual show can have no archive, but the repository itself must exist.
+function requireArchiveDirectory(archiveDir = ARCHIVE) {
+  try {
+    const stat = fs.statSync(archiveDir);
+    if (stat.isDirectory()) return;
+  } catch (_) { /* report a single actionable error below */ }
+  throw new Error(`Aggregator archive directory unavailable: ${archiveDir}`);
+}
+
 // Outlets a WE roundup may list but that we can NEVER full-text-collect from a CI
 // runner (datacenter-IP blocks defeat cookies — see memory/feedback_wsj_newyorker_ci_ip_block).
 // Without this, such an outlet sits in `missing` forever → the show is `incomplete`
@@ -673,7 +683,7 @@ function censusVerdict(census, coveredScoredOutlets, opts = {}) {
 }
 
 module.exports = {
-  buildCensusFromArchives, publishedRoundupWithoutArchive, unionCensus, isLegacyArchiveUrl, isNonReviewCensusUrl, censusVerdict, CI_UNFETCHABLE_OUTLETS,
+  buildCensusFromArchives, requireArchiveDirectory, publishedRoundupWithoutArchive, unionCensus, isLegacyArchiveUrl, isNonReviewCensusUrl, censusVerdict, CI_UNFETCHABLE_OUTLETS,
   sourceExtractors, parseBwwRoundup, parseDtli, parsePlaybillVerdict, parseShowScore,
   standingOutletsSource, candidateStatesFor, outletVariants, outletInSet, wetArchiveRejected,
 };
