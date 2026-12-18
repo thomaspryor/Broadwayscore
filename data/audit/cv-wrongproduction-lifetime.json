@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-17T08:45:14.486Z",
-  "scanned": 5229,
+  "updatedAt": "2026-12-18T08:33:58.464Z",
+  "scanned": 5246,
   "showsWithViolations": 2,
   "totalViolations": 2,
-  "newSinceLastRun": 2,
+  "newSinceLastRun": 1,
   "handled": {
-    "not-shipped": 74,
-    "temporal-override-low-confidence": 1026,
+    "not-shipped": 72,
+    "temporal-override-low-confidence": 1027,
     "duplicate-not-shipped": 68,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 11,
@@ -15,18 +15,34 @@
     "rebuild-declined:own-cast-evidence": 1
   },
   "newViolationKeys": [
-    "the-choir-of-man-marble-arch-off-west-end-2026::readaboutstuff--dan-english.json",
-    "tinderella-off-west-end-2026::thestage--paul-vale.json"
+    "bill-bailey-vaudevillean-off-west-end-2026::standard--bruce-dessau.json"
   ],
   "violationKeys": [
-    "the-choir-of-man-marble-arch-off-west-end-2026::readaboutstuff--dan-english.json",
-    "tinderella-off-west-end-2026::thestage--paul-vale.json"
+    "bill-bailey-vaudevillean-off-west-end-2026::standard--bruce-dessau.json",
+    "the-choir-of-man-marble-arch-off-west-end-2026::readaboutstuff--dan-english.json"
   ],
   "hits": [
     {
+      "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+      "title": "Bill Bailey: Vaudevillean",
+      "openingDate": "2026-12-16",
+      "message": "standard/Bruce Dessau (standard--bruce-dessau.json) SHIPPED with CV.wrongProduction=true (undefined confidence) and no clear flag; reasoning: (none) — https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+      "violations": [
+        {
+          "filename": "standard--bruce-dessau.json",
+          "url": "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+          "outletId": "standard",
+          "criticName": "Bruce Dessau",
+          "matchedBy": "url",
+          "cvReasoning": null,
+          "cvIssues": null
+        }
+      ]
+    },
+    {
       "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
       "title": "The Choir of Man",
-      "openingDate": null,
+      "openingDate": "2026-12-10",
       "message": "readaboutstuff/Dan English (readaboutstuff--dan-english.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of The Choir of Man with strong critical assessment, but it fails to name The Arts at Marble Arch — https://readaboutstuff.com/2026/12/17/review-the-choir-of-man-the-arts-at-marble-arch-london/",
       "violations": [
         {
@@ -40,27 +56,6 @@
           "cvIssues": [
             "Review describes a production at a venue called 'The Jungle' (a pub setting within the show), not The Arts at Marble Arch as expected",
             "No mention of The Arts at Marble Arch anywhere in the scraped text"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "tinderella-off-west-end-2026",
-      "title": "Tinderella",
-      "openingDate": null,
-      "message": "thestage/Paul Vale (thestage--paul-vale.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid theater review with critical assessment, but it reviews a touring production by Happy Ending Pantomimes  — https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
-      "violations": [
-        {
-          "filename": "thestage--paul-vale.json",
-          "url": "https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
-          "outletId": "thestage",
-          "criticName": "Paul Vale",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": "This is a valid theater review with critical assessment, but it reviews a touring production by Happy Ending Pantomimes ",
-          "cvIssues": [
-            "Review evaluates a UK touring production by Happy Ending Pantomimes, not an Off-West End venue production",
-            "Text explicitly states 'Happy Ending Pantomimes has been successfully touring its adult shows around the UK since 2023' and 'This revival of its first production already seems dated'"
           ]
         }
       ]
