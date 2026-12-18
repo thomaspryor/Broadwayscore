@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-70-p1-f",
   "planId": "bad1b589-d8c4-413d-9e5e-83ef7abb0751",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T05:28:07.725Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "BRO-70 free-tier backfill (html-plain)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T05:56:57.638Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-w-and-dr-bob-regional-2024/chicago-sun-times--steven-oxman.json publishDate: null -> \"2024-03-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "billy-elliot-the-musical-regional-2024/chicagostageandscreen--rosie-roche.json publishDate: null -> \"2024-02-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "birdland-west-end-2014/independent--paul-taylor.json publishDate: null -> \"2014-04-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "birthday-candles-2022/stagebuddy--unknown.json publishDate: null -> \"2022-04-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bitter-wheat-west-end-2019/a-younger-theatre--unknown.json publishDate: null -> \"2019-06-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bitter-wheat-west-end-2019/camdennewjournal--unknown.json publishDate: null -> \"2019-06-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bitter-wheat-west-end-2019/i-paper--alice-jones.json publishDate: null -> \"2019-06-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-no-more-off-broadway-2022/theatrely--joey-sims.json publishDate: null -> \"2022-02-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/culturesauce--thom-geier.json publishDate: null -> \"2023-02-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/theatermania--kenji-fujishima.json publishDate: null -> \"2023-02-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-bloody-andrew-jackson-2010/rollingstone--peter-travers.json publishDate: null -> \"2010-06-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-bloody-andrew-jackson-2010/talkinbroadway--matthew-murray.json publishDate: null -> \"2010-10-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-bloody-andrew-jackson-2010/theater-life--rob-rich.json publishDate: null -> \"2010-10-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-bloody-andrew-jackson-2010/variety--steven-suskin.json publishDate: null -> \"2010-10-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blues-for-an-alabama-sky-regional-2023/letsplaytheatricalreview--rick-mccain.json publishDate: null -> \"2023-09-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bob-fosses-dancin-2023/stagebuddy--elyse-trevers.json publishDate: null -> \"2023-04-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bob-fosses-dancin-2023/talkinbroadway--howard-miller.json publishDate: null -> \"2023-03-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bob-fosses-dancin-2023/theatre-reviews-limited--joseph-verlezza.json publishDate: null -> \"2023-04-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bonnie-and-clyde-west-end-2023/beyondthecurtain--jess-boot-cowie.json publishDate: null -> \"2024-06-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "boop-2025/stagebuddy--unknown.json publishDate: null -> \"2025-04-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "born-with-teeth-west-end-2025/all-that-dazzles-uk--unknown.json publishDate: null -> \"2025-09-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "boys-from-the-blackstuff-west-end-2024/all-that-dazzles-uk--daz-gale.json publishDate: null -> \"2024-06-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "breakfast-at-tiffanys-2013/variety--marilyn-stasio.json publishDate: null -> \"2013-03-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brief-encounter-2010/newsday--linda-winer.json publishDate: null -> \"2010-09-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "broken-snow-off-broadway-2026/the-knockturnal--karen-snyder.json publishDate: null -> \"2026-05-04\""
+    }
+  ],
+  "executedIn": "ci"
 }
