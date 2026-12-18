@@ -9,4 +9,10 @@ function dropRejectedTodayTixMatch(apiData, show) {
   return rejected.has(String(apiData.id)) ? null : apiData;
 }
 
-module.exports = { dropRejectedTodayTixMatch };
+// True when the row's reject list names this listing id (any id type).
+function isRejectedTodayTixId(show, id) {
+  if (id === undefined || id === null || !show || !Array.isArray(show.todaytixRejectedIds)) return false;
+  return show.todaytixRejectedIds.map(String).includes(String(id));
+}
+
+module.exports = { dropRejectedTodayTixMatch, isRejectedTodayTixId };

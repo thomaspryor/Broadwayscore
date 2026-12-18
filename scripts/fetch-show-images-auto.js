@@ -43,7 +43,7 @@ const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanine
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
-const { dropRejectedTodayTixMatch } = require('./lib/todaytix-rejected-filter');
+const { dropRejectedTodayTixMatch, isRejectedTodayTixId } = require('./lib/todaytix-rejected-filter');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
 const { buildSourceIndex, addToSourceIndex, sourceConflict, sharedSourceRefuser, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
@@ -1007,7 +1007,7 @@ function matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, s
   if (!apiLookup || Object.keys(apiLookup).length === 0) return null;
 
   // 0. Direct ID match (most reliable — handles cross-market title collisions like "Hamilton")
-  if (todaytixId && apiLookup._byId && apiLookup._byId[todaytixId]) {
+  if (todaytixId && apiLookup._byId && apiLookup._byId[todaytixId] && !isRejectedTodayTixId(show, todaytixId)) {
     return apiLookup._byId[todaytixId];
   }
 
@@ -1016,13 +1016,13 @@ function matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, s
   const normalized = normalizeTitle(showTitle);
 
   // 1. Exact normalized match
-  if (pool[normalized]) {
+  if (pool[normalized] && !isRejectedTodayTixId(show, pool[normalized].id)) {
     return pool[normalized];
   }
 
   // 2. Substring containment (with length-ratio guard to prevent false positives)
   for (const [apiNorm, data] of poolEntries) {
-    if (isSafeSubstringMatch(apiNorm, normalized)) {
+    if (isSafeSubstringMatch(apiNorm, normalized) && !isRejectedTodayTixId(show, data.id)) {
       return data;
     }
   }
@@ -1030,11 +1030,11 @@ function matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, s
   // 3. Strip year suffix from our title and retry (e.g., "hells kitchen 2024" → "hells kitchen")
   const withoutYear = normalized.replace(/\s*\d{4}$/, '').trim();
   if (withoutYear !== normalized && withoutYear.length > 2) {
-    if (pool[withoutYear]) {
+    if (pool[withoutYear] && !isRejectedTodayTixId(show, pool[withoutYear].id)) {
       return pool[withoutYear];
     }
     for (const [apiNorm, data] of poolEntries) {
-      if (isSafeSubstringMatch(apiNorm, withoutYear)) {
+      if (isSafeSubstringMatch(apiNorm, withoutYear) && !isRejectedTodayTixId(show, data.id)) {
         return data;
       }
     }
@@ -2452,6 +2452,12 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
     // One TodayTix page is one production: a cached id another unrelated row
     // owns (todaytixIdOwner decides which) is a wrong match here. Drop it and
     // re-discover rather than serve that show's art (BRO-4996).
+    if (todayTixInfo && isRejectedTodayTixId(show, todayTixInfo.id)) {
+      console.log(`   Discarding cached TodayTix ID ${todayTixInfo.id} for ${show.id}: the row rejected that listing`);
+      delete todayTixIds.shows[show.id];
+      if (show.slug) delete todayTixIds.shows[show.slug];
+      todayTixInfo = null;
+    }
     if (todayTixInfo && !apiData) {
       const owner = todaytixIdOwner(show, todayTixInfo.id, todayTixIds.shows, allShowsData.shows);
       if (owner) {
@@ -2464,6 +2470,10 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
 
     if (!todayTixInfo && !apiData) {
       todayTixInfo = await discoverTodayTixId(show);
+      if (todayTixInfo && isRejectedTodayTixId(show, todayTixInfo.id)) {
+        console.log(`   ✗ Discovered TodayTix ID ${todayTixInfo.id} is one the row rejected — not using it`);
+        todayTixInfo = null;
+      }
       const owner = todayTixInfo && todaytixIdOwner(show, todayTixInfo.id, todayTixIds.shows, allShowsData.shows);
       // A SERP hit counts as a success only once it survives the owner check;
       // one thrown away here is a miss, so failures keep accumulating (BRO-4243).
@@ -2895,7 +2905,8 @@ async function fullSizePosterUrls(show, apiLookup, todayTixIds) {
 
   // 1. TodayTix: the show's id, else a title match in the show's own city.
   let tt = null;
-  const ttId = show.todaytixId || todayTixIds.shows?.[show.id]?.id;
+  const ttIdRaw = show.todaytixId || todayTixIds.shows?.[show.id]?.id;
+  const ttId = isRejectedTodayTixId(show, ttIdRaw) ? null : ttIdRaw;
   if (ttId && apiLookup._byId?.[ttId]) tt = apiLookup._byId[ttId];
   else if (!ttId) tt = matchTodayTixShow(show.title, apiLookup, null, todaytixMarket(show), show);
   if (tt && tt.poster) add(tt.poster, `todaytix:${tt.id}`);
