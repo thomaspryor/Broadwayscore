@@ -98,15 +98,15 @@ test('email copy: no em dashes, first-party links carry UTMs and subscriber acce
   assert.match(L.buildSubject(issue), /1 new closing/);
 });
 
-test('audience sync plan: dedupes against General, existing contacts, owner test and duplicates', () => {
+test('audience sync plan: General readers are added too (BRO-9171); dedupes existing, owner test, duplicates, global unsubscribes', () => {
   const plan = planAudienceSync({
-    signups: [{ email: 'New@x.com' }, { email: 'new@x.com' }, { email: 'gen@x.com' }, { email: 'have@x.com' }, { email: 'bad' }, { email: '' }],
-    general: [{ email: 'GEN@x.com' }], existing: [{ email: 'have@x.com' }],
+    signups: [{ email: 'New@x.com' }, { email: 'new@x.com' }, { email: 'gen@x.com' }, { email: 'have@x.com' }, { email: 'bad' }, { email: '' }, { email: 'genoff@x.com' }],
+    general: [{ email: 'GEN@x.com' }, { email: 'genoff@x.com', unsubscribed: true }], existing: [{ email: 'have@x.com' }],
   });
-  assert.deepEqual(plan.toAdd, ['new@x.com']);
+  assert.deepEqual(plan.toAdd, ['new@x.com', 'gen@x.com']);
   assert.deepEqual(plan.inGeneral, ['gen@x.com']);
   assert.deepEqual(plan.alreadyThere, ['have@x.com']);
-  assert.equal(plan.skipped, 3);
+  assert.equal(plan.skipped, 4);
 });
 
 test('catch-up window: a backfilled older recoupment does not ride in on firstAdded', () => {

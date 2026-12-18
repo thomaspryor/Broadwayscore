@@ -1,7 +1,9 @@
 'use strict';
-// BRO-6773: plan the sync of money_scorecard_signups into a NEW Resend audience,
-// deduped against the General audience so nobody gets two copies. Pure; the
-// CLI (sync-audience.mjs) does the I/O and is dry-run by default.
+// BRO-6773: plan the sync of money_scorecard_signups into the money Resend audience.
+// Pure; the CLI (sync-audience.mjs) does the I/O and is dry-run by default.
+// BRO-9171 (Dec 18): every sign-up goes in the money audience, General readers too.
+// The monthly is drafted for the money audience only, so skipping General readers
+// left 52 of 140 sign-ups without it (owner approved adding them, card Dec 18).
 const { isOwnerTestEmail } = require('../lib/admin-money-signups');
 
 const norm = (e) => String(e || '').trim().toLowerCase();
@@ -9,14 +11,16 @@ const norm = (e) => String(e || '').trim().toLowerCase();
 function planAudienceSync({ signups, general, existing }) {
   // BRO-6309: rows with unsubscribed_at are never added, and are flagged unsubscribed if already in the audience.
   const unsub = new Set((signups || []).filter((r) => r && r.unsubscribed_at).map((r) => norm(r.email)));
-  // BRO-9315: General readers get the monthly through General, never the money list, so a money
-  // unsubscribe must reach them too (it is a money-topic opt-out only, never a global unsubscribe).
+  // BRO-9315: a money unsubscribe must also reach the same address in General
+  // (a money-topic opt-out only, never a global unsubscribe).
   const byId = new Map();
   for (const c of [...(existing || []), ...(general || [])]) {
     if (c && c.id && !c.unsubscribed && unsub.has(norm(c.email || c))) byId.set(c.id, c);
   }
   const toUnsubscribe = [...byId.values()];
   const generalSet = new Set((general || []).map((c) => norm(c.email || c)));
+  // A General contact that unsubscribed from everything is never added back.
+  const generalUnsub = new Set((general || []).filter((c) => c && c.unsubscribed).map((c) => norm(c.email || c)));
   const existingSet = new Set((existing || []).map((c) => norm(c.email || c)));
   const seen = new Set();
   const toAdd = []; const inGeneral = []; const alreadyThere = []; let skipped = 0;
@@ -24,9 +28,10 @@ function planAudienceSync({ signups, general, existing }) {
     const email = norm(r && r.email);
     if (!email || !email.includes('@') || isOwnerTestEmail(email) || seen.has(email) || unsub.has(email)) { skipped++; continue; }
     seen.add(email);
-    if (existingSet.has(email)) alreadyThere.push(email);
-    else if (generalSet.has(email)) inGeneral.push(email);
-    else toAdd.push(email);
+    if (existingSet.has(email)) { alreadyThere.push(email); continue; }
+    if (generalUnsub.has(email)) { skipped++; continue; }
+    if (generalSet.has(email)) inGeneral.push(email); // reported only; they are added too
+    toAdd.push(email);
   }
   return { toAdd, inGeneral, alreadyThere, skipped, toUnsubscribe };
 }
