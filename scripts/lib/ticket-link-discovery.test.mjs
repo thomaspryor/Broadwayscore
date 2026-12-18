@@ -384,3 +384,14 @@ test('BRO-8535: a tour still takes a non-TodayTix ticket page', () => {
   const tour = { title: 'Jersey Boys', venue: 'North American Tour', category: 'tour' };
   assert.equal(pickTicketUrl([{ title: 'Jersey Boys Tickets | TodayTix', url: 'https://www.todaytix.com/nyc/shows/6-jersey-boys' }, tm], tour)?.url ?? null, platformForUrl(tm.url) ? tm.url : null);
 });
+
+// BRO-7976 (Dec 18): a two-digit season folder is a year too. The venue-sitemap
+// phase gave the 2026 Ebenezer Scrooge's BIG San Diego Christmas Show the Old
+// Globe's 2019-20 page.
+test('BRO-7976: scoreVenuePage rejects an older "YY-YY-season" folder, keeps the current one', () => {
+  const { scoreVenuePage: score } = require('./ticket-link-discovery.js');
+  const show = { id: 'ebenezer-scrooges-big-san-diego-christmas-show-regional-2026', title: "Ebenezer Scrooge's BIG San Diego Christmas Show", openingDate: '2026-11-20' };
+  assert.equal(score('https://www.theoldglobe.org/pdp/19-20-season/ebenezer-scrooges-big-san-diego-christmas-show/', show), null);
+  assert.ok(score('https://www.theoldglobe.org/pdp/26-season/ebenezer-scrooges-big-san-diego-christmas-show-2026/', show));
+  assert.ok(score('https://www.theoldglobe.org/pdp/25-26-season/ebenezer-scrooges-big-san-diego-christmas-show/', show));
+});

@@ -469,9 +469,21 @@ function scoreVenuePage(url, show) {
       for (const m of seg.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/g)) {
         if (Number(m[0]) < year - 1 && !titleTokens.includes(m[0])) return null;
       }
+      // Two-digit season folders too: theoldglobe.org/pdp/19-20-season/<show>/
+      // gave a 2026 run its 2019 page (BRO-7976, Dec 18).
+      for (const m of seg.matchAll(/(?<!\d)(\d{2})-(\d{2})(?!\d)/g)) {
+        const a = Number(m[1]); const b = Number(m[2]);
+        if (b !== (a + 1) % 100 || !/season/.test(seg)) continue;
+        if (2000 + a < year - 1) return null;
+      }
     }
   }
 
+  // This run's own year as the last slug token ("...-christmas-show-2026") is
+  // a CMS suffix, not content (BRO-7976: the Old Globe's current page).
+  if (year && tokens.length > 1 && tokens[tokens.length - 1] === String(year) && !titleTokens.includes(String(year))) {
+    tokens = tokens.slice(0, -1);
+  }
   const candidates = [bare];
   if (bare.includes(':')) candidates.push(bare.split(':')[0]);
   // Apostrophes dropped first so "Wilson's" reads as the slug's "wilsons".
